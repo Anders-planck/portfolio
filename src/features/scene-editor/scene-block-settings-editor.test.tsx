@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { SceneBlockSettingsEditor } from './scene-block-settings-editor'
 import { SCENE_FIELDS } from './scene-editor.fixture'
@@ -12,7 +13,11 @@ runWithoutWebAnimations()
 function renderSettings() {
   const onChange = vi.fn()
   render(
-    <SceneBlockSettingsEditor settings={SCENE_FIELDS} onChange={onChange} />,
+    <SceneBlockSettingsEditor
+      settings={SCENE_FIELDS}
+      limits={HOME_EDITOR_LIMITS.scene}
+      onChange={onChange}
+    />,
   )
   return onChange
 }

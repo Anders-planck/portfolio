@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAction } from 'convex/react'
 
 import { api } from '../../../convex/_generated/api'
-import { toFallbackLocales } from '../../shared/i18n/pick-translation'
+import { homePreviewQueryOptions } from '../../entities/home/home-query-options'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { HOME_COPY } from './home-copy'
 import { HomeStage } from './home-stage'
@@ -19,12 +19,9 @@ export function HomePreviewPage({ token }: { token: string }) {
   const locale = useLocale()
   const copy = HOME_COPY[locale].preview
   const getPreview = useAction(api.home.getPreview)
-  const preview = useQuery({
-    queryKey: ['home-preview', token, locale],
-    queryFn: () =>
-      getPreview({ token, locales: [locale, ...toFallbackLocales(locale)] }),
-    retry: false,
-  })
+  const preview = useQuery(
+    homePreviewQueryOptions(getPreview, { token, locale }),
+  )
 
   if (preview.isPending) {
     return (

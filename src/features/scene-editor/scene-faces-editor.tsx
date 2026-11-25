@@ -26,10 +26,12 @@ export function SceneFacesEditor({
   faces,
   labels,
   projects,
+  yearLimits,
   onFaceChange,
   onLabelChange,
 }: {
   faces: readonly SceneFace[]
+  yearLimits: { min: number; max: number }
   labels: Readonly<Record<string, string>>
   projects: readonly ProjectChoice[]
   onFaceChange: (faceKey: string, edit: Partial<SceneFace>) => void
@@ -55,6 +57,7 @@ export function SceneFacesEditor({
             label={labels[face.key] ?? ''}
             project={projects.find((entry) => entry.key === face.projectKey)}
             options={options}
+            yearLimits={yearLimits}
             onFaceChange={onFaceChange}
             onLabelChange={onLabelChange}
           />
@@ -70,10 +73,12 @@ function FaceFields({
   label,
   project,
   options,
+  yearLimits,
   onFaceChange,
   onLabelChange,
 }: {
   heading: string
+  yearLimits: { min: number; max: number }
   face: SceneFace
   label: string
   project: ProjectChoice | undefined
@@ -98,8 +103,8 @@ function FaceFields({
         <NumberInput
           label={SCENE_COPY.faceYear}
           value={face.year}
-          min={1990}
-          max={2099}
+          min={yearLimits.min}
+          max={yearLimits.max}
           onChange={(year) => {
             onFaceChange(face.key, { year })
           }}

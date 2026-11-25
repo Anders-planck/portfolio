@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
+import { homeEditorLimitsQueryOptions } from '../../entities/home/home-query-options'
 import {
   type EditablePageDraft,
   homePageDraftQueryOptions,
@@ -44,6 +46,10 @@ test('Pagine e capitoli opens on Home’s saved chapters, with when they were sa
     queryClient.setQueryData(
       homePageDraftQueryOptions('it').queryKey,
       SAVED_DRAFT,
+    )
+    queryClient.setQueryData(
+      homeEditorLimitsQueryOptions().queryKey,
+      HOME_EDITOR_LIMITS,
     )
   })
 

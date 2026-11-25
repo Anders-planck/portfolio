@@ -72,7 +72,7 @@ export function NoteWorkspace({
             <SegmentedControlItem
               key={entry}
               value={entry}
-              label={CMS_MESSAGES.profile.locales[entry]}
+              label={CMS_MESSAGES.locale.names[entry]}
             />
           ))}
         </SegmentedControl>

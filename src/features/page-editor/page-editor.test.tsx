@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
 import { PageEditor } from './page-editor'
 import { PAGE_CONTENT, PAGE_FIELDS } from './page-editor.fixture'
 
@@ -13,6 +14,7 @@ function renderEditor() {
     <PageEditor
       initialFields={PAGE_FIELDS}
       initialContent={PAGE_CONTENT}
+      limits={HOME_EDITOR_LIMITS}
       onEdit={onEdit}
     />,
   )

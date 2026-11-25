@@ -83,8 +83,13 @@ export const sceneContentFieldsValidator = v.object({
 })
 export type SceneContentFields = Infer<typeof sceneContentFieldsValidator>
 
-/** Limits of the numeric scene settings, checked on save. */
+/**
+ * Limits of the numeric scene settings, checked on save; the CMS reads them
+ * (`home.getEditorLimits`) for its inputs, so both sides use one rule.
+ */
 export const SCENE_LIMITS = {
+  /** A face's year: the years ADR 0004 lets dates use. */
+  year: { min: 1990, max: 2099 },
   turnDeg: { min: -360, max: 360 },
   scale: { min: 0.3, max: 1.5 },
   pitchLimitDeg: { min: 0, max: 40 },
@@ -101,7 +106,9 @@ function isWithin(value: number, { min, max }: { min: number; max: number }) {
 export function areSceneFieldsInLimits(fields: Partial<SceneFields>): boolean {
   const { faces, chapterMotion, drag, pointerFollow } = fields
   return [
-    faces === undefined || faces.length === SCENE_FACE_COUNT,
+    faces === undefined ||
+      (faces.length === SCENE_FACE_COUNT &&
+        faces.every((face) => isWithin(face.year, SCENE_LIMITS.year))),
     (chapterMotion ?? []).every(
       ({ turnDeg, scale }) =>
         isWithin(turnDeg, SCENE_LIMITS.turnDeg) &&

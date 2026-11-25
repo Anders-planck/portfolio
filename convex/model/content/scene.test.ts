@@ -22,6 +22,14 @@ test('the Block has exactly four faces', () => {
   expect(areSceneFieldsInLimits({ faces: [FACE, FACE, FACE] })).toBe(false)
 })
 
+test('a face year outside the years dates may use is refused', () => {
+  expect(
+    areSceneFieldsInLimits({
+      faces: [FACE, FACE, FACE, { ...FACE, year: 1989 }],
+    }),
+  ).toBe(false)
+})
+
 test('a chapter turn or size out of range is refused', () => {
   expect(
     areSceneFieldsInLimits({

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { createUniqueWord } from './unique-word.fixture'
 
 // Publishing changes what Home shows, so these tests run one after another.
 // They change only the Percorso title and the AI face, which no other spec
@@ -10,13 +11,6 @@ test.describe.configure({ mode: 'serial' })
 
 const PERCORSO_TITLE = 'Da Ferrara, un passo alla volta.'
 const AI_FACE_LABEL = 'AI controllata'
-
-/** A word no earlier run left on Home: letters only (ADR 0004). */
-function createUniqueWord() {
-  return Date.now()
-    .toString()
-    .replace(/\d/g, (numeral) => 'abcdefghij'.charAt(Number(numeral)))
-}
 
 async function expectSaved(page: Page) {
   await expect(

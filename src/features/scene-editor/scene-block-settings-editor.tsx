@@ -70,6 +70,82 @@ function StepControl<Step extends string | number>({
   )
 }
 
+type InteractionLimits = Record<
+  'pitchLimitDeg' | 'yawDeg' | 'pitchDeg' | 'afterTurnDeg',
+  { min: number; max: number }
+>
+
+/** Drag and pointer follow: whether each is on and how far it moves the Block. */
+function InteractionFields({
+  settings,
+  limits,
+  onChange,
+}: {
+  settings: Pick<BlockSettingsFields, 'drag' | 'pointerFollow'>
+  limits: InteractionLimits
+  onChange: (edit: Partial<BlockSettingsFields>) => void
+}) {
+  const { drag, pointerFollow } = settings
+  const editPointer = (edit: Partial<SceneFields['pointerFollow']>) => {
+    onChange({ pointerFollow: { ...pointerFollow, ...edit } })
+  }
+  return (
+    <>
+      <Heading level={2}>{SCENE_COPY.interactionSection}</Heading>
+      <Switch
+        label={SCENE_COPY.dragEnabled}
+        value={drag.isEnabled}
+        onChange={(isEnabled) => {
+          onChange({ drag: { ...drag, isEnabled } })
+        }}
+      />
+      <NumberInput
+        label={SCENE_COPY.dragPitchLimit}
+        value={drag.pitchLimitDeg}
+        min={limits.pitchLimitDeg.min}
+        max={limits.pitchLimitDeg.max}
+        onChange={(pitchLimitDeg) => {
+          onChange({ drag: { ...drag, pitchLimitDeg } })
+        }}
+      />
+      <Switch
+        label={SCENE_COPY.pointerEnabled}
+        value={pointerFollow.isEnabled}
+        onChange={(isEnabled) => {
+          editPointer({ isEnabled })
+        }}
+      />
+      <NumberInput
+        label={SCENE_COPY.pointerYaw}
+        value={pointerFollow.yawDeg}
+        min={limits.yawDeg.min}
+        max={limits.yawDeg.max}
+        onChange={(yawDeg) => {
+          editPointer({ yawDeg })
+        }}
+      />
+      <NumberInput
+        label={SCENE_COPY.pointerPitch}
+        value={pointerFollow.pitchDeg}
+        min={limits.pitchDeg.min}
+        max={limits.pitchDeg.max}
+        onChange={(pitchDeg) => {
+          editPointer({ pitchDeg })
+        }}
+      />
+      <NumberInput
+        label={SCENE_COPY.pointerAfterTurn}
+        value={pointerFollow.afterTurnDeg}
+        min={limits.afterTurnDeg.min}
+        max={limits.afterTurnDeg.max}
+        onChange={(afterTurnDeg) => {
+          editPointer({ afterTurnDeg })
+        }}
+      />
+    </>
+  )
+}
+
 /**
  * The Block's measures and how the reader moves it: size, perspective and
  * rest tilt as steps of the theme (resolution 22), drag with its tip limit,
@@ -77,15 +153,13 @@ function StepControl<Step extends string | number>({
  */
 export function SceneBlockSettingsEditor({
   settings,
+  limits,
   onChange,
 }: {
   settings: BlockSettingsFields
+  limits: InteractionLimits
   onChange: (edit: Partial<BlockSettingsFields>) => void
 }) {
-  const { drag, pointerFollow } = settings
-  const editPointer = (edit: Partial<SceneFields['pointerFollow']>) => {
-    onChange({ pointerFollow: { ...pointerFollow, ...edit } })
-  }
   return (
     <Section>
       <FormLayout>
@@ -117,56 +191,10 @@ export function SceneBlockSettingsEditor({
             onChange({ tiltDeg })
           }}
         />
-        <Heading level={2}>{SCENE_COPY.interactionSection}</Heading>
-        <Switch
-          label={SCENE_COPY.dragEnabled}
-          value={drag.isEnabled}
-          onChange={(isEnabled) => {
-            onChange({ drag: { ...drag, isEnabled } })
-          }}
-        />
-        <NumberInput
-          label={SCENE_COPY.dragPitchLimit}
-          value={drag.pitchLimitDeg}
-          min={0}
-          max={40}
-          onChange={(pitchLimitDeg) => {
-            onChange({ drag: { ...drag, pitchLimitDeg } })
-          }}
-        />
-        <Switch
-          label={SCENE_COPY.pointerEnabled}
-          value={pointerFollow.isEnabled}
-          onChange={(isEnabled) => {
-            editPointer({ isEnabled })
-          }}
-        />
-        <NumberInput
-          label={SCENE_COPY.pointerYaw}
-          value={pointerFollow.yawDeg}
-          min={0}
-          max={45}
-          onChange={(yawDeg) => {
-            editPointer({ yawDeg })
-          }}
-        />
-        <NumberInput
-          label={SCENE_COPY.pointerPitch}
-          value={pointerFollow.pitchDeg}
-          min={0}
-          max={20}
-          onChange={(pitchDeg) => {
-            editPointer({ pitchDeg })
-          }}
-        />
-        <NumberInput
-          label={SCENE_COPY.pointerAfterTurn}
-          value={pointerFollow.afterTurnDeg}
-          min={0}
-          max={20}
-          onChange={(afterTurnDeg) => {
-            editPointer({ afterTurnDeg })
-          }}
+        <InteractionFields
+          settings={settings}
+          limits={limits}
+          onChange={onChange}
         />
       </FormLayout>
     </Section>

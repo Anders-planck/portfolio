@@ -11,8 +11,6 @@ import { PublishDraftButton } from '../../features/publish-draft/publish-draft-b
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { isLocale, type Locale, LOCALES } from '../../shared/i18n/locale'
 
-const PROFILE_COPY = CMS_MESSAGES.profile
-
 /**
  * The bar above a CMS editor of a Home document: the locale of the copy,
  * the autosave indicator (resolution 14), the preview link and publish.
@@ -39,7 +37,7 @@ export function DraftToolbar({
     <VStack gap={4}>
       <HStack gap={4} align="center" justify="between">
         <SegmentedControl
-          label={PROFILE_COPY.localeLabel}
+          label={CMS_MESSAGES.locale.label}
           value={locale}
           isDisabled={!isEverythingSaved}
           onChange={(value) => {
@@ -52,7 +50,7 @@ export function DraftToolbar({
             <SegmentedControlItem
               key={entry}
               value={entry}
-              label={PROFILE_COPY.locales[entry]}
+              label={CMS_MESSAGES.locale.names[entry]}
             />
           ))}
         </SegmentedControl>

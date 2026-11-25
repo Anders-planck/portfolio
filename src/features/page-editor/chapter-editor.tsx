@@ -118,13 +118,26 @@ function ChapterCopyFields({
   )
 }
 
+/** The limits the server checks a chapter list against, and the gallery size. */
+export interface ChapterLimits {
+  scrollShare: { min: number; max: number }
+  slabCount: number
+}
+
+function toSourceLabel(source: ChapterSource, slabCount: number) {
+  const label = PAGES_COPY.sources[source]
+  return typeof label === 'string' ? label : label(String(slabCount))
+}
+
 function ChapterSettingsFields({
   chapter,
   scrollRange,
+  limits,
   onChapterChange,
 }: {
   chapter: ChapterFields
   scrollRange: { start: number; end: number } | null
+  limits: ChapterLimits
   onChapterChange: (edit: Partial<ChapterFields>) => void
 }) {
   const { fields } = PAGES_COPY
@@ -138,8 +151,8 @@ function ChapterSettingsFields({
         label={fields.scrollShare}
         description={`${fields.scrollShareHint}${rangeText}`}
         value={chapter.scrollShare}
-        min={1}
-        max={100}
+        min={limits.scrollShare.min}
+        max={limits.scrollShare.max}
         onChange={(scrollShare) => {
           onChapterChange({ scrollShare })
         }}
@@ -156,7 +169,7 @@ function ChapterSettingsFields({
         value={chapter.source}
         options={CHAPTER_SOURCES.map((source) => ({
           value: source,
-          label: PAGES_COPY.sources[source],
+          label: toSourceLabel(source, limits.slabCount),
         }))}
         onChange={(source) => {
           if (isChapterSource(source)) {
@@ -179,6 +192,7 @@ export function ChapterEditor({
   chapter,
   copy,
   scrollRange,
+  limits,
   canMoveUp,
   canMoveDown,
   onChapterChange,
@@ -189,6 +203,7 @@ export function ChapterEditor({
   chapter: ChapterFields
   copy: ChapterCopy
   scrollRange: { start: number; end: number } | null
+  limits: ChapterLimits
   canMoveUp: boolean
   canMoveDown: boolean
   onChapterChange: (edit: Partial<ChapterFields>) => void
@@ -232,6 +247,7 @@ export function ChapterEditor({
           <ChapterSettingsFields
             chapter={chapter}
             scrollRange={scrollRange}
+            limits={limits}
             onChapterChange={onChapterChange}
           />
         </FormLayout>

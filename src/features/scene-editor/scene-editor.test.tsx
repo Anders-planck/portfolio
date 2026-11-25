@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { SceneEditor } from './scene-editor'
 import {
@@ -28,6 +29,7 @@ function renderEditor() {
       initialContent={SCENE_CONTENT}
       projects={PROJECTS}
       chapters={CHAPTERS}
+      limits={HOME_EDITOR_LIMITS.scene}
       onEdit={onEdit}
     />,
   )

@@ -17,9 +17,14 @@ const SCENE_COPY = CMS_MESSAGES.scene
 export function SceneMotionEditor({
   motions,
   chapterNames,
+  limits,
   onMotionChange,
 }: {
   motions: readonly ChapterMotion[]
+  limits: {
+    turnDeg: { min: number; max: number }
+    scale: { min: number; max: number }
+  }
   chapterNames: Readonly<Record<string, string>>
   onMotionChange: (chapterKey: string, edit: Partial<ChapterMotion>) => void
 }) {
@@ -34,8 +39,8 @@ export function SceneMotionEditor({
               <NumberInput
                 label={SCENE_COPY.motionTurn(name)}
                 value={motion.turnDeg}
-                min={-360}
-                max={360}
+                min={limits.turnDeg.min}
+                max={limits.turnDeg.max}
                 step={5}
                 onChange={(turnDeg) => {
                   onMotionChange(motion.chapterKey, { turnDeg })
@@ -44,8 +49,8 @@ export function SceneMotionEditor({
               <NumberInput
                 label={SCENE_COPY.motionScale(name)}
                 value={motion.scale}
-                min={0.3}
-                max={1.5}
+                min={limits.scale.min}
+                max={limits.scale.max}
                 step={0.01}
                 onChange={(scale) => {
                   onMotionChange(motion.chapterKey, { scale })

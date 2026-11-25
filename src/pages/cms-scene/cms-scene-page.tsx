@@ -7,6 +7,10 @@ import { useState } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
+  type HomeEditorLimits,
+  homeEditorLimitsQueryOptions,
+} from '../../entities/home/home-query-options'
+import {
   type EditablePageDraft,
   homePageDraftQueryOptions,
   toChapterCopies,
@@ -49,8 +53,10 @@ export function CmsScenePage() {
   const scene = useQuery(homeSceneDraftQueryOptions(locale))
   const page = useQuery(homePageDraftQueryOptions(locale))
   const projects = useQuery(projectChoicesQueryOptions())
-  const isPending = scene.isPending || page.isPending || projects.isPending
-  const isError = scene.isError || page.isError || projects.isError
+  const limits = useQuery(homeEditorLimitsQueryOptions())
+  const reads = [scene, page, projects, limits]
+  const isPending = reads.some((read) => read.isPending)
+  const isError = reads.some((read) => read.isError)
 
   return (
     <VStack gap={6}>
@@ -66,17 +72,21 @@ export function CmsScenePage() {
         </Text>
       )}
       {isError && <Banner status="error" title={SCENE_COPY.errorTitle} />}
-      {scene.isSuccess && page.isSuccess && projects.isSuccess && (
-        // Keyed by locale: each locale opens with its own saved values.
-        <SceneDraftWorkspace
-          key={locale}
-          draft={scene.data}
-          chapters={toSceneChaptersFromPage(page.data)}
-          projects={projects.data}
-          locale={locale}
-          onLocaleChange={setLocale}
-        />
-      )}
+      {scene.isSuccess &&
+        page.isSuccess &&
+        projects.isSuccess &&
+        limits.isSuccess && (
+          // Keyed by locale: each locale opens with its own saved values.
+          <SceneDraftWorkspace
+            key={locale}
+            draft={scene.data}
+            chapters={toSceneChaptersFromPage(page.data)}
+            projects={projects.data}
+            limits={limits.data.scene}
+            locale={locale}
+            onLocaleChange={setLocale}
+          />
+        )}
     </VStack>
   )
 }
@@ -85,12 +95,14 @@ function SceneDraftWorkspace({
   draft,
   chapters,
   projects,
+  limits,
   locale,
   onLocaleChange,
 }: {
   draft: EditableSceneDraft
   chapters: SceneChapter[]
   projects: ProjectChoice[]
+  limits: HomeEditorLimits['scene']
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
@@ -115,6 +127,7 @@ function SceneDraftWorkspace({
         initialContent={draft.content}
         projects={projects}
         chapters={chapters}
+        limits={limits}
         onEdit={queueEdit}
       />
     </VStack>

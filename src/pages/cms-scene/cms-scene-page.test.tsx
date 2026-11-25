@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
+import { homeEditorLimitsQueryOptions } from '../../entities/home/home-query-options'
 import { homePageDraftQueryOptions } from '../../entities/page/page-draft'
 import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
 import { homeSceneDraftQueryOptions } from '../../entities/scene/scene-draft'
@@ -52,6 +54,10 @@ test('Scena 3D opens on the saved scene, its motion rows named by the page chapt
       content: PAGE_CONTENT,
     })
     queryClient.setQueryData(projectChoicesQueryOptions().queryKey, PROJECTS)
+    queryClient.setQueryData(
+      homeEditorLimitsQueryOptions().queryKey,
+      HOME_EDITOR_LIMITS,
+    )
   })
 
   expect(

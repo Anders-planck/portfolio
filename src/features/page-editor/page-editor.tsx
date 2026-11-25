@@ -14,7 +14,7 @@ import {
   toEmptyChapterCopy,
 } from '../../entities/page/page-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import { ChapterEditor } from './chapter-editor'
+import { ChapterEditor, type ChapterLimits } from './chapter-editor'
 import { toMovedChapters } from './to-moved-chapters'
 import { toScrollRanges } from './to-scroll-ranges'
 
@@ -29,10 +29,12 @@ const PAGES_COPY = CMS_MESSAGES.pages
 export function PageEditor({
   initialFields,
   initialContent,
+  limits,
   onEdit,
 }: {
   initialFields: PageFields
   initialContent: PageContent
+  limits: ChapterLimits
   onEdit: (edit: PageEdit) => void
 }) {
   const [chapters, setChapters] = useState(initialFields.chapters)
@@ -67,6 +69,7 @@ export function PageEditor({
             toEmptyChapterCopy(chapter.key)
           }
           scrollRange={scrollRanges[chapterIndex] ?? null}
+          limits={limits}
           canMoveUp={chapterIndex > 0}
           canMoveDown={chapterIndex < chapters.length - 1}
           onChapterChange={(edit) => {

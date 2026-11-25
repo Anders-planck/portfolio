@@ -93,33 +93,22 @@ function toMilestones(
 }
 
 function toProfileSection(
-  { profile }: HomeSources,
+  profile: SnapshotOf<'profile'>,
   rendering: HomeRendering,
 ): HomeSection {
-  const copy =
-    profile === null
-      ? null
-      : pickFirstTranslation(profile.content, rendering.locales)
+  const copy = pickFirstTranslation(profile.content, rendering.locales)
   return {
     kind: 'profile',
     statusLabel: renderProse(copy?.statusLabel ?? '', rendering),
-    isAvailable: profile?.fields.isAvailable ?? false,
+    isAvailable: profile.fields.isAvailable,
     availabilityLabel: renderProse(copy?.availabilityLabel ?? '', rendering),
   }
 }
 
 function toContactsSection(
-  { profile }: HomeSources,
+  profile: SnapshotOf<'profile'>,
   rendering: HomeRendering,
 ): HomeSection {
-  if (profile === null) {
-    return {
-      kind: 'contacts',
-      email: '',
-      contactLabel: renderProse('', rendering),
-      links: [],
-    }
-  }
   const copy = pickFirstTranslation(profile.content, rendering.locales)
   return {
     kind: 'contacts',
@@ -132,19 +121,24 @@ function toContactsSection(
   }
 }
 
+/** What a chapter's source brings: Home's documents, its faces and its points. */
+export interface SectionInputs {
+  sources: HomeSources
+  /** Home is composed only once the Profile is published. */
+  profile: SnapshotOf<'profile'>
+  faces: HomeFace[]
+  points: RenderedText[]
+}
+
 /** What a chapter shows under its copy, from the source the owner chose. */
 export function toHomeSection(
   source: ChapterSource,
-  {
-    sources,
-    faces,
-    points,
-  }: { sources: HomeSources; faces: HomeFace[]; points: RenderedText[] },
+  { sources, profile, faces, points }: SectionInputs,
   rendering: HomeRendering,
 ): HomeSection {
   switch (source) {
     case 'profile':
-      return toProfileSection(sources, rendering)
+      return toProfileSection(profile, rendering)
     case 'faces':
       return { kind: 'faces', faces }
     case 'projects':
@@ -157,6 +151,6 @@ export function toHomeSection(
         milestones: toMilestones(sources, rendering),
       }
     case 'contacts':
-      return toContactsSection(sources, rendering)
+      return toContactsSection(profile, rendering)
   }
 }

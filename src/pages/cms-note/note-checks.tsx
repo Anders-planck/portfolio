@@ -39,7 +39,7 @@ export function NoteChecks({ findings }: { findings: NoteFinding[] }) {
                 FIELD_COPY[finding.field] ?? finding.field,
                 finding.locale === null
                   ? NOTES_COPY.sharedField
-                  : CMS_MESSAGES.profile.locales[finding.locale],
+                  : CMS_MESSAGES.locale.names[finding.locale],
               )}
             </Text>
           }

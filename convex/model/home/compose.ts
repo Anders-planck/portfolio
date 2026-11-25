@@ -5,14 +5,14 @@ import {
 } from '../content/page'
 import type { ChapterMotion } from '../content/scene'
 import type { SnapshotOf } from '../content/snapshot'
-import { toHomeFaces, toHomeSection } from './sections'
+import { type SectionInputs, toHomeFaces, toHomeSection } from './sections'
 import {
   type HomeRendering,
   type HomeSources,
   pickFirstTranslation,
   renderProse,
 } from './sources'
-import type { HomeChapter, HomeFace, HomeView } from './view'
+import type { HomeChapter, HomeView } from './view'
 
 /** A chapter the scene gives no motion holds the Block still, at full size. */
 const STILL_MOTION = { turnDeg: 0, scale: 1 }
@@ -42,18 +42,16 @@ export function toBlockPosesFromChapterMotion(
 function toHomeChapter(
   chapter: ChapterFields,
   copy: ChapterContentFields,
-  context: {
-    sources: HomeSources
-    faces: HomeFace[]
+  context: Omit<SectionInputs, 'points'> & {
     blockPose: HomeChapter['blockPose']
   },
   rendering: HomeRendering,
 ): HomeChapter {
-  const { sources, faces, blockPose } = context
+  const { blockPose, ...inputs } = context
   const render = (text: string) => renderProse(text, rendering)
   const hero =
-    chapter.source === 'profile' && sources.profile !== null
-      ? pickFirstTranslation(sources.profile.content, rendering.locales)
+    chapter.source === 'profile'
+      ? pickFirstTranslation(inputs.profile.content, rendering.locales)
       : null
   return {
     key: chapter.key,
@@ -71,7 +69,7 @@ function toHomeChapter(
     blockPose,
     section: toHomeSection(
       chapter.source,
-      { sources, faces, points: copy.points.map(render) },
+      { ...inputs, points: copy.points.map(render) },
       rendering,
     ),
   }
@@ -85,16 +83,23 @@ function toVisibleChapters(page: SnapshotOf<'page'>) {
  * Home from its documents (pure): the visible chapters in page order with
  * their copy in the first asked locale the page has, the Block faces and
  * settings of the scene, and what each chapter's source brings. Missing
- * while the page or the scene is not there.
+ * while the page, the scene or the Profile is not there.
  */
 export function composeHomeView(
   sources: HomeSources,
   rendering: HomeRendering,
 ): HomeView {
-  const { page, scene } = sources
+  const { page, scene, profile } = sources
   const pageCopy =
     page === null ? null : pickFirstTranslation(page.content, rendering.locales)
-  if (page === null || scene === null || pageCopy === null) {
+  // The hero and the contacts are the Profile's: without it Home would show
+  // made-up defaults ("not available", no email), so it is missing too.
+  if (
+    page === null ||
+    scene === null ||
+    profile === null ||
+    pageCopy === null
+  ) {
     return { status: 'missing' }
   }
   const faces = toHomeFaces(scene, sources, rendering)
@@ -114,6 +119,7 @@ export function composeHomeView(
           toEmptyChapterContent(chapter.key),
         {
           sources,
+          profile,
           faces,
           blockPose: blockPoses[chapterIndex] ?? STILL_MOTION_POSE,
         },

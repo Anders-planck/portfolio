@@ -1,4 +1,8 @@
-import type { HomeChapter, ReadyHome } from './home-query-options'
+import type {
+  HomeChapter,
+  HomeEditorLimits,
+  ReadyHome,
+} from './home-query-options'
 
 /** Plain rendered prose, as Convex sends text with no metric in it. */
 export function toRenderedText(text: string) {
@@ -128,4 +132,19 @@ export const READY_HOME: ReadyHome = {
       afterTurnDeg: 6,
     },
   },
+}
+
+/** The limits `home.getEditorLimits` answers (the server's `page.ts`, `scene.ts`). */
+export const HOME_EDITOR_LIMITS: HomeEditorLimits = {
+  scrollShare: { min: 1, max: 100 },
+  scene: {
+    year: { min: 1990, max: 2099 },
+    turnDeg: { min: -360, max: 360 },
+    scale: { min: 0.3, max: 1.5 },
+    pitchLimitDeg: { min: 0, max: 40 },
+    yawDeg: { min: 0, max: 45 },
+    pitchDeg: { min: 0, max: 20 },
+    afterTurnDeg: { min: 0, max: 20 },
+  },
+  slabCount: 5,
 }

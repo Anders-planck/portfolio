@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
 import type { ChapterFields } from '../../entities/page/page-draft'
 import { ChapterEditor } from './chapter-editor'
 import { PAGE_CONTENT } from './page-editor.fixture'
@@ -29,6 +30,7 @@ function renderChapter(chapter: ChapterFields = AI_CHAPTER) {
       chapter={chapter}
       copy={copy}
       scrollRange={{ start: 53, end: 69 }}
+      limits={HOME_EDITOR_LIMITS}
       canMoveUp
       canMoveDown
       onChapterChange={onChapterChange}
@@ -79,6 +81,12 @@ test('the move buttons step the chapter up and down', () => {
   )
 
   expect(onMove.mock.calls).toEqual([[-1], [1]])
+})
+
+test('the projects source names how many slabs the gallery shows', () => {
+  renderChapter({ ...AI_CHAPTER, source: 'projects' })
+
+  expect(screen.getAllByText('Progetti · primi 5').length).toBeGreaterThan(0)
 })
 
 test('only a chapter with its own copy has the points', () => {

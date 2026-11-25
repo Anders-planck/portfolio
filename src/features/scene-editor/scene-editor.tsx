@@ -1,6 +1,7 @@
 import { VStack } from '@astryxdesign/core/Stack'
 import { useState } from 'react'
 
+import type { HomeEditorLimits } from '../../entities/home/home-query-options'
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
 import {
   type ChapterMotion,
@@ -46,12 +47,15 @@ export function SceneEditor({
   initialContent,
   projects,
   chapters,
+  limits,
   onEdit,
 }: {
   initialFields: SceneFields
   initialContent: SceneContent
   projects: readonly ProjectChoice[]
   chapters: readonly SceneChapter[]
+  /** The limits saving checks (`home.getEditorLimits`). */
+  limits: HomeEditorLimits['scene']
   onEdit: (edit: SceneEdit) => void
 }) {
   const [fields, setFields] = useState(initialFields)
@@ -95,11 +99,13 @@ export function SceneEditor({
         faces={fields.faces}
         labels={labels}
         projects={projects}
+        yearLimits={limits.year}
         onFaceChange={editFace}
         onLabelChange={editLabel}
       />
       <SceneMotionEditor
         motions={motions}
+        limits={limits}
         chapterNames={Object.fromEntries(
           chapters.map((chapter) => [chapter.key, chapter.name]),
         )}
@@ -113,7 +119,11 @@ export function SceneEditor({
           })
         }}
       />
-      <SceneBlockSettingsEditor settings={fields} onChange={editFields} />
+      <SceneBlockSettingsEditor
+        settings={fields}
+        limits={limits}
+        onChange={editFields}
+      />
     </VStack>
   )
 }
