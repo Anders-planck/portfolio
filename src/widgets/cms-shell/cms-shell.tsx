@@ -25,6 +25,12 @@ const CONTENT_SCREENS: readonly CmsScreen[] = [
   { href: `${CMS_PATHNAME}/profilo`, label: NAVIGATION_COPY.profile },
 ]
 
+/** CMS screens of the Sito group (mockups `cms-pagine`, `cms-scena`). */
+const SITE_SCREENS: readonly CmsScreen[] = [
+  { href: `${CMS_PATHNAME}/pagine`, label: NAVIGATION_COPY.pages },
+  { href: `${CMS_PATHNAME}/scena`, label: NAVIGATION_COPY.scene },
+]
+
 /** CMS screens of the Qualità group (mockup `cms-fonti`). */
 const QUALITY_SCREENS: readonly CmsScreen[] = [
   { href: `${CMS_PATHNAME}/fonti`, label: NAVIGATION_COPY.sources },
@@ -56,6 +62,14 @@ export function CmsShell({ children }: { children: ReactNode }) {
             ))}
           </SideNavSection>
           <SideNavSection title={NAVIGATION_COPY.site}>
+            {SITE_SCREENS.map((screen) => (
+              <SideNavItem
+                key={screen.href}
+                label={screen.label}
+                href={screen.href}
+                isSelected={pathname === screen.href}
+              />
+            ))}
             <SideNavItem label={NAVIGATION_COPY.viewSite} href="/" />
           </SideNavSection>
           <SideNavSection title={NAVIGATION_COPY.quality}>

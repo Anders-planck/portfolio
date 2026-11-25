@@ -4,10 +4,26 @@ import { v } from 'convex/values'
 import { appearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {
+  milestoneContentFieldsValidator,
+  milestoneFieldsValidator,
+} from './model/content/milestone'
+import {
+  chapterContentFieldsValidator,
+  chapterFieldsValidator,
+} from './model/content/page'
+import {
   profileContentFieldsValidator,
   profileFieldsValidator,
 } from './model/content/profile'
+import {
+  projectContentFieldsValidator,
+  projectFieldsValidator,
+} from './model/content/project'
 import { releaseValidator } from './model/content/releases'
+import {
+  sceneContentFieldsValidator,
+  sceneFieldsValidator,
+} from './model/content/scene'
 import {
   collectionValidator,
   snapshotValidator,
@@ -40,6 +56,66 @@ export default defineSchema({
     ...profileContentFieldsValidator.fields,
     updatedAt: v.number(),
   }).index('by_profile_and_locale', ['profileId', 'locale']),
+
+  /** Page draft (an immersive page): its revision; chapters hang off it. */
+  pages: defineTable({
+    key: v.string(),
+    /** Moves on every save (of the chapter list or any chapter's copy). */
+    revision: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
+
+  /** Page draft: one row per chapter, in page order. */
+  chapters: defineTable({
+    pageId: v.id('pages'),
+    order: v.number(),
+    ...chapterFieldsValidator.fields,
+    updatedAt: v.number(),
+  }).index('by_page_and_order', ['pageId', 'order']),
+
+  /** Page draft: one chapter's copy in one locale. */
+  chapterContent: defineTable({
+    chapterId: v.id('chapters'),
+    locale: localeValidator,
+    ...chapterContentFieldsValidator.omit('chapterKey').fields,
+    updatedAt: v.number(),
+  }).index('by_chapter_and_locale', ['chapterId', 'locale']),
+
+  // Scene, project and milestone drafts keep their (small) per-locale
+  // content in the document row.
+
+  /** Scene draft (the Block of an immersive page). */
+  scenes: defineTable({
+    key: v.string(),
+    ...sceneFieldsValidator.fields,
+    content: v.array(
+      sceneContentFieldsValidator.extend({ locale: localeValidator }),
+    ),
+    revision: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
+
+  /** Project draft: the part Home's slabs and faces need (ticket 09 grows it). */
+  projects: defineTable({
+    key: v.string(),
+    ...projectFieldsValidator.fields,
+    content: v.array(
+      projectContentFieldsValidator.extend({ locale: localeValidator }),
+    ),
+    revision: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
+
+  /** Milestone draft: the part the Home timeline needs (ticket 10 grows it). */
+  milestones: defineTable({
+    key: v.string(),
+    ...milestoneFieldsValidator.fields,
+    content: v.array(
+      milestoneContentFieldsValidator.extend({ locale: localeValidator }),
+    ),
+    revision: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
 
   /** Immutable snapshot of one document (all locales), written by publish. */
   versions: defineTable({

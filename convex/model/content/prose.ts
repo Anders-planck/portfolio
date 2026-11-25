@@ -1,11 +1,12 @@
 import type { Locale } from './locales'
 import { pickProfileContentFields } from './profile'
-import type { Snapshot } from './snapshot'
+import type { Snapshot, SnapshotOf } from './snapshot'
 
 /**
  * The prose fields of a document: the copy a visitor reads, where figures
- * must be metric references (ADR 0004). Addresses (email, link targets) and
- * dedicated date or period fields are not prose, so they are never listed.
+ * must be metric references (ADR 0004). Addresses (email, link targets),
+ * settings (scroll shares, angles) and dedicated date or period fields (a
+ * face's year, a milestone's dates) are not prose, so they are never listed.
  */
 
 export interface ProseField {
@@ -14,9 +15,37 @@ export interface ProseField {
   text: string
 }
 
-// Profile is the only collection; a new member of `Snapshot` stops this from
-// typechecking until its prose fields are listed here.
+// A new member of `Snapshot` stops this from typechecking until its prose
+// fields are listed here.
 export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
+  switch (snapshot.collection) {
+    case 'profile':
+      return toProfileProseFields(snapshot)
+    case 'page':
+      return toPageProseFields(snapshot)
+    case 'scene':
+      return snapshot.content.flatMap(({ locale, faces }) =>
+        faces.map(({ faceKey, label }) => ({
+          field: `faces.${faceKey}.label`,
+          locale,
+          text: label,
+        })),
+      )
+    case 'project':
+      return snapshot.content.flatMap(({ locale, title, line }) => [
+        { field: 'title', locale, text: title },
+        { field: 'line', locale, text: line },
+      ])
+    case 'milestone':
+      return snapshot.content.map(({ locale, title }) => ({
+        field: 'title',
+        locale,
+        text: title,
+      }))
+  }
+}
+
+function toProfileProseFields(snapshot: SnapshotOf<'profile'>): ProseField[] {
   const { name, skills, links } = snapshot.fields
   const shared: ProseField[] = [
     { field: 'name', locale: null, text: name },
@@ -39,4 +68,27 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
     })),
   )
   return [...shared, ...localized]
+}
+
+function toPageProseFields(snapshot: SnapshotOf<'page'>): ProseField[] {
+  return snapshot.content.flatMap(({ locale, chapters }) =>
+    chapters.flatMap(({ chapterKey, eyebrow, title, body, points, ctas }) => {
+      const prefix = `chapters.${chapterKey}`
+      return [
+        { field: `${prefix}.eyebrow`, locale, text: eyebrow },
+        { field: `${prefix}.title`, locale, text: title },
+        { field: `${prefix}.body`, locale, text: body },
+        ...points.map((text, position) => ({
+          field: `${prefix}.points.${String(position)}`,
+          locale,
+          text,
+        })),
+        ...ctas.map((cta, position) => ({
+          field: `${prefix}.ctas.${String(position)}.label`,
+          locale,
+          text: cta.label,
+        })),
+      ]
+    }),
+  )
 }

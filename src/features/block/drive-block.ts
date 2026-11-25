@@ -1,4 +1,5 @@
 import type { BlockPose } from './block-pose'
+import type { BlockSettings } from './block-settings'
 import {
   type BlockMotionState,
   toBlockTransform,
@@ -20,6 +21,8 @@ export interface BlockElements {
 export interface BlockDriveOptions {
   /** The pose the scroll gives the Block now; read once per frame. */
   readScrollPose: () => BlockPose
+  /** The scene's settings now (tilt, pointer follow, drag); read when used. */
+  readSettings: () => BlockSettings
   /** Called when another face comes to the front, never per frame otherwise. */
   onFrontFaceChange: (frontFaceIndex: number) => void
 }
@@ -47,7 +50,7 @@ function toViewportPointerFromEvent(event: PointerEvent): ViewportPointer {
  */
 export function driveBlock(
   { dragArea, block }: BlockElements,
-  { readScrollPose, onFrontFaceChange }: BlockDriveOptions,
+  { readScrollPose, readSettings, onFrontFaceChange }: BlockDriveOptions,
 ): BlockDrive {
   let pendingFrameId = 0
   let frontFaceIndex: number | undefined
@@ -63,7 +66,10 @@ export function driveBlock(
   const draw = () => {
     pendingFrameId = 0
     const scrollPose = readScrollPose()
-    block.style.transform = toBlockTransform({ ...motion, scrollPose })
+    block.style.transform = toBlockTransform(
+      { ...motion, scrollPose },
+      readSettings(),
+    )
     const front = toFrontFaceIndex(scrollPose.yawDeg + motion.turnYawDeg)
     if (front !== frontFaceIndex) {
       frontFaceIndex = front
@@ -94,6 +100,7 @@ export function driveBlock(
     { dragArea, block },
     {
       readTurnYawDeg: () => motion.turnYawDeg,
+      readDragSettings: () => readSettings().drag,
       onDragMove: ({ turnYawDeg, dragPitchDeg }) => {
         motion.turnYawDeg = turnYawDeg
         motion.dragPitchDeg = dragPitchDeg

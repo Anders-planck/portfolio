@@ -1,0 +1,174 @@
+import { FormLayout } from '@astryxdesign/core/FormLayout'
+import { Heading } from '@astryxdesign/core/Heading'
+import { NumberInput } from '@astryxdesign/core/NumberInput'
+import { Section } from '@astryxdesign/core/Section'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl'
+import { VStack } from '@astryxdesign/core/Stack'
+import { Switch } from '@astryxdesign/core/Switch'
+import { Text } from '@astryxdesign/core/Text'
+
+import type { SceneFields } from '../../entities/scene/scene-draft'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+
+const SCENE_COPY = CMS_MESSAGES.scene
+
+const SIZES = ['small', 'medium', 'large'] as const
+const PERSPECTIVES = ['normal', 'midrange', 'distant'] as const
+const TILTS_DEG = [0, 7, 14, 21, 28] as const
+
+/** The Block settings this editor changes. */
+type BlockSettingsFields = Pick<
+  SceneFields,
+  'size' | 'perspective' | 'tiltDeg' | 'drag' | 'pointerFollow'
+>
+
+function pickStep<Step extends string | number>(
+  steps: readonly Step[],
+  value: string,
+): Step | undefined {
+  return steps.find((step) => String(step) === value)
+}
+
+function StepControl<Step extends string | number>({
+  label,
+  steps,
+  value,
+  toStepLabel,
+  onChange,
+}: {
+  label: string
+  steps: readonly Step[]
+  value: Step
+  toStepLabel: (step: Step) => string
+  onChange: (step: Step) => void
+}) {
+  return (
+    <VStack gap={2}>
+      <Text type="label">{label}</Text>
+      <SegmentedControl
+        label={label}
+        value={String(value)}
+        onChange={(selected) => {
+          const step = pickStep(steps, selected)
+          if (step !== undefined) {
+            onChange(step)
+          }
+        }}
+      >
+        {steps.map((step) => (
+          <SegmentedControlItem
+            key={step}
+            value={String(step)}
+            label={toStepLabel(step)}
+          />
+        ))}
+      </SegmentedControl>
+    </VStack>
+  )
+}
+
+/**
+ * The Block's measures and how the reader moves it: size, perspective and
+ * rest tilt as steps of the theme (resolution 22), drag with its tip limit,
+ * and how far it follows the mouse (never on touch or with reduced motion).
+ */
+export function SceneBlockSettingsEditor({
+  settings,
+  onChange,
+}: {
+  settings: BlockSettingsFields
+  onChange: (edit: Partial<BlockSettingsFields>) => void
+}) {
+  const { drag, pointerFollow } = settings
+  const editPointer = (edit: Partial<SceneFields['pointerFollow']>) => {
+    onChange({ pointerFollow: { ...pointerFollow, ...edit } })
+  }
+  return (
+    <Section>
+      <FormLayout>
+        <Heading level={2}>{SCENE_COPY.measuresSection}</Heading>
+        <StepControl
+          label={SCENE_COPY.size}
+          steps={SIZES}
+          value={settings.size}
+          toStepLabel={(size) => SCENE_COPY.sizes[size]}
+          onChange={(size) => {
+            onChange({ size })
+          }}
+        />
+        <StepControl
+          label={SCENE_COPY.perspective}
+          steps={PERSPECTIVES}
+          value={settings.perspective}
+          toStepLabel={(perspective) => SCENE_COPY.perspectives[perspective]}
+          onChange={(perspective) => {
+            onChange({ perspective })
+          }}
+        />
+        <StepControl
+          label={SCENE_COPY.tilt}
+          steps={TILTS_DEG}
+          value={settings.tiltDeg}
+          toStepLabel={(tiltDeg) => SCENE_COPY.tiltStep(String(tiltDeg))}
+          onChange={(tiltDeg) => {
+            onChange({ tiltDeg })
+          }}
+        />
+        <Heading level={2}>{SCENE_COPY.interactionSection}</Heading>
+        <Switch
+          label={SCENE_COPY.dragEnabled}
+          value={drag.isEnabled}
+          onChange={(isEnabled) => {
+            onChange({ drag: { ...drag, isEnabled } })
+          }}
+        />
+        <NumberInput
+          label={SCENE_COPY.dragPitchLimit}
+          value={drag.pitchLimitDeg}
+          min={0}
+          max={40}
+          onChange={(pitchLimitDeg) => {
+            onChange({ drag: { ...drag, pitchLimitDeg } })
+          }}
+        />
+        <Switch
+          label={SCENE_COPY.pointerEnabled}
+          value={pointerFollow.isEnabled}
+          onChange={(isEnabled) => {
+            editPointer({ isEnabled })
+          }}
+        />
+        <NumberInput
+          label={SCENE_COPY.pointerYaw}
+          value={pointerFollow.yawDeg}
+          min={0}
+          max={45}
+          onChange={(yawDeg) => {
+            editPointer({ yawDeg })
+          }}
+        />
+        <NumberInput
+          label={SCENE_COPY.pointerPitch}
+          value={pointerFollow.pitchDeg}
+          min={0}
+          max={20}
+          onChange={(pitchDeg) => {
+            editPointer({ pitchDeg })
+          }}
+        />
+        <NumberInput
+          label={SCENE_COPY.pointerAfterTurn}
+          value={pointerFollow.afterTurnDeg}
+          min={0}
+          max={20}
+          onChange={(afterTurnDeg) => {
+            editPointer({ afterTurnDeg })
+          }}
+        />
+      </FormLayout>
+    </Section>
+  )
+}

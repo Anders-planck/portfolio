@@ -2,17 +2,21 @@ import { v } from 'convex/values'
 
 import { internalMutation } from './_generated/server'
 import { publishSeedProfileOnce } from './model/content/seed'
+import { publishSeedHomeOnce } from './model/home/seed'
 import { seedMetricsOnce } from './model/metrics/seed'
 
 /**
- * Publishes the seed profile. Run with `bunx convex run seed:publishSeedProfile`;
- * it does nothing once a profile has been published, so retries are safe.
+ * Publishes the seed content: the Profile, then Home (its page, scene,
+ * projects and milestones). Run with `bunx convex run seed:publishSeedContent`;
+ * each part does nothing once it has been published, so retries are safe.
  */
-export const publishSeedProfile = internalMutation({
+export const publishSeedContent = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    await publishSeedProfileOnce(ctx, Date.now())
+    const now = Date.now()
+    await publishSeedProfileOnce(ctx, now)
+    await publishSeedHomeOnce(ctx, now)
     return null
   },
 })

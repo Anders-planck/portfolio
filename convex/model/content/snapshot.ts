@@ -1,14 +1,45 @@
-import { type Infer, v } from 'convex/values'
+import {
+  type GenericValidator,
+  type Infer,
+  type PropertyValidators,
+  v,
+} from 'convex/values'
 
 import { type Locale, localeValidator } from './locales'
+import {
+  milestoneContentFieldsValidator,
+  milestoneFieldsValidator,
+  pickMilestoneContentFields,
+} from './milestone'
+import {
+  pageContentFieldsValidator,
+  pageFieldsValidator,
+  pickPageContentFields,
+} from './page'
 import {
   pickProfileContentFields,
   profileContentFieldsValidator,
   profileFieldsValidator,
 } from './profile'
+import {
+  pickProjectContentFields,
+  projectContentFieldsValidator,
+  projectFieldsValidator,
+} from './project'
+import {
+  pickSceneContentFields,
+  sceneContentFieldsValidator,
+  sceneFieldsValidator,
+} from './scene'
 
 /** Collections the store knows. Each one adds a literal and a snapshot shape. */
-export const collectionValidator = v.union(v.literal('profile'))
+export const collectionValidator = v.union(
+  v.literal('profile'),
+  v.literal('page'),
+  v.literal('scene'),
+  v.literal('project'),
+  v.literal('milestone'),
+)
 export type Collection = Infer<typeof collectionValidator>
 
 // Read from the validator, so a new collection literal is enough.
@@ -38,42 +69,160 @@ export const reviewedDraftValidator = documentRefValidator.extend({
 export type ReviewedDraft = Infer<typeof reviewedDraftValidator>
 
 /**
+ * A collection's snapshot: its literal, its shared fields and one content
+ * record per locale. Built per collection so the union stays discriminated.
+ */
+function toSnapshotShape<
+  C extends Collection,
+  Fields extends GenericValidator,
+  Content extends PropertyValidators,
+>(collection: C, fields: Fields, content: Content) {
+  return v.object({
+    collection: v.literal(collection),
+    key: v.string(),
+    fields,
+    content: v.array(v.object({ ...content, locale: localeValidator })),
+  })
+}
+
+/** A collection's document as one locale sees it (null: no content there). */
+function toLocalizedShape<
+  C extends Collection,
+  Fields extends GenericValidator,
+  Content extends GenericValidator,
+>(collection: C, fields: Fields, content: Content) {
+  return v.object({
+    collection: v.literal(collection),
+    key: v.string(),
+    locale: localeValidator,
+    fields,
+    content: v.union(content, v.null()),
+  })
+}
+
+/**
  * A whole document at one point in time: shared fields plus every locale.
  * Versions store it, rules read it, preview and the public site render it.
  */
 export const snapshotValidator = v.union(
-  v.object({
-    collection: v.literal('profile'),
-    key: v.string(),
-    fields: profileFieldsValidator,
-    content: v.array(
-      profileContentFieldsValidator.extend({ locale: localeValidator }),
-    ),
-  }),
+  toSnapshotShape(
+    'profile',
+    profileFieldsValidator,
+    profileContentFieldsValidator.fields,
+  ),
+  toSnapshotShape(
+    'page',
+    pageFieldsValidator,
+    pageContentFieldsValidator.fields,
+  ),
+  toSnapshotShape(
+    'scene',
+    sceneFieldsValidator,
+    sceneContentFieldsValidator.fields,
+  ),
+  toSnapshotShape(
+    'project',
+    projectFieldsValidator,
+    projectContentFieldsValidator.fields,
+  ),
+  toSnapshotShape(
+    'milestone',
+    milestoneFieldsValidator,
+    milestoneContentFieldsValidator.fields,
+  ),
 )
 export type Snapshot = Infer<typeof snapshotValidator>
+export type SnapshotOf<C extends Collection> = Extract<
+  Snapshot,
+  { collection: C }
+>
 
 /** One document as one locale sees it; `content` is null if that locale has none. */
 export const localizedDocumentValidator = v.union(
-  v.object({
-    collection: v.literal('profile'),
-    key: v.string(),
-    locale: localeValidator,
-    fields: profileFieldsValidator,
-    content: v.union(profileContentFieldsValidator, v.null()),
-  }),
+  toLocalizedShape(
+    'profile',
+    profileFieldsValidator,
+    profileContentFieldsValidator,
+  ),
+  toLocalizedShape('page', pageFieldsValidator, pageContentFieldsValidator),
+  toLocalizedShape('scene', sceneFieldsValidator, sceneContentFieldsValidator),
+  toLocalizedShape(
+    'project',
+    projectFieldsValidator,
+    projectContentFieldsValidator,
+  ),
+  toLocalizedShape(
+    'milestone',
+    milestoneFieldsValidator,
+    milestoneContentFieldsValidator,
+  ),
 )
 export type LocalizedDocument = Infer<typeof localizedDocumentValidator>
+
+/** The content record of `locale`, or undefined if that locale has none. */
+export function findLocaleRecord<LocaleRecord extends { locale: Locale }>(
+  records: readonly LocaleRecord[],
+  locale: Locale,
+): LocaleRecord | undefined {
+  return records.find((record) => record.locale === locale)
+}
+
+function pickInLocale<LocaleRecord extends { locale: Locale }, Content>(
+  records: readonly LocaleRecord[],
+  locale: Locale,
+  pick: (record: LocaleRecord) => Content,
+): Content | null {
+  const record = findLocaleRecord(records, locale)
+  return record === undefined ? null : pick(record)
+}
 
 export function toLocalizedDocumentFromSnapshot(
   snapshot: Snapshot,
   locale: Locale,
 ): LocalizedDocument {
-  const { collection, key, fields } = snapshot
-  const record = snapshot.content.find((entry) => entry.locale === locale)
-  if (record === undefined) {
-    return { collection, key, locale, fields, content: null }
+  // One case per collection, so each content keeps its own type.
+  switch (snapshot.collection) {
+    case 'profile':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(
+          snapshot.content,
+          locale,
+          pickProfileContentFields,
+        ),
+      }
+    case 'page':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(snapshot.content, locale, pickPageContentFields),
+      }
+    case 'scene':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(snapshot.content, locale, pickSceneContentFields),
+      }
+    case 'project':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(
+          snapshot.content,
+          locale,
+          pickProjectContentFields,
+        ),
+      }
+    case 'milestone':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(
+          snapshot.content,
+          locale,
+          pickMilestoneContentFields,
+        ),
+      }
   }
-  const content = pickProfileContentFields(record)
-  return { collection, key, locale, fields, content }
 }

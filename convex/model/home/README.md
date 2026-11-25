@@ -1,0 +1,28 @@
+# Home
+
+Domain code behind `convex/home.ts`: Home composed from the content store (resolution 4, ADR 0003) into one view the site renders through the immersive engine. The functions there are thin: read, compose, return.
+
+## Flow
+
+- **Read**: `read.ts` `readHomeView` reads the published `page/home`, `scene/home`, `profile/main` and every published `project` and `milestone` (`model/content/pointers.ts`). Preview passes one draft (`getPreview` checks the token first); it replaces that document's published version, or joins Home if it was never published.
+- **Metrics**: the metric keys referenced in all that prose are read once (`model/metrics/readings.ts` `readRenderableMetrics`), so every figure on Home is a rendered `{{m:key}}` (ADR 0004); a key with no verified reading renders `unavailable`, never a number.
+- **Compose** (pure, `compose.ts`): the visible chapters in page order, each with its copy in the first asked locale the page has (`sources.ts` `pickFirstTranslation`; the site sends the page locale, then its fallbacks), its scroll share, its Block pose and what its source brings (`sections.ts`): `profile` (hero heading, subtitle and status from the Profile), `faces`, `projects` (the first five by `order`), `page` (the chapter's points), `milestones` (chronological, a year-only step first in its year), `contacts`. `missing` while the page or the scene is not published.
+- **Block pose**: a chapter holds the turn the chapters before it made (`toBlockPosesFromChapterMotion`), so the Block opens on its first face and each chapter's `turnDeg` plays while the reader scrolls to the next one.
+
+## Files
+
+| File | Owns |
+|---|---|
+| `view.ts` | The view's validators: rendered text, faces, slabs, milestones, sections, chapters, Block settings. |
+| `sources.ts` | The documents Home is made of, the asked locales, picking a translation, rendering prose (pure). |
+| `sections.ts` | What each source brings: faces with their project's colour, slabs, timeline, hero, contacts (pure). |
+| `compose.ts` | The view from the documents, and the Block poses (pure). |
+| `read.ts` | Reading the documents (published, or with a draft for preview) and the metrics. |
+| `seed.ts` | The verified seed Home (mockups), published once. |
+| `home.fixture.ts` | Snapshots for the pure tests. |
+
+## Invariants
+
+- A face's colour is its project's `colorToken`, read at compose time: it is never stored on the face. A face whose project is not published wears `surface`.
+- Every prose field of every Home document goes through the publish rules (`model/content/prose.ts`), so no free numeral reaches Home; figures come only as metric references.
+- Each document falls back on its own; `shownLocale` is the page copy's, which decides the fallback notice.

@@ -1,6 +1,7 @@
-/** The theme colour pairs a face can wear (project colour tokens). */
-export type BlockFaceTone =
-  'surface' | 'accent' | 'blue' | 'teal' | 'orange' | 'yellow'
+import type { ProjectColorToken } from '../../entities/project/project-color'
+
+/** The theme colour pair a face wears: its project's colour. */
+export type BlockFaceTone = ProjectColorToken
 
 /** One Face of the Block, as the page gives it. */
 export interface BlockFace {

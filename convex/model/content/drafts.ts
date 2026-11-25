@@ -1,16 +1,37 @@
 import { type Infer, v } from 'convex/values'
 
-import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { type Locale, LOCALES, localeValidator } from './locales'
+import type { Locale } from './locales'
 import {
-  EMPTY_PROFILE_CONTENT_FIELDS,
-  EMPTY_PROFILE_FIELDS,
-  pickProfileContentFields,
-  type ProfileContentFields,
-  profileContentFieldsValidator,
-  profileFieldsValidator,
-} from './profile'
+  findMilestoneDraft,
+  milestoneDraftEditValidator,
+  readMilestoneDraftSnapshot,
+  saveMilestoneDraftEdit,
+} from './milestonedraft'
+import {
+  findPageDraft,
+  pageDraftEditValidator,
+  readPageDraftSnapshot,
+  savePageDraftEdit,
+} from './pagedraft'
+import {
+  findProfileDraft,
+  profileDraftEditValidator,
+  readProfileDraftSnapshot,
+  saveProfileDraftEdit,
+} from './profiledraft'
+import {
+  findProjectDraft,
+  projectDraftEditValidator,
+  readProjectDraftSnapshot,
+  saveProjectDraftEdit,
+} from './projectdraft'
+import {
+  findSceneDraft,
+  readSceneDraftSnapshot,
+  saveSceneDraftEdit,
+  sceneDraftEditValidator,
+} from './scenedraft'
 import {
   type DocumentRef,
   localizedDocumentValidator,
@@ -18,90 +39,87 @@ import {
   toLocalizedDocumentFromSnapshot,
 } from './snapshot'
 
-/** A document has at most one content record per site locale. */
-const MAX_LOCALE_RECORDS = LOCALES.length
-
 /**
- * A live-save edit to one document: some shared fields and/or some fields of
- * one locale. Unknown documents and locales start from empty values.
- * (Function args must be one object, so new collections widen `collection`,
- * `fields` and `localeEdit` rather than adding union members.)
+ * Drafts of every collection: the one entry point the content store writes
+ * and reads them through; each collection keeps its tables in its own
+ * module (`profiledraft.ts`, `pagedraft.ts`, …).
  */
-export const draftEditValidator = v.object({
-  collection: v.literal('profile'),
-  key: v.string(),
-  fields: v.optional(profileFieldsValidator.partial()),
-  localeEdit: v.optional(
-    v.object({
-      locale: localeValidator,
-      content: profileContentFieldsValidator.partial(),
-    }),
-  ),
-})
+
+/** A live-save edit to one document, tagged with its collection. */
+export const draftEditValidator = v.union(
+  profileDraftEditValidator,
+  pageDraftEditValidator,
+  sceneDraftEditValidator,
+  projectDraftEditValidator,
+  milestoneDraftEditValidator,
+)
 export type DraftEdit = Infer<typeof draftEditValidator>
 
 /** Applies a live-save edit to the draft, creating the document if needed. */
-export async function saveDraftEdit(
+export function saveDraftEdit(
   ctx: MutationCtx,
   edit: DraftEdit,
   savedAt: number,
-) {
-  const profile = await findOrCreateProfile(ctx, edit.key, savedAt)
-  // Every save moves the revision, so publish can tell whether the draft the
-  // owner reviewed is still the current one.
-  const revision = profile.revision + 1
-  await ctx.db.patch(profile._id, {
-    ...edit.fields,
-    revision,
-    updatedAt: savedAt,
-  })
-  if (edit.localeEdit !== undefined) {
-    await saveProfileContent(ctx, {
-      profileId: profile._id,
-      ...edit.localeEdit,
-      savedAt,
-    })
+): Promise<{ revision: number }> {
+  switch (edit.collection) {
+    case 'profile':
+      return saveProfileDraftEdit(ctx, edit, savedAt)
+    case 'page':
+      return savePageDraftEdit(ctx, edit, savedAt)
+    case 'scene':
+      return saveSceneDraftEdit(ctx, edit, savedAt)
+    case 'project':
+      return saveProjectDraftEdit(ctx, edit, savedAt)
+    case 'milestone':
+      return saveMilestoneDraftEdit(ctx, edit, savedAt)
   }
-  return { revision }
+}
+
+/** The draft row of a document: its revision (moves on every save) and save time. */
+export function findDraftHead(
+  ctx: QueryCtx,
+  { collection, key }: DocumentRef,
+): Promise<{ revision: number; updatedAt: number } | null> {
+  switch (collection) {
+    case 'profile':
+      return findProfileDraft(ctx, key)
+    case 'page':
+      return findPageDraft(ctx, key)
+    case 'scene':
+      return findSceneDraft(ctx, key)
+    case 'project':
+      return findProjectDraft(ctx, key)
+    case 'milestone':
+      return findMilestoneDraft(ctx, key)
+  }
 }
 
 /** The revision of a document's draft (moves on every save), or null. */
 export async function readDraftRevision(
   ctx: QueryCtx,
-  { key }: DocumentRef,
+  ref: DocumentRef,
 ): Promise<number | null> {
-  const profile = await findProfile(ctx, key)
-  return profile === null ? null : profile.revision
+  const head = await findDraftHead(ctx, ref)
+  return head === null ? null : head.revision
 }
 
 /** The current draft of a document as a snapshot, or null if it has none. */
-export async function readDraftSnapshot(
+export function readDraftSnapshot(
   ctx: QueryCtx,
   { collection, key }: DocumentRef,
 ): Promise<Snapshot | null> {
-  const profile = await findProfile(ctx, key)
-  if (profile === null) {
-    return null
+  switch (collection) {
+    case 'profile':
+      return readProfileDraftSnapshot(ctx, key)
+    case 'page':
+      return readPageDraftSnapshot(ctx, key)
+    case 'scene':
+      return readSceneDraftSnapshot(ctx, key)
+    case 'project':
+      return readProjectDraftSnapshot(ctx, key)
+    case 'milestone':
+      return readMilestoneDraftSnapshot(ctx, key)
   }
-  const records = await ctx.db
-    .query('profileContent')
-    .withIndex('by_profile_and_locale', (query) =>
-      query.eq('profileId', profile._id),
-    )
-    .take(MAX_LOCALE_RECORDS)
-  const { name, email, links, isAvailable, skills } = profile
-  return {
-    collection,
-    key,
-    fields: { name, email, links, isAvailable, skills },
-    content: records.map(toSnapshotContentFromProfileContent),
-  }
-}
-
-function toSnapshotContentFromProfileContent(
-  record: Doc<'profileContent'>,
-): Snapshot['content'][number] {
-  return { locale: record.locale, ...pickProfileContentFields(record) }
 }
 
 /**
@@ -131,98 +149,4 @@ export async function readDraftPreview(
     status: 'ready',
     document: toLocalizedDocumentFromSnapshot(snapshot, target.locale),
   }
-}
-
-/**
- * What the CMS editor opens: the draft in one locale, starting from empty
- * values where nothing is saved yet. `revision` and `savedAt` are null
- * before the document's first save (there is nothing to publish).
- */
-export const editableDraftValidator = v.object({
-  revision: v.union(v.number(), v.null()),
-  savedAt: v.union(v.number(), v.null()),
-  fields: profileFieldsValidator,
-  content: profileContentFieldsValidator,
-})
-export type EditableDraft = Infer<typeof editableDraftValidator>
-
-export async function readEditableDraft(
-  ctx: QueryCtx,
-  target: DocumentRef & { locale: Locale },
-): Promise<EditableDraft> {
-  const profile = await findProfile(ctx, target.key)
-  const snapshot = await readDraftSnapshot(ctx, target)
-  if (profile === null || snapshot === null) {
-    return {
-      revision: null,
-      savedAt: null,
-      fields: EMPTY_PROFILE_FIELDS,
-      content: EMPTY_PROFILE_CONTENT_FIELDS,
-    }
-  }
-  const { fields, content } = toLocalizedDocumentFromSnapshot(
-    snapshot,
-    target.locale,
-  )
-  return {
-    revision: profile.revision,
-    savedAt: profile.updatedAt,
-    fields,
-    content: content ?? EMPTY_PROFILE_CONTENT_FIELDS,
-  }
-}
-
-function findProfile(ctx: QueryCtx, key: string) {
-  return ctx.db
-    .query('profile')
-    .withIndex('by_key', (query) => query.eq('key', key))
-    .unique()
-}
-
-async function findOrCreateProfile(
-  ctx: MutationCtx,
-  key: string,
-  savedAt: number,
-) {
-  const existing = await findProfile(ctx, key)
-  if (existing !== null) {
-    return existing
-  }
-  const profile = {
-    key,
-    ...EMPTY_PROFILE_FIELDS,
-    revision: 0,
-    updatedAt: savedAt,
-  }
-  const profileId = await ctx.db.insert('profile', profile)
-  return { _id: profileId, ...profile }
-}
-
-async function saveProfileContent(
-  ctx: MutationCtx,
-  edit: {
-    profileId: Id<'profile'>
-    locale: Locale
-    content: Partial<ProfileContentFields>
-    savedAt: number
-  },
-) {
-  const { profileId, locale, content, savedAt } = edit
-  const record = await ctx.db
-    .query('profileContent')
-    .withIndex('by_profile_and_locale', (query) =>
-      query.eq('profileId', profileId).eq('locale', locale),
-    )
-    .unique()
-  if (record !== null) {
-    await ctx.db.patch(record._id, { ...content, updatedAt: savedAt })
-    return
-  }
-  await ctx.db.insert('profileContent', {
-    profileId,
-    locale,
-    ...EMPTY_PROFILE_CONTENT_FIELDS,
-    ...content,
-    updatedAt: savedAt,
-  })
 }

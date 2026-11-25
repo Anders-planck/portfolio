@@ -27,7 +27,13 @@ export const MESSAGES_EN: Messages = {
     description: 'Menus and navigation stay in the language you chose.',
   },
   home: {
-    emptyTitle: 'The profile is not published yet.',
+    emptyTitle: 'The home page is not published yet.',
+  },
+  homePreview: {
+    title: 'Home preview',
+  },
+  metric: {
+    unavailable: 'n/a',
   },
   pageError: {
     title: 'Something went wrong.',
@@ -41,13 +47,13 @@ export const MESSAGES_EN: Messages = {
     nextChapter: 'Next chapter',
     stageHint: 'Drag the block to turn it · scroll to change chapter',
     blockLabel: 'Block',
-    blockKeyboardHint: 'Left and right arrows turn the block.',
+    blockKeyboardHint:
+      'Press a face to bring it to the front; the left and right arrows turn the block.',
     blockCursorLabel: 'Drag',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>
       `${chapterNumber} / ${lastChapterNumber} · ${eyebrow}`,
-    frontFace: (faceNumber, faceLabel) => `${faceNumber} · ${faceLabel}`,
   },
   immersiveDemo: {
     title: 'Immersive engine demo',

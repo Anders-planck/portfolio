@@ -6,6 +6,10 @@ import {
   type BlockPose,
   FRONT_BLOCK_POSE,
 } from '../../features/block/block-pose'
+import {
+  type BlockSettings,
+  DEFAULT_BLOCK_SETTINGS,
+} from '../../features/block/block-settings'
 import { ChapterSection } from './chapter-section'
 import { keepReadingPosition } from './keep-reading-position'
 import type { StageChapter } from './stage-chapter'
@@ -29,9 +33,12 @@ import { useImmersiveLayout } from './use-immersive-layout'
 export function Stage({
   chapters,
   faces,
+  blockSettings = DEFAULT_BLOCK_SETTINGS,
 }: {
   chapters: readonly StageChapter[]
   faces: BlockFaces
+  /** The scene's Block settings (cms-scena); the mockup's by default. */
+  blockSettings?: BlockSettings
 }) {
   const isImmersive = useImmersiveLayout()
   const stageRef = useRef<HTMLElement>(null)
@@ -86,6 +93,7 @@ export function Stage({
       <StageScene
         chapters={chapters}
         faces={faces}
+        blockSettings={blockSettings}
         activeChapterIndex={activeChapterIndex}
         readScrollPose={isImmersive ? readScrollPose : undefined}
         onGoToChapter={goToChapter}

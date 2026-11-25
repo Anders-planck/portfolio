@@ -4,7 +4,12 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 
 ## Flow
 
-- **Draft**: `saveDraft` → `drafts.ts` `saveDraftEdit` patches the per-collection draft tables (`profile` from `fields`, `profileContent` per locale from `localeEdit`), creating them from empty values on the first edit.
+- **Draft**: `saveDraft({ edit })` → `drafts.ts` `saveDraftEdit`, which hands the edit to its collection's draft module (`edit.collection`), creating the document from empty values on its first edit:
+  - `profiledraft.ts`: `profile` from `fields`, `profileContent` per locale from `localeEdit` (fields patched one by one);
+  - `pagedraft.ts`: `pages`, one `chapters` row per chapter (the whole list in order: a reorder moves every chapter at once; a chapter left out is deleted with its copy) and `chapterContent` per chapter and locale (the whole copy of the locale);
+  - `scenedraft.ts`, `projectdraft.ts`, `milestonedraft.ts`: one row per document, its small per-locale content kept in the row (`localeedit.ts`).
+  A save the CMS could not have sent (an invalid chapter list, copy for a missing chapter, scene settings out of range) throws and saves nothing.
+- **Editor read**: `getEditableDraft` → `editable.ts` `readEditableDraft`: one document in one locale, empty values before its first save, with the revision publish checks.
 - **Publish**: `publish` → `releases.ts` `publishSelection`: each selected document carries the draft `revision` the owner reviewed (`saveDraft` returns it; every save moves it), and a draft saved since then returns `stale` and writes nothing. Then it reads the selected drafts as snapshots, runs `rules.ts` `PUBLISH_RULES` (a `block` finding returns `blocked` and writes nothing), writes immutable versions (`versions.ts`), records a release and moves the published pointers (`pointers.ts`).
   `limits.ts` refuses a request that is empty, names a document twice, holds more than 100 documents or has a note over 500 characters.
 - **Schedule**: the same call with a future `scheduledAt` freezes the versions now, records a `scheduled` release with each document's current pointer (`expectedPointers`) and schedules `content.publishScheduled`. When it runs: if a pointer moved since (a later publish or rollback), the release becomes `failed` with `{ kind: 'conflict', documents }`; else if a rule blocks, `failed` with `{ kind: 'rules' }`; else `published`. All documents or none.
@@ -17,8 +22,14 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 |---|---|
 | `locales.ts` | Site locales and their guard. |
 | `profile.ts` | Profile fields, per-locale content fields (listed once, in the validator and `pickProfileContentFields`) and their empty values. |
+| `page.ts` | Page collection: chapters (anchor, scroll share, visibility, source) and their copy per locale; the chapter list rule. |
+| `scene.ts` | Scene collection: the Block's faces, size, perspective, tilt, motion per chapter, drag and pointer follow; their limits. |
+| `project.ts`, `milestone.ts` | The parts of projects and milestones Home needs (tickets 09 and 10 grow them). |
+| `profiledraft.ts`, `pagedraft.ts`, `scenedraft.ts`, `projectdraft.ts`, `milestonedraft.ts` | Each collection's draft tables: save, read as a snapshot. |
+| `localeedit.ts` | A locale edit to content kept in the draft row (pure). |
+| `editable.ts` | What a CMS editor opens, for every collection. |
 | `snapshot.ts` | Collections, the snapshot of a whole document, its per-locale view. |
-| `drafts.ts` | Draft writes, draft reads as snapshots, draft reads for preview. |
+| `drafts.ts` | The entry point to every collection's drafts: save, revision, snapshot, preview. |
 | `rules.ts` | The publish rules hook and finding shape (`{rule, severity, field, locale, message}`). |
 | `rulecontext.ts` | What rules know beyond the document: the metric keys that exist (read once per publish). |
 | `prose.ts` | The prose fields of a document, where figures must be metric references. |
@@ -44,4 +55,4 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 
 ## Adding a collection
 
-Add its literal to `collectionValidator`, a member to `snapshotValidator` and `localizedDocumentValidator`, widen `draftEditValidator`, add its draft tables to the schema, and a case to the draft read and write in `drafts.ts`.
+Add its shapes (`<collection>.ts`: fields, content, empty values, `pick…ContentFields`), its literal to `collectionValidator` and a member to `snapshotValidator` and `localizedDocumentValidator` (`snapshot.ts`), a draft module with its edit validator, save and snapshot read, a case to each switch in `drafts.ts` and `editable.ts`, its draft tables to the schema, and its prose fields to `prose.ts` (the type checker stops at each switch until the case is there).

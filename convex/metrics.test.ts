@@ -306,9 +306,11 @@ test('the rounding choice changes how large figures are shown', async () => {
 
 async function publishSubtitle(backend: Backend, subtitle: string) {
   const { revision } = await backend.mutation(api.content.saveDraft, {
-    collection: 'profile',
-    key: 'main',
-    localeEdit: { locale: 'it', content: { subtitle } },
+    edit: {
+      collection: 'profile',
+      key: 'main',
+      localeEdit: { locale: 'it', content: { subtitle } },
+    },
   })
   return backend.mutation(api.content.publish, {
     selection: [{ collection: 'profile', key: 'main', revision }],

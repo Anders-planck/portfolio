@@ -14,7 +14,7 @@ const SNAPSHOT: Snapshot = {
 const NO_METRICS = { metricKeys: new Set<string>() }
 
 const emptySubtitleRule: Rule = (snapshot) =>
-  snapshot.content
+  (snapshot.collection === 'profile' ? snapshot.content : [])
     .filter((record) => record.subtitle === '')
     .map((record) => ({
       rule: 'empty-subtitle',

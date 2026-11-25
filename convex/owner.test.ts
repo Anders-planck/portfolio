@@ -29,8 +29,10 @@ function callEveryCmsFunction(
 ) {
   return [
     caller.mutation(api.content.saveDraft, {
-      ...PROFILE,
-      localeEdit: { locale: 'it', content: { subtitle: 'Bozza' } },
+      edit: {
+        ...PROFILE,
+        localeEdit: { locale: 'it', content: { subtitle: 'Bozza' } },
+      },
     }),
     caller.mutation(api.content.publish, {
       selection: [{ ...PROFILE, revision: 1 }],
@@ -46,6 +48,7 @@ function callEveryCmsFunction(
       ...PROFILE,
       locale: 'it',
     }),
+    caller.query(api.projects.listChoices, {}),
     caller.query(api.metrics.getSourcesOverview, {}),
     caller.mutation(api.metrics.createMetric, {
       key: 'test-files',
@@ -69,7 +72,7 @@ function callEveryCmsFunction(
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 12
+const CMS_FUNCTION_COUNT = 13
 
 /** A backend with one published release, and the owner's session on it. */
 async function createBackendWithRelease() {
@@ -82,8 +85,10 @@ async function publishFirstRelease(backend: AuthBackend) {
   const owner = await signInAsOwner(backend)
   vi.stubEnv('PREVIEW_TOKEN_SECRET', PREVIEW_SECRET)
   const { revision } = await owner.mutation(api.content.saveDraft, {
-    ...PROFILE,
-    localeEdit: { locale: 'it', content: { subtitle: 'Prima' } },
+    edit: {
+      ...PROFILE,
+      localeEdit: { locale: 'it', content: { subtitle: 'Prima' } },
+    },
   })
   const outcome = await owner.mutation(api.content.publish, {
     selection: [{ ...PROFILE, revision }],

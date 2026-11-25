@@ -32,7 +32,13 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
 
 The Block itself lives in `src/features/block/` (`driveBlock` writes its
 transform through refs and skips frames while off screen; drag in
-`track-block-drag.ts`; keys ← → Home End, Up/Down left to page scroll).
+`track-block-drag.ts`, which captures the pointer only once a press becomes
+a drag, so a plain click reaches the face under it). In the immersive layout
+its faces are buttons that turn to the front (resolution 4), the front one
+`aria-current`; on a face, ← → Home End turn it, Up/Down are left to page
+scroll. `blockSettings` (the scene's size, perspective, tilt, drag and
+pointer follow, `block-settings.ts`) default to the mockup's; Home passes its
+published scene's.
 
 ## Invariants
 

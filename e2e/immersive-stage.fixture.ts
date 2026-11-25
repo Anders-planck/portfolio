@@ -7,7 +7,12 @@ export const NARROW = { width: 390, height: 844 }
 
 /** The Block: present only in the immersive layout, once hydrated. */
 export function findBlock(page: Page) {
-  return page.getByRole('slider', { name: 'Blocco' })
+  return page.getByRole('group', { name: 'Blocco' })
+}
+
+/** The face button of the Block marked as the one at the front. */
+export function findFrontFace(page: Page) {
+  return findBlock(page).locator('[aria-current="true"]')
 }
 
 /** The centre of the Block on screen; fails the test if it is not there. */

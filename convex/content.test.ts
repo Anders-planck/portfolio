@@ -38,9 +38,11 @@ function saveSubtitleDraft(
   key: string = PROFILE.key,
 ) {
   return backend.mutation(api.content.saveDraft, {
-    collection: 'profile',
-    key,
-    localeEdit: { locale, content: { subtitle } },
+    edit: {
+      collection: 'profile',
+      key,
+      localeEdit: { locale, content: { subtitle } },
+    },
   })
 }
 
@@ -96,16 +98,17 @@ function rollBack(
   })
 }
 
-function readPublishedProfile(
+async function readPublishedProfile(
   backend: Backend,
   locale: Locale = 'it',
   key: string = PROFILE.key,
 ) {
-  return backend.query(api.content.getPublished, {
+  const document = await backend.query(api.content.getPublished, {
     collection: 'profile',
     key,
     locale,
   })
+  return document?.collection === 'profile' ? document : null
 }
 
 async function readPublishedSubtitle(
@@ -137,11 +140,13 @@ describe('publish', () => {
   test('publishing makes the draft public for its locale', async () => {
     const backend = await createOwnerBackend()
     const { revision } = await backend.mutation(api.content.saveDraft, {
-      ...PROFILE,
-      fields: { name: 'Anders Planck' },
-      localeEdit: {
-        locale: 'it',
-        content: { titleLine1: 'Software', titleLine2: 'Engineer.' },
+      edit: {
+        ...PROFILE,
+        fields: { name: 'Anders Planck' },
+        localeEdit: {
+          locale: 'it',
+          content: { titleLine1: 'Software', titleLine2: 'Engineer.' },
+        },
       },
     })
 
@@ -444,30 +449,32 @@ describe('scheduled publish', () => {
 describe('rules at publish', () => {
   // A stand-in rule: placeholders `[...]` block, the word "TODO" warns.
   const placeholderRule: Rule = (snapshot) =>
-    snapshot.content.flatMap((record): Finding[] => [
-      ...(/\[.*\]/.test(record.subtitle)
-        ? [
-            {
-              rule: 'placeholder',
-              severity: 'block' as const,
-              field: 'subtitle',
-              locale: record.locale,
-              message: 'Placeholder left in the copy',
-            },
-          ]
-        : []),
-      ...(record.subtitle.includes('TODO')
-        ? [
-            {
-              rule: 'todo',
-              severity: 'warn' as const,
-              field: 'subtitle',
-              locale: record.locale,
-              message: 'TODO left in the copy',
-            },
-          ]
-        : []),
-    ])
+    (snapshot.collection === 'profile' ? snapshot.content : []).flatMap(
+      (record): Finding[] => [
+        ...(/\[.*\]/.test(record.subtitle)
+          ? [
+              {
+                rule: 'placeholder',
+                severity: 'block' as const,
+                field: 'subtitle',
+                locale: record.locale,
+                message: 'Placeholder left in the copy',
+              },
+            ]
+          : []),
+        ...(record.subtitle.includes('TODO')
+          ? [
+              {
+                rule: 'todo',
+                severity: 'warn' as const,
+                field: 'subtitle',
+                locale: record.locale,
+                message: 'TODO left in the copy',
+              },
+            ]
+          : []),
+      ],
+    )
 
   beforeEach(() => {
     serverRules.current = [placeholderRule]
@@ -633,14 +640,22 @@ describe('preview', () => {
   })
 })
 
+async function readEditableProfileDraft(backend: Backend, locale: Locale) {
+  const draft = await backend.query(api.content.getEditableDraft, {
+    ...PROFILE,
+    locale,
+  })
+  if (draft.collection !== 'profile') {
+    throw new Error('Expected the Profile draft')
+  }
+  return draft
+}
+
 describe('editable draft', () => {
   test('before the first save the editor opens on empty values', async () => {
     const backend = await createOwnerBackend()
 
-    const draft = await backend.query(api.content.getEditableDraft, {
-      ...PROFILE,
-      locale: 'it',
-    })
+    const draft = await readEditableProfileDraft(backend, 'it')
 
     expect(draft).toMatchObject({ revision: null, savedAt: null })
     expect(draft.content.subtitle).toBe('')
@@ -656,14 +671,8 @@ describe('editable draft', () => {
       'en',
     )
 
-    const english = await backend.query(api.content.getEditableDraft, {
-      ...PROFILE,
-      locale: 'en',
-    })
-    const german = await backend.query(api.content.getEditableDraft, {
-      ...PROFILE,
-      locale: 'de',
-    })
+    const english = await readEditableProfileDraft(backend, 'en')
+    const german = await readEditableProfileDraft(backend, 'de')
 
     expect(english).toMatchObject({ revision, savedAt })
     expect(english.content.subtitle).toBe('English')

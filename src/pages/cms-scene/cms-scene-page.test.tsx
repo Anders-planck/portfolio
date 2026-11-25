@@ -1,0 +1,70 @@
+// @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import { homePageDraftQueryOptions } from '../../entities/page/page-draft'
+import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
+import { homeSceneDraftQueryOptions } from '../../entities/scene/scene-draft'
+import {
+  PAGE_CONTENT,
+  PAGE_FIELDS,
+} from '../../features/page-editor/page-editor.fixture'
+import {
+  PROJECTS,
+  SCENE_CONTENT,
+  SCENE_FIELDS,
+} from '../../features/scene-editor/scene-editor.fixture'
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { CmsScenePage } from './cms-scene-page'
+
+vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+
+afterEach(cleanup)
+runWithoutWebAnimations()
+
+function renderPage(seed: (queryClient: QueryClient) => void) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  seed(queryClient)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <CmsScenePage />
+    </QueryClientProvider>,
+  )
+}
+
+test('Scena 3D opens on the saved scene, its motion rows named by the page chapters', () => {
+  renderPage((queryClient) => {
+    queryClient.setQueryData(homeSceneDraftQueryOptions('it').queryKey, {
+      collection: 'scene',
+      revision: 5,
+      savedAt: new Date(2026, 10, 25, 8, 15).getTime(),
+      fields: SCENE_FIELDS,
+      content: SCENE_CONTENT,
+    })
+    queryClient.setQueryData(homePageDraftQueryOptions('it').queryKey, {
+      collection: 'page',
+      revision: 2,
+      savedAt: 1,
+      fields: PAGE_FIELDS,
+      content: PAGE_CONTENT,
+    })
+    queryClient.setQueryData(projectChoicesQueryOptions().queryKey, PROJECTS)
+  })
+
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Scena 3D' }),
+  ).toBeDefined()
+  expect(screen.getByText('Salvato · 08:15')).toBeDefined()
+  expect(screen.getByLabelText('Rotazione · Come uso l’AI (°)')).toBeDefined()
+  // A chapter with no eyebrow in the locale is named by its anchor.
+  expect(screen.getByLabelText('Rotazione · contatti (°)')).toBeDefined()
+})
+
+test('while the drafts load the page says so', () => {
+  renderPage(() => undefined)
+
+  expect(screen.getByText('Caricamento della bozza…')).toBeDefined()
+})

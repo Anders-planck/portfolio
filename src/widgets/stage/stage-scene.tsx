@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { Block } from '../../features/block/block'
 import type { BlockFaces } from '../../features/block/block-face'
 import type { BlockPose } from '../../features/block/block-pose'
+import type { BlockSettings } from '../../features/block/block-settings'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { ChapterIndex } from './chapter-index'
 import { ChapterNavigation } from './chapter-navigation'
@@ -18,6 +19,7 @@ import type { StageChapter } from './stage-chapter'
 export function StageScene({
   chapters,
   faces,
+  blockSettings,
   activeChapterIndex,
   readScrollPose,
   onGoToChapter,
@@ -25,6 +27,7 @@ export function StageScene({
 }: {
   chapters: readonly Pick<StageChapter, 'id' | 'eyebrow'>[]
   faces: BlockFaces
+  blockSettings: BlockSettings
   activeChapterIndex: number
   /** Given only once JS knows the layout is immersive: the Block moves. */
   readScrollPose: (() => BlockPose) | undefined
@@ -40,7 +43,11 @@ export function StageScene({
       className="immersive:sticky immersive:top-0 immersive:order-last immersive:h-svh immersive:w-7/12 immersive:gap-8 immersive:pt-header"
     >
       <Stack align="center" gap={4} className="immersive:flex-1">
-        <Block faces={faces} readScrollPose={readScrollPose} />
+        <Block
+          faces={faces}
+          readScrollPose={readScrollPose}
+          settings={blockSettings}
+        />
         <Stack align="center" gap={4} className="hidden immersive:flex">
           <ChapterNavigation
             chapters={chapters}

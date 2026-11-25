@@ -1,61 +1,96 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { Block } from './block'
 import { TEST_FACES, waitForFrames } from './block.fixture'
+import { DEFAULT_BLOCK_SETTINGS } from './block-settings'
 
 afterEach(cleanup)
 
 const FACING_FRONT = () => ({ yawDeg: 0, scale: 1 })
 
-/** Renders a Block that scroll holds facing front; returns its slider. */
-async function renderDrivenBlock() {
-  renderAtPath(<Block faces={TEST_FACES} readScrollPose={FACING_FRONT} />, '/')
-  return screen.findByRole('slider', { name: 'Blocco' })
+/** Renders a Block that scroll holds facing front; returns its face buttons. */
+async function renderDrivenBlock(settings = DEFAULT_BLOCK_SETTINGS) {
+  renderAtPath(
+    <Block
+      faces={TEST_FACES}
+      readScrollPose={FACING_FRONT}
+      settings={settings}
+    />,
+    '/',
+  )
+  const block = await screen.findByRole('group', { name: 'Blocco' })
+  return { block, faces: within(block).getAllByRole('button') }
+}
+
+function faceAt(faces: HTMLElement[], faceIndex: number) {
+  const face = faces[faceIndex]
+  if (face === undefined) {
+    throw new Error(`No face ${String(faceIndex)}`)
+  }
+  return face
+}
+
+/** The label of the face marked as the one at the front. */
+function readFrontFace(faces: HTMLElement[]) {
+  return faces.find((face) => face.getAttribute('aria-current') === 'true')
+    ?.textContent
 }
 
 test('without a scroll pose the Block is a still, decorative picture', async () => {
   const { container } = renderAtPath(<Block faces={TEST_FACES} />, '/')
   await screen.findByText('Nord')
-  expect(screen.queryByRole('slider')).toBeNull()
+  expect(screen.queryByRole('group')).toBeNull()
+  expect(screen.queryByRole('button')).toBeNull()
   expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
 })
 
-test('a driven Block is a slider whose value is the face at the front', async () => {
-  const block = await renderDrivenBlock()
-  expect(block.getAttribute('aria-valuetext')).toBe('01 · Nord')
-  expect(block.getAttribute('aria-valuemax')).toBe('4')
+test('a driven Block is a group of four face buttons, the first at the front', async () => {
+  const { block, faces } = await renderDrivenBlock()
+  expect(faces).toHaveLength(4)
+  expect(readFrontFace(faces)).toContain('Nord')
   expect(block.getAttribute('data-cursor')).toBe('Trascina')
 })
 
-test('the arrow keys bring the next and previous faces to the front', async () => {
-  const block = await renderDrivenBlock()
+test('pressing a face brings it to the front', async () => {
+  const { faces } = await renderDrivenBlock()
 
-  fireEvent.keyDown(block, { key: 'ArrowRight' })
+  fireEvent.click(faceAt(faces, 2))
   await act(waitForFrames)
-  expect(block.getAttribute('aria-valuetext')).toBe('02 · Est')
+  expect(readFrontFace(faces)).toContain('Sud')
+})
 
-  fireEvent.keyDown(block, { key: 'ArrowLeft' })
-  fireEvent.keyDown(block, { key: 'ArrowLeft' })
+test('the arrow keys on a face bring the next and previous faces to the front', async () => {
+  const { faces } = await renderDrivenBlock()
+  const first = faceAt(faces, 0)
+
+  fireEvent.keyDown(first, { key: 'ArrowRight' })
   await act(waitForFrames)
-  expect(block.getAttribute('aria-valuetext')).toBe('04 · Ovest')
+  expect(readFrontFace(faces)).toContain('Est')
+
+  fireEvent.keyDown(first, { key: 'ArrowLeft' })
+  fireEvent.keyDown(first, { key: 'ArrowLeft' })
+  await act(waitForFrames)
+  expect(readFrontFace(faces)).toContain('Ovest')
 })
 
 test('Home and End bring the first and last faces to the front', async () => {
-  const block = await renderDrivenBlock()
+  const { faces } = await renderDrivenBlock()
+  const first = faceAt(faces, 0)
 
-  fireEvent.keyDown(block, { key: 'End' })
+  fireEvent.keyDown(first, { key: 'End' })
   await act(waitForFrames)
-  expect(block.getAttribute('aria-valuetext')).toBe('04 · Ovest')
-  fireEvent.keyDown(block, { key: 'Home' })
+  expect(readFrontFace(faces)).toContain('Ovest')
+  fireEvent.keyDown(first, { key: 'Home' })
   await act(waitForFrames)
-  expect(block.getAttribute('aria-valuetext')).toBe('01 · Nord')
+  expect(readFrontFace(faces)).toContain('Nord')
 })
 
 test('keys with a modifier and Up/Down are left to the browser', async () => {
-  const block = await renderDrivenBlock()
+  const { faces } = await renderDrivenBlock()
+  const first = faceAt(faces, 0)
 
   const shortcuts = [
     { key: 'ArrowRight', shiftKey: true },
@@ -65,9 +100,17 @@ test('keys with a modifier and Up/Down are left to the browser', async () => {
     { key: 'ArrowDown' },
   ]
   const handled = shortcuts.map(
-    (shortcut) => !fireEvent.keyDown(block, shortcut),
+    (shortcut) => !fireEvent.keyDown(first, shortcut),
   )
   await act(waitForFrames)
   expect(handled).toEqual([false, false, false, false, false])
-  expect(block.getAttribute('aria-valuetext')).toBe('01 · Nord')
+  expect(readFrontFace(faces)).toContain('Nord')
+})
+
+test('with drag turned off the Block offers no drag cursor', async () => {
+  const { block } = await renderDrivenBlock({
+    ...DEFAULT_BLOCK_SETTINGS,
+    drag: { isEnabled: false, pitchLimitDeg: 20 },
+  })
+  expect(block.hasAttribute('data-cursor')).toBe(false)
 })
