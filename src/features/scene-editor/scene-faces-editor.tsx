@@ -8,6 +8,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useId } from 'react'
 
+import { toFaceNumber } from '../../entities/block/to-face-number'
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
 import type { SceneFace } from '../../entities/scene/scene-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -15,10 +16,6 @@ import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 const SCENE_COPY = CMS_MESSAGES.scene
 /** The Selector's value for "no project": project keys are kebab case. */
 const NO_PROJECT = ''
-
-function toFaceNumber(faceIndex: number) {
-  return String(faceIndex + 1).padStart(2, '0')
-}
 
 /**
  * The four faces of the Block: the label in the locale on screen, the year

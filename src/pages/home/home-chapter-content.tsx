@@ -4,13 +4,13 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
 
+import { toFaceNumber } from '../../entities/block/to-face-number'
 import type {
   HomeChapter,
   HomeSection,
 } from '../../entities/home/home-query-options'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
-import { toFaceNumber } from '../../features/block/to-face-number'
 import { Slab } from '../../features/slab/slab'
 import type { Locale } from '../../shared/i18n/locale'
 import { HOME_COPY } from './home-copy'

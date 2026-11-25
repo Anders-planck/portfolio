@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
   type EditablePageDraft,
   homePageDraftQueryOptions,
@@ -18,12 +19,12 @@ import {
   type EditableSceneDraft,
   HOME_SCENE_DOCUMENT,
   homeSceneDraftQueryOptions,
+  toDraftEditFromSceneEdit,
 } from '../../entities/scene/scene-draft'
 import {
   type SceneChapter,
   SceneEditor,
 } from '../../features/scene-editor/scene-editor'
-import { useSceneAutosave } from '../../features/scene-editor/use-scene-autosave'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -93,9 +94,10 @@ function SceneDraftWorkspace({
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
-  const { saveState, queueEdit, retry } = useSceneAutosave(
+  const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
     draft.savedAt,
+    toDraftEditFromSceneEdit,
   )
 
   return (

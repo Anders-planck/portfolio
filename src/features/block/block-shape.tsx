@@ -2,10 +2,10 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { KeyboardEvent, Ref } from 'react'
 
+import { toFaceNumber } from '../../entities/block/to-face-number'
 import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import type { BlockFace, BlockFaces } from './block-face'
 import type { BlockSettings } from './block-settings'
-import { toFaceNumber } from './to-face-number'
 
 /** Face n sits n quarter turns around the vertical axis. */
 const FACE_TURN_CLASSES = [

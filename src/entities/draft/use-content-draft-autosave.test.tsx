@@ -2,14 +2,37 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { AUTOSAVE_DELAY_MS } from '../../entities/draft/use-draft-autosave'
-import { useProfileAutosave } from './use-profile-autosave'
+import type { Locale } from '../../shared/i18n/locale'
+import type { DraftEdit } from './merge-draft-edits'
+import { useContentDraftAutosave } from './use-content-draft-autosave'
+import { AUTOSAVE_DELAY_MS } from './use-draft-autosave'
 
 // The hook's one dependency on Convex: each test decides how saving goes.
 const saveDraft = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => saveDraft }))
 
 const SAVED_AT = 1_700_000_000_000
+
+interface ProfileFields {
+  name: string
+}
+interface ProfileContent {
+  subtitle: string
+  titleLine1: string
+}
+
+/** The Profile's mapper, as an entity gives it: the document and the locale. */
+function toDraftEditFromProfileEdit(
+  { fields, content }: DraftEdit<ProfileFields, ProfileContent>,
+  locale: Locale,
+) {
+  return {
+    collection: 'profile' as const,
+    key: 'main',
+    ...(fields === undefined ? {} : { fields }),
+    ...(content === undefined ? {} : { localeEdit: { locale, content } }),
+  }
+}
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -21,7 +44,9 @@ afterEach(() => {
 })
 
 function renderAutosave() {
-  return renderHook(() => useProfileAutosave('it', null))
+  return renderHook(() =>
+    useContentDraftAutosave('it', null, toDraftEditFromProfileEdit),
+  )
 }
 
 async function waitForAutosave() {
@@ -30,7 +55,7 @@ async function waitForAutosave() {
   })
 }
 
-describe('useProfileAutosave', () => {
+describe('useContentDraftAutosave', () => {
   test('edits typed together are saved once, after a pause', async () => {
     const { result } = renderAutosave()
 
@@ -132,5 +157,24 @@ describe('useProfileAutosave', () => {
     unmount()
 
     expect(saveDraft).toHaveBeenCalledOnce()
+  })
+})
+
+test('the edit is tagged with the document and the locale on screen', async () => {
+  const { result } = renderHook(() =>
+    useContentDraftAutosave('fr', null, toDraftEditFromProfileEdit),
+  )
+
+  act(() => {
+    result.current.queueEdit({ content: { subtitle: 'Bonjour' } })
+  })
+  await waitForAutosave()
+
+  expect(saveDraft).toHaveBeenCalledWith({
+    edit: {
+      collection: 'profile',
+      key: 'main',
+      localeEdit: { locale: 'fr', content: { subtitle: 'Bonjour' } },
+    },
   })
 })

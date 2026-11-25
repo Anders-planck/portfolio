@@ -3,6 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import {
   type ChapterCopy,
   type ChapterFields,
@@ -18,11 +19,6 @@ import { toMovedChapters } from './to-moved-chapters'
 import { toScrollRanges } from './to-scroll-ranges'
 
 const PAGES_COPY = CMS_MESSAGES.pages
-
-/** The number a chapter shows, the same as on the site: 00 for the opening. */
-function toChapterNumber(chapterIndex: number) {
-  return String(chapterIndex).padStart(2, '0')
-}
 
 /**
  * Home's chapters in one locale (cms-pagine): order, copy, scroll share,

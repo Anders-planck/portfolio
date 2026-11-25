@@ -5,13 +5,14 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
   type EditableProfileDraft,
   PROFILE_DOCUMENT,
   profileDraftQueryOptions,
+  toDraftEditFromProfileEdit,
 } from '../../entities/profile/profile-draft'
 import { ProfileEditor } from '../../features/profile-editor/profile-editor'
-import { useProfileAutosave } from '../../features/profile-editor/use-profile-autosave'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -62,9 +63,10 @@ function ProfileDraftWorkspace({
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
-  const { saveState, queueEdit, retry } = useProfileAutosave(
+  const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
     draft.savedAt,
+    toDraftEditFromProfileEdit,
   )
 
   return (

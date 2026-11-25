@@ -1,8 +1,8 @@
 import { Step, Stepper } from '@astryxdesign/core/Stepper'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { StageChapter } from './stage-chapter'
-import { toChapterNumber } from './to-chapter-number'
 
 /**
  * The Chapter index on the right of an immersive page (Astryx Stepper):
