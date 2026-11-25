@@ -29,7 +29,7 @@ function renderChapter(chapter: ChapterFields = AI_CHAPTER) {
       chapterNumber="03"
       chapter={chapter}
       copy={copy}
-      scrollRange={{ start: 53, end: 69 }}
+      scrollRange={{ scrollRangeStartPercent: 53, scrollRangeEndPercent: 69 }}
       limits={HOME_EDITOR_LIMITS}
       canMoveUp
       canMoveDown

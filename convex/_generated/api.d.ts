@@ -46,6 +46,7 @@ import type * as model_content_snapshot from "../model/content/snapshot.js";
 import type * as model_content_versions from "../model/content/versions.js";
 import type * as model_env from "../model/env.js";
 import type * as model_home_compose from "../model/home/compose.js";
+import type * as model_home_limits from "../model/home/limits.js";
 import type * as model_home_read from "../model/home/read.js";
 import type * as model_home_sections from "../model/home/sections.js";
 import type * as model_home_seed from "../model/home/seed.js";
@@ -146,6 +147,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/versions": typeof model_content_versions;
   "model/env": typeof model_env;
   "model/home/compose": typeof model_home_compose;
+  "model/home/limits": typeof model_home_limits;
   "model/home/read": typeof model_home_read;
   "model/home/sections": typeof model_home_sections;
   "model/home/seed": typeof model_home_seed;

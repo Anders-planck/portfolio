@@ -10,23 +10,23 @@ type Collection = EditableDraft['collection']
 type Locale = FunctionArgs<typeof api.content.getEditableDraft>['locale']
 
 /** What a CMS editor of `collection` opens: its draft in one locale. */
-export type EditableDraftOf<C extends Collection> = Extract<
+export type EditableDraftOf<TCollection extends Collection> = Extract<
   EditableDraft,
-  { collection: C }
+  { collection: TCollection }
 >
 
 /** One live-save edit, as `content.saveDraft` takes it. */
-export type DraftEditOf<C extends Collection> = Extract<
+export type DraftEditOf<TCollection extends Collection> = Extract<
   FunctionArgs<typeof api.content.saveDraft>['edit'],
-  { collection: C }
+  { collection: TCollection }
 >
 
 /**
  * The draft a CMS editor opens: one document in one locale, live. The store
  * answers for any collection; this narrows the answer to the one asked for.
  */
-export function editableDraftQueryOptions<C extends Collection>(
-  document: { collection: C; key: string },
+export function editableDraftQueryOptions<TCollection extends Collection>(
+  document: { collection: TCollection; key: string },
   locale: Locale,
 ) {
   return queryOptions({
@@ -34,7 +34,7 @@ export function editableDraftQueryOptions<C extends Collection>(
       ...document,
       locale,
     }),
-    select: (draft: EditableDraft): EditableDraftOf<C> => {
+    select: (draft: EditableDraft): EditableDraftOf<TCollection> => {
       if (!isOfCollection(draft, document.collection)) {
         throw new Error(`Expected a ${document.collection} draft`)
       }

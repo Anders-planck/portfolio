@@ -4,13 +4,11 @@ import { internal } from './_generated/api'
 import { action, internalQuery, query } from './_generated/server'
 import { readDraftSnapshot } from './model/content/drafts'
 import { localeValidator } from './model/content/locales'
-import { SCROLL_SHARE_LIMITS } from './model/content/page'
 import { openPreviewToken } from './model/content/preview'
-import { SCENE_LIMITS } from './model/content/scene'
 import { documentRefValidator } from './model/content/snapshot'
 import { readPreviewTokenSecret } from './model/env'
+import { editorLimitsValidator, HOME_EDITOR_LIMITS } from './model/home/limits'
 import { readHomeView } from './model/home/read'
-import { HOME_SLAB_COUNT } from './model/home/sections'
 import { toRenderingLocales } from './model/home/sources'
 import { homeViewValidator } from './model/home/view'
 import { requireOwner } from './model/owner'
@@ -75,34 +73,15 @@ export const readPreview = internalQuery({
   },
 })
 
-const rangeValidator = v.object({ min: v.number(), max: v.number() })
-
 /**
- * The limits the CMS editors of Home use for their inputs: the same ones
- * saving checks (`page.ts`, `scene.ts`), and how many slabs the gallery
- * shows. Owner only, like every CMS read.
+ * What the CMS editors of Home let the owner pick (`model/home/limits.ts`):
+ * the same ranges and steps saving checks. Owner only, like every CMS read.
  */
 export const getEditorLimits = query({
   args: {},
-  returns: v.object({
-    scrollShare: rangeValidator,
-    scene: v.object({
-      year: rangeValidator,
-      turnDeg: rangeValidator,
-      scale: rangeValidator,
-      pitchLimitDeg: rangeValidator,
-      yawDeg: rangeValidator,
-      pitchDeg: rangeValidator,
-      afterTurnDeg: rangeValidator,
-    }),
-    slabCount: v.number(),
-  }),
+  returns: editorLimitsValidator,
   handler: async (ctx) => {
     await requireOwner(ctx)
-    return {
-      scrollShare: SCROLL_SHARE_LIMITS,
-      scene: SCENE_LIMITS,
-      slabCount: HOME_SLAB_COUNT,
-    }
+    return HOME_EDITOR_LIMITS
   },
 })

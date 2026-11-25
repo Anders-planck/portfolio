@@ -16,7 +16,7 @@ import {
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { ChapterEditor, type ChapterLimits } from './chapter-editor'
 import { toMovedChapters } from './to-moved-chapters'
-import { toScrollRanges } from './to-scroll-ranges'
+import { toScrollRangePercents } from './to-scroll-range-percents'
 
 const PAGES_COPY = CMS_MESSAGES.pages
 
@@ -41,7 +41,7 @@ export function PageEditor({
   const [copies, setCopies] = useState(() =>
     toChapterCopies(initialFields, initialContent),
   )
-  const scrollRanges = toScrollRanges(chapters)
+  const scrollRanges = toScrollRangePercents(chapters)
 
   const editChapters = (next: ChapterFields[]) => {
     setChapters(next)

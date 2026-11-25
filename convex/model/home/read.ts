@@ -21,8 +21,10 @@ export const HOME_PAGE = { collection: 'page', key: 'home' } as const
 export const HOME_SCENE = { collection: 'scene', key: 'home' } as const
 const PROFILE = { collection: 'profile', key: 'main' } as const
 
-function isOf<C extends Snapshot['collection']>(collection: C) {
-  return (snapshot: Snapshot | null): snapshot is SnapshotOf<C> =>
+function isOf<TCollection extends Snapshot['collection']>(
+  collection: TCollection,
+) {
+  return (snapshot: Snapshot | null): snapshot is SnapshotOf<TCollection> =>
     snapshot?.collection === collection
 }
 

@@ -77,10 +77,10 @@ const EMPTY_DRAFT_VALUES = {
 
 /** A collection's editable draft. Built per collection so the union stays discriminated. */
 function toEditableShape<
-  C extends Collection,
+  TCollection extends Collection,
   Fields extends GenericValidator,
   Content extends GenericValidator,
->(collection: C, fields: Fields, content: Content) {
+>(collection: TCollection, fields: Fields, content: Content) {
   return v.object({
     collection: v.literal(collection),
     revision: v.union(v.number(), v.null()),

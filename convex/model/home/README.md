@@ -7,7 +7,7 @@ Domain code behind `convex/home.ts`: Home composed from the content store (resol
 - **Read**: `read.ts` `readHomeView` reads the published `page/home`, `scene/home`, `profile/main` and every published `project` and `milestone` (`model/content/pointers.ts`). Preview passes one draft (`getPreview` checks the token first); it replaces that document's published version, or joins Home if it was never published.
 - **Metrics**: the metric keys referenced in all that prose are read once (`model/metrics/renderable.ts` `readRenderableMetrics`), so every figure on Home is a rendered `{{m:key}}` (ADR 0004); a key with no verified reading renders `unavailable`, never a number.
 - **Compose** (pure, `compose.ts`): the visible chapters in page order, each with its copy in the first asked locale the page has (`sources.ts` `pickFirstTranslation`; the site sends the page locale, then its fallbacks), its scroll share, its Block pose and what its source brings (`sections.ts`): `profile` (hero heading, subtitle and status from the Profile), `faces`, `projects` (the first five by `order`), `page` (the chapter's points), `milestones` (chronological, a year-only step first in its year), `contacts`. `missing` while the page, the scene or the Profile is not published (the hero and contacts would otherwise show made-up defaults).
-- **Editor limits**: `home.getEditorLimits` hands the CMS the limits saving checks (`SCROLL_SHARE_LIMITS`, `SCENE_LIMITS`) and the gallery size, so the inputs and the server use one rule.
+- **Editor limits**: `home.getEditorLimits` hands the CMS `limits.ts` `HOME_EDITOR_LIMITS`: the ranges saving checks (`SCROLL_SHARE_LIMITS`, `SCENE_LIMITS`), the steps the validators allow (sources, sizes, perspectives, tilts) and the gallery size, so the inputs and the server use one rule.
 - **Block pose**: a chapter holds the turn the chapters before it made (`toBlockPosesFromChapterMotion`), so the Block opens on its first face and each chapter's `turnDeg` plays while the reader scrolls to the next one.
 
 ## Files
@@ -19,6 +19,7 @@ Domain code behind `convex/home.ts`: Home composed from the content store (resol
 | `sections.ts` | What each source brings: faces with their project's colour, slabs, timeline, hero, contacts (pure). |
 | `compose.ts` | The view from the documents, and the Block poses (pure). |
 | `read.ts` | Reading the documents (published, or with a draft for preview) and the metrics. |
+| `limits.ts` | What the CMS editors may pick: ranges, steps, gallery size. |
 | `seed.ts` | The verified seed Home (mockups), published once. |
 | `home.fixture.ts` | Snapshots for the pure tests. |
 

@@ -137,7 +137,18 @@ export const READY_HOME: ReadyHome = {
 /** The limits `home.getEditorLimits` answers (the server's `page.ts`, `scene.ts`). */
 export const HOME_EDITOR_LIMITS: HomeEditorLimits = {
   scrollShare: { min: 1, max: 100 },
+  chapterSources: [
+    'profile',
+    'faces',
+    'projects',
+    'page',
+    'milestones',
+    'contacts',
+  ],
   scene: {
+    sizes: ['small', 'medium', 'large'],
+    perspectives: ['normal', 'midrange', 'distant'],
+    tiltsDeg: [0, 7, 14, 21, 28],
     year: { min: 1990, max: 2099 },
     turnDeg: { min: -360, max: 360 },
     scale: { min: 0.3, max: 1.5 },

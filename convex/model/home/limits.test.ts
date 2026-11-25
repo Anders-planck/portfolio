@@ -1,0 +1,20 @@
+import { expect, test } from 'vitest'
+
+import { HOME_EDITOR_LIMITS } from './limits'
+
+test('the editors offer every step the validators allow, in their order', () => {
+  expect(HOME_EDITOR_LIMITS.scene.tiltsDeg).toEqual([0, 7, 14, 21, 28])
+  expect(HOME_EDITOR_LIMITS.chapterSources).toEqual([
+    'profile',
+    'faces',
+    'projects',
+    'page',
+    'milestones',
+    'contacts',
+  ])
+})
+
+test('the gallery size and the share range are the ones saving uses', () => {
+  expect(HOME_EDITOR_LIMITS.slabCount).toBe(5)
+  expect(HOME_EDITOR_LIMITS.scrollShare).toEqual({ min: 1, max: 100 })
+})

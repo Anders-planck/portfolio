@@ -50,10 +50,7 @@ export function CmsPagesPage() {
         <PageDraftWorkspace
           key={locale}
           draft={draft.data}
-          limits={{
-            scrollShare: limits.data.scrollShare,
-            slabCount: limits.data.slabCount,
-          }}
+          limits={limits.data}
           locale={locale}
           onLocaleChange={setLocale}
         />

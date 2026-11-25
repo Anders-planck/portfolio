@@ -18,22 +18,9 @@ import type {
 } from '../../entities/page/page-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CtaListEditor } from './cta-list-editor'
+import type { ScrollRangePercents } from './to-scroll-range-percents'
 
 const PAGES_COPY = CMS_MESSAGES.pages
-
-/** The sources in the order the Selector offers them. */
-const CHAPTER_SOURCES: readonly ChapterSource[] = [
-  'profile',
-  'faces',
-  'projects',
-  'page',
-  'milestones',
-  'contacts',
-]
-
-function isChapterSource(value: string | null): value is ChapterSource {
-  return CHAPTER_SOURCES.some((source) => source === value)
-}
 
 /** Points are written one per line; an empty line is no point. */
 function toPointsFromText(text: string): string[] {
@@ -118,9 +105,14 @@ function ChapterCopyFields({
   )
 }
 
-/** The limits the server checks a chapter list against, and the gallery size. */
+/**
+ * What the server lets a chapter take (`home.getEditorLimits`): the scroll
+ * share range, the sources in the order the Selector offers them, and the
+ * gallery size.
+ */
 export interface ChapterLimits {
   scrollShare: { min: number; max: number }
+  chapterSources: readonly ChapterSource[]
   slabCount: number
 }
 
@@ -136,7 +128,7 @@ function ChapterSettingsFields({
   onChapterChange,
 }: {
   chapter: ChapterFields
-  scrollRange: { start: number; end: number } | null
+  scrollRange: ScrollRangePercents | null
   limits: ChapterLimits
   onChapterChange: (edit: Partial<ChapterFields>) => void
 }) {
@@ -144,7 +136,7 @@ function ChapterSettingsFields({
   const rangeText =
     scrollRange === null
       ? ''
-      : ` ${PAGES_COPY.scrollRange(String(scrollRange.start), String(scrollRange.end))}`
+      : ` ${PAGES_COPY.scrollRange(String(scrollRange.scrollRangeStartPercent), String(scrollRange.scrollRangeEndPercent))}`
   return (
     <>
       <NumberInput
@@ -167,13 +159,16 @@ function ChapterSettingsFields({
       <Selector
         label={fields.source}
         value={chapter.source}
-        options={CHAPTER_SOURCES.map((source) => ({
+        options={limits.chapterSources.map((source) => ({
           value: source,
           label: toSourceLabel(source, limits.slabCount),
         }))}
         onChange={(source) => {
-          if (isChapterSource(source)) {
-            onChapterChange({ source })
+          const picked = limits.chapterSources.find(
+            (chapterSource) => chapterSource === source,
+          )
+          if (picked !== undefined) {
+            onChapterChange({ source: picked })
           }
         }}
       />
@@ -202,7 +197,7 @@ export function ChapterEditor({
   chapterNumber: string
   chapter: ChapterFields
   copy: ChapterCopy
-  scrollRange: { start: number; end: number } | null
+  scrollRange: ScrollRangePercents | null
   limits: ChapterLimits
   canMoveUp: boolean
   canMoveDown: boolean

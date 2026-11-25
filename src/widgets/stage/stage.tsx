@@ -1,6 +1,7 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
+import { toChapterScrollRanges } from '../../entities/chapter/to-chapter-scroll-ranges'
 import type { BlockFaces } from '../../features/block/block-face'
 import {
   type BlockPose,
@@ -15,7 +16,6 @@ import { keepReadingPosition } from './keep-reading-position'
 import type { StageChapter } from './stage-chapter'
 import { StageScene } from './stage-scene'
 import { toBlockPoseAtProgress } from './to-block-pose-at-progress'
-import { toChapterScrollRanges } from './to-chapter-scroll-ranges'
 import { toStageProgress } from './to-stage-progress'
 import { useActiveChapter } from './use-active-chapter'
 import { useChapterNavigation } from './use-chapter-navigation'

@@ -15,10 +15,6 @@ import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 
 const SCENE_COPY = CMS_MESSAGES.scene
 
-const SIZES = ['small', 'medium', 'large'] as const
-const PERSPECTIVES = ['normal', 'midrange', 'distant'] as const
-const TILTS_DEG = [0, 7, 14, 21, 28] as const
-
 /** The Block settings this editor changes. */
 type BlockSettingsFields = Pick<
   SceneFields,
@@ -157,7 +153,11 @@ export function SceneBlockSettingsEditor({
   onChange,
 }: {
   settings: BlockSettingsFields
-  limits: InteractionLimits
+  limits: InteractionLimits & {
+    sizes: readonly SceneFields['size'][]
+    perspectives: readonly SceneFields['perspective'][]
+    tiltsDeg: readonly SceneFields['tiltDeg'][]
+  }
   onChange: (edit: Partial<BlockSettingsFields>) => void
 }) {
   return (
@@ -166,7 +166,7 @@ export function SceneBlockSettingsEditor({
         <Heading level={2}>{SCENE_COPY.measuresSection}</Heading>
         <StepControl
           label={SCENE_COPY.size}
-          steps={SIZES}
+          steps={limits.sizes}
           value={settings.size}
           toStepLabel={(size) => SCENE_COPY.sizes[size]}
           onChange={(size) => {
@@ -175,7 +175,7 @@ export function SceneBlockSettingsEditor({
         />
         <StepControl
           label={SCENE_COPY.perspective}
-          steps={PERSPECTIVES}
+          steps={limits.perspectives}
           value={settings.perspective}
           toStepLabel={(perspective) => SCENE_COPY.perspectives[perspective]}
           onChange={(perspective) => {
@@ -184,7 +184,7 @@ export function SceneBlockSettingsEditor({
         />
         <StepControl
           label={SCENE_COPY.tilt}
-          steps={TILTS_DEG}
+          steps={limits.tiltsDeg}
           value={settings.tiltDeg}
           toStepLabel={(tiltDeg) => SCENE_COPY.tiltStep(String(tiltDeg))}
           onChange={(tiltDeg) => {

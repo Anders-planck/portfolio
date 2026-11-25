@@ -79,10 +79,10 @@ export type ReviewedDraft = Infer<typeof reviewedDraftValidator>
  * record per locale. Built per collection so the union stays discriminated.
  */
 function toSnapshotShape<
-  C extends Collection,
+  TCollection extends Collection,
   Fields extends GenericValidator,
   Content extends PropertyValidators,
->(collection: C, fields: Fields, content: Content) {
+>(collection: TCollection, fields: Fields, content: Content) {
   return v.object({
     collection: v.literal(collection),
     key: v.string(),
@@ -93,10 +93,10 @@ function toSnapshotShape<
 
 /** A collection's document as one locale sees it (null: no content there). */
 function toLocalizedShape<
-  C extends Collection,
+  TCollection extends Collection,
   Fields extends GenericValidator,
   Content extends GenericValidator,
->(collection: C, fields: Fields, content: Content) {
+>(collection: TCollection, fields: Fields, content: Content) {
   return v.object({
     collection: v.literal(collection),
     key: v.string(),
@@ -143,9 +143,9 @@ export const snapshotValidator = v.union(
   ),
 )
 export type Snapshot = Infer<typeof snapshotValidator>
-export type SnapshotOf<C extends Collection> = Extract<
+export type SnapshotOf<TCollection extends Collection> = Extract<
   Snapshot,
-  { collection: C }
+  { collection: TCollection }
 >
 
 /** One document as one locale sees it; `content` is null if that locale has none. */
