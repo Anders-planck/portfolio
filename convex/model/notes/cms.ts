@@ -25,7 +25,7 @@ import {
 import { renderNoteBody } from './render'
 import { outlineEntryValidator, renderedBlockValidator } from './rendered'
 import { MAX_NOTES } from './tables'
-import { readMetricRendering } from './views'
+import { readNoteRendering } from './views'
 
 /** What the CMS reads of note drafts: the Note list and the note editor. */
 
@@ -65,6 +65,7 @@ export async function listNoteRows(ctx: QueryCtx): Promise<NoteRow[]> {
                 metrics: new Map(),
                 locale: source.locale,
                 style: 'exact',
+                figures: new Map(),
               }).readingMinutes,
         updatedAt: note.updatedAt,
       }
@@ -104,11 +105,11 @@ export async function readEditableNote(
   }
   const record = draft.content.find((entry) => entry.locale === locale)
   const content = record ?? EMPTY_NOTE_CONTENT_FIELDS
-  const rendering = await readMetricRendering(
+  const rendering = await readNoteRendering(
     ctx,
     record === undefined ? [] : [record],
   )
-  const ruleContext = await readRuleContext(ctx)
+  const ruleContext = await readRuleContext(ctx, [snapshot])
   const { slug, topic, linkedProjectKeys } = draft.fields
   return {
     revision: draft.fields.revision,

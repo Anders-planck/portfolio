@@ -2,6 +2,8 @@ import { type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
 import { type Locale, localeValidator } from '../content/locales'
+import { readFigureMedia } from '../media/figures'
+import { listFigureMediaIds } from '../media/references'
 import { readLargeNumberStyle } from '../metrics/readings'
 import { listReferencedMetricKeys } from '../metrics/references'
 import { readRenderableMetrics } from '../metrics/renderable'
@@ -9,11 +11,7 @@ import { type NoteContentFields, noteTopicValidator } from './fields'
 import { parseInline } from './inline'
 import { parseNoteMarkdown } from './markdown'
 import { listNoteMetricKeys } from './prose'
-import {
-  type MetricRendering,
-  renderInlineRuns,
-  renderNoteBody,
-} from './render'
+import { type NoteRendering, renderInlineRuns, renderNoteBody } from './render'
 import {
   inlineRunValidator,
   outlineEntryValidator,
@@ -78,7 +76,7 @@ export type NotePageTranslation = Infer<typeof notePageTranslationValidator>
 /** Renders one translation; the metrics map must hold every key it names. */
 export function toNotePageTranslation(
   record: LocaleRecord,
-  rendering: Omit<MetricRendering, 'locale'>,
+  rendering: Omit<NoteRendering, 'locale'>,
 ): NotePageTranslation {
   const localeRendering = { ...rendering, locale: record.locale }
   const body = renderNoteBody(
@@ -95,11 +93,11 @@ export function toNotePageTranslation(
   }
 }
 
-/** Reads the metrics and the rounding setting every record needs to render. */
-export async function readMetricRendering(
+/** Reads the metrics, the rounding setting and the figure images every record needs to render. */
+export async function readNoteRendering(
   ctx: QueryCtx,
   records: readonly LocaleRecord[],
-): Promise<Omit<MetricRendering, 'locale'>> {
+): Promise<Omit<NoteRendering, 'locale'>> {
   const keys = records.flatMap((record) => [
     ...listReferencedMetricKeys(record.title),
     ...listReferencedMetricKeys(record.summary),
@@ -108,5 +106,9 @@ export async function readMetricRendering(
   return {
     metrics: await readRenderableMetrics(ctx, keys),
     style: await readLargeNumberStyle(ctx),
+    figures: await readFigureMedia(
+      ctx,
+      records.flatMap((record) => listFigureMediaIds(record.body)),
+    ),
   }
 }

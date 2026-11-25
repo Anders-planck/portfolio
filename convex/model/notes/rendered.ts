@@ -1,8 +1,11 @@
 import { type Infer, v } from 'convex/values'
 
+import { figureImageValidator } from '../media/figures'
+
 /**
  * What the site renders of a note body: blocks of runs, with every metric
- * reference already turned into its verified figure (or `unavailable`).
+ * reference already turned into its verified figure (or `unavailable`), and
+ * figures with their image sources and the alt of the locale.
  * Plain data, no markup, so the page draws it with components only.
  * Convex validators cannot nest, so a case holds simple blocks only and a
  * link holds label runs only.
@@ -76,6 +79,11 @@ export const renderedBlockValidator = v.union(
     id: v.string(),
     title: runsValidator,
     blocks: v.array(simpleBlockValidator),
+  }),
+  v.object({
+    kind: v.literal('figure'),
+    image: figureImageValidator,
+    caption: runsValidator,
   }),
   v.object({
     kind: v.literal('metric'),

@@ -9,7 +9,7 @@ import { MAX_NOTES } from './tables'
  * site could not show: a bad or taken slug, no Italian title (the source
  * language every locale falls back to), an empty title, a body whose
  * directives do not parse, a metric directive naming no metric. Figures
- * only warn: they render nothing until media exists (ticket 12).
+ * are checked by the media rule (`content/mediarule.ts`).
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
  */
 
@@ -111,30 +111,18 @@ function findBodyFindings(
         toProblemMessage(problem),
       ),
     ),
-    ...blocks.flatMap((parsed): NoteFinding[] => {
-      if (parsed.kind === 'metric' && !context.metricKeys.has(parsed.key)) {
-        return [
-          toBlockingFinding(
-            'unknown-metric',
-            'body',
-            locale,
-            `No metric "${parsed.key}"`,
-          ),
-        ]
-      }
-      if (parsed.kind !== 'figure') {
-        return []
-      }
-      return [
-        {
-          rule: 'note-figure-unavailable',
-          severity: 'warn',
-          field: 'body',
-          locale,
-          message: `Figure "${parsed.mediaId}" is not shown until media exists`,
-        },
-      ]
-    }),
+    ...blocks.flatMap((parsed) =>
+      parsed.kind === 'metric' && !context.metricKeys.has(parsed.key)
+        ? [
+            toBlockingFinding(
+              'unknown-metric',
+              'body',
+              locale,
+              `No metric "${parsed.key}"`,
+            ),
+          ]
+        : [],
+    ),
   ]
 }
 

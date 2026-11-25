@@ -8,6 +8,7 @@ const CONTEXT = {
   metricKeys: new Set(['sdk-commits']),
   noteSlugClaims: [],
   noteCount: 0,
+  media: new Map(),
 }
 
 function toProfileSnapshot(subtitle: string): Snapshot {

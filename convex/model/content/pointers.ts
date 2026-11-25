@@ -80,6 +80,16 @@ async function readPointedSnapshot(
   return version.snapshot
 }
 
+/** Every live document as a snapshot (what Media counts as live usage). */
+export async function readLiveSnapshots(ctx: QueryCtx): Promise<Snapshot[]> {
+  const pointers = await readAllPointers(ctx)
+  const versions = await readVersions(
+    ctx,
+    pointers.map((pointer) => pointer.versionId),
+  )
+  return versions.map((version) => version.snapshot)
+}
+
 export function findPublishedPointer(
   ctx: QueryCtx,
   { collection, key }: DocumentRef,

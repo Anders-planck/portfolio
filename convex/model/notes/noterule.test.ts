@@ -12,6 +12,7 @@ const CONTEXT: RuleContext = {
     { key: 'note-b', slug: 'altra-nota' },
   ],
   noteCount: 2,
+  media: new Map(),
 }
 
 function toNote({
@@ -88,10 +89,8 @@ test('a metric directive must name an existing metric', () => {
   ])
 })
 
-test('a figure only warns until media exists', () => {
-  expect(rulesOf(toNote({ body: '::figure{media="m1"}' }))).toEqual([
-    { rule: 'note-figure-unavailable', severity: 'warn', locale: 'it' },
-  ])
+test('a figure is left to the media rule', () => {
+  expect(rulesOf(toNote({ body: '::figure{media="m1"}' }))).toEqual([])
 })
 
 test('a note past the read cap blocks, so no list ever leaves one out', () => {

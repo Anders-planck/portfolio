@@ -83,10 +83,11 @@ export async function readProfileDraftSnapshot(
     )
     .take(MAX_LOCALE_RECORDS)
   const { name, email, links, isAvailable, skills } = profile
+  const cvMediaId = profile.cvMediaId ?? null
   return {
     collection: 'profile',
     key,
-    fields: { name, email, links, isAvailable, skills },
+    fields: { name, email, links, isAvailable, skills, cvMediaId },
     content: records.map(toSnapshotContentFromProfileContent),
   }
 }

@@ -13,6 +13,7 @@ export const CMS_MESSAGES = {
     profile: 'Profilo',
     pages: 'Pagine e capitoli',
     scene: 'Scena 3D',
+    media: 'Media',
     notes: 'Note',
     sources: 'Fonti dei numeri',
     viewSite: 'Vedi il sito',
@@ -70,6 +71,15 @@ export const CMS_MESSAGES = {
       backend: 'Backend',
       infra: 'Infra',
       languages: 'Lingue',
+    },
+    cv: {
+      label: 'CV',
+      description:
+        'Il PDF a cui portano i pulsanti «CV» del sito, scelto tra i file in Media.',
+      placeholder: 'Nessun CV',
+      loading: 'Caricamento dei PDF…',
+      loadFailed: 'Non riesco a leggere i PDF in Media: ricarica la pagina.',
+      empty: 'Nessun PDF in Media: caricalo lì.',
     },
     links: {
       title: 'Link social',
@@ -189,8 +199,11 @@ export const CMS_MESSAGES = {
       'note-unclosed-directive': 'Un blocco :::case non è chiuso da :::.',
       'note-nested-block':
         'Dentro un case vanno solo paragrafi, elenchi, citazioni e codice.',
-      'note-figure-unavailable':
-        'Le immagini compariranno quando ci saranno i media: per ora la figura non si vede.',
+      'missing-media':
+        'Una figura nomina un media che non esiste: copia la direttiva dalla pagina Media.',
+      'wrong-media-kind': 'Una figura deve mostrare un’immagine, non un PDF.',
+      'missing-alt':
+        'L’immagine della figura non ha il testo alternativo in questa lingua: scrivilo in Media.',
       'free-numeral':
         'C’è un numero scritto a mano: usa un riferimento {{m:chiave}}.',
       'unknown-metric': 'Il riferimento nomina una metrica che non esiste.',

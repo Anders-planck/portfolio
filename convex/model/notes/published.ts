@@ -5,7 +5,7 @@ import { MAX_NOTES } from './tables'
 import {
   type NoteCard,
   type NotePage,
-  readMetricRendering,
+  readNoteRendering,
   toNotePageTranslation,
 } from './views'
 
@@ -62,7 +62,7 @@ export async function listPublishedNoteCards(
   ctx: QueryCtx,
 ): Promise<NoteCard[]> {
   const notes = await readLiveNotes(ctx)
-  const rendering = await readMetricRendering(
+  const rendering = await readNoteRendering(
     ctx,
     notes.flatMap((note) => note.snapshot.content),
   )
@@ -92,7 +92,7 @@ export async function readPublishedNotePage(
     return null
   }
   const next = notes[position + 1] ?? null
-  const rendering = await readMetricRendering(ctx, [
+  const rendering = await readNoteRendering(ctx, [
     ...note.snapshot.content,
     ...(next?.snapshot.content ?? []),
   ])

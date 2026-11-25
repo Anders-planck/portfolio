@@ -6,12 +6,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
 import {
   type EditableProfileDraft,
   PROFILE_DOCUMENT,
   profileDraftQueryOptions,
   toDraftEditFromProfileEdit,
 } from '../../entities/profile/profile-draft'
+import type { CvChoices } from '../../features/profile-editor/profile-cv-field'
 import { ProfileEditor } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
@@ -23,6 +25,7 @@ const PROFILE_COPY = CMS_MESSAGES.profile
 export function CmsProfilePage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const draft = useQuery(profileDraftQueryOptions(locale))
+  const cvChoices = useCvChoices()
 
   return (
     <VStack gap={6}>
@@ -46,6 +49,7 @@ export function CmsProfilePage() {
           key={locale}
           draft={draft.data}
           locale={locale}
+          cvChoices={cvChoices}
           onLocaleChange={setLocale}
         />
       )}
@@ -57,10 +61,12 @@ export function CmsProfilePage() {
 function ProfileDraftWorkspace({
   draft,
   locale,
+  cvChoices,
   onLocaleChange,
 }: {
   draft: EditableProfileDraft
   locale: Locale
+  cvChoices: CvChoices
   onLocaleChange: (locale: Locale) => void
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
@@ -82,8 +88,26 @@ function ProfileDraftWorkspace({
       <ProfileEditor
         initialFields={draft.fields}
         initialContent={draft.content}
+        cvChoices={cvChoices}
         onEdit={queueEdit}
       />
     </VStack>
   )
+}
+
+/** The files in Media the CV can be, with the state of the Media read. */
+function useCvChoices(): CvChoices {
+  const library = useQuery(mediaLibraryQueryOptions())
+  if (library.isError) {
+    return { kind: 'failed' }
+  }
+  if (library.isPending) {
+    return { kind: 'loading' }
+  }
+  return {
+    kind: 'ready',
+    choices: library.data.media
+      .filter((entry) => entry.kind === 'file')
+      .map(({ mediaId, fileName }) => ({ mediaId, fileName })),
+  }
 }

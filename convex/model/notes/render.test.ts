@@ -20,11 +20,24 @@ const METRICS: ReadonlyMap<string, RenderableMetric> = new Map([
   ['never-read', { format: 'count', reading: null }],
 ])
 
+const FIGURES = new Map([
+  [
+    'media-chat',
+    {
+      sources: { src: 'https://media.example.com/chat.png', srcSet: null },
+      widthPx: 1440,
+      heightPx: 900,
+      alts: new Map([['it', 'La chat di Bussola']] as const),
+    },
+  ],
+])
+
 function render(body: string, locale: 'it' | 'en' = 'it') {
   return renderNoteBody(parseNoteMarkdown(body).blocks, {
     metrics: METRICS,
     locale,
     style: 'exact',
+    figures: FIGURES,
   })
 }
 
@@ -79,15 +92,6 @@ test('the metric directive carries the reading and its date', () => {
   ])
 })
 
-test('figures render nothing until media exists (ticket 12)', () => {
-  expect(render('::figure[Schema]{media="m1"}\n\nDopo').blocks).toEqual([
-    {
-      kind: 'paragraph',
-      inlines: [{ kind: 'text', text: 'Dopo', marks: [] }],
-    },
-  ])
-})
-
 test('the outline lists headings and cases by anchor, in reading order', () => {
   expect(
     render('## Primo\n### Dentro\n:::case{title="Il metodo"}\nx\n:::').outline,
@@ -103,4 +107,28 @@ test('reading time counts the words a reader reads, at least a minute', () => {
   expect(render(words).readingMinutes).toBe(3)
   expect(render('Breve.').readingMinutes).toBe(1)
   expect(render('```\nnon conta nel tempo di lettura\n```').wordCount).toBe(0)
+})
+
+test('a figure shows its image with the alt of the locale and its caption', () => {
+  expect(render('::figure[La *chat*]{media="media-chat"}').blocks).toEqual([
+    {
+      kind: 'figure',
+      image: {
+        src: 'https://media.example.com/chat.png',
+        srcSet: null,
+        widthPx: 1440,
+        heightPx: 900,
+        alt: 'La chat di Bussola',
+      },
+      caption: [
+        { kind: 'text', text: 'La ', marks: [] },
+        { kind: 'text', text: 'chat', marks: ['emphasis'] },
+      ],
+    },
+  ])
+})
+
+test('a figure whose image has no alt in the locale, or no image, is left out', () => {
+  expect(render('::figure[Chat]{media="media-chat"}', 'en').blocks).toEqual([])
+  expect(render('::figure[Chat]{media="unknown"}').blocks).toEqual([])
 })

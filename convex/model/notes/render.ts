@@ -1,4 +1,5 @@
 import type { Locale } from '../content/locales'
+import type { FigureMedia } from '../media/figures'
 import type { LargeNumberStyle } from '../metrics/format'
 import {
   type RenderableMetric,
@@ -16,18 +17,20 @@ import type {
 
 /**
  * Renders a parsed note body for one locale (pure): metric references become
- * verified figures through the metrics module (ADR 0004), figures are left
- * out until media exists (ticket 12), and the Outline and reading time are
- * read from what is left.
+ * verified figures through the metrics module (ADR 0004), `::figure` shows
+ * its image with the alt of the locale (left out when the image or that alt
+ * is missing), and the Outline and reading time are read from the result.
  */
 
 /** Words a minute, so a mockup note of about twelve hundred words reads in seven. */
 const WORDS_PER_MINUTE = 180
 
-export interface MetricRendering {
+export interface NoteRendering {
   metrics: ReadonlyMap<string, RenderableMetric>
   locale: Locale
   style: LargeNumberStyle
+  /** The images figures name, by the id as written (`media/figures.ts`). */
+  figures: ReadonlyMap<string, FigureMedia>
 }
 
 export interface RenderedNoteBody {
@@ -39,7 +42,7 @@ export interface RenderedNoteBody {
 
 export function renderNoteBody(
   parsed: ParsedBlock[],
-  rendering: MetricRendering,
+  rendering: NoteRendering,
 ): RenderedNoteBody {
   const blocks = parsed.flatMap((block) => renderBlock(block, rendering))
   const wordCount = countWords(blocks.map(toReadTextFromBlock).join(' '))
@@ -53,7 +56,7 @@ export function renderNoteBody(
 
 function renderBlock(
   block: ParsedBlock,
-  rendering: MetricRendering,
+  rendering: NoteRendering,
 ): RenderedBlock[] {
   const runs = (inlines: ParsedInline[]) => renderInlineRuns(inlines, rendering)
   switch (block.kind) {
@@ -79,15 +82,34 @@ function renderBlock(
         },
       ]
     case 'figure':
-      return []
+      return renderFigure(block, rendering)
     default:
       return [renderSimpleBlock(block, rendering)]
   }
 }
 
+function renderFigure(
+  block: Extract<ParsedBlock, { kind: 'figure' }>,
+  rendering: NoteRendering,
+): RenderedBlock[] {
+  const figure = rendering.figures.get(block.mediaId)
+  const alt = figure?.alts.get(rendering.locale)
+  if (figure === undefined || alt === undefined) {
+    return []
+  }
+  const { sources, widthPx, heightPx } = figure
+  return [
+    {
+      kind: 'figure',
+      image: { ...sources, widthPx, heightPx, alt },
+      caption: renderInlineRuns(block.caption, rendering),
+    },
+  ]
+}
+
 function renderSimpleBlock(
   block: ParsedSimpleBlock,
-  rendering: MetricRendering,
+  rendering: NoteRendering,
 ): RenderedSimpleBlock {
   const runs = (inlines: ParsedInline[]) => renderInlineRuns(inlines, rendering)
   switch (block.kind) {
@@ -105,7 +127,7 @@ function renderSimpleBlock(
 /** Inline runs with their metric references rendered. */
 export function renderInlineRuns(
   inlines: ParsedInline[],
-  rendering: MetricRendering,
+  rendering: NoteRendering,
 ): InlineRun[] {
   return inlines.flatMap((run): InlineRun[] =>
     run.kind === 'link'
@@ -124,7 +146,7 @@ export function renderInlineRuns(
 
 function renderLabelRun(
   run: TextRun | CodeRun,
-  { metrics, locale, style }: MetricRendering,
+  { metrics, locale, style }: NoteRendering,
 ): LabelRun[] {
   if (run.kind === 'code') {
     return [run]
@@ -135,7 +157,7 @@ function renderLabelRun(
   )
 }
 
-function readMetricText(key: string, rendering: MetricRendering) {
+function readMetricText(key: string, rendering: NoteRendering) {
   const [segment] = renderMetricReferences(
     `{{m:${key}}}`,
     rendering.metrics,
@@ -179,6 +201,8 @@ function toReadTextFromBlock(block: RenderedBlock): string {
       ].join(' ')
     case 'metric':
       return toPlainTextFromRuns(block.label)
+    case 'figure':
+      return toPlainTextFromRuns(block.caption)
     case 'code':
       return ''
   }

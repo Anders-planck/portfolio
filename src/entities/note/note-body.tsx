@@ -9,6 +9,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { Locale } from '../../shared/i18n/locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { formatNoteDate } from './format-note-date'
+import { NoteFigure } from './note-figure'
 import type { NoteBlock, NoteInlineRun } from './note-query-options'
 import { NoteRuns } from './note-runs'
 
@@ -64,6 +65,8 @@ function NoteBlockView({
       )
     case 'metric':
       return <MetricBlockView block={block} locale={locale} />
+    case 'figure':
+      return <NoteFigure image={block.image} caption={block.caption} />
     default:
       return <SimpleBlockView block={block} />
   }

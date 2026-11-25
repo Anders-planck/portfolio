@@ -28,6 +28,7 @@ import {
   collectionValidator,
   snapshotValidator,
 } from './model/content/snapshot'
+import { MEDIA_TABLES } from './model/media/tables'
 import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
 import { userFieldsValidator } from './model/users'
@@ -144,6 +145,9 @@ export default defineSchema({
 
   // Metrics (ADR 0004): every number on the site, with its source and readings.
   ...METRICS_TABLES,
+
+  // Media on R2: uploads, their alt text per locale (story 41).
+  ...MEDIA_TABLES,
 
   // Notes (ticket 11): the note drafts of the content store's `note` collection.
   ...NOTES_TABLES,

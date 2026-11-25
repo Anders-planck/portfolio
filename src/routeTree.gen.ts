@@ -13,6 +13,7 @@ import { Route as CmsRouteRouteImport } from './routes/cms/route'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as CmsIndexRouteImport } from './routes/cms/index'
 import { Route as CmsFontiRouteImport } from './routes/cms/fonti'
+import { Route as CmsMediaRouteImport } from './routes/cms/media'
 import { Route as CmsPagineRouteImport } from './routes/cms/pagine'
 import { Route as CmsProfiloRouteImport } from './routes/cms/profilo'
 import { Route as CmsScenaRouteImport } from './routes/cms/scena'
@@ -44,6 +45,11 @@ const CmsIndexRoute = CmsIndexRouteImport.update({
 const CmsFontiRoute = CmsFontiRouteImport.update({
   id: '/fonti',
   path: '/fonti',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsMediaRoute = CmsMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const CmsPagineRoute = CmsPagineRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/cms': typeof CmsRouteRouteWithChildren
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/cms/fonti': typeof CmsFontiRoute
+  '/cms/media': typeof CmsMediaRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/scena': typeof CmsScenaRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/cms/fonti': typeof CmsFontiRoute
+  '/cms/media': typeof CmsMediaRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/scena': typeof CmsScenaRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/cms': typeof CmsRouteRouteWithChildren
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/cms/fonti': typeof CmsFontiRoute
+  '/cms/media': typeof CmsMediaRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/scena': typeof CmsScenaRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/cms'
     | '/{-$locale}'
     | '/cms/fonti'
+    | '/cms/media'
     | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/scena'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/cms/fonti'
+    | '/cms/media'
     | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/scena'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/cms'
     | '/{-$locale}'
     | '/cms/fonti'
+    | '/cms/media'
     | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/scena'
@@ -243,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/fonti'
       fullPath: '/cms/fonti'
       preLoaderRoute: typeof CmsFontiRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/media': {
+      id: '/cms/media'
+      path: '/media'
+      fullPath: '/cms/media'
+      preLoaderRoute: typeof CmsMediaRouteImport
       parentRoute: typeof CmsRouteRoute
     }
     '/cms/pagine': {
@@ -327,6 +346,7 @@ declare module '@tanstack/react-router' {
 
 interface CmsRouteRouteChildren {
   CmsFontiRoute: typeof CmsFontiRoute
+  CmsMediaRoute: typeof CmsMediaRoute
   CmsPagineRoute: typeof CmsPagineRoute
   CmsProfiloRoute: typeof CmsProfiloRoute
   CmsScenaRoute: typeof CmsScenaRoute
@@ -337,6 +357,7 @@ interface CmsRouteRouteChildren {
 
 const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsFontiRoute: CmsFontiRoute,
+  CmsMediaRoute: CmsMediaRoute,
   CmsPagineRoute: CmsPagineRoute,
   CmsProfiloRoute: CmsProfiloRoute,
   CmsScenaRoute: CmsScenaRoute,

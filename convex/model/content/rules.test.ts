@@ -15,6 +15,7 @@ const NO_METRICS = {
   metricKeys: new Set<string>(),
   noteSlugClaims: [],
   noteCount: 0,
+  media: new Map(),
 }
 
 const emptySubtitleRule: Rule = (snapshot) =>

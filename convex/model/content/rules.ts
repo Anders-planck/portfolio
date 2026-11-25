@@ -2,6 +2,7 @@ import { type Infer, v } from 'convex/values'
 
 import { noteRule } from '../notes/noterule'
 import { localeValidator } from './locales'
+import { mediaRule } from './mediarule'
 import { numeralRule } from './numeralrule'
 import { referenceRule } from './referencerule'
 import type { RuleContext } from './rulecontext'
@@ -38,6 +39,7 @@ export type Rule = (snapshot: Snapshot, context: RuleContext) => Finding[]
 export const PUBLISH_RULES: readonly Rule[] = [
   numeralRule,
   referenceRule,
+  mediaRule,
   noteRule,
   sceneFacesRule,
 ]

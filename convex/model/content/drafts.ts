@@ -1,7 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { findNote, readNoteDraft } from '../notes/drafts'
+import { findNote, readNoteDraft, readNoteDrafts } from '../notes/drafts'
 import type { Locale } from './locales'
 import {
   findMilestoneDraft,
@@ -173,4 +173,34 @@ export async function readDraftPreview(
     status: 'ready',
     document: toLocalizedDocumentFromSnapshot(snapshot, target.locale),
   }
+}
+
+/** Draft documents of one collection one read lists; well above the site's size. */
+const MAX_DRAFT_DOCUMENTS = 1000
+
+/** Every draft document as a snapshot (what Media counts as draft usage). */
+export async function readAllDraftSnapshots(
+  ctx: QueryCtx,
+): Promise<Snapshot[]> {
+  const [profiles, notes, pages, scenes, projects, milestones] =
+    await Promise.all([
+      ctx.db.query('profile').take(MAX_DRAFT_DOCUMENTS),
+      readNoteDrafts(ctx),
+      ctx.db.query('pages').take(MAX_DRAFT_DOCUMENTS),
+      ctx.db.query('scenes').take(MAX_DRAFT_DOCUMENTS),
+      ctx.db.query('projects').take(MAX_DRAFT_DOCUMENTS),
+      ctx.db.query('milestones').take(MAX_DRAFT_DOCUMENTS),
+    ])
+  const documents: DocumentRef[] = [
+    ...profiles.map(({ key }) => ({ collection: 'profile' as const, key })),
+    ...notes.map(({ key }) => ({ collection: 'note' as const, key })),
+    ...pages.map(({ key }) => ({ collection: 'page' as const, key })),
+    ...scenes.map(({ key }) => ({ collection: 'scene' as const, key })),
+    ...projects.map(({ key }) => ({ collection: 'project' as const, key })),
+    ...milestones.map(({ key }) => ({ collection: 'milestone' as const, key })),
+  ]
+  const snapshots = await Promise.all(
+    documents.map((document) => readDraftSnapshot(ctx, document)),
+  )
+  return snapshots.filter((snapshot) => snapshot !== null)
 }
