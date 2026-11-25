@@ -18,6 +18,7 @@ import type * as metrics from "../metrics.js";
 import type * as model_appearance from "../model/appearance.js";
 import type * as model_content_aireviewrule from "../model/content/aireviewrule.js";
 import type * as model_content_aisectionrule from "../model/content/aisectionrule.js";
+import type * as model_content_draftfindings from "../model/content/draftfindings.js";
 import type * as model_content_drafts from "../model/content/drafts.js";
 import type * as model_content_imageweightrule from "../model/content/imageweightrule.js";
 import type * as model_content_limits from "../model/content/limits.js";
@@ -131,6 +132,7 @@ declare const fullApi: ApiFromModules<{
   "model/appearance": typeof model_appearance;
   "model/content/aireviewrule": typeof model_content_aireviewrule;
   "model/content/aisectionrule": typeof model_content_aisectionrule;
+  "model/content/draftfindings": typeof model_content_draftfindings;
   "model/content/drafts": typeof model_content_drafts;
   "model/content/imageweightrule": typeof model_content_imageweightrule;
   "model/content/limits": typeof model_content_limits;

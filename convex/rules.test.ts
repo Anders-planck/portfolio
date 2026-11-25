@@ -29,6 +29,13 @@ async function publishSubtitle(backend: SignedInBackend, subtitle: string) {
   })
 }
 
+/** `rule:severity` of each finding of a publish outcome. */
+function listFoundRules(outcome: Awaited<ReturnType<typeof publishSubtitle>>) {
+  return 'findings' in outcome
+    ? outcome.findings.map(({ rule, severity }) => `${rule}:${severity}`)
+    : []
+}
+
 async function readReservedTermCount(backend: SignedInBackend) {
   const overview = await backend.query(api.rules.getRulesOverview, {})
   return overview.reservedTermCount
@@ -171,23 +178,54 @@ describe('rule settings', () => {
       isEnabled: true,
       severity: 'warn',
     })
-    expect(await publishSubtitle(backend, placeholderText)).toMatchObject({
-      status: 'published',
-      findings: expect.arrayContaining([
-        expect.objectContaining({ rule: 'placeholder', severity: 'warn' }),
-      ]),
-    })
+    const warned = await publishSubtitle(backend, placeholderText)
+    expect(warned.status).toBe('published')
+    expect(listFoundRules(warned)).toContain('placeholder:warn')
 
     await backend.mutation(api.rules.chooseRuleSetting, {
       key: 'placeholder',
       isEnabled: false,
       severity: 'warn',
     })
-    const outcome = await publishSubtitle(backend, `${placeholderText} [again]`)
-    expect(outcome).toMatchObject({ status: 'published' })
+    const unchecked = await publishSubtitle(backend, `${placeholderText} [x]`)
+    expect(unchecked.status).toBe('published')
+    expect(listFoundRules(unchecked)).not.toContain('placeholder:warn')
+  })
+})
+
+describe('live checks in an editor', () => {
+  test('the draft’s findings name the field and locale of a term, not the term', async () => {
+    const backend = await createOwnerBackend()
+    await backend.mutation(api.rules.addTerm, { term: TERM })
+    await backend.mutation(api.content.saveDraft, {
+      collection: 'profile',
+      key: 'main',
+      localeEdit: { locale: 'it', content: { subtitle: 'Da quuxbrand.' } },
+    })
+
+    const findings = await backend.query(api.content.getDraftFindings, {
+      collection: 'profile',
+      key: 'main',
+    })
+
+    expect(findings).toContainEqual(
+      expect.objectContaining({
+        rule: 'reserved-term',
+        field: 'subtitle',
+        locale: 'it',
+      }),
+    )
+    expect(JSON.stringify(findings).toLowerCase()).not.toContain('quux')
+  })
+
+  test('a document never saved has nothing to check', async () => {
+    const backend = await createOwnerBackend()
+
     expect(
-      'findings' in outcome &&
-        outcome.findings.some((finding) => finding.rule === 'placeholder'),
-    ).toBe(false)
+      await backend.query(api.content.getDraftFindings, {
+        collection: 'profile',
+        key: 'main',
+      }),
+    ).toEqual([])
   })
 })

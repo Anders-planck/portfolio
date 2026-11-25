@@ -28,6 +28,11 @@ export function profileDraftQueryOptions(locale: Locale) {
   })
 }
 
+/** The publish rules on the saved draft, live (the Profile's checks). */
+export function profileFindingsQueryOptions() {
+  return convexQueryOptions(api.content.getDraftFindings, PROFILE_DOCUMENT)
+}
+
 /** The `saveDraft` arguments for an edit of the Profile in `locale`. */
 export function toDraftEditFromProfileEdit(
   edit: ProfileEdit,

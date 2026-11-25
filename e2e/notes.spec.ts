@@ -124,8 +124,10 @@ test('the owner writes a note, it saves itself, and publishing puts it on Note',
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
+  // Only Italian is written: the checks warn about the translations, and
+  // a warning never stops the publish.
   await expect(
-    ownerPage.getByText('Nessun problema: la nota si può pubblicare.'),
+    ownerPage.getByText('Manca la traduzione.').first(),
   ).toBeVisible()
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
   await expect(

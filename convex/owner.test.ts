@@ -59,6 +59,7 @@ function callEveryCmsFunction(
       requestId: crypto.randomUUID(),
     }),
     caller.query(api.content.getEditableDraft, { ...PROFILE, locale: 'it' }),
+    caller.query(api.content.getDraftFindings, PROFILE),
     caller.mutation(api.content.createPreviewToken, {
       ...PROFILE,
       locale: 'it',
@@ -109,7 +110,7 @@ function callEveryCmsFunction(
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 25
+const CMS_FUNCTION_COUNT = 26
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {

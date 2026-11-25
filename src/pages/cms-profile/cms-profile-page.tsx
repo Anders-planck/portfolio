@@ -1,4 +1,5 @@
 import { Banner } from '@astryxdesign/core/Banner'
+import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
 import {
   SegmentedControl,
@@ -26,6 +27,7 @@ import {
   type Locale,
   LOCALES,
 } from '../../shared/i18n/locale'
+import { ProfileChecks } from './profile-checks'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
 
@@ -113,6 +115,12 @@ function ProfileDraftWorkspace({
         revision={draft.revision}
         isDisabled={!isEverythingSaved}
       />
+      <Card padding={5}>
+        <VStack gap={3}>
+          <Heading level={2}>{PROFILE_COPY.checksSection}</Heading>
+          <ProfileChecks />
+        </VStack>
+      </Card>
       <ProfileEditor
         initialFields={draft.fields}
         initialContent={draft.content}
