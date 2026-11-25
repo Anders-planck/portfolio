@@ -5,6 +5,7 @@ import { localeValidator } from './locales'
 import { numeralRule } from './numeralrule'
 import { referenceRule } from './referencerule'
 import type { RuleContext } from './rulecontext'
+import { sceneFacesRule } from './scenerule'
 import { collectionValidator, type Snapshot } from './snapshot'
 
 /**
@@ -38,6 +39,7 @@ export const PUBLISH_RULES: readonly Rule[] = [
   numeralRule,
   referenceRule,
   noteRule,
+  sceneFacesRule,
 ]
 
 export function runPublishRules(

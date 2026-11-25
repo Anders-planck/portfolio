@@ -63,7 +63,7 @@ test('a face shows the colour of its project, which is set on the project', () =
 
   expect(
     within(screen.getByRole('region', { name: 'Faccia 02' })).getByText(
-      'Colore dal progetto: blue',
+      'Colore dal progetto: blu',
     ),
   ).toBeDefined()
 })

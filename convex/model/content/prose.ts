@@ -22,11 +22,11 @@ export interface ProseField {
 export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
   switch (snapshot.collection) {
     case 'profile':
-      return toProfileProseFields(snapshot)
+      return toProseFieldsFromProfile(snapshot)
     case 'note':
-      return toNoteProseFields(snapshot)
+      return toProseFieldsFromNote(snapshot)
     case 'page':
-      return toPageProseFields(snapshot)
+      return toProseFieldsFromPage(snapshot)
     case 'scene':
       return snapshot.content.flatMap(({ locale, faces }) =>
         faces.map(({ faceKey, label }) => ({
@@ -49,7 +49,9 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
   }
 }
 
-function toProfileProseFields(snapshot: SnapshotOf<'profile'>): ProseField[] {
+function toProseFieldsFromProfile(
+  snapshot: SnapshotOf<'profile'>,
+): ProseField[] {
   const { name, skills, links } = snapshot.fields
   const shared: ProseField[] = [
     { field: 'name', locale: null, text: name },
@@ -75,7 +77,7 @@ function toProfileProseFields(snapshot: SnapshotOf<'profile'>): ProseField[] {
 }
 
 /** A note's slug, topic and project keys are not prose; its copy is. */
-function toNoteProseFields(snapshot: SnapshotOf<'note'>): ProseField[] {
+function toProseFieldsFromNote(snapshot: SnapshotOf<'note'>): ProseField[] {
   return snapshot.content.flatMap(({ locale, title, summary, body }) => [
     { field: 'title', locale, text: title },
     { field: 'summary', locale, text: summary },
@@ -87,7 +89,7 @@ function toNoteProseFields(snapshot: SnapshotOf<'note'>): ProseField[] {
   ])
 }
 
-function toPageProseFields(snapshot: SnapshotOf<'page'>): ProseField[] {
+function toProseFieldsFromPage(snapshot: SnapshotOf<'page'>): ProseField[] {
   return snapshot.content.flatMap(({ locale, chapters }) =>
     chapters.flatMap(({ chapterKey, eyebrow, title, body, points, ctas }) => {
       const prefix = `chapters.${chapterKey}`

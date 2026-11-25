@@ -5,9 +5,9 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 
 import type { Cta } from '../../entities/page/page-draft'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 
-const CTA_COPY = CMS_MESSAGES.pages.ctas
+const CTA_COPY = CMS_HOME_MESSAGES.pages.ctas
 
 /**
  * A chapter's calls to action: label and address, in the order the site

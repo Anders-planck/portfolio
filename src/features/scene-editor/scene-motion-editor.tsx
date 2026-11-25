@@ -5,9 +5,9 @@ import { Section } from '@astryxdesign/core/Section'
 import { HStack } from '@astryxdesign/core/Stack'
 
 import type { ChapterMotion } from '../../entities/scene/scene-draft'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 
-const SCENE_COPY = CMS_MESSAGES.scene
+const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
 /**
  * How the Block moves in each chapter of the page: how far it turns while

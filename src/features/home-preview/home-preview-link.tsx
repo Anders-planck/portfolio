@@ -8,10 +8,10 @@ import type { FunctionArgs } from 'convex/server'
 import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
 
-const PREVIEW_COPY = CMS_MESSAGES.preview
+const PREVIEW_COPY = CMS_HOME_MESSAGES.preview
 
 type DocumentRef = Pick<
   FunctionArgs<typeof api.content.createPreviewToken>,

@@ -47,7 +47,10 @@ export function toHomeFaces(
   })
 }
 
-function toSlabs(sources: HomeSources, rendering: HomeRendering): HomeSlab[] {
+function toHomeSlabsFromSources(
+  sources: HomeSources,
+  rendering: HomeRendering,
+): HomeSlab[] {
   return [...sources.projects]
     .sort((first, second) => first.fields.order - second.fields.order)
     .slice(0, HOME_SLAB_COUNT)
@@ -71,7 +74,7 @@ function toMonthIndex({ year, month }: MonthOfYear) {
 }
 
 /** The career steps in chronological order (resolution 12), oldest first. */
-function toMilestones(
+function toHomeMilestonesFromSources(
   sources: HomeSources,
   rendering: HomeRendering,
 ): HomeMilestone[] {
@@ -142,13 +145,16 @@ export function toHomeSection(
     case 'faces':
       return { kind: 'faces', faces }
     case 'projects':
-      return { kind: 'projects', slabs: toSlabs(sources, rendering) }
+      return {
+        kind: 'projects',
+        slabs: toHomeSlabsFromSources(sources, rendering),
+      }
     case 'page':
       return { kind: 'page', points }
     case 'milestones':
       return {
         kind: 'milestones',
-        milestones: toMilestones(sources, rendering),
+        milestones: toHomeMilestonesFromSources(sources, rendering),
       }
     case 'contacts':
       return toContactsSection(profile, rendering)

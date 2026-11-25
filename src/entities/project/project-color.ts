@@ -1,9 +1,14 @@
+import type { FunctionReturnType } from 'convex/server'
+
+import type { api } from '../../../convex/_generated/api'
+
 /**
  * The theme colour pair a project wears on its slab and on a Block face that
  * stands for it (`projects.colorToken`, the one place it lives).
  */
-export type ProjectColorToken =
-  'surface' | 'accent' | 'blue' | 'teal' | 'orange' | 'yellow'
+export type ProjectColorToken = FunctionReturnType<
+  typeof api.projects.listChoices
+>[number]['colorToken']
 
 /** Background and text of each project colour, from the theme's tokens. */
 export const PROJECT_COLOR_CLASSES: Record<ProjectColorToken, string> = {

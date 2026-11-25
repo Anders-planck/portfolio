@@ -1,13 +1,17 @@
+import type { FunctionReturnType } from 'convex/server'
+
+import type { api } from '../../../convex/_generated/api'
+
+type HomeView = FunctionReturnType<typeof api.home.getPublished>
+
 /**
  * Prose as Convex renders it (`model/metrics/render.ts`): text, a metric's
  * verified figure, or a figure that is not available.
  */
-export type RenderedSegment =
-  | { kind: 'text'; text: string }
-  | { kind: 'metric'; key: string; text: string; verifiedAt: number }
-  | { kind: 'unavailable'; key: string }
-
-export type RenderedText = readonly RenderedSegment[]
+export type RenderedText = Extract<
+  HomeView,
+  { status: 'ready' }
+>['chapters'][number]['title']
 
 /**
  * The text a reader sees (pure): figures in place of their references, and

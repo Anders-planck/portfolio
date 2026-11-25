@@ -13,12 +13,12 @@ import {
   toChapterCopies,
   toEmptyChapterCopy,
 } from '../../entities/page/page-draft'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { ChapterEditor, type ChapterLimits } from './chapter-editor'
 import { toMovedChapters } from './to-moved-chapters'
 import { toScrollRangePercents } from './to-scroll-range-percents'
 
-const PAGES_COPY = CMS_MESSAGES.pages
+const PAGES_COPY = CMS_HOME_MESSAGES.pages
 
 /**
  * Home's chapters in one locale (cms-pagine): order, copy, scroll share,

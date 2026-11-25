@@ -41,6 +41,7 @@ import type * as model_content_rulecontext from "../model/content/rulecontext.js
 import type * as model_content_rules from "../model/content/rules.js";
 import type * as model_content_scene from "../model/content/scene.js";
 import type * as model_content_scenedraft from "../model/content/scenedraft.js";
+import type * as model_content_scenerule from "../model/content/scenerule.js";
 import type * as model_content_seed from "../model/content/seed.js";
 import type * as model_content_snapshot from "../model/content/snapshot.js";
 import type * as model_content_versions from "../model/content/versions.js";
@@ -142,6 +143,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/rules": typeof model_content_rules;
   "model/content/scene": typeof model_content_scene;
   "model/content/scenedraft": typeof model_content_scenedraft;
+  "model/content/scenerule": typeof model_content_scenerule;
   "model/content/seed": typeof model_content_seed;
   "model/content/snapshot": typeof model_content_snapshot;
   "model/content/versions": typeof model_content_versions;

@@ -72,17 +72,18 @@ export async function readPageDraftSnapshot(
     return null
   }
   const chapters = await readChapters(ctx, page._id)
-  const copies = await Promise.all(
-    chapters.map((chapter) => readChapterCopies(ctx, chapter._id)),
+  const chaptersWithCopies = await Promise.all(
+    chapters.map(async (chapter) => ({
+      chapter,
+      copies: await readChapterCopies(ctx, chapter._id),
+    })),
   )
   const content = LOCALES.map((locale) => ({
     locale,
-    chapters: copies.flatMap((records, chapterIndex) =>
-      records
+    chapters: chaptersWithCopies.flatMap(({ chapter, copies }) =>
+      copies
         .filter((record) => record.locale === locale)
-        .map((record) =>
-          toChapterContentFromRecord(record, chapters[chapterIndex]?.key ?? ''),
-        ),
+        .map((record) => toChapterContentFromRecord(record, chapter.key)),
     ),
   })).filter((entry) => entry.chapters.length > 0)
   return {

@@ -1,3 +1,4 @@
+import { Grid } from '@astryxdesign/core/Grid'
 import { Link } from '@astryxdesign/core/Link'
 import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
@@ -75,9 +76,9 @@ function SlabGallery({
 }) {
   const toText = usePlainText()
   return (
-    <Stack as="ul" className="grid grid-cols-2 gap-3 perspective-midrange">
+    <Grid columns={2} gap={3} role="list" className="perspective-midrange">
       {section.slabs.map((slab, slabIndex) => (
-        <Stack as="li" key={slab.key}>
+        <Stack role="listitem" key={slab.key}>
           <Slab
             href={toCtaHref(`/lavori/${slab.key}`, locale)}
             ordinal={toFaceNumber(slabIndex)}
@@ -87,7 +88,7 @@ function SlabGallery({
           />
         </Stack>
       ))}
-    </Stack>
+    </Grid>
   )
 }
 

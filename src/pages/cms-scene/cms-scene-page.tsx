@@ -29,11 +29,11 @@ import {
   type SceneChapter,
   SceneEditor,
 } from '../../features/scene-editor/scene-editor'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
-const SCENE_COPY = CMS_MESSAGES.scene
+const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
 /** The page's chapters named by their eyebrow in the locale on screen. */
 function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {

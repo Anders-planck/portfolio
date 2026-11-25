@@ -11,9 +11,9 @@ import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { SceneFields } from '../../entities/scene/scene-draft'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 
-const SCENE_COPY = CMS_MESSAGES.scene
+const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
 /** The Block settings this editor changes. */
 type BlockSettingsFields = Pick<

@@ -15,11 +15,11 @@ import {
 } from '../../entities/page/page-draft'
 import type { ChapterLimits } from '../../features/page-editor/chapter-editor'
 import { PageEditor } from '../../features/page-editor/page-editor'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
-const PAGES_COPY = CMS_MESSAGES.pages
+const PAGES_COPY = CMS_HOME_MESSAGES.pages
 
 /**
  * `/cms/pagine` (cms-pagine): Home's chapters, saved as you type, with a

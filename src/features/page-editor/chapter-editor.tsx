@@ -16,11 +16,11 @@ import type {
   ChapterFields,
   ChapterSource,
 } from '../../entities/page/page-draft'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CtaListEditor } from './cta-list-editor'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 
-const PAGES_COPY = CMS_MESSAGES.pages
+const PAGES_COPY = CMS_HOME_MESSAGES.pages
 
 /** Points are written one per line; an empty line is no point. */
 function toPointsFromText(text: string): string[] {

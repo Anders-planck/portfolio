@@ -11,9 +11,9 @@ import { useId } from 'react'
 import { toFaceNumber } from '../../entities/block/to-face-number'
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
 import type { SceneFace } from '../../entities/scene/scene-draft'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 
-const SCENE_COPY = CMS_MESSAGES.scene
+const SCENE_COPY = CMS_HOME_MESSAGES.scene
 /** The Selector's value for "no project": project keys are kebab case. */
 const NO_PROJECT = ''
 
@@ -121,7 +121,7 @@ function FaceFields({
         />
         {project !== undefined && (
           <Text type="supporting">
-            {SCENE_COPY.faceColor(project.colorToken)}
+            {SCENE_COPY.faceColor(SCENE_COPY.colorNames[project.colorToken])}
           </Text>
         )}
       </FormLayout>

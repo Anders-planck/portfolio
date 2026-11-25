@@ -1,10 +1,19 @@
+import type { FunctionReturnType } from 'convex/server'
+
+import type { api } from '../../../convex/_generated/api'
 import type { Locale } from '../../shared/i18n/locale'
 
+type HomeView = FunctionReturnType<typeof api.home.getPublished>
+type HomeSection = Extract<
+  HomeView,
+  { status: 'ready' }
+>['chapters'][number]['section']
+
 /** A month of a year, or the whole year when `month` is null (1–12). */
-export interface MonthOfYear {
-  year: number
-  month: number | null
-}
+export type MonthOfYear = Extract<
+  HomeSection,
+  { kind: 'milestones' }
+>['milestones'][number]['startedOn']
 
 function toMonthOfYearText({ year, month }: MonthOfYear, locale: Locale) {
   if (month === null) {
