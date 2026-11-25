@@ -4,6 +4,7 @@ import { api } from './_generated/api'
 import type { Locale } from './model/content/locales'
 import { MAX_NOTES } from './model/notes/tables'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { keepBlockingFindings } from './publish.fixture'
 
 type Backend = SignedInBackend
 
@@ -185,7 +186,7 @@ describe('publishing a note', () => {
 
     const outcome = await publishNote(backend, 'note-numeral', revision)
 
-    expect(outcome).toMatchObject({
+    expect(keepBlockingFindings(outcome)).toMatchObject({
       status: 'blocked',
       findings: [{ rule: 'free-numeral', field: 'body', locale: 'it' }],
     })
@@ -275,6 +276,10 @@ describe('the CMS', () => {
       preview: { outline: [{ id: 'prima' }], readingMinutes: 1 },
     })
     expect(editable?.findings.map((finding) => finding.rule)).toEqual([
+      // Only Italian is written: each translation is missing (a warning).
+      'translation-coverage',
+      'translation-coverage',
+      'translation-coverage',
       'note-slug',
       'note-unknown-directive',
     ])
@@ -319,7 +324,7 @@ describe('slugs', () => {
     })
     const outcome = await publishNote(backend, 'note-second', revision)
 
-    expect(outcome).toMatchObject({
+    expect(keepBlockingFindings(outcome)).toMatchObject({
       status: 'blocked',
       findings: [{ rule: 'note-slug-taken', key: 'note-second' }],
     })
@@ -345,7 +350,7 @@ describe('slugs', () => {
     })
     const outcome = await publishNote(backend, 'note-now', revision)
 
-    expect(outcome).toMatchObject({
+    expect(keepBlockingFindings(outcome)).toMatchObject({
       status: 'blocked',
       findings: [{ rule: 'note-slug-taken' }],
     })

@@ -5,6 +5,7 @@ import {
   readImageTransformOrigin,
   readMediaStorageSettings,
   readOwnerGithubIds,
+  readReservedTermsSalt,
   readTestSignInSecret,
 } from './env'
 
@@ -153,5 +154,21 @@ describe('readImageTransformOrigin', () => {
 
     vi.stubEnv('IMAGE_TRANSFORM_ORIGIN', 'https://example.com/cdn-cgi/image')
     expect(() => readImageTransformOrigin()).toThrow('IMAGE_TRANSFORM_ORIGIN')
+  })
+})
+
+describe('readReservedTermsSalt', () => {
+  test('reads a salt of at least thirty-two bytes', () => {
+    vi.stubEnv('RESERVED_TERMS_SALT', LONG_SECRET)
+
+    expect(readReservedTermsSalt()).toBe(LONG_SECRET)
+  })
+
+  test('an unset or short salt is a configuration error', () => {
+    vi.stubEnv('RESERVED_TERMS_SALT', undefined)
+    expect(() => readReservedTermsSalt()).toThrow('is not set')
+
+    vi.stubEnv('RESERVED_TERMS_SALT', 'too-short')
+    expect(() => readReservedTermsSalt()).toThrow('at least')
   })
 })

@@ -75,6 +75,8 @@ export const CMS_MEDIA_MESSAGES = {
     saveFailed: 'Non salvato. Riprova.',
     emptyRefused:
       'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',
+    reservedTermRefused:
+      'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
   },
   locales: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch' },
 } as const

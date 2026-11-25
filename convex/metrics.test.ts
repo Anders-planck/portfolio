@@ -4,6 +4,7 @@ import { api, internal } from './_generated/api'
 import { toJsonResponse } from './model/metrics/http.fixture'
 import { MANUAL_READING_TTL_MS } from './model/metrics/status'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { keepBlockingFindings } from './publish.fixture'
 
 const NOW = Date.UTC(2026, 10, 25, 6)
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -322,7 +323,9 @@ test('copy can be published only with references to metrics that exist', async (
   await createNpmMetric(backend)
 
   expect(
-    await publishSubtitle(backend, '{{m:missing}} download'),
+    keepBlockingFindings(
+      await publishSubtitle(backend, '{{m:missing}} download'),
+    ),
   ).toMatchObject({ status: 'blocked', findings: [{ rule: 'unknown-metric' }] })
   expect(
     await publishSubtitle(backend, '{{m:downloads}} download'),

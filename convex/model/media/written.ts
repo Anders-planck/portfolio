@@ -13,6 +13,8 @@ export interface WrittenMedia {
   media: Doc<'media'>
   /** Only locales whose alt is written (never blank). */
   altByLocale: ReadonlyMap<Locale, string>
+  /** Written alt the AI assistant drafted and the owner has not reviewed. */
+  unreviewedAltLocales: ReadonlySet<Locale>
 }
 
 export async function readWrittenMedia(
@@ -26,8 +28,18 @@ export async function readWrittenMedia(
       if (media === null) {
         return null
       }
-      const altByLocale = toAltByLocale(await readAltRecords(ctx, media._id))
-      return [writtenId, { media, altByLocale }] as const
+      const records = await readAltRecords(ctx, media._id)
+      const altByLocale = toAltByLocale(records)
+      const unreviewedAltLocales = new Set(
+        records
+          .filter(
+            (record) =>
+              record.reviewState === 'to-review' &&
+              altByLocale.has(record.locale),
+          )
+          .map((record) => record.locale),
+      )
+      return [writtenId, { media, altByLocale, unreviewedAltLocales }] as const
     }),
   )
   return new Map(entries.filter((entry) => entry !== null))

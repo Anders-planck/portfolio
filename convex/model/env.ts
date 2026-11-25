@@ -31,6 +31,26 @@ export function readPreviewTokenSecret(): string {
   return secret
 }
 
+/** A salt shorter than the hash would make the stored terms easier to guess. */
+const MIN_RESERVED_TERMS_SALT_BYTES = 32
+
+/**
+ * Salt of the reserved-term hashes (`model/reserved/`, ADR 0009). Changing
+ * it orphans every stored hash: the owner then enters the terms again.
+ */
+export function readReservedTermsSalt(): string {
+  const salt = process.env.RESERVED_TERMS_SALT
+  if (salt === undefined || salt === '') {
+    throw new Error('RESERVED_TERMS_SALT is not set in the Convex env')
+  }
+  if (new TextEncoder().encode(salt).length < MIN_RESERVED_TERMS_SALT_BYTES) {
+    throw new Error(
+      `RESERVED_TERMS_SALT must be at least ${String(MIN_RESERVED_TERMS_SALT_BYTES)} bytes`,
+    )
+  }
+  return salt
+}
+
 /**
  * The GitHub user ids allowed into the CMS (ADR 0005): `OWNER_GITHUB_IDS`,
  * comma-separated numeric ids. Read on every check, so removing an id locks

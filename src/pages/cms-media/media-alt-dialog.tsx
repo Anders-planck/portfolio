@@ -79,7 +79,8 @@ export function MediaAltDialog({
   )
 }
 
-type SaveState = 'unchanged' | 'saved' | 'refused-empty' | 'failed'
+type SaveState =
+  'unchanged' | 'saved' | 'refused-empty' | 'refused-reserved-term' | 'failed'
 
 /** The field's status line for each save state (none before the first save). */
 const SAVE_STATUS_PROPS = {
@@ -88,8 +89,18 @@ const SAVE_STATUS_PROPS = {
   'refused-empty': {
     status: { type: 'error', message: ALT_COPY.emptyRefused },
   },
+  'refused-reserved-term': {
+    status: { type: 'error', message: ALT_COPY.reservedTermRefused },
+  },
   failed: { status: { type: 'error', message: ALT_COPY.saveFailed } },
 } as const satisfies Record<SaveState, object>
+
+function toSaveStateFromOutcome(outcome: AltSaveOutcome): SaveState {
+  if (outcome.kind === 'saved') {
+    return 'saved'
+  }
+  return outcome.reason === 'empty' ? 'refused-empty' : 'refused-reserved-term'
+}
 
 function AltField({
   locale,
@@ -112,7 +123,7 @@ function AltField({
     }
     try {
       const outcome = await onSaveAlt({ locale, alt })
-      setSaveState(outcome.kind === 'saved' ? 'saved' : 'refused-empty')
+      setSaveState(toSaveStateFromOutcome(outcome))
     } catch (error) {
       // Only a lost save is shown here; a backend refusal goes to the route.
       if (!takeRefusal(error)) {

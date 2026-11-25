@@ -1,22 +1,32 @@
 import { type Infer, v } from 'convex/values'
 
 import { noteRule } from '../notes/noterule'
+import { applyRuleSettings } from '../rules/apply'
+import { severityValidator } from '../rules/catalog'
+import { unreviewedAiRule } from './aireviewrule'
+import { projectAiSectionRule } from './aisectionrule'
+import { imageWeightRule } from './imageweightrule'
 import { localeValidator } from './locales'
 import { mediaRule } from './mediarule'
 import { numeralRule } from './numeralrule'
+import { placeholderRule } from './placeholderrule'
 import { referenceRule } from './referencerule'
+import { reservedTermRule } from './reservedrule'
 import type { RuleContext } from './rulecontext'
 import { collectionValidator, type Snapshot } from './snapshot'
+import { translationCoverageRule } from './translationrule'
 
 /**
- * Publish rules hook. Publish runs every rule on the server against the full
- * snapshot (all locales); a `block` finding stops the publish, `warn` findings
- * are returned and stored with the release. The rules engine (later ticket)
- * fills `PUBLISH_RULES`; the same rule code also runs live in the CMS editors.
+ * The rules engine. Publish runs every rule on the server against the full
+ * snapshot (all locales); a `block` finding stops the publish, `warn`
+ * findings are returned and stored with the release. The editor queries run
+ * the same code on the draft, so the CMS shows what publish will say. The
+ * owner's choices in Regole (`model/rules/`) turn configurable checks off
+ * or change their severity.
  */
 export const findingValidator = v.object({
   rule: v.string(),
-  severity: v.union(v.literal('block'), v.literal('warn')),
+  severity: severityValidator,
   /** Field path inside the document, e.g. `subtitle` or `skills.frontend`. */
   field: v.string(),
   /** Null for shared (non-localized) fields. */
@@ -34,11 +44,17 @@ export type DocumentFinding = Infer<typeof documentFindingValidator>
 
 export type Rule = (snapshot: Snapshot, context: RuleContext) => Finding[]
 
-/** The server-side rule set; the other rules land with ticket 15a (#22). */
+/** Every rule; Regole lists the checks they make (`model/rules/catalog.ts`). */
 export const PUBLISH_RULES: readonly Rule[] = [
   numeralRule,
   referenceRule,
+  placeholderRule,
+  reservedTermRule,
+  projectAiSectionRule,
   mediaRule,
+  translationCoverageRule,
+  imageWeightRule,
+  unreviewedAiRule,
   noteRule,
 ]
 
@@ -48,13 +64,14 @@ export function runPublishRules(
   context: RuleContext,
 ): DocumentFinding[] {
   return snapshots.flatMap((snapshot) =>
-    rules.flatMap((rule) =>
-      rule(snapshot, context).map((finding) => ({
-        ...finding,
-        collection: snapshot.collection,
-        key: snapshot.key,
-      })),
-    ),
+    applyRuleSettings(
+      rules.flatMap((rule) => rule(snapshot, context)),
+      context.ruleSettings,
+    ).map((finding) => ({
+      ...finding,
+      collection: snapshot.collection,
+      key: snapshot.key,
+    })),
   )
 }
 

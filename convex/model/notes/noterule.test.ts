@@ -1,19 +1,18 @@
 import { expect, test } from 'vitest'
 
-import type { RuleContext } from '../content/rulecontext'
+import { toRuleContext } from '../content/rulecontext.fixture'
 import type { Snapshot } from '../content/snapshot'
 import { noteRule } from './noterule'
 import { MAX_NOTES } from './tables'
 
-const CONTEXT: RuleContext = {
+const CONTEXT = toRuleContext({
   metricKeys: new Set(['sdk-downloads']),
   noteSlugClaims: [
     { key: 'note-a', slug: 'review-agenti' },
     { key: 'note-b', slug: 'altra-nota' },
   ],
   noteCount: 2,
-  media: new Map(),
-}
+})
 
 function toNote({
   slug = 'review-agenti',

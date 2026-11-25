@@ -18,6 +18,8 @@ const e2eEnv = {
   E2E_CONVEX_PORT: String(CONVEX_PORT),
   E2E_OWNER_GITHUB_ID: '1000001',
   E2E_SIGN_IN_SECRET: 'local-e2e-sign-in-secret-loopback-only',
+  // Salt of the local backend's reserved-term hashes; its terms are synthetic.
+  E2E_RESERVED_TERMS_SALT: 'local-e2e-reserved-terms-salt-loopback-only',
   E2E_FAKE_R2_ORIGIN: fakeR2Origin,
 }
 

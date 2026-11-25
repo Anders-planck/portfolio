@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { numeralRule } from './numeralrule'
 import { EMPTY_PROFILE_CONTENT_FIELDS, EMPTY_PROFILE_FIELDS } from './profile'
+import { toRuleContext } from './rulecontext.fixture'
 import { hasBlockingFinding, PUBLISH_RULES, runPublishRules } from './rules'
 import type { Snapshot } from './snapshot'
 
@@ -59,12 +60,7 @@ test('publish runs the free-numeral rule', () => {
   const findings = runPublishRules(
     [toProfileSnapshot({}, 'Da quasi 4 anni.')],
     PUBLISH_RULES,
-    {
-      metricKeys: new Set(),
-      noteSlugClaims: [],
-      noteCount: 0,
-      media: new Map(),
-    },
+    toRuleContext(),
   )
 
   expect(hasBlockingFinding(findings)).toBe(true)

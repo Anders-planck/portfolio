@@ -6,6 +6,7 @@ import { EMPTY_NOTE_CONTENT_FIELDS, EMPTY_NOTE_FIELDS } from '../notes/fields'
 import type { Locale } from './locales'
 import { mediaRule } from './mediarule'
 import { EMPTY_PROFILE_CONTENT_FIELDS, EMPTY_PROFILE_FIELDS } from './profile'
+import { toRuleContext } from './rulecontext.fixture'
 import type { Snapshot } from './snapshot'
 
 const MEDIA_ID = 'media-one'
@@ -13,12 +14,16 @@ const MEDIA_ID = 'media-one'
 const SCREENSHOT: RuleMedia = {
   kind: 'image',
   fileName: 'bussola-chat.png',
-  altLocales: new Set(['it']),
+  bytes: 120_000,
+  altByLocale: new Map([['it', 'La chat di Bussola']]),
+  unreviewedAltLocales: new Set(),
 }
 const CV_PDF: RuleMedia = {
   kind: 'file',
   fileName: 'cv.pdf',
-  altLocales: new Set(),
+  bytes: 90_000,
+  altByLocale: new Map(),
+  unreviewedAltLocales: new Set(),
 }
 
 /** A note whose body in each of `locales` shows `MEDIA_ID` as a figure. */
@@ -49,12 +54,9 @@ function toProfileWithCv(locales: Locale[]): Snapshot {
 }
 
 function toContext(media: RuleMedia | null) {
-  return {
-    metricKeys: new Set<string>(),
-    noteSlugClaims: [],
-    noteCount: 0,
+  return toRuleContext({
     media: new Map(media === null ? [] : [[MEDIA_ID, media]]),
-  }
+  })
 }
 
 test('a figure with alt in its own locale passes', () => {

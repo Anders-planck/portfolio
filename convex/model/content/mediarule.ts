@@ -60,7 +60,7 @@ function findMissingAlt(
   const shownIn =
     reference.locale === null ? contentLocales : [reference.locale]
   return shownIn
-    .filter((locale) => !media.altLocales.has(locale))
+    .filter((locale) => !media.altByLocale.has(locale))
     .map((locale) => ({
       ...toFinding(
         'missing-alt',
