@@ -15,7 +15,7 @@ function createFace(key: string) {
 test('four faces become the Block faces, the year as the detail', () => {
   expect(
     toBlockFacesFromHome(['a', 'b', 'c', 'd'].map(createFace), 'n/d')?.[0],
-  ).toEqual({ key: 'a', label: 'Face a', detail: '2025', tone: 'blue' })
+  ).toEqual({ key: 'a', label: 'Face a', detail: '2025', colorToken: 'blue' })
 })
 
 test('a scene without exactly four faces gives no Block', () => {

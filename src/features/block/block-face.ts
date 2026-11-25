@@ -1,8 +1,5 @@
 import type { ProjectColorToken } from '../../entities/project/project-color'
 
-/** The theme colour pair a face wears: its project's colour. */
-export type BlockFaceTone = ProjectColorToken
-
 /** One Face of the Block, as the page gives it. */
 export interface BlockFace {
   /** Stable across renders and locales. */
@@ -10,7 +7,8 @@ export interface BlockFace {
   label: string
   /** The small line opposite the face number (a year, a code). */
   detail: string
-  tone: BlockFaceTone
+  /** The colour the face wears: its project's (`projects.colorToken`). */
+  colorToken: ProjectColorToken
 }
 
 /** The Block has exactly four faces (GLOSSARY). */

@@ -4,7 +4,7 @@ import type { BlockFace, BlockFaces } from '../../features/block/block-face'
 
 /**
  * Home's faces as the Block takes them (pure): the discipline as the label,
- * the year as the detail, the project's colour as the tone. Null unless the
+ * the year as the detail, the project's colour as its colour. Null unless the
  * scene has exactly four faces (the CMS always saves four).
  */
 export function toBlockFacesFromHome(
@@ -15,7 +15,7 @@ export function toBlockFacesFromHome(
     key: face.key,
     label: toPlainTextFromRenderedText(face.label, unavailableLabel),
     detail: String(face.year),
-    tone: face.colorToken,
+    colorToken: face.colorToken,
   }))
   const [first, second, third, fourth, ...extra] = blockFaces
   if (

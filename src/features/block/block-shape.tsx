@@ -113,7 +113,7 @@ export function BlockShape({
       className={`relative ${sizeClasses.block} transform-3d ${TILT_CLASSES[tiltDeg]} rotate-y-20 transition-transform duration-(--duration-slow) ease-(--ease-move) data-dragging:transition-none`}
     >
       {faces.map((face, faceIndex) => {
-        const faceClasses = `absolute inset-0 ${sizeClasses.face} rounded-inner border border-border text-start ${PROJECT_COLOR_CLASSES[face.tone]}`
+        const faceClasses = `absolute inset-0 ${sizeClasses.face} rounded-inner border border-border text-start ${PROJECT_COLOR_CLASSES[face.colorToken]}`
         return (
           <Stack
             key={face.key}
