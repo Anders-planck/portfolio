@@ -2,11 +2,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import {
-  type ProfileEdit,
-  toDraftEditFromProfileEdit,
-} from '../../entities/profile/profile-draft'
-import { AUTOSAVE_DELAY_MS, useDraftAutosave } from './use-draft-autosave'
+import { AUTOSAVE_DELAY_MS } from '../../entities/draft/use-draft-autosave'
+import { useProfileAutosave } from './use-profile-autosave'
 
 // The hook's one dependency on Convex: each test decides how saving goes.
 const saveDraft = vi.hoisted(() => vi.fn())
@@ -23,12 +20,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-// Stable, as a page gives it (a `useCallback`): the Profile in Italian.
-const toItalianProfileEdit = (edit: ProfileEdit) =>
-  toDraftEditFromProfileEdit(edit, 'it')
-
 function renderAutosave() {
-  return renderHook(() => useDraftAutosave(toItalianProfileEdit, null))
+  return renderHook(() => useProfileAutosave('it', null))
 }
 
 async function waitForAutosave() {
@@ -37,7 +30,7 @@ async function waitForAutosave() {
   })
 }
 
-describe('useDraftAutosave', () => {
+describe('useProfileAutosave', () => {
   test('edits typed together are saved once, after a pause', async () => {
     const { result } = renderAutosave()
 

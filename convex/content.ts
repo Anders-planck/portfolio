@@ -16,6 +16,7 @@ import {
   saveDraftEdit,
 } from './model/content/drafts'
 import {
+  editableCollectionValidator,
   editableDraftValidator,
   readEditableDraft,
 } from './model/content/editable'
@@ -107,7 +108,7 @@ export const rollback = mutation({
 /** What the CMS editor opens: the draft in one locale, with its revision. */
 export const getEditableDraft = query({
   args: {
-    collection: collectionValidator,
+    collection: editableCollectionValidator,
     key: v.string(),
     locale: localeValidator,
   },

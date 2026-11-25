@@ -35,7 +35,6 @@ import {
 } from './scene'
 import {
   type Collection,
-  type DocumentRef,
   type LocalizedDocument,
   toLocalizedDocumentFromSnapshot,
 } from './snapshot'
@@ -44,6 +43,19 @@ import {
  * What a CMS editor opens: one document's draft in one locale, with the
  * revision publish checks against. Every collection, one read.
  */
+
+/**
+ * The collections whose editors open through `content.getEditableDraft`.
+ * Notes have their own editor read (`notes.getEditableNote`).
+ */
+export const editableCollectionValidator = v.union(
+  v.literal('profile'),
+  v.literal('page'),
+  v.literal('scene'),
+  v.literal('project'),
+  v.literal('milestone'),
+)
+type EditableCollection = Infer<typeof editableCollectionValidator>
 
 /** The values each collection's editor opens on before the first save. */
 const EMPTY_DRAFT_VALUES = {
@@ -106,7 +118,7 @@ export type EditableDraft = Infer<typeof editableDraftValidator>
 
 export async function readEditableDraft(
   ctx: QueryCtx,
-  target: DocumentRef & { locale: Locale },
+  target: { collection: EditableCollection; key: string; locale: Locale },
 ): Promise<EditableDraft> {
   const head = await findDraftHead(ctx, target)
   const snapshot = await readDraftSnapshot(ctx, target)
@@ -114,6 +126,10 @@ export async function readEditableDraft(
     return toEmptyEditableDraft(target.collection)
   }
   const document = toLocalizedDocumentFromSnapshot(snapshot, target.locale)
+  if (document.collection === 'note') {
+    // Unreachable: the target names an editable collection.
+    throw new Error('Notes open through notes.getEditableNote')
+  }
   // One case per collection, so each content keeps its own type.
   switch (document.collection) {
     case 'profile':
@@ -154,7 +170,7 @@ function toEditableFromDocument<Document extends LocalizedDocument>(
   }
 }
 
-function toEmptyEditableDraft(collection: Collection): EditableDraft {
+function toEmptyEditableDraft(collection: EditableCollection): EditableDraft {
   const unsaved = { revision: null, savedAt: null }
   switch (collection) {
     case 'profile':

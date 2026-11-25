@@ -5,6 +5,11 @@ import {
   v,
 } from 'convex/values'
 
+import {
+  noteContentFieldsValidator,
+  noteFieldsValidator,
+  pickNoteContentFields,
+} from '../notes/fields'
 import { type Locale, localeValidator } from './locales'
 import {
   milestoneContentFieldsValidator,
@@ -35,6 +40,7 @@ import {
 /** Collections the store knows. Each one adds a literal and a snapshot shape. */
 export const collectionValidator = v.union(
   v.literal('profile'),
+  v.literal('note'),
   v.literal('page'),
   v.literal('scene'),
   v.literal('project'),
@@ -111,6 +117,11 @@ export const snapshotValidator = v.union(
     profileContentFieldsValidator.fields,
   ),
   toSnapshotShape(
+    'note',
+    noteFieldsValidator,
+    noteContentFieldsValidator.fields,
+  ),
+  toSnapshotShape(
     'page',
     pageFieldsValidator,
     pageContentFieldsValidator.fields,
@@ -144,6 +155,7 @@ export const localizedDocumentValidator = v.union(
     profileFieldsValidator,
     profileContentFieldsValidator,
   ),
+  toLocalizedShape('note', noteFieldsValidator, noteContentFieldsValidator),
   toLocalizedShape('page', pageFieldsValidator, pageContentFieldsValidator),
   toLocalizedShape('scene', sceneFieldsValidator, sceneContentFieldsValidator),
   toLocalizedShape(
@@ -191,6 +203,12 @@ export function toLocalizedDocumentFromSnapshot(
           locale,
           pickProfileContentFields,
         ),
+      }
+    case 'note':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(snapshot.content, locale, pickNoteContentFields),
       }
     case 'page':
       return {

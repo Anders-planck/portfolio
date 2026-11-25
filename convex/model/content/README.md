@@ -31,7 +31,7 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `snapshot.ts` | Collections, the snapshot of a whole document, its per-locale view. |
 | `drafts.ts` | The entry point to every collection's drafts: save, revision, snapshot, preview. |
 | `rules.ts` | The publish rules hook and finding shape (`{rule, severity, field, locale, message}`). |
-| `rulecontext.ts` | What rules know beyond the document: the metric keys that exist (read once per publish). |
+| `rulecontext.ts` | What rules know beyond the document: the metric keys that exist, every slug a note holds (draft, live, scheduled) and the note count (read once per publish). |
 | `prose.ts` | The prose fields of a document, where figures must be metric references. |
 | `numeralrule.ts` | The free-numeral rule (ADR 0004); the finder is `model/metrics/numerals.ts`. |
 | `referencerule.ts` | Metric references must be well formed and name an existing metric. |
@@ -55,4 +55,12 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 
 ## Adding a collection
 
-Add its shapes (`<collection>.ts`: fields, content, empty values, `pick…ContentFields`), its literal to `collectionValidator` and a member to `snapshotValidator` and `localizedDocumentValidator` (`snapshot.ts`), a draft module with its edit validator, save and snapshot read, a case to each switch in `drafts.ts` and `editable.ts`, its draft tables to the schema, and its prose fields to `prose.ts` (the type checker stops at each switch until the case is there).
+Add its shapes (`<collection>.ts`: fields, content, empty values, `pick…ContentFields`), its literal to `collectionValidator` and a member to `snapshotValidator` and `localizedDocumentValidator` (`snapshot.ts`, and a case to `toLocalizedDocumentFromSnapshot`), its draft tables to the schema, and its prose fields to `prose.ts` (the type checker stops at each switch until the case is there). Then either:
+
+- it saves through `content.saveDraft({ edit })` and opens through `getEditableDraft` (profile, page, scene, project, milestone): a draft module with its edit validator, save and snapshot read, a member of `draftEditValidator`, a case to each switch in `drafts.ts`, and its literal and empty values in `editable.ts`;
+- or it has its own editor and saves through its own mutation with the same contract as `saveDraft` (`{savedAt, revision}`), as `note` does (`convex/notes.ts`, `model/notes/`): a case to `findDraftHead` and `readDraftSnapshot` in `drafts.ts`.
+
+## Pending rules
+
+- **Linked projects of a note** (TODO(#17)): when the projects collection lands (ticket 09), a publish rule blocks a note whose `linkedProjectKeys` name a project that does not exist. Until then the field is stored as picked.
+- **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.

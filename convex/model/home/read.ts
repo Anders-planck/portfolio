@@ -9,11 +9,9 @@ import {
   type SnapshotOf,
   toDocumentPath,
 } from '../content/snapshot'
-import {
-  readLargeNumberStyle,
-  readRenderableMetrics,
-} from '../metrics/readings'
+import { readLargeNumberStyle } from '../metrics/readings'
 import { listReferencedMetricKeys } from '../metrics/references'
+import { readRenderableMetrics } from '../metrics/renderable'
 import { composeHomeView } from './compose'
 import type { HomeRendering, HomeSources } from './sources'
 import type { HomeView } from './view'

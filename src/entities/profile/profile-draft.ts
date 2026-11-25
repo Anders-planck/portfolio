@@ -1,4 +1,3 @@
-import type { DocumentEdit } from '../../shared/convex/document-edit'
 import {
   type DraftEditOf,
   type EditableDraftOf,
@@ -15,7 +14,10 @@ export type ProfileContent = EditableProfileDraft['content']
 export type ProfileLink = ProfileFields['links'][number]
 
 /** One live-save edit: some shared fields and/or some fields of the locale. */
-export type ProfileEdit = DocumentEdit<ProfileFields, ProfileContent>
+export interface ProfileEdit {
+  fields?: Partial<ProfileFields>
+  content?: Partial<ProfileContent>
+}
 
 /** The draft the editor opens in one locale. */
 export function profileDraftQueryOptions(locale: Locale) {

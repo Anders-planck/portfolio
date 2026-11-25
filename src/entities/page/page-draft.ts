@@ -1,4 +1,3 @@
-import type { DocumentEdit } from '../../shared/convex/document-edit'
 import {
   type DraftEditOf,
   type EditableDraftOf,
@@ -18,7 +17,10 @@ export type ChapterSource = ChapterFields['source']
 export type Cta = ChapterCopy['ctas'][number]
 
 /** One live-save edit: the whole chapter list and/or the whole copy of the locale. */
-export type PageEdit = DocumentEdit<PageFields, PageContent>
+export interface PageEdit {
+  fields?: Partial<PageFields>
+  content?: Partial<PageContent>
+}
 
 /** The draft of Home's chapters in one locale. */
 export function homePageDraftQueryOptions(locale: Locale) {

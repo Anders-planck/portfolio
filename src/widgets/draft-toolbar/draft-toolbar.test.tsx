@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import type { SaveState } from '../../features/draft-autosave/use-draft-autosave'
+import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { DraftToolbar } from './draft-toolbar'
 

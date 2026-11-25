@@ -2,7 +2,6 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import type { SourceReading } from './attempts'
 import type { LargeNumberStyle } from './format'
-import type { RenderableMetric } from './render'
 
 /**
  * Readings and the rounding setting in the database. Only a verified figure
@@ -85,33 +84,4 @@ export async function saveLargeNumberStyle(
     return
   }
   await ctx.db.patch(settings._id, { largeNumberStyle })
-}
-
-/**
- * The metrics `keys` name, with their last verified figure, for rendering
- * references (`render.ts`). A key with no metric is left out, so it renders
- * `unavailable`.
- */
-export async function readRenderableMetrics(
-  ctx: QueryCtx,
-  keys: readonly string[],
-): Promise<Map<string, RenderableMetric>> {
-  const entries = await Promise.all(
-    [...new Set(keys)].map(async (key) => {
-      const metric = await findMetricByKey(ctx, key)
-      if (metric === null) {
-        return null
-      }
-      const latest = await readLatestReading(ctx, metric._id)
-      const reading =
-        latest === null
-          ? null
-          : {
-              figure: { value: latest.value, total: latest.total },
-              verifiedAt: latest.verifiedAt,
-            }
-      return [key, { format: metric.format, reading }] as const
-    }),
-  )
-  return new Map(entries.filter((entry) => entry !== null))
 }

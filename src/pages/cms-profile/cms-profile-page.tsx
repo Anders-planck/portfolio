@@ -3,17 +3,15 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 
 import {
   type EditableProfileDraft,
   PROFILE_DOCUMENT,
   profileDraftQueryOptions,
-  type ProfileEdit,
-  toDraftEditFromProfileEdit,
 } from '../../entities/profile/profile-draft'
-import { useDraftAutosave } from '../../features/draft-autosave/use-draft-autosave'
 import { ProfileEditor } from '../../features/profile-editor/profile-editor'
+import { useProfileAutosave } from '../../features/profile-editor/use-profile-autosave'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -64,12 +62,8 @@ function ProfileDraftWorkspace({
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
-  const toDraftEdit = useCallback(
-    (edit: ProfileEdit) => toDraftEditFromProfileEdit(edit, locale),
-    [locale],
-  )
-  const { saveState, queueEdit, retry } = useDraftAutosave(
-    toDraftEdit,
+  const { saveState, queueEdit, retry } = useProfileAutosave(
+    locale,
     draft.savedAt,
   )
 

@@ -4,6 +4,7 @@ import { internalMutation } from './_generated/server'
 import { publishSeedProfileOnce } from './model/content/seed'
 import { publishSeedHomeOnce } from './model/home/seed'
 import { seedMetricsOnce } from './model/metrics/seed'
+import { publishSeedNoteOnce } from './model/notes/seed'
 
 /**
  * Publishes the seed content: the Profile, then Home (its page, scene,
@@ -30,6 +31,19 @@ export const seedMetrics = internalMutation({
   returns: v.null(),
   handler: async (ctx) => {
     await seedMetricsOnce(ctx, Date.now())
+    return null
+  },
+})
+
+/**
+ * Publishes the seed note (the mockup's published note). Run with
+ * `bunx convex run seed:publishSeedNote`; it does nothing once it is live.
+ */
+export const publishSeedNote = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await publishSeedNoteOnce(ctx, Date.now())
     return null
   },
 })

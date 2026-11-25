@@ -1,3 +1,5 @@
+import { parseNoteMarkdown } from '../notes/markdown'
+import { toProseTextsFromNoteBody } from '../notes/prose'
 import type { Locale } from './locales'
 import { pickProfileContentFields } from './profile'
 import type { Snapshot, SnapshotOf } from './snapshot'
@@ -21,6 +23,8 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
   switch (snapshot.collection) {
     case 'profile':
       return toProfileProseFields(snapshot)
+    case 'note':
+      return toNoteProseFields(snapshot)
     case 'page':
       return toPageProseFields(snapshot)
     case 'scene':
@@ -68,6 +72,19 @@ function toProfileProseFields(snapshot: SnapshotOf<'profile'>): ProseField[] {
     })),
   )
   return [...shared, ...localized]
+}
+
+/** A note's slug, topic and project keys are not prose; its copy is. */
+function toNoteProseFields(snapshot: SnapshotOf<'note'>): ProseField[] {
+  return snapshot.content.flatMap(({ locale, title, summary, body }) => [
+    { field: 'title', locale, text: title },
+    { field: 'summary', locale, text: summary },
+    ...toProseTextsFromNoteBody(parseNoteMarkdown(body).blocks).map((text) => ({
+      field: 'body',
+      locale,
+      text,
+    })),
+  ])
 }
 
 function toPageProseFields(snapshot: SnapshotOf<'page'>): ProseField[] {

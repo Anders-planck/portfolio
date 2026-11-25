@@ -3,7 +3,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 
 import {
   type EditablePageDraft,
@@ -18,14 +18,12 @@ import {
   type EditableSceneDraft,
   HOME_SCENE_DOCUMENT,
   homeSceneDraftQueryOptions,
-  type SceneEdit,
-  toDraftEditFromSceneEdit,
 } from '../../entities/scene/scene-draft'
-import { useDraftAutosave } from '../../features/draft-autosave/use-draft-autosave'
 import {
   type SceneChapter,
   SceneEditor,
 } from '../../features/scene-editor/scene-editor'
+import { useSceneAutosave } from '../../features/scene-editor/use-scene-autosave'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -95,12 +93,8 @@ function SceneDraftWorkspace({
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
-  const toDraftEdit = useCallback(
-    (edit: SceneEdit) => toDraftEditFromSceneEdit(edit, locale),
-    [locale],
-  )
-  const { saveState, queueEdit, retry } = useDraftAutosave(
-    toDraftEdit,
+  const { saveState, queueEdit, retry } = useSceneAutosave(
+    locale,
     draft.savedAt,
   )
 

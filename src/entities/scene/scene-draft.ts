@@ -1,4 +1,3 @@
-import type { DocumentEdit } from '../../shared/convex/document-edit'
 import {
   type DraftEditOf,
   type EditableDraftOf,
@@ -16,7 +15,10 @@ export type SceneFace = SceneFields['faces'][number]
 export type ChapterMotion = SceneFields['chapterMotion'][number]
 
 /** One live-save edit: some scene settings and/or the face labels of the locale. */
-export type SceneEdit = DocumentEdit<SceneFields, SceneContent>
+export interface SceneEdit {
+  fields?: Partial<SceneFields>
+  content?: Partial<SceneContent>
+}
 
 /** The draft of Home's scene in one locale. */
 export function homeSceneDraftQueryOptions(locale: Locale) {

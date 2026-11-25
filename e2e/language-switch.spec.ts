@@ -1,11 +1,25 @@
 import { expect, type Page, test } from '@playwright/test'
 
+/**
+ * Opens the header's language menu with `open` (a click or a key). The
+ * server-rendered trigger works once the page has hydrated, which on Home
+ * comes after its Stage, so the press is repeated until the menu shows.
+ */
+async function openLanguageMenu(page: Page, open: () => Promise<void>) {
+  await expect(async () => {
+    await open()
+    await expect(page.getByRole('menuitemradio').first()).toBeVisible({
+      timeout: 1000,
+    })
+  }).toPass()
+}
+
 /** Picks a language from the header menu, by its own name. */
 async function switchLanguage(page: Page, languageName: string) {
-  await page
+  const trigger = page
     .getByRole('banner')
     .getByRole('button', { name: /^(Lingua|Language|Langue|Sprache):/ })
-    .click()
+  await openLanguageMenu(page, () => trigger.click())
   await page.getByRole('menuitemradio', { name: languageName }).click()
 }
 
@@ -54,11 +68,7 @@ test('on a slow network the page never blanks while the language changes', async
     await route.continue()
   })
 
-  await page
-    .getByRole('banner')
-    .getByRole('button', { name: 'Lingua: IT' })
-    .click()
-  await page.getByRole('menuitemradio', { name: 'Deutsch' }).click()
+  await switchLanguage(page, 'Deutsch')
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await expect(
     page.getByRole('link', { name: 'Projekte' }).first(),
@@ -75,8 +85,10 @@ test('the language menu marks the current language and closes on Escape', async 
   const trigger = page
     .getByRole('banner')
     .getByRole('button', { name: 'Langue: FR' })
-  await trigger.focus()
-  await page.keyboard.press('Enter')
+  await openLanguageMenu(page, async () => {
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+  })
   await expect(
     page.getByRole('menuitemradio', { name: 'Français' }),
   ).toHaveAttribute('aria-checked', 'true')

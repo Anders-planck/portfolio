@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import { findNote, readNoteDraft } from '../notes/drafts'
 import type { Locale } from './locales'
 import {
   findMilestoneDraft,
@@ -36,6 +37,7 @@ import {
   type DocumentRef,
   localizedDocumentValidator,
   type Snapshot,
+  type SnapshotOf,
   toLocalizedDocumentFromSnapshot,
 } from './snapshot'
 
@@ -83,6 +85,8 @@ export function findDraftHead(
   switch (collection) {
     case 'profile':
       return findProfileDraft(ctx, key)
+    case 'note':
+      return findNote(ctx, key)
     case 'page':
       return findPageDraft(ctx, key)
     case 'scene':
@@ -111,6 +115,8 @@ export function readDraftSnapshot(
   switch (collection) {
     case 'profile':
       return readProfileDraftSnapshot(ctx, key)
+    case 'note':
+      return readNoteSnapshot(ctx, key)
     case 'page':
       return readPageDraftSnapshot(ctx, key)
     case 'scene':
@@ -119,6 +125,24 @@ export function readDraftSnapshot(
       return readProjectDraftSnapshot(ctx, key)
     case 'milestone':
       return readMilestoneDraftSnapshot(ctx, key)
+  }
+}
+
+/** Notes keep their drafts in `model/notes/drafts.ts` (their own saves). */
+async function readNoteSnapshot(
+  ctx: QueryCtx,
+  key: string,
+): Promise<SnapshotOf<'note'> | null> {
+  const draft = await readNoteDraft(ctx, key)
+  if (draft === null) {
+    return null
+  }
+  const { slug, topic, linkedProjectKeys } = draft.fields
+  return {
+    collection: 'note',
+    key,
+    fields: { slug, topic, linkedProjectKeys },
+    content: draft.content,
   }
 }
 

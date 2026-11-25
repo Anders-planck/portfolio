@@ -1,12 +1,4 @@
-import { useMutation } from 'convex/react'
-import type { FunctionArgs } from 'convex/server'
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-import { api } from '../../../convex/_generated/api'
-import {
-  type DocumentEdit,
-  mergeDocumentEdits,
-} from '../../shared/convex/document-edit'
 
 /** Typing pauses this long before an edit is saved. */
 export const AUTOSAVE_DELAY_MS = 800
@@ -21,25 +13,30 @@ export type SaveState =
   | { kind: 'saving' }
   | { kind: 'failed' }
 
-type DraftEdit = FunctionArgs<typeof api.content.saveDraft>['edit']
+export interface DraftAutosaveOptions<Edit> {
+  /** Saves one merged edit; keep it stable (useCallback) between renders. */
+  saveEdit: (edit: Edit) => Promise<{ savedAt: number }>
+  /** Folds a newer edit into the one still waiting. */
+  mergeEdits: (pending: Edit | null, next: Edit) => Edit
+  lastSavedAt: number | null
+}
 
 /**
- * Saves a document's edits a moment after the owner stops typing, one save
- * at a time; edits made during a save wait for the next one. A failed save
- * keeps its edit and is retried by `retry` or by the next edit.
- * `toDraftEdit` turns an edit into the store's (the document and locale
- * on screen); it must keep its identity (a `useCallback`).
+ * Saves a draft's edits a moment after the owner stops typing, one save at
+ * a time; edits made during a save wait for the next one. A failed save
+ * keeps its edit and is retried by `retry` or by the next edit. Every CMS
+ * editor saves through it, with its own `saveEdit`.
  */
-export function useDraftAutosave<Fields extends object, Content extends object>(
-  toDraftEdit: (edit: DocumentEdit<Fields, Content>) => DraftEdit,
-  lastSavedAt: number | null,
-) {
-  const saveDraft = useMutation(api.content.saveDraft)
+export function useDraftAutosave<Edit>({
+  saveEdit,
+  mergeEdits,
+  lastSavedAt,
+}: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
     savedAt: lastSavedAt,
   })
-  const pendingEdit = useRef<DocumentEdit<Fields, Content> | null>(null)
+  const pendingEdit = useRef<Edit | null>(null)
   const isSaving = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -53,7 +50,7 @@ export function useDraftAutosave<Fields extends object, Content extends object>(
     isSaving.current = true
     setSaveState({ kind: 'saving' })
     try {
-      const { savedAt } = await saveDraft({ edit: toDraftEdit(edit) })
+      const { savedAt } = await saveEdit(edit)
       isSaving.current = false
       // Edits typed while this save ran are waiting in the ref.
       if (readPendingEdit(pendingEdit) === null) {
@@ -64,17 +61,15 @@ export function useDraftAutosave<Fields extends object, Content extends object>(
       await saveNow()
     } catch {
       isSaving.current = false
-      pendingEdit.current = mergeDocumentEdits(
-        edit,
-        readPendingEdit(pendingEdit) ?? {},
-      )
+      const waiting = readPendingEdit(pendingEdit)
+      pendingEdit.current = waiting === null ? edit : mergeEdits(edit, waiting)
       setSaveState({ kind: 'failed' })
     }
-  }, [toDraftEdit, saveDraft])
+  }, [saveEdit, mergeEdits])
 
   const queueEdit = useCallback(
-    (edit: DocumentEdit<Fields, Content>) => {
-      pendingEdit.current = mergeDocumentEdits(pendingEdit.current, edit)
+    (edit: Edit) => {
+      pendingEdit.current = mergeEdits(pendingEdit.current, edit)
       if (!isSaving.current) {
         setSaveState({ kind: 'unsaved' })
       }
@@ -83,7 +78,7 @@ export function useDraftAutosave<Fields extends object, Content extends object>(
         void saveNow()
       }, AUTOSAVE_DELAY_MS)
     },
-    [saveNow],
+    [saveNow, mergeEdits],
   )
 
   // Leaving the screen saves what is still waiting.

@@ -6,6 +6,7 @@ import type { Locale } from './model/content/locales'
 import { PREVIEW_TOKEN_TTL_MS } from './model/content/preview'
 import type * as rulesModule from './model/content/rules'
 import type { Finding, Rule } from './model/content/rules'
+import type { Snapshot } from './model/content/snapshot'
 import {
   createAuthBackend,
   createOwnerBackend,
@@ -446,35 +447,38 @@ describe('scheduled publish', () => {
   })
 })
 
+/** The profile content records of a snapshot; none for other collections. */
+function toProfileRecords(snapshot: Snapshot) {
+  return snapshot.collection === 'profile' ? snapshot.content : []
+}
+
 describe('rules at publish', () => {
   // A stand-in rule: placeholders `[...]` block, the word "TODO" warns.
   const placeholderRule: Rule = (snapshot) =>
-    (snapshot.collection === 'profile' ? snapshot.content : []).flatMap(
-      (record): Finding[] => [
-        ...(/\[.*\]/.test(record.subtitle)
-          ? [
-              {
-                rule: 'placeholder',
-                severity: 'block' as const,
-                field: 'subtitle',
-                locale: record.locale,
-                message: 'Placeholder left in the copy',
-              },
-            ]
-          : []),
-        ...(record.subtitle.includes('TODO')
-          ? [
-              {
-                rule: 'todo',
-                severity: 'warn' as const,
-                field: 'subtitle',
-                locale: record.locale,
-                message: 'TODO left in the copy',
-              },
-            ]
-          : []),
-      ],
-    )
+    toProfileRecords(snapshot).flatMap((record): Finding[] => [
+      ...(/\[.*\]/.test(record.subtitle)
+        ? [
+            {
+              rule: 'placeholder',
+              severity: 'block' as const,
+              field: 'subtitle',
+              locale: record.locale,
+              message: 'Placeholder left in the copy',
+            },
+          ]
+        : []),
+      ...(record.subtitle.includes('TODO')
+        ? [
+            {
+              rule: 'todo',
+              severity: 'warn' as const,
+              field: 'subtitle',
+              locale: record.locale,
+              message: 'TODO left in the copy',
+            },
+          ]
+        : []),
+    ])
 
   beforeEach(() => {
     serverRules.current = [placeholderRule]

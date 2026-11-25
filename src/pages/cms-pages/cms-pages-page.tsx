@@ -3,17 +3,15 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 
 import {
   type EditablePageDraft,
   HOME_PAGE_DOCUMENT,
   homePageDraftQueryOptions,
-  type PageEdit,
-  toDraftEditFromPageEdit,
 } from '../../entities/page/page-draft'
-import { useDraftAutosave } from '../../features/draft-autosave/use-draft-autosave'
 import { PageEditor } from '../../features/page-editor/page-editor'
+import { usePageAutosave } from '../../features/page-editor/use-page-autosave'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -64,14 +62,7 @@ function PageDraftWorkspace({
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
-  const toDraftEdit = useCallback(
-    (edit: PageEdit) => toDraftEditFromPageEdit(edit, locale),
-    [locale],
-  )
-  const { saveState, queueEdit, retry } = useDraftAutosave(
-    toDraftEdit,
-    draft.savedAt,
-  )
+  const { saveState, queueEdit, retry } = usePageAutosave(locale, draft.savedAt)
 
   return (
     <VStack gap={6}>

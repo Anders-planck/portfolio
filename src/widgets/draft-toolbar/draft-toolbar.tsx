@@ -4,8 +4,8 @@ import {
 } from '@astryxdesign/core/SegmentedControl'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 
-import { SaveStatus } from '../../features/draft-autosave/save-status'
-import type { SaveState } from '../../features/draft-autosave/use-draft-autosave'
+import { SaveStatus } from '../../entities/draft/save-status'
+import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { HomePreviewLink } from '../../features/home-preview/home-preview-link'
 import { PublishDraftButton } from '../../features/publish-draft/publish-draft-button'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
