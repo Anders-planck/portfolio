@@ -88,7 +88,6 @@ export function SlabGallery({
                 slabElementsRef.current[slabIndex] = element
               }}
               onFocus={() => driveRef.current?.centreSlab(slabIndex)}
-              data-centred="true"
               className="group immersive:absolute immersive:inset-0"
             >
               <Slab

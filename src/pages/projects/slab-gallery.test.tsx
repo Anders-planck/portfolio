@@ -78,3 +78,13 @@ test('focusing a slab does not fail outside the immersive layout', async () => {
 
   expect(link).toBeDefined()
 })
+
+test('only the slab at the middle is marked centred, the rest are not', async () => {
+  renderGallery()
+
+  const items = await screen.findAllByRole('listitem')
+  expect(items.map((item) => item.getAttribute('data-centred'))).toEqual([
+    'true',
+    'false',
+  ])
+})

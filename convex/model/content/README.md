@@ -78,7 +78,7 @@ Every rule runs on the server: at publish, when a scheduled release comes due, i
 
 ## Pending rules
 
-(A note's linked projects are checked against every project that exists, `RuleContext.projectKeys`; the project AI section rule reads each project's `aiProduct` and `aiDev` per locale, `aisectionrule.ts`.)
+(A note's linked projects are checked against the projects that are live and shown, `RuleContext.shownProjectKeys`; the project AI section rule reads each project's `aiProduct` and `aiDev` per locale, `aisectionrule.ts`.)
 
 - **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.
 - **Unreviewed AI suggestions** (TODO(#23)): ticket 14 fills `unreviewedAiFields` in `readRuleContext` from its suggestions; `aireviewrule.ts` already blocks on them.
