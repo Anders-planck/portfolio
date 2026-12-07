@@ -11,7 +11,6 @@ export type EditableNote = NonNullable<
 export type NoteFields = EditableNote['fields']
 export type NoteContent = EditableNote['content']
 export type NotePublication = EditableNote['publication']
-export type NoteFinding = EditableNote['findings'][number]
 
 /** A row of the CMS Note list. */
 export type NoteRow = FunctionReturnType<typeof api.notes.listNotes>[number]

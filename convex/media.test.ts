@@ -14,6 +14,7 @@ import {
   TEST_R2_ENDPOINT,
 } from './model/media/storage.fixture'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { keepBlockingFindings } from './publish.fixture'
 
 const NOW = Date.UTC(2026, 10, 25, 9)
 const REQUEST_ID = '0f8b3c52-6f0e-4a7e-9a59-1f9e8d6b2c11'
@@ -92,6 +93,25 @@ describe('upload URL', () => {
     expect(await owner.action(api.media.createUploadUrl, SCREENSHOT)).toEqual({
       kind: 'refused',
       reason: 'already-recorded',
+    })
+  })
+
+  test('a file name with a reserved term gets no URL and no media, never saying which term', async () => {
+    const { owner } = await createConfiguredOwner()
+    vi.stubEnv(
+      'RESERVED_TERMS_SALT',
+      'a-test-salt-that-is-at-least-thirty-two-bytes',
+    )
+    await owner.mutation(api.rules.addTerm, { term: 'Quuxbrand' })
+    const request = { ...SCREENSHOT, fileName: 'quuxbrand-chat.png' }
+
+    expect(await owner.action(api.media.createUploadUrl, request)).toEqual({
+      kind: 'refused',
+      reason: 'reserved-term',
+    })
+    expect(await owner.action(api.media.completeUpload, request)).toEqual({
+      kind: 'refused',
+      reason: 'reserved-term',
     })
   })
 
@@ -250,6 +270,27 @@ describe('alt text', () => {
     expect(entry?.alts).toEqual([])
   })
 
+  test('alt holding a reserved term is refused and stores nothing', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadMedia(owner, bucket)
+    vi.stubEnv(
+      'RESERVED_TERMS_SALT',
+      'a-test-salt-that-is-at-least-thirty-two-bytes',
+    )
+    // A synthetic term: real reserved terms never appear in the repo.
+    await owner.mutation(api.rules.addTerm, { term: 'Quuxbrand' })
+
+    expect(
+      await owner.mutation(api.media.saveAlt, {
+        mediaId,
+        locale: 'it',
+        alt: 'Il cruscotto di Quuxbrand',
+      }),
+    ).toEqual({ kind: 'refused', reason: 'reserved-term' })
+    const [entry] = (await owner.query(api.media.listMedia, {})).media
+    expect(entry?.alts).toEqual([])
+  })
+
   test('alt text over the limit is refused', async () => {
     const { owner, bucket } = await createConfiguredOwner()
     const mediaId = await uploadMedia(owner, bucket)
@@ -324,7 +365,9 @@ describe('publish and usage', () => {
     const { revision } = await saveNoteWithFigure(owner, mediaId)
     const note = { collection: 'note', key: 'figure-note' } as const
 
-    expect(await publishDocument(owner, note, revision)).toMatchObject({
+    expect(
+      keepBlockingFindings(await publishDocument(owner, note, revision)),
+    ).toMatchObject({
       status: 'blocked',
       findings: [{ rule: 'missing-alt', locale: 'it', field: 'body' }],
     })
@@ -427,10 +470,12 @@ describe('what else the media rule blocks, and the CV', () => {
     const { revision } = await saveNoteWithFigure(owner, 'not-a-media-id')
 
     expect(
-      await publishDocument(
-        owner,
-        { collection: 'note', key: 'figure-note' },
-        revision,
+      keepBlockingFindings(
+        await publishDocument(
+          owner,
+          { collection: 'note', key: 'figure-note' },
+          revision,
+        ),
       ),
     ).toMatchObject({
       status: 'blocked',
@@ -444,10 +489,12 @@ describe('what else the media rule blocks, and the CV', () => {
     const { revision } = await saveProfilePointingAt(owner, mediaId)
 
     expect(
-      await publishDocument(
-        owner,
-        { collection: 'profile', key: 'main' },
-        revision,
+      keepBlockingFindings(
+        await publishDocument(
+          owner,
+          { collection: 'profile', key: 'main' },
+          revision,
+        ),
       ),
     ).toMatchObject({
       status: 'blocked',

@@ -49,4 +49,6 @@ The five storage values are all-or-none: with only some set, Media refuses to lo
 
 - **`SITE_ORIGIN` (with the production domain).** Set the Worker var `SITE_ORIGIN` to the bare production origin (e.g. `https://example.com`, no path or trailing slash), in `wrangler.jsonc` `vars` or the Cloudflare dashboard. Until it is set, canonical, hreflang and `og:url` use the request's own origin and every page carries `noindex`; once set, they point at it and only that host is indexed (`*.workers.dev` previews stay `noindex`). Read by `src/shared/config/env.ts` (ticket 06).
 
+- **`RESERVED_TERMS_SALT` (set on the cloud dev deployment by the parent session).** Each deployment gets its own random value of at least 32 bytes (production with its deployment); the owner then enters the reserved terms in Regole on that deployment, since the stored hashes depend on the salt.
+
 - Convex production deployment and deploy key; production GitHub OAuth app; production R2 token and `IMAGE_TRANSFORM_ORIGIN`; Convex env vars (`docs/redesign/PLAN.md` → Environments and secrets); DNS cutover. Each gets its wizard in the ticket that needs it.

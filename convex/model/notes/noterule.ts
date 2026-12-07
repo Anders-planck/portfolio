@@ -64,7 +64,7 @@ function findSlugFindings(
         'note-slug',
         'slug',
         null,
-        `Slug "${slug}": use lowercase words joined by hyphens`,
+        'The slug must be lowercase words joined by hyphens',
       ),
     ]
   }
@@ -77,7 +77,7 @@ function findSlugFindings(
           'note-slug-taken',
           'slug',
           null,
-          `Another note uses the slug "${slug}"`,
+          'Another note uses this slug',
         ),
       ]
     : []
@@ -118,7 +118,7 @@ function findBodyFindings(
               'unknown-metric',
               'body',
               locale,
-              `No metric "${parsed.key}"`,
+              'No metric has this key',
             ),
           ]
         : [],
@@ -129,6 +129,6 @@ function findBodyFindings(
 function toProblemMessage(problem: MarkdownProblem) {
   const where = `line ${String(problem.line)}`
   return problem.kind === 'missing-attribute'
-    ? `Directive "${problem.name}" needs a valid "${problem.attribute}" (${where})`
-    : `"${problem.name}": ${problem.kind} (${where})`
+    ? `A directive needs a valid "${problem.attribute}" (${where})`
+    : `Directive problem: ${problem.kind} (${where})`
 }

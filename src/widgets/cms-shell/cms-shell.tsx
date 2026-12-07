@@ -36,6 +36,7 @@ const SITE_SCREENS: readonly CmsScreen[] = [
 const QUALITY_SCREENS: readonly CmsScreen[] = [
   { href: `${CMS_PATHNAME}/media`, label: NAVIGATION_COPY.media },
   { href: `${CMS_PATHNAME}/fonti`, label: NAVIGATION_COPY.sources },
+  { href: `${CMS_PATHNAME}/regole`, label: NAVIGATION_COPY.rules },
 ]
 
 /**

@@ -95,6 +95,25 @@ test('a backend refusal goes to the error boundary, not to "Non salvato"', async
   expect(screen.queryByRole('textbox')).toBeNull()
 })
 
+test('alt with a reserved term is refused and the field says why', async () => {
+  renderDialog(() =>
+    Promise.resolve<AltSaveOutcome>({
+      kind: 'refused',
+      reason: 'reserved-term',
+    }),
+  )
+  const italian = screen.getByRole('textbox', { name: 'Alt · Italiano' })
+
+  fireEvent.change(italian, { target: { value: 'Il logo' } })
+  fireEvent.blur(italian)
+
+  expect(
+    await screen.findByText(
+      'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
+    ),
+  ).toBeDefined()
+})
+
 test('an empty alt is refused and the field says why', async () => {
   renderDialog(() =>
     Promise.resolve<AltSaveOutcome>({ kind: 'refused', reason: 'empty' }),

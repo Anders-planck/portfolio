@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 
+import {
+  createReservedTermMatcher,
+  hashReservedTerm,
+} from '../reserved/matcher'
 import { EMPTY_PROFILE_CONTENT_FIELDS, EMPTY_PROFILE_FIELDS } from './profile'
+import { toRuleContext } from './rulecontext.fixture'
 import { hasBlockingFinding, type Rule, runPublishRules } from './rules'
 import type { Snapshot } from './snapshot'
 
@@ -11,13 +16,7 @@ const SNAPSHOT: Snapshot = {
   content: [{ ...EMPTY_PROFILE_CONTENT_FIELDS, locale: 'en' }],
 }
 
-const NO_METRICS = {
-  metricKeys: new Set<string>(),
-  noteSlugClaims: [],
-  noteCount: 0,
-  media: new Map(),
-  pageChapterKeys: new Map(),
-}
+const NO_METRICS = toRuleContext()
 
 const emptySubtitleRule: Rule = (snapshot) =>
   (snapshot.collection === 'profile' ? snapshot.content : [])
@@ -63,4 +62,57 @@ test('only a block finding stops a publish', () => {
   expect(hasBlockingFinding([warning, { ...warning, severity: 'block' }])).toBe(
     true,
   )
+})
+
+test('a check the owner turned off in Regole drops out of publish', () => {
+  const placeholderRule: Rule = () => [
+    {
+      rule: 'placeholder',
+      severity: 'block',
+      field: 'subtitle',
+      locale: 'en',
+      message: 'Placeholder',
+    },
+  ]
+  const ruleSettings = new Map([
+    ['placeholder', { isEnabled: false, severity: 'block' }] as const,
+  ])
+
+  expect(
+    runPublishRules(
+      [SNAPSHOT],
+      [placeholderRule],
+      toRuleContext({ ruleSettings }),
+    ),
+  ).toEqual([])
+})
+
+test('a message that repeats a reserved term is replaced, never stored or shown', () => {
+  const outcome = hashReservedTerm(
+    'a-test-salt-that-is-at-least-thirty-two-bytes',
+    'Quuxbrand',
+  )
+  if (outcome.kind !== 'hash') {
+    throw new Error('the synthetic term was refused')
+  }
+  const echoingRule: Rule = () => [
+    {
+      rule: 'echo',
+      severity: 'block',
+      field: 'chapterMotion.quuxbrand',
+      locale: 'en',
+      message: 'Placeholder "{{quuxbrand}}": write the real text',
+    },
+  ]
+  const context = toRuleContext({
+    reservedTerms: createReservedTermMatcher(
+      'a-test-salt-that-is-at-least-thirty-two-bytes',
+      [outcome.hash],
+    ),
+  })
+
+  const [finding] = runPublishRules([SNAPSHOT], [echoingRule], context)
+
+  expect(finding).toMatchObject({ rule: 'echo', severity: 'block' })
+  expect(JSON.stringify(finding).toLowerCase()).not.toContain('quux')
 })

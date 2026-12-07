@@ -5,12 +5,15 @@ import { type MediaKind, toMediaKindFromMime } from './files'
 import { findMediaReferences } from './references'
 import { readWrittenMedia } from './written'
 
-/** What the media rule needs to know about one referenced media. */
+/** What the publish rules need to know about one referenced media. */
 export interface RuleMedia {
   kind: MediaKind
   fileName: string
-  /** Locales whose alt text is written. */
-  altLocales: ReadonlySet<Locale>
+  bytes: number
+  /** Written alt text by locale (never blank). */
+  altByLocale: ReadonlyMap<Locale, string>
+  /** Locales whose alt the AI assistant drafted and nobody reviewed yet. */
+  unreviewedAltLocales: ReadonlySet<Locale>
 }
 
 /**
@@ -28,13 +31,17 @@ export async function readRuleMedia(
     ),
   )
   return new Map(
-    [...written].map(([writtenId, { media, altByLocale }]) => [
-      writtenId,
-      {
-        kind: toMediaKindFromMime(media.mime),
-        fileName: media.fileName,
-        altLocales: new Set(altByLocale.keys()),
-      },
-    ]),
+    [...written].map(
+      ([writtenId, { media, altByLocale, unreviewedAltLocales }]) => [
+        writtenId,
+        {
+          kind: toMediaKindFromMime(media.mime),
+          fileName: media.fileName,
+          bytes: media.bytes,
+          altByLocale,
+          unreviewedAltLocales,
+        },
+      ],
+    ),
   )
 }

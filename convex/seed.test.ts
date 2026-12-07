@@ -82,7 +82,9 @@ test('the seeded copy has no free numbers (ADR 0004)', async () => {
   await backend.mutation(internal.seed.publishSeedContent, {})
 
   const profile = await readPublishedProfile(backend)
-  expect(JSON.stringify(Object.values(profile?.content ?? {}))).not.toMatch(/\d/)
+  expect(JSON.stringify(Object.values(profile?.content ?? {}))).not.toMatch(
+    /\d/,
+  )
   // Publish runs the free-numeral rule over Home's documents too, so the
   // Home release exists only because its copy has none.
   const home = await backend.query(api.home.getPublished, { locales: ['it'] })

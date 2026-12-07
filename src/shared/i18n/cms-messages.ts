@@ -16,6 +16,7 @@ export const CMS_MESSAGES = {
     media: 'Media',
     notes: 'Note',
     sources: 'Fonti dei numeri',
+    rules: 'Regole di pubblicazione',
     viewSite: 'Vedi il sito',
   },
   /** The locale of the copy an editor shows (the CMS itself is Italian). */
@@ -92,6 +93,16 @@ export const CMS_MESSAGES = {
       empty: 'Nessun link.',
       /** Name of a link row whose label is still empty. */
       untitled: 'link senza etichetta',
+    },
+    checksSection: 'Controlli',
+    checksPassed: 'Nessun problema: il profilo si può pubblicare.',
+    checksLoading: 'Controllo la bozza…',
+    checksFailed: 'Non riesco a controllare la bozza: ricarica la pagina.',
+    /** Where a finding is, for fields without a label above. */
+    findingFields: {
+      cvMediaId: 'CV',
+      links: 'Link social',
+      content: 'Tutti i testi',
     },
   },
   save: {
@@ -182,6 +193,16 @@ export const CMS_MESSAGES = {
       checksPassed: 'Nessun problema: la nota si può pubblicare.',
       translatedIn: (locales: string) => `Tradotta in: ${locales}`,
     },
+    findingFields: {
+      title: 'Titolo',
+      summary: 'Sintesi',
+      body: 'Testo',
+      slug: 'Slug',
+      content: 'Tutti i testi',
+    },
+  },
+  /** How the editors word publish-rule findings (`entities/release`). */
+  checks: {
     findings: {
       'note-slug':
         'Lo slug deve essere fatto di parole minuscole unite da trattini.',
@@ -209,15 +230,17 @@ export const CMS_MESSAGES = {
       'unknown-metric': 'Il riferimento nomina una metrica che non esiste.',
       'malformed-metric-reference':
         'Un riferimento a metrica è scritto male: {{m:chiave}}.',
+      placeholder:
+        'C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',
+      'reserved-term': 'Qui c’è un termine riservato: riscrivi il testo senza.',
+      'project-ai-section': 'La sezione AI è vuota.',
+      'translation-coverage': 'Manca la traduzione.',
+      'image-weight':
+        'L’immagine è pesante: caricane una versione più leggera in Media.',
+      'unreviewed-ai': 'Testo scritto dall’AI e non ancora rivisto.',
     },
     severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
     sharedField: 'tutte le lingue',
-    findingFields: {
-      title: 'Titolo',
-      summary: 'Sintesi',
-      body: 'Testo',
-      slug: 'Slug',
-    },
     otherFinding: (rule: string) => `Regola non rispettata: ${rule}`,
     findingWhere: (field: string, locale: string) => `${field} · ${locale}`,
   },

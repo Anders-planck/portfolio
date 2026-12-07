@@ -47,6 +47,6 @@ export function sceneMotionRule(snapshot: Snapshot, context: RuleContext) {
       severity: 'block' as const,
       field: `chapterMotion.${motion.chapterKey}`,
       locale: null,
-      message: `The page has no chapter "${motion.chapterKey}"`,
+      message: 'The page has no chapter for this motion',
     }))
 }

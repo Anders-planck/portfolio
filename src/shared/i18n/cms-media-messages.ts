@@ -34,6 +34,8 @@ export const CMS_MEDIA_MESSAGES = {
       'not-configured': 'L’archivio R2 non è configurato.',
       'not-stored': 'L’archivio ha rifiutato il file. Riprova.',
       'already-recorded': 'Questo file è già caricato.',
+      'reserved-term':
+        'Il nome del file contiene un termine riservato. Rinominalo e riprova.',
       interrupted: 'Caricamento interrotto. Riprova.',
       'unreadable-image':
         'Il browser non riesce a leggere questa immagine: esportala di nuovo e riprova.',
@@ -82,6 +84,8 @@ export const CMS_MEDIA_MESSAGES = {
     saveFailed: 'Non salvato. Riprova.',
     emptyRefused:
       'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',
+    reservedTermRefused:
+      'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
   },
   locales: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch' },
 } as const

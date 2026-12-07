@@ -16,6 +16,7 @@ import {
 
 const PROFILE = { collection: 'profile', key: 'main' } as const
 const PREVIEW_SECRET = 'test-preview-secret-of-at-least-32-bytes'
+const RESERVED_TERMS_SALT = 'test-reserved-terms-salt-of-32-bytes'
 const OTHER_GITHUB_ID = '2000002'
 
 afterEach(() => {
@@ -60,6 +61,7 @@ function callEveryCmsFunction(
       requestId: crypto.randomUUID(),
     }),
     caller.query(api.content.getEditableDraft, { ...PROFILE, locale: 'it' }),
+    caller.query(api.content.getDraftFindings, PROFILE),
     caller.mutation(api.content.createPreviewToken, {
       ...PROFILE,
       locale: 'it',
@@ -101,11 +103,20 @@ function callEveryCmsFunction(
       key: 'note-owner-check',
       fields: { slug: 'controllo' },
     }),
+    caller.query(api.rules.getRulesOverview, {}),
+    caller.mutation(api.rules.chooseRuleSetting, {
+      key: 'image-weight',
+      isEnabled: false,
+      severity: 'warn',
+    }),
+    caller.mutation(api.rules.addTerm, { term: 'zorpwidget' }),
+    caller.mutation(api.rules.removeTerm, { term: 'zorpwidget' }),
+    caller.query(api.rules.listLiveViolations, {}),
   ]
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 24
+const CMS_FUNCTION_COUNT = 30
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {
@@ -117,6 +128,7 @@ async function createBackendWithExistingRecords() {
 async function publishFirstRelease(backend: AuthBackend) {
   const owner = await signInAsOwner(backend)
   vi.stubEnv('PREVIEW_TOKEN_SECRET', PREVIEW_SECRET)
+  vi.stubEnv('RESERVED_TERMS_SALT', RESERVED_TERMS_SALT)
   const { revision } = await owner.mutation(api.content.saveDraft, {
     edit: {
       ...PROFILE,

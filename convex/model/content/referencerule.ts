@@ -15,21 +15,21 @@ import type { Snapshot } from './snapshot'
 export function referenceRule(snapshot: Snapshot, context: RuleContext) {
   return toProseFieldsFromSnapshot(snapshot).flatMap(
     ({ field, locale, text }) => [
-      ...findMalformedReferences(text).map((written) => ({
+      ...findMalformedReferences(text).map(() => ({
         rule: 'malformed-metric-reference',
         severity: 'block' as const,
         field,
         locale,
-        message: `Malformed metric reference "${written}": write {{m:key}}`,
+        message: 'Malformed metric reference: write {{m:key}}',
       })),
       ...listReferencedMetricKeys(text)
         .filter((key) => !context.metricKeys.has(key))
-        .map((key) => ({
+        .map(() => ({
           rule: 'unknown-metric',
           severity: 'block' as const,
           field,
           locale,
-          message: `No metric "${key}"`,
+          message: 'No metric has this key',
         })),
     ],
   )

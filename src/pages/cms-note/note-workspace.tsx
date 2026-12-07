@@ -11,6 +11,7 @@ import { SaveStatus } from '../../entities/draft/save-status'
 import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
 import { toPublicationLabel } from '../../entities/note/to-publication-label'
+import { DraftChecks } from '../../entities/release/draft-checks'
 import {
   type LinkableProject,
   NoteEditor,
@@ -19,11 +20,15 @@ import { useNoteAutosave } from '../../features/note-editor/use-note-autosave'
 import { PublishNoteControls } from '../../features/publish-note/publish-note-controls'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { isLocale, type Locale, LOCALES } from '../../shared/i18n/locale'
-import { NoteChecks } from './note-checks'
 import { NoteStructure } from './note-structure'
 
 const NOTES_COPY = CMS_MESSAGES.notes
 const EDITOR_COPY = NOTES_COPY.editor
+const FIELD_COPY: Readonly<Record<string, string>> = NOTES_COPY.findingFields
+
+function toNoteFieldLabel(field: string) {
+  return FIELD_COPY[field] ?? field
+}
 
 // TODO(#17): the projects collection (ticket 09) fills this list.
 const LINKABLE_PROJECTS: readonly LinkableProject[] = []
@@ -102,7 +107,11 @@ export function NoteWorkspace({
           <Card padding={5}>
             <VStack gap={3}>
               <Heading level={2}>{EDITOR_COPY.checksSection}</Heading>
-              <NoteChecks findings={draft.findings} />
+              <DraftChecks
+                findings={draft.findings}
+                passedLabel={EDITOR_COPY.checksPassed}
+                toFieldLabel={toNoteFieldLabel}
+              />
             </VStack>
           </Card>
           <Card padding={5}>

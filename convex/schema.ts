@@ -31,6 +31,8 @@ import {
 import { MEDIA_TABLES } from './model/media/tables'
 import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
+import { RESERVED_TABLES } from './model/reserved/tables'
+import { RULE_SETTINGS_TABLES } from './model/rules/settings'
 import { userFieldsValidator } from './model/users'
 
 export default defineSchema({
@@ -151,4 +153,10 @@ export default defineSchema({
 
   // Notes (ticket 11): the note drafts of the content store's `note` collection.
   ...NOTES_TABLES,
+
+  // Reserved terms, hashed and never readable back (ADR 0009).
+  ...RESERVED_TABLES,
+
+  // The owner's choices for the configurable publish checks (Regole).
+  ...RULE_SETTINGS_TABLES,
 })

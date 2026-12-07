@@ -16,6 +16,7 @@ import { Route as CmsFontiRouteImport } from './routes/cms/fonti'
 import { Route as CmsMediaRouteImport } from './routes/cms/media'
 import { Route as CmsPagineRouteImport } from './routes/cms/pagine'
 import { Route as CmsProfiloRouteImport } from './routes/cms/profilo'
+import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
 import { Route as CmsScenaRouteImport } from './routes/cms/scena'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
@@ -61,6 +62,11 @@ const CmsPagineRoute = CmsPagineRouteImport.update({
 const CmsProfiloRoute = CmsProfiloRouteImport.update({
   id: '/profilo',
   path: '/profilo',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsRegoleRoute = CmsRegoleRouteImport.update({
+  id: '/regole',
+  path: '/regole',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const CmsScenaRoute = CmsScenaRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/cms/media': typeof CmsMediaRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
+  '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/cms/media': typeof CmsMediaRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
+  '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/cms/media': typeof CmsMediaRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
+  '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/cms/media'
     | '/cms/pagine'
     | '/cms/profilo'
+    | '/cms/regole'
     | '/cms/scena'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/cms/media'
     | '/cms/pagine'
     | '/cms/profilo'
+    | '/cms/regole'
     | '/cms/scena'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/cms/media'
     | '/cms/pagine'
     | '/cms/profilo'
+    | '/cms/regole'
     | '/cms/scena'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
@@ -289,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/profilo'
       fullPath: '/cms/profilo'
       preLoaderRoute: typeof CmsProfiloRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/regole': {
+      id: '/cms/regole'
+      path: '/regole'
+      fullPath: '/cms/regole'
+      preLoaderRoute: typeof CmsRegoleRouteImport
       parentRoute: typeof CmsRouteRoute
     }
     '/cms/scena': {
@@ -369,6 +388,7 @@ interface CmsRouteRouteChildren {
   CmsMediaRoute: typeof CmsMediaRoute
   CmsPagineRoute: typeof CmsPagineRoute
   CmsProfiloRoute: typeof CmsProfiloRoute
+  CmsRegoleRoute: typeof CmsRegoleRoute
   CmsScenaRoute: typeof CmsScenaRoute
   CmsIndexRoute: typeof CmsIndexRoute
   CmsNoteKeyRoute: typeof CmsNoteKeyRoute
@@ -380,6 +400,7 @@ const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsMediaRoute: CmsMediaRoute,
   CmsPagineRoute: CmsPagineRoute,
   CmsProfiloRoute: CmsProfiloRoute,
+  CmsRegoleRoute: CmsRegoleRoute,
   CmsScenaRoute: CmsScenaRoute,
   CmsIndexRoute: CmsIndexRoute,
   CmsNoteKeyRoute: CmsNoteKeyRoute,
