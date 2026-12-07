@@ -14,14 +14,16 @@ export const CMS_HOME_MESSAGES = {
     empty: 'La pagina non ha ancora capitoli.',
     chapterHeading: (chapterNumber: string, eyebrow: string) =>
       `${chapterNumber} · ${eyebrow === '' ? 'capitolo senza nome' : eyebrow}`,
-    scrollRange: (start: string, end: string) => `Scroll ${start}–${end}%`,
+    scrollShareDescription: (range: { start: string; end: string } | null) =>
+      range === null
+        ? 'Più alto = capitolo più lento.'
+        : `Più alto = capitolo più lento. Scroll ${range.start}–${range.end}%`,
     fields: {
       eyebrow: 'Occhiello',
       title: 'Titolo',
       body: 'Testo',
       points: 'Punti, uno per riga',
       scrollShare: 'Peso nello scroll',
-      scrollShareHint: 'Più alto = capitolo più lento.',
       isVisible: 'Visibile',
       source: 'Contenuto da',
     },

@@ -133,15 +133,19 @@ function ChapterSettingsFields({
   onChapterChange: (edit: Partial<ChapterFields>) => void
 }) {
   const { fields } = PAGES_COPY
-  const rangeText =
+  const description = PAGES_COPY.scrollShareDescription(
     scrollRange === null
-      ? ''
-      : ` ${PAGES_COPY.scrollRange(String(scrollRange.scrollRangeStartPercent), String(scrollRange.scrollRangeEndPercent))}`
+      ? null
+      : {
+          start: String(scrollRange.scrollRangeStartPercent),
+          end: String(scrollRange.scrollRangeEndPercent),
+        },
+  )
   return (
     <>
       <NumberInput
         label={fields.scrollShare}
-        description={`${fields.scrollShareHint}${rangeText}`}
+        description={description}
         value={chapter.scrollShare}
         min={limits.scrollShare.min}
         max={limits.scrollShare.max}
