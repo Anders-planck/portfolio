@@ -34,8 +34,16 @@ export interface Messages {
     description: string
   }
   home: {
-    /** Shown while no Profile is published in any locale. */
+    /** Shown while Home's page or scene is not published. */
     emptyTitle: string
+  }
+  /** The head of Home's draft preview; its body copy is in its route chunk (ADR 0013). */
+  homePreview: {
+    title: string
+  }
+  metric: {
+    /** Where a figure has no verified reading (never a guessed number). */
+    unavailable: string
   }
   pageError: {
     title: string
@@ -53,7 +61,7 @@ export interface Messages {
     stageHint: string
     /** The accessible name of the Block. */
     blockLabel: string
-    /** How to turn the Block from the keyboard. */
+    /** How to turn the Block without dragging it: its face buttons and keys. */
     blockKeyboardHint: string
     /** The cursor label over the Block. */
     blockCursorLabel: string
@@ -67,8 +75,6 @@ export interface Messages {
       lastChapterNumber: string,
       eyebrow: string,
     ) => string
-    /** The face that looks at the reader, e.g. "02 · Backend". */
-    frontFace: (faceNumber: string, faceLabel: string) => string
   }
   /** The head of the engine demo page; its body copy is in its route chunk (ADR 0013). */
   immersiveDemo: {

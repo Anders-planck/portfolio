@@ -1,7 +1,8 @@
 // Prepares the LOCAL anonymous Convex backend that e2e (and `bun run dev`
 // without a cloud deployment) use, before `convex dev` pushes:
 // convex.config.ts requires the GitHub OAuth values, so a push without them
-// fails. It never touches a cloud deployment (`local-convex-target.ts`):
+// fails; preview links need a signing secret. It never touches a cloud
+// deployment (`local-convex-target.ts`):
 //
 //   bun scripts/local-convex/prepare-local-convex.ts            # e2e: refuses a cloud target
 //   bun scripts/local-convex/prepare-local-convex.ts --for-dev  # dev: leaves a cloud target alone
@@ -13,6 +14,7 @@
 // E2E_RESERVED_TERMS_SALT (the salt of reserved-term hashes, ADR 0009).
 
 import { execFileSync, spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import {
   existsSync,
   mkdtempSync,
@@ -112,6 +114,9 @@ function toLocalEnv(): Record<string, string> {
     // Placeholders: the local backend never talks to GitHub.
     AUTH_GITHUB_ID: 'local-placeholder',
     AUTH_GITHUB_SECRET: 'local-placeholder',
+    // A fresh secret each run signs the CMS preview links of this backend
+    // only; links from an earlier run stop working, which is fine locally.
+    PREVIEW_TOKEN_SECRET: randomBytes(32).toString('base64url'),
     ...(E2E_OWNER_GITHUB_ID === undefined
       ? {}
       : { OWNER_GITHUB_IDS: E2E_OWNER_GITHUB_ID }),

@@ -40,10 +40,10 @@ function toDemoChaptersFromCopy({ chapters }: DemoCopy): StageChapter[] {
 function toDemoFacesFromCopy({ faceLabels, faceDetail }: DemoCopy): BlockFaces {
   const [first, second, third, fourth] = faceLabels
   return [
-    { key: 'first', label: first, detail: faceDetail, tone: 'surface' },
-    { key: 'second', label: second, detail: faceDetail, tone: 'blue' },
-    { key: 'third', label: third, detail: faceDetail, tone: 'accent' },
-    { key: 'fourth', label: fourth, detail: faceDetail, tone: 'orange' },
+    { key: 'first', label: first, detail: faceDetail, colorToken: 'surface' },
+    { key: 'second', label: second, detail: faceDetail, colorToken: 'blue' },
+    { key: 'third', label: third, detail: faceDetail, colorToken: 'accent' },
+    { key: 'fourth', label: fourth, detail: faceDetail, colorToken: 'orange' },
   ]
 }
 

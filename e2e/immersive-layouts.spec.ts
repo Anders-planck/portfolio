@@ -50,7 +50,10 @@ function readSceneBoxes(page: Page, chapterId: string): Promise<Box[]> {
         'chapter text',
         document.getElementById(id)?.firstElementChild?.firstElementChild,
       ),
-      toBox('block', document.querySelector('[role="slider"]')),
+      toBox(
+        'block',
+        document.querySelector('[role="group"][aria-label="Blocco"]'),
+      ),
       toBox('chapter navigation', navigation),
       toBox('hint', navigation?.nextElementSibling),
       toBox(

@@ -7,17 +7,19 @@ import { createOwnerBackend } from './owner.fixture'
 import schema from './schema'
 const modules = import.meta.glob('./**/*.ts')
 
-const readPublishedProfile = (backend: ReturnType<typeof convexTest>) =>
-  backend.query(api.content.getPublished, {
+async function readPublishedProfile(backend: ReturnType<typeof convexTest>) {
+  const document = await backend.query(api.content.getPublished, {
     collection: 'profile',
     key: 'main',
     locale: 'it',
   })
+  return document?.collection === 'profile' ? document : null
+}
 
-test('the seed publishes the profile once', async () => {
+test('the seed publishes the profile, then Home, once each', async () => {
   const backend = convexTest(schema, modules)
-  await backend.mutation(internal.seed.publishSeedProfile, {})
-  await backend.mutation(internal.seed.publishSeedProfile, {})
+  await backend.mutation(internal.seed.publishSeedContent, {})
+  await backend.mutation(internal.seed.publishSeedContent, {})
 
   const profile = await readPublishedProfile(backend)
   expect(profile?.collection === 'profile' && profile.fields.name).toBe(
@@ -28,15 +30,63 @@ test('the seed publishes the profile once', async () => {
     titleLine2: 'Engineer.',
   })
   const releases = await backend.run((ctx) => ctx.db.query('releases').take(10))
-  expect(releases).toHaveLength(1)
+  expect(releases.map((release) => release.note)).toEqual([
+    'Profilo iniziale',
+    'Home iniziale',
+  ])
+})
+
+test('the seeded Home shows the mockup chapters in order, the first five projects and the timeline oldest first', async () => {
+  const backend = convexTest(schema, modules)
+  await backend.mutation(internal.seed.publishSeedContent, {})
+
+  const home = await backend.query(api.home.getPublished, { locales: ['it'] })
+  if (home.status !== 'ready') {
+    throw new Error('Expected the seeded Home')
+  }
+  expect(home.chapters.map((chapter) => chapter.key)).toEqual([
+    'hero',
+    'discipline',
+    'lavori',
+    'ai',
+    'percorso',
+    'contatti',
+  ])
+  const keysBySection = home.chapters.map(({ section }) => {
+    switch (section.kind) {
+      case 'projects':
+        return section.slabs.map((slab) => slab.key)
+      case 'milestones':
+        return section.milestones.map((milestone) => milestone.key)
+      default:
+        return []
+    }
+  })
+  expect(keysBySection).toContainEqual([
+    'madisoft',
+    'sdk',
+    'expo',
+    'pizzeria',
+    'leco',
+  ])
+  expect(keysBySection).toContainEqual([
+    'unife',
+    'a-cube',
+    'madisoft',
+    'progetti-miei',
+  ])
 })
 
 test('the seeded copy has no free numbers (ADR 0004)', async () => {
   const backend = convexTest(schema, modules)
-  await backend.mutation(internal.seed.publishSeedProfile, {})
+  await backend.mutation(internal.seed.publishSeedContent, {})
 
   const profile = await readPublishedProfile(backend)
   expect(Object.values(profile?.content ?? {}).join(' ')).not.toMatch(/\d/)
+  // Publish runs the free-numeral rule over Home's documents too, so the
+  // Home release exists only because its copy has none.
+  const home = await backend.query(api.home.getPublished, { locales: ['it'] })
+  expect(home.status).toBe('ready')
 })
 
 test('the seed creates the cms-fonti metrics once, with the manual count', async () => {

@@ -51,6 +51,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'appearance.spec.ts',
         'cms-media.spec.ts',
         'immersive-performance.spec.ts',
+        'cms-home.spec.ts',
       ],
       dependencies: ['media'],
     },
@@ -60,6 +61,14 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'performance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'immersive-performance.spec.ts',
+      dependencies: ['chromium', 'cms-home'],
+    },
+    {
+      // Publishing Home (order, visibility, scene) changes what the specs
+      // that read Home see, so it runs alone, after them.
+      name: 'cms-home',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'cms-home.spec.ts',
       dependencies: ['chromium'],
     },
     {
@@ -83,8 +92,8 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       // First the local backend's env (convex.config.ts needs it to push;
       // the script refuses any other deployment). The site port (HTTP
       // actions) sits next to the cloud port, as by default.
-      // `seed:publishSeedProfile` publishes the seed profile once (a no-op afterwards).
-      command: `bun scripts/local-convex/prepare-local-convex.ts && bunx convex dev --tail-logs disable --local-cloud-port ${String(CONVEX_PORT)} --local-site-port ${String(CONVEX_PORT + 1)} --run seed:publishSeedProfile`,
+      // `seed:publishSeedContent` publishes the seed Profile and Home once (a no-op afterwards).
+      command: `bun scripts/local-convex/prepare-local-convex.ts && bunx convex dev --tail-logs disable --local-cloud-port ${String(CONVEX_PORT)} --local-site-port ${String(CONVEX_PORT + 1)} --run seed:publishSeedContent`,
       env: { CONVEX_AGENT_MODE: 'anonymous', ...e2eEnv },
       url: `${convexUrl}/version`,
       reuseExistingServer: !process.env.CI,

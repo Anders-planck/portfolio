@@ -1,9 +1,18 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-// The Convex webServer runs `seed:publishSeedProfile`, which publishes the profile once.
+import {
+  findBlock,
+  findFrontFace,
+  NARROW,
+  WIDE,
+} from './immersive-stage.fixture'
 
-test('Home is server-rendered from the published profile', async ({
+// The Convex webServer runs `seed:publishSeedContent`, which publishes the
+// seed Profile and Home once. The CMS specs edit the Percorso title and the
+// AI face, so nothing here reads those.
+
+test('Home is server-rendered from the published Profile and chapters', async ({
   request,
 }) => {
   const response = await request.get('/')
@@ -11,6 +20,75 @@ test('Home is server-rendered from the published profile', async ({
   const html = await response.text()
   expect(html).toContain('Software Engineer @ Madisoft · Ferrara')
   expect(html).toContain('Frontend e full-stack in TypeScript.')
+  expect(html).toContain('Gli strati dello stesso lavoro.')
+  expect(html).toContain('Ogni lastra è un progetto.')
+})
+
+test('Home tells one real case, not two (resolution 12)', async ({ page }) => {
+  await page.goto('/')
+  await expect(
+    page.getByRole('link', { name: 'Leggi la nota con un caso reale' }),
+  ).toBeVisible()
+  await expect(page.getByText(/due casi/)).toHaveCount(0)
+})
+
+test('the gallery shows the first five projects in order, as slab links', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const gallery = page.locator('#lavori')
+  const slabs = gallery.getByRole('listitem').getByRole('link')
+  await expect(slabs).toHaveCount(5)
+  expect(
+    await slabs.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    ),
+  ).toEqual([
+    '/lavori/madisoft',
+    '/lavori/sdk',
+    '/lavori/expo',
+    '/lavori/pizzeria',
+    '/lavori/leco',
+  ])
+})
+
+test('the timeline is in chronological order', async ({ page }) => {
+  await page.goto('/')
+  const steps = page.locator('#percorso').getByRole('listitem')
+  await expect(steps).toHaveCount(4)
+  await expect(steps.first()).toContainText('2020 — 2025')
+  await expect(steps.last()).toContainText('apr 2026 — oggi')
+})
+
+test('in the immersive layout the faces are buttons that turn the Block, with no axe violations', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  await expect(findFrontFace(page)).toContainText('Frontend')
+
+  // The face opposite is out of the pointer's reach: the keyboard presses it.
+  await findBlock(page)
+    .getByRole('button', { name: /Mobile nativo/ })
+    .press('Enter')
+  await expect(findFrontFace(page)).toContainText('Mobile nativo')
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
+})
+
+test('a narrow screen gets the linear Home, with no axe violations', async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW)
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Software Engineer.' }),
+  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5)
+  await expect(findBlock(page)).toHaveCount(0)
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
 })
 
 test('SSR head links globals.css first, then the portfolio theme', async ({
@@ -34,7 +112,7 @@ test('SSR head links globals.css first, then the portfolio theme', async ({
   expect(themeIndex).toBeGreaterThan(0)
 })
 
-test('Home shows the published profile and has no axe violations', async ({
+test('Home shows the published Profile and has no axe violations', async ({
   page,
 }) => {
   await page.goto('/')
@@ -49,7 +127,7 @@ test('Home shows the published profile and has no axe violations', async ({
   expect(results.violations).toEqual([])
 })
 
-test('an untranslated locale shows the Italian profile with a notice', async ({
+test('an untranslated locale shows the Italian Home with a notice', async ({
   page,
 }) => {
   // The seed publishes Italian only, so English falls back to it.

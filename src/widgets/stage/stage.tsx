@@ -1,17 +1,21 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 
+import { toChapterScrollRanges } from '../../entities/chapter/to-chapter-scroll-ranges'
 import type { BlockFaces } from '../../features/block/block-face'
 import {
   type BlockPose,
   FRONT_BLOCK_POSE,
 } from '../../features/block/block-pose'
+import {
+  type BlockSettings,
+  DEFAULT_BLOCK_SETTINGS,
+} from '../../features/block/block-settings'
 import { ChapterSection } from './chapter-section'
 import { keepReadingPosition } from './keep-reading-position'
 import type { StageChapter } from './stage-chapter'
 import { StageScene } from './stage-scene'
 import { toBlockPoseAtProgress } from './to-block-pose-at-progress'
-import { toChapterScrollRanges } from './to-chapter-scroll-ranges'
 import { toStageProgress } from './to-stage-progress'
 import { useActiveChapter } from './use-active-chapter'
 import { useChapterNavigation } from './use-chapter-navigation'
@@ -29,9 +33,12 @@ import { useImmersiveLayout } from './use-immersive-layout'
 export function Stage({
   chapters,
   faces,
+  blockSettings = DEFAULT_BLOCK_SETTINGS,
 }: {
   chapters: readonly StageChapter[]
   faces: BlockFaces
+  /** The scene's Block settings (cms-scena); the mockup's by default. */
+  blockSettings?: BlockSettings
 }) {
   const isImmersive = useImmersiveLayout()
   const stageRef = useRef<HTMLElement>(null)
@@ -86,6 +93,7 @@ export function Stage({
       <StageScene
         chapters={chapters}
         faces={faces}
+        blockSettings={blockSettings}
         activeChapterIndex={activeChapterIndex}
         readScrollPose={isImmersive ? readScrollPose : undefined}
         onGoToChapter={goToChapter}

@@ -2,6 +2,7 @@
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
+import { DEFAULT_BLOCK_SETTINGS } from '../../features/block/block-settings'
 import {
   ANIMATED_FINE_POINTER,
   renderForReader,
@@ -19,6 +20,7 @@ function renderScene(
     <StageScene
       chapters={TEST_CHAPTERS}
       faces={TEST_FACES}
+      blockSettings={DEFAULT_BLOCK_SETTINGS}
       activeChapterIndex={0}
       readScrollPose={readScrollPose}
       onGoToChapter={() => undefined}
@@ -30,7 +32,7 @@ function renderScene(
 
 test('the scene holds the Block, the chapter navigation and the chapter index', async () => {
   renderScene(() => ({ yawDeg: 0, scale: 1 }))
-  expect(await screen.findByRole('slider', { name: 'Blocco' })).toBeDefined()
+  expect(await screen.findByRole('group', { name: 'Blocco' })).toBeDefined()
   expect(screen.getByRole('group', { name: 'Capitolo' })).toBeDefined()
   expect(screen.getByRole('list', { name: 'Capitoli' })).toBeDefined()
 })
@@ -38,5 +40,5 @@ test('the scene holds the Block, the chapter navigation and the chapter index', 
 test('without a scroll pose its Block stands still', async () => {
   renderScene(undefined)
   await screen.findByRole('group', { name: 'Capitolo' })
-  expect(screen.queryByRole('slider')).toBeNull()
+  expect(screen.queryByRole('group', { name: 'Blocco' })).toBeNull()
 })

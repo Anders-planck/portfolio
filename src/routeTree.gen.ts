@@ -14,10 +14,13 @@ import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$local
 import { Route as CmsIndexRouteImport } from './routes/cms/index'
 import { Route as CmsFontiRouteImport } from './routes/cms/fonti'
 import { Route as CmsMediaRouteImport } from './routes/cms/media'
+import { Route as CmsPagineRouteImport } from './routes/cms/pagine'
 import { Route as CmsProfiloRouteImport } from './routes/cms/profilo'
 import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
+import { Route as CmsScenaRouteImport } from './routes/cms/scena'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
+import { Route as Char123LocaleChar125AnteprimaRouteImport } from './routes/{-$locale}/anteprima'
 import { Route as Char123LocaleChar125DemoRouteImport } from './routes/{-$locale}/demo'
 import { Route as CmsNoteIndexRouteImport } from './routes/cms/note/index'
 import { Route as CmsNoteKeyRouteImport } from './routes/cms/note/$key'
@@ -50,6 +53,11 @@ const CmsMediaRoute = CmsMediaRouteImport.update({
   path: '/media',
   getParentRoute: () => CmsRouteRoute,
 } as any)
+const CmsPagineRoute = CmsPagineRouteImport.update({
+  id: '/pagine',
+  path: '/pagine',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
 const CmsProfiloRoute = CmsProfiloRouteImport.update({
   id: '/profilo',
   path: '/profilo',
@@ -58,6 +66,11 @@ const CmsProfiloRoute = CmsProfiloRouteImport.update({
 const CmsRegoleRoute = CmsRegoleRouteImport.update({
   id: '/regole',
   path: '/regole',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsScenaRoute = CmsScenaRouteImport.update({
+  id: '/scena',
+  path: '/scena',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const Char123LocaleChar125IndexRoute =
@@ -70,6 +83,12 @@ const Char123LocaleChar125SplatRoute =
   Char123LocaleChar125SplatRouteImport.update({
     id: '/$',
     path: '/$',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125AnteprimaRoute =
+  Char123LocaleChar125AnteprimaRouteImport.update({
+    id: '/anteprima',
+    path: '/anteprima',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125DemoRoute =
@@ -106,9 +125,12 @@ export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/cms/fonti': typeof CmsFontiRoute
   '/cms/media': typeof CmsMediaRoute
+  '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/regole': typeof CmsRegoleRoute
+  '/cms/scena': typeof CmsScenaRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
+  '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
   '/cms/': typeof CmsIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
@@ -120,9 +142,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/cms/fonti': typeof CmsFontiRoute
   '/cms/media': typeof CmsMediaRoute
+  '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/regole': typeof CmsRegoleRoute
+  '/cms/scena': typeof CmsScenaRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
+  '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
   '/cms': typeof CmsIndexRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
@@ -137,9 +162,12 @@ export interface FileRoutesById {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/cms/fonti': typeof CmsFontiRoute
   '/cms/media': typeof CmsMediaRoute
+  '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/regole': typeof CmsRegoleRoute
+  '/cms/scena': typeof CmsScenaRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
+  '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
   '/cms/': typeof CmsIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
@@ -155,9 +183,12 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/cms/fonti'
     | '/cms/media'
+    | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/regole'
+    | '/cms/scena'
     | '/{-$locale}/$'
+    | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
     | '/cms/'
     | '/{-$locale}/'
@@ -169,9 +200,12 @@ export interface FileRouteTypes {
   to:
     | '/cms/fonti'
     | '/cms/media'
+    | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/regole'
+    | '/cms/scena'
     | '/{-$locale}/$'
+    | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
     | '/cms'
     | '/{-$locale}'
@@ -185,9 +219,12 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/cms/fonti'
     | '/cms/media'
+    | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/regole'
+    | '/cms/scena'
     | '/{-$locale}/$'
+    | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
     | '/cms/'
     | '/{-$locale}/'
@@ -239,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsMediaRouteImport
       parentRoute: typeof CmsRouteRoute
     }
+    '/cms/pagine': {
+      id: '/cms/pagine'
+      path: '/pagine'
+      fullPath: '/cms/pagine'
+      preLoaderRoute: typeof CmsPagineRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
     '/cms/profilo': {
       id: '/cms/profilo'
       path: '/profilo'
@@ -253,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsRegoleRouteImport
       parentRoute: typeof CmsRouteRoute
     }
+    '/cms/scena': {
+      id: '/cms/scena'
+      path: '/scena'
+      fullPath: '/cms/scena'
+      preLoaderRoute: typeof CmsScenaRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
     '/{-$locale}/': {
       id: '/{-$locale}/'
       path: '/'
@@ -265,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/{-$locale}/$'
       preLoaderRoute: typeof Char123LocaleChar125SplatRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/anteprima': {
+      id: '/{-$locale}/anteprima'
+      path: '/anteprima'
+      fullPath: '/{-$locale}/anteprima'
+      preLoaderRoute: typeof Char123LocaleChar125AnteprimaRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/demo': {
@@ -308,8 +366,10 @@ declare module '@tanstack/react-router' {
 interface CmsRouteRouteChildren {
   CmsFontiRoute: typeof CmsFontiRoute
   CmsMediaRoute: typeof CmsMediaRoute
+  CmsPagineRoute: typeof CmsPagineRoute
   CmsProfiloRoute: typeof CmsProfiloRoute
   CmsRegoleRoute: typeof CmsRegoleRoute
+  CmsScenaRoute: typeof CmsScenaRoute
   CmsIndexRoute: typeof CmsIndexRoute
   CmsNoteKeyRoute: typeof CmsNoteKeyRoute
   CmsNoteIndexRoute: typeof CmsNoteIndexRoute
@@ -318,8 +378,10 @@ interface CmsRouteRouteChildren {
 const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsFontiRoute: CmsFontiRoute,
   CmsMediaRoute: CmsMediaRoute,
+  CmsPagineRoute: CmsPagineRoute,
   CmsProfiloRoute: CmsProfiloRoute,
   CmsRegoleRoute: CmsRegoleRoute,
+  CmsScenaRoute: CmsScenaRoute,
   CmsIndexRoute: CmsIndexRoute,
   CmsNoteKeyRoute: CmsNoteKeyRoute,
   CmsNoteIndexRoute: CmsNoteIndexRoute,
@@ -331,6 +393,7 @@ const CmsRouteRouteWithChildren = CmsRouteRoute._addFileChildren(
 
 interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125SplatRoute: typeof Char123LocaleChar125SplatRoute
+  Char123LocaleChar125AnteprimaRoute: typeof Char123LocaleChar125AnteprimaRoute
   Char123LocaleChar125DemoRoute: typeof Char123LocaleChar125DemoRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125NoteSlugRoute: typeof Char123LocaleChar125NoteSlugRoute
@@ -340,6 +403,7 @@ interface Char123LocaleChar125RouteRouteChildren {
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
   {
     Char123LocaleChar125SplatRoute: Char123LocaleChar125SplatRoute,
+    Char123LocaleChar125AnteprimaRoute: Char123LocaleChar125AnteprimaRoute,
     Char123LocaleChar125DemoRoute: Char123LocaleChar125DemoRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
     Char123LocaleChar125NoteSlugRoute: Char123LocaleChar125NoteSlugRoute,

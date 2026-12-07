@@ -3,9 +3,9 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useId } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { StageChapter } from './stage-chapter'
-import { toChapterNumber } from './to-chapter-number'
 
 /**
  * One chapter as a real section: its anchor, its eyebrow ("01 / Name",

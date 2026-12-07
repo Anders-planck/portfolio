@@ -16,7 +16,8 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   `hidden`.
 - `chapter-section.tsx`: the text pins below the header for one viewport and
   an `aria-hidden` spacer makes the section `lengthInViewports` tall
-  (`to-chapter-scroll-ranges.ts`); the spacer is hidden in the linear layout.
+  (`entities/chapter/to-chapter-scroll-ranges.ts`, which Pagine e capitoli
+  also reads); the spacer is hidden in the linear layout.
 - `use-immersive-layout.ts` (`IMMERSIVE_MEDIA_QUERY`, same query as the
   variant) tells JS when to drive the Block: `readScrollPose` measures the
   Stage once per frame and maps its progress to a pose
@@ -32,7 +33,13 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
 
 The Block itself lives in `src/features/block/` (`driveBlock` writes its
 transform through refs and skips frames while off screen; drag in
-`track-block-drag.ts`; keys ← → Home End, Up/Down left to page scroll).
+`track-block-drag.ts`, which captures the pointer only once a press becomes
+a drag, so a plain click reaches the face under it). In the immersive layout
+its faces are buttons that turn to the front (resolution 4), the front one
+`aria-current`; on a face, ← → Home End turn it, Up/Down are left to page
+scroll. `blockSettings` (the scene's size, perspective, tilt, drag and
+pointer follow, `block-settings.ts`) default to the mockup's; Home passes its
+published scene's.
 
 ## Invariants
 

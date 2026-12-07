@@ -5,6 +5,7 @@ import { applyRuleSettings } from '../rules/apply'
 import { severityValidator } from '../rules/catalog'
 import { unreviewedAiRule } from './aireviewrule'
 import { projectAiSectionRule } from './aisectionrule'
+import { hrefRule } from './hrefrule'
 import { imageWeightRule } from './imageweightrule'
 import { localeValidator } from './locales'
 import { mediaRule } from './mediarule'
@@ -13,6 +14,7 @@ import { placeholderRule } from './placeholderrule'
 import { referenceRule } from './referencerule'
 import { reservedTermRule } from './reservedrule'
 import type { RuleContext } from './rulecontext'
+import { sceneFacesRule, sceneMotionRule } from './scenerule'
 import { collectionValidator, type Snapshot } from './snapshot'
 import { translationCoverageRule } from './translationrule'
 
@@ -56,6 +58,9 @@ export const PUBLISH_RULES: readonly Rule[] = [
   imageWeightRule,
   unreviewedAiRule,
   noteRule,
+  sceneFacesRule,
+  sceneMotionRule,
+  hrefRule,
 ]
 
 export function runPublishRules(

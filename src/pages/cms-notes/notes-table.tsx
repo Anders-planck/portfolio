@@ -46,7 +46,7 @@ const COLUMNS: TableColumn<NoteRow>[] = [
     header: columns.locales,
     renderCell: (row) =>
       row.locales
-        .map((locale) => CMS_MESSAGES.profile.locales[locale])
+        .map((locale) => CMS_MESSAGES.locale.names[locale])
         .join(NOTES_COPY.localeSeparator),
   },
   {

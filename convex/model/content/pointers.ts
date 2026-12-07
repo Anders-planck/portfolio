@@ -4,6 +4,7 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import type { Locale } from './locales'
 import {
+  type Collection,
   collectionValidator,
   type DocumentRef,
   type LocalizedDocument,
@@ -34,10 +35,41 @@ export async function readPublishedDocument(
   ref: DocumentRef,
   locale: Locale,
 ): Promise<LocalizedDocument | null> {
+  const snapshot = await readPublishedSnapshot(ctx, ref)
+  return snapshot === null
+    ? null
+    : toLocalizedDocumentFromSnapshot(snapshot, locale)
+}
+
+/** The live version of a document, all locales, or null if unpublished. */
+export async function readPublishedSnapshot(
+  ctx: QueryCtx,
+  ref: DocumentRef,
+): Promise<Snapshot | null> {
   const pointer = await findPublishedPointer(ctx, ref)
-  if (pointer === null) {
-    return null
-  }
+  return pointer === null ? null : readPointedSnapshot(ctx, pointer)
+}
+
+/** The live versions of every published document of a collection. */
+export async function readPublishedSnapshotsOf(
+  ctx: QueryCtx,
+  collection: Collection,
+): Promise<Snapshot[]> {
+  const pointers = await ctx.db
+    .query('publishedPointers')
+    .withIndex('by_collection_and_key', (query) =>
+      query.eq('collection', collection),
+    )
+    .take(MAX_LIVE_DOCUMENTS)
+  return Promise.all(
+    pointers.map((pointer) => readPointedSnapshot(ctx, pointer)),
+  )
+}
+
+async function readPointedSnapshot(
+  ctx: QueryCtx,
+  pointer: Doc<'publishedPointers'>,
+) {
   const version = await ctx.db.get(pointer.versionId)
   if (version === null) {
     // Versions are never deleted, so a pointer always names one.
@@ -45,7 +77,7 @@ export async function readPublishedDocument(
       `Published pointer names a missing version ${pointer.versionId}`,
     )
   }
-  return toLocalizedDocumentFromSnapshot(version.snapshot, locale)
+  return version.snapshot
 }
 
 /** Every live document as a snapshot (what Media counts as live usage). */

@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { createUniqueWord } from './unique-word.fixture'
 
 const SEED_TITLE = 'Cosa cerco quando rivedo il codice di un agente'
 const SEED_PATH = '/note/review-agenti'
@@ -20,13 +21,6 @@ test.beforeAll(() => {
     stdio: 'pipe',
   })
 })
-
-/** A word no earlier run used. Letters only: numerals are free numbers (ADR 0004). */
-function createUniqueWord() {
-  return Date.now()
-    .toString()
-    .replace(/\d/g, (numeral) => 'abcdefghij'.charAt(Number(numeral)))
-}
 
 async function expectNoAxeViolations(page: Page) {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])

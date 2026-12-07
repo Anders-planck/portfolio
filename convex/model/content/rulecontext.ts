@@ -8,6 +8,7 @@ import { readReservedTermMatcher } from '../reserved/terms'
 import type { RuleSettings } from '../rules/apply'
 import { readRuleSettings } from '../rules/settings'
 import type { Locale } from './locales'
+import { readPublishedSnapshot } from './pointers'
 import type { Snapshot } from './snapshot'
 
 /** A field of a document holding AI-written text the owner has not reviewed. */
@@ -37,6 +38,41 @@ export interface RuleContext {
   reservedTerms: ReservedTermMatcher
   ruleSettings: RuleSettings
   unreviewedAiFields: readonly UnreviewedAiField[]
+  /** The chapter keys of the page a scene of the publish goes with (same
+   * key), as live after the publish; a page that is not there is absent. */
+  pageChapterKeys: ReadonlyMap<string, ReadonlySet<string>>
+}
+
+/** Chapter keys by page key, for the pages the scenes of the publish go with. */
+async function readPageChapterKeys(
+  ctx: QueryCtx,
+  snapshots: Snapshot[],
+): Promise<RuleContext['pageChapterKeys']> {
+  const pages = await Promise.all(
+    snapshots
+      .filter((snapshot) => snapshot.collection === 'scene')
+      .map(async ({ key }) => {
+        const selected = snapshots.find(
+          (snapshot) => snapshot.collection === 'page' && snapshot.key === key,
+        )
+        return (
+          selected ??
+          (await readPublishedSnapshot(ctx, { collection: 'page', key }))
+        )
+      }),
+  )
+  return new Map(
+    pages.flatMap((page) =>
+      page?.collection === 'page'
+        ? [
+            [
+              page.key,
+              new Set(page.fields.chapters.map((chapter) => chapter.key)),
+            ] as const,
+          ]
+        : [],
+    ),
+  )
 }
 
 export async function readRuleContext(
@@ -55,5 +91,6 @@ export async function readRuleContext(
     // TODO(#23): the AI assistant's suggestions that are ready but not yet
     // accepted or rejected, once its `aiSuggestions` table exists.
     unreviewedAiFields: [],
+    pageChapterKeys: await readPageChapterKeys(ctx, snapshots),
   }
 }

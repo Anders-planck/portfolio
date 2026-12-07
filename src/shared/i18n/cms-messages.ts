@@ -11,11 +11,18 @@ export const CMS_MESSAGES = {
     quality: 'Qualità',
     overview: 'Panoramica',
     profile: 'Profilo',
+    pages: 'Pagine e capitoli',
+    scene: 'Scena 3D',
     media: 'Media',
     notes: 'Note',
     sources: 'Fonti dei numeri',
     rules: 'Regole di pubblicazione',
     viewSite: 'Vedi il sito',
+  },
+  /** The locale of the copy an editor shows (the CMS itself is Italian). */
+  locale: {
+    label: 'Lingua dei testi',
+    names: { it: 'IT', en: 'EN', fr: 'FR', de: 'DE' },
   },
   access: {
     title: 'Accedi per modificare il sito',
@@ -46,8 +53,6 @@ export const CMS_MESSAGES = {
     title: 'Profilo',
     description:
       'Chi sei, come ti si contatta e dove trovarti. Le stesse informazioni alimentano Home, Percorso e CV.',
-    localeLabel: 'Lingua dei testi',
-    locales: { it: 'IT', en: 'EN', fr: 'FR', de: 'DE' },
     loading: 'Caricamento della bozza…',
     errorTitle: 'Non riesco a leggere la bozza',
     heroSection: 'Hero della home',

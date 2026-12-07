@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, type Mock, test, vi } from 'vitest'
 
 import { trackBlockDrag } from './track-block-drag'
 
 let dragArea: HTMLElement
 let block: HTMLElement
+let capturePointer: Mock<(pointerId: number) => void>
 
 beforeEach(() => {
   dragArea = document.createElement('div')
   block = document.createElement('div')
-  dragArea.setPointerCapture = vi.fn()
+  capturePointer = vi.fn()
+  dragArea.setPointerCapture = capturePointer
   dragArea.append(block)
 })
 
@@ -19,12 +21,19 @@ function press(type: string, init: PointerEventInit) {
   )
 }
 
-function startTracking() {
+const DRAG_ON = { isEnabled: true, pitchLimitDeg: 20 }
+
+function startTracking(drag = DRAG_ON) {
   const onDragMove = vi.fn()
   const onDragEnd = vi.fn()
   const stop = trackBlockDrag(
     { dragArea, block },
-    { readTurnYawDeg: () => 10, onDragMove, onDragEnd },
+    {
+      readTurnYawDeg: () => 10,
+      readDragSettings: () => drag,
+      onDragMove,
+      onDragEnd,
+    },
   )
   return { onDragMove, onDragEnd, stop }
 }
@@ -45,15 +54,34 @@ test('a mouse drag turns across and tips within a limit, then ends', () => {
   stop()
 })
 
-test('a click that does not move is not a drag', () => {
+test('a click that does not move is not a drag and keeps the pointer free for the face under it', () => {
   const { onDragMove, onDragEnd, stop } = startTracking()
   press('pointerdown', { pointerType: 'mouse', clientX: 100, clientY: 100 })
   press('pointermove', { pointerType: 'mouse', clientX: 102, clientY: 101 })
   press('pointerup', { pointerType: 'mouse', clientX: 102, clientY: 101 })
   expect(onDragMove).not.toHaveBeenCalled()
   expect(onDragEnd).not.toHaveBeenCalled()
+  expect(capturePointer).not.toHaveBeenCalled()
   expect(block.hasAttribute('data-dragging')).toBe(false)
   stop()
+})
+
+test('the scene can turn drag off, and sets how far a drag tips', () => {
+  const off = startTracking({ isEnabled: false, pitchLimitDeg: 20 })
+  press('pointerdown', { pointerType: 'mouse', clientX: 100, clientY: 100 })
+  press('pointermove', { pointerType: 'mouse', clientX: 200, clientY: 0 })
+  expect(off.onDragMove).not.toHaveBeenCalled()
+  press('pointerup', { pointerType: 'mouse', clientX: 200, clientY: 0 })
+  off.stop()
+
+  const narrow = startTracking({ isEnabled: true, pitchLimitDeg: 5 })
+  press('pointerdown', { pointerType: 'mouse', clientX: 100, clientY: 100 })
+  press('pointermove', { pointerType: 'mouse', clientX: 100, clientY: -200 })
+  expect(narrow.onDragMove).toHaveBeenCalledWith({
+    turnYawDeg: 10,
+    dragPitchDeg: 5,
+  })
+  narrow.stop()
 })
 
 test('a lost pointer capture ends the drag', () => {

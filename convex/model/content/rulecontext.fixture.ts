@@ -13,6 +13,7 @@ export function toRuleContext(
     reservedTerms: NO_RESERVED_TERMS,
     ruleSettings: new Map(),
     unreviewedAiFields: [],
+    pageChapterKeys: new Map(),
     ...overrides,
   }
 }

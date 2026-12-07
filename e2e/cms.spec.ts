@@ -2,22 +2,13 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { createUniqueWord } from './unique-word.fixture'
 
 // Publishing changes what Home shows, so these tests run one after another.
 test.describe.configure({ mode: 'serial' })
 
 /** The contact link text is on Home and no other test checks it. */
 const CONTACT_LABEL = 'Testo del pulsante di contatto'
-
-/**
- * A word no earlier run left on Home. Letters only: a numeral would be a
- * free number, which the publish rules block (ADR 0004).
- */
-function createUniqueWord() {
-  return Date.now()
-    .toString()
-    .replace(/\d/g, (numeral) => 'abcdefghij'.charAt(Number(numeral)))
-}
 
 /**
  * The contact label Home shows now: what the tests put back. Read from the

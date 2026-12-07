@@ -37,11 +37,18 @@ export function findMissingAiSections(sections: readonly AiSection[]) {
   )
 }
 
-/** Null for a collection that has no AI section. */
+/**
+ * Null for a collection that has no AI section. A project's arrives with
+ * ticket 09: its fields do not hold one yet.
+ */
 function toAiSectionsFromSnapshot(snapshot: Snapshot): AiSection[] | null {
   switch (snapshot.collection) {
     case 'profile':
     case 'note':
+    case 'page':
+    case 'scene':
+    case 'milestone':
+    case 'project':
       return null
   }
 }

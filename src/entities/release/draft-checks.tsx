@@ -57,7 +57,7 @@ export function DraftChecks({
                 toFieldLabel(finding.field),
                 finding.locale === null
                   ? CHECKS_COPY.sharedField
-                  : CMS_MESSAGES.profile.locales[finding.locale],
+                  : CMS_MESSAGES.locale.names[finding.locale],
               )}
             </Text>
           }

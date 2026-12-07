@@ -45,6 +45,13 @@ export function findMediaReferences(snapshot: Snapshot): MediaReference[] {
           expectedKind: 'image' as const,
         })),
       )
+    // Home's documents point at no media yet (a face or slab image would
+    // add its case here).
+    case 'page':
+    case 'scene':
+    case 'project':
+    case 'milestone':
+      return []
   }
 }
 

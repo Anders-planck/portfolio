@@ -2,23 +2,35 @@ import { expect, test } from '@playwright/test'
 
 import {
   findBlock,
+  findFrontFace,
   openImmersiveDemo,
   readBlockCentre,
 } from './immersive-stage.fixture'
 
-test('the arrow keys turn the focused Block a face at a time', async ({
+test('pressing a face turns it to the front, even the one behind (resolution 4)', async ({
   page,
 }) => {
   await openImmersiveDemo(page)
-  const block = findBlock(page)
-  await expect(block).toHaveAttribute('aria-valuetext', '01 · Prima faccia')
+  await expect(findFrontFace(page)).toContainText('Prima faccia')
 
-  await block.focus()
+  // The face opposite is out of the pointer's reach: the keyboard presses it.
+  await findBlock(page)
+    .getByRole('button', { name: /Terza faccia/ })
+    .press('Enter')
+  await expect(findFrontFace(page)).toContainText('Terza faccia')
+})
+
+test('the arrow keys on a focused face turn the Block a face at a time', async ({
+  page,
+}) => {
+  await openImmersiveDemo(page)
+  await findFrontFace(page).focus()
+
   await page.keyboard.press('ArrowRight')
-  await expect(block).toHaveAttribute('aria-valuetext', '02 · Seconda faccia')
+  await expect(findFrontFace(page)).toContainText('Seconda faccia')
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft')
-  await expect(block).toHaveAttribute('aria-valuetext', '04 · Quarta faccia')
+  await expect(findFrontFace(page)).toContainText('Quarta faccia')
   // The arrows turned the Block, not the page.
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
@@ -37,7 +49,7 @@ test('a drag turns the Block and it snaps to a face on release', async ({
   await page.mouse.up()
 
   await expect(block.locator('[data-dragging]')).toHaveCount(0)
-  await expect(block).toHaveAttribute('aria-valuetext', '04 · Quarta faccia')
+  await expect(findFrontFace(page)).toContainText('Quarta faccia')
 })
 
 test('a click without movement is not a drag', async ({ page }) => {
@@ -48,21 +60,20 @@ test('a click without movement is not a drag', async ({ page }) => {
   await page.mouse.down()
   await expect(block.locator('[data-dragging]')).toHaveCount(0)
   await page.mouse.up()
-  await expect(block).toHaveAttribute('aria-valuetext', '01 · Prima faccia')
+  await expect(findFrontFace(page)).toContainText('Prima faccia')
 })
 
 test('arrows with a modifier key are left to the browser; Home and End pick the ends', async ({
   page,
 }) => {
   await openImmersiveDemo(page)
-  const block = findBlock(page)
-  await block.focus()
+  await findFrontFace(page).focus()
   await page.keyboard.press('Shift+ArrowRight')
   await page.keyboard.press('Control+ArrowLeft')
-  await expect(block).toHaveAttribute('aria-valuetext', '01 · Prima faccia')
+  await expect(findFrontFace(page)).toContainText('Prima faccia')
 
   await page.keyboard.press('End')
-  await expect(block).toHaveAttribute('aria-valuetext', '04 · Quarta faccia')
+  await expect(findFrontFace(page)).toContainText('Quarta faccia')
   await page.keyboard.press('Home')
-  await expect(block).toHaveAttribute('aria-valuetext', '01 · Prima faccia')
+  await expect(findFrontFace(page)).toContainText('Prima faccia')
 })

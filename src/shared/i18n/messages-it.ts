@@ -27,7 +27,13 @@ export const MESSAGES_IT: Messages = {
     description: 'Menu e navigazione restano nella lingua che hai scelto.',
   },
   home: {
-    emptyTitle: 'Il profilo non è ancora pubblicato.',
+    emptyTitle: 'La home non è ancora pubblicata.',
+  },
+  homePreview: {
+    title: 'Anteprima della home',
+  },
+  metric: {
+    unavailable: 'n/d',
   },
   pageError: {
     title: 'Qualcosa non ha funzionato.',
@@ -41,13 +47,13 @@ export const MESSAGES_IT: Messages = {
     nextChapter: 'Capitolo successivo',
     stageHint: 'Trascina il blocco per girarlo · scorri per cambiare capitolo',
     blockLabel: 'Blocco',
-    blockKeyboardHint: 'Frecce sinistra e destra per girare il blocco.',
+    blockKeyboardHint:
+      'Premi una faccia per portarla davanti; le frecce sinistra e destra girano il blocco.',
     blockCursorLabel: 'Trascina',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>
       `${chapterNumber} / ${lastChapterNumber} · ${eyebrow}`,
-    frontFace: (faceNumber, faceLabel) => `${faceNumber} · ${faceLabel}`,
   },
   immersiveDemo: {
     title: 'Demo del motore immersivo',

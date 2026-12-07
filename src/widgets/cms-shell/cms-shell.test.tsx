@@ -43,3 +43,20 @@ test('the current screen is the selected item', () => {
       .getAttribute('aria-current'),
   ).toBeNull()
 })
+
+test('the Sito group holds Pagine e capitoli and Scena 3D', () => {
+  render(
+    <CmsShell>
+      <p>Schermata</p>
+    </CmsShell>,
+  )
+
+  expect(
+    screen
+      .getByRole('link', { name: 'Pagine e capitoli' })
+      .getAttribute('href'),
+  ).toBe('/cms/pagine')
+  expect(
+    screen.getByRole('link', { name: 'Scena 3D' }).getAttribute('href'),
+  ).toBe('/cms/scena')
+})

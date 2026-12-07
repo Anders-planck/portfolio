@@ -320,10 +320,12 @@ async function saveProfilePointingAt(
   cvMediaId: Id<'media'>,
 ) {
   return owner.mutation(api.content.saveDraft, {
-    collection: 'profile',
-    key: 'main',
-    fields: { cvMediaId },
-    localeEdit: { locale: 'it', content: { subtitle: 'Frontend' } },
+    edit: {
+      collection: 'profile',
+      key: 'main',
+      fields: { cvMediaId },
+      localeEdit: { locale: 'it', content: { subtitle: 'Frontend' } },
+    },
   })
 }
 

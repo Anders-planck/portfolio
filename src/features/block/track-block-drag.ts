@@ -1,13 +1,14 @@
 /** Degrees of turn per pixel of drag, across and up/down (mockup Home). */
 const DRAG_YAW_DEG_PER_PX = 0.45
 const DRAG_PITCH_DEG_PER_PX = 0.25
-const MAX_DRAG_PITCH_DEG = 20
 /** How far a pressed pointer moves before a press becomes a drag. */
 const DRAG_THRESHOLD_PX = 4
 
 export interface BlockDragCallbacks {
   /** The reader's turn when the drag starts. */
   readTurnYawDeg: () => number
+  /** Whether drag is on, and how far it may tip the Block, when a press starts. */
+  readDragSettings: () => { isEnabled: boolean; pitchLimitDeg: number }
   /** While dragging: the turn and the tip the pointer gives the Block. */
   onDragMove: (drag: { turnYawDeg: number; dragPitchDeg: number }) => void
   /** On release, a cancelled pointer or a lost capture: snap to a face. */
@@ -16,6 +17,7 @@ export interface BlockDragCallbacks {
 
 interface Press {
   pointerId: number
+  pitchLimitDeg: number
   clientX: number
   clientY: number
   turnYawDeg: number
@@ -28,8 +30,8 @@ function toBlockDragFromPress(press: Press, event: PointerEvent) {
     turnYawDeg:
       press.turnYawDeg + (event.clientX - press.clientX) * DRAG_YAW_DEG_PER_PX,
     dragPitchDeg: Math.max(
-      -MAX_DRAG_PITCH_DEG,
-      Math.min(MAX_DRAG_PITCH_DEG, pitchDeg),
+      -press.pitchLimitDeg,
+      Math.min(press.pitchLimitDeg, pitchDeg),
     ),
   }
 }
@@ -45,7 +47,12 @@ function toBlockDragFromPress(press: Press, event: PointerEvent) {
  */
 export function trackBlockDrag(
   { dragArea, block }: { dragArea: HTMLElement; block: HTMLElement },
-  { readTurnYawDeg, onDragMove, onDragEnd }: BlockDragCallbacks,
+  {
+    readTurnYawDeg,
+    readDragSettings,
+    onDragMove,
+    onDragEnd,
+  }: BlockDragCallbacks,
 ): () => void {
   let press: Press | undefined
 
@@ -53,12 +60,17 @@ export function trackBlockDrag(
     dragArea.style.touchAction = event.pointerType === 'pen' ? 'none' : ''
   }
   const startPress = (event: PointerEvent) => {
-    if (event.pointerType === 'touch' || event.button !== 0) {
+    const drag = readDragSettings()
+    if (
+      !drag.isEnabled ||
+      event.pointerType === 'touch' ||
+      event.button !== 0
+    ) {
       return
     }
-    dragArea.setPointerCapture(event.pointerId)
     press = {
       pointerId: event.pointerId,
+      pitchLimitDeg: drag.pitchLimitDeg,
       clientX: event.clientX,
       clientY: event.clientY,
       turnYawDeg: readTurnYawDeg(),
@@ -75,6 +87,12 @@ export function trackBlockDrag(
     )
     if (!press.isDragging && distancePx < DRAG_THRESHOLD_PX) {
       return
+    }
+    if (!press.isDragging) {
+      // Captured only once it is a drag: a plain click still reaches the
+      // face under the pointer, while the click that ends a drag goes to
+      // the drag area and turns no face.
+      dragArea.setPointerCapture(event.pointerId)
     }
     press.isDragging = true
     block.dataset.dragging = ''

@@ -64,7 +64,14 @@ export const CMS_MEDIA_MESSAGES = {
     figureDirectiveLabel: 'Per una nota',
   },
   usage: {
-    collections: { profile: 'Profilo', note: 'Nota' },
+    collections: {
+      profile: 'Profilo',
+      note: 'Nota',
+      page: 'Pagina',
+      scene: 'Scena',
+      project: 'Progetto',
+      milestone: 'Tappa',
+    },
     fields: { cvMediaId: 'CV', body: 'testo' },
     states: { draft: 'bozza', live: 'pubblicato' },
   },

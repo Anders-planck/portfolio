@@ -1,8 +1,8 @@
+import type { ChapterScrollRange } from '../../entities/chapter/to-chapter-scroll-ranges'
 import {
   type BlockPose,
   FRONT_BLOCK_POSE,
 } from '../../features/block/block-pose'
-import type { ChapterScrollRange } from './to-chapter-scroll-ranges'
 
 type PosedChapter = Pick<
   ChapterScrollRange,

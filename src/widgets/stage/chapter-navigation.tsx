@@ -5,9 +5,9 @@ import { Text } from '@astryxdesign/core/Text'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { useState } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { StageChapter } from './stage-chapter'
-import { toChapterNumber } from './to-chapter-number'
 
 /**
  * The control under the Block (resolution 3): ‹ previous, the active

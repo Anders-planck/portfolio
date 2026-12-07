@@ -9,7 +9,7 @@ import { BlockShape } from './block-shape'
 afterEach(cleanup)
 
 test('the shape shows the four faces, numbered from 01', () => {
-  render(<BlockShape faces={TEST_FACES} />)
+  render(<BlockShape faces={TEST_FACES} size="medium" tiltDeg={14} />)
   expect(
     ['Nord', 'Est', 'Sud', 'Ovest'].map((label) => screen.getByText(label)),
   ).toHaveLength(4)
@@ -20,6 +20,45 @@ test('the shape shows the four faces, numbered from 01', () => {
 
 test('the turning element is handed to the driver through blockRef', () => {
   const blockRef = createRef<HTMLElement>()
-  render(<BlockShape faces={TEST_FACES} blockRef={blockRef} />)
+  render(
+    <BlockShape
+      faces={TEST_FACES}
+      size="medium"
+      tiltDeg={14}
+      blockRef={blockRef}
+    />,
+  )
   expect(blockRef.current?.textContent).toContain('Nord')
+})
+
+test('the scene picks the size and the rest tilt from the theme steps', () => {
+  const blockRef = createRef<HTMLElement>()
+  render(
+    <BlockShape
+      faces={TEST_FACES}
+      size="large"
+      tiltDeg={7}
+      blockRef={blockRef}
+    />,
+  )
+  expect(blockRef.current?.className).toContain('h-96')
+  expect(blockRef.current?.className).toContain('-rotate-x-7')
+})
+
+test('the face opposite the front one is no tab stop, but the arrows still reach it', () => {
+  render(
+    <BlockShape
+      faces={TEST_FACES}
+      size="medium"
+      tiltDeg={14}
+      facePress={{
+        frontFaceIndex: 0,
+        onFacePress: () => undefined,
+        onFaceKeyDown: () => undefined,
+      }}
+    />,
+  )
+  expect(
+    screen.getAllByRole('button').map((face) => face.getAttribute('tabindex')),
+  ).toEqual([null, null, '-1', null])
 })

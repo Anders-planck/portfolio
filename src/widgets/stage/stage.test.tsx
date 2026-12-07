@@ -51,13 +51,13 @@ test('outside the immersive layout the Block is a still picture', async () => {
   stubScreenWidth({ isWide: false })
   renderStage()
   await screen.findAllByRole('heading')
-  expect(screen.queryByRole('slider')).toBeNull()
+  expect(screen.queryByRole('group', { name: 'Blocco' })).toBeNull()
 })
 
 test('in the immersive layout the Block is driven', async () => {
   stubScreenWidth({ isWide: true })
   renderStage()
-  expect(await screen.findByRole('slider', { name: 'Blocco' })).toBeDefined()
+  expect(await screen.findByRole('group', { name: 'Blocco' })).toBeDefined()
 })
 
 test('the chapter under the middle line is the active one', async () => {

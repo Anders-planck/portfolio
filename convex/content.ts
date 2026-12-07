@@ -11,13 +11,16 @@ import {
 import { readDraftFindings } from './model/content/draftfindings'
 import {
   draftEditValidator,
-  editableDraftValidator,
   type PreviewOutcome,
   previewOutcomeValidator,
   readDraftPreview,
-  readEditableDraft,
   saveDraftEdit,
 } from './model/content/drafts'
+import {
+  editableCollectionValidator,
+  editableDraftValidator,
+  readEditableDraft,
+} from './model/content/editable'
 import { localeValidator } from './model/content/locales'
 import { readPublishedDocument } from './model/content/pointers'
 import { issuePreviewToken, openPreviewToken } from './model/content/preview'
@@ -43,11 +46,14 @@ import { requireOwner } from './model/owner'
  * (ADR 0005); the public site and preview only read.
  */
 
-/** Live-saves an edit; the returned revision is what publish checks against. */
+/**
+ * Live-saves an edit to one document of any collection (`edit.collection`);
+ * the returned revision is what publish checks against.
+ */
 export const saveDraft = mutation({
-  args: draftEditValidator,
+  args: { edit: draftEditValidator },
   returns: v.object({ savedAt: v.number(), revision: v.number() }),
-  handler: async (ctx, edit) => {
+  handler: async (ctx, { edit }) => {
     await requireOwner(ctx)
     const savedAt = Date.now()
     const { revision } = await saveDraftEdit(ctx, edit, savedAt)
@@ -105,8 +111,7 @@ export const rollback = mutation({
 /** What the CMS editor opens: the draft in one locale, with its revision. */
 export const getEditableDraft = query({
   args: {
-    // Notes have their own editor read (`notes.getEditableNote`).
-    collection: v.literal('profile'),
+    collection: editableCollectionValidator,
     key: v.string(),
     locale: localeValidator,
   },

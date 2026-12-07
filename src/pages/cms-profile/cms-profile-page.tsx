@@ -1,32 +1,24 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { SaveStatus } from '../../entities/draft/save-status'
+import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
 import {
   type EditableProfileDraft,
+  PROFILE_DOCUMENT,
   profileDraftQueryOptions,
+  toDraftEditFromProfileEdit,
 } from '../../entities/profile/profile-draft'
 import type { CvChoices } from '../../features/profile-editor/profile-cv-field'
 import { ProfileEditor } from '../../features/profile-editor/profile-editor'
-import { useProfileAutosave } from '../../features/profile-editor/use-profile-autosave'
-import { PublishProfileButton } from '../../features/publish-profile/publish-profile-button'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import {
-  DEFAULT_LOCALE,
-  isLocale,
-  type Locale,
-  LOCALES,
-} from '../../shared/i18n/locale'
+import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
+import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 import { ProfileChecks } from './profile-checks'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
@@ -67,10 +59,7 @@ export function CmsProfilePage() {
   )
 }
 
-/**
- * The editor of one locale with its autosave and publish. The locale switch
- * waits until every edit is saved, so the next locale opens on fresh values.
- */
+/** The editor of one locale with its autosave, preview and publish. */
 function ProfileDraftWorkspace({
   draft,
   locale,
@@ -82,38 +71,21 @@ function ProfileDraftWorkspace({
   cvChoices: CvChoices
   onLocaleChange: (locale: Locale) => void
 }) {
-  const { saveState, queueEdit, retry } = useProfileAutosave(
+  const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
     draft.savedAt,
+    toDraftEditFromProfileEdit,
   )
-  const isEverythingSaved = saveState.kind === 'saved'
 
   return (
     <VStack gap={6}>
-      <HStack gap={4} align="center" justify="between">
-        <SegmentedControl
-          label={PROFILE_COPY.localeLabel}
-          value={locale}
-          isDisabled={!isEverythingSaved}
-          onChange={(value) => {
-            if (isLocale(value)) {
-              onLocaleChange(value)
-            }
-          }}
-        >
-          {LOCALES.map((entry) => (
-            <SegmentedControlItem
-              key={entry}
-              value={entry}
-              label={PROFILE_COPY.locales[entry]}
-            />
-          ))}
-        </SegmentedControl>
-        <SaveStatus saveState={saveState} onRetry={retry} />
-      </HStack>
-      <PublishProfileButton
+      <DraftToolbar
+        document={PROFILE_DOCUMENT}
+        locale={locale}
         revision={draft.revision}
-        isDisabled={!isEverythingSaved}
+        saveState={saveState}
+        onLocaleChange={onLocaleChange}
+        onRetry={retry}
       />
       <Card padding={5}>
         <VStack gap={3}>

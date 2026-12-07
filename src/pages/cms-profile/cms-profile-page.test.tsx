@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import {
   type EditableProfileDraft,
   profileDraftQueryOptions,
 } from '../../entities/profile/profile-draft'
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsProfilePage } from './cms-profile-page'
 
 const saveDraft = vi.hoisted(() => vi.fn())
@@ -14,23 +15,10 @@ vi.mock('convex/react', () => ({ useMutation: () => saveDraft }))
 
 afterEach(cleanup)
 
-// happy-dom rejects the `finished` promise of the animations the locale
-// switch (SegmentedControl) cancels on unmount, and nothing handles it there.
-// Without Web Animations the control does not animate.
-const animate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
-beforeAll(() => {
-  Object.defineProperty(Element.prototype, 'animate', {
-    value: undefined,
-    configurable: true,
-  })
-})
-afterAll(() => {
-  if (animate !== undefined) {
-    Object.defineProperty(Element.prototype, 'animate', animate)
-  }
-})
+runWithoutWebAnimations()
 
 const SAVED_DRAFT: EditableProfileDraft = {
+  collection: 'profile',
   revision: 3,
   savedAt: new Date(2026, 10, 25, 10, 42).getTime(),
   fields: {

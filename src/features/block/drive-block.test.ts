@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { waitForFrames } from './block.fixture'
 import type { BlockPose } from './block-pose'
+import { DEFAULT_BLOCK_SETTINGS } from './block-settings'
 import { driveBlock } from './drive-block'
 
 let dragArea: HTMLElement
@@ -25,7 +26,11 @@ function startDrive() {
   const onFrontFaceChange = vi.fn()
   const drive = driveBlock(
     { dragArea, block },
-    { readScrollPose: () => scrollPose, onFrontFaceChange },
+    {
+      readScrollPose: () => scrollPose,
+      readSettings: () => DEFAULT_BLOCK_SETTINGS,
+      onFrontFaceChange,
+    },
   )
   return { drive, onFrontFaceChange }
 }
