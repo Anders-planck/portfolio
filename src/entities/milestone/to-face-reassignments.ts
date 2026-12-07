@@ -1,14 +1,11 @@
-import type { FaceNumber } from './milestone-draft'
-
-const FACE_COUNT = 4
+import { FACE_NUMBERS, type FaceNumber } from './milestone-draft'
 
 /**
  * The face of the step at `position` in the list (from 0): the Block has
  * four faces, so a fifth step starts over on the first.
  */
 export function toFaceNumberOfPosition(position: number): FaceNumber {
-  const faceNumbers = [1, 2, 3, 4] as const
-  return faceNumbers[position % FACE_COUNT] ?? 1
+  return FACE_NUMBERS[position % FACE_NUMBERS.length] ?? 1
 }
 
 /**

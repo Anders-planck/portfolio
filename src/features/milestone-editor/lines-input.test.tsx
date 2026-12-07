@@ -9,7 +9,13 @@ afterEach(cleanup)
 test('the lines are shown one per row and typing hands back the filled ones', () => {
   const onChange = vi.fn()
   render(
-    <LinesInput label="Tag" lines={['React', 'Docker']} onChange={onChange} />,
+    <LinesInput
+      label="Tag"
+      lines={['React', 'Docker']}
+      maxLines={3}
+      maxLength={8}
+      onChange={onChange}
+    />,
   )
 
   const input = screen.getByLabelText('Tag')
@@ -21,4 +27,26 @@ test('the lines are shown one per row and typing hands back the filled ones', ()
   expect((input as HTMLTextAreaElement).value).toBe(
     'React\n\nDocker\nLaravel\n',
   )
+})
+
+test('lines past the limits are cut at once, and the hint says the limits', () => {
+  const onChange = vi.fn()
+  render(
+    <LinesInput
+      label="Tag"
+      lines={[]}
+      maxLines={2}
+      maxLength={5}
+      onChange={onChange}
+    />,
+  )
+
+  const input = screen.getByLabelText('Tag')
+  fireEvent.change(input, { target: { value: 'React\nDockerfile\nPHP' } })
+
+  expect(onChange).toHaveBeenLastCalledWith(['React', 'Docke'])
+  expect((input as HTMLTextAreaElement).value).toBe('React\nDocke')
+  expect(
+    screen.getByText('Al massimo 2 righe, ciascuna di 5 caratteri.'),
+  ).toBeDefined()
 })

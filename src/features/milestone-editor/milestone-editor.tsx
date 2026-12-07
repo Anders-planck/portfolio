@@ -107,6 +107,8 @@ export function MilestoneEditor({
           <LinesInput
             label={EDITOR_COPY.fields.bullets}
             lines={content.bullets}
+            maxLines={limits.bullets}
+            maxLength={limits.itemLength}
             onChange={(bullets) => {
               editContent({ bullets })
             }}
@@ -114,6 +116,8 @@ export function MilestoneEditor({
           <LinesInput
             label={EDITOR_COPY.fields.tags}
             lines={content.tags}
+            maxLines={limits.tags}
+            maxLength={limits.itemLength}
             onChange={(tags) => {
               editContent({ tags })
             }}

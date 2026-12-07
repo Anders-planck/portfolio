@@ -1,12 +1,5 @@
-import type { MonthOfYear } from './milestone'
+import { toMonthIndex } from './milestone'
 import type { SnapshotOf } from './snapshot'
-
-const MONTHS_PER_YEAR = 12
-
-/** A step dated by its year only sorts as if it began in January. */
-function toMonthIndex({ year, month }: MonthOfYear) {
-  return year * MONTHS_PER_YEAR + (month ?? 1)
-}
 
 /**
  * The career steps in chronological order, oldest first (pure; resolution

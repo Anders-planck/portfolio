@@ -31,8 +31,9 @@ const SKILLS: readonly Skill[] = ['frontend', 'backend', 'infra']
 
 /**
  * The Profile form in one locale: hero, contacts, social links, skills and
- * languages (story 28), and the header of Percorso. It owns the values being typed (LEN-05) and hands
- * each change to `onEdit`, which saves it; the CMS keys it by locale.
+ * languages (story 28), and the header of Percorso. It owns the values
+ * being typed (LEN-05) and hands each change to `onEdit`, which saves it;
+ * the CMS keys it by locale.
  */
 export function ProfileEditor({
   initialFields,

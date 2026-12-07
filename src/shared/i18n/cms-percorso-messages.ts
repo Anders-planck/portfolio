@@ -30,6 +30,8 @@ export const CMS_PERCORSO_MESSAGES = {
       'Ogni tappa è una faccia del blocco. Sul sito le tappe vanno dalla più vecchia alla più recente; qui l’ordine è quello delle facce.',
     loading: 'Caricamento delle tappe…',
     errorTitle: 'Non riesco a leggere le tappe',
+    limitsLoading: 'Caricamento dei limiti…',
+    limitsErrorTitle: 'Non riesco a leggere i limiti dell’editor',
     empty: 'Nessuna tappa: aggiungine una.',
     add: 'Aggiungi tappa',
     addFailed: 'Non riesco ad aggiungere la tappa: riprova.',
@@ -66,6 +68,8 @@ export const CMS_PERCORSO_MESSAGES = {
       bullets: 'Cosa ho fatto, uno per riga',
       tags: 'Tecnologie, una per riga',
     },
+    linesHint: (maxLines: number, maxLength: number) =>
+      `Al massimo ${String(maxLines)} righe, ciascuna di ${String(maxLength)} caratteri.`,
     wholeYear: 'Solo l’anno',
     face: (faceNumber: string) => `Faccia ${faceNumber}`,
   },

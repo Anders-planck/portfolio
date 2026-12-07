@@ -102,7 +102,7 @@ function isMonthOfYearInLimits({ year, month }: MonthOfYear) {
 }
 
 /** A month counts from its year's January when the step names only a year. */
-function toMonthIndex({ year, month }: MonthOfYear) {
+export function toMonthIndex({ year, month }: MonthOfYear) {
   return year * MONTHS_PER_YEAR + (month ?? 1)
 }
 

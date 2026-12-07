@@ -18,12 +18,14 @@ import {
 import type { CvChoices } from '../../features/profile-editor/profile-cv-field'
 import { ProfileEditor } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 import { CmsMilestonesSection } from './cms-milestones-section'
 import { ProfileChecks } from './profile-checks'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
+const MILESTONES_COPY = CMS_PERCORSO_MESSAGES.milestones
 
 /** `/cms/profilo`: edit the Profile draft, saved as you type, and publish it. */
 export function CmsProfilePage() {
@@ -58,6 +60,14 @@ export function CmsProfilePage() {
           maxStats={limits.data?.maxStats ?? 0}
           onLocaleChange={setLocale}
         />
+      )}
+      {limits.isPending && (
+        <Text type="body" role="status">
+          {MILESTONES_COPY.limitsLoading}
+        </Text>
+      )}
+      {limits.isError && (
+        <Banner status="error" title={MILESTONES_COPY.limitsErrorTitle} />
       )}
       {limits.isSuccess && <CmsMilestonesSection limits={limits.data} />}
     </VStack>
