@@ -259,7 +259,7 @@ describe('managing the set of projects (owner)', () => {
     ).rejects.toThrow()
   })
 
-  test('a live shown project cannot be deleted; hidden and published it can', async () => {
+  test('a published project cannot be deleted, hidden or not (the live page would lose its draft)', async () => {
     const backend = await createSeededBackend()
 
     expect(
@@ -269,9 +269,9 @@ describe('managing the set of projects (owner)', () => {
     await saveAndPublish(backend, 'comanda', { fields: { isHidden: true } })
     expect(
       await backend.mutation(api.projects.deleteProject, { key: 'comanda' }),
-    ).toEqual({ kind: 'deleted' })
+    ).toEqual({ kind: 'live' })
     expect(
-      await backend.mutation(api.projects.deleteProject, { key: 'comanda' }),
+      await backend.mutation(api.projects.deleteProject, { key: 'nope' }),
     ).toEqual({ kind: 'not-found' })
   })
 
@@ -402,5 +402,72 @@ describe('seeding the projects', () => {
     const keys = (await list()).map((card) => card.key)
     expect(keys).toHaveLength(9)
     expect(keys).toEqual(expect.arrayContaining(['pizzeria', 'comanda']))
+  })
+})
+
+async function saveNoteLinking(
+  backend: SignedInBackend,
+  key: string,
+  linkedProjectKeys: string[],
+) {
+  await backend.mutation(api.notes.createNote, { key })
+  return backend.mutation(api.notes.saveDraft, {
+    key,
+    fields: { slug: key, topic: 'ai', linkedProjectKeys },
+    localeEdit: {
+      locale: 'it',
+      content: { title: 'Nota', summary: 'Sintesi.', body: 'Testo.' },
+    },
+  })
+}
+
+describe('notes and the projects they link', () => {
+  test('a project a note links cannot be deleted, until the note lets it go', async () => {
+    const backend = await createSeededBackend()
+    await backend.mutation(api.projects.createProject, { key: 'bozza' })
+    await saveNoteLinking(backend, 'nota-uno', ['bozza'])
+
+    expect(
+      await backend.mutation(api.projects.deleteProject, { key: 'bozza' }),
+    ).toEqual({ kind: 'linked' })
+
+    await backend.mutation(api.notes.saveDraft, {
+      key: 'nota-uno',
+      fields: { linkedProjectKeys: [] },
+    })
+    expect(
+      await backend.mutation(api.projects.deleteProject, { key: 'bozza' }),
+    ).toEqual({ kind: 'deleted' })
+  })
+
+  test('a note publishes only if the projects it links are live and shown', async () => {
+    const backend = await createSeededBackend()
+    await backend.mutation(api.projects.createProject, { key: 'bozza' })
+    await saveAndPublish(backend, 'comanda', { fields: { isHidden: true } })
+    const publishNote = async (key: string, linked: string[]) => {
+      const { revision } = await saveNoteLinking(backend, key, linked)
+      return backend.mutation(api.content.publish, {
+        selection: [{ collection: 'note', key, revision }],
+        note: 'test',
+        requestId: `test:${key}`,
+      })
+    }
+
+    expect((await publishNote('nota-sdk', ['sdk'])).status).toBe('published')
+    for (const [key, linked] of [
+      ['nota-bozza', 'bozza'],
+      ['nota-nascosto', 'comanda'],
+      ['nota-niente', 'non-esiste'],
+    ] as const) {
+      expect(await publishNote(key, [linked])).toMatchObject({
+        status: 'blocked',
+        findings: expect.arrayContaining([
+          expect.objectContaining({
+            rule: 'note-linked-project',
+            severity: 'block',
+          }),
+        ]),
+      })
+    }
   })
 })

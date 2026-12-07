@@ -88,13 +88,15 @@ function findLinkedProjectFindings(
   { fields }: NoteSnapshot,
   context: RuleContext,
 ): NoteFinding[] {
-  return fields.linkedProjectKeys.some((key) => !context.projectKeys.has(key))
+  return fields.linkedProjectKeys.some(
+    (key) => !context.shownProjectKeys.has(key),
+  )
     ? [
         toBlockingFinding(
           'note-linked-project',
           'linkedProjectKeys',
           null,
-          'A linked project does not exist',
+          'A linked project is not live and shown',
         ),
       ]
     : []

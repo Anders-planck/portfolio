@@ -100,13 +100,14 @@ export const reorderProjects = mutation({
   },
 })
 
-/** Deletes a project draft; a project that is live and shown is refused. */
+/** Deletes a project draft; one that was published, or that a note links, is refused. */
 export const deleteProject = mutation({
   args: { key: v.string() },
   returns: v.union(
     v.object({ kind: v.literal('deleted') }),
     v.object({ kind: v.literal('not-found') }),
     v.object({ kind: v.literal('live') }),
+    v.object({ kind: v.literal('linked') }),
   ),
   handler: async (ctx, { key }) => {
     await requireOwner(ctx)

@@ -12,7 +12,7 @@ const CONTEXT = toRuleContext({
     { key: 'note-b', slug: 'altra-nota' },
   ],
   noteCount: 2,
-  projectKeys: new Set(['sdk', 'expo']),
+  shownProjectKeys: new Set(['sdk', 'expo']),
 })
 
 function toNote({

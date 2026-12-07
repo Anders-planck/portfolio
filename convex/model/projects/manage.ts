@@ -1,13 +1,14 @@
 import { ConvexError } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
-import { readPublishedSnapshot } from '../content/pointers'
+import { findPublishedPointer } from '../content/pointers'
 import { isProjectKey } from '../content/project'
 import {
   findProjectDraft,
   MAX_PROJECTS,
   saveProjectDraftEdit,
 } from '../content/projectdraft'
+import { readLinkedProjectKeys } from '../notes/links'
 
 /**
  * What the owner does to the set of projects (CMS Progetti): create one,
@@ -72,14 +73,18 @@ export async function reorderProjectDrafts(
   }
 }
 
-/** A delete: done, nothing there, or refused because the project is live. */
+/** A delete: done, nothing there, or refused (live, or linked by a note). */
 export type ProjectDeletion =
-  { kind: 'deleted' } | { kind: 'not-found' } | { kind: 'live' }
+  | { kind: 'deleted' }
+  | { kind: 'not-found' }
+  | { kind: 'live' }
+  | { kind: 'linked' }
 
 /**
- * Deletes a project draft. A project that is live and shown is refused: hide
- * it and publish first, so the site never loses a page between releases. Its
- * past versions stay (versions are never deleted, ADR 0003).
+ * Deletes a project draft. A project that was ever published is refused,
+ * hidden or not: its live version would be left with no draft (hide it
+ * instead). So is a project a note still links (draft or live). A draft that
+ * was never published goes at once. Past versions stay (ADR 0003).
  */
 export async function deleteProjectDraft(
   ctx: MutationCtx,
@@ -89,9 +94,12 @@ export async function deleteProjectDraft(
   if (project === null) {
     return { kind: 'not-found' }
   }
-  const live = await readPublishedSnapshot(ctx, { collection: 'project', key })
-  if (live?.collection === 'project' && !live.fields.isHidden) {
+  const live = await findPublishedPointer(ctx, { collection: 'project', key })
+  if (live !== null) {
     return { kind: 'live' }
+  }
+  if ((await readLinkedProjectKeys(ctx)).has(key)) {
+    return { kind: 'linked' }
   }
   await ctx.db.delete(project._id)
   return { kind: 'deleted' }

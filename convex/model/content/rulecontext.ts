@@ -8,8 +8,7 @@ import { readReservedTermMatcher } from '../reserved/terms'
 import type { RuleSettings } from '../rules/apply'
 import { readRuleSettings } from '../rules/settings'
 import type { Locale } from './locales'
-import { readPublishedSnapshot } from './pointers'
-import { MAX_PROJECTS } from './projectdraft'
+import { readPublishedSnapshot, readPublishedSnapshotsOf } from './pointers'
 import type { Snapshot } from './snapshot'
 
 /** A field of a document holding AI-written text the owner has not reviewed. */
@@ -33,9 +32,10 @@ export interface RuleContext {
   metricKeys: ReadonlySet<string>
   noteSlugClaims: readonly NoteSlugClaim[]
   noteCount: number
-  /** The key of every project that exists (draft, live or hidden), so a note
-   * never links one that does not. */
-  projectKeys: ReadonlySet<string>
+  /** The key of every project that is live and shown, as after the publish
+   * (the projects of the publish count), so a note never links a project
+   * the site does not show. */
+  shownProjectKeys: ReadonlySet<string>
   /** Media the documents of the publish point at, by the id as written; a
    * missing or malformed id is absent. */
   media: ReadonlyMap<string, RuleMedia>
@@ -79,18 +79,37 @@ async function readPageChapterKeys(
   )
 }
 
+/** The projects that are live and shown, with the publish's own projects applied. */
+async function readShownProjectKeys(
+  ctx: QueryCtx,
+  snapshots: Snapshot[],
+): Promise<RuleContext['shownProjectKeys']> {
+  const shown = new Map(
+    (await readPublishedSnapshotsOf(ctx, 'project')).flatMap((snapshot) =>
+      snapshot.collection === 'project'
+        ? [[snapshot.key, !snapshot.fields.isHidden] as const]
+        : [],
+    ),
+  )
+  for (const snapshot of snapshots) {
+    if (snapshot.collection === 'project') {
+      shown.set(snapshot.key, !snapshot.fields.isHidden)
+    }
+  }
+  return new Set([...shown].flatMap(([key, isShown]) => (isShown ? [key] : [])))
+}
+
 export async function readRuleContext(
   ctx: QueryCtx,
   snapshots: Snapshot[],
 ): Promise<RuleContext> {
   const metrics = await ctx.db.query('metrics').take(MAX_METRICS)
   const notes = await readNoteDrafts(ctx)
-  const projects = await ctx.db.query('projects').take(MAX_PROJECTS)
   return {
     metricKeys: new Set(metrics.map((metric) => metric.key)),
     noteSlugClaims: await readNoteSlugClaims(ctx, notes),
     noteCount: notes.length,
-    projectKeys: new Set(projects.map((project) => project.key)),
+    shownProjectKeys: await readShownProjectKeys(ctx, snapshots),
     media: await readRuleMedia(ctx, snapshots),
     reservedTerms: await readReservedTermMatcher(ctx),
     ruleSettings: await readRuleSettings(ctx),
