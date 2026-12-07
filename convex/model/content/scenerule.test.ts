@@ -62,7 +62,7 @@ test('motion for a chapter the page does not have blocks', () => {
       severity: 'block',
       field: 'chapterMotion.old',
       locale: null,
-      message: 'The page has no chapter "old"',
+      message: 'The page has no chapter for this motion',
     },
   ])
 })

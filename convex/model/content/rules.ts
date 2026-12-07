@@ -74,7 +74,12 @@ export function runPublishRules(
       context.ruleSettings,
     ).map((finding) => ({
       ...finding,
-      message: toSafeMessage(finding.message, context),
+      field: toSafeText(finding.field, 'unnamed field', context),
+      message: toSafeText(
+        finding.message,
+        'This field has a problem; see the rule',
+        context,
+      ),
       collection: snapshot.collection,
       key: snapshot.key,
     })),
@@ -82,14 +87,16 @@ export function runPublishRules(
 }
 
 /**
- * A message that echoes the written text (a placeholder, a metric key) may
- * echo a reserved term with it; such a message is replaced, so no finding
- * shown or stored ever holds one (ADR 0009).
+ * A message or field path that echoes written text (a placeholder, a metric
+ * key, a chapter key) may echo a reserved term with it; such text is
+ * replaced, so no finding shown or stored ever holds one (ADR 0009).
  */
-function toSafeMessage(message: string, { reservedTerms }: RuleContext) {
-  return reservedTerms.hasTermIn(message)
-    ? 'This field has a problem; see the rule'
-    : message
+function toSafeText(
+  text: string,
+  replacement: string,
+  { reservedTerms }: RuleContext,
+) {
+  return reservedTerms.hasTermIn(text) ? replacement : text
 }
 
 export function hasBlockingFinding(findings: DocumentFinding[]) {

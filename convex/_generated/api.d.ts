@@ -157,9 +157,9 @@ declare const fullApi: ApiFromModules<{
   "model/content/aisectionrule": typeof model_content_aisectionrule;
   "model/content/draftfindings": typeof model_content_draftfindings;
   "model/content/drafts": typeof model_content_drafts;
-  "model/content/imageweightrule": typeof model_content_imageweightrule;
   "model/content/editable": typeof model_content_editable;
   "model/content/hrefrule": typeof model_content_hrefrule;
+  "model/content/imageweightrule": typeof model_content_imageweightrule;
   "model/content/limits": typeof model_content_limits;
   "model/content/liveviolations": typeof model_content_liveviolations;
   "model/content/localeedit": typeof model_content_localeedit;
@@ -168,9 +168,9 @@ declare const fullApi: ApiFromModules<{
   "model/content/milestone": typeof model_content_milestone;
   "model/content/milestonedraft": typeof model_content_milestonedraft;
   "model/content/numeralrule": typeof model_content_numeralrule;
-  "model/content/placeholderrule": typeof model_content_placeholderrule;
   "model/content/page": typeof model_content_page;
   "model/content/pagedraft": typeof model_content_pagedraft;
+  "model/content/placeholderrule": typeof model_content_placeholderrule;
   "model/content/pointers": typeof model_content_pointers;
   "model/content/preview": typeof model_content_preview;
   "model/content/profile": typeof model_content_profile;
@@ -267,8 +267,8 @@ declare const fullApi: ApiFromModules<{
   "model/sessions": typeof model_sessions;
   "model/users": typeof model_users;
   notes: typeof notes;
-  rules: typeof rules;
   projects: typeof projects;
+  rules: typeof rules;
   seed: typeof seed;
   sessions: typeof sessions;
   users: typeof users;

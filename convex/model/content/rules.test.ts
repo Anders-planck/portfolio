@@ -99,7 +99,7 @@ test('a message that repeats a reserved term is replaced, never stored or shown'
     {
       rule: 'echo',
       severity: 'block',
-      field: 'subtitle',
+      field: 'chapterMotion.quuxbrand',
       locale: 'en',
       message: 'Placeholder "{{quuxbrand}}": write the real text',
     },
