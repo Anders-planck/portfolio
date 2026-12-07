@@ -150,3 +150,11 @@ describe('what the owner may enter as a term', () => {
     })
   })
 })
+
+describe('a term in a long token', () => {
+  test('is found when the token is long but not huge, and past the cap is not searched', () => {
+    const filler = 'k'.repeat(100)
+    expect(isFoundIn('quuxbrand', `${filler}quuxbrand${filler}`)).toBe(true)
+    expect(isFoundIn('quuxbrand', `${'k'.repeat(600)}quuxbrand`)).toBe(false)
+  })
+})

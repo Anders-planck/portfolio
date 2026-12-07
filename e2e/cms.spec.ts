@@ -137,9 +137,8 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
   const word = createUniqueWord()
   const term = `zorp${word}`
   const originalLabel = await readPublishedContactLabel(ownerPage)
-  await submitReservedTerm(ownerPage, term, 'Aggiungi', 'Termine aggiunto.')
-
   try {
+    await submitReservedTerm(ownerPage, term, 'Aggiungi', 'Termine aggiunto.')
     await openProfileEditor(ownerPage)
     // Written another way: case and a hyphen never hide a term.
     await ownerPage.getByLabel(CONTACT_LABEL).fill(`Scrivimi ZORP-${word}`)
@@ -160,14 +159,17 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
       ownerPage.getByRole('link', { name: originalLabel }),
     ).toBeVisible()
   } finally {
-    // Put the draft and the terms back as they were, even when a step failed,
-    // so a retry starts clean.
-    await openProfileEditor(ownerPage)
-    await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
-    await expect(
-      ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-    ).toBeVisible()
-    await submitReservedTerm(ownerPage, term, 'Rimuovi', 'Termine rimosso.')
+    // Put the terms and the draft back as they were, even when a step failed,
+    // so a retry starts clean. The term goes first: it matters most.
+    try {
+      await submitReservedTerm(ownerPage, term, 'Rimuovi', 'Termine rimosso.')
+    } finally {
+      await openProfileEditor(ownerPage)
+      await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
+      await expect(
+        ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+      ).toBeVisible()
+    }
   }
 })
 

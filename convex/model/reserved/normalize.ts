@@ -28,8 +28,11 @@ const MIN_VOWEL_STEM_LENGTH = 4
  */
 const MIN_EMBEDDED_TERM_LENGTH = 5
 
+/** A term is at most four words, so no longer piece of a token is read. */
+const MAX_EMBEDDED_PIECE_LENGTH = 40
+
 /** Longer tokens (data URIs, hashes) are not searched inside. */
-const MAX_EMBEDDING_TOKEN_LENGTH = 64
+const MAX_EMBEDDING_TOKEN_LENGTH = 512
 
 /**
  * Letters NFKD leaves alone that read as Latin ones: Cyrillic and Greek
@@ -149,8 +152,9 @@ function toEmbeddedForms(words: readonly string[]): string[] {
     .filter((word) => word.length <= MAX_EMBEDDING_TOKEN_LENGTH)
     .flatMap((word) =>
       Array.from({ length: word.length }, (_char, start) =>
-        Array.from({ length: word.length - start }, (_piece, extra) =>
-          word.slice(start, start + extra + 1),
+        Array.from(
+          { length: Math.min(word.length - start, MAX_EMBEDDED_PIECE_LENGTH) },
+          (_piece, extra) => word.slice(start, start + extra + 1),
         ),
       ).flat(),
     )

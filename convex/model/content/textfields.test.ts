@@ -30,6 +30,7 @@ test('nested values are read by path, arrays by position, non-strings skipped', 
     fields: {
       ...EMPTY_PROFILE_FIELDS,
       links: [{ label: 'Site', href: 'https://example.test/a' }],
+      cvMediaId: null,
     },
     content: [{ ...EMPTY_PROFILE_CONTENT_FIELDS, locale: 'en' }],
   }
@@ -41,5 +42,5 @@ test('nested values are read by path, arrays by position, non-strings skipped', 
     locale: null,
     text: 'https://example.test/a',
   })
-  expect(texts.every(({ text }) => typeof text === 'string')).toBe(true)
+  expect(texts.map(({ field }) => field)).not.toContain('cvMediaId')
 })

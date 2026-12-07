@@ -19,7 +19,7 @@ Text and terms go through the same steps, so a term written differently still me
 4. Split into words on anything that is not a letter or a digit (punctuation, spaces, `-`, `_`, `.`, `/`); runs of single characters join (`q u u x`, `q.u.u.x` → `quux`).
 5. Text is read in runs of one to `MAX_TERM_WORDS` (4) consecutive words, each run joined without spaces, so `zorp widget`, `zorp-widget` and `zorpwidget` are one form.
 6. Simple stemming: one plural `s`, the `n` of a German `-en`, then trailing vowels (`a e i o u y`), never below four characters, so a short term like `quua` stays apart from `quuo` (`quuxbrands`, `quuxbrandi` → `quuxbrand`).
-7. Inside each single word (at most 64 characters) every piece of 5+ characters is read as a form too, so a term fused into a domain, hashtag or digits is found (`quuxbrandcloud.example`, `quuxbrand2024`). Only a form of 5+ characters matches this way: a shorter term never matches inside another word.
+7. Inside each single word (at most 512 characters; a longer unbroken token is not searched) every piece of up to 40 characters, from of 5+ characters is read as a form too, so a term fused into a domain, hashtag or digits is found (`quuxbrandcloud.example`, `quuxbrand2024`). Only a form of 5+ characters matches this way: a shorter term never matches inside another word.
 
 A term is refused when it has no letters or digits, is one character, or has more than `MAX_TERM_WORDS` words. Not handled: digits written for letters (`0` for `o`), a short term (under 5 characters) inside a longer word (`quuxcloud` does not match `quux`); a term split by five or more spaced pieces, translations of a term.
 
