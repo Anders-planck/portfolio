@@ -39,6 +39,8 @@ test('Progetti lists the nine seeded projects in order, with no axe violations',
 test('a new project is created, edited in its six tabs, hidden and deleted', async ({
   ownerPage,
 }) => {
+  // A title no leftover of an interrupted run can share.
+  const title = `Prova ${String(Date.now())}`
   await openList(ownerPage)
 
   await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
@@ -48,7 +50,7 @@ test('a new project is created, edited in its six tabs, hidden and deleted', asy
   ).toBeVisible()
   await expect(ownerPage.getByRole('tab')).toHaveCount(6)
 
-  await ownerPage.getByLabel('Titolo', { exact: true }).fill('Prova')
+  await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await expectSaved(ownerPage)
   await ownerPage.getByRole('tab', { name: 'Numeri' }).click()
   await expect(
@@ -61,15 +63,19 @@ test('a new project is created, edited in its six tabs, hidden and deleted', asy
   await expectSaved(ownerPage)
 
   await openList(ownerPage)
-  await expect(ownerPage.getByRole('link', { name: 'Prova' })).toBeVisible()
-  await ownerPage.getByRole('button', { name: 'Nascondi Prova' }).click()
   await expect(
-    ownerPage.getByRole('button', { name: 'Mostra Prova' }),
+    ownerPage.getByRole('link', { name: title, exact: true }),
+  ).toBeVisible()
+  await ownerPage.getByRole('button', { name: `Nascondi ${title}` }).click()
+  await expect(
+    ownerPage.getByRole('button', { name: `Mostra ${title}` }),
   ).toBeVisible()
 
-  await ownerPage.getByRole('button', { name: 'Elimina Prova' }).click()
+  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
   await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
-  await expect(ownerPage.getByRole('link', { name: 'Prova' })).toHaveCount(0)
+  await expect(
+    ownerPage.getByRole('link', { name: title, exact: true }),
+  ).toHaveCount(0)
 })
 
 test('a project moves up and down with the keyboard, and goes back', async ({
@@ -98,10 +104,11 @@ test('a project moves up and down with the keyboard, and goes back', async ({
 test('a draft that breaks a rule is blocked at publish and says why', async ({
   ownerPage,
 }) => {
+  const title = `Bloccato ${String(Date.now())}`
   await openList(ownerPage)
   await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
   await expect(ownerPage.getByRole('tab')).toHaveCount(6)
-  await ownerPage.getByLabel('Titolo', { exact: true }).fill('Bloccato')
+  await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await expectSaved(ownerPage)
 
   await ownerPage.getByRole('button', { name: 'Pubblica', exact: true }).click()
@@ -111,7 +118,9 @@ test('a draft that breaks a rule is blocked at publish and says why', async ({
   ).toBeVisible()
 
   await openList(ownerPage)
-  await ownerPage.getByRole('button', { name: 'Elimina Bloccato' }).click()
+  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
   await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
-  await expect(ownerPage.getByRole('link', { name: 'Bloccato' })).toHaveCount(0)
+  await expect(
+    ownerPage.getByRole('link', { name: title, exact: true }),
+  ).toHaveCount(0)
 })
