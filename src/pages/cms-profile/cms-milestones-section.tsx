@@ -2,11 +2,11 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Section } from '@astryxdesign/core/Section'
-import { VStack } from '@astryxdesign/core/Stack'
+import { Stack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useMutation } from 'convex/react'
-import { useCallback, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
@@ -158,10 +158,11 @@ function MilestoneWorkspace({
 }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const draft = useQuery(milestoneDraftQueryOptions(milestoneKey, locale))
+  const headingId = useId()
 
   return (
-    <VStack gap={4}>
-      <Heading level={3}>
+    <Stack as="section" gap={4} aria-labelledby={headingId}>
+      <Heading level={3} id={headingId}>
         {MILESTONES_COPY.editing(
           draft.isSuccess && draft.data.content.title !== ''
             ? draft.data.content.title
@@ -188,7 +189,7 @@ function MilestoneWorkspace({
         />
       )}
       <Button label={MILESTONES_COPY.close} onClick={onClose} />
-    </VStack>
+    </Stack>
   )
 }
 

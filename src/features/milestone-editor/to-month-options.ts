@@ -3,7 +3,7 @@ export const WHOLE_YEAR_VALUE = 'year'
 
 /**
  * The choices of a month Selector (pure): the whole year first, then the
- * twelve months named in `monthLabel`'s language by `Intl`.
+ * twelve months named in `locale` by `Intl`.
  */
 export function toMonthOptions(
   wholeYearLabel: string,

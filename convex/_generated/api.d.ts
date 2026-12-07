@@ -112,6 +112,7 @@ import type * as model_notes_tables from "../model/notes/tables.js";
 import type * as model_notes_views from "../model/notes/views.js";
 import type * as model_owner from "../model/owner.js";
 import type * as model_percorso_compose from "../model/percorso/compose.js";
+import type * as model_percorso_limits from "../model/percorso/limits.js";
 import type * as model_percorso_list from "../model/percorso/list.js";
 import type * as model_percorso_read from "../model/percorso/read.js";
 import type * as model_percorso_seed from "../model/percorso/seed.js";
@@ -237,6 +238,7 @@ declare const fullApi: ApiFromModules<{
   "model/notes/views": typeof model_notes_views;
   "model/owner": typeof model_owner;
   "model/percorso/compose": typeof model_percorso_compose;
+  "model/percorso/limits": typeof model_percorso_limits;
   "model/percorso/list": typeof model_percorso_list;
   "model/percorso/read": typeof model_percorso_read;
   "model/percorso/seed": typeof model_percorso_seed;

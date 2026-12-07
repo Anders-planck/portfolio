@@ -49,6 +49,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'appearance.spec.ts',
         'cms-media.spec.ts',
         'cms-home.spec.ts',
+        'cms-percorso.spec.ts',
       ],
       dependencies: ['media'],
     },
@@ -61,12 +62,20 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       dependencies: ['chromium'],
     },
     {
+      // Publishing steps and the Profile's header changes Percorso and Home's
+      // timeline, so it runs alone, after the specs that read them.
+      name: 'cms-percorso',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'cms-percorso.spec.ts',
+      dependencies: ['chromium', 'cms-home'],
+    },
+    {
       // Publishing an appearance changes every open page (colours included),
       // so it runs alone, after the specs that check pages, e.g. with axe.
       name: 'appearance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'appearance.spec.ts',
-      dependencies: ['chromium', 'cms-home'],
+      dependencies: ['chromium', 'cms-home', 'cms-percorso'],
     },
   ],
   webServer: [

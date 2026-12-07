@@ -21,10 +21,11 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | File | Owns |
 |---|---|
 | `locales.ts` | Site locales and their guard. |
-| `profile.ts` | Profile fields, per-locale content fields (listed once, in the validator and `pickProfileContentFields`) and their empty values. |
+| `profile.ts` | Profile fields, per-locale content fields (listed once, in the validator and `pickProfileContentFields`; they include Percorso's heading, lead and stats) and their empty values. |
 | `page.ts` | Page collection: chapters (anchor, scroll share, visibility, source) and their copy per locale; the chapter list rule. |
 | `scene.ts` | Scene collection: the Block's faces, size, perspective, tilt, motion per chapter, drag and pointer follow; their limits. |
-| `project.ts`, `milestone.ts` | The parts of projects and milestones Home needs (tickets 09 and 10 grow them). |
+| `project.ts` | The parts of projects Home needs (ticket 09 grows it). |
+| `milestone.ts`, `milestoneorder.ts` | Milestones (ticket 10): period, face number, per-locale role, note, bullets and tags with their limits and key rule, and their chronological order (`model/percorso/`). |
 | `profiledraft.ts`, `pagedraft.ts`, `scenedraft.ts`, `projectdraft.ts`, `milestonedraft.ts` | Each collection's draft tables: save, read as a snapshot. |
 | `localeedit.ts` | A locale edit to content kept in the draft row (pure). |
 | `editable.ts` | What a CMS editor opens, for every collection. |
