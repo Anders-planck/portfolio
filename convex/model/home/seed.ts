@@ -1,7 +1,6 @@
 import type { MutationCtx } from '../../_generated/server'
 import { type DraftEdit, saveDraftEdit } from '../content/drafts'
 import { findPublishedPointer } from '../content/pointers'
-import type { ProjectContentFields, ProjectFields } from '../content/project'
 import { publishSelection } from '../content/releases'
 import { HOME_PAGE, HOME_SCENE } from './read'
 
@@ -133,59 +132,6 @@ const SEED_SCENE: DraftEdit = {
   },
 }
 
-interface SeedProject {
-  key: string
-  fields: Omit<ProjectFields, 'order'>
-  content: ProjectContentFields
-}
-
-/** The five projects of the Home mockup, in its order (Lavori's lines). */
-const SEED_PROJECTS: readonly SeedProject[] = [
-  {
-    key: 'madisoft',
-    fields: { kind: 'work', visibility: 'reserved', colorToken: 'surface' },
-    content: { title: 'Madisoft', line: 'Responsabile del frontend' },
-  },
-  {
-    key: 'sdk',
-    fields: { kind: 'open-source', visibility: 'public', colorToken: 'blue' },
-    content: {
-      title: 'SDK e-receipts',
-      line: 'TypeScript per Node e React Native',
-    },
-  },
-  {
-    key: 'expo',
-    fields: { kind: 'open-source', visibility: 'public', colorToken: 'accent' },
-    content: { title: 'Expo Mutual TLS', line: 'Swift + Kotlin, un’API sola' },
-  },
-  {
-    key: 'pizzeria',
-    fields: { kind: 'client', visibility: 'public', colorToken: 'orange' },
-    content: {
-      title: 'Ordini da QR per una pizzeria',
-      line: 'Cucina in tempo reale',
-    },
-  },
-  {
-    key: 'leco',
-    fields: { kind: 'personal', visibility: 'public', colorToken: 'yellow' },
-    content: { title: 'LECO', line: 'Laravel · TanStack · GCP' },
-  },
-]
-
-function toDraftEditFromSeedProject(
-  { key, fields, content }: SeedProject,
-  position: number,
-): DraftEdit {
-  return {
-    collection: 'project',
-    key,
-    fields: { ...fields, order: position + 1 },
-    localeEdit: { locale: 'it', content },
-  }
-}
-
 /** The four steps of the Home mockup's timeline. */
 const SEED_MILESTONES: DraftEdit[] = [
   {
@@ -233,7 +179,7 @@ const SEED_MILESTONES: DraftEdit[] = [
 ]
 
 /**
- * Saves and publishes the seed Home (page, scene, projects, milestones) in
+ * Saves and publishes the seed Home (page, scene, milestones) in
  * one release, unless the Home page is already published (so retries are
  * safe). A seed that does not publish is a bug: it throws.
  */
@@ -244,7 +190,6 @@ export async function publishSeedHomeOnce(ctx: MutationCtx, now: number) {
   const edits = [
     SEED_PAGE,
     SEED_SCENE,
-    ...SEED_PROJECTS.map(toDraftEditFromSeedProject),
     ...SEED_MILESTONES,
   ]
   // Different documents: the saves do not touch each other.

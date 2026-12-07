@@ -11,6 +11,7 @@ export const CMS_MESSAGES = {
     quality: 'Qualità',
     overview: 'Panoramica',
     profile: 'Profilo',
+    projects: 'Progetti',
     pages: 'Pagine e capitoli',
     scene: 'Scena 3D',
     media: 'Media',

@@ -23,6 +23,7 @@ interface CmsScreen {
 const CONTENT_SCREENS: readonly CmsScreen[] = [
   { href: CMS_PATHNAME, label: NAVIGATION_COPY.overview },
   { href: `${CMS_PATHNAME}/profilo`, label: NAVIGATION_COPY.profile },
+  { href: `${CMS_PATHNAME}/progetti`, label: NAVIGATION_COPY.projects },
   { href: `${CMS_PATHNAME}/note`, label: NAVIGATION_COPY.notes },
 ]
 

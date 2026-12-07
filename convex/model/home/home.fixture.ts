@@ -4,6 +4,10 @@ import {
   EMPTY_PROFILE_CONTENT_FIELDS,
   EMPTY_PROFILE_FIELDS,
 } from '../content/profile'
+import {
+  EMPTY_PROJECT_CONTENT_FIELDS,
+  EMPTY_PROJECT_FIELDS,
+} from '../content/project'
 import { EMPTY_SCENE_FIELDS } from '../content/scene'
 import type { SnapshotOf } from '../content/snapshot'
 import type { HomeRendering, HomeSources } from './sources'
@@ -72,8 +76,15 @@ export function createProject(
   return {
     collection: 'project',
     key,
-    fields: { order, kind: 'personal', visibility: 'public', colorToken },
-    content: [{ locale: 'it', title: `Project ${key}`, line: `Line ${key}` }],
+    fields: { ...EMPTY_PROJECT_FIELDS, order, colorToken },
+    content: [
+      {
+        ...EMPTY_PROJECT_CONTENT_FIELDS,
+        locale: 'it',
+        title: `Project ${key}`,
+        line: `Line ${key}`,
+      },
+    ],
   }
 }
 

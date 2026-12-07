@@ -84,4 +84,21 @@ export const MESSAGES_DE: Messages = {
     metricVerifiedAt: (date) => `geprüft am ${date}`,
     metricUnavailable: 'Wert nicht verfügbar',
   },
+  projects: {
+    title: 'Projekte',
+    intro:
+      'Die Projekte, an denen ich gearbeitet habe: was ich gebaut habe, wie, wo KI im Spiel ist und die Grenzen klar benannt.',
+    kinds: {
+      work: 'Arbeit',
+      'open-source': 'Open Source',
+      client: 'Echter Kunde',
+      personal: 'Eigenes Projekt',
+      prototype: 'Prototyp',
+    },
+    stages: {
+      production: 'In Produktion',
+      development: 'In Entwicklung',
+      design: 'Spezifikation und Design',
+    },
+  },
 }

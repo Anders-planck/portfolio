@@ -5,7 +5,8 @@ import type { Snapshot } from './snapshot'
 /**
  * Addresses a visitor can follow must be safe (pure): a web or mail address,
  * an anchor, or a site path (never `javascript:`, `data:` or `//host`). It
- * covers the calls to action of a page's chapters and the Profile's links.
+ * covers the calls to action of a page's chapters, the Profile's links and a
+ * project's repository, npm and live addresses.
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
  */
 export function hrefRule(snapshot: Snapshot) {
@@ -44,6 +45,14 @@ function toAddressesFromSnapshot(snapshot: Snapshot): WrittenAddress[] {
         locale: null,
         href,
       }))
+    case 'project':
+      return Object.entries(snapshot.fields.links)
+        .filter(([, href]) => href !== '')
+        .map(([name, href]) => ({
+          field: `links.${name}`,
+          locale: null,
+          href,
+        }))
     default:
       return []
   }

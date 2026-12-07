@@ -1,0 +1,61 @@
+import { NumberInput } from '@astryxdesign/core/NumberInput'
+import { Selector } from '@astryxdesign/core/Selector'
+import { HStack } from '@astryxdesign/core/Stack'
+
+import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+
+const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
+
+const NO_MONTH = ''
+const MONTH_OPTIONS = [
+  { value: NO_MONTH, label: FIELD_COPY.noMonth },
+  ...FIELD_COPY.months.map((label, monthIndex) => ({
+    value: String(monthIndex + 1),
+    label,
+  })),
+]
+
+/** A date at month precision: a year and, optionally, a month. */
+export interface MonthYear {
+  year: number
+  month: number | null
+}
+
+/**
+ * One date of a project's period (start or end): the year and, if the owner
+ * wants, the month. Dates are fields of their own, never prose (ADR 0004).
+ */
+export function MonthYearField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: MonthYear
+  onChange: (value: MonthYear) => void
+}) {
+  return (
+    <HStack gap={2} align="end">
+      <NumberInput
+        label={`${label} · ${FIELD_COPY.year}`}
+        value={value.year}
+        min={1990}
+        max={2099}
+        onChange={(year) => {
+          onChange({ ...value, year })
+        }}
+      />
+      <Selector
+        label={`${label} · ${FIELD_COPY.month}`}
+        options={MONTH_OPTIONS}
+        value={value.month === null ? NO_MONTH : String(value.month)}
+        onChange={(month) => {
+          onChange({
+            ...value,
+            month: month === NO_MONTH ? null : Number(month),
+          })
+        }}
+      />
+    </HStack>
+  )
+}

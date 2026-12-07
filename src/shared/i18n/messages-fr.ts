@@ -84,4 +84,21 @@ export const MESSAGES_FR: Messages = {
     metricVerifiedAt: (date) => `vérifié le ${date}`,
     metricUnavailable: 'donnée indisponible',
   },
+  projects: {
+    title: 'Projets',
+    intro:
+      'Les projets sur lesquels j’ai travaillé : ce que j’ai construit, comment, où intervient l’IA et les limites dites clairement.',
+    kinds: {
+      work: 'Travail',
+      'open-source': 'Open source',
+      client: 'Client réel',
+      personal: 'Projet personnel',
+      prototype: 'Prototype',
+    },
+    stages: {
+      production: 'En production',
+      development: 'En développement',
+      design: 'Spécification et design',
+    },
+  },
 }

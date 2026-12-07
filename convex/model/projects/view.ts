@@ -1,0 +1,97 @@
+import { type Infer, v } from 'convex/values'
+
+import { localeValidator } from '../content/locales'
+import { monthOfYearValidator } from '../content/milestone'
+import {
+  projectColorTokenValidator,
+  projectKindValidator,
+  projectStageValidator,
+} from '../content/project'
+import { renderedTextValidator } from '../home/view'
+
+/**
+ * What the site shows of projects, ready to render: prose arrives as
+ * rendered text, so a metric reference is already its verified figure
+ * (ADR 0004). A reserved project carries the method only: no product part
+ * of the AI section and no links (GLOSSARY, Visibility).
+ */
+
+/** One slab: a project in the Lavori gallery. */
+export const projectCardValidator = v.object({
+  key: v.string(),
+  title: renderedTextValidator,
+  line: renderedTextValidator,
+  proof: renderedTextValidator,
+  kind: projectKindValidator,
+  stage: projectStageValidator,
+  colorToken: projectColorTokenValidator,
+  /** The year the project started: the number on its slab. */
+  year: v.number(),
+})
+export type ProjectCard = Infer<typeof projectCardValidator>
+
+export const projectListValidator = v.array(projectCardValidator)
+
+/** The neighbour in the project order, for "previous" and "next". */
+const projectNeighbourValidator = v.object({
+  key: v.string(),
+  title: renderedTextValidator,
+  subtitle: renderedTextValidator,
+})
+export type ProjectNeighbour = Infer<typeof projectNeighbourValidator>
+
+const linkValidator = v.union(v.string(), v.null())
+
+export const projectPageValidator = v.union(
+  v.object({ status: v.literal('missing') }),
+  v.object({
+    status: v.literal('ready'),
+    key: v.string(),
+    /** The locale the copy comes from, so the page can say it is a fallback. */
+    shownLocale: localeValidator,
+    kind: projectKindValidator,
+    stage: projectStageValidator,
+    colorToken: projectColorTokenValidator,
+    isReserved: v.boolean(),
+    startedOn: monthOfYearValidator,
+    endedOn: v.union(monthOfYearValidator, v.null()),
+    organization: v.string(),
+    title: renderedTextValidator,
+    subtitle: renderedTextValidator,
+    stats: v.array(
+      v.object({ label: renderedTextValidator, value: renderedTextValidator }),
+    ),
+    problemTitle: renderedTextValidator,
+    problem: renderedTextValidator,
+    architecture: v.array(
+      v.object({
+        title: renderedTextValidator,
+        detail: renderedTextValidator,
+        isEmphasis: v.boolean(),
+      }),
+    ),
+    architectureNote: renderedTextValidator,
+    /** Null for a reserved project: its product is not told. */
+    aiProduct: v.union(renderedTextValidator, v.null()),
+    aiDev: renderedTextValidator,
+    limits: v.array(renderedTextValidator),
+    learned: renderedTextValidator,
+    /** Null for a reserved project, and for an address left empty. */
+    links: v.object({
+      repo: linkValidator,
+      npm: linkValidator,
+      live: linkValidator,
+    }),
+    /** Place in the project order among the shown projects, from 1. */
+    position: v.object({ index: v.number(), total: v.number() }),
+    /** Null when it is the only shown project. */
+    previous: v.union(projectNeighbourValidator, v.null()),
+    next: v.union(projectNeighbourValidator, v.null()),
+    seo: v.object({
+      title: renderedTextValidator,
+      description: renderedTextValidator,
+    }),
+  }),
+)
+export type ProjectPage = Infer<typeof projectPageValidator>
+export type ReadyProjectPage = Extract<ProjectPage, { status: 'ready' }>

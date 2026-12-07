@@ -36,10 +36,7 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
         })),
       )
     case 'project':
-      return snapshot.content.flatMap(({ locale, title, line }) => [
-        { field: 'title', locale, text: title },
-        { field: 'line', locale, text: line },
-      ])
+      return toProseFieldsFromProject(snapshot)
     case 'milestone':
       return snapshot.content.map(({ locale, title }) => ({
         field: 'title',
@@ -110,4 +107,57 @@ function toProseFieldsFromPage(snapshot: SnapshotOf<'page'>): ProseField[] {
       ]
     }),
   )
+}
+
+/** A project's copy; its period and addresses are dedicated fields, not prose. */
+function toProseFieldsFromProject(
+  snapshot: SnapshotOf<'project'>,
+): ProseField[] {
+  const shared: ProseField[] = [
+    {
+      field: 'organization',
+      locale: null,
+      text: snapshot.fields.organization,
+    },
+  ]
+  const localized = snapshot.content.flatMap((record) => {
+    const { locale } = record
+    const single = (
+      [
+        'title',
+        'line',
+        'proof',
+        'subtitle',
+        'problemTitle',
+        'problem',
+        'architectureNote',
+        'aiProduct',
+        'aiDev',
+        'learned',
+        'seoTitle',
+        'seoDescription',
+      ] as const
+    ).map((field) => ({ field, locale, text: record[field] }))
+    return [
+      ...single,
+      ...record.stats.flatMap(({ label, value }, position) => [
+        { field: `stats.${String(position)}.label`, locale, text: label },
+        { field: `stats.${String(position)}.value`, locale, text: value },
+      ]),
+      ...record.architecture.flatMap(({ title, detail }, position) => [
+        { field: `architecture.${String(position)}.title`, locale, text: title },
+        {
+          field: `architecture.${String(position)}.detail`,
+          locale,
+          text: detail,
+        },
+      ]),
+      ...record.limits.map((text, position) => ({
+        field: `limits.${String(position)}`,
+        locale,
+        text,
+      })),
+    ]
+  })
+  return [...shared, ...localized]
 }

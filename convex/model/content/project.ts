@@ -1,9 +1,13 @@
 import { type Infer, v } from 'convex/values'
 
+import { monthOfYearValidator } from './milestone'
+
 /**
  * Project collection (GLOSSARY: Project): one document per project, keyed by
- * its slug. This is the part Home needs for its slabs and faces; the full
- * project (period, links, chapters, SEO) grows here with ticket 09.
+ * its slug (the address `/lavori/<key>`). Shared fields plus one content
+ * record per locale kept in the draft row (`projectdraft.ts`). Every
+ * ProgettoView field lives here (PLAN, resolution 16); the colour lives only
+ * in `colorToken` (PLAN, data model).
  */
 
 /** GLOSSARY "Project kind": lavoro · open source · cliente · personale · prototipo. */
@@ -16,11 +20,20 @@ export const projectKindValidator = v.union(
 )
 export type ProjectKind = Infer<typeof projectKindValidator>
 
+/** GLOSSARY "Project stage": in produzione · in sviluppo · specifica e design. */
+export const projectStageValidator = v.union(
+  v.literal('production'),
+  v.literal('development'),
+  v.literal('design'),
+)
+export type ProjectStage = Infer<typeof projectStageValidator>
+
 /** A reserved project shows the method only (ADR 0009). */
 export const projectVisibilityValidator = v.union(
   v.literal('public'),
   v.literal('reserved'),
 )
+export type ProjectVisibility = Infer<typeof projectVisibilityValidator>
 
 /**
  * The theme colour pair a project wears on its slab and on a face that
@@ -36,37 +49,139 @@ export const projectColorTokenValidator = v.union(
 )
 export type ProjectColorToken = Infer<typeof projectColorTokenValidator>
 
+/** Where to verify the project; an empty address means "none". */
+export const projectLinksValidator = v.object({
+  repo: v.string(),
+  npm: v.string(),
+  live: v.string(),
+})
+export type ProjectLinks = Infer<typeof projectLinksValidator>
+
 export const projectFieldsValidator = v.object({
-  /** Position in the project order (Lavori, the Home gallery), lowest first. */
+  /** Position in the project order (Lavori, the Home gallery, "prossimo"), lowest first. */
   order: v.number(),
   kind: projectKindValidator,
+  stage: projectStageValidator,
   visibility: projectVisibilityValidator,
   colorToken: projectColorTokenValidator,
+  /** A hidden project stays out of the site once published (gallery, order, address). */
+  isHidden: v.boolean(),
+  /** Dedicated period fields: dates, not prose (ADR 0004). */
+  startedOn: monthOfYearValidator,
+  /** Null while the project goes on. */
+  endedOn: v.union(monthOfYearValidator, v.null()),
+  /** The organisation it was made for or with, e.g. the employer; '' for none. */
+  organization: v.string(),
+  links: projectLinksValidator,
 })
 export type ProjectFields = Infer<typeof projectFieldsValidator>
+
+/** One number "In breve": a label and a value (text or a metric reference). */
+export const projectStatValidator = v.object({
+  label: v.string(),
+  value: v.string(),
+})
+export type ProjectStat = Infer<typeof projectStatValidator>
+
+/** One layer of the architecture, from the entry point down. */
+export const projectArchitectureStepValidator = v.object({
+  title: v.string(),
+  detail: v.string(),
+  /** The step the project is proudest of: drawn with the accent. */
+  isEmphasis: v.boolean(),
+})
+export type ProjectArchitectureStep = Infer<
+  typeof projectArchitectureStepValidator
+>
 
 export const projectContentFieldsValidator = v.object({
   title: v.string(),
   /** The one line under the title on a slab. */
   line: v.string(),
+  /** The proof on a slab in Lavori (prose: figures are metric references). */
+  proof: v.string(),
+  subtitle: v.string(),
+  stats: v.array(projectStatValidator),
+  problemTitle: v.string(),
+  problem: v.string(),
+  architecture: v.array(projectArchitectureStepValidator),
+  architectureNote: v.string(),
+  /** How AI works in the product (publish rule: filled in every locale). */
+  aiProduct: v.string(),
+  /** How AI was used to build it. */
+  aiDev: v.string(),
+  limits: v.array(v.string()),
+  learned: v.string(),
+  seoTitle: v.string(),
+  seoDescription: v.string(),
 })
 export type ProjectContentFields = Infer<typeof projectContentFieldsValidator>
 
 export const EMPTY_PROJECT_FIELDS: ProjectFields = {
   order: 0,
   kind: 'personal',
+  stage: 'development',
   visibility: 'public',
   colorToken: 'surface',
+  isHidden: false,
+  startedOn: { year: 2026, month: null },
+  endedOn: null,
+  organization: '',
+  links: { repo: '', npm: '', live: '' },
 }
 
 export const EMPTY_PROJECT_CONTENT_FIELDS: ProjectContentFields = {
   title: '',
   line: '',
+  proof: '',
+  subtitle: '',
+  stats: [],
+  problemTitle: '',
+  problem: '',
+  architecture: [],
+  architectureNote: '',
+  aiProduct: '',
+  aiDev: '',
+  limits: [],
+  learned: '',
+  seoTitle: '',
+  seoDescription: '',
 }
 
 /** The per-locale content of a record that carries more (a snapshot entry). */
 export function pickProjectContentFields(
   record: ProjectContentFields,
 ): ProjectContentFields {
-  return { title: record.title, line: record.line }
+  return {
+    title: record.title,
+    line: record.line,
+    proof: record.proof,
+    subtitle: record.subtitle,
+    stats: record.stats,
+    problemTitle: record.problemTitle,
+    problem: record.problem,
+    architecture: record.architecture,
+    architectureNote: record.architectureNote,
+    aiProduct: record.aiProduct,
+    aiDev: record.aiDev,
+    limits: record.limits,
+    learned: record.learned,
+    seoTitle: record.seoTitle,
+    seoDescription: record.seoDescription,
+  }
+}
+
+/** The most items one list of a project holds (stats, architecture, limits). */
+export const MAX_PROJECT_LIST_ITEMS = 8
+
+/** A project's address is its key: lowercase words joined by hyphens. */
+export const PROJECT_KEY_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
+export const MAX_PROJECT_KEY_LENGTH = 48
+
+export function isProjectKey(value: string): boolean {
+  return (
+    value.length >= 2 &&
+    value.length <= MAX_PROJECT_KEY_LENGTH &&
+    PROJECT_KEY_PATTERN.test(value)
+  )
 }

@@ -5,10 +5,11 @@ import { publishSeedProfileOnce } from './model/content/seed'
 import { publishSeedHomeOnce } from './model/home/seed'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { publishSeedNoteOnce } from './model/notes/seed'
+import { publishSeedProjectsOnce } from './model/projects/seed'
 
 /**
- * Publishes the seed content: the Profile, then Home (its page, scene,
- * projects and milestones). Run with `bunx convex run seed:publishSeedContent`;
+ * Publishes the seed content: the Profile, the nine projects (with the
+ * metrics their figures name), then Home (its page, scene and milestones). Run with `bunx convex run seed:publishSeedContent`;
  * each part does nothing once it has been published, so retries are safe.
  */
 export const publishSeedContent = internalMutation({
@@ -17,6 +18,7 @@ export const publishSeedContent = internalMutation({
   handler: async (ctx) => {
     const now = Date.now()
     await publishSeedProfileOnce(ctx, now)
+    await publishSeedProjectsOnce(ctx, now)
     await publishSeedHomeOnce(ctx, now)
     return null
   },

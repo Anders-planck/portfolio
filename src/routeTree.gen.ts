@@ -23,6 +23,10 @@ import { Route as Char123LocaleChar125AnteprimaRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125DemoRouteImport } from './routes/{-$locale}/demo'
 import { Route as CmsNoteIndexRouteImport } from './routes/cms/note/index'
 import { Route as CmsNoteKeyRouteImport } from './routes/cms/note/$key'
+import { Route as CmsProgettiIndexRouteImport } from './routes/cms/progetti/index'
+import { Route as CmsProgettiKeyRouteImport } from './routes/cms/progetti/$key'
+import { Route as Char123LocaleChar125LavoriIndexRouteImport } from './routes/{-$locale}/lavori/index'
+import { Route as Char123LocaleChar125LavoriSlugRouteImport } from './routes/{-$locale}/lavori/$slug'
 import { Route as Char123LocaleChar125NoteIndexRouteImport } from './routes/{-$locale}/note/index'
 import { Route as Char123LocaleChar125NoteSlugRouteImport } from './routes/{-$locale}/note/$slug'
 
@@ -101,6 +105,28 @@ const CmsNoteKeyRoute = CmsNoteKeyRouteImport.update({
   path: '/note/$key',
   getParentRoute: () => CmsRouteRoute,
 } as any)
+const CmsProgettiIndexRoute = CmsProgettiIndexRouteImport.update({
+  id: '/progetti/',
+  path: '/progetti/',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsProgettiKeyRoute = CmsProgettiKeyRouteImport.update({
+  id: '/progetti/$key',
+  path: '/progetti/$key',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const Char123LocaleChar125LavoriIndexRoute =
+  Char123LocaleChar125LavoriIndexRouteImport.update({
+    id: '/lavori/',
+    path: '/lavori/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125LavoriSlugRoute =
+  Char123LocaleChar125LavoriSlugRouteImport.update({
+    id: '/lavori/$slug',
+    path: '/lavori/$slug',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125NoteIndexRoute =
   Char123LocaleChar125NoteIndexRouteImport.update({
     id: '/note/',
@@ -128,8 +154,12 @@ export interface FileRoutesByFullPath {
   '/cms/': typeof CmsIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/cms/note/$key': typeof CmsNoteKeyRoute
+  '/cms/progetti/$key': typeof CmsProgettiKeyRoute
+  '/{-$locale}/lavori/$slug': typeof Char123LocaleChar125LavoriSlugRoute
   '/{-$locale}/note/$slug': typeof Char123LocaleChar125NoteSlugRoute
   '/cms/note/': typeof CmsNoteIndexRoute
+  '/cms/progetti/': typeof CmsProgettiIndexRoute
+  '/{-$locale}/lavori/': typeof Char123LocaleChar125LavoriIndexRoute
   '/{-$locale}/note/': typeof Char123LocaleChar125NoteIndexRoute
 }
 export interface FileRoutesByTo {
@@ -144,8 +174,12 @@ export interface FileRoutesByTo {
   '/cms': typeof CmsIndexRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/cms/note/$key': typeof CmsNoteKeyRoute
+  '/cms/progetti/$key': typeof CmsProgettiKeyRoute
+  '/{-$locale}/lavori/$slug': typeof Char123LocaleChar125LavoriSlugRoute
   '/{-$locale}/note/$slug': typeof Char123LocaleChar125NoteSlugRoute
   '/cms/note': typeof CmsNoteIndexRoute
+  '/cms/progetti': typeof CmsProgettiIndexRoute
+  '/{-$locale}/lavori': typeof Char123LocaleChar125LavoriIndexRoute
   '/{-$locale}/note': typeof Char123LocaleChar125NoteIndexRoute
 }
 export interface FileRoutesById {
@@ -163,8 +197,12 @@ export interface FileRoutesById {
   '/cms/': typeof CmsIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/cms/note/$key': typeof CmsNoteKeyRoute
+  '/cms/progetti/$key': typeof CmsProgettiKeyRoute
+  '/{-$locale}/lavori/$slug': typeof Char123LocaleChar125LavoriSlugRoute
   '/{-$locale}/note/$slug': typeof Char123LocaleChar125NoteSlugRoute
   '/cms/note/': typeof CmsNoteIndexRoute
+  '/cms/progetti/': typeof CmsProgettiIndexRoute
+  '/{-$locale}/lavori/': typeof Char123LocaleChar125LavoriIndexRoute
   '/{-$locale}/note/': typeof Char123LocaleChar125NoteIndexRoute
 }
 export interface FileRouteTypes {
@@ -183,8 +221,12 @@ export interface FileRouteTypes {
     | '/cms/'
     | '/{-$locale}/'
     | '/cms/note/$key'
+    | '/cms/progetti/$key'
+    | '/{-$locale}/lavori/$slug'
     | '/{-$locale}/note/$slug'
     | '/cms/note/'
+    | '/cms/progetti/'
+    | '/{-$locale}/lavori/'
     | '/{-$locale}/note/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -199,8 +241,12 @@ export interface FileRouteTypes {
     | '/cms'
     | '/{-$locale}'
     | '/cms/note/$key'
+    | '/cms/progetti/$key'
+    | '/{-$locale}/lavori/$slug'
     | '/{-$locale}/note/$slug'
     | '/cms/note'
+    | '/cms/progetti'
+    | '/{-$locale}/lavori'
     | '/{-$locale}/note'
   id:
     | '__root__'
@@ -217,8 +263,12 @@ export interface FileRouteTypes {
     | '/cms/'
     | '/{-$locale}/'
     | '/cms/note/$key'
+    | '/cms/progetti/$key'
+    | '/{-$locale}/lavori/$slug'
     | '/{-$locale}/note/$slug'
     | '/cms/note/'
+    | '/cms/progetti/'
+    | '/{-$locale}/lavori/'
     | '/{-$locale}/note/'
   fileRoutesById: FileRoutesById
 }
@@ -327,6 +377,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsNoteKeyRouteImport
       parentRoute: typeof CmsRouteRoute
     }
+    '/cms/progetti/': {
+      id: '/cms/progetti/'
+      path: '/progetti'
+      fullPath: '/cms/progetti/'
+      preLoaderRoute: typeof CmsProgettiIndexRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/progetti/$key': {
+      id: '/cms/progetti/$key'
+      path: '/progetti/$key'
+      fullPath: '/cms/progetti/$key'
+      preLoaderRoute: typeof CmsProgettiKeyRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/{-$locale}/lavori/': {
+      id: '/{-$locale}/lavori/'
+      path: '/lavori'
+      fullPath: '/{-$locale}/lavori/'
+      preLoaderRoute: typeof Char123LocaleChar125LavoriIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/lavori/$slug': {
+      id: '/{-$locale}/lavori/$slug'
+      path: '/lavori/$slug'
+      fullPath: '/{-$locale}/lavori/$slug'
+      preLoaderRoute: typeof Char123LocaleChar125LavoriSlugRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/note/': {
       id: '/{-$locale}/note/'
       path: '/note'
@@ -352,7 +430,9 @@ interface CmsRouteRouteChildren {
   CmsScenaRoute: typeof CmsScenaRoute
   CmsIndexRoute: typeof CmsIndexRoute
   CmsNoteKeyRoute: typeof CmsNoteKeyRoute
+  CmsProgettiKeyRoute: typeof CmsProgettiKeyRoute
   CmsNoteIndexRoute: typeof CmsNoteIndexRoute
+  CmsProgettiIndexRoute: typeof CmsProgettiIndexRoute
 }
 
 const CmsRouteRouteChildren: CmsRouteRouteChildren = {
@@ -363,7 +443,9 @@ const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsScenaRoute: CmsScenaRoute,
   CmsIndexRoute: CmsIndexRoute,
   CmsNoteKeyRoute: CmsNoteKeyRoute,
+  CmsProgettiKeyRoute: CmsProgettiKeyRoute,
   CmsNoteIndexRoute: CmsNoteIndexRoute,
+  CmsProgettiIndexRoute: CmsProgettiIndexRoute,
 }
 
 const CmsRouteRouteWithChildren = CmsRouteRoute._addFileChildren(
@@ -375,7 +457,9 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125AnteprimaRoute: typeof Char123LocaleChar125AnteprimaRoute
   Char123LocaleChar125DemoRoute: typeof Char123LocaleChar125DemoRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125LavoriSlugRoute: typeof Char123LocaleChar125LavoriSlugRoute
   Char123LocaleChar125NoteSlugRoute: typeof Char123LocaleChar125NoteSlugRoute
+  Char123LocaleChar125LavoriIndexRoute: typeof Char123LocaleChar125LavoriIndexRoute
   Char123LocaleChar125NoteIndexRoute: typeof Char123LocaleChar125NoteIndexRoute
 }
 
@@ -385,7 +469,9 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125AnteprimaRoute: Char123LocaleChar125AnteprimaRoute,
     Char123LocaleChar125DemoRoute: Char123LocaleChar125DemoRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+    Char123LocaleChar125LavoriSlugRoute: Char123LocaleChar125LavoriSlugRoute,
     Char123LocaleChar125NoteSlugRoute: Char123LocaleChar125NoteSlugRoute,
+    Char123LocaleChar125LavoriIndexRoute: Char123LocaleChar125LavoriIndexRoute,
     Char123LocaleChar125NoteIndexRoute: Char123LocaleChar125NoteIndexRoute,
   }
 

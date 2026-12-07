@@ -6,15 +6,14 @@ import {
 } from '@astryxdesign/core/SegmentedControl'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { useQuery } from '@tanstack/react-query'
 
 import { SaveStatus } from '../../entities/draft/save-status'
 import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
 import { toPublicationLabel } from '../../entities/note/to-publication-label'
-import {
-  type LinkableProject,
-  NoteEditor,
-} from '../../features/note-editor/note-editor'
+import { projectChoicesQueryOptions } from '../../entities/project/project-draft'
+import { NoteEditor } from '../../features/note-editor/note-editor'
 import { useNoteAutosave } from '../../features/note-editor/use-note-autosave'
 import { PublishNoteControls } from '../../features/publish-note/publish-note-controls'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -24,9 +23,6 @@ import { NoteStructure } from './note-structure'
 
 const NOTES_COPY = CMS_MESSAGES.notes
 const EDITOR_COPY = NOTES_COPY.editor
-
-// TODO(#17): the projects collection (ticket 09) fills this list.
-const LINKABLE_PROJECTS: readonly LinkableProject[] = []
 
 /**
  * One locale of a note: the form with its autosave, and beside it where the
@@ -51,6 +47,7 @@ export function NoteWorkspace({
     draft.savedAt,
   )
   const isEverythingSaved = saveState.kind === 'saved'
+  const projectChoices = useQuery(projectChoicesQueryOptions())
 
   return (
     <VStack gap={6}>
@@ -83,7 +80,7 @@ export function NoteWorkspace({
           <NoteEditor
             initialFields={draft.fields}
             initialContent={draft.content}
-            linkableProjects={LINKABLE_PROJECTS}
+            linkableProjects={projectChoices.data ?? []}
             onEdit={queueEdit}
           />
         </VStack>

@@ -103,4 +103,20 @@ export interface Messages {
     metricVerifiedAt: (date: string) => string
     metricUnavailable: string
   }
+  projects: {
+    /** The Lavori heading and browser tab title. */
+    title: string
+    /** The Lavori meta description. */
+    intro: string
+    /** GLOSSARY "Project kind", as a slab and a filter name it. */
+    kinds: {
+      work: string
+      'open-source': string
+      client: string
+      personal: string
+      prototype: string
+    }
+    /** GLOSSARY "Project stage". */
+    stages: { production: string; development: string; design: string }
+  }
 }

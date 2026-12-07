@@ -52,7 +52,8 @@ function toHomeSlabsFromSources(
   sources: HomeSources,
   rendering: HomeRendering,
 ): HomeSlab[] {
-  return [...sources.projects]
+  return sources.projects
+    .filter((project) => !project.fields.isHidden)
     .sort((first, second) => first.fields.order - second.fields.order)
     .slice(0, HOME_SLAB_COUNT)
     .map((project) => {

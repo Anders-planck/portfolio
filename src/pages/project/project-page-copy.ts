@@ -1,0 +1,199 @@
+import type { Locale } from '../../shared/i18n/locale'
+
+/**
+ * Copy only a project page shows that does not come from Convex (ADR 0013:
+ * it loads with the page's route chunk).
+ */
+export interface ProjectPageCopy {
+  breadcrumbLabel: string
+  /** The end of a period still going on: "mar 2026 — oggi". */
+  ongoing: string
+  /** The chapters' eyebrows, and the Block's face names for chapters 1–4. */
+  chapters: {
+    opening: string
+    problem: string
+    architecture: string
+    ai: string
+    limits: string
+    next: string
+  }
+  headings: { architecture: string; ai: string; limits: string }
+  aiInProduct: string
+  aiInDevelopment: string
+  /** In place of the product part of the AI section of a reserved project. */
+  aiProductReserved: string
+  learned: string
+  reservedNotice: { title: string; description: string }
+  links: { label: string; repo: string; npm: string; live: string }
+  /** "n / N": the project's place among the shown projects. */
+  position: (index: string, total: string) => string
+  statsLabel: string
+  /** Under a figure: when it was last checked. */
+  verifiedOn: (date: string) => string
+  openNext: (title: string) => string
+  allWork: string
+  previousProject: string
+  nextProject: string
+}
+
+export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
+  it: {
+    breadcrumbLabel: 'Percorso di navigazione',
+    ongoing: 'oggi',
+    chapters: {
+      opening: 'Apertura',
+      problem: 'Problema',
+      architecture: 'Architettura',
+      ai: 'AI',
+      limits: 'Limiti',
+      next: 'Prossimo',
+    },
+    headings: {
+      architecture: 'Come è fatto',
+      ai: 'Dove c’è l’AI, e dove no',
+      limits: 'Detto chiaro',
+    },
+    aiInProduct: 'Nel prodotto',
+    aiInDevelopment: 'Nello sviluppo',
+    aiProductReserved: 'Non ne parlo: riguarda il prodotto, che è riservato.',
+    learned: 'Cosa ho imparato',
+    reservedNotice: {
+      title: 'Progetto riservato',
+      description:
+        'Racconto come lo costruisco, non cosa fa: il prodotto resta riservato.',
+    },
+    links: {
+      label: 'Link del progetto',
+      repo: 'Repository',
+      npm: 'Pacchetto npm',
+      live: 'Sito online',
+    },
+    position: (index, total) => `${index} / ${total}`,
+    statsLabel: 'In breve',
+    verifiedOn: (date) => `verificato il ${date}`,
+    openNext: (title) => `Apri ${title} →`,
+    allWork: 'Tutti i lavori',
+    previousProject: 'Lavoro precedente',
+    nextProject: 'Lavoro successivo',
+  },
+  en: {
+    breadcrumbLabel: 'Breadcrumb',
+    ongoing: 'today',
+    chapters: {
+      opening: 'Opening',
+      problem: 'Problem',
+      architecture: 'Architecture',
+      ai: 'AI',
+      limits: 'Limits',
+      next: 'Next',
+    },
+    headings: {
+      architecture: 'How it is built',
+      ai: 'Where AI is, and where it is not',
+      limits: 'Plainly said',
+    },
+    aiInProduct: 'In the product',
+    aiInDevelopment: 'In development',
+    aiProductReserved:
+      'I do not talk about it: it concerns the product, which is reserved.',
+    learned: 'What I learned',
+    reservedNotice: {
+      title: 'Reserved project',
+      description:
+        'I tell how I build it, not what it does: the product stays reserved.',
+    },
+    links: {
+      label: 'Project links',
+      repo: 'Repository',
+      npm: 'npm package',
+      live: 'Live site',
+    },
+    position: (index, total) => `${index} / ${total}`,
+    statsLabel: 'At a glance',
+    verifiedOn: (date) => `checked on ${date}`,
+    openNext: (title) => `Open ${title} →`,
+    allWork: 'All work',
+    previousProject: 'Previous project',
+    nextProject: 'Next project',
+  },
+  fr: {
+    breadcrumbLabel: 'Fil d’Ariane',
+    ongoing: 'aujourd’hui',
+    chapters: {
+      opening: 'Ouverture',
+      problem: 'Problème',
+      architecture: 'Architecture',
+      ai: 'IA',
+      limits: 'Limites',
+      next: 'Suivant',
+    },
+    headings: {
+      architecture: 'Comment c’est fait',
+      ai: 'Où il y a de l’IA, et où il n’y en a pas',
+      limits: 'Dit clairement',
+    },
+    aiInProduct: 'Dans le produit',
+    aiInDevelopment: 'Dans le développement',
+    aiProductReserved:
+      'Je n’en parle pas : cela concerne le produit, qui est réservé.',
+    learned: 'Ce que j’ai appris',
+    reservedNotice: {
+      title: 'Projet réservé',
+      description:
+        'Je raconte comment je le construis, pas ce qu’il fait : le produit reste réservé.',
+    },
+    links: {
+      label: 'Liens du projet',
+      repo: 'Dépôt',
+      npm: 'Paquet npm',
+      live: 'Site en ligne',
+    },
+    position: (index, total) => `${index} / ${total}`,
+    statsLabel: 'En bref',
+    verifiedOn: (date) => `vérifié le ${date}`,
+    openNext: (title) => `Ouvrir ${title} →`,
+    allWork: 'Tous les projets',
+    previousProject: 'Projet précédent',
+    nextProject: 'Projet suivant',
+  },
+  de: {
+    breadcrumbLabel: 'Brotkrumennavigation',
+    ongoing: 'heute',
+    chapters: {
+      opening: 'Auftakt',
+      problem: 'Problem',
+      architecture: 'Architektur',
+      ai: 'KI',
+      limits: 'Grenzen',
+      next: 'Nächstes',
+    },
+    headings: {
+      architecture: 'So ist es gebaut',
+      ai: 'Wo KI im Spiel ist, und wo nicht',
+      limits: 'Klar gesagt',
+    },
+    aiInProduct: 'Im Produkt',
+    aiInDevelopment: 'In der Entwicklung',
+    aiProductReserved:
+      'Darüber spreche ich nicht: Es betrifft das Produkt, und das ist vertraulich.',
+    learned: 'Was ich gelernt habe',
+    reservedNotice: {
+      title: 'Vertrauliches Projekt',
+      description:
+        'Ich erzähle, wie ich es baue, nicht was es tut: Das Produkt bleibt vertraulich.',
+    },
+    links: {
+      label: 'Projektlinks',
+      repo: 'Repository',
+      npm: 'npm-Paket',
+      live: 'Live-Seite',
+    },
+    position: (index, total) => `${index} / ${total}`,
+    statsLabel: 'Auf einen Blick',
+    verifiedOn: (date) => `geprüft am ${date}`,
+    openNext: (title) => `${title} öffnen →`,
+    allWork: 'Alle Projekte',
+    previousProject: 'Voriges Projekt',
+    nextProject: 'Nächstes Projekt',
+  },
+}

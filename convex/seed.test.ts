@@ -16,7 +16,7 @@ async function readPublishedProfile(backend: ReturnType<typeof convexTest>) {
   return document?.collection === 'profile' ? document : null
 }
 
-test('the seed publishes the profile, then Home, once each', async () => {
+test('the seed publishes the profile, the projects, then Home, once each', async () => {
   const backend = convexTest(schema, modules)
   await backend.mutation(internal.seed.publishSeedContent, {})
   await backend.mutation(internal.seed.publishSeedContent, {})
@@ -32,6 +32,7 @@ test('the seed publishes the profile, then Home, once each', async () => {
   const releases = await backend.run((ctx) => ctx.db.query('releases').take(10))
   expect(releases.map((release) => release.note)).toEqual([
     'Profilo iniziale',
+    'Progetti iniziali',
     'Home iniziale',
   ])
 })
