@@ -15,7 +15,7 @@ import {
 import {
   createProjectDraft,
   deleteProjectDraft,
-  reorderProjectDrafts,
+  moveProjectDraft,
 } from './model/projects/manage'
 import { readProjectCards, readProjectPage } from './model/projects/read'
 import {
@@ -89,14 +89,20 @@ export const createProject = mutation({
   },
 })
 
-/** Puts the projects in the order of `keys` (every project once). */
-export const reorderProjects = mutation({
-  args: { keys: v.array(v.string()) },
-  returns: v.null(),
-  handler: async (ctx, { keys }) => {
+/** Moves a project one place up or down in the order as it is now. */
+export const moveProject = mutation({
+  args: {
+    key: v.string(),
+    direction: v.union(v.literal('up'), v.literal('down')),
+  },
+  returns: v.union(
+    v.object({ kind: v.literal('moved') }),
+    v.object({ kind: v.literal('not-found') }),
+    v.object({ kind: v.literal('at-edge') }),
+  ),
+  handler: async (ctx, { key, direction }) => {
     await requireOwner(ctx)
-    await reorderProjectDrafts(ctx, keys, Date.now())
-    return null
+    return moveProjectDraft(ctx, { key, direction }, Date.now())
   },
 })
 

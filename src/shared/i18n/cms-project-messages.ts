@@ -70,12 +70,16 @@ export const CMS_PROJECT_MESSAGES = {
     removeConfirm: 'Elimina il progetto',
     removeCancel: 'Annulla',
     removeLive:
-      'Il progetto è sul sito: nascondilo e pubblica prima di eliminarlo.',
+      'Il progetto è già pubblicato: non si elimina, nascondilo per toglierlo dal sito.',
+    removeLinked:
+      'Il progetto è collegato da una nota: toglilo dai progetti collegati della nota prima di eliminarlo.',
     removeFailed: 'Non riesco a eliminare il progetto: riprova.',
     reorderFailed: 'Non riesco a spostare il progetto: riprova.',
     hideFailed: 'Non riesco a cambiare la visibilità: riprova.',
     publishChanges: (count: string) => `Pubblica le modifiche · ${count}`,
     nothingToPublish: 'Niente da pubblicare',
+    leftOutTitle: 'Non pubblicati: prima va corretto',
+    leftOut: (title: string, blocks: string) => `${title} · ${blocks}`,
     homeNote:
       'La home mostra solo le prime lastre; le altre restano in Lavori. Quante, si cambia in Pagine e capitoli.',
   },

@@ -65,7 +65,7 @@ test('with no projects yet the list says so', async () => {
 })
 
 test('"Pubblica le modifiche" counts the projects not live as their draft is', async () => {
-  renderList(PROJECT_ROWS)
+  renderList(PROJECT_ROWS.map((row) => ({ ...row, blockCount: 0 })))
 
   expect(
     await screen.findByRole('button', { name: 'Pubblica le modifiche · 1' }),

@@ -43,34 +43,47 @@ export async function createProjectDraft(
   return { kind: 'created' }
 }
 
+/** A move: done, nothing there to move, or already at that end. */
+export type ProjectMove =
+  { kind: 'moved' } | { kind: 'not-found' } | { kind: 'at-edge' }
+
 /**
- * Gives the projects the order of `keys` (first = 1). Only the projects that
- * move are saved, so each gets a new draft revision. `keys` must name every
- * project once: anything else is a forged or stale call and throws.
+ * Moves a project one place up or down, from the order as it is now (not as
+ * the CMS last saw it, so two quick moves never undo each other). The
+ * projects are put in a clean 1..n order; only the ones that change place are
+ * saved, so each gets a new draft revision.
  */
-export async function reorderProjectDrafts(
+export async function moveProjectDraft(
   ctx: MutationCtx,
-  keys: readonly string[],
+  { key, direction }: { key: string; direction: 'up' | 'down' },
   now: number,
-) {
-  const projects = await ctx.db.query('projects').take(MAX_PROJECTS)
-  const isSameSet =
-    keys.length === projects.length &&
-    new Set(keys).size === keys.length &&
-    projects.every((project) => keys.includes(project.key))
-  if (!isSameSet) {
-    throw new ConvexError({ kind: 'invalid-project-order' })
+): Promise<ProjectMove> {
+  const projects = (await ctx.db.query('projects').take(MAX_PROJECTS)).sort(
+    (first, second) =>
+      first.order - second.order || first.key.localeCompare(second.key),
+  )
+  const index = projects.findIndex((project) => project.key === key)
+  if (index === -1) {
+    return { kind: 'not-found' }
   }
-  for (const project of projects) {
-    const order = keys.indexOf(project.key) + 1
-    if (project.order !== order) {
+  const target = index + (direction === 'up' ? -1 : 1)
+  const moved = projects[index]
+  const swapped = projects[target]
+  if (moved === undefined || swapped === undefined) {
+    return { kind: 'at-edge' }
+  }
+  projects[index] = swapped
+  projects[target] = moved
+  for (const [position, project] of projects.entries()) {
+    if (project.order !== position + 1) {
       await ctx.db.patch(project._id, {
-        order,
+        order: position + 1,
         revision: project.revision + 1,
         updatedAt: now,
       })
     }
   }
+  return { kind: 'moved' }
 }
 
 /** A delete: done, nothing there, or refused (live, or linked by a note). */

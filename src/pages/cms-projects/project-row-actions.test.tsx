@@ -32,7 +32,7 @@ function renderActions(rowIndex: number, isReorderEnabled = true) {
   )
 }
 
-test('moving a project down sends the whole new order', async () => {
+test('moving a project down asks the server to move that project down', async () => {
   renderActions(0)
 
   fireEvent.click(
@@ -40,10 +40,36 @@ test('moving a project down sends the whole new order', async () => {
   )
 
   await waitFor(() => {
-    expect(mutation).toHaveBeenCalledWith({ keys: ['madisoft', 'sdk'] })
+    expect(mutation).toHaveBeenCalledWith({
+      key: 'sdk',
+      direction: 'down',
+    })
   })
   expect(FIRST?.key).toBe('sdk')
   expect(SECOND?.key).toBe('madisoft')
+})
+
+test('moving a project up asks the server to move that project up', async () => {
+  renderActions(1)
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sposta su Gestionale' }),
+  )
+
+  await waitFor(() => {
+    expect(mutation).toHaveBeenCalledWith({ key: 'madisoft', direction: 'up' })
+  })
+})
+
+test('a move the server could not make says so', async () => {
+  mutation.mockResolvedValue({ kind: 'not-found' })
+  renderActions(0)
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Sposta giù SDK e-receipts' }),
+  )
+
+  expect(await screen.findByText(/Non riesco a spostare/)).toBeDefined()
 })
 
 test('the first project cannot move up and the last cannot move down', async () => {
@@ -91,6 +117,20 @@ test('hiding a project saves its draft with isHidden on', async () => {
   })
 })
 
+test('a project a note links is refused with the reason', async () => {
+  mutation.mockResolvedValue({ kind: 'linked' })
+  renderActions(0)
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Elimina SDK e-receipts' }),
+  )
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Elimina il progetto' }),
+  )
+
+  expect(await screen.findByText(/collegato da una nota/)).toBeDefined()
+})
+
 test('deleting asks first, and a project that is live is refused with the reason', async () => {
   mutation.mockResolvedValue({ kind: 'live' })
   renderActions(0)
@@ -104,7 +144,7 @@ test('deleting asks first, and a project that is live is refused with the reason
   )
 
   expect(
-    await screen.findByText(/Il progetto è sul sito: nascondilo/),
+    await screen.findByText(/già pubblicato: non si elimina/),
   ).toBeDefined()
   expect(mutation).toHaveBeenCalledWith({ key: 'sdk' })
 })

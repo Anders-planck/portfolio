@@ -235,30 +235,75 @@ describe('managing the set of projects (owner)', () => {
     ).rejects.toThrow()
   })
 
-  test('reordering moves only the projects that change place', async () => {
+  test('moving a project swaps it with its neighbour and saves only those two', async () => {
     const backend = await createSeededBackend()
     const before = await backend.query(api.projects.listProjects, {})
-    const keys = before.map((row) => row.key)
-    const [first, second, ...rest] = keys
+    const [first, second, third] = before
 
-    await backend.mutation(api.projects.reorderProjects, {
-      keys: [second, first, ...rest].filter((key) => key !== undefined),
+    expect(
+      await backend.mutation(api.projects.moveProject, {
+        key: second?.key ?? '',
+        direction: 'up',
+      }),
+    ).toEqual({ kind: 'moved' })
+
+    const after = await backend.query(api.projects.listProjects, {})
+    expect(after.slice(0, 3).map((row) => row.key)).toEqual([
+      second?.key,
+      first?.key,
+      third?.key,
+    ])
+    expect(after[2]?.revision).toBe(third?.revision)
+    expect(after[0]?.revision).toBe((second?.revision ?? 0) + 1)
+  })
+
+  test('two moves that arrive one after the other each act on the order as it is then', async () => {
+    const backend = await createSeededBackend()
+    const keys = (await backend.query(api.projects.listProjects, {})).map(
+      (row) => row.key,
+    )
+    const [first, second, third] = keys
+
+    await backend.mutation(api.projects.moveProject, {
+      key: first ?? '',
+      direction: 'down',
+    })
+    await backend.mutation(api.projects.moveProject, {
+      key: third ?? '',
+      direction: 'up',
     })
 
     const after = await backend.query(api.projects.listProjects, {})
-    expect(after.slice(0, 2).map((row) => row.key)).toEqual([second, first])
-    expect(after[2]?.revision).toBe(before[2]?.revision)
-    expect(after[0]?.revision).toBe((before[1]?.revision ?? 0) + 1)
+    expect(after.slice(0, 3).map((row) => row.key)).toEqual([
+      second,
+      third,
+      first,
+    ])
   })
 
-  test('a reorder that misses a project is refused', async () => {
+  test('a move past either end changes nothing, and an unknown project is not found', async () => {
     const backend = await createSeededBackend()
+    const [first] = await backend.query(api.projects.listProjects, {})
 
-    await expect(
-      backend.mutation(api.projects.reorderProjects, { keys: ['sdk'] }),
-    ).rejects.toThrow()
+    expect(
+      await backend.mutation(api.projects.moveProject, {
+        key: first?.key ?? '',
+        direction: 'up',
+      }),
+    ).toEqual({ kind: 'at-edge' })
+    expect(
+      await backend.mutation(api.projects.moveProject, {
+        key: 'nope',
+        direction: 'up',
+      }),
+    ).toEqual({ kind: 'not-found' })
+    expect((await backend.query(api.projects.listProjects, {}))[0]?.key).toBe(
+      first?.key,
+    )
   })
+})
 
+describe('deleting a project (owner)', () => {
   test('a published project cannot be deleted, hidden or not (the live page would lose its draft)', async () => {
     const backend = await createSeededBackend()
 
@@ -459,15 +504,14 @@ describe('notes and the projects they link', () => {
       ['nota-nascosto', 'comanda'],
       ['nota-niente', 'non-esiste'],
     ] as const) {
-      expect(await publishNote(key, [linked])).toMatchObject({
-        status: 'blocked',
-        findings: expect.arrayContaining([
-          expect.objectContaining({
-            rule: 'note-linked-project',
-            severity: 'block',
-          }),
-        ]),
-      })
+      const outcome = await publishNote(key, [linked])
+      const blockingRules =
+        outcome.status === 'blocked'
+          ? outcome.findings
+              .filter((finding) => finding.severity === 'block')
+              .map((finding) => finding.rule)
+          : []
+      expect(blockingRules).toEqual(['note-linked-project'])
     }
   })
 })

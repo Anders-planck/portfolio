@@ -193,7 +193,9 @@ describe('project page copy', () => {
       live: null,
     })
   })
+})
 
+describe('project page reserved copy and figures', () => {
   test('a reserved project tells its method only: no product AI, no links', () => {
     const page = expectReady(
       toProjectPage(

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import type { ProjectRow } from '../../entities/project/project-draft'
 import {
   filterRowsByKind,
+  toBlockedChangedRows,
   toKindsOfRows,
   toSelectionOfChangedRows,
 } from './project-rows'
@@ -44,6 +45,19 @@ test('the filter offers the kinds the rows have, in the given order', () => {
   expect(
     toKindsOfRows(ROWS, ['work', 'client', 'open-source', 'personal']),
   ).toEqual(['client', 'open-source', 'personal'])
+})
+
+test('a draft with blocking findings is left out of the publish and listed apart', () => {
+  const rows = [
+    ...ROWS,
+    createRow({ key: 'rotto', publication: 'changed', blockCount: 2 }),
+  ]
+
+  expect(toSelectionOfChangedRows(rows).map((entry) => entry.key)).toEqual([
+    'pizzeria',
+    'bussola',
+  ])
+  expect(toBlockedChangedRows(rows).map((row) => row.key)).toEqual(['rotto'])
 })
 
 test('publishing the changes takes the drafts not live as they are, at their revisions', () => {

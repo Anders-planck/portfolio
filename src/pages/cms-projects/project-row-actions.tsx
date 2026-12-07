@@ -7,20 +7,44 @@ import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import type { ProjectRow } from '../../entities/project/project-draft'
-import { toMovedItems } from '../../features/page-editor/to-moved-items'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
 /** What went wrong with the last action, to say next to the buttons. */
-type Problem = 'reorder' | 'hide' | 'remove' | 'live' | null
+type Problem = 'reorder' | 'hide' | 'remove' | 'live' | 'linked' | null
 
 const PROBLEM_TEXT = {
   reorder: LIST_COPY.reorderFailed,
   hide: LIST_COPY.hideFailed,
   remove: LIST_COPY.removeFailed,
   live: LIST_COPY.removeLive,
+  linked: LIST_COPY.removeLinked,
 } as const
+
+function RemoveDialog({
+  title,
+  isOpen,
+  onOpenChange,
+  onRemove,
+}: {
+  title: string
+  isOpen: boolean
+  onOpenChange: (isOpen: boolean) => void
+  onRemove: () => Promise<void>
+}) {
+  return (
+    <AlertDialog
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title={LIST_COPY.removeConfirmTitle(title)}
+      description={LIST_COPY.removeConfirmDescription}
+      actionLabel={LIST_COPY.removeConfirm}
+      cancelLabel={LIST_COPY.removeCancel}
+      onAction={onRemove}
+    />
+  )
+}
 
 /**
  * What the owner does to one project in the list: move it up or down (the
@@ -38,7 +62,7 @@ export function ProjectRowActions({
   rows: readonly ProjectRow[]
   isReorderEnabled: boolean
 }) {
-  const reorderProjects = useMutation(api.projects.reorderProjects)
+  const moveProject = useMutation(api.projects.moveProject)
   const saveDraft = useMutation(api.content.saveDraft)
   const deleteProject = useMutation(api.projects.deleteProject)
   const [problem, setProblem] = useState<Problem>(null)
@@ -49,9 +73,11 @@ export function ProjectRowActions({
   const move = async (step: -1 | 1) => {
     setProblem(null)
     try {
-      await reorderProjects({
-        keys: toMovedItems(rows, rowIndex, step).map((entry) => entry.key),
+      const outcome = await moveProject({
+        key: row.key,
+        direction: step === -1 ? 'up' : 'down',
       })
+      setProblem(outcome.kind === 'not-found' ? 'reorder' : null)
     } catch {
       setProblem('reorder')
     }
@@ -74,7 +100,11 @@ export function ProjectRowActions({
     setProblem(null)
     try {
       const outcome = await deleteProject({ key: row.key })
-      setProblem(outcome.kind === 'live' ? 'live' : null)
+      setProblem(
+        outcome.kind === 'live' || outcome.kind === 'linked'
+          ? outcome.kind
+          : null,
+      )
     } catch {
       setProblem('remove')
     }
@@ -115,14 +145,11 @@ export function ProjectRowActions({
           {PROBLEM_TEXT[problem]}
         </Text>
       )}
-      <AlertDialog
+      <RemoveDialog
+        title={title}
         isOpen={isConfirming}
         onOpenChange={setIsConfirming}
-        title={LIST_COPY.removeConfirmTitle(title)}
-        description={LIST_COPY.removeConfirmDescription}
-        actionLabel={LIST_COPY.removeConfirm}
-        cancelLabel={LIST_COPY.removeCancel}
-        onAction={remove}
+        onRemove={remove}
       />
     </VStack>
   )
