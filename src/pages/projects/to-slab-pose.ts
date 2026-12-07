@@ -12,13 +12,17 @@ const STEP_REM = 16
 const SINK_REM = 8
 const TURN_DEG = 24
 const MAX_TURN_DEG = 60
-const FADE_PER_STEP = 0.35
+/** Slabs up to this far from the middle are fully visible. */
+const SOLID_WITHIN = 1
+/** Past it, a slab is gone after this many more places. */
+const FADE_OVER = 1
 const CENTRED_WITHIN = 0.5
 
 /**
  * The pose of a slab `offset` places from the middle (negative: before it):
  * the row spreads sideways, sinks back and turns toward the middle, and
- * fades out a few places away. Written to the element, never through
+ * fades out between one and two places away (at rest a slab is solid or
+ * gone, never half faded, so its text keeps its contrast). Written to the element, never through
  * React state.
  */
 export function toSlabPose(offset: number): SlabPose {
@@ -29,7 +33,10 @@ export function toSlabPose(offset: number): SlabPose {
   )
   return {
     transform: `translate3d(${(offset * STEP_REM).toFixed(2)}rem, 0, ${(-distance * SINK_REM).toFixed(2)}rem) rotateY(${turn.toFixed(1)}deg)`,
-    opacity: Math.max(0, 1 - distance * FADE_PER_STEP),
+    opacity: Math.min(
+      1,
+      Math.max(0, 1 - (distance - SOLID_WITHIN) / FADE_OVER),
+    ),
     zIndex: Math.round(100 - distance * 10),
     isCentred: distance < CENTRED_WITHIN,
   }

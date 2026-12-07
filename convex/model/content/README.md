@@ -78,7 +78,7 @@ Every rule runs on the server: at publish, when a scheduled release comes due, i
 
 ## Pending rules
 
-- **Linked projects of a note** (TODO(#17)): when the projects collection lands (ticket 09), a publish rule blocks a note whose `linkedProjectKeys` name a project that does not exist. Until then the field is stored as picked.
+(A note's linked projects are checked against every project that exists, `RuleContext.projectKeys`; the project AI section rule reads each project's `aiProduct` and `aiDev` per locale, `aisectionrule.ts`.)
+
 - **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.
-- **Project AI section** (TODO(#17)): ticket 09 adds the `project` case to `toAiSectionsFromSnapshot` in `aisectionrule.ts` (it stops typechecking until then); the rule is already in `PUBLISH_RULES` and Regole.
 - **Unreviewed AI suggestions** (TODO(#23)): ticket 14 fills `unreviewedAiFields` in `readRuleContext` from its suggestions; `aireviewrule.ts` already blocks on them.

@@ -51,6 +51,8 @@ export function driveSlabGallery(
       slab.style.transform = pose.transform
       slab.style.opacity = String(pose.opacity)
       slab.style.zIndex = String(pose.zIndex)
+      // A slab that is gone is not clickable; the keyboard still reaches it.
+      slab.style.pointerEvents = pose.opacity === 0 ? 'none' : ''
       slab.dataset.centred = String(pose.isCentred)
     })
     const nearest = Math.round(position)
@@ -87,6 +89,7 @@ export function driveSlabGallery(
         slab.style.removeProperty('transform')
         slab.style.removeProperty('opacity')
         slab.style.removeProperty('z-index')
+        slab.style.removeProperty('pointer-events')
         slab.removeAttribute('data-centred')
       })
     },

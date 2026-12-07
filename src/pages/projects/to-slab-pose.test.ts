@@ -21,8 +21,13 @@ test('slabs either side spread out and turn toward the middle', () => {
 
 test('a slab far from the middle is faded out and not centred', () => {
   expect(toSlabPose(1).isCentred).toBe(false)
+  expect(toSlabPose(2).opacity).toBe(0)
   expect(toSlabPose(3).opacity).toBe(0)
-  expect(toSlabPose(2).opacity).toBeCloseTo(0.3)
+})
+
+test('a neighbour stays solid and one passing fades while it goes', () => {
+  expect(toSlabPose(1).opacity).toBe(1)
+  expect(toSlabPose(1.5).opacity).toBeCloseTo(0.5)
 })
 
 test('a slab turns no further than the limit', () => {

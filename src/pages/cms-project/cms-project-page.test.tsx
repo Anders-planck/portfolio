@@ -1,0 +1,115 @@
+// @vitest-environment happy-dom
+import { QueryClient } from '@tanstack/react-query'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+
+import {
+  PROJECT_CONTENT,
+  PROJECT_FIELDS,
+  PROJECT_ROWS,
+} from '../../entities/project/project.fixture'
+import {
+  type EditableProjectDraft,
+  projectChecksQueryOptions,
+  projectDraftQueryOptions,
+  projectRowsQueryOptions,
+} from '../../entities/project/project-draft'
+import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
+import { CmsProjectPage } from './cms-project-page'
+
+const mutation = vi.hoisted(() => vi.fn())
+vi.mock('convex/react', () => ({ useMutation: () => mutation }))
+
+// happy-dom rejects the `finished` promise of animations the locale switch
+// and the tab strip cancel; without Web Animations they do not animate.
+const animate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
+beforeAll(() => {
+  Object.defineProperty(Element.prototype, 'animate', {
+    value: undefined,
+    configurable: true,
+  })
+})
+afterAll(() => {
+  if (animate !== undefined) {
+    Object.defineProperty(Element.prototype, 'animate', animate)
+  }
+})
+
+beforeEach(() => {
+  mutation.mockReset()
+  mutation.mockResolvedValue({ savedAt: Date.now(), revision: 5 })
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+const DRAFT: EditableProjectDraft = {
+  collection: 'project',
+  fields: PROJECT_FIELDS,
+  content: PROJECT_CONTENT,
+  revision: 3,
+  savedAt: 1,
+}
+
+function renderEditor(key: string) {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(projectRowsQueryOptions().queryKey, PROJECT_ROWS)
+  queryClient.setQueryData(projectDraftQueryOptions(key, 'it').queryKey, DRAFT)
+  queryClient.setQueryData(projectChecksQueryOptions(key).queryKey, [])
+  return renderAtPath(
+    <CmsProjectPage projectKey={key} />,
+    `/cms/progetti/${key}`,
+    queryClient,
+  )
+}
+
+test('the editor opens the project with its tabs, checks and publish', async () => {
+  renderEditor('sdk')
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Expo Mutual TLS' }),
+  ).toBeDefined()
+  expect(screen.getByRole('tab', { name: 'Numeri' })).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Pubblica' })).toBeDefined()
+  expect(
+    screen.getByText('Nessun problema: il progetto si può pubblicare.'),
+  ).toBeDefined()
+})
+
+test('a key no project has says the project does not exist', async () => {
+  renderEditor('nope')
+
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Questo progetto non esiste',
+    }),
+  ).toBeDefined()
+})
+
+test('typing saves the draft after a pause, to that project and locale', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  renderEditor('sdk')
+
+  fireEvent.change(await screen.findByLabelText('Titolo'), {
+    target: { value: 'Nuovo titolo' },
+  })
+  await vi.advanceTimersByTimeAsync(2000)
+
+  expect(mutation).toHaveBeenCalledWith({
+    edit: {
+      collection: 'project',
+      key: 'sdk',
+      localeEdit: { locale: 'it', content: { title: 'Nuovo titolo' } },
+    },
+  })
+})

@@ -8,6 +8,7 @@ import { readReservedTermMatcher } from '../reserved/terms'
 import type { RuleSettings } from '../rules/apply'
 import { readRuleSettings } from '../rules/settings'
 import type { Locale } from './locales'
+import { MAX_PROJECTS } from './projectdraft'
 import { readPublishedSnapshot } from './pointers'
 import type { Snapshot } from './snapshot'
 
@@ -32,6 +33,9 @@ export interface RuleContext {
   metricKeys: ReadonlySet<string>
   noteSlugClaims: readonly NoteSlugClaim[]
   noteCount: number
+  /** The key of every project that exists (draft, live or hidden), so a note
+   * never links one that does not. */
+  projectKeys: ReadonlySet<string>
   /** Media the documents of the publish point at, by the id as written; a
    * missing or malformed id is absent. */
   media: ReadonlyMap<string, RuleMedia>
@@ -81,10 +85,12 @@ export async function readRuleContext(
 ): Promise<RuleContext> {
   const metrics = await ctx.db.query('metrics').take(MAX_METRICS)
   const notes = await readNoteDrafts(ctx)
+  const projects = await ctx.db.query('projects').take(MAX_PROJECTS)
   return {
     metricKeys: new Set(metrics.map((metric) => metric.key)),
     noteSlugClaims: await readNoteSlugClaims(ctx, notes),
     noteCount: notes.length,
+    projectKeys: new Set(projects.map((project) => project.key)),
     media: await readRuleMedia(ctx, snapshots),
     reservedTerms: await readReservedTermMatcher(ctx),
     ruleSettings: await readRuleSettings(ctx),

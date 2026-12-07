@@ -38,6 +38,7 @@ export function noteRule(
       : []),
     ...findSlugFindings(snapshot, context),
     ...findTitleFindings(snapshot),
+    ...findLinkedProjectFindings(snapshot, context),
     ...snapshot.content.flatMap(({ locale, body }) =>
       findBodyFindings({ locale, body }, context),
     ),
@@ -78,6 +79,22 @@ function findSlugFindings(
           'slug',
           null,
           'Another note uses this slug',
+        ),
+      ]
+    : []
+}
+
+function findLinkedProjectFindings(
+  { fields }: NoteSnapshot,
+  context: RuleContext,
+): NoteFinding[] {
+  return fields.linkedProjectKeys.some((key) => !context.projectKeys.has(key))
+    ? [
+        toBlockingFinding(
+          'note-linked-project',
+          'linkedProjectKeys',
+          null,
+          'A linked project does not exist',
         ),
       ]
     : []

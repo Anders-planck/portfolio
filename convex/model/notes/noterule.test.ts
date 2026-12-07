@@ -12,17 +12,24 @@ const CONTEXT = toRuleContext({
     { key: 'note-b', slug: 'altra-nota' },
   ],
   noteCount: 2,
+  projectKeys: new Set(['sdk', 'expo']),
 })
 
 function toNote({
   slug = 'review-agenti',
   body = 'Testo.',
   title = 'Titolo',
-}: { slug?: string; body?: string; title?: string } = {}): Snapshot {
+  linkedProjectKeys = [],
+}: {
+  slug?: string
+  body?: string
+  title?: string
+  linkedProjectKeys?: string[]
+} = {}): Snapshot {
   return {
     collection: 'note',
     key: 'note-a',
-    fields: { slug, topic: 'ai', linkedProjectKeys: [] },
+    fields: { slug, topic: 'ai', linkedProjectKeys },
     content: [{ locale: 'it', title, summary: 'Sintesi.', body }],
   }
 }
@@ -37,6 +44,15 @@ function rulesOf(snapshot: Snapshot) {
 
 test('a note the site can show has no findings', () => {
   expect(noteRule(toNote(), CONTEXT)).toEqual([])
+})
+
+test('a note may link the projects that exist and no others', () => {
+  expect(
+    noteRule(toNote({ linkedProjectKeys: ['sdk', 'expo'] }), CONTEXT),
+  ).toEqual([])
+  expect(rulesOf(toNote({ linkedProjectKeys: ['sdk', 'sparito'] }))).toEqual([
+    { rule: 'note-linked-project', severity: 'block', locale: null },
+  ])
 })
 
 test('a slug must be lowercase words joined by hyphens', () => {

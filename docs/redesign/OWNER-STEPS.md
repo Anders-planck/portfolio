@@ -47,6 +47,8 @@ The five storage values are all-or-none: with only some set, Media refuses to lo
 
 ## Later tickets
 
+- **Content of the nine projects (ticket 09).** The seed leaves these empty or out on purpose; the CMS (Progetti) shows them as missing until written: "Cosa ho imparato" for every project (the mockups only had the placeholder "[Due o tre righe tue.]"); the pizzeria's client need; LECO's users; the links (repo, npm, live) of each project; and the numbers (add each metric in Fonti, then reference it as `{{m:key}}` in "In breve" and the copy; the seed has none that the mockups do not source). Translations (EN, FR, ES) fall back to Italian until written.
+
 - **`SITE_ORIGIN` (with the production domain).** Set the Worker var `SITE_ORIGIN` to the bare production origin (e.g. `https://example.com`, no path or trailing slash), in `wrangler.jsonc` `vars` or the Cloudflare dashboard. Until it is set, canonical, hreflang and `og:url` use the request's own origin and every page carries `noindex`; once set, they point at it and only that host is indexed (`*.workers.dev` previews stay `noindex`). Read by `src/shared/config/env.ts` (ticket 06).
 
 - **`RESERVED_TERMS_SALT` (set on the cloud dev deployment by the parent session).** Each deployment gets its own random value of at least 32 bytes (production with its deployment); the owner then enters the reserved terms in Regole on that deployment, since the stored hashes depend on the salt.

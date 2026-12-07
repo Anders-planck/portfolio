@@ -9,6 +9,7 @@ export function toRuleContext(
     metricKeys: new Set(),
     noteSlugClaims: [],
     noteCount: 0,
+    projectKeys: new Set(),
     media: new Map(),
     reservedTerms: NO_RESERVED_TERMS,
     ruleSettings: new Map(),
