@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { findBlock, findFrontFace, WIDE } from './immersive-stage.fixture'
 import { createUniqueWord } from './unique-word.fixture'
 
 // Publishing changes what Home shows, so these tests run one after another,
@@ -244,20 +245,26 @@ async function publishBlockSize(page: Page, size: 'Medio' | 'Grande') {
   await publish(page)
 }
 
+async function readFrontFaceWidth(page: Page) {
+  await page.setViewportSize(WIDE)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  const box = await findFrontFace(page).boundingBox()
+  if (box === null) {
+    throw new Error('the front face is not on screen')
+  }
+  return box.width
+}
+
 test('a scene setting is saved, published and shown on Home', async ({
   ownerPage,
 }) => {
-  const largeBlock = ownerPage
-    .getByRole('group', { name: 'Blocco' })
-    .locator('.h-96')
+  const mediumWidth = await readFrontFaceWidth(ownerPage)
 
   await publishBlockSize(ownerPage, 'Grande')
-  await ownerPage.setViewportSize({ width: 1280, height: 720 })
-  await ownerPage.goto('/')
-  await expect(largeBlock).toHaveCount(1)
+  expect(await readFrontFaceWidth(ownerPage)).toBeGreaterThan(mediumWidth)
 
   // Put Home back as it was.
   await publishBlockSize(ownerPage, 'Medio')
-  await ownerPage.goto('/')
-  await expect(largeBlock).toHaveCount(0)
+  expect(await readFrontFaceWidth(ownerPage)).toBeCloseTo(mediumWidth, 0)
 })

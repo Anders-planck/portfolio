@@ -22,7 +22,9 @@ export function CtaListEditor({
   onChange: (ctas: Cta[]) => void
 }) {
   // Rows have no id in the saved list, so each gets one here: a row keeps its
-  // inputs (and their focus) while the rows around it come and go.
+  // inputs (and their focus) while the rows around it come and go. The list
+  // changes only through this editor; the CMS remounts it when the draft or
+  // the locale changes, which draws fresh ids.
   const [rowIds, setRowIds] = useState(() =>
     ctas.map(() => crypto.randomUUID()),
   )
