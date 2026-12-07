@@ -56,6 +56,12 @@ const TILT_CLASSES: Record<BlockSettings['tiltDeg'], string> = {
 /** The turns away of the face behind the Block. */
 const OPPOSITE_FACE_STEP = 2
 
+function isFaceBehind(frontFaceIndex: number, faceIndex: number) {
+  return (
+    Math.abs(toTurnStepToFace(frontFaceIndex, faceIndex)) === OPPOSITE_FACE_STEP
+  )
+}
+
 /** What makes the faces buttons: pressing one turns it to the front. */
 export interface BlockFacePress {
   frontFaceIndex: number
@@ -138,9 +144,7 @@ export function BlockShape({
                 // The face behind the Block is out of sight: no tab stop (the
                 // arrow keys and a press still reach it).
                 tabIndex={
-                  Math.abs(
-                    toTurnStepToFace(facePress.frontFaceIndex, faceIndex),
-                  ) === OPPOSITE_FACE_STEP
+                  isFaceBehind(facePress.frontFaceIndex, faceIndex)
                     ? -1
                     : undefined
                 }

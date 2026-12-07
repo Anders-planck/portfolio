@@ -245,15 +245,20 @@ async function publishBlockSize(page: Page, size: 'Medio' | 'Grande') {
   await publish(page)
 }
 
+/** The front face's width once the Block has stopped easing into its pose. */
 async function readFrontFaceWidth(page: Page) {
   await page.setViewportSize(WIDE)
   await page.goto('/')
   await expect(findBlock(page)).toBeVisible()
-  const box = await findFrontFace(page).boundingBox()
-  if (box === null) {
-    throw new Error('the front face is not on screen')
-  }
-  return box.width
+  let width = 0
+  await expect
+    .poll(async () => {
+      const previous = width
+      width = (await findFrontFace(page).boundingBox())?.width ?? 0
+      return width > 0 && width === previous
+    })
+    .toBe(true)
+  return width
 }
 
 test('a scene setting is saved, published and shown on Home', async ({
