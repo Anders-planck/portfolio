@@ -12,11 +12,6 @@ import type {
 
 type ProjectSnapshot = SnapshotOf<'project'>
 
-/** The copy of a project, field by field in the asked locales. */
-function pickCopy(project: ProjectSnapshot, rendering: HomeRendering) {
-  return pickProjectContent(project.content, rendering.locales)
-}
-
 /** The projects the site shows, in project order: hidden ones are left out. */
 function listShownProjects(
   projects: readonly ProjectSnapshot[],
@@ -36,7 +31,10 @@ export function toProjectCards(
   rendering: HomeRendering,
 ): ProjectCard[] {
   return listShownProjects(projects).map((project) => {
-    const { content: copy } = pickCopy(project, rendering)
+    const { content: copy } = pickProjectContent(
+      project.content,
+      rendering.locales,
+    )
     return {
       key: project.key,
       title: renderProse(copy.title, rendering),
@@ -54,7 +52,10 @@ function toNeighbour(
   project: ProjectSnapshot,
   rendering: HomeRendering,
 ): ProjectNeighbour {
-  const { content: copy } = pickCopy(project, rendering)
+  const { content: copy } = pickProjectContent(
+    project.content,
+    rendering.locales,
+  )
   return {
     key: project.key,
     title: renderProse(copy.title, rendering),
@@ -140,7 +141,10 @@ export function toProjectPage(
   if (project === undefined) {
     return { status: 'missing' }
   }
-  const { content: copy, usedLocales } = pickCopy(project, rendering)
+  const { content: copy, usedLocales } = pickProjectContent(
+    project.content,
+    rendering.locales,
+  )
   const { fields } = project
   const isReserved = fields.visibility === 'reserved'
   return {

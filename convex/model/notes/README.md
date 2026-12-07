@@ -23,4 +23,4 @@ The `note` collection of the content store (ADR 0003): articles in Markdown with
 - "Next" is the next older **published** note: unpublished notes are never read by the site.
 - The slug is shared by every locale (`/note/<slug>`); the key never changes. Per-locale slugs (resolution 19) are deferred to ticket 16 (#25).
 - The key is an editor-made id: `createNote` and `saveDraft` both refuse any other through `createNoteDraft`. Reads list at most `MAX_NOTES` notes, and that cap is never passed: `createNote` returns `limit-reached` and a publish past it is blocked.
-- Linked project keys must name a project that is live and shown (counting the projects of the same publish): the `note-linked-project` rule blocks the publish otherwise (`noterule.ts`, `RuleContext.projectKeys`).
+- Linked project keys must name a project that is live and shown (counting the projects of the same publish): the `note-linked-project` rule blocks the publish otherwise (`noterule.ts`, `RuleContext.shownProjectKeys`).

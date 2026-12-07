@@ -230,7 +230,7 @@ export function toProjectFields(stored: StoredProjectFields): ProjectFields {
 
 /** A stored locale record with the defaults of the fields it lacks. */
 export function toProjectContentRecord<
-  Record extends StoredProjectContentFields,
->(stored: Record): Record & ProjectContentFields {
+  Stored extends StoredProjectContentFields,
+>(stored: Stored): Stored & ProjectContentFields {
   return { ...EMPTY_PROJECT_CONTENT_FIELDS, ...stored }
 }

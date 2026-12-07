@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { EMPTY_PROJECT_CONTENT_FIELDS } from '../content/project'
 import {
   createMilestone,
   createProfile,
@@ -61,6 +62,37 @@ test('the gallery shows the first five projects in project order', () => {
   expect(
     section.kind === 'projects' && section.slabs.map((slab) => slab.key),
   ).toEqual(['pa', 'pb', 'pc', 'pd', 'pe'])
+})
+
+test('a slab takes each field from the first asked locale that wrote it, as Lavori does', () => {
+  const project = createProject('pa', 1)
+  const partial = {
+    ...project,
+    content: [
+      ...project.content,
+      {
+        ...EMPTY_PROJECT_CONTENT_FIELDS,
+        locale: 'en' as const,
+        title: 'Title',
+      },
+    ],
+  }
+  const section = toHomeSection(
+    'projects',
+    {
+      sources: createSources({ projects: [partial] }),
+      profile: createProfile(),
+      faces: [],
+      points: [],
+    },
+    { ...ITALIAN_RENDERING, locales: ['en', 'it'] },
+  )
+
+  const slab = section.kind === 'projects' ? section.slabs[0] : undefined
+  expect([textOf(slab?.title ?? []), textOf(slab?.line ?? [])]).toEqual([
+    'Title',
+    'Line pa',
+  ])
 })
 
 test('the timeline is chronological, a year-only step first in its year, ties by key', () => {

@@ -6,7 +6,7 @@ import {
 
 type ContentRecord = ProjectContentFields & { locale: Locale }
 
-function isWritten(value: string | readonly unknown[]): boolean {
+function isWritten(value: string | readonly (string | object)[]): boolean {
   return typeof value === 'string' ? value.trim() !== '' : value.length > 0
 }
 

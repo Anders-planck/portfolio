@@ -2,6 +2,7 @@ import type { MonthOfYear } from '../content/milestone'
 import type { ChapterSource } from '../content/page'
 import type { SnapshotOf } from '../content/snapshot'
 import { isSafeHref } from '../notes/inline'
+import { pickProjectContent } from '../projects/pick'
 import {
   type HomeRendering,
   type HomeSources,
@@ -31,10 +32,10 @@ export function toHomeFaces(
   const labels = pickFirstTranslation(scene.content, rendering.locales)
   return scene.fields.faces.map((face) => {
     const project = projects.find((entry) => entry.key === face.projectKey)
-    const projectCopy =
+    const projectTitle =
       project === undefined
         ? null
-        : pickFirstTranslation(project.content, rendering.locales)
+        : pickProjectContent(project.content, rendering.locales).content.title
     const label =
       labels?.faces.find((entry) => entry.faceKey === face.key)?.label ?? ''
     return {
@@ -43,7 +44,7 @@ export function toHomeFaces(
       year: face.year,
       colorToken: project?.fields.colorToken ?? FACE_FALLBACK_COLOR,
       projectTitle:
-        projectCopy === null ? null : renderProse(projectCopy.title, rendering),
+        projectTitle === null ? null : renderProse(projectTitle, rendering),
     }
   })
 }
@@ -57,11 +58,14 @@ function toHomeSlabsFromSources(
     .sort((first, second) => first.fields.order - second.fields.order)
     .slice(0, HOME_SLAB_COUNT)
     .map((project) => {
-      const copy = pickFirstTranslation(project.content, rendering.locales)
+      const { content: copy } = pickProjectContent(
+        project.content,
+        rendering.locales,
+      )
       return {
         key: project.key,
-        title: renderProse(copy?.title ?? '', rendering),
-        line: renderProse(copy?.line ?? '', rendering),
+        title: renderProse(copy.title, rendering),
+        line: renderProse(copy.line, rendering),
         kind: project.fields.kind,
         colorToken: project.fields.colorToken,
       }
