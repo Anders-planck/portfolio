@@ -2,14 +2,12 @@ import { Section } from '@astryxdesign/core/Section'
 import { TextInput } from '@astryxdesign/core/TextInput'
 
 import type { ProjectStat } from '../../entities/project/project-draft'
+import { MAX_PROJECT_LIST_ITEMS } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { ListEditor } from './list-editor'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
-
-/** The most "In breve" numbers a project holds (the draft save's limit). */
-const MAX_STATS = 8
 
 /**
  * Numeri: the "In breve" figures. A value is a `{{m:key}}` reference to a
@@ -22,7 +20,7 @@ export function StatsTab({ content, onContentChange }: ProjectTabProps) {
         title={FIELD_COPY.statsTitle}
         description={FIELD_COPY.statsHelp}
         items={content.stats}
-        maxItems={MAX_STATS}
+        maxItems={MAX_PROJECT_LIST_ITEMS}
         emptyText={FIELD_COPY.statsEmpty}
         addLabel={FIELD_COPY.addStat}
         toRemoveLabel={(stat) =>

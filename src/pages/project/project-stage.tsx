@@ -5,7 +5,10 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { useMemo } from 'react'
 
 import { usePlainText } from '../../entities/metric/use-plain-text'
-import type { ProjectView } from '../../entities/project/project-query-options'
+import type {
+  ProjectView,
+  ReadyProject,
+} from '../../entities/project/project-query-options'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -45,7 +48,7 @@ function toChapters({
   copy,
   toText,
 }: {
-  project: Extract<ProjectView, { status: 'ready' }>
+  project: ReadyProject
   locale: Locale
   copy: ProjectPageCopy
   toText: ReturnType<typeof usePlainText>

@@ -1,22 +1,14 @@
 import { toPlainTextFromRenderedText } from '../../entities/metric/to-plain-text-from-rendered-text'
+import { PROJECT_KINDS } from '../../entities/project/project-options'
 import type {
   ProjectCard,
   ProjectKind,
 } from '../../entities/project/project-query-options'
 import type { SlabGalleryItem } from './slab-gallery'
 
-/** The kinds in the order the filter lists them. */
-export const PROJECT_KIND_ORDER: readonly ProjectKind[] = [
-  'work',
-  'client',
-  'open-source',
-  'personal',
-  'prototype',
-]
-
 /** The kinds the shown projects have, in filter order. */
 export function toKindsPresent(cards: readonly ProjectCard[]): ProjectKind[] {
-  return PROJECT_KIND_ORDER.filter((kind) =>
+  return PROJECT_KINDS.filter((kind) =>
     cards.some((card) => card.kind === kind),
   )
 }

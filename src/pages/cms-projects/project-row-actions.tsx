@@ -7,7 +7,7 @@ import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import type { ProjectRow } from '../../entities/project/project-draft'
-import { toMovedChapters } from '../../features/page-editor/to-moved-chapters'
+import { toMovedItems } from '../../features/page-editor/to-moved-items'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
@@ -50,7 +50,7 @@ export function ProjectRowActions({
     setProblem(null)
     try {
       await reorderProjects({
-        keys: toMovedChapters(rows, rowIndex, step).map((entry) => entry.key),
+        keys: toMovedItems(rows, rowIndex, step).map((entry) => entry.key),
       })
     } catch {
       setProblem('reorder')

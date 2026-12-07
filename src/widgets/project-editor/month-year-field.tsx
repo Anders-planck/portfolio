@@ -6,6 +6,9 @@ import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
 
+/** The years the period fields accept. */
+const FIRST_YEAR = 1990
+const LAST_YEAR = 2099
 const NO_MONTH = ''
 const MONTH_OPTIONS = [
   { value: NO_MONTH, label: FIELD_COPY.noMonth },
@@ -39,8 +42,8 @@ export function MonthYearField({
       <NumberInput
         label={`${label} · ${FIELD_COPY.year}`}
         value={value.year}
-        min={1990}
-        max={2099}
+        min={FIRST_YEAR}
+        max={LAST_YEAR}
         onChange={(year) => {
           onChange({ ...value, year })
         }}

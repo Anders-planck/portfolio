@@ -9,6 +9,10 @@ export const PROJECT_KINDS = [
   'prototype',
 ] as const satisfies readonly ProjectFields['kind'][]
 
+/** The most items a project's lists hold (stats, architecture steps, limits);
+ * mirrors the draft save's limit in the backend. */
+export const MAX_PROJECT_LIST_ITEMS = 8
+
 export const PROJECT_STAGES = [
   'production',
   'development',

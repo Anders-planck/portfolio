@@ -15,7 +15,7 @@ import {
 } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { ChapterEditor, type ChapterLimits } from './chapter-editor'
-import { toMovedChapters } from './to-moved-chapters'
+import { toMovedItems } from './to-moved-items'
 import { toScrollRangePercents } from './to-scroll-range-percents'
 
 const PAGES_COPY = CMS_HOME_MESSAGES.pages
@@ -98,7 +98,7 @@ export function PageEditor({
           }}
           onMove={(step) => {
             const position = chapterIndex + step
-            editChapters(toMovedChapters(chapters, chapterIndex, step))
+            editChapters(toMovedItems(chapters, chapterIndex, step))
             setMovedAnnouncement(
               PAGES_COPY.moved(
                 PAGES_COPY.chapterHeading(

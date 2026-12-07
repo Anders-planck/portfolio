@@ -7,14 +7,12 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 
 import type { ProjectArchitectureStep } from '../../entities/project/project-draft'
+import { MAX_PROJECT_LIST_ITEMS } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { ListEditor } from './list-editor'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
-
-/** The most steps or limits a project holds (the draft save's limit). */
-const MAX_LIST_ITEMS = 8
 
 function LimitsList({
   limits,
@@ -27,7 +25,7 @@ function LimitsList({
     <ListEditor<string>
       title={FIELD_COPY.limitsTitle}
       items={limits}
-      maxItems={MAX_LIST_ITEMS}
+      maxItems={MAX_PROJECT_LIST_ITEMS}
       emptyText={FIELD_COPY.limitsEmpty}
       addLabel={FIELD_COPY.addLimit}
       toRemoveLabel={(limit) =>
@@ -77,7 +75,7 @@ export function ChaptersTab({ content, onContentChange }: ProjectTabProps) {
         <ListEditor<ProjectArchitectureStep>
           title={FIELD_COPY.stepTitle}
           items={content.architecture}
-          maxItems={MAX_LIST_ITEMS}
+          maxItems={MAX_PROJECT_LIST_ITEMS}
           emptyText={FIELD_COPY.stepsEmpty}
           addLabel={FIELD_COPY.addStep}
           toRemoveLabel={(step) =>
