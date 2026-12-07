@@ -51,6 +51,64 @@ describe('a reserved term is found in text written differently', () => {
   })
 })
 
+describe('a term fused into a longer token is found', () => {
+  test.each([
+    ['a domain', 'https://www.quuxbrandcloud.example/app'],
+    ['a hashtag', 'Shipping today #quuxbrandlove'],
+    ['camel case', 'MyQuuxbrandcloudApp'],
+    ['digits next to it', 'quuxbrand2024 and v2quuxbrand'],
+  ])('%s', (_case, text) => {
+    expect(isFoundIn('Quuxbrand', text)).toBe(true)
+  })
+
+  test('a short term is never found inside a longer word', () => {
+    expect(isFoundIn('zorp', 'a zorpedo and zorps')).toBe(true)
+    expect(isFoundIn('zorp', 'azorpedo')).toBe(false)
+    expect(isFoundIn('zorp', 'quuxzorpbrand')).toBe(false)
+  })
+
+  test('a word is not found inside text that merely resembles part of it', () => {
+    expect(isFoundIn('quuxbrand', 'quuxbran and uxbrand')).toBe(false)
+  })
+})
+
+describe('invisible and look-alike characters do not hide a term', () => {
+  test.each([
+    ['a Hangul filler', 'quux\u3164brand'],
+    ['a halfwidth Hangul filler', 'quux\uFFA0brand'],
+    ['a Hangul choseong filler', 'quux\u115Fbrand'],
+    ['a Hangul jungseong filler', 'quux\u1160brand'],
+    ['a variation selector', 'quux\uFE0Fbrand'],
+    ['a combining grapheme joiner', 'quux\u034Fbrand'],
+    ['a Khmer inherent vowel', 'quux\u17B4brand'],
+    ['a Cyrillic soft sign', 'quuxЬrand'],
+    ['a Cyrillic shha', 'ZorpһQ'],
+  ])('%s', (_case, text) => {
+    expect(
+      isFoundIn(text.startsWith('Zorp') ? 'ZorphQ' : 'quuxbrand', text),
+    ).toBe(true)
+  })
+
+  test('a final sigma reads as the same letter as a medial one', () => {
+    expect(isFoundIn('quuxbrando', 'quuxbrandσ')).toBe(true)
+    expect(isFoundIn('quuxbrandc', 'quuxbrandς')).toBe(true)
+  })
+})
+
+describe('the stemmer keeps short words apart', () => {
+  test('a term that would stem to three letters keeps its last vowel', () => {
+    expect(isFoundIn('quua', 'a quua here')).toBe(true)
+    expect(isFoundIn('quua', 'quuo')).toBe(false)
+    expect(isFoundIn('quua', 'quue')).toBe(false)
+    expect(toForm('quua')).toBe('quua')
+  })
+
+  test('longer words still lose their endings', () => {
+    expect(toForm('quuxbrando')).toBe(toForm('quuxbrand'))
+    expect(isFoundIn('quuxbrand', 'i quuxbrandi')).toBe(true)
+  })
+})
+
 describe('text without the term is left alone', () => {
   test('a word that only contains the term is not the term', () => {
     expect(isFoundIn('quux', 'a quuxbrand logo')).toBe(false)

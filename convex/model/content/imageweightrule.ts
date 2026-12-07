@@ -25,7 +25,7 @@ export function imageWeightRule(snapshot: Snapshot, context: RuleContext) {
         severity: 'warn' as const,
         field,
         locale,
-        message: `"${media.fileName}" weighs over ${String(HEAVY_IMAGE_BYTES)} bytes`,
+        message: `This image weighs over ${String(HEAVY_IMAGE_BYTES)} bytes`,
       },
     ]
   })

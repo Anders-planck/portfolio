@@ -69,10 +69,22 @@ export function runPublishRules(
       context.ruleSettings,
     ).map((finding) => ({
       ...finding,
+      message: toSafeMessage(finding.message, context),
       collection: snapshot.collection,
       key: snapshot.key,
     })),
   )
+}
+
+/**
+ * A message that echoes the written text (a placeholder, a metric key) may
+ * echo a reserved term with it; such a message is replaced, so no finding
+ * shown or stored ever holds one (ADR 0009).
+ */
+function toSafeMessage(message: string, { reservedTerms }: RuleContext) {
+  return reservedTerms.hasTermIn(message)
+    ? 'This field has a problem; see the rule'
+    : message
 }
 
 export function hasBlockingFinding(findings: DocumentFinding[]) {

@@ -41,7 +41,7 @@ export function mediaRule(
         toFinding(
           'wrong-media-kind',
           reference,
-          `"${media.fileName}" is not ${reference.expectedKind === 'file' ? 'a PDF' : 'an image'}`,
+          `This media is not ${reference.expectedKind === 'file' ? 'a PDF' : 'an image'}`,
         ),
       ]
     }
@@ -65,7 +65,7 @@ function findMissingAlt(
       ...toFinding(
         'missing-alt',
         reference,
-        `"${media.fileName}" has no alt text in this locale`,
+        'This image has no alt text in this locale',
       ),
       locale,
     }))

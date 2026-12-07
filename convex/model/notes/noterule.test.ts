@@ -115,3 +115,16 @@ test('other collections are not this rule’s business', () => {
   }
   expect(noteRule(profile, CONTEXT)).toEqual([])
 })
+
+test('slug findings never repeat the slug, which may hold a reserved term', () => {
+  const findings = [
+    ...noteRule(toNote({ slug: 'Quuxbrand Wow' }), CONTEXT),
+    ...noteRule(toNote({ slug: 'quuxbrand' }), {
+      ...CONTEXT,
+      noteSlugClaims: [{ key: 'other', slug: 'quuxbrand' }],
+    }),
+  ]
+
+  expect(findings.length).toBeGreaterThan(1)
+  expect(JSON.stringify(findings).toLowerCase()).not.toContain('quux')
+})

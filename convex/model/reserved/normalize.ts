@@ -11,8 +11,25 @@ export const MAX_TERM_WORDS = 4
 /** A one-character term would be found in almost any text. */
 const MIN_TERM_LENGTH = 2
 
-/** Stemming never cuts a word below this, so short words stay apart. */
-const MIN_STEM_LENGTH = 3
+/** A plural `s` is never cut from a word shorter than this. */
+const MIN_PLURAL_STEM_LENGTH = 3
+
+/**
+ * Trailing vowels are never cut below this: a three-letter stem would make
+ * a term like `casa` block `caso`, `casi` and every other word that begins
+ * the same.
+ */
+const MIN_VOWEL_STEM_LENGTH = 4
+
+/**
+ * Only a term whose stored form is at least this long is also found inside
+ * a longer token (`quuxbrandcloud.example`, `#quuxbrandlove`); a shorter
+ * one would block common words that merely contain it.
+ */
+const MIN_EMBEDDED_TERM_LENGTH = 5
+
+/** Longer tokens (data URIs, hashes) are not searched inside. */
+const MAX_EMBEDDING_TOKEN_LENGTH = 64
 
 /**
  * Letters NFKD leaves alone that read as Latin ones: Cyrillic and Greek
@@ -65,9 +82,24 @@ const LOOK_ALIKES: ReadonlyMap<string, string> = new Map([
   ['þ', 'th'],
   ['ı', 'i'],
   ['ɡ', 'g'],
+  ['ɑ', 'a'],
+  ['ь', 'b'],
+  ['һ', 'h'],
+  ['ү', 'y'],
+  ['ѵ', 'v'],
+  ['ѡ', 'w'],
+  ['ԍ', 'g'],
+  ['ӕ', 'ae'],
+  // Greek sigmas: JS lowercases a capital sigma ending a word to `ς`.
+  ['σ', 'o'],
+  ['ς', 'c'],
+  ['ϲ', 'c'],
+  ['ϳ', 'j'],
 ])
 
-const MARKS_AND_INVISIBLES = /[\p{M}\p{Cf}]/gu
+// Default-ignorable code points include the Hangul fillers (U+115F, U+1160,
+// U+3164, U+FFA0), which draw nothing but are letters, not format characters.
+const MARKS_AND_INVISIBLES = /[\p{M}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu
 const CAMEL_CASE_BOUNDARY = /(\p{Ll})(\p{Lu})/gu
 const NON_WORD = /[^\p{L}\p{N}]+/u
 const TRAILING_VOWEL = /[aeiouy]$/
@@ -98,14 +130,33 @@ export function toReservedTermForm(term: string): ReservedTermForm {
  */
 export function toReservedForms(text: string): Set<string> {
   const words = toNormalizedWords(text)
-  return new Set(
-    words.flatMap((_word, start) =>
-      Array.from(
-        { length: Math.min(MAX_TERM_WORDS, words.length - start) },
-        (_run, extra) => toStem(words.slice(start, start + extra + 1).join('')),
-      ),
+  const runForms = words.flatMap((_word, start) =>
+    Array.from(
+      { length: Math.min(MAX_TERM_WORDS, words.length - start) },
+      (_run, extra) => toStem(words.slice(start, start + extra + 1).join('')),
     ),
   )
+  return new Set([...runForms, ...toEmbeddedForms(words)])
+}
+
+/**
+ * Forms of the pieces inside each word, for a term fused into a longer
+ * token. Only pieces that stem to `MIN_EMBEDDED_TERM_LENGTH` or more
+ * characters count, so a short term never matches inside another word.
+ */
+function toEmbeddedForms(words: readonly string[]): string[] {
+  return [...new Set(words)]
+    .filter((word) => word.length <= MAX_EMBEDDING_TOKEN_LENGTH)
+    .flatMap((word) =>
+      Array.from({ length: word.length }, (_char, start) =>
+        Array.from({ length: word.length - start }, (_piece, extra) =>
+          word.slice(start, start + extra + 1),
+        ),
+      ).flat(),
+    )
+    .filter((piece) => piece.length >= MIN_EMBEDDED_TERM_LENGTH)
+    .map(toStem)
+    .filter((form) => form.length >= MIN_EMBEDDED_TERM_LENGTH)
 }
 
 function toNormalizedWords(text: string): string[] {
@@ -140,7 +191,7 @@ function joinSpacedLetters(words: string[]): string[] {
 /**
  * A simple stemmer for the four site languages: drops one plural `s`, the
  * `n` of a German `-en`, then trailing vowels (Italian and Spanish endings,
- * English `-e`, `-y`), never below `MIN_STEM_LENGTH` characters.
+ * English `-e`, `-y`), never below `MIN_VOWEL_STEM_LENGTH` characters.
  */
 function toStem(word: string): string {
   const withoutPlural = dropEndingIfLong(word, 's')
@@ -151,13 +202,13 @@ function toStem(word: string): string {
 }
 
 function dropTrailingVowels(word: string): string {
-  return word.length > MIN_STEM_LENGTH && TRAILING_VOWEL.test(word)
+  return word.length > MIN_VOWEL_STEM_LENGTH && TRAILING_VOWEL.test(word)
     ? dropTrailingVowels(word.slice(0, -1))
     : word
 }
 
 function dropEndingIfLong(word: string, ending: string): string {
-  return word.length > MIN_STEM_LENGTH && word.endsWith(ending)
+  return word.length > MIN_PLURAL_STEM_LENGTH && word.endsWith(ending)
     ? word.slice(0, -ending.length)
     : word
 }

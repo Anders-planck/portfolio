@@ -72,7 +72,7 @@ test('a figure without alt in its locale blocks for that locale only', () => {
       severity: 'block',
       field: 'body',
       locale: 'en',
-      message: '"bussola-chat.png" has no alt text in this locale',
+      message: 'This image has no alt text in this locale',
     },
   ])
 })
@@ -107,4 +107,27 @@ test('a document without media has no findings', () => {
   }
 
   expect(mediaRule(snapshot, toContext(null))).toEqual([])
+})
+
+test('findings never repeat the file name, which may hold a reserved term', () => {
+  const image: RuleMedia = {
+    ...CV_PDF,
+    kind: 'image',
+    fileName: 'quuxbrand.png',
+  }
+  const findings = [
+    ...mediaRule(
+      toNoteWithFigure(['it']),
+      toRuleContext({ media: new Map([[MEDIA_ID, image]]) }),
+    ),
+    ...mediaRule(
+      toNoteWithFigure(['it']),
+      toRuleContext({
+        media: new Map([[MEDIA_ID, { ...CV_PDF, fileName: 'quuxbrand.pdf' }]]),
+      }),
+    ),
+  ]
+
+  expect(findings.length).toBeGreaterThan(1)
+  expect(JSON.stringify(findings).toLowerCase()).not.toContain('quux')
 })

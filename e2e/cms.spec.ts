@@ -139,33 +139,36 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
   const originalLabel = await readPublishedContactLabel(ownerPage)
   await submitReservedTerm(ownerPage, term, 'Aggiungi', 'Termine aggiunto.')
 
-  await openProfileEditor(ownerPage)
-  // Written another way: case and a hyphen never hide a term.
-  await ownerPage.getByLabel(CONTACT_LABEL).fill(`Scrivimi ZORP-${word}`)
-  await expect(
-    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-  ).toBeVisible()
-  await expect(
-    ownerPage.getByText(
-      'Qui c’è un termine riservato: riscrivi il testo senza.',
-    ),
-  ).toBeVisible()
-  await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
-  await expect(
-    ownerPage.getByText('Pubblicazione bloccata dai controlli'),
-  ).toBeVisible()
-  await ownerPage.goto('/')
-  await expect(
-    ownerPage.getByRole('link', { name: originalLabel }),
-  ).toBeVisible()
-
-  // Put the draft and the terms back as they were.
-  await openProfileEditor(ownerPage)
-  await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
-  await expect(
-    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-  ).toBeVisible()
-  await submitReservedTerm(ownerPage, term, 'Rimuovi', 'Termine rimosso.')
+  try {
+    await openProfileEditor(ownerPage)
+    // Written another way: case and a hyphen never hide a term.
+    await ownerPage.getByLabel(CONTACT_LABEL).fill(`Scrivimi ZORP-${word}`)
+    await expect(
+      ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+    ).toBeVisible()
+    await expect(
+      ownerPage.getByText(
+        'Qui c’è un termine riservato: riscrivi il testo senza.',
+      ),
+    ).toBeVisible()
+    await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
+    await expect(
+      ownerPage.getByText('Pubblicazione bloccata dai controlli'),
+    ).toBeVisible()
+    await ownerPage.goto('/')
+    await expect(
+      ownerPage.getByRole('link', { name: originalLabel }),
+    ).toBeVisible()
+  } finally {
+    // Put the draft and the terms back as they were, even when a step failed,
+    // so a retry starts clean.
+    await openProfileEditor(ownerPage)
+    await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
+    await expect(
+      ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+    ).toBeVisible()
+    await submitReservedTerm(ownerPage, term, 'Rimuovi', 'Termine rimosso.')
+  }
 })
 
 test('a draft edit stays off Home until it is published', async ({

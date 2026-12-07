@@ -13,14 +13,15 @@ Words that must never be published (ADR 0009). The owner types them in Regole; t
 
 Text and terms go through the same steps, so a term written differently still meets its hash:
 
-1. Unicode NFKD, then drop combining marks (accents: `ü` → `u`) and format characters (zero-width spaces and joiners, soft hyphens, BOM). NFKD also folds fullwidth letters and ligatures.
+1. Unicode NFKD, then drop combining marks (accents: `ü` → `u`) and default-ignorable characters (zero-width spaces and joiners, soft hyphens, BOM, the Hangul fillers). NFKD also folds fullwidth letters and ligatures.
 2. Split camel case (`ZorpWidget` → `Zorp Widget`), lowercase.
-3. Map look-alike letters NFKD leaves alone: Cyrillic and Greek homoglyphs (`а`, `о`, `ρ`…) and Latin letters without a decomposition (`ß` → `ss`, `ø` → `o`, `ł` → `l`…).
+3. Map look-alike letters NFKD leaves alone: Cyrillic and Greek homoglyphs (`а`, `о`, `ρ`, `ь`, `һ`, `σ`, `ς`…) and Latin letters without a decomposition (`ß` → `ss`, `ø` → `o`, `ł` → `l`…).
 4. Split into words on anything that is not a letter or a digit (punctuation, spaces, `-`, `_`, `.`, `/`); runs of single characters join (`q u u x`, `q.u.u.x` → `quux`).
 5. Text is read in runs of one to `MAX_TERM_WORDS` (4) consecutive words, each run joined without spaces, so `zorp widget`, `zorp-widget` and `zorpwidget` are one form.
-6. Simple stemming: one plural `s`, the `n` of a German `-en`, then trailing vowels (`a e i o u y`), never below three characters (`quuxbrands`, `quuxbrandi` → `quuxbrand`).
+6. Simple stemming: one plural `s`, the `n` of a German `-en`, then trailing vowels (`a e i o u y`), never below four characters, so a short term like `quua` stays apart from `quuo` (`quuxbrands`, `quuxbrandi` → `quuxbrand`).
+7. Inside each single word (at most 64 characters) every piece of 5+ characters is read as a form too, so a term fused into a domain, hashtag or digits is found (`quuxbrandcloud.example`, `quuxbrand2024`). Only a form of 5+ characters matches this way: a shorter term never matches inside another word.
 
-A term is refused when it has no letters or digits, is one character, or has more than `MAX_TERM_WORDS` words. Not handled: digits written for letters (`0` for `o`), a term inside a longer word (`quuxcloud` does not match `quux`), translations of a term.
+A term is refused when it has no letters or digits, is one character, or has more than `MAX_TERM_WORDS` words. Not handled: digits written for letters (`0` for `o`), a short term (under 5 characters) inside a longer word (`quuxcloud` does not match `quux`); a term split by five or more spaced pieces, translations of a term.
 
 ## Hashing (`matcher.ts`)
 

@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
 
+import {
+  createReservedTermMatcher,
+  hashReservedTerm,
+} from '../reserved/matcher'
 import { EMPTY_PROFILE_CONTENT_FIELDS, EMPTY_PROFILE_FIELDS } from './profile'
 import { toRuleContext } from './rulecontext.fixture'
 import { hasBlockingFinding, type Rule, runPublishRules } from './rules'
@@ -81,4 +85,34 @@ test('a check the owner turned off in Regole drops out of publish', () => {
       toRuleContext({ ruleSettings }),
     ),
   ).toEqual([])
+})
+
+test('a message that repeats a reserved term is replaced, never stored or shown', () => {
+  const outcome = hashReservedTerm(
+    'a-test-salt-that-is-at-least-thirty-two-bytes',
+    'Quuxbrand',
+  )
+  if (outcome.kind !== 'hash') {
+    throw new Error('the synthetic term was refused')
+  }
+  const echoingRule: Rule = () => [
+    {
+      rule: 'echo',
+      severity: 'block',
+      field: 'subtitle',
+      locale: 'en',
+      message: 'Placeholder "{{quuxbrand}}": write the real text',
+    },
+  ]
+  const context = toRuleContext({
+    reservedTerms: createReservedTermMatcher(
+      'a-test-salt-that-is-at-least-thirty-two-bytes',
+      [outcome.hash],
+    ),
+  })
+
+  const [finding] = runPublishRules([SNAPSHOT], [echoingRule], context)
+
+  expect(finding).toMatchObject({ rule: 'echo', severity: 'block' })
+  expect(JSON.stringify(finding).toLowerCase()).not.toContain('quux')
 })

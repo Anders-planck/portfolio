@@ -24,7 +24,7 @@ test('a heavier image warns where it is shown', () => {
       severity: 'warn',
       field: 'body',
       locale: 'it',
-      message: '"chat.png" weighs over 300000 bytes',
+      message: 'This image weighs over 300000 bytes',
     },
   ])
 })
@@ -36,4 +36,13 @@ test('a heavy PDF is a file, not an image to warn about', () => {
       toContextWithFigure({ kind: 'file', bytes: 450_000 }),
     ),
   ).toEqual([])
+})
+
+test('a finding never repeats the file name, which may hold a reserved term', () => {
+  const findings = imageWeightRule(
+    toNoteWithFigure(['it']),
+    toContextWithFigure({ bytes: 450_000, fileName: 'quuxbrand-chat.png' }),
+  )
+
+  expect(JSON.stringify(findings).toLowerCase()).not.toContain('quux')
 })

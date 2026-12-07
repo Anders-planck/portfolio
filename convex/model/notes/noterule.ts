@@ -64,7 +64,7 @@ function findSlugFindings(
         'note-slug',
         'slug',
         null,
-        `Slug "${slug}": use lowercase words joined by hyphens`,
+        'The slug must be lowercase words joined by hyphens',
       ),
     ]
   }
@@ -77,7 +77,7 @@ function findSlugFindings(
           'note-slug-taken',
           'slug',
           null,
-          `Another note uses the slug "${slug}"`,
+          'Another note uses this slug',
         ),
       ]
     : []
