@@ -53,7 +53,7 @@ test('the page is headed by "Lavori / title" in the breadcrumb', async () => {
 test('a project shown in a fallback locale says so in the reader’s words', async () => {
   renderAtPath(
     <ProjectStage
-      project={{ ...READY_PROJECT, shownLocale: 'it' }}
+      project={{ ...READY_PROJECT, fallbackLocale: 'it' }}
       locale="fr"
     />,
     '/fr/lavori/expo',

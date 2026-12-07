@@ -10,7 +10,7 @@ export function toRenderedText(text: string) {
 export const READY_PROJECT: ReadyProject = {
   status: 'ready',
   key: 'expo',
-  shownLocale: 'it',
+  fallbackLocale: null,
   kind: 'open-source',
   stage: 'production',
   colorToken: 'teal',

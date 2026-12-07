@@ -11,6 +11,7 @@ import {
   type Snapshot,
   toDocumentPath,
   toLocalizedDocumentFromSnapshot,
+  toSnapshotFromStored,
 } from './snapshot'
 import { readVersions } from './versions'
 
@@ -77,7 +78,7 @@ async function readPointedSnapshot(
       `Published pointer names a missing version ${pointer.versionId}`,
     )
   }
-  return version.snapshot
+  return toSnapshotFromStored(version.snapshot)
 }
 
 /** Every live document as a snapshot (what Media counts as live usage). */
@@ -87,7 +88,7 @@ export async function readLiveSnapshots(ctx: QueryCtx): Promise<Snapshot[]> {
     ctx,
     pointers.map((pointer) => pointer.versionId),
   )
-  return versions.map((version) => version.snapshot)
+  return versions.map((version) => toSnapshotFromStored(version.snapshot))
 }
 
 export function findPublishedPointer(

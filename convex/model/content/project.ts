@@ -117,6 +117,31 @@ export const projectContentFieldsValidator = v.object({
 })
 export type ProjectContentFields = Infer<typeof projectContentFieldsValidator>
 
+/**
+ * What the database may hold of a project's shared fields: the four ticket 08
+ * stored are required and everything ticket 09 added is optional, so a
+ * deployment that holds projects saved before it still validates. Reads turn
+ * it into `ProjectFields` with `toProjectFields`.
+ */
+export const storedProjectFieldsValidator = v.object({
+  ...projectFieldsValidator.partial().fields,
+  order: v.number(),
+  kind: projectKindValidator,
+  visibility: projectVisibilityValidator,
+  colorToken: projectColorTokenValidator,
+})
+export type StoredProjectFields = Infer<typeof storedProjectFieldsValidator>
+
+/** The same for one locale's copy: only `title` and `line` are required. */
+export const storedProjectContentFieldsValidator = v.object({
+  ...projectContentFieldsValidator.partial().fields,
+  title: v.string(),
+  line: v.string(),
+})
+export type StoredProjectContentFields = Infer<
+  typeof storedProjectContentFieldsValidator
+>
+
 export const EMPTY_PROJECT_FIELDS: ProjectFields = {
   order: 0,
   kind: 'personal',
@@ -184,4 +209,28 @@ export function isProjectKey(value: string): boolean {
     value.length <= MAX_PROJECT_KEY_LENGTH &&
     PROJECT_KEY_PATTERN.test(value)
   )
+}
+
+/** A stored project's shared fields with the defaults of what it lacks. */
+export function toProjectFields(stored: StoredProjectFields): ProjectFields {
+  const defaults = EMPTY_PROJECT_FIELDS
+  return {
+    order: stored.order,
+    kind: stored.kind,
+    stage: stored.stage ?? defaults.stage,
+    visibility: stored.visibility,
+    colorToken: stored.colorToken,
+    isHidden: stored.isHidden ?? defaults.isHidden,
+    startedOn: stored.startedOn ?? defaults.startedOn,
+    endedOn: stored.endedOn === undefined ? defaults.endedOn : stored.endedOn,
+    organization: stored.organization ?? defaults.organization,
+    links: stored.links ?? defaults.links,
+  }
+}
+
+/** A stored locale record with the defaults of the fields it lacks. */
+export function toProjectContentRecord<
+  Record extends StoredProjectContentFields,
+>(stored: Record): Record & ProjectContentFields {
+  return { ...EMPTY_PROJECT_CONTENT_FIELDS, ...stored }
 }

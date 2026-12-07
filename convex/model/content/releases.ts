@@ -26,6 +26,7 @@ import {
   documentRefValidator,
   type ReviewedDraft,
   type Snapshot,
+  toSnapshotFromStored,
 } from './snapshot'
 import { readVersions, writeVersions } from './versions'
 
@@ -191,7 +192,9 @@ export async function publishScheduledRelease(
   }
   const { versionIds, note, requestId, requestKind, scheduledAt } = release
   const versions = await readVersions(ctx, versionIds)
-  const snapshots = versions.map(({ snapshot }) => snapshot)
+  const snapshots = versions.map(({ snapshot }) =>
+    toSnapshotFromStored(snapshot),
+  )
   const findings = runPublishRules(
     snapshots,
     PUBLISH_RULES,

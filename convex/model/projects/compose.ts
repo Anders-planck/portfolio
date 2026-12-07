@@ -1,13 +1,8 @@
-import {
-  EMPTY_PROJECT_CONTENT_FIELDS,
-  type ProjectContentFields,
-} from '../content/project'
+import type { ProjectContentFields } from '../content/project'
 import type { SnapshotOf } from '../content/snapshot'
-import {
-  type HomeRendering,
-  pickFirstTranslation,
-  renderProse,
-} from '../home/sources'
+import { type HomeRendering, renderProse } from '../home/sources'
+import { isSafeHref } from '../notes/inline'
+import { pickProjectContent } from './pick'
 import type {
   ProjectCard,
   ProjectNeighbour,
@@ -16,6 +11,11 @@ import type {
 } from './view'
 
 type ProjectSnapshot = SnapshotOf<'project'>
+
+/** The copy of a project, field by field in the asked locales. */
+function pickCopy(project: ProjectSnapshot, rendering: HomeRendering) {
+  return pickProjectContent(project.content, rendering.locales)
+}
 
 /** The projects the site shows, in project order: hidden ones are left out. */
 function listShownProjects(
@@ -36,12 +36,12 @@ export function toProjectCards(
   rendering: HomeRendering,
 ): ProjectCard[] {
   return listShownProjects(projects).map((project) => {
-    const copy = pickFirstTranslation(project.content, rendering.locales)
+    const { content: copy } = pickCopy(project, rendering)
     return {
       key: project.key,
-      title: renderProse(copy?.title ?? '', rendering),
-      line: renderProse(copy?.line ?? '', rendering),
-      proof: renderProse(copy?.proof ?? '', rendering),
+      title: renderProse(copy.title, rendering),
+      line: renderProse(copy.line, rendering),
+      proof: renderProse(copy.proof, rendering),
       kind: project.fields.kind,
       stage: project.fields.stage,
       colorToken: project.fields.colorToken,
@@ -54,17 +54,21 @@ function toNeighbour(
   project: ProjectSnapshot,
   rendering: HomeRendering,
 ): ProjectNeighbour {
-  const copy = pickFirstTranslation(project.content, rendering.locales)
+  const { content: copy } = pickCopy(project, rendering)
   return {
     key: project.key,
-    title: renderProse(copy?.title ?? '', rendering),
-    subtitle: renderProse(copy?.subtitle ?? '', rendering),
+    title: renderProse(copy.title, rendering),
+    subtitle: renderProse(copy.subtitle, rendering),
   }
 }
 
-/** An address as the page shows it: null when empty or when it is reserved. */
+/**
+ * An address as the page shows it: null when empty, reserved or not a safe
+ * address (a stored snapshot may predate the publish rule, so it is checked
+ * here too).
+ */
 function toShownLink(href: string, isReserved: boolean): string | null {
-  return isReserved || href === '' ? null : href
+  return isReserved || href === '' || !isSafeHref(href) ? null : href
 }
 
 /** The copy of a project page: each field rendered, a reserved one method-only. */
@@ -120,8 +124,8 @@ function toNeighbours(
 }
 
 /**
- * One project's page (resolution 6): its chapters' copy in the first asked
- * locale it has, its place among the shown projects and the neighbours
+ * One project's page (resolution 6): each field of its copy in the first
+ * asked locale that wrote it, its place among the shown projects and the neighbours
  * "previous" and "next" (which wrap around). `missing` for an unknown or
  * hidden project. A reserved project tells its method only.
  */
@@ -136,13 +140,14 @@ export function toProjectPage(
   if (project === undefined) {
     return { status: 'missing' }
   }
-  const copy = pickFirstTranslation(project.content, rendering.locales)
+  const { content: copy, usedLocales } = pickCopy(project, rendering)
   const { fields } = project
   const isReserved = fields.visibility === 'reserved'
   return {
     status: 'ready',
     key,
-    shownLocale: copy?.locale ?? rendering.locales[0],
+    fallbackLocale:
+      usedLocales.find((locale) => locale !== rendering.locales[0]) ?? null,
     kind: fields.kind,
     stage: fields.stage,
     colorToken: fields.colorToken,
@@ -150,7 +155,7 @@ export function toProjectPage(
     startedOn: fields.startedOn,
     endedOn: fields.endedOn,
     organization: fields.organization,
-    ...toPageCopy(copy ?? EMPTY_PROJECT_CONTENT_FIELDS, rendering, isReserved),
+    ...toPageCopy(copy, rendering, isReserved),
     links: {
       repo: toShownLink(fields.links.repo, isReserved),
       npm: toShownLink(fields.links.npm, isReserved),

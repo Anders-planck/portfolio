@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { EMPTY_PROJECT_CONTENT_FIELDS } from '../content/project'
 import { toProjectCards, toProjectPage } from './compose'
 import {
   createProjectSnapshot,
@@ -105,15 +106,42 @@ describe('project page', () => {
     expect(page.next).toBeNull()
   })
 
-  test('says which locale its copy comes from', () => {
+  test('says no fallback when every shown field is in the page locale', () => {
     const page = expectReady(
-      toProjectPage(projects, 'a', {
-        ...ITALIAN_PROJECT_RENDERING,
-        locales: ['de', 'en', 'it'],
-      }),
+      toProjectPage(projects, 'a', ITALIAN_PROJECT_RENDERING),
     )
 
-    expect(page.shownLocale).toBe('it')
+    expect(page.fallbackLocale).toBeNull()
+  })
+
+  test('a partial translation shows its fields, the rest falls back field by field', () => {
+    const italian = createProjectSnapshot('a', {
+      content: { title: 'Titolo', problem: 'Problema' },
+    })
+    const project = {
+      ...italian,
+      content: [
+        ...italian.content,
+        {
+          ...EMPTY_PROJECT_CONTENT_FIELDS,
+          locale: 'en' as const,
+          title: 'Title',
+        },
+      ],
+    }
+    const rendering = {
+      ...ITALIAN_PROJECT_RENDERING,
+      locales: ['en', 'it'] as const,
+    }
+
+    const page = expectReady(toProjectPage([project], 'a', rendering))
+    const [card] = toProjectCards([project], rendering)
+
+    expect(textOf(page.title)).toBe('Title')
+    expect(textOf(page.problem)).toBe('Problema')
+    expect(page.fallbackLocale).toBe('it')
+    expect(textOf(card?.title)).toBe('Title')
+    expect(textOf(card?.line)).toBe('Line a')
   })
 })
 
@@ -136,6 +164,32 @@ describe('project page copy', () => {
     expect(page.links).toEqual({
       repo: 'https://github.com/x/y',
       npm: null,
+      live: null,
+    })
+  })
+
+  test('an address that is not safe is never shown, even in a stored snapshot', () => {
+    const page = expectReady(
+      toProjectPage(
+        [
+          createProjectSnapshot('a', {
+            fields: {
+              links: {
+                repo: 'javascript:alert(1)',
+                npm: 'https://www.npmjs.com/package/x',
+                live: '',
+              },
+            },
+          }),
+        ],
+        'a',
+        ITALIAN_PROJECT_RENDERING,
+      ),
+    )
+
+    expect(page.links).toEqual({
+      repo: null,
+      npm: 'https://www.npmjs.com/package/x',
       live: null,
     })
   })

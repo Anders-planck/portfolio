@@ -47,8 +47,9 @@ export const projectPageValidator = v.union(
   v.object({
     status: v.literal('ready'),
     key: v.string(),
-    /** The locale the copy comes from, so the page can say it is a fallback. */
-    shownLocale: localeValidator,
+    /** The first locale other than the page's that some shown field comes
+     * from, so the page can say part of it is a fallback; null when none. */
+    fallbackLocale: v.union(localeValidator, v.null()),
     kind: projectKindValidator,
     stage: projectStageValidator,
     colorToken: projectColorTokenValidator,

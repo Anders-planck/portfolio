@@ -296,3 +296,111 @@ describe('managing the set of projects (owner)', () => {
     ).rejects.toThrow()
   })
 })
+
+/** What ticket 08 stored of a project, before the new fields existed. */
+const OLD_FIELDS = {
+  order: 1,
+  kind: 'work',
+  visibility: 'public',
+  colorToken: 'blue',
+} as const
+const OLD_COPY = { locale: 'it', title: 'Vecchio', line: 'Una riga' } as const
+
+async function forgetProject(backend: SignedInBackend, key: string) {
+  await backend.run(async (ctx) => {
+    const draft = await ctx.db
+      .query('projects')
+      .withIndex('by_key', (query) => query.eq('key', key))
+      .unique()
+    const pointer = await ctx.db
+      .query('publishedPointers')
+      .withIndex('by_collection_and_key', (query) =>
+        query.eq('collection', 'project').eq('key', key),
+      )
+      .unique()
+    if (draft !== null) {
+      await ctx.db.delete(draft._id)
+    }
+    if (pointer !== null) {
+      await ctx.db.delete(pointer._id)
+    }
+  })
+}
+
+describe('projects stored before ticket 09', () => {
+  test('an old draft row and an old live version still open, list and render with defaults', async () => {
+    const backend = await createSeededBackend()
+    await backend.run(async (ctx) => {
+      const draft = await ctx.db
+        .query('projects')
+        .withIndex('by_key', (query) => query.eq('key', 'sdk'))
+        .unique()
+      const pointer = await ctx.db
+        .query('publishedPointers')
+        .withIndex('by_collection_and_key', (query) =>
+          query.eq('collection', 'project').eq('key', 'sdk'),
+        )
+        .unique()
+      if (draft === null || pointer === null) {
+        throw new Error('The seed projects are missing')
+      }
+      await ctx.db.replace(draft._id, {
+        key: 'sdk',
+        ...OLD_FIELDS,
+        content: [OLD_COPY],
+        revision: draft.revision,
+        updatedAt: draft.updatedAt,
+      })
+      const version = await ctx.db.get(pointer.versionId)
+      await ctx.db.replace(pointer.versionId, {
+        collection: 'project',
+        key: 'sdk',
+        snapshot: {
+          collection: 'project',
+          key: 'sdk',
+          fields: OLD_FIELDS,
+          content: [OLD_COPY],
+        },
+        createdAt: version?.createdAt ?? 0,
+      })
+    })
+
+    const page = await readPage(backend, 'sdk')
+    const rows = await backend.query(api.projects.listProjects, {})
+    const draft = await backend.query(api.content.getEditableDraft, {
+      collection: 'project',
+      key: 'sdk',
+      locale: 'it',
+    })
+
+    expect(textOf(page.title)).toBe('Vecchio')
+    expect(page.stage).toBe('development')
+    expect(page.links).toEqual({ repo: null, npm: null, live: null })
+    expect(rows.find((row) => row.key === 'sdk')).toMatchObject({
+      title: 'Vecchio',
+      isHidden: false,
+    })
+    expect(draft.collection).toBe('project')
+    expect(draft).toMatchObject({
+      fields: { stage: 'development', isHidden: false },
+      content: { title: 'Vecchio', problem: '', limits: [] },
+    })
+  })
+})
+
+describe('seeding the projects', () => {
+  test('a deployment that already holds some seed projects gets the missing ones', async () => {
+    const backend = await createSeededBackend()
+    await forgetProject(backend, 'pizzeria')
+    await forgetProject(backend, 'comanda')
+    const list = () =>
+      backend.query(api.projects.listPublished, { locales: ['it'] })
+    expect(await list()).toHaveLength(7)
+
+    await backend.mutation(internal.seed.publishSeedContent, {})
+
+    const keys = (await list()).map((card) => card.key)
+    expect(keys).toHaveLength(9)
+    expect(keys).toEqual(expect.arrayContaining(['pizzeria', 'comanda']))
+  })
+})

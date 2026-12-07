@@ -433,25 +433,32 @@ function toDraftEditFromSeedProject(
 }
 
 /**
- * Saves and publishes the nine seed projects in one release, unless the
- * first one is already published (so retries are safe). The metrics their
- * figures name are created first (they do nothing once any metric exists).
- * A seed that does not publish is a bug: it throws.
+ * Saves and publishes the seed projects that are not live yet, in one release
+ * (none left: nothing happens, so retries are safe). Each project is checked
+ * on its own, so a deployment that already holds some of them (the Home seed
+ * of ticket 08 published the first five) gets the missing ones and keeps
+ * what the owner may have edited. The metrics their figures name are created
+ * first (they do nothing once any metric exists). A seed that does not
+ * publish is a bug: it throws.
  */
 export async function publishSeedProjectsOnce(ctx: MutationCtx, now: number) {
-  const [firstProject] = SEED_PROJECTS
-  if (
-    firstProject === undefined ||
-    (await findPublishedPointer(ctx, {
-      collection: 'project',
-      key: firstProject.key,
-    })) !== null
-  ) {
+  const missing = (
+    await Promise.all(
+      SEED_PROJECTS.map(
+        async (project, position) =>
+          (await findPublishedPointer(ctx, {
+            collection: 'project',
+            key: project.key,
+          })) === null && { project, position },
+      ),
+    )
+  ).filter((entry) => entry !== false)
+  if (missing.length === 0) {
     return
   }
   await seedMetricsOnce(ctx, now)
   const selection = await Promise.all(
-    SEED_PROJECTS.map(async (project, position) => {
+    missing.map(async ({ project, position }) => {
       const { revision } = await saveDraftEdit(
         ctx,
         toDraftEditFromSeedProject(project, position),
@@ -465,7 +472,7 @@ export async function publishSeedProjectsOnce(ctx: MutationCtx, now: number) {
     {
       selection,
       note: 'Progetti iniziali',
-      requestId: 'seed:projects:initial',
+      requestId: `seed:projects:${selection.map(({ key }) => key).join('+')}`,
     },
     now,
   )

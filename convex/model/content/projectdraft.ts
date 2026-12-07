@@ -10,8 +10,9 @@ import {
   MAX_PROJECT_LIST_ITEMS,
   type ProjectContentFields,
   projectContentFieldsValidator,
-  type ProjectFields,
   projectFieldsValidator,
+  toProjectContentRecord,
+  toProjectFields,
 } from './project'
 import type { SnapshotOf } from './snapshot'
 
@@ -61,7 +62,7 @@ export async function saveProjectDraftEdit(
     ...edit.fields,
     ...(edit.localeEdit !== undefined && {
       content: applyLocaleEdit(
-        project.content,
+        project.content.map((record) => toProjectContentRecord(record)),
         edit.localeEdit,
         EMPTY_PROJECT_CONTENT_FIELDS,
       ),
@@ -98,21 +99,6 @@ export async function listProjectChoices(ctx: QueryCtx) {
     }))
 }
 
-function pickProjectFields(stored: ProjectFields): ProjectFields {
-  return {
-    order: stored.order,
-    kind: stored.kind,
-    stage: stored.stage,
-    visibility: stored.visibility,
-    colorToken: stored.colorToken,
-    isHidden: stored.isHidden,
-    startedOn: stored.startedOn,
-    endedOn: stored.endedOn,
-    organization: stored.organization,
-    links: stored.links,
-  }
-}
-
 export async function readProjectDraftSnapshot(
   ctx: QueryCtx,
   key: string,
@@ -121,12 +107,11 @@ export async function readProjectDraftSnapshot(
   if (project === null) {
     return null
   }
-  const { content, ...stored } = project
   return {
     collection: 'project',
     key,
-    fields: pickProjectFields(stored),
-    content,
+    fields: toProjectFields(project),
+    content: project.content.map((record) => toProjectContentRecord(record)),
   }
 }
 

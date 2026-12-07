@@ -16,8 +16,8 @@ import {
   profileFieldsValidator,
 } from './model/content/profile'
 import {
-  projectContentFieldsValidator,
-  projectFieldsValidator,
+  storedProjectContentFieldsValidator,
+  storedProjectFieldsValidator,
 } from './model/content/project'
 import { releaseValidator } from './model/content/releases'
 import {
@@ -26,7 +26,7 @@ import {
 } from './model/content/scene'
 import {
   collectionValidator,
-  snapshotValidator,
+  storedSnapshotValidator,
 } from './model/content/snapshot'
 import { MEDIA_TABLES } from './model/media/tables'
 import { METRICS_TABLES } from './model/metrics/tables'
@@ -102,9 +102,9 @@ export default defineSchema({
   /** Project draft: the part Home's slabs and faces need (ticket 09 grows it). */
   projects: defineTable({
     key: v.string(),
-    ...projectFieldsValidator.fields,
+    ...storedProjectFieldsValidator.fields,
     content: v.array(
-      projectContentFieldsValidator.extend({ locale: localeValidator }),
+      storedProjectContentFieldsValidator.extend({ locale: localeValidator }),
     ),
     revision: v.number(),
     updatedAt: v.number(),
@@ -125,7 +125,7 @@ export default defineSchema({
   versions: defineTable({
     collection: collectionValidator,
     key: v.string(),
-    snapshot: snapshotValidator,
+    snapshot: storedSnapshotValidator,
     createdAt: v.number(),
   }).index('by_collection_and_key', ['collection', 'key']),
 

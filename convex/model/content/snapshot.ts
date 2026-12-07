@@ -30,6 +30,10 @@ import {
   pickProjectContentFields,
   projectContentFieldsValidator,
   projectFieldsValidator,
+  storedProjectContentFieldsValidator,
+  storedProjectFieldsValidator,
+  toProjectContentRecord,
+  toProjectFields,
 } from './project'
 import {
   pickSceneContentFields,
@@ -106,43 +110,80 @@ function toLocalizedShape<
   })
 }
 
+const profileShape = toSnapshotShape(
+  'profile',
+  profileFieldsValidator,
+  profileContentFieldsValidator.fields,
+)
+const noteShape = toSnapshotShape(
+  'note',
+  noteFieldsValidator,
+  noteContentFieldsValidator.fields,
+)
+const pageShape = toSnapshotShape(
+  'page',
+  pageFieldsValidator,
+  pageContentFieldsValidator.fields,
+)
+const sceneShape = toSnapshotShape(
+  'scene',
+  sceneFieldsValidator,
+  sceneContentFieldsValidator.fields,
+)
+const milestoneShape = toSnapshotShape(
+  'milestone',
+  milestoneFieldsValidator,
+  milestoneContentFieldsValidator.fields,
+)
+
 /**
  * A whole document at one point in time: shared fields plus every locale.
  * Versions store it, rules read it, preview and the public site render it.
  */
 export const snapshotValidator = v.union(
-  toSnapshotShape(
-    'profile',
-    profileFieldsValidator,
-    profileContentFieldsValidator.fields,
-  ),
-  toSnapshotShape(
-    'note',
-    noteFieldsValidator,
-    noteContentFieldsValidator.fields,
-  ),
-  toSnapshotShape(
-    'page',
-    pageFieldsValidator,
-    pageContentFieldsValidator.fields,
-  ),
-  toSnapshotShape(
-    'scene',
-    sceneFieldsValidator,
-    sceneContentFieldsValidator.fields,
-  ),
+  profileShape,
+  noteShape,
+  pageShape,
+  sceneShape,
   toSnapshotShape(
     'project',
     projectFieldsValidator,
     projectContentFieldsValidator.fields,
   ),
-  toSnapshotShape(
-    'milestone',
-    milestoneFieldsValidator,
-    milestoneContentFieldsValidator.fields,
-  ),
+  milestoneShape,
 )
 export type Snapshot = Infer<typeof snapshotValidator>
+
+/**
+ * What a version row may hold: the same, except that a project saved before
+ * ticket 09 lacks the fields it added. `toSnapshotFromStored` fills them in on
+ * every read, so nothing outside the store sees the old shape.
+ */
+export const storedSnapshotValidator = v.union(
+  profileShape,
+  noteShape,
+  pageShape,
+  sceneShape,
+  toSnapshotShape(
+    'project',
+    storedProjectFieldsValidator,
+    storedProjectContentFieldsValidator.fields,
+  ),
+  milestoneShape,
+)
+export type StoredSnapshot = Infer<typeof storedSnapshotValidator>
+
+export function toSnapshotFromStored(stored: StoredSnapshot): Snapshot {
+  if (stored.collection !== 'project') {
+    return stored
+  }
+  return {
+    ...stored,
+    fields: toProjectFields(stored.fields),
+    content: stored.content.map((record) => toProjectContentRecord(record)),
+  }
+}
+
 export type SnapshotOf<TCollection extends Collection> = Extract<
   Snapshot,
   { collection: TCollection }

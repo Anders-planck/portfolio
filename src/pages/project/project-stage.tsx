@@ -157,8 +157,8 @@ export function ProjectStage({
         </BreadcrumbItem>
         <BreadcrumbItem isCurrent>{toText(project.title)}</BreadcrumbItem>
       </Breadcrumbs>
-      {project.shownLocale !== locale && (
-        <TranslationFallbackNotice shownLocale={project.shownLocale} />
+      {project.fallbackLocale !== null && (
+        <TranslationFallbackNotice shownLocale={project.fallbackLocale} />
       )}
       <Stage chapters={chapters} faces={faces} />
     </Stack>
