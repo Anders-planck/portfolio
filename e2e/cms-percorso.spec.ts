@@ -72,23 +72,46 @@ test('Profilo lists the steps in face order, with no axe violations', async ({
   ).toEqual([])
 })
 
-test('a step moves down and back up with the keyboard, taking the face of its place', async ({
+test('a step swaps faces with its neighbour with the keyboard, and the pair is published together', async ({
   ownerPage,
 }) => {
   await openProfile(ownerPage)
 
   await ownerPage
-    .getByRole('button', { name: `Sposta giù ${MADISOFT}` })
+    .getByRole('button', {
+      name: `Scambia la faccia di ${MADISOFT} con la tappa sotto`,
+    })
     .focus()
   await ownerPage.keyboard.press('Enter')
   await expect(
-    ownerPage.getByText(`${MADISOFT}: ora sulla faccia 2`),
+    ownerPage.getByText(
+      `${MADISOFT}: ora sulla faccia 2, scambiata con ${A_CUBE}`,
+    ),
+  ).toBeVisible()
+  await ownerPage
+    .getByRole('button', { name: 'Pubblica le due tappe', exact: true })
+    .click()
+  await expect(
+    ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
 
-  await ownerPage.getByRole('button', { name: `Sposta su ${MADISOFT}` }).focus()
+  // Swap back, and publish the pair again: Percorso is as it was.
+  await ownerPage
+    .getByRole('button', {
+      name: `Scambia la faccia di ${MADISOFT} con la tappa sopra`,
+    })
+    .focus()
   await ownerPage.keyboard.press('Enter')
   await expect(
-    ownerPage.getByText(`${MADISOFT}: ora sulla faccia 1`),
+    ownerPage.getByText(
+      `${MADISOFT}: ora sulla faccia 1, scambiata con ${A_CUBE}`,
+    ),
+  ).toBeVisible()
+  await ownerPage
+    .getByRole('button', { name: 'Pubblica le due tappe', exact: true })
+    .click()
+  await expect(
+    ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
 })
 

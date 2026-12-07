@@ -3,9 +3,9 @@ import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import {
-  toFaceNumberOfPosition,
-  toFaceReassignments,
-} from '../../entities/milestone/to-face-reassignments'
+  toFreeFaceNumber,
+  toSwapNeighbour,
+} from '../../entities/milestone/to-face-swap'
 import type { MilestoneRow } from '../../entities/percorso/percorso-query-options'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 
@@ -16,70 +16,79 @@ function toNewMilestoneKey() {
   return `tappa-${crypto.randomUUID().slice(0, 8)}`
 }
 
+/** The two steps a swap changed, at the revisions publish checks. */
+export interface SwappedPair {
+  documents: { collection: 'milestone'; key: string; revision: number }[]
+}
+
+function toName(row: MilestoneRow) {
+  return row.title === '' ? MILESTONES_COPY.untitled : row.title
+}
+
 /**
- * The changes the list of steps makes: a keyboard move (the two steps swap
- * faces) and "add". `onMoveStart` runs when a move starts (the open editor
- * closes) and `onAdded` with the new step's key.
+ * The changes the list of steps makes: a keyboard move, which swaps the
+ * face numbers of the step and its neighbour in one server call (never two
+ * saves), and "add". `onMoveStart` runs with the two keys when a move
+ * starts (an open editor of either step closes); `onAdded` with the new
+ * step's key. After a swap `swapped` holds the pair to publish together.
  */
 export function useMilestoneChanges({
   onMoveStart,
   onAdded,
 }: {
-  onMoveStart: () => void
+  onMoveStart: (keys: readonly string[]) => void
   onAdded: (key: string) => void
 }) {
   const saveDraft = useMutation(api.content.saveDraft)
+  const swapFaces = useMutation(api.percorso.swapFaces)
   const [announcement, setAnnouncement] = useState('')
   const [failure, setFailure] = useState<string | null>(null)
+  const [swapped, setSwapped] = useState<SwappedPair | null>(null)
 
   const moveMilestone = async (
     list: readonly MilestoneRow[],
     rowIndex: number,
     step: -1 | 1,
   ) => {
-    const reassignments = toFaceReassignments(list, rowIndex, step)
     const moved = list[rowIndex]
-    const target = reassignments.find(({ key }) => key === moved?.key)
-    if (moved === undefined || target === undefined) {
+    const neighbour = toSwapNeighbour(list, rowIndex, step)
+    if (moved === undefined || neighbour === null) {
       return
     }
     setFailure(null)
-    // The open editor holds the old face: close it, the list is the truth.
-    onMoveStart()
-    const savedKeys: string[] = []
+    onMoveStart([moved.key, neighbour.key])
     try {
-      for (const { key, faceNumber } of reassignments) {
-        await saveDraft({
-          edit: { collection: 'milestone', key, fields: { faceNumber } },
-        })
-        savedKeys.push(key)
+      const outcome = await swapFaces({
+        first: { key: moved.key, revision: moved.revision },
+        second: { key: neighbour.key, revision: neighbour.revision },
+      })
+      if (outcome.kind !== 'swapped') {
+        setFailure(
+          outcome.kind === 'stale'
+            ? MILESTONES_COPY.reorderStale
+            : MILESTONES_COPY.reorderFailed,
+        )
+        return
       }
+      setSwapped({
+        documents: [outcome.first, outcome.second].map((reviewed) => ({
+          collection: 'milestone' as const,
+          ...reviewed,
+        })),
+      })
       setAnnouncement(
         MILESTONES_COPY.moved(
-          moved.title === '' ? MILESTONES_COPY.untitled : moved.title,
-          String(target.faceNumber),
+          toName(moved),
+          String(neighbour.faceNumber),
+          toName(neighbour),
         ),
       )
     } catch {
-      // Two steps must never share a face: put back what was already saved.
-      await restoreFaces(list.filter((row) => savedKeys.includes(row.key)))
       setFailure(MILESTONES_COPY.reorderFailed)
     }
   }
 
-  const restoreFaces = async (previous: readonly MilestoneRow[]) => {
-    for (const { key, faceNumber } of previous) {
-      try {
-        await saveDraft({
-          edit: { collection: 'milestone', key, fields: { faceNumber } },
-        })
-      } catch {
-        // The list shows the faces as they are, so the owner can see it.
-      }
-    }
-  }
-
-  const addMilestone = async (count: number) => {
+  const addMilestone = async (list: readonly MilestoneRow[]) => {
     setFailure(null)
     const key = toNewMilestoneKey()
     try {
@@ -87,7 +96,7 @@ export function useMilestoneChanges({
         edit: {
           collection: 'milestone',
           key,
-          fields: { faceNumber: toFaceNumberOfPosition(count) },
+          fields: { faceNumber: toFreeFaceNumber(list) },
         },
       })
       onAdded(key)
@@ -96,5 +105,5 @@ export function useMilestoneChanges({
     }
   }
 
-  return { announcement, failure, moveMilestone, addMilestone }
+  return { announcement, failure, swapped, moveMilestone, addMilestone }
 }

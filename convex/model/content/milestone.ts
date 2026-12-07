@@ -32,6 +32,28 @@ export const milestoneFieldsValidator = v.object({
 })
 export type MilestoneFields = Infer<typeof milestoneFieldsValidator>
 
+/**
+ * A step's shared fields as stored (a draft row, a version): records written
+ * before the face existed lack it, so it is optional there and
+ * `toMilestoneFields` turns a missing one into the first face.
+ */
+export const storedMilestoneFieldsValidator = v.object({
+  ...milestoneFieldsValidator.fields,
+  faceNumber: v.optional(faceNumberValidator),
+})
+export type StoredMilestoneFields = Infer<typeof storedMilestoneFieldsValidator>
+
+/** The fields a reader works with: a missing face is the first one. */
+export function toMilestoneFields(
+  stored: StoredMilestoneFields,
+): MilestoneFields {
+  return {
+    startedOn: stored.startedOn,
+    endedOn: stored.endedOn,
+    faceNumber: stored.faceNumber ?? 1,
+  }
+}
+
 export const milestoneContentFieldsValidator = v.object({
   /** What the step was, e.g. "Software Engineer · Madisoft". */
   title: v.string(),
@@ -44,6 +66,18 @@ export const milestoneContentFieldsValidator = v.object({
 })
 export type MilestoneContentFields = Infer<
   typeof milestoneContentFieldsValidator
+>
+
+/** A step's copy as stored: only the title existed before ticket 10. */
+export const storedMilestoneContentFieldsValidator = v.object({
+  ...milestoneContentFieldsValidator.fields,
+  faceLabel: v.optional(v.string()),
+  note: v.optional(v.string()),
+  bullets: v.optional(v.array(v.string())),
+  tags: v.optional(v.array(v.string())),
+})
+export type StoredMilestoneContentFields = Infer<
+  typeof storedMilestoneContentFieldsValidator
 >
 
 export const EMPTY_MILESTONE_FIELDS: MilestoneFields = {
@@ -65,14 +99,14 @@ export const EMPTY_MILESTONE_CONTENT_FIELDS: MilestoneContentFields = {
  * The one place that lists the content fields besides the validator.
  */
 export function pickMilestoneContentFields(
-  record: MilestoneContentFields,
+  record: StoredMilestoneContentFields,
 ): MilestoneContentFields {
   return {
     title: record.title,
-    faceLabel: record.faceLabel,
-    note: record.note,
-    bullets: record.bullets,
-    tags: record.tags,
+    faceLabel: record.faceLabel ?? '',
+    note: record.note ?? '',
+    bullets: record.bullets ?? [],
+    tags: record.tags ?? [],
   }
 }
 

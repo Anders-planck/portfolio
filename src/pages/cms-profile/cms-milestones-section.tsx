@@ -11,6 +11,7 @@ import {
   type PercorsoEditorLimits,
 } from '../../entities/percorso/percorso-query-options'
 import { MilestoneList } from '../../features/milestone-editor/milestone-list'
+import { PublishDraftsButton } from '../../features/publish-draft/publish-drafts-button'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { MilestoneWorkspace } from './milestone-workspace'
 import { useMilestoneChanges } from './use-milestone-changes'
@@ -19,7 +20,7 @@ const MILESTONES_COPY = CMS_PERCORSO_MESSAGES.milestones
 
 /**
  * The steps of Percorso in the Profile page: the list in face order, with
- * keyboard moves and "add", and the editor of the step being opened.
+ * keyboard face swaps and "add", and the editor of the step being opened.
  */
 export function CmsMilestonesSection({
   limits,
@@ -28,11 +29,15 @@ export function CmsMilestonesSection({
 }) {
   const rows = useQuery(milestoneListQueryOptions())
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [isEditorSettled, setIsEditorSettled] = useState(true)
 
-  const { announcement, failure, moveMilestone, addMilestone } =
+  const { announcement, failure, swapped, moveMilestone, addMilestone } =
     useMilestoneChanges({
-      onMoveStart: () => {
-        setSelectedKey(null)
+      // Only an editor of one of the two swapped steps closes.
+      onMoveStart: (keys) => {
+        if (selectedKey !== null && keys.includes(selectedKey)) {
+          setSelectedKey(null)
+        }
       },
       onAdded: setSelectedKey,
     })
@@ -51,20 +56,40 @@ export function CmsMilestonesSection({
           <Banner status="error" title={MILESTONES_COPY.errorTitle} />
         )}
         {failure !== null && <Banner status="error" title={failure} />}
+        {!isEditorSettled && (
+          <Text type="supporting" role="status">
+            {MILESTONES_COPY.waitForSave}
+          </Text>
+        )}
         {rows.isSuccess && (
           <MilestoneList
             rows={rows.data}
             selectedKey={selectedKey}
             canAdd={rows.data.length < limits.maxMilestones}
+            canMove={isEditorSettled}
             announcement={announcement}
             onSelect={setSelectedKey}
             onMove={(rowIndex, step) => {
               void moveMilestone(rows.data, rowIndex, step)
             }}
             onAdd={() => {
-              void addMilestone(rows.data.length)
+              void addMilestone(rows.data)
             }}
           />
+        )}
+        {swapped !== null && (
+          <VStack gap={3}>
+            <Text type="supporting">{MILESTONES_COPY.pair.title}</Text>
+            <PublishDraftsButton
+              // A new swap is a new pair: its own request and outcome.
+              key={swapped.documents
+                .map(({ key, revision }) => `${key}@${String(revision)}`)
+                .join('|')}
+              documents={swapped.documents}
+              label={MILESTONES_COPY.pair.action}
+              isDisabled={false}
+            />
+          </VStack>
         )}
         {selectedKey !== null && (
           <MilestoneWorkspace
@@ -74,6 +99,7 @@ export function CmsMilestonesSection({
             onClose={() => {
               setSelectedKey(null)
             }}
+            onSettledChange={setIsEditorSettled}
           />
         )}
       </VStack>

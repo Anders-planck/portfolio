@@ -4,7 +4,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { Stack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
@@ -27,10 +27,12 @@ export function MilestoneWorkspace({
   milestoneKey,
   limits,
   onClose,
+  onSettledChange,
 }: {
   milestoneKey: string
   limits: PercorsoEditorLimits
   onClose: () => void
+  onSettledChange: (isSettled: boolean) => void
 }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const draft = useQuery(milestoneDraftQueryOptions(milestoneKey, locale))
@@ -62,6 +64,7 @@ export function MilestoneWorkspace({
           locale={locale}
           limits={limits}
           onLocaleChange={setLocale}
+          onSettledChange={onSettledChange}
         />
       )}
       <Button label={MILESTONES_COPY.close} onClick={onClose} />
@@ -76,12 +79,14 @@ function MilestoneDraftWorkspace({
   locale,
   limits,
   onLocaleChange,
+  onSettledChange,
 }: {
   milestoneKey: string
   draft: EditableMilestoneDraft
   locale: Locale
   limits: PercorsoEditorLimits
   onLocaleChange: (locale: Locale) => void
+  onSettledChange: (isSettled: boolean) => void
 }) {
   const toDraftEdit = useCallback(
     (edit: MilestoneEdit, editLocale: Locale) =>
@@ -93,6 +98,15 @@ function MilestoneDraftWorkspace({
     draft.savedAt,
     toDraftEdit,
   )
+
+  // A face swap waits until the open step has no pending or failed save.
+  const isSettled = saveState.kind === 'saved'
+  useEffect(() => {
+    onSettledChange(isSettled)
+    return () => {
+      onSettledChange(true)
+    }
+  }, [isSettled, onSettledChange])
 
   return (
     <VStack gap={6}>

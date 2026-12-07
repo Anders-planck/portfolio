@@ -15,6 +15,9 @@ import {
   milestoneContentFieldsValidator,
   milestoneFieldsValidator,
   pickMilestoneContentFields,
+  storedMilestoneContentFieldsValidator,
+  storedMilestoneFieldsValidator,
+  toMilestoneFields,
 } from './milestone'
 import {
   pageContentFieldsValidator,
@@ -25,6 +28,7 @@ import {
   pickProfileContentFields,
   profileContentFieldsValidator,
   profileFieldsValidator,
+  storedProfileContentFieldsValidator,
 } from './profile'
 import {
   pickProjectContentFields,
@@ -114,7 +118,7 @@ export const snapshotValidator = v.union(
   toSnapshotShape(
     'profile',
     profileFieldsValidator,
-    profileContentFieldsValidator.fields,
+    storedProfileContentFieldsValidator.fields,
   ),
   toSnapshotShape(
     'note',
@@ -138,8 +142,8 @@ export const snapshotValidator = v.union(
   ),
   toSnapshotShape(
     'milestone',
-    milestoneFieldsValidator,
-    milestoneContentFieldsValidator.fields,
+    storedMilestoneFieldsValidator,
+    storedMilestoneContentFieldsValidator.fields,
   ),
 )
 export type Snapshot = Infer<typeof snapshotValidator>
@@ -235,6 +239,7 @@ export function toLocalizedDocumentFromSnapshot(
     case 'milestone':
       return {
         ...snapshot,
+        fields: toMilestoneFields(snapshot.fields),
         locale,
         content: pickInLocale(
           snapshot.content,

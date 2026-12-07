@@ -12,13 +12,15 @@ const LIST_COPY = CMS_PERCORSO_MESSAGES.milestones
 /**
  * The steps of the career path in face order, each with buttons that move it
  * one place up or down (the keyboard reorder of resolution 18: the step
- * takes the face of its new place) and one that opens it for editing.
+ * swaps faces with its neighbour) and one that opens it for editing.
+ * `canMove` is false while the open step has an unsaved edit.
  * `announcement` says where the last move put a step.
  */
 export function MilestoneList({
   rows,
   selectedKey,
   canAdd,
+  canMove,
   announcement,
   onSelect,
   onMove,
@@ -27,6 +29,7 @@ export function MilestoneList({
   rows: readonly MilestoneRow[]
   selectedKey: string | null
   canAdd: boolean
+  canMove: boolean
   announcement: string
   onSelect: (key: string) => void
   onMove: (rowIndex: number, step: -1 | 1) => void
@@ -64,7 +67,7 @@ export function MilestoneList({
                   <Button
                     size="sm"
                     label={LIST_COPY.moveUp(name)}
-                    isDisabled={rowIndex === 0}
+                    isDisabled={!canMove || rowIndex === 0}
                     onClick={() => {
                       onMove(rowIndex, -1)
                     }}
@@ -72,7 +75,7 @@ export function MilestoneList({
                   <Button
                     size="sm"
                     label={LIST_COPY.moveDown(name)}
-                    isDisabled={rowIndex === rows.length - 1}
+                    isDisabled={!canMove || rowIndex === rows.length - 1}
                     onClick={() => {
                       onMove(rowIndex, 1)
                     }}

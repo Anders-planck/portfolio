@@ -8,7 +8,8 @@ import { readReservedTermMatcher } from '../reserved/terms'
 import type { RuleSettings } from '../rules/apply'
 import { readRuleSettings } from '../rules/settings'
 import type { Locale } from './locales'
-import { readPublishedSnapshot } from './pointers'
+import { toMilestoneFields } from './milestone'
+import { readPublishedSnapshot, readPublishedSnapshotsOf } from './pointers'
 import type { Snapshot } from './snapshot'
 
 /** A field of a document holding AI-written text the owner has not reviewed. */
@@ -41,6 +42,33 @@ export interface RuleContext {
   /** The chapter keys of the page a scene of the publish goes with (same
    * key), as live after the publish; a page that is not there is absent. */
   pageChapterKeys: ReadonlyMap<string, ReadonlySet<string>>
+  /** The face of every step as live after the publish (the selected steps
+   * over the live ones), by key. */
+  milestoneFaces: ReadonlyMap<string, number>
+}
+
+/** Faces of the steps as live after the publish: the selection wins over live. */
+async function readMilestoneFaces(
+  ctx: QueryCtx,
+  snapshots: Snapshot[],
+): Promise<RuleContext['milestoneFaces']> {
+  const live = await readPublishedSnapshotsOf(ctx, 'milestone')
+  const selected = snapshots.filter(
+    ({ collection }) => collection === 'milestone',
+  )
+  const byKey = new Map(
+    [...live, ...selected].flatMap((snapshot) =>
+      snapshot.collection === 'milestone'
+        ? [
+            [
+              snapshot.key,
+              toMilestoneFields(snapshot.fields).faceNumber,
+            ] as const,
+          ]
+        : [],
+    ),
+  )
+  return byKey
 }
 
 /** Chapter keys by page key, for the pages the scenes of the publish go with. */
@@ -92,5 +120,6 @@ export async function readRuleContext(
     // accepted or rejected, once its `aiSuggestions` table exists.
     unreviewedAiFields: [],
     pageChapterKeys: await readPageChapterKeys(ctx, snapshots),
+    milestoneFaces: await readMilestoneFaces(ctx, snapshots),
   }
 }

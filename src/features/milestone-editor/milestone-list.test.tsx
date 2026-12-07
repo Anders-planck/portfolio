@@ -13,6 +13,7 @@ const FIRST: MilestoneRow = {
   startedOn: { year: 2026, month: null },
   endedOn: null,
   faceNumber: 1,
+  revision: 1,
 }
 const SECOND: MilestoneRow = {
   key: 'a-cube',
@@ -20,6 +21,7 @@ const SECOND: MilestoneRow = {
   startedOn: { year: 2023, month: 3 },
   endedOn: { year: 2024, month: 12 },
   faceNumber: 2,
+  revision: 1,
 }
 
 function renderList(props: Partial<Parameters<typeof MilestoneList>[0]> = {}) {
@@ -29,6 +31,7 @@ function renderList(props: Partial<Parameters<typeof MilestoneList>[0]> = {}) {
       rows={[FIRST, SECOND]}
       selectedKey={null}
       canAdd
+      canMove
       announcement=""
       {...handlers}
       {...props}
@@ -45,10 +48,29 @@ describe('MilestoneList', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Modifica A-Cube' }))
     expect(onSelect).toHaveBeenCalledWith('a-cube')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sposta giù Madisoft' }))
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Scambia la faccia di Madisoft con la tappa sotto',
+      }),
+    )
     expect(onMove).toHaveBeenLastCalledWith(0, 1)
-    fireEvent.click(screen.getByRole('button', { name: 'Sposta su A-Cube' }))
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Scambia la faccia di A-Cube con la tappa sopra',
+      }),
+    )
     expect(onMove).toHaveBeenLastCalledWith(1, -1)
+  })
+
+  test('no step moves while the open step is still saving', () => {
+    const { onMove } = renderList({ canMove: false })
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Scambia la faccia di Madisoft con la tappa sotto',
+      }),
+    )
+    expect(onMove).not.toHaveBeenCalled()
   })
 
   test('the first step cannot move up nor the last move down', () => {
@@ -56,8 +78,12 @@ describe('MilestoneList', () => {
 
     const isDisabled = (name: string) =>
       screen.getByRole('button', { name }).getAttribute('aria-disabled')
-    expect(isDisabled('Sposta su Madisoft')).toBe('true')
-    expect(isDisabled('Sposta giù A-Cube')).toBe('true')
+    expect(isDisabled('Scambia la faccia di Madisoft con la tappa sopra')).toBe(
+      'true',
+    )
+    expect(isDisabled('Scambia la faccia di A-Cube con la tappa sotto')).toBe(
+      'true',
+    )
   })
 
   test('adding a step is refused at the limit and says why', () => {

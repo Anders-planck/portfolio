@@ -125,6 +125,7 @@ export function createProfile(): SnapshotOf<'profile'> {
         titleLine2: 'Engineer.',
         subtitle: 'Frontend e full-stack.',
         statusLabel: 'Disponibile a Ferrara',
+        percorsoTitle: 'Da Ferrara.',
       },
     ],
   }

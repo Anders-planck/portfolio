@@ -17,11 +17,31 @@ import {
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsMilestonesSection } from './cms-milestones-section'
 
-const saveDraft = vi.hoisted(() => vi.fn())
-vi.mock('convex/react', () => ({ useMutation: () => saveDraft }))
+const mutations = vi.hoisted(() => ({
+  saveDraft: vi.fn(),
+  swapFaces: vi.fn(),
+  publish: vi.fn(),
+}))
+vi.mock('convex/react', async () => {
+  const { getFunctionName } = await import('convex/server')
+  return {
+    useMutation: (reference: Parameters<typeof getFunctionName>[0]) => {
+      const name = getFunctionName(reference)
+      if (name === 'percorso:swapFaces') {
+        return mutations.swapFaces
+      }
+      if (name === 'content:publish') {
+        return mutations.publish
+      }
+      return mutations.saveDraft
+    },
+  }
+})
 
 beforeEach(() => {
-  saveDraft.mockReset()
+  mutations.saveDraft.mockReset()
+  mutations.swapFaces.mockReset()
+  mutations.publish.mockReset()
 })
 afterEach(cleanup)
 
@@ -42,6 +62,7 @@ const FIRST: MilestoneRow = {
   startedOn: { year: 2026, month: null },
   endedOn: null,
   faceNumber: 1,
+  revision: 3,
 }
 const SECOND: MilestoneRow = {
   key: 'a-cube',
@@ -49,6 +70,7 @@ const SECOND: MilestoneRow = {
   startedOn: { year: 2023, month: 3 },
   endedOn: null,
   faceNumber: 2,
+  revision: 5,
 }
 
 function renderSection(rows: MilestoneRow[]) {
@@ -63,67 +85,105 @@ function renderSection(rows: MilestoneRow[]) {
   )
 }
 
-test('a move swaps the faces of the two steps and announces the new face', async () => {
-  saveDraft.mockResolvedValue({ revision: 1 })
+const MOVE_DOWN_MADISOFT = {
+  name: 'Scambia la faccia di Madisoft con la tappa sotto',
+}
+
+test('a move swaps the faces in one server call at the revisions the owner saw', async () => {
+  mutations.swapFaces.mockResolvedValue({
+    kind: 'swapped',
+    first: { key: 'madisoft', revision: 4 },
+    second: { key: 'a-cube', revision: 6 },
+  })
   renderSection([FIRST, SECOND])
 
-  fireEvent.click(screen.getByRole('button', { name: 'Sposta giù Madisoft' }))
-
-  expect(await screen.findByText('Madisoft: ora sulla faccia 2')).toBeDefined()
-  expect(saveDraft).toHaveBeenCalledWith({
-    edit: {
-      collection: 'milestone',
-      key: 'madisoft',
-      fields: { faceNumber: 2 },
-    },
-  })
-  expect(saveDraft).toHaveBeenCalledWith({
-    edit: { collection: 'milestone', key: 'a-cube', fields: { faceNumber: 1 } },
-  })
-})
-
-test('a move that fails half way puts the first step back, so no two share a face', async () => {
-  saveDraft
-    .mockResolvedValueOnce({ revision: 1 })
-    .mockRejectedValueOnce(new Error('offline'))
-    .mockResolvedValue({ revision: 2 })
-  renderSection([FIRST, SECOND])
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sposta giù Madisoft' }))
+  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
 
   expect(
-    await screen.findByText('Non riesco a spostare la tappa: riprova.'),
+    await screen.findByText(
+      'Madisoft: ora sulla faccia 2, scambiata con A-Cube',
+    ),
   ).toBeDefined()
+  expect(mutations.swapFaces).toHaveBeenCalledWith({
+    first: { key: 'madisoft', revision: 3 },
+    second: { key: 'a-cube', revision: 5 },
+  })
+  // No two separate saves: the swap is one call.
+  expect(mutations.saveDraft).not.toHaveBeenCalled()
+})
+
+test('after a swap the two steps are published together in one release', async () => {
+  mutations.swapFaces.mockResolvedValue({
+    kind: 'swapped',
+    first: { key: 'madisoft', revision: 4 },
+    second: { key: 'a-cube', revision: 6 },
+  })
+  mutations.publish.mockResolvedValue({ kind: 'published' })
+  renderSection([FIRST, SECOND])
+
+  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Pubblica le due tappe' }),
+  )
+
   await waitFor(() => {
-    expect(saveDraft).toHaveBeenLastCalledWith({
-      edit: {
-        collection: 'milestone',
-        key: 'madisoft',
-        fields: { faceNumber: 1 },
-      },
+    expect(mutations.publish).toHaveBeenCalledWith({
+      selection: [
+        { collection: 'milestone', key: 'madisoft', revision: 4 },
+        { collection: 'milestone', key: 'a-cube', revision: 6 },
+      ],
+      note: '',
+      requestId: expect.any(String) as string,
     })
   })
 })
 
-test('adding a step saves it on the face of its place and opens it', async () => {
-  saveDraft.mockResolvedValue({ revision: 1 })
+test('a stale swap changes nothing and says to try again', async () => {
+  mutations.swapFaces.mockResolvedValue({ kind: 'stale' })
   renderSection([FIRST, SECOND])
+
+  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+
+  expect(
+    await screen.findByText(
+      'Una delle due tappe è cambiata nel frattempo: le facce non sono state scambiate, riprova.',
+    ),
+  ).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Pubblica le due tappe' })).toBe(
+    null,
+  )
+})
+
+test('a swap that cannot reach the server says so', async () => {
+  mutations.swapFaces.mockRejectedValue(new Error('offline'))
+  renderSection([FIRST, SECOND])
+
+  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+
+  expect(
+    await screen.findByText('Non riesco a scambiare le facce: riprova.'),
+  ).toBeDefined()
+})
+
+test('adding a step saves it on the first free face', async () => {
+  mutations.saveDraft.mockResolvedValue({ revision: 1 })
+  renderSection([FIRST, { ...SECOND, faceNumber: 3 }])
 
   fireEvent.click(screen.getByRole('button', { name: 'Aggiungi tappa' }))
 
   await waitFor(() => {
-    expect(saveDraft).toHaveBeenCalledWith({
+    expect(mutations.saveDraft).toHaveBeenCalledWith({
       edit: {
         collection: 'milestone',
         key: expect.stringMatching(/^tappa-[0-9a-f]{8}$/) as string,
-        fields: { faceNumber: 3 },
+        fields: { faceNumber: 2 },
       },
     })
   })
 })
 
 test('a failed add says so', async () => {
-  saveDraft.mockRejectedValue(new Error('offline'))
+  mutations.saveDraft.mockRejectedValue(new Error('offline'))
   renderSection([FIRST])
 
   fireEvent.click(screen.getByRole('button', { name: 'Aggiungi tappa' }))

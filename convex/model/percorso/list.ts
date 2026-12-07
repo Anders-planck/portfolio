@@ -11,6 +11,8 @@ export const milestoneRowValidator = v.object({
   startedOn: monthOfYearValidator,
   endedOn: v.union(monthOfYearValidator, v.null()),
   faceNumber: faceNumberValidator,
+  /** The draft's revision: what a swap or a publish checks against. */
+  revision: v.number(),
 })
 export type MilestoneRow = Infer<typeof milestoneRowValidator>
 
@@ -21,10 +23,27 @@ export async function listMilestoneRows(
 ): Promise<MilestoneRow[]> {
   const milestones = await ctx.db.query('milestones').take(limit)
   return milestones
-    .map(({ key, content, startedOn, endedOn, faceNumber }): MilestoneRow => {
-      const source = content.find(({ locale }) => locale === 'it') ?? content[0]
-      return { key, title: source?.title ?? '', startedOn, endedOn, faceNumber }
-    })
+    .map(
+      ({
+        key,
+        content,
+        startedOn,
+        endedOn,
+        faceNumber,
+        revision,
+      }): MilestoneRow => {
+        const source =
+          content.find(({ locale }) => locale === 'it') ?? content[0]
+        return {
+          key,
+          title: source?.title ?? '',
+          startedOn,
+          endedOn,
+          faceNumber: faceNumber ?? 1,
+          revision,
+        }
+      },
+    )
     .sort(
       (first, second) =>
         first.faceNumber - second.faceNumber ||

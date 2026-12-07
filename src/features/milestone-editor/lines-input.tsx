@@ -1,28 +1,19 @@
-import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { useState } from 'react'
 
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 
-/** One item per line, as many and as long as the page holds; an empty line is no item. */
-function toLinesFromText(
-  text: string,
-  maxLines: number,
-  maxLength: number,
-): string[] {
-  return text
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .slice(0, maxLines)
-    .map((line) => line.slice(0, maxLength))
+/** One item per line; an empty line is no item. */
+function toFilledLines(text: string): string[] {
+  return text.split('\n').filter((line) => line.trim() !== '')
 }
 
 /**
  * A list of short texts written one per line (bullets, tags). It keeps the
- * text as typed, so a new empty line stays while the next item is written;
- * the items handed back leave empty lines out and never pass the server's
- * limits, so a save is never refused for size. Text beyond them is cut at
- * once and the hint says what the limits are.
+ * text as typed, so a new empty line stays while the next item is written.
+ * Text past the limits is never cut and never saved: the field shows the
+ * limit error, and the last valid items stay the saved ones until it fits.
+ * The hint (the limits) is the field's own description, so it is read with it.
  */
 export function LinesInput({
   label,
@@ -38,24 +29,34 @@ export function LinesInput({
   onChange: (lines: string[]) => void
 }) {
   const [text, setText] = useState(() => lines.join('\n'))
+  const filled = toFilledLines(text)
+  const isOverLimits =
+    filled.length > maxLines || filled.some((line) => line.length > maxLength)
+
   return (
-    <>
-      <TextArea
-        label={label}
-        value={text}
-        onChange={(value) => {
-          const kept = toLinesFromText(value, maxLines, maxLength)
-          const isOverLimits =
-            value.split('\n').filter((line) => line.trim() !== '').length >
-              maxLines ||
-            value.split('\n').some((line) => line.length > maxLength)
-          setText(isOverLimits ? kept.join('\n') : value)
-          onChange(kept)
-        }}
-      />
-      <Text type="supporting">
-        {CMS_PERCORSO_MESSAGES.editor.linesHint(maxLines, maxLength)}
-      </Text>
-    </>
+    <TextArea
+      label={label}
+      value={text}
+      description={CMS_PERCORSO_MESSAGES.editor.linesHint(maxLines, maxLength)}
+      {...(isOverLimits && {
+        status: {
+          type: 'error' as const,
+          message: CMS_PERCORSO_MESSAGES.editor.linesOverLimit(
+            maxLines,
+            maxLength,
+          ),
+        },
+      })}
+      onChange={(value) => {
+        setText(value)
+        const next = toFilledLines(value)
+        if (
+          next.length <= maxLines &&
+          next.every((line) => line.length <= maxLength)
+        ) {
+          onChange(next)
+        }
+      }}
+    />
   )
 }

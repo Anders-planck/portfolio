@@ -12,6 +12,7 @@ import {
   MAX_MILESTONES,
   milestoneContentFieldsValidator,
   milestoneFieldsValidator,
+  type StoredMilestoneContentFields,
 } from './milestone'
 import type { SnapshotOf } from './snapshot'
 
@@ -52,7 +53,7 @@ export async function saveMilestoneDraftEdit(
   await ctx.db.patch(milestone._id, {
     ...edit.fields,
     ...(edit.localeEdit !== undefined && {
-      content: applyLocaleEdit(
+      content: applyLocaleEdit<StoredMilestoneContentFields>(
         milestone.content,
         edit.localeEdit,
         EMPTY_MILESTONE_CONTENT_FIELDS,
@@ -84,7 +85,11 @@ export async function readMilestoneDraftSnapshot(
   return {
     collection: 'milestone',
     key,
-    fields: { startedOn, endedOn, faceNumber },
+    fields: {
+      startedOn,
+      endedOn,
+      ...(faceNumber === undefined ? {} : { faceNumber }),
+    },
     content,
   }
 }

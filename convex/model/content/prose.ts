@@ -51,14 +51,14 @@ function toProseFieldsFromMilestone(
   return snapshot.content.flatMap(
     ({ locale, title, faceLabel, note, bullets, tags }) => [
       { field: 'title', locale, text: title },
-      { field: 'faceLabel', locale, text: faceLabel },
-      { field: 'note', locale, text: note },
-      ...bullets.map((text, position) => ({
+      { field: 'faceLabel', locale, text: faceLabel ?? '' },
+      { field: 'note', locale, text: note ?? '' },
+      ...(bullets ?? []).map((text, position) => ({
         field: `bullets.${String(position)}`,
         locale,
         text,
       })),
-      ...tags.map((text, position) => ({
+      ...(tags ?? []).map((text, position) => ({
         field: `tags.${String(position)}`,
         locale,
         text,

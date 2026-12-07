@@ -51,6 +51,22 @@ export const profileContentFieldsValidator = v.object({
   stats: v.array(profileStatValidator),
 })
 
+/**
+ * A locale's content as stored (a draft row, a version): records written
+ * before Percorso's header existed lack it, so the three fields are optional
+ * there and `pickProfileContentFields` turns a missing one into its empty
+ * value. Nothing else sees the optional shape.
+ */
+export const storedProfileContentFieldsValidator = v.object({
+  ...profileContentFieldsValidator.fields,
+  percorsoTitle: v.optional(v.string()),
+  percorsoLead: v.optional(v.string()),
+  stats: v.optional(v.array(profileStatValidator)),
+})
+export type StoredProfileContentFields = Infer<
+  typeof storedProfileContentFieldsValidator
+>
+
 export type ProfileFields = Infer<typeof profileFieldsValidator>
 export type ProfileContentFields = Infer<typeof profileContentFieldsValidator>
 
@@ -60,7 +76,7 @@ export type ProfileContentFields = Infer<typeof profileContentFieldsValidator>
  * here and in the validator only.
  */
 export function pickProfileContentFields(
-  record: ProfileContentFields,
+  record: StoredProfileContentFields,
 ): ProfileContentFields {
   return {
     statusLabel: record.statusLabel,
@@ -70,9 +86,9 @@ export function pickProfileContentFields(
     subtitle: record.subtitle,
     contactLabel: record.contactLabel,
     languages: record.languages,
-    percorsoTitle: record.percorsoTitle,
-    percorsoLead: record.percorsoLead,
-    stats: record.stats,
+    percorsoTitle: record.percorsoTitle ?? '',
+    percorsoLead: record.percorsoLead ?? '',
+    stats: record.stats ?? [],
   }
 }
 

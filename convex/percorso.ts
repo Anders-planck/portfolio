@@ -1,6 +1,6 @@
 import { v } from 'convex/values'
 
-import { query } from './_generated/server'
+import { mutation, query } from './_generated/server'
 import { localeValidator } from './model/content/locales'
 import { MAX_MILESTONES } from './model/content/milestone'
 import { toRenderingLocales } from './model/home/sources'
@@ -11,6 +11,11 @@ import {
 } from './model/percorso/limits'
 import { listMilestoneRows, milestoneRowValidator } from './model/percorso/list'
 import { readPercorsoView } from './model/percorso/read'
+import {
+  reviewedMilestoneValidator,
+  swapMilestoneFaces,
+  swapOutcomeValidator,
+} from './model/percorso/swap'
 import { percorsoViewValidator } from './model/percorso/view'
 
 /**
@@ -44,5 +49,22 @@ export const getEditorLimits = query({
   handler: async (ctx) => {
     await requireOwner(ctx)
     return PERCORSO_EDITOR_LIMITS
+  },
+})
+
+/**
+ * "Sposta su/giù" in the CMS: the two steps swap the face numbers they hold,
+ * atomically and at the revisions the owner saw (a draft saved since returns
+ * `stale`). The new revisions come back, so both can be published as a pair.
+ */
+export const swapFaces = mutation({
+  args: {
+    first: reviewedMilestoneValidator,
+    second: reviewedMilestoneValidator,
+  },
+  returns: swapOutcomeValidator,
+  handler: async (ctx, { first, second }) => {
+    await requireOwner(ctx)
+    return swapMilestoneFaces(ctx, first, second, Date.now())
   },
 })
