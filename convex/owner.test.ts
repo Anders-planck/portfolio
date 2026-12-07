@@ -66,6 +66,8 @@ function callEveryCmsFunction(
     }),
     caller.query(api.projects.listChoices, {}),
     caller.query(api.home.getEditorLimits, {}),
+    caller.query(api.percorso.listMilestones, {}),
+    caller.query(api.percorso.getEditorLimits, {}),
     caller.query(api.metrics.getSourcesOverview, {}),
     caller.mutation(api.metrics.createMetric, {
       key: 'test-files',
@@ -103,7 +105,7 @@ function callEveryCmsFunction(
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 22
+const CMS_FUNCTION_COUNT = 24
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {

@@ -31,7 +31,7 @@ test('a metric reference is not a free numeral', () => {
 test('known technical names with digits are not figures', () => {
   expect(
     findFreeNumerals(
-      'i18n, a11y, OAuth2, ES2015, Cloudflare R2, V8, v8.4, scena 3D',
+      'i18n, a11y, OAuth2, PSD2, ES2015, Cloudflare R2, V8, v8.4, scena 3D',
     ),
   ).toEqual([])
 })

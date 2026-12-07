@@ -11,12 +11,13 @@ import { parseMetricReferences } from './references'
 const FIRST_YEAR = 1990
 const LAST_YEAR = 2099
 
-/** Names that contain digits but are not figures, lowercase. */
+/** Names that contain digits but are not figures (PSD2 is a directive), lowercase. */
 const TECHNICAL_NAMES: ReadonlySet<string> = new Set([
   'i18n',
   'l10n',
   'a11y',
   'oauth2',
+  'psd2',
   'http2',
   'r2',
   's3',

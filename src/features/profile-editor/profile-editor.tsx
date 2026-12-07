@@ -16,6 +16,7 @@ import type {
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { type CvChoices, ProfileCvField } from './profile-cv-field'
 import { ProfileLinksEditor } from './profile-links-editor'
+import { ProfilePercorsoSection } from './profile-percorso-section'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
 type Skill = keyof ProfileFields['skills']
@@ -30,18 +31,21 @@ const SKILLS: readonly Skill[] = ['frontend', 'backend', 'infra']
 
 /**
  * The Profile form in one locale: hero, contacts, social links, skills and
- * languages (story 28). It owns the values being typed (LEN-05) and hands
+ * languages (story 28), and the header of Percorso. It owns the values being typed (LEN-05) and hands
  * each change to `onEdit`, which saves it; the CMS keys it by locale.
  */
 export function ProfileEditor({
   initialFields,
   initialContent,
   cvChoices,
+  maxStats,
   onEdit,
 }: {
   initialFields: ProfileFields
   initialContent: ProfileContent
   cvChoices: CvChoices
+  /** How many stats Percorso's header holds (the server's limit). */
+  maxStats: number
   onEdit: (edit: ProfileEdit) => void
 }) {
   const [fields, setFields] = useState(initialFields)
@@ -87,6 +91,11 @@ export function ProfileEditor({
         onLanguagesChange={(languages) => {
           editContent({ languages })
         }}
+      />
+      <ProfilePercorsoSection
+        content={content}
+        maxStats={maxStats}
+        onContentChange={editContent}
       />
     </VStack>
   )

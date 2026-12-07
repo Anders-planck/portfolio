@@ -41,12 +41,30 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
         { field: 'line', locale, text: line },
       ])
     case 'milestone':
-      return snapshot.content.map(({ locale, title }) => ({
-        field: 'title',
-        locale,
-        text: title,
-      }))
+      return toProseFieldsFromMilestone(snapshot)
   }
+}
+
+function toProseFieldsFromMilestone(
+  snapshot: SnapshotOf<'milestone'>,
+): ProseField[] {
+  return snapshot.content.flatMap(
+    ({ locale, title, faceLabel, note, bullets, tags }) => [
+      { field: 'title', locale, text: title },
+      { field: 'faceLabel', locale, text: faceLabel },
+      { field: 'note', locale, text: note },
+      ...bullets.map((text, position) => ({
+        field: `bullets.${String(position)}`,
+        locale,
+        text,
+      })),
+      ...tags.map((text, position) => ({
+        field: `tags.${String(position)}`,
+        locale,
+        text,
+      })),
+    ],
+  )
 }
 
 function toProseFieldsFromProfile(
@@ -66,13 +84,16 @@ function toProseFieldsFromProfile(
       text: link.label,
     })),
   ]
-  const localized = snapshot.content.flatMap(({ locale, ...record }) =>
-    Object.entries(pickProfileContentFields(record)).map(([field, text]) => ({
-      field,
-      locale,
-      text,
-    })),
-  )
+  const localized = snapshot.content.flatMap(({ locale, ...record }) => {
+    const { stats, ...copy } = pickProfileContentFields(record)
+    return [
+      ...Object.entries(copy).map(([field, text]) => ({ field, locale, text })),
+      ...stats.flatMap(({ label, value }, position) => [
+        { field: `stats.${String(position)}.label`, locale, text: label },
+        { field: `stats.${String(position)}.value`, locale, text: value },
+      ]),
+    ]
+  })
   return [...shared, ...localized]
 }
 

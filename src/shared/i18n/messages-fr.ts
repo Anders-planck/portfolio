@@ -32,6 +32,12 @@ export const MESSAGES_FR: Messages = {
   homePreview: {
     title: 'Aperçu de l’accueil',
   },
+  percorso: {
+    title: 'Parcours',
+    description:
+      'Les étapes de mon parcours : études, entreprises et projets, une étape par face du bloc.',
+    emptyTitle: 'Le parcours n’est pas encore publié.',
+  },
   metric: {
     unavailable: 'n.d.',
   },

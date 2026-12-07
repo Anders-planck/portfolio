@@ -3,6 +3,7 @@ import { type DraftEdit, saveDraftEdit } from '../content/drafts'
 import { findPublishedPointer } from '../content/pointers'
 import type { ProjectContentFields, ProjectFields } from '../content/project'
 import { publishSelection } from '../content/releases'
+import { SEED_MILESTONES } from '../percorso/seed'
 import { HOME_PAGE, HOME_SCENE } from './read'
 
 /**
@@ -185,52 +186,6 @@ function toDraftEditFromSeedProject(
     localeEdit: { locale: 'it', content },
   }
 }
-
-/** The four steps of the Home mockup's timeline. */
-const SEED_MILESTONES: DraftEdit[] = [
-  {
-    collection: 'milestone',
-    key: 'unife',
-    fields: {
-      startedOn: { year: 2020, month: null },
-      endedOn: { year: 2025, month: null },
-    },
-    localeEdit: {
-      locale: 'it',
-      content: { title: 'Triennale e magistrale · Unife' },
-    },
-  },
-  {
-    collection: 'milestone',
-    key: 'a-cube',
-    fields: {
-      startedOn: { year: 2023, month: 1 },
-      endedOn: { year: 2026, month: 2 },
-    },
-    localeEdit: {
-      locale: 'it',
-      content: { title: 'Full Stack Developer · A-Cube' },
-    },
-  },
-  {
-    collection: 'milestone',
-    key: 'madisoft',
-    fields: { startedOn: { year: 2026, month: 3 }, endedOn: null },
-    localeEdit: {
-      locale: 'it',
-      content: { title: 'Software Engineer · Madisoft' },
-    },
-  },
-  {
-    collection: 'milestone',
-    key: 'progetti-miei',
-    fields: { startedOn: { year: 2026, month: 4 }, endedOn: null },
-    localeEdit: {
-      locale: 'it',
-      content: { title: 'Fuori orario: progetti miei' },
-    },
-  },
-]
 
 /**
  * Saves and publishes the seed Home (page, scene, projects, milestones) in

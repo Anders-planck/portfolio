@@ -7,6 +7,7 @@ import { useState } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
+import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
 import {
   type EditableProfileDraft,
   PROFILE_DOCUMENT,
@@ -18,6 +19,7 @@ import { ProfileEditor } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsMilestonesSection } from './cms-milestones-section'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
 
@@ -26,6 +28,7 @@ export function CmsProfilePage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const draft = useQuery(profileDraftQueryOptions(locale))
   const cvChoices = useCvChoices()
+  const limits = useQuery(percorsoEditorLimitsQueryOptions())
 
   return (
     <VStack gap={6}>
@@ -50,9 +53,11 @@ export function CmsProfilePage() {
           draft={draft.data}
           locale={locale}
           cvChoices={cvChoices}
+          maxStats={limits.data?.maxStats ?? 0}
           onLocaleChange={setLocale}
         />
       )}
+      {limits.isSuccess && <CmsMilestonesSection limits={limits.data} />}
     </VStack>
   )
 }
@@ -62,11 +67,13 @@ function ProfileDraftWorkspace({
   draft,
   locale,
   cvChoices,
+  maxStats,
   onLocaleChange,
 }: {
   draft: EditableProfileDraft
   locale: Locale
   cvChoices: CvChoices
+  maxStats: number
   onLocaleChange: (locale: Locale) => void
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
@@ -89,6 +96,7 @@ function ProfileDraftWorkspace({
         initialFields={draft.fields}
         initialContent={draft.content}
         cvChoices={cvChoices}
+        maxStats={maxStats}
         onEdit={queueEdit}
       />
     </VStack>

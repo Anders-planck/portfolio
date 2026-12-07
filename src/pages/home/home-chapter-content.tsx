@@ -14,8 +14,8 @@ import { usePlainText } from '../../entities/metric/use-plain-text'
 import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
 import { Slab } from '../../features/slab/slab'
 import type { Locale } from '../../shared/i18n/locale'
+import { toCtaHref } from '../../shared/i18n/to-cta-href'
 import { HOME_COPY } from './home-copy'
-import { toCtaHref } from './to-cta-href'
 
 type SectionOf<Kind extends HomeSection['kind']> = Extract<
   HomeSection,

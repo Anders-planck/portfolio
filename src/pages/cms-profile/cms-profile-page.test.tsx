@@ -36,6 +36,9 @@ const SAVED_DRAFT: EditableProfileDraft = {
     subtitle: 'Frontend e full-stack in TypeScript.',
     contactLabel: 'Scrivimi',
     languages: '',
+    percorsoTitle: 'Da Ferrara.',
+    percorsoLead: 'Un passo alla volta.',
+    stats: [{ label: 'Lauree', value: 'Ferrara' }],
   },
 }
 

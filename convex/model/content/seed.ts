@@ -7,7 +7,9 @@ import { publishSelection } from './releases'
  * Seed content, only from verified data in the mockups (PLAN → Seed content).
  * No free numbers (ADR 0004) and nothing about Madisoft beyond the employer
  * name: the mockup subtitle's "quasi 4 anni" and its school-software domain
- * are left out until a metric and the owner's wording replace them.
+ * are left out until a metric and the owner's wording replace them. The
+ * stats of Percorso are metrics that exist as seed metrics, so those are
+ * seeded first (`seedMetricsOnce`).
  */
 const SEED_PROFILE: DraftEdit = {
   collection: 'profile',
@@ -39,6 +41,18 @@ const SEED_PROFILE: DraftEdit = {
       subtitle: 'Frontend e full-stack in TypeScript.',
       contactLabel: 'Scrivimi',
       languages: 'Francese madrelingua · italiano · inglese',
+      percorsoTitle: 'Da Ferrara, un passo alla volta.',
+      percorsoLead:
+        'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.',
+      stats: [
+        { label: 'Download/anno · SDK', value: '{{m:sdk-downloads}}' },
+        {
+          label: 'Download/anno · expo-mutual-tls',
+          value: '{{m:expo-mtls-downloads}}',
+        },
+        { label: 'Lauree', value: 'Università di Ferrara' },
+        { label: 'Lingue', value: 'Francese, italiano, inglese' },
+      ],
     },
   },
 }
