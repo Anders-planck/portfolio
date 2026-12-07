@@ -96,6 +96,25 @@ describe('upload URL', () => {
     })
   })
 
+  test('a file name with a reserved term gets no URL and no media, never saying which term', async () => {
+    const { owner } = await createConfiguredOwner()
+    vi.stubEnv(
+      'RESERVED_TERMS_SALT',
+      'a-test-salt-that-is-at-least-thirty-two-bytes',
+    )
+    await owner.mutation(api.rules.addTerm, { term: 'Quuxbrand' })
+    const request = { ...SCREENSHOT, fileName: 'quuxbrand-chat.png' }
+
+    expect(await owner.action(api.media.createUploadUrl, request)).toEqual({
+      kind: 'refused',
+      reason: 'reserved-term',
+    })
+    expect(await owner.action(api.media.completeUpload, request)).toEqual({
+      kind: 'refused',
+      reason: 'reserved-term',
+    })
+  })
+
   test('a type outside the allowlist gets no URL', async () => {
     const { owner } = await createConfiguredOwner()
 

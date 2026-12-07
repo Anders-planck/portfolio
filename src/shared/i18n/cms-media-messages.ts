@@ -34,6 +34,8 @@ export const CMS_MEDIA_MESSAGES = {
       'not-configured': 'L’archivio R2 non è configurato.',
       'not-stored': 'L’archivio ha rifiutato il file. Riprova.',
       'already-recorded': 'Questo file è già caricato.',
+      'reserved-term':
+        'Il nome del file contiene un termine riservato. Rinominalo e riprova.',
       interrupted: 'Caricamento interrotto. Riprova.',
       'unreadable-image':
         'Il browser non riesce a leggere questa immagine: esportala di nuovo e riprova.',
