@@ -30,12 +30,12 @@ class LocalesRead {
    * saved empty counts as not written, so editing one field of a locale
    * never blanks the others). Records the locale of what it returns.
    */
-  pick<Record extends { locale: Locale }, Value>(
-    records: readonly Record[],
-    read: (record: Record) => Value,
-    isWritten: (value: Value) => boolean,
-    empty: Value,
-  ): Value {
+  pick<LocaleRecord extends { locale: Locale }, FieldValue>(
+    records: readonly LocaleRecord[],
+    read: (record: LocaleRecord) => FieldValue,
+    isWritten: (value: FieldValue) => boolean,
+    empty: FieldValue,
+  ): FieldValue {
     for (const locale of this.asked) {
       const record = records.find((entry) => entry.locale === locale)
       if (record !== undefined && isWritten(read(record))) {

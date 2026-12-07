@@ -56,19 +56,13 @@ async function readMilestoneFaces(
   const selected = snapshots.filter(
     ({ collection }) => collection === 'milestone',
   )
-  const byKey = new Map(
-    [...live, ...selected].flatMap((snapshot) =>
-      snapshot.collection === 'milestone'
-        ? [
-            [
-              snapshot.key,
-              toMilestoneFields(snapshot.fields).faceNumber,
-            ] as const,
-          ]
-        : [],
-    ),
-  )
-  return byKey
+  const faces = new Map<string, number>()
+  for (const snapshot of [...live, ...selected]) {
+    if (snapshot.collection === 'milestone') {
+      faces.set(snapshot.key, toMilestoneFields(snapshot.fields).faceNumber)
+    }
+  }
+  return faces
 }
 
 /** Chapter keys by page key, for the pages the scenes of the publish go with. */

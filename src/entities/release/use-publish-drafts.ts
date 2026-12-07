@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import type { PublishState } from './publish-outcome-banner'
+import { type PublishRequest, toPublishRequest } from './publish-request'
 
 /** A document of the content store at the draft revision the owner reviewed. */
 export type ReviewedDocument = FunctionArgs<
@@ -11,7 +12,7 @@ export type ReviewedDocument = FunctionArgs<
 >['selection'][number]
 
 /** What names a publish of these documents: the same set at the same revisions. */
-function toSignature(documents: readonly ReviewedDocument[]) {
+export function toDocumentsSignature(documents: readonly ReviewedDocument[]) {
   return documents
     .map(
       ({ collection, key, revision }) =>
@@ -27,25 +28,24 @@ function toSignature(documents: readonly ReviewedDocument[]) {
  */
 export function usePublishDrafts(documents: readonly ReviewedDocument[]) {
   const publish = useMutation(api.content.publish)
-  const unconfirmed = useRef<{ signature: string; requestId: string } | null>(
-    null,
-  )
+  const unconfirmed = useRef<PublishRequest<string> | null>(null)
   const [publishState, setPublishState] = useState<PublishState>({
     kind: 'idle',
   })
 
   const publishDrafts = async () => {
-    const signature = toSignature(documents)
-    const requestId =
-      unconfirmed.current?.signature === signature
-        ? unconfirmed.current.requestId
-        : crypto.randomUUID()
-    unconfirmed.current = { signature, requestId }
+    // The documents' signature stands where one draft's revision would.
+    const request = toPublishRequest(
+      unconfirmed.current,
+      toDocumentsSignature(documents),
+      () => crypto.randomUUID(),
+    )
+    unconfirmed.current = request
     try {
       const outcome = await publish({
         selection: [...documents],
         note: '',
-        requestId,
+        requestId: request.requestId,
       })
       unconfirmed.current = null
       setPublishState({ kind: 'answered', outcome })

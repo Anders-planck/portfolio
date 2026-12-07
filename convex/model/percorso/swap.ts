@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
+import { toMilestoneFields } from '../content/milestone'
 import { findMilestoneDraft } from '../content/milestonedraft'
 
 /** A step draft at the revision the owner saw. */
@@ -36,7 +37,7 @@ export async function swapMilestoneFaces(
   savedAt: number,
 ): Promise<SwapOutcome> {
   if (first.key === second.key) {
-    return { kind: 'missing' }
+    throw new Error('A step cannot swap faces with itself')
   }
   const [firstDraft, secondDraft] = await Promise.all([
     findMilestoneDraft(ctx, first.key),
@@ -52,12 +53,12 @@ export async function swapMilestoneFaces(
     return { kind: 'stale' }
   }
   await ctx.db.patch(firstDraft._id, {
-    faceNumber: secondDraft.faceNumber ?? 1,
+    faceNumber: toMilestoneFields(secondDraft).faceNumber,
     revision: firstDraft.revision + 1,
     updatedAt: savedAt,
   })
   await ctx.db.patch(secondDraft._id, {
-    faceNumber: firstDraft.faceNumber ?? 1,
+    faceNumber: toMilestoneFields(firstDraft).faceNumber,
     revision: secondDraft.revision + 1,
     updatedAt: savedAt,
   })

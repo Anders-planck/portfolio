@@ -14,22 +14,15 @@ import {
 export function PublishDraftsButton({
   documents,
   label,
-  isDisabled,
 }: {
   documents: readonly ReviewedDocument[]
   label: string
-  isDisabled: boolean
 }) {
   const { publishState, publishDrafts } = usePublishDrafts(documents)
 
   return (
     <VStack gap={3}>
-      <Button
-        variant="primary"
-        label={label}
-        isDisabled={isDisabled}
-        clickAction={publishDrafts}
-      />
+      <Button variant="primary" label={label} clickAction={publishDrafts} />
       <PublishOutcomeBanner publishState={publishState} />
     </VStack>
   )

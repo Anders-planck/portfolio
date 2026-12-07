@@ -128,6 +128,20 @@ describe('swapping the faces of two steps', () => {
     expect(outcome).toEqual({ kind: 'missing' })
     expect(await readRows(backend)).toEqual(rows)
   })
+
+  test('a step cannot swap with itself', async () => {
+    const backend = await createSeededBackend()
+    const rows = await readRows(backend)
+    const madisoft = pick(rows, 'madisoft')
+
+    await expect(
+      backend.mutation(api.percorso.swapFaces, {
+        first: { key: 'madisoft', revision: madisoft.revision },
+        second: { key: 'madisoft', revision: madisoft.revision },
+      }),
+    ).rejects.toThrow('cannot swap faces with itself')
+    expect(await readRows(backend)).toEqual(rows)
+  })
 })
 
 describe('publishing swapped steps', () => {

@@ -10,6 +10,7 @@ import {
   milestoneListQueryOptions,
   type PercorsoEditorLimits,
 } from '../../entities/percorso/percorso-query-options'
+import { toDocumentsSignature } from '../../entities/release/use-publish-drafts'
 import { MilestoneList } from '../../features/milestone-editor/milestone-list'
 import { PublishDraftsButton } from '../../features/publish-draft/publish-drafts-button'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
@@ -82,12 +83,9 @@ export function CmsMilestonesSection({
             <Text type="supporting">{MILESTONES_COPY.pair.title}</Text>
             <PublishDraftsButton
               // A new swap is a new pair: its own request and outcome.
-              key={swapped.documents
-                .map(({ key, revision }) => `${key}@${String(revision)}`)
-                .join('|')}
+              key={toDocumentsSignature(swapped.documents)}
               documents={swapped.documents}
               label={MILESTONES_COPY.pair.action}
-              isDisabled={false}
             />
           </VStack>
         )}
