@@ -1,4 +1,5 @@
 import { Banner } from '@astryxdesign/core/Banner'
+import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -18,6 +19,7 @@ import { ProfileEditor } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { ProfileChecks } from './profile-checks'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
 
@@ -85,6 +87,12 @@ function ProfileDraftWorkspace({
         onLocaleChange={onLocaleChange}
         onRetry={retry}
       />
+      <Card padding={5}>
+        <VStack gap={3}>
+          <Heading level={2}>{PROFILE_COPY.checksSection}</Heading>
+          <ProfileChecks />
+        </VStack>
+      </Card>
       <ProfileEditor
         initialFields={draft.fields}
         initialContent={draft.content}

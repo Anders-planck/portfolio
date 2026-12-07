@@ -98,19 +98,6 @@ export const CMS_PROJECT_MESSAGES = {
     checksSection: 'Controlli',
     checksPassed: 'Nessun problema: il progetto si può pubblicare.',
     checksFailed: 'Non riesco a leggere i controlli',
-    sharedField: 'tutte le lingue',
-    severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
-    findingWhere: (field: string, locale: string) => `${field} · ${locale}`,
-    otherFinding: (rule: string) => `Regola non rispettata: ${rule}`,
-    findings: {
-      'free-numeral':
-        'C’è un numero scritto a mano: usa un riferimento {{m:chiave}}.',
-      'unknown-metric': 'Il riferimento nomina una metrica che non esiste.',
-      'malformed-metric-reference':
-        'Un riferimento a metrica è scritto male: {{m:chiave}}.',
-      'unsafe-address':
-        'Un indirizzo non è sicuro: usa https, mailto o un /percorso.',
-    } as Readonly<Record<string, string>>,
     findingFields: {
       title: 'Titolo',
       subtitle: 'Sottotitolo',

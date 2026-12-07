@@ -1,3 +1,5 @@
+import { api } from '../../../convex/_generated/api'
+import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import {
   type DraftEditOf,
   type EditableDraftOf,
@@ -22,6 +24,11 @@ export interface ProfileEdit {
 /** The draft the editor opens in one locale. */
 export function profileDraftQueryOptions(locale: Locale) {
   return editableDraftQueryOptions(PROFILE_DOCUMENT, locale)
+}
+
+/** The publish rules on the saved draft, live (the Profile's checks). */
+export function profileFindingsQueryOptions() {
+  return convexQueryOptions(api.content.getDraftFindings, PROFILE_DOCUMENT)
 }
 
 /** The `saveDraft` edit for an edit of the Profile in `locale`. */

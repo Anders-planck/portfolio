@@ -145,7 +145,11 @@ function toProseFieldsFromProject(
         { field: `stats.${String(position)}.value`, locale, text: value },
       ]),
       ...record.architecture.flatMap(({ title, detail }, position) => [
-        { field: `architecture.${String(position)}.title`, locale, text: title },
+        {
+          field: `architecture.${String(position)}.title`,
+          locale,
+          text: title,
+        },
         {
           field: `architecture.${String(position)}.detail`,
           locale,

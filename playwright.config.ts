@@ -18,6 +18,8 @@ const e2eEnv = {
   E2E_CONVEX_PORT: String(CONVEX_PORT),
   E2E_OWNER_GITHUB_ID: '1000001',
   E2E_SIGN_IN_SECRET: 'local-e2e-sign-in-secret-loopback-only',
+  // Salt of the local backend's reserved-term hashes; its terms are synthetic.
+  E2E_RESERVED_TERMS_SALT: 'local-e2e-reserved-terms-salt-loopback-only',
   E2E_FAKE_R2_ORIGIN: fakeR2Origin,
 }
 
@@ -48,9 +50,18 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       testIgnore: [
         'appearance.spec.ts',
         'cms-media.spec.ts',
+        'immersive-performance.spec.ts',
         'cms-home.spec.ts',
       ],
       dependencies: ['media'],
+    },
+    {
+      // Counts React commits of a page, so no other spec may publish (a
+      // published change re-renders every open page) while it runs.
+      name: 'performance',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'immersive-performance.spec.ts',
+      dependencies: ['chromium', 'cms-home'],
     },
     {
       // Publishing Home (order, visibility, scene) changes what the specs
@@ -66,7 +77,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'appearance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'appearance.spec.ts',
-      dependencies: ['chromium', 'cms-home'],
+      dependencies: ['performance'],
     },
   ],
   webServer: [

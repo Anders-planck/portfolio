@@ -1,20 +1,18 @@
 import { expect, test } from 'vitest'
 
-import type { RuleContext } from '../content/rulecontext'
+import { toRuleContext } from '../content/rulecontext.fixture'
 import type { Snapshot } from '../content/snapshot'
 import { noteRule } from './noterule'
 import { MAX_NOTES } from './tables'
 
-const CONTEXT: RuleContext = {
+const CONTEXT = toRuleContext({
   metricKeys: new Set(['sdk-downloads']),
   noteSlugClaims: [
     { key: 'note-a', slug: 'review-agenti' },
     { key: 'note-b', slug: 'altra-nota' },
   ],
   noteCount: 2,
-  media: new Map(),
-  pageChapterKeys: new Map(),
-}
+})
 
 function toNote({
   slug = 'review-agenti',
@@ -116,4 +114,17 @@ test('other collections are not this rule’s business', () => {
     content: [],
   }
   expect(noteRule(profile, CONTEXT)).toEqual([])
+})
+
+test('slug findings never repeat the slug, which may hold a reserved term', () => {
+  const findings = [
+    ...noteRule(toNote({ slug: 'Quuxbrand Wow' }), CONTEXT),
+    ...noteRule(toNote({ slug: 'quuxbrand' }), {
+      ...CONTEXT,
+      noteSlugClaims: [{ key: 'other', slug: 'quuxbrand' }],
+    }),
+  ]
+
+  expect(findings.length).toBeGreaterThan(1)
+  expect(JSON.stringify(findings).toLowerCase()).not.toContain('quux')
 })

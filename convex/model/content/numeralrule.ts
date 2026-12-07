@@ -21,6 +21,8 @@ export function numeralRule(snapshot: Snapshot) {
         severity: 'block' as const,
         field,
         locale,
+        // Digits only, shown so the owner finds the figure; `rules.ts` swaps
+        // a message that would repeat a reserved term.
         message: `Free number "${numeral}": use a metric reference {{m:key}}`,
       })),
   )

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { toRuleContext } from './rulecontext.fixture'
 import { EMPTY_SCENE_FIELDS } from './scene'
 import { sceneFacesRule, sceneMotionRule } from './scenerule'
 
@@ -25,16 +26,12 @@ test('a scene with four faces passes', () => {
 })
 
 function toContext(chapterKeys: string[] | null) {
-  return {
-    metricKeys: new Set<string>(),
-    noteSlugClaims: [],
-    noteCount: 0,
-    media: new Map(),
+  return toRuleContext({
     pageChapterKeys:
       chapterKeys === null
         ? new Map<string, ReadonlySet<string>>()
         : new Map([['home', new Set(chapterKeys)]]),
-  }
+  })
 }
 
 function createSceneWithMotion(chapterKeys: string[]) {
@@ -65,7 +62,7 @@ test('motion for a chapter the page does not have blocks', () => {
       severity: 'block',
       field: 'chapterMotion.old',
       locale: null,
-      message: 'The page has no chapter "old"',
+      message: 'The page has no chapter for this motion',
     },
   ])
 })

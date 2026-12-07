@@ -187,11 +187,7 @@ export async function publishSeedHomeOnce(ctx: MutationCtx, now: number) {
   if ((await findPublishedPointer(ctx, HOME_PAGE)) !== null) {
     return
   }
-  const edits = [
-    SEED_PAGE,
-    SEED_SCENE,
-    ...SEED_MILESTONES,
-  ]
+  const edits = [SEED_PAGE, SEED_SCENE, ...SEED_MILESTONES]
   // Different documents: the saves do not touch each other.
   const selection = await Promise.all(
     edits.map(async (edit) => {

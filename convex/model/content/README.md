@@ -30,14 +30,23 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `editable.ts` | What a CMS editor opens, for every collection. |
 | `snapshot.ts` | Collections, the snapshot of a whole document, its per-locale view. |
 | `drafts.ts` | The entry point to every collection's drafts: save, revision, snapshot, preview. |
-| `rules.ts` | The publish rules hook and finding shape (`{rule, severity, field, locale, message}`). |
-| `rulecontext.ts` | What rules know beyond the document: the metric keys that exist, every slug a note holds (draft, live, scheduled), the note count, the media the documents point at and the chapter keys of the page a scene goes with (`pageChapterKeys`), read once per publish. |
+| `rules.ts` | The rules engine: `PUBLISH_RULES`, the finding shape (`{rule, severity, field, locale, message}`) and `runPublishRules`, which applies the owner's choices in Regole (`model/rules/`). |
+| `rulecontext.ts` | What rules know beyond the document: the metric keys that exist, every slug a note holds (draft, live, scheduled), the note count, the media the documents point at, the chapter keys of the page a scene goes with (`pageChapterKeys`), the reserved-term matcher, the Regole choices and unreviewed AI fields (read once per publish). |
 | `prose.ts` | The prose fields of a document, where figures must be metric references. |
+| `textfields.ts` | Every text of a document as stored (slugs, addresses, Markdown too), for the reserved-term rule. |
 | `numeralrule.ts` | The free-numeral rule (ADR 0004); the finder is `model/metrics/numerals.ts`. |
 | `referencerule.ts` | Metric references must be well formed and name an existing metric. |
+| `placeholderrule.ts` | No `[…]` placeholder in prose. |
+| `reservedrule.ts` | No reserved term in any text, nor in the file name or alt of a media shown (ADR 0009, `model/reserved/`). |
+| `aisectionrule.ts` | Every project locale fills its AI section (applies once projects exist, ticket 09). |
 | `hrefrule.ts` | Call-to-action and Profile link addresses must be safe (`isSafeHref`): https, mailto, an anchor or a site path. |
 | `scenerule.ts` | A scene has its four faces, and its chapter motion names chapters of the page it goes with. |
 | `mediarule.ts` | Media a document points at exist, are the kind the field shows (the CV a PDF) and, for images, have alt in the locales that show them (`model/media/`). |
+| `translationrule.ts` | Every locale has the document and the prose written in Italian (warns). |
+| `imageweightrule.ts` | Images shown weigh at most 300 KB (warns). |
+| `aireviewrule.ts` | No AI-written text nobody reviewed: alt marked `to-review`, and the fields ticket 14 lists. |
+| `draftfindings.ts` | The rules on one saved draft, for the editors' live checks. |
+| `liveviolations.ts` | Live content that fails a rule now, for Panoramica. |
 | `versions.ts` | Writing and reading immutable versions. |
 | `pointers.ts` | Published pointers, the public read, the live set of the whole site. |
 | `limits.ts` | Limits of one publish request (pure): size, duplicates, note length. |
@@ -63,7 +72,13 @@ Add its shapes (`<collection>.ts`: fields, content, empty values, `pick…Conten
 - it saves through `content.saveDraft({ edit })` and opens through `getEditableDraft` (profile, page, scene, project, milestone): a draft module with its edit validator, save and snapshot read, a member of `draftEditValidator`, a case to each switch in `drafts.ts`, and its literal and empty values in `editable.ts`;
 - or it has its own editor and saves through its own mutation with the same contract as `saveDraft` (`{savedAt, revision}`), as `note` does (`convex/notes.ts`, `model/notes/`): a case to `findDraftHead` and `readDraftSnapshot` in `drafts.ts`.
 
+## Rules and Regole
+
+Every rule runs on the server: at publish, when a scheduled release comes due, in the editors' live checks (`content.getDraftFindings`, `notes.getEditableNote`) and in `rules.listLiveViolations`. The CMS never runs rules itself (`src/` cannot import `convex/model/`, ARC-01), so the editors show exactly what publish will say. `model/rules/catalog.ts` lists the checks Regole shows: always-on ones (numbers from metrics, reserved terms, alt text) are never changed; configurable ones (placeholders, project AI section, translations, image weight, unreviewed AI) have a row in `rules` once the owner changes them, and `runPublishRules` drops their findings when off or gives them the chosen severity. Structural rules (note slugs and directives, missing media) always block and are not in Regole.
+
 ## Pending rules
 
 - **Linked projects of a note** (TODO(#17)): when the projects collection lands (ticket 09), a publish rule blocks a note whose `linkedProjectKeys` name a project that does not exist. Until then the field is stored as picked.
 - **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.
+- **Project AI section** (TODO(#17)): ticket 09 adds the `project` case to `toAiSectionsFromSnapshot` in `aisectionrule.ts` (it stops typechecking until then); the rule is already in `PUBLISH_RULES` and Regole.
+- **Unreviewed AI suggestions** (TODO(#23)): ticket 14 fills `unreviewedAiFields` in `readRuleContext` from its suggestions; `aireviewrule.ts` already blocks on them.

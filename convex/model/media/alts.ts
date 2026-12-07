@@ -3,6 +3,7 @@ import { ConvexError, type Infer, v } from 'convex/values'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { type Locale, LOCALES } from '../content/locales'
+import { readReservedTermMatcher } from '../reserved/terms'
 import { toMediaKindFromMime } from './files'
 
 /**
@@ -16,11 +17,16 @@ export const MAX_ALT_LENGTH = 300
 /**
  * A blank alt is refused, not stored: an image shown with an empty alt says
  * nothing to a screen reader. A decorative image would be an explicit flag
- * of its own (not built yet).
+ * of its own (not built yet). Alt holding a reserved term is refused too:
+ * alt is live data, so on an image a live page shows it would be public at
+ * once, before any publish could check it (ADR 0009).
  */
 export const altSaveOutcomeValidator = v.union(
   v.object({ kind: v.literal('saved'), savedAt: v.number() }),
-  v.object({ kind: v.literal('refused'), reason: v.literal('empty') }),
+  v.object({
+    kind: v.literal('refused'),
+    reason: v.union(v.literal('empty'), v.literal('reserved-term')),
+  }),
 )
 export type AltSaveOutcome = Infer<typeof altSaveOutcomeValidator>
 
@@ -47,7 +53,8 @@ export function readAltRecords(
 
 /**
  * Saves the owner's alt for one locale; saving the same text again is
- * harmless (DATA-06). Only images take alt text; a blank one is refused.
+ * harmless (DATA-06). Only images take alt text; a blank one, or one with
+ * a reserved term, is refused.
  */
 export async function saveOwnerAlt(
   ctx: MutationCtx,
@@ -70,6 +77,9 @@ export async function saveOwnerAlt(
       code: 'INVALID_ALT_EDIT',
       message: `Alt text holds at most ${String(MAX_ALT_LENGTH)} characters`,
     })
+  }
+  if ((await readReservedTermMatcher(ctx)).hasTermIn(alt)) {
+    return { kind: 'refused', reason: 'reserved-term' }
   }
   const record = await ctx.db
     .query('mediaAlt')

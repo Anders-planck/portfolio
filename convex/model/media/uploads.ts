@@ -62,6 +62,9 @@ export async function createSignedUpload(
     return { kind: 'not-configured' }
   }
   const { upload } = checked
+  if (await hasReservedTermInName(ctx, upload)) {
+    return { kind: 'refused', reason: 'reserved-term' }
+  }
   if ((await findRecordedMedia(ctx, upload.requestId)) !== null) {
     return { kind: 'refused', reason: 'already-recorded' }
   }
@@ -86,6 +89,9 @@ export async function recordStoredUpload(
     return { kind: 'not-configured' }
   }
   const { upload } = checked
+  if (await hasReservedTermInName(ctx, upload)) {
+    return { kind: 'refused', reason: 'reserved-term' }
+  }
   const recordedId = await findRecordedMedia(ctx, upload.requestId)
   if (recordedId !== null) {
     return { kind: 'recorded', mediaId: recordedId }
@@ -99,6 +105,17 @@ export async function recordStoredUpload(
     { ...upload, objectKey: toObjectKeyFromUpload(upload) },
   )
   return { kind: 'recorded', mediaId }
+}
+
+/** The name is part of the public address, so it is checked like any text. */
+async function hasReservedTermInName(
+  ctx: ActionCtx,
+  { fileName }: AcceptedUpload,
+) {
+  const places = await ctx.runQuery(internal.rules.findReservedTermFields, {
+    texts: [{ field: 'fileName', locale: null, text: fileName }],
+  })
+  return places.length > 0
 }
 
 function findRecordedMedia(

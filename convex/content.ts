@@ -8,6 +8,7 @@ import {
   mutation,
   query,
 } from './_generated/server'
+import { readDraftFindings } from './model/content/draftfindings'
 import {
   draftEditValidator,
   type PreviewOutcome,
@@ -29,8 +30,10 @@ import {
   publishSelection,
 } from './model/content/releases'
 import { rollBackToRelease } from './model/content/rollback'
+import { documentFindingValidator } from './model/content/rules'
 import {
   collectionValidator,
+  documentRefValidator,
   localizedDocumentValidator,
   reviewedDraftValidator,
 } from './model/content/snapshot'
@@ -116,6 +119,19 @@ export const getEditableDraft = query({
   handler: async (ctx, target) => {
     await requireOwner(ctx)
     return readEditableDraft(ctx, target)
+  },
+})
+
+/**
+ * The publish rules on a saved draft, live in its editor: the same engine
+ * publish runs, reserved terms included (only field and locale are said).
+ */
+export const getDraftFindings = query({
+  args: documentRefValidator.fields,
+  returns: v.array(documentFindingValidator),
+  handler: async (ctx, ref) => {
+    await requireOwner(ctx)
+    return readDraftFindings(ctx, ref)
   },
 })
 

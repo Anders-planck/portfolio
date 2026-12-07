@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { api, internal } from './_generated/api'
 import type { RenderedText } from './model/home/view'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { keepBlockingFindings } from './publish.fixture'
 
 const PREVIEW_SECRET = 'test-preview-secret-of-at-least-32-bytes'
 const HOME_PAGE = { collection: 'page', key: 'home' } as const
@@ -133,7 +134,9 @@ describe('Home chapters', () => {
     const backend = await createSeededBackend()
     const { revision } = await saveChapterTitle(backend, 'lavori', 'Tutti i 9')
 
-    expect(await publishPage(backend, revision)).toMatchObject({
+    expect(
+      keepBlockingFindings(await publishPage(backend, revision)),
+    ).toMatchObject({
       status: 'blocked',
       findings: [
         expect.objectContaining({
@@ -211,7 +214,9 @@ describe('Home chapter copy and addresses', () => {
       },
     })
 
-    expect(await publishPage(backend, revision)).toMatchObject({
+    expect(
+      keepBlockingFindings(await publishPage(backend, revision)),
+    ).toMatchObject({
       status: 'blocked',
       findings: [expect.objectContaining({ rule: 'unsafe-address' })],
     })
@@ -298,11 +303,13 @@ describe('Home scene', () => {
     })
 
     expect(
-      await backend.mutation(api.content.publish, {
-        selection: [{ ...HOME_SCENE, revision }],
-        note: '',
-        requestId: crypto.randomUUID(),
-      }),
+      keepBlockingFindings(
+        await backend.mutation(api.content.publish, {
+          selection: [{ ...HOME_SCENE, revision }],
+          note: '',
+          requestId: crypto.randomUUID(),
+        }),
+      ),
     ).toMatchObject({
       status: 'blocked',
       findings: [expect.objectContaining({ rule: 'scene-motion-chapter' })],

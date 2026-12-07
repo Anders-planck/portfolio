@@ -65,6 +65,8 @@ export const uploadRefusalReasonValidator = v.union(
   v.literal('mismatch'),
   /** The request is already media: a new PUT could replace a published file. */
   v.literal('already-recorded'),
+  /** The file name holds a reserved term (ADR 0009). */
+  v.literal('reserved-term'),
 )
 export type UploadRefusalReason = Infer<typeof uploadRefusalReasonValidator>
 
