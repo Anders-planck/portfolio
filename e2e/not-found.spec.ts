@@ -32,11 +32,10 @@ test('the 404 page speaks the locale of the address and links back in it', async
     }),
   ).toBeVisible()
 
-  await page
-    .getByRole('main')
-    .getByRole('link', { name: 'See the work' })
-    .click()
-  await expect(page).toHaveURL(/\/en\/lavori$/)
+  // Lavori is a real page now, so the link is checked, not followed.
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'See the work' }),
+  ).toHaveAttribute('href', '/en/lavori')
 
   await page
     .getByRole('main')

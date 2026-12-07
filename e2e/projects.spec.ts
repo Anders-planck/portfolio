@@ -15,6 +15,21 @@ function findSlabs(page: Page) {
     .getByRole('listitem')
 }
 
+// The details of a slab that is not in the middle fade out; axe must not
+// read them half way.
+async function waitForFadesToEnd(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((animation) => animation.playState === 'running').length,
+      ),
+    )
+    .toBe(0)
+}
+
 test('Lavori lists the nine projects as slab links in project order', async ({
   page,
 }) => {
@@ -74,6 +89,7 @@ test('in the immersive layout the page is as long as its slabs ask, and a filter
   await expect
     .poll(async () => (await gallery.boundingBox())?.height ?? Infinity)
     .toBeLessThan(fullHeight)
+  await waitForFadesToEnd(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
 

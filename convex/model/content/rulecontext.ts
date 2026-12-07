@@ -8,8 +8,8 @@ import { readReservedTermMatcher } from '../reserved/terms'
 import type { RuleSettings } from '../rules/apply'
 import { readRuleSettings } from '../rules/settings'
 import type { Locale } from './locales'
-import { MAX_PROJECTS } from './projectdraft'
 import { readPublishedSnapshot } from './pointers'
+import { MAX_PROJECTS } from './projectdraft'
 import type { Snapshot } from './snapshot'
 
 /** A field of a document holding AI-written text the owner has not reviewed. */

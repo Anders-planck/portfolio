@@ -81,7 +81,7 @@ test('a project moves up and down with the keyboard, and goes back', async ({
       .getByRole('link', { name: /^(Madisoft|SDK e-receipts)$/ })
       .allTextContents()
 
-  expect(await titles()).toEqual(['Madisoft', 'SDK e-receipts'])
+  await expect.poll(titles).toEqual(['Madisoft', 'SDK e-receipts'])
   const moveDown = ownerPage.getByRole('button', {
     name: 'Sposta giù Madisoft',
   })
