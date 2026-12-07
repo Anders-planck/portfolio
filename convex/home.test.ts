@@ -188,6 +188,71 @@ describe('Home chapters', () => {
   })
 })
 
+describe('Home chapter copy and addresses', () => {
+  test('a call to action that is not a safe address blocks the publish', async () => {
+    const backend = await createSeededBackend()
+    const { content } = await readEditablePage(backend)
+    const { revision } = await backend.mutation(api.content.saveDraft, {
+      edit: {
+        ...HOME_PAGE,
+        localeEdit: {
+          locale: 'it',
+          content: {
+            chapters: content.chapters.map((chapter) =>
+              chapter.chapterKey === 'lavori'
+                ? {
+                    ...chapter,
+                    ctas: [{ label: 'Vai', href: 'javascript:alert(1)' }],
+                  }
+                : chapter,
+            ),
+          },
+        },
+      },
+    })
+
+    expect(await publishPage(backend, revision)).toMatchObject({
+      status: 'blocked',
+      findings: [expect.objectContaining({ rule: 'unsafe-address' })],
+    })
+  })
+
+  test('copy edited in one chapter of a new locale leaves the other chapters in Italian', async () => {
+    const backend = await createSeededBackend()
+    const { revision } = await backend.mutation(api.content.saveDraft, {
+      edit: {
+        ...HOME_PAGE,
+        localeEdit: {
+          locale: 'fr',
+          content: {
+            chapters: [
+              {
+                chapterKey: 'percorso',
+                eyebrow: 'Parcours',
+                title: 'De Ferrare, pas à pas.',
+                body: '',
+                points: [],
+                ctas: [],
+              },
+            ],
+          },
+        },
+      },
+    })
+    await publishPage(backend, revision)
+
+    const home = await backend.query(api.home.getPublished, {
+      locales: ['fr', 'it'],
+    })
+    if (home.status !== 'ready') {
+      throw new Error('Expected a published Home')
+    }
+    const titles = home.chapters.map((chapter) => textOf(chapter.title))
+    expect(titles).toContain('De Ferrare, pas à pas.')
+    expect(titles).toContain('Gli strati dello stesso lavoro.')
+  })
+})
+
 describe('Home scene', () => {
   test("a face's label and the scene's motion reach Home once published", async () => {
     const backend = await createSeededBackend()
@@ -219,6 +284,29 @@ describe('Home scene', () => {
     expect(textOf(home.faces[0]?.label)).toBe('Interfacce')
     expect(home.faces[0]?.colorToken).toBe('surface')
     expect(home.faces[1]?.colorToken).toBe('blue')
+  })
+
+  test('motion for a chapter the page does not have blocks the publish', async () => {
+    const backend = await createSeededBackend()
+    const { revision } = await backend.mutation(api.content.saveDraft, {
+      edit: {
+        ...HOME_SCENE,
+        fields: {
+          chapterMotion: [{ chapterKey: 'renamed', turnDeg: 90, scale: 1 }],
+        },
+      },
+    })
+
+    expect(
+      await backend.mutation(api.content.publish, {
+        selection: [{ ...HOME_SCENE, revision }],
+        note: '',
+        requestId: crypto.randomUUID(),
+      }),
+    ).toMatchObject({
+      status: 'blocked',
+      findings: [expect.objectContaining({ rule: 'scene-motion-chapter' })],
+    })
   })
 
   test('scene settings out of range are refused', async () => {

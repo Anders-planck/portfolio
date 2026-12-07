@@ -13,6 +13,7 @@ const CONTEXT: RuleContext = {
   ],
   noteCount: 2,
   media: new Map(),
+  pageChapterKeys: new Map(),
 }
 
 function toNote({

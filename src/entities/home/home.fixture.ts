@@ -65,7 +65,7 @@ export const READY_HOME: ReadyHome = {
       body: toRenderedText('Frontend e full-stack in TypeScript.'),
       ctas: [{ label: toRenderedText('Tutti i lavori'), href: '/lavori' }],
     },
-    createChapter('discipline', 'Quattro strati.', {
+    createChapter('discipline', 'Gli strati.', {
       kind: 'faces',
       faces: FACES,
     }),
@@ -150,8 +150,8 @@ export const HOME_EDITOR_LIMITS: HomeEditorLimits = {
     perspectives: ['normal', 'midrange', 'distant'],
     tiltsDeg: [0, 7, 14, 21, 28],
     year: { min: 1990, max: 2099 },
-    turnDeg: { min: -360, max: 360 },
-    scale: { min: 0.3, max: 1.5 },
+    turnDeg: { min: -360, max: 360, step: 5 },
+    scale: { min: 0.3, max: 1.5, step: 0.01 },
     pitchLimitDeg: { min: 0, max: 40 },
     yawDeg: { min: 0, max: 45 },
     pitchDeg: { min: 0, max: 20 },

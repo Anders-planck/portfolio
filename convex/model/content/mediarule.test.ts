@@ -54,6 +54,7 @@ function toContext(media: RuleMedia | null) {
     noteSlugClaims: [],
     noteCount: 0,
     media: new Map(media === null ? [] : [[MEDIA_ID, media]]),
+    pageChapterKeys: new Map(),
   }
 }
 

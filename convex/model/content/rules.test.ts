@@ -16,6 +16,7 @@ const NO_METRICS = {
   noteSlugClaims: [],
   noteCount: 0,
   media: new Map(),
+  pageChapterKeys: new Map(),
 }
 
 const emptySubtitleRule: Rule = (snapshot) =>

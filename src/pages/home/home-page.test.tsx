@@ -35,7 +35,7 @@ test('Home shows the published chapters, the hero as the page heading', async ()
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent),
   ).toEqual([
-    'Quattro strati.',
+    'Gli strati.',
     'Ogni lastra è un progetto.',
     'Gli agenti propongono.',
     'Da Ferrara.',

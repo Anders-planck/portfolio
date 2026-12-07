@@ -3,6 +3,7 @@ import { readRuleMedia, type RuleMedia } from '../media/rulemedia'
 import { MAX_METRICS } from '../metrics/tables'
 import { readNoteDrafts } from '../notes/drafts'
 import { type NoteSlugClaim, readNoteSlugClaims } from '../notes/slugclaims'
+import { readPublishedSnapshot } from './pointers'
 import type { Snapshot } from './snapshot'
 
 /**
@@ -19,6 +20,41 @@ export interface RuleContext {
   /** Media the documents of the publish point at, by the id as written; a
    * missing or malformed id is absent. */
   media: ReadonlyMap<string, RuleMedia>
+  /** The chapter keys of the page a scene of the publish goes with (same
+   * key), as live after the publish; a page that is not there is absent. */
+  pageChapterKeys: ReadonlyMap<string, ReadonlySet<string>>
+}
+
+/** Chapter keys by page key, for the pages the scenes of the publish go with. */
+async function readPageChapterKeys(
+  ctx: QueryCtx,
+  snapshots: Snapshot[],
+): Promise<RuleContext['pageChapterKeys']> {
+  const pages = await Promise.all(
+    snapshots
+      .filter((snapshot) => snapshot.collection === 'scene')
+      .map(async ({ key }) => {
+        const selected = snapshots.find(
+          (snapshot) => snapshot.collection === 'page' && snapshot.key === key,
+        )
+        return (
+          selected ??
+          (await readPublishedSnapshot(ctx, { collection: 'page', key }))
+        )
+      }),
+  )
+  return new Map(
+    pages.flatMap((page) =>
+      page?.collection === 'page'
+        ? [
+            [
+              page.key,
+              new Set(page.fields.chapters.map((chapter) => chapter.key)),
+            ] as const,
+          ]
+        : [],
+    ),
+  )
 }
 
 export async function readRuleContext(
@@ -32,5 +68,6 @@ export async function readRuleContext(
     noteSlugClaims: await readNoteSlugClaims(ctx, notes),
     noteCount: notes.length,
     media: await readRuleMedia(ctx, snapshots),
+    pageChapterKeys: await readPageChapterKeys(ctx, snapshots),
   }
 }

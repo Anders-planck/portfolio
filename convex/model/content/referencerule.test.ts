@@ -9,6 +9,7 @@ const CONTEXT = {
   noteSlugClaims: [],
   noteCount: 0,
   media: new Map(),
+  pageChapterKeys: new Map(),
 }
 
 function toProfileSnapshot(subtitle: string): Snapshot {

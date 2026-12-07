@@ -23,8 +23,9 @@ const PAGES_COPY = CMS_HOME_MESSAGES.pages
 /**
  * Home's chapters in one locale (cms-pagine): order, copy, scroll share,
  * visibility and source. It owns the values being typed (LEN-05) and hands
- * every change to `onEdit` as the whole chapter list or the whole copy of
- * the locale, which the autosave saves; the CMS keys it by locale.
+ * every change to `onEdit` as the whole chapter list or the copy of the
+ * chapters edited so far in the locale (never an empty record for one left
+ * alone), which the autosave saves; the CMS keys it by locale.
  */
 export function PageEditor({
   initialFields,
@@ -41,6 +42,10 @@ export function PageEditor({
   const [copies, setCopies] = useState(() =>
     toChapterCopies(initialFields, initialContent),
   )
+  // The chapters whose copy was typed in: only those are saved for the
+  // locale, so the rest keep falling back to the next locale.
+  const [editedKeys, setEditedKeys] = useState<ReadonlySet<string>>(new Set())
+  const [movedAnnouncement, setMovedAnnouncement] = useState('')
   const scrollRanges = toScrollRangePercents(chapters)
 
   const editChapters = (next: ChapterFields[]) => {
@@ -51,13 +56,22 @@ export function PageEditor({
     const next = copies.map((copy) =>
       copy.chapterKey === chapterKey ? { ...copy, ...edit } : copy,
     )
+    const nextEditedKeys = new Set(editedKeys).add(chapterKey)
     setCopies(next)
-    onEdit({ content: { chapters: next } })
+    setEditedKeys(nextEditedKeys)
+    onEdit({
+      content: {
+        chapters: next.filter((copy) => nextEditedKeys.has(copy.chapterKey)),
+      },
+    })
   }
 
   return (
     <VStack gap={6}>
       <Heading level={2}>{PAGES_COPY.homeHeading}</Heading>
+      <Text type="supporting" role="status">
+        {movedAnnouncement}
+      </Text>
       {chapters.length === 0 && <Text type="body">{PAGES_COPY.empty}</Text>}
       {chapters.map((chapter, chapterIndex) => (
         <ChapterEditor
@@ -83,7 +97,19 @@ export function PageEditor({
             editCopy(chapter.key, edit)
           }}
           onMove={(step) => {
+            const position = chapterIndex + step
             editChapters(toMovedChapters(chapters, chapterIndex, step))
+            setMovedAnnouncement(
+              PAGES_COPY.moved(
+                PAGES_COPY.chapterHeading(
+                  toChapterNumber(position),
+                  copies.find((copy) => copy.chapterKey === chapter.key)
+                    ?.eyebrow ?? '',
+                ),
+                String(position + 1),
+                String(chapters.length),
+              ),
+            )
           }}
         />
       ))}

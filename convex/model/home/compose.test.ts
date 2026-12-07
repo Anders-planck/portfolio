@@ -90,6 +90,113 @@ describe('Home chapters', () => {
   })
 })
 
+describe('Home chapters in a partly translated page', () => {
+  test('a chapter the asked locale has no copy for falls back to the next locale on its own', () => {
+    const page = createPage(
+      [
+        { key: 'one', source: 'page' },
+        { key: 'two', source: 'page' },
+      ],
+      'it',
+    )
+    page.content.push({
+      locale: 'fr',
+      chapters: [
+        {
+          chapterKey: 'one',
+          eyebrow: 'Premier',
+          title: 'Titre un',
+          body: '',
+          points: [],
+          ctas: [],
+        },
+      ],
+    })
+    const view = expectReady(
+      composeHomeView(createSources({ page }), {
+        ...ITALIAN_RENDERING,
+        locales: ['fr', 'it'],
+      }),
+    )
+    expect(view.chapters.map((chapter) => textOf(chapter.title))).toEqual([
+      'Titre un',
+      'Title two',
+    ])
+  })
+})
+
+describe('Block poses with hidden chapters', () => {
+  test('hiding a chapter does not move the poses of the chapters after it', () => {
+    const chapters = [
+      { key: 'one', source: 'page' },
+      { key: 'two', source: 'page' },
+      { key: 'three', source: 'page' },
+    ] as const
+    const motion = [
+      { chapterKey: 'one', turnDeg: 90, scale: 1 },
+      { chapterKey: 'two', turnDeg: 90, scale: 0.5 },
+      { chapterKey: 'three', turnDeg: 90, scale: 0.8 },
+    ]
+    const poseOfThree = (isTwoVisible: boolean) => {
+      const page = createPage(
+        chapters.map((chapter) => ({
+          ...chapter,
+          isVisible: chapter.key !== 'two' || isTwoVisible,
+        })),
+      )
+      const scene = createSources({ page }).scene
+      if (scene === null) {
+        throw new Error('The fixture has a scene')
+      }
+      scene.fields.chapterMotion = motion
+      const view = expectReady(
+        composeHomeView(createSources({ page, scene }), ITALIAN_RENDERING),
+      )
+      return view.chapters.find((chapter) => chapter.key === 'three')?.blockPose
+    }
+    expect(poseOfThree(false)).toEqual(poseOfThree(true))
+  })
+})
+
+describe('Home addresses', () => {
+  const HOSTILE = ['javascript:alert(1)', 'data:text/html,x', '//evil.example']
+
+  test('a call to action with an address that cannot be followed is left out', () => {
+    const page = createPage([{ key: 'one', source: 'page' }])
+    const [copy] = page.content
+    if (copy?.chapters[0] !== undefined) {
+      copy.chapters[0].ctas = [
+        ...HOSTILE.map((href) => ({ label: 'Hostile', href })),
+        { label: 'Fine', href: '/lavori' },
+      ]
+    }
+    const [chapter] = expectReady(
+      composeHomeView(createSources({ page }), ITALIAN_RENDERING),
+    ).chapters
+    expect(chapter?.ctas.map((cta) => cta.href)).toEqual(['/lavori'])
+  })
+
+  test('a Profile link with an address that cannot be followed is left out of the contacts', () => {
+    const page = createPage([{ key: 'contacts', source: 'contacts' }])
+    const profile = createSources({}).profile
+    if (profile === null) {
+      throw new Error('The fixture has a Profile')
+    }
+    profile.fields.links = [
+      ...HOSTILE.map((href) => ({ label: 'Hostile', href })),
+      { label: 'GitHub', href: 'https://github.com/x' },
+    ]
+    const [chapter] = expectReady(
+      composeHomeView(createSources({ page, profile }), ITALIAN_RENDERING),
+    ).chapters
+    expect(
+      chapter?.section.kind === 'contacts'
+        ? chapter.section.links.map((link) => link.href)
+        : null,
+    ).toEqual(['https://github.com/x'])
+  })
+})
+
 describe('Home sections', () => {
   test('the hero takes its heading, subtitle and status from the Profile', () => {
     const page = createPage([{ key: 'hero', source: 'profile' }])

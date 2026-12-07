@@ -45,8 +45,20 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: ['appearance.spec.ts', 'cms-media.spec.ts'],
+      testIgnore: [
+        'appearance.spec.ts',
+        'cms-media.spec.ts',
+        'cms-home.spec.ts',
+      ],
       dependencies: ['media'],
+    },
+    {
+      // Publishing Home (order, visibility, scene) changes what the specs
+      // that read Home see, so it runs alone, after them.
+      name: 'cms-home',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'cms-home.spec.ts',
+      dependencies: ['chromium'],
     },
     {
       // Publishing an appearance changes every open page (colours included),
@@ -54,7 +66,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'appearance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'appearance.spec.ts',
-      dependencies: ['chromium'],
+      dependencies: ['chromium', 'cms-home'],
     },
   ],
   webServer: [

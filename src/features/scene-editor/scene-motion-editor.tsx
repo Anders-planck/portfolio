@@ -22,8 +22,8 @@ export function SceneMotionEditor({
 }: {
   motions: readonly ChapterMotion[]
   limits: {
-    turnDeg: { min: number; max: number }
-    scale: { min: number; max: number }
+    turnDeg: { min: number; max: number; step: number }
+    scale: { min: number; max: number; step: number }
   }
   chapterNames: Readonly<Record<string, string>>
   onMotionChange: (chapterKey: string, edit: Partial<ChapterMotion>) => void
@@ -41,7 +41,7 @@ export function SceneMotionEditor({
                 value={motion.turnDeg}
                 min={limits.turnDeg.min}
                 max={limits.turnDeg.max}
-                step={5}
+                step={limits.turnDeg.step}
                 onChange={(turnDeg) => {
                   onMotionChange(motion.chapterKey, { turnDeg })
                 }}
@@ -51,7 +51,7 @@ export function SceneMotionEditor({
                 value={motion.scale}
                 min={limits.scale.min}
                 max={limits.scale.max}
-                step={0.01}
+                step={limits.scale.step}
                 onChange={(scale) => {
                   onMotionChange(motion.chapterKey, { scale })
                 }}

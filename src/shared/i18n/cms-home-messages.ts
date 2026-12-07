@@ -48,6 +48,8 @@ export const CMS_HOME_MESSAGES = {
     },
     moveUp: (name: string) => `Sposta su ${name}`,
     moveDown: (name: string) => `Sposta giù ${name}`,
+    moved: (name: string, position: string, total: string) =>
+      `${name}: posizione ${position} di ${total}`,
   },
   scene: {
     title: 'Scena 3D',

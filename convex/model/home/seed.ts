@@ -49,7 +49,7 @@ const SEED_PAGE: DraftEdit = {
           ...NO_COPY,
           chapterKey: 'discipline',
           eyebrow: 'Discipline',
-          title: 'Quattro strati dello stesso lavoro.',
+          title: 'Gli strati dello stesso lavoro.',
           body: 'Frontend, backend, mobile nativo e AI con regole. Ogni lastra rimanda a un progetto che si può verificare.',
         },
         {
@@ -64,7 +64,7 @@ const SEED_PAGE: DraftEdit = {
           chapterKey: 'ai',
           eyebrow: 'Come uso l’AI',
           title: 'Gli agenti propongono, io rivedo.',
-          body: 'Leggo il diff prima del merge e cerco cinque problemi:',
+          body: 'Leggo il diff prima del merge e cerco questi problemi:',
           points: [
             'Errori di architettura',
             'Codice morto e modifiche parallele',

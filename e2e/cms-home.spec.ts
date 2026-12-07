@@ -4,9 +4,9 @@ import { expect, type Page } from '@playwright/test'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
-// Publishing changes what Home shows, so these tests run one after another.
-// They change only the Percorso title and the AI face, which no other spec
-// reads, and put them back.
+// Publishing changes what Home shows, so these tests run one after another,
+// in their own Playwright project after the specs that read Home. They put
+// Home back as it was.
 test.describe.configure({ mode: 'serial' })
 
 const PERCORSO_TITLE = 'Da Ferrara, un passo alla volta.'
@@ -155,4 +155,109 @@ test('Scena 3D edits a face, and publishing puts it on Home', async ({
 
   // Put Home back as it was.
   await publishAiFaceLabel(ownerPage, AI_FACE_LABEL)
+})
+
+const HOME_CHAPTER_TITLES = [
+  'Gli strati dello stesso lavoro.',
+  'Ogni lastra è un progetto.',
+  'Gli agenti propongono, io rivedo.',
+  PERCORSO_TITLE,
+  'Parliamo del tuo progetto.',
+]
+
+async function readHomeChapterTitles(page: Page) {
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Software Engineer.' }),
+  ).toBeVisible()
+  return page.getByRole('heading', { level: 2 }).allTextContents()
+}
+
+test('reordering a chapter and publishing changes the order on Home after a reload', async ({
+  ownerPage,
+}) => {
+  await openPagesEditor(ownerPage)
+  await ownerPage
+    .getByRole('button', { name: 'Sposta su 04 · Percorso' })
+    .click()
+  await expect(
+    ownerPage.getByRole('heading', { level: 3, name: '03 · Percorso' }),
+  ).toBeVisible()
+  await expectSaved(ownerPage)
+  expect(await readHomeChapterTitles(ownerPage)).toEqual(HOME_CHAPTER_TITLES)
+
+  await openPagesEditor(ownerPage)
+  await publish(ownerPage)
+  expect(await readHomeChapterTitles(ownerPage)).toEqual([
+    ...HOME_CHAPTER_TITLES.slice(0, 2),
+    PERCORSO_TITLE,
+    'Gli agenti propongono, io rivedo.',
+    'Parliamo del tuo progetto.',
+  ])
+
+  // Put Home back as it was.
+  await openPagesEditor(ownerPage)
+  await ownerPage
+    .getByRole('button', { name: 'Sposta giù 03 · Percorso' })
+    .click()
+  await expectSaved(ownerPage)
+  await publish(ownerPage)
+  expect(await readHomeChapterTitles(ownerPage)).toEqual(HOME_CHAPTER_TITLES)
+})
+
+async function setPercorsoVisible(page: Page, isVisible: boolean) {
+  await openPagesEditor(page)
+  const visible = findChapterSection(page, '04 · Percorso').getByRole(
+    'switch',
+    { name: 'Visibile' },
+  )
+  if ((await visible.isChecked()) !== isVisible) {
+    await visible.click()
+    await expectSaved(page)
+  }
+  await publish(page)
+}
+
+test('hiding a chapter and publishing takes it off Home', async ({
+  ownerPage,
+}) => {
+  await setPercorsoVisible(ownerPage, false)
+  expect(await readHomeChapterTitles(ownerPage)).toEqual(
+    HOME_CHAPTER_TITLES.filter((title) => title !== PERCORSO_TITLE),
+  )
+
+  // Put Home back as it was.
+  await setPercorsoVisible(ownerPage, true)
+  expect(await readHomeChapterTitles(ownerPage)).toEqual(HOME_CHAPTER_TITLES)
+})
+
+async function publishBlockSize(page: Page, size: 'Medio' | 'Grande') {
+  await page.goto('/cms/scena')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Scena 3D' }),
+  ).toBeVisible()
+  await page
+    .getByRole('radiogroup', { name: 'Grandezza' })
+    .getByRole('radio', { name: size })
+    .click()
+  await expectSaved(page)
+  await publish(page)
+}
+
+test('a scene setting is saved, published and shown on Home', async ({
+  ownerPage,
+}) => {
+  const largeBlock = ownerPage
+    .getByRole('group', { name: 'Blocco' })
+    .locator('.h-96')
+
+  await publishBlockSize(ownerPage, 'Grande')
+  await ownerPage.setViewportSize({ width: 1280, height: 720 })
+  await ownerPage.goto('/')
+  await expect(largeBlock).toHaveCount(1)
+
+  // Put Home back as it was.
+  await publishBlockSize(ownerPage, 'Medio')
+  await ownerPage.goto('/')
+  await expect(largeBlock).toHaveCount(0)
 })

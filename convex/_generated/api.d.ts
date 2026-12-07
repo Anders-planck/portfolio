@@ -19,6 +19,7 @@ import type * as metrics from "../metrics.js";
 import type * as model_appearance from "../model/appearance.js";
 import type * as model_content_drafts from "../model/content/drafts.js";
 import type * as model_content_editable from "../model/content/editable.js";
+import type * as model_content_hrefrule from "../model/content/hrefrule.js";
 import type * as model_content_limits from "../model/content/limits.js";
 import type * as model_content_localeedit from "../model/content/localeedit.js";
 import type * as model_content_locales from "../model/content/locales.js";
@@ -136,6 +137,7 @@ declare const fullApi: ApiFromModules<{
   "model/appearance": typeof model_appearance;
   "model/content/drafts": typeof model_content_drafts;
   "model/content/editable": typeof model_content_editable;
+  "model/content/hrefrule": typeof model_content_hrefrule;
   "model/content/limits": typeof model_content_limits;
   "model/content/localeedit": typeof model_content_localeedit;
   "model/content/locales": typeof model_content_locales;

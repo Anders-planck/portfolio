@@ -64,6 +64,7 @@ test('publish runs the free-numeral rule', () => {
       noteSlugClaims: [],
       noteCount: 0,
       media: new Map(),
+      pageChapterKeys: new Map(),
     },
   )
 

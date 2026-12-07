@@ -20,7 +20,7 @@ test('Home is server-rendered from the published Profile and chapters', async ({
   const html = await response.text()
   expect(html).toContain('Software Engineer @ Madisoft · Ferrara')
   expect(html).toContain('Frontend e full-stack in TypeScript.')
-  expect(html).toContain('Quattro strati dello stesso lavoro.')
+  expect(html).toContain('Gli strati dello stesso lavoro.')
   expect(html).toContain('Ogni lastra è un progetto.')
 })
 

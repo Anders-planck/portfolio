@@ -6,6 +6,7 @@ import { toFaceNumber } from '../../entities/block/to-face-number'
 import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import type { BlockFace, BlockFaces } from './block-face'
 import type { BlockSettings } from './block-settings'
+import { toTurnStepToFace } from './to-turn-step-to-face'
 
 /** Face n sits n quarter turns around the vertical axis. */
 const FACE_TURN_CLASSES = [
@@ -51,6 +52,9 @@ const TILT_CLASSES: Record<BlockSettings['tiltDeg'], string> = {
   21: '-rotate-x-21',
   28: '-rotate-x-28',
 }
+
+/** The turns away of the face behind the Block. */
+const OPPOSITE_FACE_STEP = 2
 
 /** What makes the faces buttons: pressing one turns it to the front. */
 export interface BlockFacePress {
@@ -130,6 +134,15 @@ export function BlockShape({
                 padding={6}
                 aria-current={
                   faceIndex === facePress.frontFaceIndex ? 'true' : undefined
+                }
+                // The face behind the Block is out of sight: no tab stop (the
+                // arrow keys and a press still reach it).
+                tabIndex={
+                  Math.abs(
+                    toTurnStepToFace(facePress.frontFaceIndex, faceIndex),
+                  ) === OPPOSITE_FACE_STEP
+                    ? -1
+                    : undefined
                 }
                 onClick={() => {
                   facePress.onFacePress(faceIndex)

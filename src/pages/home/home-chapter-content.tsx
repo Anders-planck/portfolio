@@ -123,8 +123,8 @@ function Contacts({ section }: { section: SectionOf<'contacts'> }) {
           {toText(section.contactLabel)}
         </Link>
       )}
-      {section.links.map((link) => (
-        <Link key={link.href} href={link.href}>
+      {section.links.map((link, linkIndex) => (
+        <Link key={`${link.href}#${String(linkIndex)}`} href={link.href}>
           {toText(link.label)}
         </Link>
       ))}
@@ -150,8 +150,11 @@ function SectionContent({
     case 'page':
       return section.points.length === 0 ? null : (
         <List listStyle="decimal" density="compact">
-          {section.points.map((point) => (
-            <ListItem key={toText(point)} label={toText(point)} />
+          {section.points.map((point, pointIndex) => (
+            <ListItem
+              key={`${toText(point)}#${String(pointIndex)}`}
+              label={toText(point)}
+            />
           ))}
         </List>
       )
@@ -186,8 +189,11 @@ export function HomeChapterContent({
       <SectionContent section={chapter.section} locale={locale} />
       {chapter.ctas.length > 0 && (
         <Stack direction="horizontal" gap={4} className="flex-wrap">
-          {chapter.ctas.map((cta) => (
-            <Link key={cta.href} href={toCtaHref(cta.href, locale)}>
+          {chapter.ctas.map((cta, ctaIndex) => (
+            <Link
+              key={`${cta.href}#${String(ctaIndex)}`}
+              href={toCtaHref(cta.href, locale)}
+            >
               {toText(cta.label)}
             </Link>
           ))}

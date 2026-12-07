@@ -16,6 +16,11 @@ import { HOME_SLAB_COUNT } from './sections'
  */
 
 const rangeValidator = v.object({ min: v.number(), max: v.number() })
+const steppedRangeValidator = v.object({
+  min: v.number(),
+  max: v.number(),
+  step: v.number(),
+})
 
 export const editorLimitsValidator = v.object({
   scrollShare: rangeValidator,
@@ -25,8 +30,8 @@ export const editorLimitsValidator = v.object({
     perspectives: v.array(blockPerspectiveValidator),
     tiltsDeg: v.array(blockTiltDegValidator),
     year: rangeValidator,
-    turnDeg: rangeValidator,
-    scale: rangeValidator,
+    turnDeg: steppedRangeValidator,
+    scale: steppedRangeValidator,
     pitchLimitDeg: rangeValidator,
     yawDeg: rangeValidator,
     pitchDeg: rangeValidator,

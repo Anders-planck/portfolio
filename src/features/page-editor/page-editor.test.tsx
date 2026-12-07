@@ -37,26 +37,47 @@ test('every chapter opens with its copy, an untranslated one empty', () => {
   ])
 })
 
-test('a copy edit hands on the whole copy of the locale, one record per chapter', () => {
+function findTitleInput(index: number) {
+  // The hero takes its title from the Profile: the first title is the AI's.
+  const title = screen.getAllByLabelText('Titolo')[index]
+  if (title === undefined) {
+    throw new Error('Expected a chapter title')
+  }
+  return title
+}
+
+test('a copy edit hands on only the copy of the chapters edited, never an empty record for the rest', () => {
   const onEdit = renderEditor()
 
-  // The hero takes its title from the Profile: the first title is the AI's.
-  const [aiTitle] = screen.getAllByLabelText('Titolo')
-  if (aiTitle === undefined) {
-    throw new Error('Expected the AI chapter title')
-  }
-  fireEvent.change(aiTitle, { target: { value: 'Rivedo io.' } })
+  fireEvent.change(findTitleInput(0), { target: { value: 'Rivedo io.' } })
+  expect(onEdit.mock.lastCall?.[0]).toMatchObject({
+    content: { chapters: [{ chapterKey: 'ai', title: 'Rivedo io.' }] },
+  })
 
+  fireEvent.change(findTitleInput(1), { target: { value: 'Scrivimi.' } })
   const edit: unknown = onEdit.mock.lastCall?.[0]
   expect(edit).toMatchObject({
     content: {
       chapters: [
-        { chapterKey: 'hero' },
         { chapterKey: 'ai', title: 'Rivedo io.' },
-        { chapterKey: 'contatti', title: '' },
+        { chapterKey: 'contatti', title: 'Scrivimi.' },
       ],
     },
   })
+})
+
+test('moving a chapter announces its new position', () => {
+  renderEditor()
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Sposta giù 01 · Come uso l’AI' }),
+  )
+
+  expect(
+    screen
+      .getByText('02 · Come uso l’AI: posizione 3 di 3')
+      .getAttribute('role'),
+  ).toBe('status')
 })
 
 test('moving a chapter down hands on the reordered list', () => {

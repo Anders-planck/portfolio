@@ -5,6 +5,7 @@ import {
 } from '../content/page'
 import type { ChapterMotion } from '../content/scene'
 import type { SnapshotOf } from '../content/snapshot'
+import { isSafeHref } from '../notes/inline'
 import { type SectionInputs, toHomeFaces, toHomeSection } from './sections'
 import {
   type HomeRendering,
@@ -61,10 +62,11 @@ function toHomeChapter(
       hero === null ? copy.title : `${hero.titleLine1} ${hero.titleLine2}`,
     ),
     body: render(hero === null ? copy.body : hero.subtitle),
-    ctas: copy.ctas.map((cta) => ({
-      label: render(cta.label),
-      href: cta.href,
-    })),
+    // An address the publish rules would refuse never reaches the page, even
+    // from a draft in preview or a version published before the rule.
+    ctas: copy.ctas
+      .filter((cta) => isSafeHref(cta.href))
+      .map((cta) => ({ label: render(cta.label), href: cta.href })),
     scrollShare: chapter.scrollShare,
     blockPose,
     section: toHomeSection(
@@ -75,8 +77,25 @@ function toHomeChapter(
   }
 }
 
-function toVisibleChapters(page: SnapshotOf<'page'>) {
-  return page.fields.chapters.filter((chapter) => chapter.isVisible)
+/**
+ * A chapter's copy in the first asked locale that has it (pure): a locale
+ * with copy for only some chapters still shows those, and the others fall
+ * back chapter by chapter. A chapter no locale has copy for starts empty.
+ */
+function pickChapterCopy(
+  page: SnapshotOf<'page'>,
+  chapterKey: string,
+  { locales }: HomeRendering,
+): ChapterContentFields {
+  for (const locale of locales) {
+    const copy = page.content
+      .find((record) => record.locale === locale)
+      ?.chapters.find((entry) => entry.chapterKey === chapterKey)
+    if (copy !== undefined) {
+      return copy
+    }
+  }
+  return toEmptyChapterContent(chapterKey)
 }
 
 /**
@@ -103,28 +122,32 @@ export function composeHomeView(
     return { status: 'missing' }
   }
   const faces = toHomeFaces(scene, sources, rendering)
-  const chapters = toVisibleChapters(page)
+  // Poses follow every chapter, hidden ones too: hiding a chapter never
+  // turns the Block to another face for the chapters after it.
   const blockPoses = toBlockPosesFromChapterMotion(
-    chapters.map((chapter) => chapter.key),
+    page.fields.chapters.map((chapter) => chapter.key),
     scene.fields.chapterMotion,
   )
   const { size, perspective, tiltDeg, drag, pointerFollow } = scene.fields
   return {
     status: 'ready',
     shownLocale: pageCopy.locale,
-    chapters: chapters.map((chapter, chapterIndex) =>
-      toHomeChapter(
-        chapter,
-        pageCopy.chapters.find((copy) => copy.chapterKey === chapter.key) ??
-          toEmptyChapterContent(chapter.key),
-        {
-          sources,
-          profile,
-          faces,
-          blockPose: blockPoses[chapterIndex] ?? STILL_MOTION_POSE,
-        },
-        rendering,
-      ),
+    chapters: page.fields.chapters.flatMap((chapter, chapterIndex) =>
+      chapter.isVisible
+        ? [
+            toHomeChapter(
+              chapter,
+              pickChapterCopy(page, chapter.key, rendering),
+              {
+                sources,
+                profile,
+                faces,
+                blockPose: blockPoses[chapterIndex] ?? STILL_MOTION_POSE,
+              },
+              rendering,
+            ),
+          ]
+        : [],
     ),
     faces,
     block: { size, perspective, tiltDeg, drag, pointerFollow },

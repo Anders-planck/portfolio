@@ -1,12 +1,13 @@
 import { type Infer, v } from 'convex/values'
 
 import { noteRule } from '../notes/noterule'
+import { hrefRule } from './hrefrule'
 import { localeValidator } from './locales'
 import { mediaRule } from './mediarule'
 import { numeralRule } from './numeralrule'
 import { referenceRule } from './referencerule'
 import type { RuleContext } from './rulecontext'
-import { sceneFacesRule } from './scenerule'
+import { sceneFacesRule, sceneMotionRule } from './scenerule'
 import { collectionValidator, type Snapshot } from './snapshot'
 
 /**
@@ -42,6 +43,8 @@ export const PUBLISH_RULES: readonly Rule[] = [
   mediaRule,
   noteRule,
   sceneFacesRule,
+  sceneMotionRule,
+  hrefRule,
 ]
 
 export function runPublishRules(

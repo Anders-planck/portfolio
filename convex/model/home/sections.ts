@@ -1,6 +1,7 @@
 import type { MonthOfYear } from '../content/milestone'
 import type { ChapterSource } from '../content/page'
 import type { SnapshotOf } from '../content/snapshot'
+import { isSafeHref } from '../notes/inline'
 import {
   type HomeRendering,
   type HomeSources,
@@ -117,10 +118,12 @@ function toContactsSection(
     kind: 'contacts',
     email: profile.fields.email,
     contactLabel: renderProse(copy?.contactLabel ?? '', rendering),
-    links: profile.fields.links.map((link) => ({
-      label: renderProse(link.label, rendering),
-      href: link.href,
-    })),
+    links: profile.fields.links
+      .filter((link) => isSafeHref(link.href))
+      .map((link) => ({
+        label: renderProse(link.label, rendering),
+        href: link.href,
+      })),
   }
 }
 
