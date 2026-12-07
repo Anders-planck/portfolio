@@ -14,12 +14,12 @@ const PLACEHOLDER = /\[[^[\]\n]*\]/g
 export function placeholderRule(snapshot: Snapshot) {
   return toProseFieldsFromSnapshot(snapshot).flatMap(
     ({ field, locale, text }) =>
-      Array.from(text.matchAll(PLACEHOLDER), ([placeholder]) => ({
+      Array.from(text.matchAll(PLACEHOLDER), () => ({
         rule: 'placeholder',
         severity: 'block' as const,
         field,
         locale,
-        message: `Placeholder "${placeholder}": write the real text`,
+        message: 'Placeholder left in the copy: write the real text',
       })),
   )
 }

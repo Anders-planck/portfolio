@@ -34,14 +34,14 @@ test('a bracketed placeholder in prose blocks with its field and locale', () => 
       severity: 'block',
       field: 'subtitle',
       locale: 'en',
-      message: 'Placeholder "[client name]": write the real text',
+      message: 'Placeholder left in the copy: write the real text',
     },
     {
       rule: 'placeholder',
       severity: 'block',
       field: 'subtitle',
       locale: 'en',
-      message: 'Placeholder "[...]": write the real text',
+      message: 'Placeholder left in the copy: write the real text',
     },
   ])
 })

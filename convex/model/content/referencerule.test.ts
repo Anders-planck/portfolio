@@ -31,7 +31,7 @@ test('a reference to a metric that does not exist blocks', () => {
       severity: 'block',
       field: 'subtitle',
       locale: 'it',
-      message: 'No metric "leco-commits"',
+      message: 'No metric has this key',
     },
   ])
 })
