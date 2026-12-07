@@ -47,8 +47,20 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: ['appearance.spec.ts', 'cms-media.spec.ts'],
+      testIgnore: [
+        'appearance.spec.ts',
+        'cms-media.spec.ts',
+        'immersive-performance.spec.ts',
+      ],
       dependencies: ['media'],
+    },
+    {
+      // Counts React commits of a page, so no other spec may publish (a
+      // published change re-renders every open page) while it runs.
+      name: 'performance',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'immersive-performance.spec.ts',
+      dependencies: ['chromium'],
     },
     {
       // Publishing an appearance changes every open page (colours included),
@@ -56,7 +68,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'appearance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'appearance.spec.ts',
-      dependencies: ['chromium'],
+      dependencies: ['performance'],
     },
   ],
   webServer: [
