@@ -4,6 +4,7 @@ import { toSiteSettingsSnapshot } from '../content/sitesettings.fixture'
 import {
   toEnabledLocales,
   toServedRedirects,
+  toServedSlugs,
   toServedSiteSettings,
 } from './serve'
 
@@ -95,5 +96,26 @@ describe('served site settings', () => {
       ),
     ).toEqual([])
     expect(toServedRedirects(null)).toEqual([])
+  })
+
+  test('only usable addresses are served', () => {
+    const entry = {
+      kind: 'project' as const,
+      key: 'bussola',
+      locale: 'en' as const,
+      slug: 'compass',
+    }
+    expect(toServedSlugs(null)).toEqual([])
+    expect(
+      toServedSlugs(
+        toSiteSettingsSnapshot({
+          localizedSlugs: [
+            entry,
+            { ...entry, key: 'faro' },
+            { ...entry, key: 'ponte', locale: 'fr', slug: 'Bad Slug' },
+          ],
+        }),
+      ),
+    ).toEqual([entry])
   })
 })

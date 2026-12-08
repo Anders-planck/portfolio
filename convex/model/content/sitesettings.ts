@@ -1,5 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
+import { localizedSlugValidator, MAX_LOCALIZED_SLUGS } from './localizedslug'
+
 /**
  * Site settings collection (cms-navigazione): one document (`siteSettings/site`)
  * holding what the owner edits in "Navigazione e SEO": the main menu, which
@@ -47,6 +49,8 @@ export const siteSettingsFieldsValidator = v.object({
     de: v.boolean(),
   }),
   redirects: v.array(siteRedirectValidator),
+  /** The address of a project or a note in a language, where it differs. */
+  localizedSlugs: v.array(localizedSlugValidator),
 })
 export type SiteSettingsFields = Infer<typeof siteSettingsFieldsValidator>
 
@@ -104,6 +108,8 @@ export const SITE_SETTINGS_LIMITS = {
   seoTitle: 160,
   seoDescription: 400,
   mediaId: 64,
+  /** Longest slug or key a draft holds; the rule is stricter. */
+  slug: 120,
 } as const
 
 /** What a title and description should not pass to read well in results. */
@@ -120,6 +126,7 @@ export const EMPTY_SITE_SETTINGS_FIELDS: SiteSettingsFields = {
   isCvButtonVisible: true,
   locales: { en: true, fr: true, de: true },
   redirects: [],
+  localizedSlugs: [],
 }
 
 export const EMPTY_SITE_SETTINGS_CONTENT_FIELDS: SiteSettingsContentFields = {
@@ -149,7 +156,7 @@ export function pickSiteSettingsContentFields(
 export function areSiteSettingsFieldsInLimits(
   fields: Partial<SiteSettingsFields>,
 ): boolean {
-  const { menu, redirects } = fields
+  const { menu, redirects, localizedSlugs } = fields
   return [
     menu === undefined ||
       (menu.length === SITE_SECTIONS.length &&
@@ -162,6 +169,13 @@ export function areSiteSettingsFieldsInLimits(
           ({ from, to }) =>
             from.length <= SITE_SETTINGS_LIMITS.redirectAddress &&
             to.length <= SITE_SETTINGS_LIMITS.redirectAddress,
+        )),
+    localizedSlugs === undefined ||
+      (localizedSlugs.length <= MAX_LOCALIZED_SLUGS &&
+        localizedSlugs.every(
+          ({ key, slug }) =>
+            key.length <= SITE_SETTINGS_LIMITS.slug &&
+            slug.length <= SITE_SETTINGS_LIMITS.slug,
         )),
   ].every(Boolean)
 }

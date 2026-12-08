@@ -2,6 +2,10 @@ import { v } from 'convex/values'
 
 import { query, type QueryCtx } from './_generated/server'
 import { localeValidator } from './model/content/locales'
+import {
+  MAX_LOCALIZED_SLUGS,
+  MAX_SLUG_LENGTH,
+} from './model/content/localizedslug'
 import { readPublishedSnapshot } from './model/content/pointers'
 import {
   SEO_ADVISED_LENGTH,
@@ -17,6 +21,8 @@ import {
 } from './model/sitesettings/ogimage'
 import {
   servedRedirectsValidator,
+  servedSlugsValidator,
+  toServedSlugs,
   toServedRedirects,
   toServedSiteSettings,
 } from './model/sitesettings/serve'
@@ -68,6 +74,13 @@ export const getRedirects = query({
     toServedRedirects(await readPublishedSiteSettings(ctx)),
 })
 
+/** The address projects and notes have in each language, where it differs. */
+export const getSlugs = query({
+  args: {},
+  returns: servedSlugsValidator,
+  handler: async (ctx) => toServedSlugs(await readPublishedSiteSettings(ctx)),
+})
+
 /** The locales the site serves, Italian included (also the sitemap's and hreflang's). */
 export const getEnabledLocales = query({
   args: {},
@@ -84,6 +97,8 @@ export const getEditorLimits = query({
   returns: v.object({
     redirects: v.number(),
     redirectAddress: v.number(),
+    slugs: v.number(),
+    slugLength: v.number(),
     seoTitle: v.number(),
     seoDescription: v.number(),
     advisedTitle: v.number(),
@@ -94,6 +109,8 @@ export const getEditorLimits = query({
     return {
       redirects: SITE_SETTINGS_LIMITS.redirects,
       redirectAddress: SITE_SETTINGS_LIMITS.redirectAddress,
+      slugs: MAX_LOCALIZED_SLUGS,
+      slugLength: MAX_SLUG_LENGTH,
       seoTitle: SITE_SETTINGS_LIMITS.seoTitle,
       seoDescription: SITE_SETTINGS_LIMITS.seoDescription,
       advisedTitle: SEO_ADVISED_LENGTH.title,

@@ -10,6 +10,7 @@ test('before anything is published the sitemap lists the built menu and every la
     sections: ['projects', 'notes', 'careerPath'],
     projects: [],
     notes: [],
+    slugs: [],
   })
 })
 

@@ -85,11 +85,12 @@ export async function readSiteSettingsDraftSnapshot(
 function toSnapshotFromSiteSettingsRow(
   settings: Doc<'siteSettings'>,
 ): SnapshotOf<'siteSettings'> {
-  const { menu, isCvButtonVisible, locales, redirects } = settings
+  const { menu, isCvButtonVisible, locales, redirects, localizedSlugs } =
+    settings
   return {
     collection: 'siteSettings',
     key: settings.key,
-    fields: { menu, isCvButtonVisible, locales, redirects },
+    fields: { menu, isCvButtonVisible, locales, redirects, localizedSlugs },
     content: settings.content,
   }
 }

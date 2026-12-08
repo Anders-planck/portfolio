@@ -1,6 +1,7 @@
 import { v } from 'convex/values'
 
 import { query } from './_generated/server'
+import { localizedSlugValidator } from './model/content/localizedslug'
 import { localeValidator } from './model/content/locales'
 import { readPublishedSnapshot } from './model/content/pointers'
 import {
@@ -9,7 +10,7 @@ import {
 } from './model/content/sitesettings'
 import { listPublishedNoteCards } from './model/notes/published'
 import { readProjectCards } from './model/projects/read'
-import { toServedSiteSettings } from './model/sitesettings/serve'
+import { toServedSiteSettings, toServedSlugs } from './model/sitesettings/serve'
 
 /**
  * What the sitemap lists (ADR 0003): only what is published and shown. The
@@ -23,16 +24,15 @@ export const getEntries = query({
     sections: v.array(siteSectionValidator),
     projects: v.array(v.string()),
     notes: v.array(v.string()),
+    slugs: v.array(localizedSlugValidator),
   }),
   handler: async (ctx) => {
     const snapshot = await readPublishedSnapshot(ctx, {
       collection: 'siteSettings',
       key: SITE_SETTINGS_KEY,
     })
-    const served = toServedSiteSettings(
-      snapshot?.collection === 'siteSettings' ? snapshot : null,
-      ['it'],
-    )
+    const settings = snapshot?.collection === 'siteSettings' ? snapshot : null
+    const served = toServedSiteSettings(settings, ['it'])
     const [projects, notes] = await Promise.all([
       readProjectCards(ctx, ['it']),
       listPublishedNoteCards(ctx),
@@ -42,6 +42,7 @@ export const getEntries = query({
       sections: served.menu,
       projects: projects.map(({ key }) => key),
       notes: notes.map(({ slug }) => slug),
+      slugs: toServedSlugs(settings),
     }
   },
 })

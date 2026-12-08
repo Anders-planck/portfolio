@@ -19,6 +19,7 @@ import { reservedTermRule } from './reservedrule'
 import type { RuleContext } from './rulecontext'
 import { sceneFacesRule, sceneMotionRule } from './scenerule'
 import { seoRule } from './seorule'
+import { slugRule } from './slugrule'
 import { collectionValidator, type Snapshot } from './snapshot'
 import { translationCoverageRule } from './translationrule'
 
@@ -70,6 +71,7 @@ export const PUBLISH_RULES: readonly Rule[] = [
   appearanceRule,
   redirectRule,
   seoRule,
+  slugRule,
 ]
 
 export function runPublishRules(

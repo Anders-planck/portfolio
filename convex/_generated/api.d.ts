@@ -63,6 +63,7 @@ import type * as model_content_liveviolations from "../model/content/liveviolati
 import type * as model_content_localeedit from "../model/content/localeedit.js";
 import type * as model_content_locales from "../model/content/locales.js";
 import type * as model_content_localesread from "../model/content/localesread.js";
+import type * as model_content_localizedslug from "../model/content/localizedslug.js";
 import type * as model_content_mediarule from "../model/content/mediarule.js";
 import type * as model_content_milestone from "../model/content/milestone.js";
 import type * as model_content_milestonedraft from "../model/content/milestonedraft.js";
@@ -94,6 +95,7 @@ import type * as model_content_seed from "../model/content/seed.js";
 import type * as model_content_seorule from "../model/content/seorule.js";
 import type * as model_content_sitesettings from "../model/content/sitesettings.js";
 import type * as model_content_sitesettingsdraft from "../model/content/sitesettingsdraft.js";
+import type * as model_content_slugrule from "../model/content/slugrule.js";
 import type * as model_content_snapshot from "../model/content/snapshot.js";
 import type * as model_content_textfields from "../model/content/textfields.js";
 import type * as model_content_translationrule from "../model/content/translationrule.js";
@@ -294,6 +296,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/localeedit": typeof model_content_localeedit;
   "model/content/locales": typeof model_content_locales;
   "model/content/localesread": typeof model_content_localesread;
+  "model/content/localizedslug": typeof model_content_localizedslug;
   "model/content/mediarule": typeof model_content_mediarule;
   "model/content/milestone": typeof model_content_milestone;
   "model/content/milestonedraft": typeof model_content_milestonedraft;
@@ -325,6 +328,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/seorule": typeof model_content_seorule;
   "model/content/sitesettings": typeof model_content_sitesettings;
   "model/content/sitesettingsdraft": typeof model_content_sitesettingsdraft;
+  "model/content/slugrule": typeof model_content_slugrule;
   "model/content/snapshot": typeof model_content_snapshot;
   "model/content/textfields": typeof model_content_textfields;
   "model/content/translationrule": typeof model_content_translationrule;

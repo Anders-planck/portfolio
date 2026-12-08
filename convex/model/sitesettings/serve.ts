@@ -2,6 +2,10 @@ import { type Infer, v } from 'convex/values'
 
 import { type Locale, LOCALES, localeValidator } from '../content/locales'
 import { LocalesRead } from '../content/localesread'
+import {
+  localizedSlugValidator,
+  toUsableLocalizedSlugs,
+} from '../content/localizedslug'
 import { findRedirectProblems } from '../content/redirectrule'
 import {
   EMPTY_SITE_SETTINGS_FIELDS,
@@ -49,6 +53,7 @@ export const servedSiteSettingsValidator = v.object({
 export type ServedSiteSettings = Infer<typeof servedSiteSettingsValidator>
 
 export const servedRedirectsValidator = v.array(siteRedirectValidator)
+export const servedSlugsValidator = v.array(localizedSlugValidator)
 
 type SiteSettingsSnapshot = SnapshotOf<'siteSettings'>
 
@@ -123,4 +128,11 @@ export function toServedRedirects(
 ): Infer<typeof servedRedirectsValidator> {
   const redirects = snapshot?.fields.redirects ?? []
   return findRedirectProblems(redirects).length > 0 ? [] : redirects
+}
+
+/** The addresses projects and notes have per language: the usable entries only. */
+export function toServedSlugs(
+  snapshot: SiteSettingsSnapshot | null,
+): Infer<typeof servedSlugsValidator> {
+  return toUsableLocalizedSlugs(snapshot?.fields.localizedSlugs ?? [])
 }
