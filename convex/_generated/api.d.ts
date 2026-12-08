@@ -163,10 +163,8 @@ import type * as model_rules_overview from "../model/rules/overview.js";
 import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
 import type * as model_sessions from "../model/sessions.js";
-import type * as model_trash_movetotrash from "../model/trash/movetotrash.js";
-import type * as model_trash_restore from "../model/trash/restore.js";
-import type * as model_trash_tables from "../model/trash/tables.js";
 import type * as model_translations_document from "../model/translations/document.js";
+import type * as model_translations_draftread from "../model/translations/draftread.js";
 import type * as model_translations_fields from "../model/translations/fields.js";
 import type * as model_translations_glossary from "../model/translations/glossary.js";
 import type * as model_translations_marks from "../model/translations/marks.js";
@@ -179,6 +177,9 @@ import type * as model_translations_status from "../model/translations/status.js
 import type * as model_translations_tables from "../model/translations/tables.js";
 import type * as model_translations_textpath from "../model/translations/textpath.js";
 import type * as model_translations_translationedit from "../model/translations/translationedit.js";
+import type * as model_trash_movetotrash from "../model/trash/movetotrash.js";
+import type * as model_trash_restore from "../model/trash/restore.js";
+import type * as model_trash_tables from "../model/trash/tables.js";
 import type * as model_users from "../model/users.js";
 import type * as notes from "../notes.js";
 import type * as overview from "../overview.js";
@@ -188,8 +189,8 @@ import type * as publishing from "../publishing.js";
 import type * as rules from "../rules.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
-import type * as trash from "../trash.js";
 import type * as translations from "../translations.js";
+import type * as trash from "../trash.js";
 import type * as users from "../users.js";
 
 import type {
@@ -354,10 +355,8 @@ declare const fullApi: ApiFromModules<{
   "model/rules/settings": typeof model_rules_settings;
   "model/secret": typeof model_secret;
   "model/sessions": typeof model_sessions;
-  "model/trash/movetotrash": typeof model_trash_movetotrash;
-  "model/trash/restore": typeof model_trash_restore;
-  "model/trash/tables": typeof model_trash_tables;
   "model/translations/document": typeof model_translations_document;
+  "model/translations/draftread": typeof model_translations_draftread;
   "model/translations/fields": typeof model_translations_fields;
   "model/translations/glossary": typeof model_translations_glossary;
   "model/translations/marks": typeof model_translations_marks;
@@ -370,6 +369,9 @@ declare const fullApi: ApiFromModules<{
   "model/translations/tables": typeof model_translations_tables;
   "model/translations/textpath": typeof model_translations_textpath;
   "model/translations/translationedit": typeof model_translations_translationedit;
+  "model/trash/movetotrash": typeof model_trash_movetotrash;
+  "model/trash/restore": typeof model_trash_restore;
+  "model/trash/tables": typeof model_trash_tables;
   "model/users": typeof model_users;
   notes: typeof notes;
   overview: typeof overview;
@@ -379,8 +381,8 @@ declare const fullApi: ApiFromModules<{
   rules: typeof rules;
   seed: typeof seed;
   sessions: typeof sessions;
-  trash: typeof trash;
   translations: typeof translations;
+  trash: typeof trash;
   users: typeof users;
 }>;
 

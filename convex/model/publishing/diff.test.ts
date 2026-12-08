@@ -86,6 +86,33 @@ test('a list with a blank entry counts as not written, like it does for a page',
   ])
 })
 
+test('a page chapter edit shows, though other chapters have blank fields', () => {
+  const toPage = (title: string): Snapshot => ({
+    collection: 'page',
+    key: 'home',
+    fields: { chapters: [] },
+    content: [
+      {
+        locale: 'it',
+        chapters: [
+          {
+            chapterKey: 'percorso',
+            eyebrow: '',
+            title,
+            body: '',
+            points: [],
+            ctas: [],
+          },
+        ],
+      },
+    ],
+  })
+
+  expect(toFieldChanges(toPage('Prima'), toPage('Dopo'))).toEqual([
+    { field: 'chapters.0.title', locale: 'it', before: 'Prima', after: 'Dopo' },
+  ])
+})
+
 test('a locale dropped shows its fields as removed', () => {
   const before = toProfile('Anders', [
     { locale: 'it', subtitle: 'Ciao' },

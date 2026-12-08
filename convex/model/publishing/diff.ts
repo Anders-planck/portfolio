@@ -95,14 +95,31 @@ function toWrittenFields(value: StoredValue): WrittenFields {
   return new Map(toEntries('', value))
 }
 
+function hasList(value: StoredValue): boolean {
+  if (Array.isArray(value)) {
+    return true
+  }
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.values(value).some(hasList)
+  )
+}
+
+function holdsList(list: readonly StoredValue[]): boolean {
+  return list.some(hasList)
+}
+
 function toEntries(path: string, value: StoredValue): [string, string][] {
   if (value === null || value === undefined) {
     return []
   }
   if (Array.isArray(value)) {
     const list: readonly StoredValue[] = value
-    // A list is one field, written only when every entry is (as on the site).
-    return isList(list)
+    // A list of copy is one field, written only when every entry is (as on
+    // the site). A list of records that hold lists (a page's chapters) is
+    // not: each of its entries is walked, so its own lists decide.
+    return holdsList(list) || isList(list)
       ? list.flatMap((entry, index) =>
           toEntries(
             path === '' ? String(index) : `${path}.${String(index)}`,

@@ -63,7 +63,7 @@ test('the owner edits, previews, publishes, reads the history and takes the site
   ).toBeVisible()
   await ownerPage.getByRole('checkbox', { name: 'Seleziona tutto' }).uncheck()
   await ownerPage.getByRole('checkbox', { name: `Nota · ${title}` }).check()
-  await ownerPage.getByRole('checkbox', { name: /^Pagina · / }).check()
+  await ownerPage.getByRole('checkbox', { name: /Pagina · / }).check()
   await ownerPage.getByText(`Cosa cambia in ${title}`).click()
   await expect(
     ownerPage.getByRole('cell', { name: title }).first(),
