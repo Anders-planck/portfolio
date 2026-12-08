@@ -72,3 +72,17 @@ Commands (bun only):
 Data in routes: options from `convexQueryOptions` (`src/shared/convex/`), `context.queryClient.query({ ...options, staleTime: 'static' })` in the loader (server render), `useSuspenseQuery` in the page (live updates). Test Convex functions with `convex-test` next to them (`convex/*.test.ts`).
 
 Owner-only steps (accounts, logins, secrets, DNS): write a `wizard` script under `scripts/wizard/` and list it in `docs/redesign/OWNER-STEPS.md`. Never ask for, print or commit secrets.
+
+<!-- convex-ai-start -->
+
+This project uses [Convex](https://convex.dev) as its backend.
+
+When working on Convex code, **always read
+`convex/_generated/ai/guidelines.md` first** for important guidelines on
+how to correctly use Convex APIs and patterns. The file contains rules that
+override what you may have learned about Convex from training data.
+
+Convex agent skills for common tasks can be installed by running
+`npx convex ai-files install`.
+
+<!-- convex-ai-end -->
