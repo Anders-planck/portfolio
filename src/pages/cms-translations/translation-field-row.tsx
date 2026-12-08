@@ -7,6 +7,7 @@ import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
+import { toFieldLabel } from './to-field-label'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
   TranslationRow,
@@ -22,6 +23,7 @@ type FieldSaveState =
   | { kind: 'failed' }
   | { kind: 'stale' }
   | { kind: 'refused' }
+  | { kind: 'nothing-to-mark' }
 
 // Grid takes its column width in px: the Italian beside the translation on a
 // wide screen, one above the other on a phone.
@@ -45,16 +47,20 @@ function toSaveState(outcome: TranslationSaveOutcome): FieldSaveState {
   }
 }
 
+const BODY_FIELD = 'body'
 /** A body is long Markdown; every other field is a line or a short paragraph. */
+const BODY_ROWS = 10
+const SHORT_FIELD_ROWS = 3
+
 function toRowCount(field: string) {
-  return field === 'body' ? 10 : 3
+  return field === BODY_FIELD ? BODY_ROWS : SHORT_FIELD_ROWS
 }
 
 export interface TranslationFieldRowProps {
   row: TranslationRow
   language: string
   onSaveText: (field: string, text: string) => Promise<TranslationSaveOutcome>
-  onMarkReviewed: (field: string) => Promise<void>
+  onMarkReviewed: (field: string) => Promise<{ marked: number }>
 }
 
 /**
@@ -79,6 +85,7 @@ export function TranslationFieldRow({
   }
   const [saveState, setSaveState] = useState<FieldSaveState>({ kind: 'idle' })
   const takeRefusal = useBackendRefusal()
+  const label = toFieldLabel(row.field)
 
   /** Saves the text if it changed; false when it could not be saved. */
   const save = async (text: string) => {
@@ -103,7 +110,10 @@ export function TranslationFieldRow({
       return
     }
     try {
-      await onMarkReviewed(row.field)
+      const { marked } = await onMarkReviewed(row.field)
+      setSaveState(
+        marked === 0 ? { kind: 'nothing-to-mark' } : { kind: 'idle' },
+      )
     } catch (error: unknown) {
       if (!takeRefusal(error)) {
         setSaveState({ kind: 'failed' })
@@ -115,13 +125,13 @@ export function TranslationFieldRow({
     <VStack gap={2}>
       <Grid columns={{ minWidth: FIELD_MIN_WIDTH_PX, max: 2 }} gap={4}>
         <TextArea
-          label={EDITOR_COPY.sourceLabel(row.field)}
+          label={EDITOR_COPY.sourceLabel(label)}
           value={row.source}
           rows={toRowCount(row.field)}
           isReadOnly
         />
         <TextArea
-          label={EDITOR_COPY.targetLabel(row.field, language)}
+          label={EDITOR_COPY.targetLabel(label, language)}
           value={draft}
           rows={toRowCount(row.field)}
           onChange={setDraft}
@@ -132,7 +142,7 @@ export function TranslationFieldRow({
         <Token label={STATE_COPY[row.state]} color={STATE_COLORS[row.state]} />
         <Button
           size="sm"
-          label={EDITOR_COPY.copySource(row.field)}
+          label={EDITOR_COPY.copySource(label)}
           onClick={() => {
             setDraft(row.source)
             void save(row.source)
@@ -141,7 +151,7 @@ export function TranslationFieldRow({
         <Button
           size="sm"
           variant="primary"
-          label={EDITOR_COPY.markReviewed(row.field)}
+          label={EDITOR_COPY.markReviewed(label)}
           isDisabled={row.state === 'missing' || row.state === 'reviewed'}
           clickAction={markReviewed}
         />
@@ -165,5 +175,7 @@ function toSaveMessage(saveState: FieldSaveState) {
       return EDITOR_COPY.stale
     case 'refused':
       return EDITOR_COPY.refused
+    case 'nothing-to-mark':
+      return EDITOR_COPY.nothingToMark
   }
 }

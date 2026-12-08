@@ -15,6 +15,7 @@ import type {
   TranslationOverview,
   TranslationTarget,
 } from './translations-types'
+import { useSerialSaves } from './use-serial-saves'
 
 const OVERVIEW_QUERY_OPTIONS = convexQueryOptions(
   api.translations.getOverview,
@@ -40,6 +41,9 @@ function OpenedDocument({
   )
   const saveText = useMutation(api.translations.saveText)
   const markReviewed = useMutation(api.translations.markReviewed)
+  const saveInTurn = useSerialSaves(
+    document.data?.status === 'ready' ? document.data.revision : 0,
+  )
 
   if (document.isError) {
     return <Banner status="error" title={EDITOR_COPY.loadFailed} />
@@ -50,7 +54,7 @@ function OpenedDocument({
   if (document.data.status === 'missing') {
     return <Banner status="info" title={EDITOR_COPY.gone} />
   }
-  const { revision, rows } = document.data
+  const { rows } = document.data
   const row = overview.find(
     ({ collection, key }) =>
       collection === target.document.collection && key === target.document.key,
@@ -65,21 +69,23 @@ function OpenedDocument({
       language={language}
       rows={rows}
       onSaveText={(field, text) =>
-        saveText({
-          document: target.document,
-          locale: target.locale,
-          field,
-          text,
-          revision,
-        })
+        saveInTurn((revision) =>
+          saveText({
+            document: target.document,
+            locale: target.locale,
+            field,
+            text,
+            revision,
+          }),
+        )
       }
-      onMarkReviewed={async (fields) => {
-        await markReviewed({
+      onMarkReviewed={(fields) =>
+        markReviewed({
           document: target.document,
           locale: target.locale,
           fields,
         })
-      }}
+      }
     />
   )
 }

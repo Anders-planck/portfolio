@@ -46,6 +46,11 @@ export interface TranslationSaveRequest {
   revision: number
 }
 
+/**
+ * The draft save of the edit's own collection. The branches repeat the call
+ * on purpose: `saveDraftEdit` takes a union keyed by the collection literal,
+ * so each collection's content type is only known inside its own case.
+ */
 function saveEdit(
   ctx: MutationCtx,
   target: { key: string; locale: Locale },

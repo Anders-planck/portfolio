@@ -22,7 +22,7 @@ function renderEditor(overrides: Partial<TranslationEditorProps> = {}) {
     onSaveText: vi.fn(() =>
       Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
     ),
-    onMarkReviewed: vi.fn(() => Promise.resolve()),
+    onMarkReviewed: vi.fn(() => Promise.resolve({ marked: 1 })),
     ...overrides,
   }
   render(<TranslationEditor {...props} />)
@@ -32,9 +32,9 @@ function renderEditor(overrides: Partial<TranslationEditorProps> = {}) {
 test('the Italian is read only beside the locale text of every field', () => {
   renderEditor()
 
-  const source = screen.getByLabelText('IT · originale · summary')
+  const source = screen.getByLabelText('IT · originale · Sommario')
   expect(source.getAttribute('readonly')).not.toBeNull()
-  expect(screen.getByLabelText('EN · summary').textContent).toBe(
+  expect(screen.getByLabelText('EN · Sommario').textContent).toBe(
     'A compass for teams',
   )
   expect(screen.getByText('manca')).toBeDefined()
@@ -43,7 +43,7 @@ test('the Italian is read only beside the locale text of every field', () => {
 
 test('leaving a field saves that field alone', async () => {
   const props = renderEditor()
-  const field = screen.getByLabelText('EN · title')
+  const field = screen.getByLabelText('EN · Titolo')
 
   fireEvent.change(field, { target: { value: 'Compass' } })
   fireEvent.blur(field)
@@ -58,7 +58,7 @@ test('leaving a field saves that field alone', async () => {
 test('leaving a field unchanged saves nothing', () => {
   const props = renderEditor()
 
-  fireEvent.blur(screen.getByLabelText('EN · summary'))
+  fireEvent.blur(screen.getByLabelText('EN · Sommario'))
 
   expect(props.onSaveText).not.toHaveBeenCalled()
 })
@@ -67,7 +67,7 @@ test('a save for a document that changed says to try again', async () => {
   renderEditor({
     onSaveText: vi.fn(() => Promise.resolve({ kind: 'stale' } as const)),
   })
-  const field = screen.getByLabelText('EN · title')
+  const field = screen.getByLabelText('EN · Titolo')
 
   fireEvent.change(field, { target: { value: 'Compass' } })
   fireEvent.blur(field)
@@ -79,12 +79,12 @@ test('a save for a document that changed says to try again', async () => {
 
 test('reviewing a field saves what was typed and then marks it', async () => {
   const props = renderEditor()
-  fireEvent.change(screen.getByLabelText('EN · summary'), {
+  fireEvent.change(screen.getByLabelText('EN · Sommario'), {
     target: { value: 'A compass for every team' },
   })
 
   fireEvent.click(
-    screen.getByRole('button', { name: 'Segna come rivista: summary' }),
+    screen.getByRole('button', { name: 'Segna come rivista: Sommario' }),
   )
 
   await waitFor(() => {
@@ -100,14 +100,14 @@ test('a missing text cannot be marked reviewed, and copying the original fills i
   const props = renderEditor()
 
   const review = screen.getByRole('button', {
-    name: 'Segna come rivista: title',
+    name: 'Segna come rivista: Titolo',
   })
   expect(
     review.hasAttribute('disabled') ||
       review.getAttribute('aria-disabled') === 'true',
   ).toBe(true)
   fireEvent.click(
-    screen.getByRole('button', { name: 'Copia l’originale in title' }),
+    screen.getByRole('button', { name: 'Copia l’originale in Titolo' }),
   )
 
   await waitFor(() => {

@@ -73,7 +73,7 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
       name: `Progetto · ${title} · EN`,
     }),
   ).toBeVisible()
-  await expect(ownerPage.getByLabel('IT · originale · title')).toHaveValue(
+  await expect(ownerPage.getByLabel('IT · originale · Titolo')).toHaveValue(
     title,
   )
 
@@ -81,7 +81,7 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
 
-  const english = ownerPage.getByLabel('EN · title')
+  const english = ownerPage.getByLabel('EN · Titolo')
   await english.fill(`Trial ${word}`)
   await english.blur()
   await expect(ownerPage.getByText('Salvato', { exact: true })).toBeVisible()
@@ -92,10 +92,10 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
   await ownerPage
     .getByRole('button', { name: new RegExp(`${title} in EN`) })
     .click()
-  await expect(ownerPage.getByLabel('EN · title')).toHaveValue(`Trial ${word}`)
+  await expect(ownerPage.getByLabel('EN · Titolo')).toHaveValue(`Trial ${word}`)
 
   await ownerPage
-    .getByRole('button', { name: 'Segna come rivista: title' })
+    .getByRole('button', { name: 'Segna come rivista: Titolo' })
     .click()
   await expect(
     ownerPage.getByRole('button', {

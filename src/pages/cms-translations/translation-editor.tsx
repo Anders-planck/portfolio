@@ -18,7 +18,7 @@ export interface TranslationEditorProps {
   language: string
   rows: TranslationRow[]
   onSaveText: (field: string, text: string) => Promise<TranslationSaveOutcome>
-  onMarkReviewed: (fields: string[]) => Promise<void>
+  onMarkReviewed: (fields: string[]) => Promise<{ marked: number }>
 }
 
 /**
@@ -45,7 +45,9 @@ export function TranslationEditor({
           <Button
             label={EDITOR_COPY.markAllReviewed}
             isDisabled={unreviewedFields.length === 0}
-            clickAction={() => onMarkReviewed(unreviewedFields)}
+            clickAction={async () => {
+              await onMarkReviewed(unreviewedFields)
+            }}
           />
           {rows.map((row) => (
             <TranslationFieldRow

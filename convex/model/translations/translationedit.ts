@@ -46,6 +46,12 @@ export type TranslationEdit =
   | { collection: 'project'; content: Partial<ProjectContentFields> }
   | { collection: 'milestone'; content: Partial<MilestoneContentFields> }
 
+/** One text to put at a field path. */
+interface Change {
+  path: readonly string[]
+  text: string
+}
+
 /** `content` reduced to the one field `name`, the rest left out. */
 function toPartialOf<Content extends object>(
   content: Content,
@@ -123,11 +129,6 @@ export function toTranslationEdit(
     default:
       return toLayoutEdit(snapshot, locale, change)
   }
-}
-
-interface Change {
-  path: readonly string[]
-  text: string
 }
 
 /** The scene, project and milestone share this half of `toTranslationEdit`. */
