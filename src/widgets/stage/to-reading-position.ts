@@ -36,6 +36,12 @@ export function toReadingPosition(
 }
 
 /**
+ * The least a reader is taken into a chapter on restoring: exactly on its
+ * edge, a layout's rounding can tip the point into the chapter before.
+ */
+const MIN_SHARE_WITHIN = 0.01
+
+/**
  * The window scroll that brings the same point of a chapter back under the
  * middle line, once a layout change has moved and resized the chapter.
  */
@@ -53,7 +59,7 @@ export function toScrollYAtReadingPosition({
   return Math.max(
     0,
     sectionTopInDocumentPx +
-      shareWithin * sectionHeightPx -
+      Math.max(shareWithin, MIN_SHARE_WITHIN) * sectionHeightPx -
       viewportHeightPx / 2,
   )
 }

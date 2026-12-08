@@ -50,3 +50,14 @@ test('a position near the top of the page never asks for a negative scroll', () 
     }),
   ).toBe(0)
 })
+
+test('a position exactly on a chapter edge is restored a little inside it', () => {
+  expect(
+    toScrollYAtReadingPosition({
+      shareWithin: 0,
+      sectionTopInDocumentPx: 2000,
+      sectionHeightPx: 1000,
+      viewportHeightPx: VIEWPORT_HEIGHT_PX,
+    }),
+  ).toBe(2000 + 10 - 400)
+})
