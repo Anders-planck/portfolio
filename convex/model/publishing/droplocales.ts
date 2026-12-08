@@ -5,8 +5,25 @@ import { findPageDraft } from '../content/pagedraft'
 import { findProfileDraft } from '../content/profiledraft'
 import { findProjectDraft } from '../content/projectdraft'
 import { findSceneDraft } from '../content/scenedraft'
-import type { DocumentRef } from '../content/snapshot'
+import type { DocumentRef, Snapshot } from '../content/snapshot'
 import { findNote } from '../notes/drafts'
+
+/**
+ * The locales a restore of `snapshot` deletes from `draft`: the ones the
+ * draft has copy in and the snapshot has none (pure; what the restore
+ * dialog names).
+ */
+export function toDroppedLocales(
+  draft: Pick<Snapshot, 'content'>,
+  snapshot: Pick<Snapshot, 'content'>,
+): Locale[] {
+  const kept = snapshot.content.map(({ locale }) => locale)
+  return LOCALES.filter(
+    (locale) =>
+      !kept.includes(locale) &&
+      draft.content.some((record) => record.locale === locale),
+  )
+}
 
 /**
  * Removes the locales of a document's draft that are not in `kept` (a

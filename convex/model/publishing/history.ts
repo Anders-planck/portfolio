@@ -4,6 +4,7 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { recordActivity } from '../activity/log'
 import { readDraftSnapshot } from '../content/drafts'
+import { localeValidator } from '../content/locales'
 import { findPublishedPointer } from '../content/pointers'
 import {
   collectionValidator,
@@ -11,6 +12,7 @@ import {
   toSnapshotFromStored,
 } from '../content/snapshot'
 import { fieldChangeValidator, toFieldChanges } from './diff'
+import { toDroppedLocales } from './droplocales'
 import { restoreDraftFromSnapshot } from './restoredraft'
 
 /**
@@ -56,6 +58,8 @@ export const versionDetailValidator = v.union(
     changesFromPrevious: v.array(fieldChangeValidator),
     /** What restoring it would change in the draft; null when there is none. */
     changesToDraft: v.union(v.array(fieldChangeValidator), v.null()),
+    /** The draft's locales that restoring would delete (the version has none). */
+    droppedLocales: v.array(localeValidator),
   }),
 )
 
@@ -151,6 +155,7 @@ export async function readVersionDetail(
       snapshot,
     ),
     changesToDraft: draft === null ? null : toFieldChanges(draft, snapshot),
+    droppedLocales: draft === null ? [] : toDroppedLocales(draft, snapshot),
   }
 }
 

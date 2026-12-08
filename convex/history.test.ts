@@ -137,6 +137,27 @@ describe('version detail, paging and restore', () => {
     })
   })
 
+  test('a version names the draft locales restoring it would delete, and none when there are none', async () => {
+    const backend = await createOwnerBackend()
+    await saveSubtitle(backend, 'it', 'Uno')
+    await publishCurrentDraft(backend, 'Prima')
+    const { versions } = await backend.query(api.history.listVersions, {
+      collection: 'profile',
+      key: 'main',
+    })
+    const { versionId } = requireFirst(versions)
+    const readDropped = async () =>
+      backend
+        .query(api.history.getVersionDetail, { versionId })
+        .then((detail) =>
+          detail.kind === 'found' ? detail.droppedLocales : null,
+        )
+
+    expect(await readDropped()).toEqual([])
+    await saveSubtitle(backend, 'en', 'Two')
+    expect(await readDropped()).toEqual(['en'])
+  })
+
   test('restoring a version makes the draft exactly it, a locale added since included, and publishes nothing', async () => {
     const backend = await createOwnerBackend()
     await saveSubtitle(backend, 'it', 'Uno')

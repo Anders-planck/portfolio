@@ -22,6 +22,7 @@ const FOUND: VersionDetailData = {
   changesToDraft: [
     { field: 'subtitle', locale: 'it', before: 'Tre', after: 'Due' },
   ],
+  droppedLocales: [],
 }
 
 function renderDetail(
@@ -50,6 +51,24 @@ test('it shows what the version changed and what restoring would change', () => 
     screen.getByText('Cosa cambia in bozza se la ripristini'),
   ).toBeDefined()
   expect(screen.getByText('Tre')).toBeDefined()
+})
+
+test('the restore dialog names the locales it deletes, and says nothing when none', () => {
+  const { unmount } = render(
+    <VersionDetail
+      createdAt={AT}
+      detail={{ ...FOUND, droppedLocales: ['en', 'fr'] }}
+      notice="none"
+      onRestore={vi.fn(() => Promise.resolve())}
+    />,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
+  expect(screen.getByText(/Le bozze EN e FR verranno cancellate/)).toBeDefined()
+  unmount()
+
+  renderDetail(FOUND)
+  fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
+  expect(screen.queryByText(/cancellat/)).toBeNull()
 })
 
 test('restoring asks first and then restores', () => {

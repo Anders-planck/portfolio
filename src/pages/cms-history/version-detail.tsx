@@ -86,7 +86,11 @@ export function VersionDetail({
       {isConfirming && (
         <ConfirmDialog
           title={COPY.restoreTitle}
-          description={COPY.restoreDescription}
+          description={
+            detail.droppedLocales.length === 0
+              ? COPY.restoreDescription
+              : `${COPY.restoreDescription} ${COPY.droppedLocales(detail.droppedLocales.map((locale) => locale.toUpperCase()))}`
+          }
           confirmLabel={COPY.confirm}
           cancelLabel={COPY.cancel}
           onConfirm={async () => {

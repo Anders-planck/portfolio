@@ -156,6 +156,11 @@ export const CMS_PUBLISHING_MESSAGES = {
       restoreTitle: 'Ripristinare questa versione?',
       restoreDescription:
         'La bozza di questo documento diventa uguale a questa versione e perde le modifiche non pubblicate. Il sito online non cambia finché non pubblichi.',
+      /** Said only when the restore deletes the draft of some locales. */
+      droppedLocales: (locales: readonly string[]) =>
+        locales.length === 1
+          ? `La bozza ${locales.join('')} verrà cancellata: questa versione non l’ha.`
+          : `Le bozze ${locales.slice(0, -1).join(', ')} e ${locales.slice(-1).join('')} verranno cancellate: questa versione non le ha.`,
       confirm: 'Ripristina',
       cancel: 'Annulla',
       restored: 'Ripristinata in bozza: la trovi in Pubblica.',
