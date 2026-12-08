@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as ai from "../ai.js";
+import type * as aiRun from "../aiRun.js";
 import type * as appearance from "../appearance.js";
 import type * as auth from "../auth.js";
 import type * as content from "../content.js";
@@ -16,6 +18,26 @@ import type * as e2e from "../e2e.js";
 import type * as home from "../home.js";
 import type * as media from "../media.js";
 import type * as metrics from "../metrics.js";
+import type * as model_ai_cost from "../model/ai/cost.js";
+import type * as model_ai_decisions from "../model/ai/decisions.js";
+import type * as model_ai_modes from "../model/ai/modes.js";
+import type * as model_ai_overview from "../model/ai/overview.js";
+import type * as model_ai_progress from "../model/ai/progress.js";
+import type * as model_ai_prompt from "../model/ai/prompt.js";
+import type * as model_ai_proposalcheck from "../model/ai/proposalcheck.js";
+import type * as model_ai_provider from "../model/ai/provider.js";
+import type * as model_ai_providerfailure from "../model/ai/providerfailure.js";
+import type * as model_ai_refusals from "../model/ai/refusals.js";
+import type * as model_ai_rows from "../model/ai/rows.js";
+import type * as model_ai_runinputs from "../model/ai/runinputs.js";
+import type * as model_ai_runner from "../model/ai/runner.js";
+import type * as model_ai_source from "../model/ai/source.js";
+import type * as model_ai_start from "../model/ai/start.js";
+import type * as model_ai_suggestionstate from "../model/ai/suggestionstate.js";
+import type * as model_ai_tables from "../model/ai/tables.js";
+import type * as model_ai_target from "../model/ai/target.js";
+import type * as model_ai_unreviewed from "../model/ai/unreviewed.js";
+import type * as model_ai_views from "../model/ai/views.js";
 import type * as model_appearance from "../model/appearance.js";
 import type * as model_content_aireviewrule from "../model/content/aireviewrule.js";
 import type * as model_content_aisectionrule from "../model/content/aisectionrule.js";
@@ -149,6 +171,7 @@ import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
 import type * as model_sessions from "../model/sessions.js";
 import type * as model_translations_document from "../model/translations/document.js";
+import type * as model_translations_draftread from "../model/translations/draftread.js";
 import type * as model_translations_fields from "../model/translations/fields.js";
 import type * as model_translations_glossary from "../model/translations/glossary.js";
 import type * as model_translations_marks from "../model/translations/marks.js";
@@ -178,6 +201,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  ai: typeof ai;
+  aiRun: typeof aiRun;
   appearance: typeof appearance;
   auth: typeof auth;
   content: typeof content;
@@ -186,6 +211,26 @@ declare const fullApi: ApiFromModules<{
   home: typeof home;
   media: typeof media;
   metrics: typeof metrics;
+  "model/ai/cost": typeof model_ai_cost;
+  "model/ai/decisions": typeof model_ai_decisions;
+  "model/ai/modes": typeof model_ai_modes;
+  "model/ai/overview": typeof model_ai_overview;
+  "model/ai/progress": typeof model_ai_progress;
+  "model/ai/prompt": typeof model_ai_prompt;
+  "model/ai/proposalcheck": typeof model_ai_proposalcheck;
+  "model/ai/provider": typeof model_ai_provider;
+  "model/ai/providerfailure": typeof model_ai_providerfailure;
+  "model/ai/refusals": typeof model_ai_refusals;
+  "model/ai/rows": typeof model_ai_rows;
+  "model/ai/runinputs": typeof model_ai_runinputs;
+  "model/ai/runner": typeof model_ai_runner;
+  "model/ai/source": typeof model_ai_source;
+  "model/ai/start": typeof model_ai_start;
+  "model/ai/suggestionstate": typeof model_ai_suggestionstate;
+  "model/ai/tables": typeof model_ai_tables;
+  "model/ai/target": typeof model_ai_target;
+  "model/ai/unreviewed": typeof model_ai_unreviewed;
+  "model/ai/views": typeof model_ai_views;
   "model/appearance": typeof model_appearance;
   "model/content/aireviewrule": typeof model_content_aireviewrule;
   "model/content/aisectionrule": typeof model_content_aisectionrule;
@@ -319,6 +364,7 @@ declare const fullApi: ApiFromModules<{
   "model/secret": typeof model_secret;
   "model/sessions": typeof model_sessions;
   "model/translations/document": typeof model_translations_document;
+  "model/translations/draftread": typeof model_translations_draftread;
   "model/translations/fields": typeof model_translations_fields;
   "model/translations/glossary": typeof model_translations_glossary;
   "model/translations/marks": typeof model_translations_marks;

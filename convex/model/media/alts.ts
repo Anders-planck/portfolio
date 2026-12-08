@@ -5,10 +5,11 @@ import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { type Locale, LOCALES } from '../content/locales'
 import { readReservedTermMatcher } from '../reserved/terms'
 import { toMediaKindFromMime } from './files'
+import type { AltReviewState } from './tables'
 
 /**
  * Alt text per locale (story 41). The owner's own words are `reviewed`;
- * the AI assistant (ticket 14) will write `to-review` ones.
+ * the ones the AI assistant wrote are `to-review` until the owner marks them.
  */
 
 /** Screen readers read alt in one breath; longer belongs in a caption. */
@@ -56,9 +57,58 @@ export function readAltRecords(
  * harmless (DATA-06). Only images take alt text; a blank one, or one with
  * a reserved term, is refused.
  */
-export async function saveOwnerAlt(
+export function saveOwnerAlt(
   ctx: MutationCtx,
   edit: { mediaId: Id<'media'>; locale: Locale; alt: string },
+  now: number,
+): Promise<AltSaveOutcome> {
+  return writeAlt(ctx, edit, 'reviewed', now)
+}
+
+/**
+ * Saves an alt the AI assistant wrote and the owner accepted: `to-review`,
+ * so the unreviewed-AI rule blocks a publish until the owner marks it read
+ * (ticket 14). The same limits apply as to the owner's own.
+ */
+export function saveAcceptedAiAlt(
+  ctx: MutationCtx,
+  edit: { mediaId: Id<'media'>; locale: Locale; alt: string },
+  now: number,
+): Promise<AltSaveOutcome> {
+  return writeAlt(ctx, edit, 'to-review', now)
+}
+
+/** Puts back what an undone AI alt replaced; nothing before means no alt. */
+export async function restoreAltBeforeAi(
+  ctx: MutationCtx,
+  edit: { mediaId: Id<'media'>; locale: Locale; alt: string },
+  now: number,
+): Promise<void> {
+  if (edit.alt.trim() === '') {
+    const record = await findAltRecord(ctx, edit.mediaId, edit.locale)
+    if (record !== null) {
+      await ctx.db.delete(record._id)
+    }
+    return
+  }
+  // What was there is put back as unreviewed: whoever wrote it, nobody
+  // vouched for it since, and the owner can mark it read again.
+  await writeAlt(ctx, edit, 'to-review', now)
+}
+
+function findAltRecord(ctx: QueryCtx, mediaId: Id<'media'>, locale: Locale) {
+  return ctx.db
+    .query('mediaAlt')
+    .withIndex('by_media_and_locale', (query) =>
+      query.eq('mediaId', mediaId).eq('locale', locale),
+    )
+    .unique()
+}
+
+async function writeAlt(
+  ctx: MutationCtx,
+  edit: { mediaId: Id<'media'>; locale: Locale; alt: string },
+  reviewState: AltReviewState,
   now: number,
 ): Promise<AltSaveOutcome> {
   const media = await ctx.db.get(edit.mediaId)
@@ -81,13 +131,8 @@ export async function saveOwnerAlt(
   if ((await readReservedTermMatcher(ctx)).hasTermIn(alt)) {
     return { kind: 'refused', reason: 'reserved-term' }
   }
-  const record = await ctx.db
-    .query('mediaAlt')
-    .withIndex('by_media_and_locale', (query) =>
-      query.eq('mediaId', edit.mediaId).eq('locale', edit.locale),
-    )
-    .unique()
-  const fields = { alt, reviewState: 'reviewed' as const, updatedAt: now }
+  const record = await findAltRecord(ctx, edit.mediaId, edit.locale)
+  const fields = { alt, reviewState, updatedAt: now }
   if (record === null) {
     await ctx.db.insert('mediaAlt', {
       mediaId: edit.mediaId,
