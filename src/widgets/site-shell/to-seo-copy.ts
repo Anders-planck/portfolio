@@ -34,7 +34,7 @@ export function toSeoCopy(
   const title =
     hasOwn?.title === true || entry.title === ''
       ? builtIn.title
-      : entry.title.replaceAll('{title}', subject)
+      : entry.title.replaceAll('{title}', () => subject)
   const description =
     hasOwn?.description === true || entry.description === ''
       ? builtIn.description

@@ -81,4 +81,16 @@ describe('Open Graph image', () => {
     expect(toOgImageMeta(seo({}))).toEqual([])
     expect(toOgImageMeta(undefined)).toEqual([])
   })
+
+  test('a title with a dollar sign in it stays as written in the template', () => {
+    expect(
+      toSeoCopy(
+        BUILT_IN,
+        seo(
+          { title: '{title} · Anders Planck' },
+          { subject: "Costs $& $1 $'" },
+        ),
+      ).title,
+    ).toBe("Costs $& $1 $' · Anders Planck")
+  })
 })

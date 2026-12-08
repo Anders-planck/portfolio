@@ -87,18 +87,31 @@ describe('served site settings', () => {
     )
   })
 
-  test('a list with any problem is served empty, so nothing unsafe is applied', () => {
+  test('a redirect that breaks a rule is left out and the others are still served', () => {
     expect(
       toServedRedirects(
         toSiteSettingsSnapshot({
           redirects: [
             { from: '/a', to: '/b', status: 301 },
             { from: '/c', to: 'https://other.test', status: 301 },
+            { from: '/d', to: '/e', status: 302 },
           ],
         }),
       ),
-    ).toEqual([])
+    ).toEqual([
+      { from: '/a', to: '/b', status: 301 },
+      { from: '/d', to: '/e', status: 302 },
+    ])
     expect(toServedRedirects(null)).toEqual([])
+  })
+
+  test('a list over the limit is served empty', () => {
+    const redirects = Array.from({ length: 201 }, (_, position) => ({
+      from: `/old-${String(position)}`,
+      to: '/new',
+      status: 301 as const,
+    }))
+    expect(toServedRedirects(toSiteSettingsSnapshot({ redirects }))).toEqual([])
   })
 })
 

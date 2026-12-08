@@ -12,6 +12,7 @@ import { findRedirectProblems } from '../content/redirectrule'
 import {
   EMPTY_SITE_SETTINGS_FIELDS,
   type SeoPage,
+  SITE_SETTINGS_LIMITS,
   siteRedirectValidator,
   siteSectionValidator,
   type SiteSettingsFields,
@@ -128,12 +129,26 @@ export function toServedSiteSettings(
   }
 }
 
-/** The redirects the site applies: none at all if any breaks a rule. */
+/**
+ * The redirects the site applies: each one that keeps every rule. A row
+ * written past `publish` that breaks a rule is left out on its own, so one
+ * bad entry does not take the good ones down; a list over the limit is
+ * served empty.
+ */
 export function toServedRedirects(
   snapshot: SiteSettingsSnapshot | null,
 ): Infer<typeof servedRedirectsValidator> {
   const redirects = snapshot?.fields.redirects ?? []
-  return findRedirectProblems(redirects).length > 0 ? [] : redirects
+  if (redirects.length > SITE_SETTINGS_LIMITS.redirects) {
+    return []
+  }
+  const problems = findRedirectProblems(redirects)
+  return redirects.filter(
+    (_, position) =>
+      !problems.some(({ field }) =>
+        field.startsWith(`redirects.${String(position)}.`),
+      ),
+  )
 }
 
 type ProjectSnapshot = SnapshotOf<'project'>

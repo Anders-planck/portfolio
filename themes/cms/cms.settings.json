@@ -56,6 +56,36 @@
       "source": "property",
       "on": "heading",
       "when": "level:1"
+    },
+    {
+      "thing": "--text-body-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-label-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-code-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-supporting-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-large-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-code-size",
+      "value": "12px",
+      "source": "token"
     }
   ],
   "lifted": []
