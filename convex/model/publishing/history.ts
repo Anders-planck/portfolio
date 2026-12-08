@@ -64,9 +64,21 @@ export const restoreOutcomeValidator = v.union(
 )
 export type RestoreOutcome = Infer<typeof restoreOutcomeValidator>
 
+export const versionedDocumentsValidator = v.object({
+  documents: v.array(versionedDocumentValidator),
+  /** The scan stopped at the newest versions: older documents are not listed. */
+  isTruncated: v.boolean(),
+})
+
 /** Documents that have history, the most recently published first. */
-export async function readVersionedDocuments(ctx: QueryCtx) {
-  const versions = await ctx.db.query('versions').take(MAX_VERSIONS_SCANNED)
+export async function readVersionedDocuments(
+  ctx: QueryCtx,
+): Promise<Infer<typeof versionedDocumentsValidator>> {
+  const scanned = await ctx.db
+    .query('versions')
+    .order('desc')
+    .take(MAX_VERSIONS_SCANNED + 1)
+  const versions = scanned.slice(0, MAX_VERSIONS_SCANNED)
   const latest = new Map<string, { version: Doc<'versions'>; count: number }>()
   for (const version of versions) {
     const path = `${version.collection}/${version.key}`
@@ -79,7 +91,7 @@ export async function readVersionedDocuments(ctx: QueryCtx) {
       count: (seen?.count ?? 0) + 1,
     })
   }
-  return [...latest.values()]
+  const documents = [...latest.values()]
     .map(({ version, count }) => ({
       collection: version.collection,
       key: version.key,
@@ -88,6 +100,7 @@ export async function readVersionedDocuments(ctx: QueryCtx) {
       lastVersionAt: version.createdAt,
     }))
     .sort((first, second) => second.lastVersionAt - first.lastVersionAt)
+  return { documents, isTruncated: scanned.length > MAX_VERSIONS_SCANNED }
 }
 
 /** One document's versions, newest first. */

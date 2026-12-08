@@ -10,12 +10,13 @@ import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { LiveViolations } from '../../entities/release/live-violations'
+import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 
 export type Overview = FunctionReturnType<typeof api.overview.getOverview>
 
-const COPY = CMS_PUBLISHING_MESSAGES.overview
+const COPY = CMS_AUDIT_MESSAGES.overview
 
 /** The last release and what is scheduled after it. */
 function LastReleaseSection({ overview }: { overview: Overview }) {

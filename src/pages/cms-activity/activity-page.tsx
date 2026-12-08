@@ -4,10 +4,10 @@ import { Table, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
-import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { type ActivityRow, toActivityText } from './to-activity-text'
 
-const COPY = CMS_PUBLISHING_MESSAGES.activity
+const COPY = CMS_AUDIT_MESSAGES.activity
 
 interface ActivityTableRow extends Record<string, unknown> {
   id: string

@@ -21,6 +21,7 @@ test('nothing published yet says history appears after the first publish', () =>
   render(
     <HistoryPage
       documents={[]}
+      isTruncated={false}
       selected={null}
       onSelect={vi.fn()}
       versions={null}
@@ -39,6 +40,7 @@ test('choosing a document hands it to the page', () => {
   render(
     <HistoryPage
       documents={[PROFILE]}
+      isTruncated={false}
       selected={null}
       onSelect={onSelect}
       versions={null}

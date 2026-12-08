@@ -24,11 +24,12 @@ const COLUMNS: TableColumn<ChangeRow>[] = [
     header: DIFF_COPY.columns.field,
     renderCell: ({ change }) => (
       <Text type="code" as="span">
-        {change.field}
-        {' · '}
-        {change.locale === null
-          ? CMS_PUBLISHING_MESSAGES.sharedFields
-          : CMS_MESSAGES.locale.names[change.locale]}
+        {DIFF_COPY.fieldWhere(
+          change.field,
+          change.locale === null
+            ? CMS_PUBLISHING_MESSAGES.sharedFields
+            : CMS_MESSAGES.locale.names[change.locale],
+        )}
       </Text>
     ),
   },

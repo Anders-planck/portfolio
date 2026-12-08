@@ -2,6 +2,7 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 
 export type ActivityRow = FunctionReturnType<
@@ -9,8 +10,8 @@ export type ActivityRow = FunctionReturnType<
 >[number]
 export type ActivityEntry = ActivityRow['entry']
 
-const COPY = CMS_PUBLISHING_MESSAGES.activity.entries
-const RULE_COPY = CMS_PUBLISHING_MESSAGES.activity.rules
+const COPY = CMS_AUDIT_MESSAGES.activity.entries
+const RULE_COPY = CMS_AUDIT_MESSAGES.activity.rules
 
 type ReleaseEntry = Extract<ActivityEntry, { releaseId: unknown }>
 type DocumentEntry = Extract<ActivityEntry, { key: string }>

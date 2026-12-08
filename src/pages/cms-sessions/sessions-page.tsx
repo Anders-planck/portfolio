@@ -1,7 +1,7 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Table, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
@@ -10,14 +10,14 @@ import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
-import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 export type OwnerSession = FunctionReturnType<
   typeof api.sessions.listSessions
 >[number]
 
-const COPY = CMS_PUBLISHING_MESSAGES.sessions
+const COPY = CMS_AUDIT_MESSAGES.sessions
 
 export interface SessionsPageProps {
   owner: { name: string; login: string }
@@ -51,13 +51,12 @@ export function SessionsPage({
       key: 'started',
       header: COPY.columns.started,
       renderCell: ({ session }) => (
-        <Text>
-          {formatCmsDateTime(session.createdAt)}
-          {session.isCurrent && ' · '}
+        <HStack gap={2} align="center">
+          <Text>{formatCmsDateTime(session.createdAt)}</Text>
           {session.isCurrent && (
             <Token label={COPY.current} color="green" size="sm" />
           )}
-        </Text>
+        </HStack>
       ),
     },
     {

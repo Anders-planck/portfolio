@@ -56,7 +56,12 @@ describe('version history', () => {
     await saveSubtitle(backend, 'it', 'Due')
     await publishCurrentDraft(backend, 'Seconda')
 
-    expect(await backend.query(api.history.listDocuments, {})).toEqual([
+    const { documents, isTruncated } = await backend.query(
+      api.history.listDocuments,
+      {},
+    )
+    expect(isTruncated).toBe(false)
+    expect(documents).toEqual([
       expect.objectContaining({
         collection: 'profile',
         key: 'main',

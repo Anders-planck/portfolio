@@ -57,11 +57,12 @@ export async function readPendingChanges(
       ? []
       : [{ draft, isNew: liveSnapshot === null, changes }]
   })
-  const documents = await Promise.all(
+  const listed = await Promise.all(
     pending.map(({ draft, isNew, changes }) =>
       toPendingDocument(ctx, draft, { isNew, changes }),
     ),
   )
+  const documents = listed.filter((document) => document !== null)
   const snapshots = pending.map(({ draft }) => draft)
   const findings = runPublishRules(
     snapshots,
@@ -75,14 +76,18 @@ async function toPendingDocument(
   ctx: QueryCtx,
   draft: Snapshot,
   { isNew, changes }: Pick<PendingDocument, 'isNew' | 'changes'>,
-): Promise<PendingDocument> {
+): Promise<PendingDocument | null> {
   const head = await findDraftHead(ctx, draft)
+  // A snapshot was just read from this draft, so its head exists; without
+  // one there is no revision to publish at, and the document is left out.
+  if (head === null) {
+    return null
+  }
   return {
     collection: draft.collection,
     key: draft.key,
     title: toDocumentTitle(draft),
-    // A snapshot was just read from this draft, so its head exists.
-    revision: head?.revision ?? 0,
+    revision: head.revision,
     isNew,
     changes,
   }

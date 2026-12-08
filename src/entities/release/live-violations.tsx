@@ -49,7 +49,7 @@ export function LiveViolations({
           <Heading level={3}>{toDocumentName(findings)}</Heading>
           <DraftChecks
             findings={findings}
-            passedLabel=""
+            passedLabel={CMS_PUBLISHING_MESSAGES.publish.checks.passed}
             toFieldLabel={(field) => field}
           />
         </VStack>

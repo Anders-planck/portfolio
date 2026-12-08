@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
@@ -13,7 +14,7 @@ import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messag
 
 export type VersionedDocument = FunctionReturnType<
   typeof api.history.listDocuments
->[number]
+>['documents'][number]
 export type VersionEntry = FunctionReturnType<
   typeof api.history.listVersions
 >[number]
@@ -31,6 +32,8 @@ interface DocumentRow extends Record<string, unknown> {
 
 export interface HistoryPageProps {
   documents: readonly VersionedDocument[]
+  /** Older documents are left out of the list. */
+  isTruncated: boolean
   /** The document whose versions are shown, if one is chosen. */
   selected: { collection: string; key: string } | null
   onSelect: (document: VersionedDocument) => void
@@ -44,6 +47,7 @@ export interface HistoryPageProps {
  */
 export function HistoryPage({
   documents,
+  isTruncated,
   selected,
   onSelect,
   versions,
@@ -93,6 +97,9 @@ export function HistoryPage({
           {COPY.description}
         </Text>
       </VStack>
+      {isTruncated && (
+        <Banner status="warning" title={COPY.documents.truncated} />
+      )}
       <Table
         data={documents.map((document) => ({
           id: `${document.collection}/${document.key}`,

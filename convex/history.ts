@@ -10,7 +10,7 @@ import {
   restoreOutcomeValidator,
   restoreVersion,
   versionDetailValidator,
-  versionedDocumentValidator,
+  versionedDocumentsValidator,
   versionEntryValidator,
 } from './model/publishing/history'
 
@@ -22,7 +22,7 @@ import {
 
 export const listDocuments = query({
   args: {},
-  returns: v.array(versionedDocumentValidator),
+  returns: versionedDocumentsValidator,
   handler: async (ctx) => {
     await requireOwner(ctx)
     return readVersionedDocuments(ctx)

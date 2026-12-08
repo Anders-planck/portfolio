@@ -38,7 +38,8 @@ export function CmsHistoryPage() {
   }
   return (
     <HistoryPage
-      documents={documents.data}
+      documents={documents.data.documents}
+      isTruncated={documents.data.isTruncated}
       selected={selected}
       onSelect={setSelected}
       versions={
