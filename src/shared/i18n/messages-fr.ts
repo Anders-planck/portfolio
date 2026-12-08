@@ -57,6 +57,9 @@ export const MESSAGES_FR: Messages = {
     blockKeyboardHint:
       'Appuyez sur une face pour l’amener devant ; les flèches gauche et droite tournent le bloc.',
     blockCursorLabel: 'Glisser',
+    slabCursorLabel: 'Ouvrir',
+    scrollHint: 'Faites défiler pour démonter le bloc',
+    slabHint: 'Survolez une plaque, puis cliquez : le projet s’ouvre',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>

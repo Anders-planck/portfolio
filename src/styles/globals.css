@@ -11,6 +11,8 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import '@astryxdesign/core/tailwind-theme.css';
+/* The mockups' display headings are Figtree 800; the theme ships 400–700. */
+@import '@fontsource/figtree/800.css';
 /* Scan only app code for utilities, not docs/ mockups. */
 @import 'tailwindcss/utilities.css' layer(utilities) source('../');
 
@@ -31,4 +33,54 @@
  */
 @theme inline {
   --spacing-header: var(--_app-shell-header-height, 3.25rem);
+}
+
+/*
+ * How a chapter's text arrives (mockup Home): a heading line rises from under
+ * its clip, the rest fades or comes up. Only the active chapter of an
+ * immersive Stage plays them (`immersive:` and `group-data-[active=true]`),
+ * and never with reduced motion (it is part of the `immersive:` variant).
+ */
+@theme inline {
+  /* The label on a face of the Block (mockup Home): tight. */
+  --leading-face-label: 1.1;
+  /* How far the viewer is from the Block when it is `distant` (mockup Home). */
+  --perspective-distant: 87.5rem;
+  --animate-rise: rise var(--duration-medium-max) var(--ease-entrance) both;
+  --animate-fade: fade var(--duration-medium) var(--ease-entrance) both;
+  --animate-up: up var(--duration-medium-max) var(--ease-entrance) both;
+
+  @keyframes rise {
+    from {
+      transform: translateY(110%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(1.125rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* A heading line clips its rising text; the padding keeps descenders. */
+@utility line-clip {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
 }

@@ -1,47 +1,62 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
-import { type KeyboardEvent, useId } from 'react'
+import { type KeyboardEvent, type RefObject, useId } from 'react'
 
 import { useMessages } from '../../shared/i18n/use-messages'
-import type { BlockFaces } from './block-face'
-import type { BlockPose } from './block-pose'
+import type { BlockFaces, BlockSlab } from './block-face'
 import { type BlockSettings, DEFAULT_BLOCK_SETTINGS } from './block-settings'
 import { BlockShape } from './block-shape'
 import { toTurnStepFromKey } from './to-turn-step-from-key'
 import { toTurnStepToFace } from './to-turn-step-to-face'
-import { useBlockDrive } from './use-block-drive'
+import { type BlockScene, useBlockDrive } from './use-block-drive'
 
-const PERSPECTIVE_CLASSES: Record<BlockSettings['perspective'], string> = {
-  normal: 'perspective-normal',
-  midrange: 'perspective-midrange',
-  distant: 'perspective-distant',
+/** What the cursor ring says over the Block, when it can be dragged. */
+function toDragCursorLabel(
+  isDragEnabled: boolean,
+  label: string,
+): string | undefined {
+  return isDragEnabled ? label : undefined
 }
 
 /**
- * The Block. Given `readScrollPose` it moves (immersive layout): scroll
- * turns it, it leans toward the pointer, a drag turns it and snaps it to a
- * face, and its faces are buttons that turn to the front when pressed
- * (resolution 4; ← → Home End on a face turn it too); the face at the front
- * is `aria-current`. Without it, it stands still at its rest pose as a
- * decorative picture (linear layout, ADR 0008). Both render the same box,
- * so the switch moves nothing. `settings` are the scene's (cms-scena).
+ * The Block. Given a `scene` it moves (immersive layout): the scroll drives
+ * it through the chapters' poses, it leans toward the pointer, a drag turns
+ * it and snaps it to a face, its faces are buttons that turn to the front
+ * when pressed (resolution 4; ← → Home End on a face turn it too) and the
+ * face at the front is `aria-current`. In the gallery chapter its parts lay
+ * out as the `slabs`, links to their projects. Without a scene it stands
+ * still at its rest pose as a decorative picture (linear layout, ADR 0008).
+ * Both render the same box, so the switch moves nothing. `stageRef` is the
+ * element that carries the Block and what sits under it, which the drive
+ * moves as a whole. `settings` are the scene's (cms-scena).
  */
 export function Block({
   faces,
-  readScrollPose,
+  slabs = [],
+  scene,
+  stageRef,
   settings = DEFAULT_BLOCK_SETTINGS,
 }: {
   faces: BlockFaces
-  readScrollPose?: (() => BlockPose) | undefined
+  slabs?: readonly BlockSlab[]
+  scene?: BlockScene | undefined
+  stageRef: RefObject<HTMLElement | null>
   settings?: BlockSettings
 }) {
   const { immersive } = useMessages()
   const hintId = useId()
-  const { dragAreaRef, blockRef, frontFaceIndex, turnByFaces } = useBlockDrive(
-    readScrollPose,
-    settings,
-  )
-  const isDriven = readScrollPose !== undefined
+  const {
+    dragAreaRef,
+    blockRef,
+    frontFaceIndex,
+    arrangement,
+    turnByFaces,
+    hoverSlab,
+    setFaceElement,
+    setCapElement,
+  } = useBlockDrive(scene, settings, stageRef)
+  const isDriven = scene !== undefined
+  const isGallery = isDriven && arrangement === 'gallery'
 
   const turnFromKeyboard = (event: KeyboardEvent) => {
     const step = toTurnStepFromKey(event, frontFaceIndex)
@@ -54,9 +69,10 @@ export function Block({
     role: 'group',
     'aria-label': immersive.blockLabel,
     'aria-describedby': hintId,
-    ...(settings.drag.isEnabled && {
-      'data-cursor': immersive.blockCursorLabel,
-    }),
+    ...(settings.drag.isEnabled &&
+      !isGallery && {
+        'data-cursor': immersive.blockCursorLabel,
+      }),
   }
 
   return (
@@ -65,22 +81,37 @@ export function Block({
         ref={dragAreaRef}
         {...(isDriven ? groupProps : { 'aria-hidden': true })}
         align="center"
-        padding={4}
-        className={`touch-pan-y select-none ${PERSPECTIVE_CLASSES[settings.perspective]} data-cursor:cursor-grab`}
+        className={`touch-pan-y select-none transform-3d ${isGallery ? 'p-0' : 'px-20 pt-12'} data-cursor:cursor-grab`}
       >
         <BlockShape
           faces={faces}
           size={settings.size}
           tiltDeg={settings.tiltDeg}
           blockRef={blockRef}
+          openLabel={immersive.slabCursorLabel}
           facePress={
-            isDriven
+            isDriven && !isGallery
               ? {
                   frontFaceIndex,
                   onFacePress: (faceIndex) => {
                     turnByFaces(toTurnStepToFace(frontFaceIndex, faceIndex))
                   },
                   onFaceKeyDown: turnFromKeyboard,
+                  cursorLabel: toDragCursorLabel(
+                    settings.drag.isEnabled,
+                    immersive.blockCursorLabel,
+                  ),
+                }
+              : undefined
+          }
+          driven={
+            isDriven
+              ? {
+                  arrangement,
+                  slabs,
+                  setFaceElement,
+                  setCapElement,
+                  onSlabHover: hoverSlab,
                 }
               : undefined
           }

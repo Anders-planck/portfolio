@@ -6,10 +6,10 @@ function toChapters(scrollShares: number[]) {
   return scrollShares.map((scrollShare) => ({ scrollShare, isVisible: true }))
 }
 
-test('the ranges are the ones Home scrolls: every chapter at least a viewport', () => {
+test('the ranges are the ones Home scrolls: each chapter takes its share of the scroll', () => {
   expect(toScrollRangePercents(toChapters([1, 4]))).toEqual([
-    { scrollRangeStartPercent: 0, scrollRangeEndPercent: 38 },
-    { scrollRangeStartPercent: 38, scrollRangeEndPercent: 100 },
+    { scrollRangeStartPercent: 0, scrollRangeEndPercent: 20 },
+    { scrollRangeStartPercent: 20, scrollRangeEndPercent: 100 },
   ])
 })
 

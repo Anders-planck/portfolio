@@ -11,6 +11,19 @@ export interface BlockFace {
   colorToken: ProjectColorToken
 }
 
+/**
+ * One slab of the gallery: a project the Block's parts become in Lavori (the
+ * fifth is the one only the gallery shows). A link to its project.
+ */
+export interface BlockSlab {
+  key: string
+  href: string
+  title: string
+  line: string
+  year: number
+  colorToken: ProjectColorToken
+}
+
 /** The Block has exactly four faces (GLOSSARY). */
 export const BLOCK_FACE_COUNT = 4
 /** The faces are a quarter turn apart. */

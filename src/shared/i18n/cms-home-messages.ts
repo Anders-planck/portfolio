@@ -77,6 +77,19 @@ export const CMS_HOME_MESSAGES = {
     motionSection: 'Movimento per capitolo',
     motionTurn: (chapterName: string) => `Rotazione · ${chapterName} (°)`,
     motionScale: (chapterName: string) => `Scala · ${chapterName}`,
+    motionStageX: (chapterName: string) =>
+      `Palco, a destra · ${chapterName} (rem)`,
+    motionStageY: (chapterName: string) =>
+      `Palco, in basso · ${chapterName} (rem)`,
+    motionArrangement: (chapterName: string) => `Disposizione · ${chapterName}`,
+    arrangements: {
+      block: 'Blocco',
+      disassemble: 'Smontato',
+      gallery: 'Galleria',
+    },
+    motionEasing: (chapterName: string) =>
+      `Ritmo della rotazione · ${chapterName}`,
+    easings: { linear: 'Costante', out: 'Rallenta' },
     measuresSection: 'Misure',
     size: 'Grandezza',
     sizes: { small: 'Piccolo', medium: 'Medio', large: 'Grande' },

@@ -6,7 +6,12 @@ import {
   projectColorTokenValidator,
   projectKindValidator,
 } from '../content/project'
-import { sceneFieldsValidator } from '../content/scene'
+import {
+  blockArrangementValidator,
+  sceneFieldsValidator,
+  stageOffsetValidator,
+  turnEasingValidator,
+} from '../content/scene'
 
 /**
  * What Home shows, ready to render: every chapter with its copy, the Block
@@ -47,6 +52,8 @@ export type HomeFace = Infer<typeof homeFaceValidator>
 
 const homeSlabValidator = v.object({
   key: v.string(),
+  /** The year the project started: the number on its slab. */
+  year: v.number(),
   title: renderedTextValidator,
   line: renderedTextValidator,
   kind: projectKindValidator,
@@ -94,7 +101,16 @@ export const homeChapterValidator = v.object({
   ctas: v.array(renderedLinkValidator),
   scrollShare: v.number(),
   /** The Block's pose while this chapter is read (the scene's motion). */
-  blockPose: v.object({ yawDeg: v.number(), scale: v.number() }),
+  blockPose: v.object({
+    /** Where the Block's turn starts in this chapter. */
+    yawDeg: v.number(),
+    /** How far it turns while the chapter scrolls. */
+    turnDeg: v.number(),
+    scale: v.number(),
+    stageOffset: stageOffsetValidator,
+    arrangement: blockArrangementValidator,
+    turnEasing: turnEasingValidator,
+  }),
   section: homeSectionValidator,
 })
 export type HomeChapter = Infer<typeof homeChapterValidator>

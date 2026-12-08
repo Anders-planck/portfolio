@@ -1,12 +1,10 @@
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
-import type { KeyboardEvent, Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 
-import { toFaceNumber } from '../../entities/block/to-face-number'
-import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
-import type { BlockFace, BlockFaces } from './block-face'
+import type { BlockFaces, BlockSlab } from './block-face'
+import { type BlockFacePress, GallerySlab, StillFace } from './block-face-view'
+import type { BlockArrangement } from './block-pose'
 import type { BlockSettings } from './block-settings'
-import { toTurnStepToFace } from './to-turn-step-to-face'
 
 /** Face n sits n quarter turns around the vertical axis. */
 const FACE_TURN_CLASSES = [
@@ -14,12 +12,14 @@ const FACE_TURN_CLASSES = [
   'rotate-y-90',
   'rotate-y-180',
   'rotate-y-270',
+  'rotate-y-0',
 ] as const
 
 /**
  * The box of each size step: the Block, how far a face stands out (half the
  * width, so the section is square) and the caps (as wide as the Block, half
- * its height away from the middle).
+ * its height away from the middle). `BLOCK_SIZES_REM` says the same boxes in
+ * rem, for the frames a driven Block writes.
  */
 const SIZE_CLASSES: Record<
   BlockSettings['size'],
@@ -53,55 +53,59 @@ const TILT_CLASSES: Record<BlockSettings['tiltDeg'], string> = {
   28: '-rotate-x-28',
 }
 
-/** The turns away of the face behind the Block. */
-const OPPOSITE_FACE_STEP = 2
+/** The face slot only the gallery shows (the fifth slab). */
+const GALLERY_ONLY_SLOT_INDEX = 4
 
-function isFaceBehind(frontFaceIndex: number, faceIndex: number) {
-  return (
-    Math.abs(toTurnStepToFace(frontFaceIndex, faceIndex)) === OPPOSITE_FACE_STEP
-  )
+const PART_MOTION_CLASSES =
+  'transition-[transform,opacity] duration-(--duration-medium-max) ease-(--ease-move)'
+
+/**
+ * What a driven Block adds to its shape: the gallery's slabs, how the parts
+ * sit now, and how to reach the parts the frames are written to.
+ */
+export interface BlockDrivenParts {
+  arrangement: BlockArrangement
+  slabs: readonly BlockSlab[]
+  setFaceElement: (slotIndex: number) => Ref<HTMLElement>
+  setCapElement: (capIndex: number) => Ref<HTMLElement>
+  onSlabHover: (slabIndex: number | undefined) => void
 }
 
-/** What makes the faces buttons: pressing one turns it to the front. */
-export interface BlockFacePress {
-  frontFaceIndex: number
-  onFacePress: (faceIndex: number) => void
-  onFaceKeyDown: (event: KeyboardEvent) => void
-}
-
-function FaceContent({
-  face,
-  faceIndex,
+/** One slot of the Block: the turned wrapper the frames move, and what it holds. */
+function FaceSlot({
+  slotIndex,
+  motionRef,
+  isDriven,
+  sizeClasses,
+  children,
 }: {
-  face: BlockFace
-  faceIndex: number
+  slotIndex: number
+  motionRef?: Ref<HTMLElement> | undefined
+  isDriven: boolean
+  sizeClasses: (typeof SIZE_CLASSES)[BlockSettings['size']]
+  children: (faceClasses: string) => ReactNode
 }) {
+  const turnClasses = isDriven ? '' : (FACE_TURN_CLASSES[slotIndex] ?? '')
   return (
-    <>
-      <Stack direction="horizontal" justify="between">
-        {/* A bare ordinal, the same in every locale: no copy to translate. */}
-        <Text type="code" color="inherit">
-          {toFaceNumber(faceIndex)}
-        </Text>
-        <Text type="code" color="inherit">
-          {face.detail}
-        </Text>
-      </Stack>
-      <Text size="xl" weight="bold" color="inherit">
-        {face.label}
-      </Text>
-    </>
+    <Stack
+      {...(motionRef !== undefined && { ref: motionRef })}
+      className={`absolute inset-0 transform-3d ${turnClasses} ${isDriven ? PART_MOTION_CLASSES : ''}`}
+    >
+      {children(isDriven ? '' : sizeClasses.face)}
+    </Stack>
   )
 }
 
 /**
  * The geometry of the Block in CSS 3D (ADR 0007): four faces around the
  * vertical axis and a cap on top and bottom, at the rest pose (leaning back
- * by the scene's tilt, a little turned). Each face is a turned wrapper with
- * the face pushed out inside it, since Tailwind's `translate` applies
- * before `rotate`. A driven Block writes its transform over the rest pose
- * through `blockRef`; the transition eases it, except while `data-dragging`
- * is set. With `facePress` the faces are buttons (resolution 4).
+ * by the scene's tilt, a little turned). At rest each face is a turned
+ * wrapper with the face pushed out inside it, since Tailwind's `translate`
+ * applies before `rotate`. A driven Block (`driven`) writes the whole frame
+ * to the wrappers and the caps instead (stage, arrangement, gallery); its
+ * transform eases through the transition, except while `data-dragging` is
+ * set. With `facePress` the faces are buttons (resolution 4); in the
+ * gallery they are the slabs, links to their projects.
  */
 export function BlockShape({
   faces,
@@ -109,71 +113,92 @@ export function BlockShape({
   tiltDeg,
   blockRef,
   facePress,
+  driven,
+  openLabel = '',
 }: {
   faces: BlockFaces
   size: BlockSettings['size']
   tiltDeg: BlockSettings['tiltDeg']
   blockRef?: Ref<HTMLElement>
   facePress?: BlockFacePress | undefined
+  driven?: BlockDrivenParts | undefined
+  /** The cursor label over a gallery slab. */
+  openLabel?: string
 }) {
   const sizeClasses = SIZE_CLASSES[size]
+  const isDriven = driven !== undefined
+  const isGallery = driven?.arrangement === 'gallery'
+  const capMotion = isDriven ? PART_MOTION_CLASSES : ''
   return (
     <Stack
       {...(blockRef !== undefined && { ref: blockRef })}
-      className={`relative ${sizeClasses.block} transform-3d ${TILT_CLASSES[tiltDeg]} rotate-y-20 transition-transform duration-(--duration-slow) ease-(--ease-move) data-dragging:transition-none`}
+      className={`relative ${sizeClasses.block} transform-3d ${TILT_CLASSES[tiltDeg]} rotate-y-20 transition-transform duration-(--duration-medium-max) ease-(--ease-move) data-dragging:transition-none`}
     >
       {faces.map((face, faceIndex) => {
-        const faceClasses = `absolute inset-0 ${sizeClasses.face} rounded-inner border border-border text-start ${PROJECT_COLOR_CLASSES[face.colorToken]}`
+        const slab = driven?.slabs[faceIndex]
         return (
-          <Stack
+          <FaceSlot
             key={face.key}
-            className={`absolute inset-0 transform-3d ${FACE_TURN_CLASSES[faceIndex] ?? ''}`}
+            slotIndex={faceIndex}
+            motionRef={driven?.setFaceElement(faceIndex)}
+            isDriven={isDriven}
+            sizeClasses={sizeClasses}
           >
-            {facePress === undefined ? (
-              <Stack justify="between" padding={6} className={faceClasses}>
-                <FaceContent face={face} faceIndex={faceIndex} />
-              </Stack>
-            ) : (
-              <Stack
-                as="button"
-                justify="between"
-                padding={6}
-                aria-current={
-                  faceIndex === facePress.frontFaceIndex ? 'true' : undefined
-                }
-                // The face behind the Block is out of sight: no tab stop (the
-                // arrow keys and a press still reach it).
-                tabIndex={
-                  isFaceBehind(facePress.frontFaceIndex, faceIndex)
-                    ? -1
-                    : undefined
-                }
-                onClick={() => {
-                  facePress.onFacePress(faceIndex)
-                }}
-                onKeyDown={facePress.onFaceKeyDown}
-                className={`${faceClasses} cursor-pointer focus-visible:outline-2 focus-visible:outline-primary`}
-              >
-                <FaceContent face={face} faceIndex={faceIndex} />
-              </Stack>
-            )}
-          </Stack>
+            {(faceClasses) =>
+              isGallery && slab !== undefined ? (
+                <GallerySlab
+                  slab={slab}
+                  slabIndex={faceIndex}
+                  onSlabHover={driven.onSlabHover}
+                  openLabel={openLabel}
+                />
+              ) : (
+                <StillFace
+                  face={face}
+                  faceIndex={faceIndex}
+                  faceClasses={faceClasses}
+                  facePress={facePress}
+                />
+              )
+            }
+          </FaceSlot>
         )
       })}
+      {driven !== undefined && (
+        <FaceSlot
+          slotIndex={GALLERY_ONLY_SLOT_INDEX}
+          motionRef={driven.setFaceElement(GALLERY_ONLY_SLOT_INDEX)}
+          isDriven
+          sizeClasses={sizeClasses}
+        >
+          {() =>
+            isGallery && driven.slabs[GALLERY_ONLY_SLOT_INDEX] !== undefined ? (
+              <GallerySlab
+                slab={driven.slabs[GALLERY_ONLY_SLOT_INDEX]}
+                slabIndex={GALLERY_ONLY_SLOT_INDEX}
+                onSlabHover={driven.onSlabHover}
+                openLabel={openLabel}
+              />
+            ) : null
+          }
+        </FaceSlot>
+      )}
       <Stack
-        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d rotate-x-90`}
+        {...(driven !== undefined && { ref: driven.setCapElement(0) })}
+        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d ${isDriven ? '' : 'rotate-x-90'} ${capMotion}`}
       >
         <Stack
-          className={`size-full ${sizeClasses.capDepth} rounded-inner bg-gray-subtle`}
+          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-inner bg-gray-subtle`}
         >
           {null}
         </Stack>
       </Stack>
       <Stack
-        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d -rotate-x-90`}
+        {...(driven !== undefined && { ref: driven.setCapElement(1) })}
+        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d ${isDriven ? '' : '-rotate-x-90'} ${capMotion}`}
       >
         <Stack
-          className={`size-full ${sizeClasses.capDepth} rounded-inner bg-accent-muted`}
+          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-inner bg-accent-muted`}
         >
           {null}
         </Stack>

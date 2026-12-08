@@ -108,8 +108,8 @@ test('the first paint already has the params, and hydration keeps them', async (
   expect(firstPaint).toMatchObject({
     colorScheme: 'dark',
     headingFont: 'Georgia',
-    radius: '1.25rem',
-    durationFast: '188ms',
+    radius: '24px',
+    durationFast: '263ms',
     tempo: '1.5',
   })
 
@@ -146,8 +146,8 @@ test('a publish restyles an open page without a reload', async ({ page }) => {
     .toMatchObject({
       colorScheme: 'light',
       headingFont: 'Figtree',
-      radius: '0.625rem',
-      durationFast: '125ms',
+      radius: '12px',
+      durationFast: '175ms',
       tempo: '1',
     })
   const after = await readRenderedAppearance(page)

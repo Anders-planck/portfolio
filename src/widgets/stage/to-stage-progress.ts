@@ -6,18 +6,20 @@ export interface StagePlacement {
 }
 
 /**
- * How far the reader is through the Stage (0–1): where the middle of the
- * viewport falls on it. The middle line is also the one that makes a chapter
- * active, so the Block and the chapter index always agree.
+ * How far the reader is through the Stage (0–1): how far its top has gone up
+ * out of the viewport, over the longest it can go (its height less one
+ * viewport: the scene sticks to the viewport for that long). The chapters'
+ * scroll ranges are shares of this, so the Block and the active chapter
+ * always agree.
  */
 export function toStageProgress({
   stageTopPx,
   stageHeightPx,
   viewportHeightPx,
 }: StagePlacement): number {
-  if (stageHeightPx <= 0) {
+  const travelPx = stageHeightPx - viewportHeightPx
+  if (travelPx <= 0) {
     return 0
   }
-  const progress = (viewportHeightPx / 2 - stageTopPx) / stageHeightPx
-  return Math.min(1, Math.max(0, progress))
+  return Math.min(1, Math.max(0, -stageTopPx / travelPx))
 }

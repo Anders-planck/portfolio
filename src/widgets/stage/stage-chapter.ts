@@ -2,6 +2,9 @@ import type { ReactNode } from 'react'
 
 import type { BlockPose } from '../../features/block/block-pose'
 
+/** How large a chapter's heading is: the mockup's 5xl, 4xl and 3xl. */
+export type StageHeadingSize = 'large' | 'medium' | 'small'
+
 /**
  * One Chapter of an immersive page, as the page gives it to the Stage. The
  * page's chapters and chapter content (Convex, tickets 08–10) map to this.
@@ -11,11 +14,17 @@ export interface StageChapter {
   id: string
   /** The short name in the eyebrow, the chapter index and the navigation. */
   eyebrow: string
-  /** The chapter heading (`h1` for the opening, `h2` after it). */
+  /**
+   * The chapter heading (`h1` for the opening, `h2` after it). A line break
+   * (`\n`) starts a new line, each of which rises in on its own.
+   */
   title: string
+  headingSize?: StageHeadingSize
   /** The pacing weight the owner sets; an average one scrolls one viewport. */
   scrollShare: number
   blockPose: BlockPose
+  /** What stands above the heading instead of the eyebrow (the opening's status). */
+  preface?: ReactNode
   /** Everything under the heading. */
   content: ReactNode
 }

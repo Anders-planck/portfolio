@@ -14,6 +14,16 @@ export type SceneContent = EditableSceneDraft['content']
 export type SceneFace = SceneFields['faces'][number]
 export type ChapterMotion = SceneFields['chapterMotion'][number]
 
+/** What a chapter's motion is when it names no stage, arrangement or pacing. */
+export const DEFAULT_CHAPTER_LOOK = {
+  stageOffset: { xRem: 0, yRem: 0 },
+  arrangement: 'block',
+  turnEasing: 'linear',
+} as const satisfies Pick<
+  ChapterMotion,
+  'stageOffset' | 'arrangement' | 'turnEasing'
+>
+
 /** One live-save edit: some scene settings and/or the face labels of the locale. */
 export interface SceneEdit {
   fields?: Partial<SceneFields>

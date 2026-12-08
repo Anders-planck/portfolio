@@ -254,7 +254,7 @@ describe('Home chapter copy and addresses', () => {
     }
     const titles = home.chapters.map((chapter) => textOf(chapter.title))
     expect(titles).toContain('De Ferrare, pas à pas.')
-    expect(titles).toContain('Gli strati dello stesso lavoro.')
+    expect(titles).toContain('Gli strati\ndello stesso lavoro.')
   })
 })
 

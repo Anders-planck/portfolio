@@ -1,0 +1,69 @@
+import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+import { useCallback, useRef } from 'react'
+
+import { useMessages } from '../../shared/i18n/use-messages'
+import { useOnStageProgress } from '../../shared/stage-progress/stage-progress-store'
+
+/**
+ * The bar along the foot of an immersive Stage (mockup Home): a hint while
+ * the opening shows (`hasHint`), and a track that fills as the reader
+ * scrolls. Decorative: the header's counter and the chapter index say where
+ * the reader is.
+ */
+export function StageProgressBar({
+  hasHint,
+  hasSlabHint,
+}: {
+  hasHint: boolean
+  hasSlabHint: boolean
+}) {
+  const { immersive } = useMessages()
+  const fillRef = useRef<HTMLDivElement>(null)
+  // Written to the element as the reader scrolls: no render per percent.
+  const writePercent = useCallback((percent: number) => {
+    if (fillRef.current !== null) {
+      fillRef.current.style.width = `${String(percent)}%`
+    }
+  }, [])
+  useOnStageProgress(writePercent)
+  return (
+    <>
+      {hasSlabHint && (
+        <Text
+          size="sm"
+          color="secondary"
+          justify="center"
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-24 immersive:animate-fade"
+        >
+          {immersive.slabHint}
+        </Text>
+      )}
+      <Stack
+        aria-hidden="true"
+        direction="horizontal"
+        align="center"
+        gap={4}
+        className="absolute right-24 bottom-12 left-24"
+      >
+        <Stack className="flex-1">
+          {hasHint && (
+            <Text
+              size="sm"
+              color="secondary"
+              className="immersive:animate-fade"
+            >
+              {immersive.scrollHint}
+            </Text>
+          )}
+        </Stack>
+        <Stack className="h-0.5 w-48 overflow-hidden rounded-full bg-(--color-track)">
+          <Stack ref={fillRef} height="100%" className="bg-accent-bg">
+            {null}
+          </Stack>
+        </Stack>
+      </Stack>
+    </>
+  )
+}

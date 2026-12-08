@@ -18,7 +18,12 @@ test('the opening is an h1 section with its anchor and the eyebrow 00', async ()
     throw new Error('the fixture has an opening chapter')
   }
   renderForReader(
-    <ChapterSection chapter={OPENING} chapterIndex={0} lengthInViewports={1} />,
+    <ChapterSection
+      chapter={OPENING}
+      chapterIndex={0}
+      lengthInViewports={1}
+      isActive
+    />,
     ANIMATED_FINE_POINTER,
   )
   const section = await screen.findByRole('region', {
@@ -28,8 +33,7 @@ test('the opening is an h1 section with its anchor and the eyebrow 00', async ()
   expect(screen.getByRole('heading', { level: 1 })).toBeDefined()
   expect(screen.getByText('00 / Inizio')).toBeDefined()
   expect(screen.getByText('Testo di Inizio')).toBeDefined()
-  // One viewport: the pinned text alone, no spacer.
-  expect(section.children).toHaveLength(1)
+  expect(section.getAttribute('data-active')).toBe('true')
 })
 
 test('a longer chapter is an h2 with a spacer for the rest of its range', async () => {
@@ -41,6 +45,7 @@ test('a longer chapter is an h2 with a spacer for the rest of its range', async 
       chapter={MIDDLE}
       chapterIndex={1}
       lengthInViewports={1.5}
+      isActive={false}
     />,
     ANIMATED_FINE_POINTER,
   )

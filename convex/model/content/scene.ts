@@ -47,14 +47,57 @@ export const sceneFaceFieldsValidator = v.object({
 })
 export type SceneFaceFields = Infer<typeof sceneFaceFieldsValidator>
 
+/**
+ * How the Block's parts sit in a chapter: `block` is the Block itself;
+ * `disassemble` pulls its faces and caps apart as the chapter scrolls;
+ * `gallery` lays the faces out flat as slabs of the projects.
+ */
+export const blockArrangementValidator = v.union(
+  v.literal('block'),
+  v.literal('disassemble'),
+  v.literal('gallery'),
+)
+export type BlockArrangement = Infer<typeof blockArrangementValidator>
+
+/** How a chapter's turn is paced: even, or fast at first and settling. */
+export const turnEasingValidator = v.union(
+  v.literal('linear'),
+  v.literal('out'),
+)
+export type TurnEasing = Infer<typeof turnEasingValidator>
+
+/** Where the Block's stage sits, from its centred place, in rem. */
+export const stageOffsetValidator = v.object({
+  xRem: v.number(),
+  yRem: v.number(),
+})
+export type StageOffset = Infer<typeof stageOffsetValidator>
+
 /** How the Block moves while a chapter scrolls by. */
 export const chapterMotionValidator = v.object({
   chapterKey: v.string(),
   /** How far the Block turns during the chapter (mockup "Rotazione"). */
   turnDeg: v.number(),
   scale: v.number(),
+  /** Where the stage sits in this chapter; centred when missing. */
+  stageOffset: v.optional(stageOffsetValidator),
+  /** How the Block's parts sit in this chapter; `block` when missing. */
+  arrangement: v.optional(blockArrangementValidator),
+  /** How the turn is paced; even when missing. */
+  turnEasing: v.optional(turnEasingValidator),
 })
 export type ChapterMotion = Infer<typeof chapterMotionValidator>
+
+/** What a chapter's motion is when it names no stage, arrangement or pacing. */
+export const DEFAULT_CHAPTER_LOOK: {
+  stageOffset: StageOffset
+  arrangement: BlockArrangement
+  turnEasing: TurnEasing
+} = {
+  stageOffset: { xRem: 0, yRem: 0 },
+  arrangement: 'block',
+  turnEasing: 'linear',
+}
 
 export const sceneFieldsValidator = v.object({
   faces: v.array(sceneFaceFieldsValidator),
@@ -92,6 +135,7 @@ export const SCENE_LIMITS = {
   year: { min: 1990, max: 2099 },
   turnDeg: { min: -360, max: 360, step: 5 },
   scale: { min: 0.3, max: 1.5, step: 0.01 },
+  stageOffsetRem: { min: -40, max: 40, step: 0.5 },
   pitchLimitDeg: { min: 0, max: 40 },
   yawDeg: { min: 0, max: 45 },
   pitchDeg: { min: 0, max: 20 },
@@ -110,9 +154,12 @@ export function areSceneFieldsInLimits(fields: Partial<SceneFields>): boolean {
       (faces.length === SCENE_FACE_COUNT &&
         faces.every((face) => isWithin(face.year, SCENE_LIMITS.year))),
     (chapterMotion ?? []).every(
-      ({ turnDeg, scale }) =>
+      ({ turnDeg, scale, stageOffset }) =>
         isWithin(turnDeg, SCENE_LIMITS.turnDeg) &&
-        isWithin(scale, SCENE_LIMITS.scale),
+        isWithin(scale, SCENE_LIMITS.scale) &&
+        (stageOffset === undefined ||
+          (isWithin(stageOffset.xRem, SCENE_LIMITS.stageOffsetRem) &&
+            isWithin(stageOffset.yRem, SCENE_LIMITS.stageOffsetRem))),
     ),
     drag === undefined ||
       isWithin(drag.pitchLimitDeg, SCENE_LIMITS.pitchLimitDeg),

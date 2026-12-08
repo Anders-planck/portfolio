@@ -33,10 +33,9 @@ function escapeForStyleElement(css: string): string {
   return css.replaceAll('</', '<\\/')
 }
 
-const SANS_FALLBACKS =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
-const MONO_FALLBACKS =
-  '"SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
+// The mockups' own fallbacks (`--font-family-body`, `--font-family-code`).
+const SANS_FALLBACKS = 'system-ui, sans-serif'
+const MONO_FALLBACKS = 'ui-monospace, monospace'
 
 function toThemeFromAppearance(
   base: DefinedTheme,
@@ -63,11 +62,48 @@ function toThemeFromAppearance(
       // tempo knob and radius scale; so scale the theme's own values instead.
       ...scaleLengthTokens(base, DURATION_TOKEN, motion.tempo),
       ...scaleLengthTokens(base, RADIUS_TOKEN, theme.radiusMultiplier),
+      // The params own the type sizes; the base theme's weights and line
+      // heights (a display heading is 800 and tight) stay as it set them.
+      ...pickTokens(base, TEXT_WEIGHT_OR_LEADING_TOKEN),
+      ...toExactFontSizeTokens(theme.basePx, theme.ratio),
     },
   })
 }
 
+/** The sizes of the scale, as steps from the base size (`sm` is one step down). */
+const FONT_SIZE_STEPS: Record<string, number> = {
+  xs: -2,
+  sm: -1,
+  base: 0,
+  lg: 1,
+  xl: 2,
+  '2xl': 3,
+  '3xl': 4,
+  '4xl': 5,
+  '5xl': 6,
+}
+const PX_PER_REM = 16
+/** Three decimals of a rem, as the mockups' own scale has them. */
+const FONT_SIZE_PRECISION = 1000
+
+/**
+ * The scale as it is (a size is the base times the ratio to its step), not
+ * Astryx's, which rounds each size to a whole pixel: 12.8px is not 13px.
+ */
+function toExactFontSizeTokens(
+  basePx: number,
+  ratio: number,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(FONT_SIZE_STEPS).map(([name, step]) => [
+      `--font-size-${name}`,
+      `${String(Math.round((basePx * ratio ** step * FONT_SIZE_PRECISION) / PX_PER_REM) / FONT_SIZE_PRECISION)}rem`,
+    ]),
+  )
+}
+
 const DURATION_TOKEN = /^--duration-/
+const TEXT_WEIGHT_OR_LEADING_TOKEN = /^--text-[a-z0-9-]+-(weight|leading)$/
 /** Every radius but `none` and `full`, which no multiplier changes. */
 const RADIUS_TOKEN = /^--radius-(?!none$|full$)/
 const LENGTH = /^(-?\d*\.?\d+)(ms|px|rem)$/
@@ -94,6 +130,16 @@ function formatLength({ amount, unit }: Length): string {
       ? Math.round(amount * REM_PRECISION) / REM_PRECISION
       : Math.round(amount)
   return `${String(rounded)}${unit}`
+}
+
+/** Each `base` token matching `tokenPattern`, as it is. */
+function pickTokens(
+  base: DefinedTheme,
+  tokenPattern: RegExp,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(base.tokens).filter(([token]) => tokenPattern.test(token)),
+  )
 }
 
 /** Each `base` token matching `tokenPattern` whose value is a plain length, times `factor`. */

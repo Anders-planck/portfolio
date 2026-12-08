@@ -22,15 +22,15 @@ export const portfolioTheme = {
     "--font-size-4xs": "0.375rem",
     "--font-size-3xs": "0.4375rem",
     "--font-size-2xs": "0.5rem",
-    "--font-size-xs": "0.625rem",
-    "--font-size-sm": "0.75rem",
-    "--font-size-base": "0.875rem",
-    "--font-size-lg": "1.0625rem",
-    "--font-size-xl": "1.25rem",
-    "--font-size-2xl": "1.5rem",
-    "--font-size-3xl": "1.8125rem",
-    "--font-size-4xl": "2.1875rem",
-    "--font-size-5xl": "2.625rem",
+    "--font-size-xs": "0.64rem",
+    "--font-size-sm": "0.8rem",
+    "--font-size-base": "1rem",
+    "--font-size-lg": "1.25rem",
+    "--font-size-xl": "1.563rem",
+    "--font-size-2xl": "1.953rem",
+    "--font-size-3xl": "2.441rem",
+    "--font-size-4xl": "3.052rem",
+    "--font-size-5xl": "3.815rem",
     "--text-heading-1-size": "var(--font-size-2xl)",
     "--text-heading-1-weight": "var(--font-weight-semibold)",
     "--text-heading-1-leading": "1.3333",
@@ -51,43 +51,43 @@ export const portfolioTheme = {
     "--text-heading-6-leading": "1.6",
     "--text-body-size": "var(--font-size-base)",
     "--text-body-weight": "var(--font-weight-normal)",
-    "--text-body-leading": "1.4286",
+    "--text-body-leading": "1.5",
     "--text-large-size": "var(--font-size-lg)",
     "--text-large-weight": "var(--font-weight-semibold)",
-    "--text-large-leading": "1.4118",
+    "--text-large-leading": "1.5",
     "--text-label-size": "var(--font-size-base)",
     "--text-label-weight": "var(--font-weight-medium)",
-    "--text-label-leading": "1.4286",
+    "--text-label-leading": "1.5",
     "--text-code-size": "var(--font-size-base)",
     "--text-code-weight": "var(--font-weight-normal)",
-    "--text-code-leading": "1.4286",
+    "--text-code-leading": "1.5",
     "--text-supporting-size": "var(--font-size-sm)",
     "--text-supporting-weight": "var(--font-weight-normal)",
-    "--text-supporting-leading": "1.6667",
+    "--text-supporting-leading": "1.5",
     "--text-display-1-size": "var(--font-size-5xl)",
-    "--text-display-1-weight": "var(--font-weight-normal)",
-    "--text-display-1-leading": "1.2381",
+    "--text-display-1-weight": "800",
+    "--text-display-1-leading": "0.98",
     "--text-display-2-size": "var(--font-size-4xl)",
-    "--text-display-2-weight": "var(--font-weight-normal)",
-    "--text-display-2-leading": "1.2571",
+    "--text-display-2-weight": "800",
+    "--text-display-2-leading": "1",
     "--text-display-3-size": "var(--font-size-3xl)",
-    "--text-display-3-weight": "var(--font-weight-normal)",
-    "--text-display-3-leading": "1.3793",
+    "--text-display-3-weight": "800",
+    "--text-display-3-leading": "1.05",
     "--duration-fast-min": "95ms",
-    "--duration-fast": "125ms",
+    "--duration-fast": "175ms",
     "--duration-fast-max": "165ms",
     "--duration-medium-min": "225ms",
-    "--duration-medium": "300ms",
-    "--duration-medium-max": "400ms",
+    "--duration-medium": "410ms",
+    "--duration-medium-max": "550ms",
     "--duration-slow-min": "525ms",
     "--duration-slow": "700ms",
     "--duration-slow-max": "935ms",
     "--_astryx-pre-tempo-duration-fast-min": "95ms",
-    "--_astryx-pre-tempo-duration-fast": "125ms",
+    "--_astryx-pre-tempo-duration-fast": "175ms",
     "--_astryx-pre-tempo-duration-fast-max": "165ms",
     "--_astryx-pre-tempo-duration-medium-min": "225ms",
-    "--_astryx-pre-tempo-duration-medium": "300ms",
-    "--_astryx-pre-tempo-duration-medium-max": "400ms",
+    "--_astryx-pre-tempo-duration-medium": "410ms",
+    "--_astryx-pre-tempo-duration-medium-max": "550ms",
     "--_astryx-pre-tempo-duration-slow-min": "525ms",
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
@@ -202,9 +202,9 @@ export const portfolioTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "0.375rem",
-    "--radius-element": "0.625rem",
-    "--radius-container": "0.75rem",
+    "--radius-inner": "8px",
+    "--radius-element": "12px",
+    "--radius-container": "16px",
     "--radius-page": "1.75rem",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
@@ -265,17 +265,20 @@ export const portfolioTheme = {
       "type:display-1": {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-1-size)",
-        "lineHeight": "var(--text-display-1-leading)"
+        "lineHeight": "var(--text-display-1-leading)",
+        "letterSpacing": "-0.035em"
       },
       "type:display-2": {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-2-size)",
-        "lineHeight": "var(--text-display-2-leading)"
+        "lineHeight": "var(--text-display-2-leading)",
+        "letterSpacing": "-0.03em"
       },
       "type:display-3": {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-3-size)",
-        "lineHeight": "var(--text-display-3-leading)"
+        "lineHeight": "var(--text-display-3-leading)",
+        "letterSpacing": "-0.02em"
       }
     },
     "text": {
@@ -468,6 +471,29 @@ export const portfolioTheme = {
       "base": {
         "padding": "var(--spacing-3)"
       }
+    },
+    "top-nav": {
+      "base": {
+        "padding": "1.5rem 6rem",
+        "gap": "1.5rem"
+      }
+    },
+    "top-nav-heading": {
+      "base": {
+        "--font-weight-semibold": "800",
+        "--text-large-size": "var(--font-size-lg)",
+        "paddingInline": "0",
+        "letterSpacing": "-0.025rem"
+      }
+    },
+    "top-nav-item": {
+      "base": {
+        "fontWeight": "400",
+        "paddingInline": "0.625rem"
+      },
+      "selected": {
+        "fontWeight": "600"
+      }
     }
   },
   __onDark: {
@@ -508,6 +534,36 @@ export const portfolioTheme = {
               "base": 16,
               "ratio": 1.1736
             }
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse",
+          "width": {
+            "below": "lg"
+          }
+        },
+        "value": {
+          "tokens": {
+            "--text-display-1-weight": "800",
+            "--text-display-2-weight": "800",
+            "--text-display-3-weight": "800"
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse",
+          "width": {
+            "below": "lg"
+          }
+        },
+        "value": {
+          "tokens": {
+            "--text-display-1-leading": "0.98",
+            "--text-display-2-leading": "1",
+            "--text-display-3-leading": "1.05"
           }
         }
       }

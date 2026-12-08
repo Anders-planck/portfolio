@@ -11,6 +11,8 @@ import { createUniqueWord } from './unique-word.fixture'
 test.describe.configure({ mode: 'serial' })
 
 const PERCORSO_TITLE = 'Da Ferrara, un passo alla volta.'
+/** The seed's title: its line break, which Home sets on two lines. */
+const PERCORSO_SEED_TITLE = 'Da Ferrara,\nun passo alla volta.'
 const AI_FACE_LABEL = 'AI controllata'
 
 async function expectSaved(page: Page) {
@@ -102,7 +104,7 @@ test('a chapter edit shows in preview, stays off Home, and publishing puts it th
   ).toBeVisible()
 
   // Put Home back as it was.
-  await publishPercorsoTitle(ownerPage, PERCORSO_TITLE)
+  await publishPercorsoTitle(ownerPage, PERCORSO_SEED_TITLE)
 })
 
 test('a chapter moves down and back up with the keyboard', async ({
@@ -110,21 +112,19 @@ test('a chapter moves down and back up with the keyboard', async ({
 }) => {
   await openPagesEditor(ownerPage)
   const moveDown = ownerPage.getByRole('button', {
-    name: 'Sposta giù 03 · Come uso l’AI',
+    name: 'Sposta giù 03 · AI',
   })
   await moveDown.focus()
   await ownerPage.keyboard.press('Enter')
   await expect(
-    ownerPage.getByRole('heading', { level: 3, name: '04 · Come uso l’AI' }),
+    ownerPage.getByRole('heading', { level: 3, name: '04 · AI' }),
   ).toBeVisible()
   await expectSaved(ownerPage)
 
-  await ownerPage
-    .getByRole('button', { name: 'Sposta su 04 · Come uso l’AI' })
-    .focus()
+  await ownerPage.getByRole('button', { name: 'Sposta su 04 · AI' }).focus()
   await ownerPage.keyboard.press('Enter')
   await expect(
-    ownerPage.getByRole('heading', { level: 3, name: '03 · Come uso l’AI' }),
+    ownerPage.getByRole('heading', { level: 3, name: '03 · AI' }),
   ).toBeVisible()
   await expectSaved(ownerPage)
 })
@@ -152,7 +152,10 @@ test('Scena 3D edits a face, and publishing puts it on Home', async ({
   ).toEqual([])
 
   await ownerPage.goto('/')
-  await expect(ownerPage.locator('#discipline').getByText(label)).toBeVisible()
+  // The face is on the Block (the chapter's own list is for the linear layout).
+  await expect(
+    ownerPage.getByRole('group', { name: 'Blocco' }).getByText(label),
+  ).toBeAttached()
 
   // Put Home back as it was.
   await publishAiFaceLabel(ownerPage, AI_FACE_LABEL)
@@ -171,7 +174,14 @@ async function readHomeChapterTitles(page: Page) {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Software Engineer.' }),
   ).toBeVisible()
-  return page.getByRole('heading', { level: 2 }).allTextContents()
+  // As read on screen: a title's lines are set on their own lines.
+  return page
+    .getByRole('heading', { level: 2 })
+    .evaluateAll((headings) =>
+      headings.map((heading) =>
+        (heading as HTMLElement).innerText.replaceAll(/\s+/g, ' '),
+      ),
+    )
 }
 
 test('reordering a chapter and publishing changes the order on Home after a reload', async ({

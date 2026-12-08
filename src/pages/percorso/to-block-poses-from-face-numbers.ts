@@ -5,6 +5,7 @@ import {
 import {
   type BlockPose,
   FRONT_BLOCK_POSE,
+  toHeldBlockPose,
 } from '../../features/block/block-pose'
 
 /** The close steps back so the skills have room (the mockup's 0.72). */
@@ -32,18 +33,18 @@ export function toBlockPosesFromFaceNumbers(faceNumbers: readonly number[]): {
     const previousYawDeg = poses.at(-1)?.yawDeg ?? FRONT_BLOCK_POSE.yawDeg
     return [
       ...poses,
-      {
+      toHeldBlockPose({
         yawDeg: toYawDegNearest(faceNumber - 1, previousYawDeg),
         scale: FRONT_BLOCK_POSE.scale,
-      },
+      }),
     ]
   }, [])
   return {
     opening: FRONT_BLOCK_POSE,
     milestones,
-    closing: {
+    closing: toHeldBlockPose({
       yawDeg: milestones.at(-1)?.yawDeg ?? FRONT_BLOCK_POSE.yawDeg,
       scale: CLOSING_SCALE,
-    },
+    }),
   }
 }

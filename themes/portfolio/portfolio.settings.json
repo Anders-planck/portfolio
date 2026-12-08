@@ -2,6 +2,213 @@
   "name": "portfolio",
   "like": "neutral",
   "mode": "both",
-  "settings": [],
+  "settings": [
+    {
+      "thing": "--radius-inner",
+      "value": "8px",
+      "source": "token"
+    },
+    {
+      "thing": "--radius-element",
+      "value": "12px",
+      "source": "token"
+    },
+    {
+      "thing": "--radius-container",
+      "value": "16px",
+      "source": "token"
+    },
+    {
+      "thing": "--duration-fast",
+      "value": "175ms",
+      "source": "token"
+    },
+    {
+      "thing": "--duration-medium",
+      "value": "410ms",
+      "source": "token"
+    },
+    {
+      "thing": "--duration-medium-max",
+      "value": "550ms",
+      "source": "token"
+    },
+    {
+      "thing": "--text-body-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-large-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-label-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-supporting-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-code-leading",
+      "value": "1.5",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-1-weight",
+      "value": "800",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-1-leading",
+      "value": "0.98",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-2-weight",
+      "value": "800",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-2-leading",
+      "value": "1",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-3-weight",
+      "value": "800",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-3-leading",
+      "value": "1.05",
+      "source": "token"
+    },
+    {
+      "thing": "letter-spacing",
+      "value": "-0.035em",
+      "source": "property",
+      "on": "heading",
+      "when": "type:display-1"
+    },
+    {
+      "thing": "letter-spacing",
+      "value": "-0.03em",
+      "source": "property",
+      "on": "heading",
+      "when": "type:display-2"
+    },
+    {
+      "thing": "letter-spacing",
+      "value": "-0.02em",
+      "source": "property",
+      "on": "heading",
+      "when": "type:display-3"
+    },
+    {
+      "thing": "padding",
+      "value": "1.5rem 6rem",
+      "source": "property",
+      "on": "top-nav"
+    },
+    {
+      "thing": "--font-weight-semibold",
+      "value": "800",
+      "source": "token",
+      "on": "top-nav-heading"
+    },
+    {
+      "thing": "--text-large-size",
+      "value": "var(--font-size-lg)",
+      "source": "token",
+      "on": "top-nav-heading"
+    },
+    {
+      "thing": "--font-size-xs",
+      "value": "0.64rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-sm",
+      "value": "0.8rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-base",
+      "value": "1rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-lg",
+      "value": "1.25rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-xl",
+      "value": "1.563rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-2xl",
+      "value": "1.953rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-3xl",
+      "value": "2.441rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-4xl",
+      "value": "3.052rem",
+      "source": "token"
+    },
+    {
+      "thing": "--font-size-5xl",
+      "value": "3.815rem",
+      "source": "token"
+    },
+    {
+      "thing": "padding-inline",
+      "value": "0",
+      "source": "property",
+      "on": "top-nav-heading"
+    },
+    {
+      "thing": "gap",
+      "value": "1.5rem",
+      "source": "property",
+      "on": "top-nav"
+    },
+    {
+      "thing": "font-weight",
+      "value": "400",
+      "source": "property",
+      "on": "top-nav-item"
+    },
+    {
+      "thing": "font-weight",
+      "value": "600",
+      "source": "property",
+      "on": "top-nav-item",
+      "state": "selected"
+    },
+    {
+      "thing": "letter-spacing",
+      "value": "-0.025rem",
+      "source": "property",
+      "on": "top-nav-heading"
+    },
+    {
+      "thing": "padding-inline",
+      "value": "0.625rem",
+      "source": "property",
+      "on": "top-nav-item"
+    }
+  ],
   "lifted": []
 }

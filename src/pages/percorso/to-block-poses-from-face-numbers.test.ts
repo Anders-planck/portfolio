@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest'
 
+import { FRONT_BLOCK_POSE } from '../../features/block/block-pose'
 import { toBlockPosesFromFaceNumbers } from './to-block-poses-from-face-numbers'
 
 test('each step turns the Block to its face, the opening and the close holding the neighbours', () => {
   const poses = toBlockPosesFromFaceNumbers([2, 1])
 
-  expect(poses.opening).toEqual({ yawDeg: 0, scale: 1 })
+  expect(poses.opening).toEqual(FRONT_BLOCK_POSE)
   expect(poses.milestones.map((pose) => pose.yawDeg)).toEqual([-90, 0])
   expect(poses.closing.yawDeg).toBe(0)
 })

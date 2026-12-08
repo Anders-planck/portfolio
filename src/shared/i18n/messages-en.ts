@@ -56,6 +56,9 @@ export const MESSAGES_EN: Messages = {
     blockKeyboardHint:
       'Press a face to bring it to the front; the left and right arrows turn the block.',
     blockCursorLabel: 'Drag',
+    slabCursorLabel: 'Open',
+    scrollHint: 'Scroll to take the block apart',
+    slabHint: 'Hover a slab, then click: the project opens',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>

@@ -72,6 +72,12 @@ export interface Messages {
     blockKeyboardHint: string
     /** The cursor label over the Block. */
     blockCursorLabel: string
+    /** The cursor label over a gallery slab. */
+    slabCursorLabel: string
+    /** The bottom bar's hint, beside the scroll progress. */
+    scrollHint: string
+    /** Over the gallery: what hovering and clicking a slab does. */
+    slabHint: string
     /** A chapter's eyebrow, e.g. "01 / Discipline". */
     chapterEyebrow: (chapterNumber: string, eyebrow: string) => string
     /** A step of the chapter index, e.g. "01 Discipline". */

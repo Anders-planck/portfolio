@@ -49,6 +49,31 @@ test('a new type scale keeps the base theme heading weights everywhere', () => {
   )
 })
 
+test('a new type scale keeps the base theme weight and line height of the display type', () => {
+  const css = renderCss({ theme: { basePx: 20, ratio: 1.5 } })
+  expect(readTokenValue(css, '--text-display-1-leading')).toBe(
+    BASE_THEME.tokens['--text-display-1-leading'],
+  )
+  expect(readTokenValue(css, '--text-display-1-weight')).toBe(
+    BASE_THEME.tokens['--text-display-1-weight'],
+  )
+})
+
+test('the display line height is the base theme’s on touch pointers too', () => {
+  const css = renderCss({ theme: { basePx: 20, ratio: 1.5 } })
+  const values = readTokenValues(css, '--text-display-1-leading')
+  // Astryx's touch adaptation resets it; the last declaration is the theme's.
+  expect(values.at(-1)).toBe(BASE_THEME.tokens['--text-display-1-leading'])
+})
+
+test('the type scale is exact: 12.8px stays 12.8px, not 13px', () => {
+  const css = renderCss({ theme: { basePx: 16, ratio: 1.25 } })
+  expect(readTokenValue(css, '--_scaled-font-size-sm')).toContain('(0.8rem *')
+  expect(readTokenValue(css, '--_scaled-font-size-5xl')).toContain(
+    '(3.815rem *',
+  )
+})
+
 test('fonts set the family tokens, with fallbacks', () => {
   const css = renderCss({
     theme: {
@@ -64,16 +89,16 @@ test('fonts set the family tokens, with fallbacks', () => {
 
 test('the radius multiplier scales the theme radii but not none or full', () => {
   const doubled = renderCss({ theme: { radiusMultiplier: 2 } })
-  expect(readTokenValue(renderCss({}), '--radius-element')).toBe('0.625rem')
-  expect(readTokenValue(doubled, '--radius-element')).toBe('1.25rem')
+  expect(readTokenValue(renderCss({}), '--radius-element')).toBe('12px')
+  expect(readTokenValue(doubled, '--radius-element')).toBe('24px')
   expect(readTokenValue(doubled, '--radius-none')).toBe('0px')
   expect(readTokenValue(doubled, '--radius-full')).toBe('9999px')
 })
 
 test('tempo scales the theme durations and reaches the springs', () => {
   const css = renderCss({ motion: { tempo: 1.5 } })
-  expect(readTokenValue(css, '--duration-fast')).toBe('188ms')
-  expect(readTokenValue(css, '--duration-medium')).toBe('450ms')
+  expect(readTokenValue(css, '--duration-fast')).toBe('263ms')
+  expect(readTokenValue(css, '--duration-medium')).toBe('615ms')
   expect(readTokenValue(css, '--_astryx-motion-tempo')).toBe('1.5')
 })
 

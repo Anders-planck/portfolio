@@ -17,6 +17,7 @@ import {
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { HEADER_CHIP_CLASSES } from './header-chip'
 
 /**
  * Marks a language name with its own language, so a screen reader says
@@ -61,7 +62,8 @@ export function LanguageMenu() {
       button={{
         label: language.menuButtonLabel(language.code),
         children: language.code,
-        variant: 'ghost',
+        variant: 'secondary',
+        className: HEADER_CHIP_CLASSES,
       }}
       header={
         <Text type="supporting" as="p">
@@ -69,6 +71,7 @@ export function LanguageMenu() {
         </Text>
       }
       alignment="end"
+      hasChevron={false}
       onOpenChange={prefetchOtherLocales}
     >
       <DropdownMenuRadioGroup

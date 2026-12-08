@@ -10,20 +10,27 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   variant (`src/styles/globals.css`: ≥1024px, fine pointer, no reduced
   motion; ADR 0008, resolution 7), so the server already renders the right
   geometry and the first load does not shift. JS adds behaviour only.
-- `stage.tsx`: scene first, then the chapters. Immersive: a row, chapters on
-  the left, the scene (`stage-scene.tsx`) sticky on the right. Linear: a
-  column, the still Block above the chapters; navigation, hint and index are
-  `hidden`.
-- `chapter-section.tsx`: the text pins below the header for one viewport and
-  an `aria-hidden` spacer makes the section `lengthInViewports` tall
-  (`entities/chapter/to-chapter-scroll-ranges.ts`, which Pagine e capitoli
-  also reads); the spacer is hidden in the linear layout.
-- `use-immersive-layout.ts` (`IMMERSIVE_MEDIA_QUERY`, same query as the
-  variant) tells JS when to drive the Block: `readScrollPose` measures the
-  Stage once per frame and maps its progress to a pose
-  (`to-stage-progress.ts`, `to-block-pose-at-progress.ts`).
-- `use-active-chapter.ts` + `watch-active-chapter.ts`: an IntersectionObserver
-  on a line across the middle of the viewport sets the active chapter.
+- `stage.tsx`: one grid (`immersive:grid`, pulled up under the header with
+  `immersive:-mt-header`) with two layers in the same cell: the scene
+  (`stage-scene.tsx`, sticky and one viewport tall) and the chapters over it
+  (`pointer-events-none`; each section's text is `pointer-events-auto` while
+  it is the active one). Linear: a column, the still Block above the
+  chapters; navigation, hint, index and progress bar are `hidden`.
+- `chapter-section.tsx`: the text sits in a sticky zero-height wrapper, at
+  the mockup's place (`top-34 left-24 w-124`), and an `aria-hidden` spacer
+  makes the section `lengthInViewports` tall
+  (`entities/chapter/to-chapter-scroll-ranges.ts`, exact shares of the scroll,
+  which Pagine e capitoli also reads); the last section keeps one more
+  viewport so it can end. Only the active section's text shows
+  (`data-active`) and plays its entrance. Linear: the text just flows.
+- `use-stage-scene.ts` (`to-stage-progress.ts`): progress is how far the
+  Stage's top has gone up over the most it can (its height less a
+  viewport). It builds the `BlockScene` the Block follows, keeps the active
+  chapter (told by the drive when the scroll enters another one), and
+  publishes the progress in whole percents to
+  `shared/stage-progress/stage-progress-store.ts`, which the header's
+  counter and the progress bar read. `use-immersive-layout.ts`
+  (`IMMERSIVE_MEDIA_QUERY`, same query as the variant) tells JS when to drive.
 - `use-chapter-navigation.ts`: index and ‹ › scroll to a chapter and replace
   the address hash; ‹ › step from the chapter last asked for while the scroll
   is on its way. `chapter-navigation.tsx` announces only after ‹ ›.
@@ -31,8 +38,13 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   (resize across 1024px, pointer or reduced-motion change), puts the same
   point of the same chapter back under the middle line. Never uses the hash.
 
-The Block itself lives in `src/features/block/` (`driveBlock` writes its
-transform through refs and skips frames while off screen; drag in
+The Block itself lives in `src/features/block/`: `toSceneFrame` (pure) turns
+the progress, the chapters' poses (yaw, turn and its easing, scale, stage
+offset, arrangement: `block`, `disassemble`, `gallery`) and the pointer into
+one frame; `driveBlock` writes it to the stage, the Block, the five face
+slots and the two caps through refs, once per frame and never while off
+screen, and reports the chapter, the progress and the front face only when
+they change; drag in
 `track-block-drag.ts`, which captures the pointer only once a press becomes
 a drag, so a plain click reaches the face under it). In the immersive layout
 its faces are buttons that turn to the front (resolution 4), the front one
@@ -46,10 +58,10 @@ published scene's.
 - Window scroll only: no ancestor of the Stage may scroll (`LayoutContent`
   does, so pages put the Stage in a plain `Stack`), or the scene unpins.
 - Every chapter is always in the DOM with its `id`, a real heading (`h1` for
-  the opening) and its eyebrow number; the index, the navigation and the
+  the opening) and its eyebrow (the opening has its `preface` instead); the index, the navigation and the
   eyebrow share `toChapterNumber` (00 = opening; N = the last chapter's number).
-- The Block pose, the active chapter and the reading position use the same
-  middle-of-viewport line.
+- The Block pose and the active chapter come from the same progress; the
+  reading position keeps the middle-of-viewport line.
 - `pt-header` / `scroll-mt-header` come from the `--spacing-header` token,
   which reads AppShell's measured header height.
 - React renders once per chapter crossed or face turned to the front, never

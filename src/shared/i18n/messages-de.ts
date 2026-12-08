@@ -57,6 +57,9 @@ export const MESSAGES_DE: Messages = {
     blockKeyboardHint:
       'Drücke eine Seite, um sie nach vorne zu holen; die Pfeiltasten links und rechts drehen den Block.',
     blockCursorLabel: 'Ziehen',
+    slabCursorLabel: 'Öffnen',
+    scrollHint: 'Scrollen, um den Block zu zerlegen',
+    slabHint: 'Fahre über eine Platte und klicke: Das Projekt öffnet sich',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>

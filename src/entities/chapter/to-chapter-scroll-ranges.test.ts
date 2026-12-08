@@ -14,15 +14,15 @@ test('equal shares give every chapter one viewport and an equal range', () => {
 test('a larger share scrolls longer, in proportion to the average share', () => {
   const [first, second] = toChapterScrollRanges([30, 10])
   expect(first?.lengthInViewports).toBe(1.5)
-  expect(second?.lengthInViewports).toBe(1)
-  expect(first?.scrollRangeEnd).toBeCloseTo(0.6)
+  expect(second?.lengthInViewports).toBe(0.5)
+  expect(first?.scrollRangeEnd).toBeCloseTo(0.75)
 })
 
-test('no chapter scrolls less than one viewport, so its text can pin', () => {
+test('a smaller share scrolls shorter than a viewport: the ranges are the shares', () => {
   const lengths = toChapterScrollRanges([5, 45]).map(
     (range) => range.lengthInViewports,
   )
-  expect(lengths).toEqual([1, 1.8])
+  expect(lengths).toEqual([0.2, 1.8])
 })
 
 test('a missing or broken share counts as an average one', () => {

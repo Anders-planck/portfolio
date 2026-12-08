@@ -56,6 +56,9 @@ export const MESSAGES_IT: Messages = {
     blockKeyboardHint:
       'Premi una faccia per portarla davanti; le frecce sinistra e destra girano il blocco.',
     blockCursorLabel: 'Trascina',
+    slabCursorLabel: 'Apri',
+    scrollHint: 'Scorri per smontare il blocco',
+    slabHint: 'Passa sopra una lastra, poi clicca: si apre il progetto',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>

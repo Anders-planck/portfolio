@@ -6,23 +6,23 @@ import { Stage } from './stage'
 import {
   ANIMATED_FINE_POINTER,
   renderForReader,
-  stubIntersectionObserver,
   stubScreenWidth,
   TEST_CHAPTERS,
   TEST_FACES,
 } from './stage.fixture'
 
-let intersections: ReturnType<typeof stubIntersectionObserver>
 const scrollIntoView =
   vi.fn<(options?: ScrollIntoViewOptions | boolean) => void>()
 
 beforeEach(() => {
-  intersections = stubIntersectionObserver()
   scrollIntoView.mockClear()
   Element.prototype.scrollIntoView = scrollIntoView
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 function renderStage() {
   return renderForReader(
@@ -60,18 +60,28 @@ test('in the immersive layout the Block is driven', async () => {
   expect(await screen.findByRole('group', { name: 'Blocco' })).toBeDefined()
 })
 
-test('the chapter under the middle line is the active one', async () => {
+test('the chapter the scroll is in is the active one', async () => {
   stubScreenWidth({ isWide: true })
+  let scrolledPx = 0
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, -scrolledPx, 1000, 2000),
+  )
   renderStage()
-  const navigation = await screen.findByRole('group', { name: 'Capitolo' })
-  expect(navigation.textContent).toContain('00 / 02 · Inizio')
-  const middle = document.getElementById('mezzo')
+  const opening = await screen.findByRole('group', { name: 'Capitolo' })
+  expect(opening.textContent).toContain('00 / 02 · Inizio')
+
+  scrolledPx = 1200
   act(() => {
-    if (middle !== null) {
-      intersections.reportActive(middle)
-    }
+    window.dispatchEvent(new Event('scroll'))
   })
-  expect(navigation.textContent).toContain('01 / 02 · Mezzo')
+  await vi.waitFor(() => {
+    expect(
+      screen.getByRole('group', { name: 'Capitolo' }).textContent,
+    ).toContain('02 / 02 · Fine')
+  })
+  expect(document.getElementById('fine')?.getAttribute('data-active')).toBe(
+    'true',
+  )
 })
 
 test('next scrolls to the following chapter and puts it in the address', async () => {

@@ -25,7 +25,7 @@ export async function readBlockCentre(page: Page) {
 }
 
 export function findChapterIndex(page: Page) {
-  return page.getByRole('list', { name: 'Capitoli' })
+  return page.getByRole('navigation', { name: 'Capitoli' })
 }
 
 /** The step of the chapter index marked as the chapter on screen. */

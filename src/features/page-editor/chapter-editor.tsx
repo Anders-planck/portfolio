@@ -71,8 +71,10 @@ function ChapterCopyFields({
         <Text type="supporting">{PAGES_COPY.profileSourceNote}</Text>
       ) : (
         <>
-          <TextInput
+          {/* A line break in the title is a line break on the page. */}
+          <TextArea
             label={PAGES_COPY.fields.title}
+            rows={2}
             value={copy.title}
             onChange={(title) => {
               onCopyChange({ title })

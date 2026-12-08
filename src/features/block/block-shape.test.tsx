@@ -55,6 +55,7 @@ test('the face opposite the front one is no tab stop, but the arrows still reach
         frontFaceIndex: 0,
         onFacePress: () => undefined,
         onFaceKeyDown: () => undefined,
+        cursorLabel: undefined,
       }}
     />,
   )

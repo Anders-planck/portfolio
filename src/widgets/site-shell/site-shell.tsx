@@ -21,7 +21,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <MotionProvider>
           <AppShell
             height="auto"
-            variant="surface"
+            variant="wash"
             mobileNav={{ breakpoint: 'lg' }}
             topNav={<SiteHeader />}
           >

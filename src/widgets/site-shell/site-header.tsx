@@ -12,6 +12,8 @@ import {
 } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { HEADER_CHIP_CLASSES } from './header-chip'
+import { HeaderProgress } from './header-progress'
 import { LanguageMenu } from './language-menu'
 import { isInSection, SITE_SECTIONS } from './site-sections'
 
@@ -40,7 +42,7 @@ export function SiteHeader() {
           headingHref={toPathnameInLocale('/', locale)}
         />
       }
-      startContent={SITE_SECTIONS.map((section) => (
+      centerContent={SITE_SECTIONS.map((section) => (
         <TopNavItem
           key={section.path}
           label={navigation[section.labelKey]}
@@ -49,17 +51,20 @@ export function SiteHeader() {
         />
       ))}
       endContent={
-        <Stack direction="horizontal" gap={2} align="center">
-          <LanguageMenu />
-          {cv === undefined || cv === null ? null : (
-            <Button
-              ref={cvButtonRef}
-              label={navigation.cv}
-              href={cv.url}
-              variant="primary"
-              className="transition-transform duration-(--duration-medium) ease-(--ease-move)"
-            />
-          )}
+        <Stack direction="horizontal" gap={6} align="center">
+          <Stack direction="horizontal" gap={2} align="center">
+            <LanguageMenu />
+            {cv === undefined || cv === null ? null : (
+              <Button
+                ref={cvButtonRef}
+                label={navigation.cv}
+                href={cv.url}
+                variant="secondary"
+                className={`${HEADER_CHIP_CLASSES} transition-transform duration-(--duration-medium) ease-(--ease-move)`}
+              />
+            )}
+          </Stack>
+          <HeaderProgress />
         </Stack>
       }
     />

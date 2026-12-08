@@ -9,6 +9,7 @@ import type {
   ProjectView,
   ReadyProject,
 } from '../../entities/project/project-query-options'
+import { toHeldBlockPose } from '../../features/block/block-pose'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -60,7 +61,7 @@ function toChapters({
       eyebrow: copy.chapters.opening,
       title: toText(project.title),
       scrollShare: 1,
-      blockPose: opening,
+      blockPose: toHeldBlockPose(opening),
       content: <ProjectOpening project={project} locale={locale} copy={copy} />,
     },
     {
@@ -68,7 +69,7 @@ function toChapters({
       eyebrow: copy.chapters.problem,
       title: toText(project.problemTitle),
       scrollShare: 1,
-      blockPose: problem,
+      blockPose: toHeldBlockPose(problem),
       content: <ProblemContent project={project} />,
     },
     {
@@ -76,7 +77,7 @@ function toChapters({
       eyebrow: copy.chapters.architecture,
       title: copy.headings.architecture,
       scrollShare: 1,
-      blockPose: architecture,
+      blockPose: toHeldBlockPose(architecture),
       content: <ArchitectureContent project={project} />,
     },
     {
@@ -84,7 +85,7 @@ function toChapters({
       eyebrow: copy.chapters.ai,
       title: copy.headings.ai,
       scrollShare: 1,
-      blockPose: ai,
+      blockPose: toHeldBlockPose(ai),
       content: <AiContent project={project} copy={copy} />,
     },
     {
@@ -92,7 +93,7 @@ function toChapters({
       eyebrow: copy.chapters.limits,
       title: copy.headings.limits,
       scrollShare: 1,
-      blockPose: limits,
+      blockPose: toHeldBlockPose(limits),
       content: <LimitsContent project={project} copy={copy} />,
     },
     {
@@ -100,7 +101,7 @@ function toChapters({
       eyebrow: copy.chapters.next,
       title: project.next === null ? copy.allWork : toText(project.next.title),
       scrollShare: 1,
-      blockPose: next,
+      blockPose: toHeldBlockPose(next),
       content: <NextContent project={project} locale={locale} copy={copy} />,
     },
   ]

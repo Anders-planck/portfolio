@@ -47,14 +47,17 @@ export const appearanceValidator = v.object({
 
 export type Appearance = Infer<typeof appearanceValidator>
 
-/** What the site renders before anything is published (resolution 11). */
+/**
+ * What the site renders before anything is published (resolution 11): the
+ * mockups' light palette, their type scale (base 16, ratio 1.25) and fonts.
+ */
 export const DEFAULT_APPEARANCE: Appearance = {
   theme: {
     basePx: 16,
     ratio: 1.25,
-    fonts: { body: 'Figtree', heading: 'Figtree', code: 'ui-monospace' },
+    fonts: { body: 'Figtree', heading: 'Figtree', code: 'SF Mono' },
     radiusMultiplier: 1,
-    mode: 'system',
+    mode: 'light',
   },
   motion: { tempo: 1, character: 'standard' },
 }
