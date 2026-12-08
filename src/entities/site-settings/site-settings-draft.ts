@@ -19,6 +19,7 @@ export type EditableSiteSettingsDraft = EditableDraftOf<'siteSettings'>
 export type SiteSettingsFields = EditableSiteSettingsDraft['fields']
 export type SiteSettingsContent = EditableSiteSettingsDraft['content']
 export type SiteRedirect = SiteSettingsFields['redirects'][number]
+export type LocalizedSlug = SiteSettingsFields['localizedSlugs'][number]
 export type SeoPageKey = keyof SiteSettingsContent['seo']
 
 /** One live-save edit: the shared settings and/or the SEO texts of the locale. */

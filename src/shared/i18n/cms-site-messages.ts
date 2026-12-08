@@ -132,5 +132,17 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   redirectRemove: (from: string) => `Togli il reindirizzamento di ${from}`,
   redirectsEmpty: 'Nessun indirizzo cambiato.',
   redirectsFull: (limit: number) => `Al massimo ${String(limit)} indirizzi.`,
+  slugsSection: 'Indirizzi per lingua',
+  slugsHint:
+    'Un progetto o una nota può avere un indirizzo diverso in un’altra lingua, per esempio /en/lavori/compass. Chi non ha una riga mantiene il proprio indirizzo; il vecchio indirizzo porta al nuovo. Solo parole minuscole unite da trattini.',
+  slugsEmpty: 'Nessun indirizzo per lingua.',
+  slugKind: 'Tipo',
+  slugKinds: { project: 'Progetto', note: 'Nota' },
+  slugKey: (position: number) => `Chiave · riga ${String(position)}`,
+  slugLocale: 'Lingua',
+  slugValue: (position: number) => `Indirizzo · riga ${String(position)}`,
+  slugAdd: 'Aggiungi un indirizzo per lingua',
+  slugRemove: (position: number) => `Togli la riga ${String(position)}`,
+  slugsFull: (limit: number) => `Al massimo ${String(limit)} indirizzi.`,
   limitsErrorTitle: 'Non riesco a leggere i limiti',
 } as const

@@ -1,10 +1,8 @@
 import { defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
-import {
-  collectionValidator,
-  storedSnapshotValidator,
-} from '../content/snapshot'
+import { collectionValidator } from '../content/snapshot'
+import { storedSnapshotValidator } from '../content/storedsnapshot'
 
 /**
  * The trash: a deleted draft kept whole, so the owner can bring it back

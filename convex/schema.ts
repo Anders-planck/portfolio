@@ -28,12 +28,10 @@ import {
 } from './model/content/scene'
 import {
   siteSettingsContentFieldsValidator,
-  siteSettingsFieldsValidator,
+  storedSiteSettingsFieldsValidator,
 } from './model/content/sitesettings'
-import {
-  collectionValidator,
-  storedSnapshotValidator,
-} from './model/content/snapshot'
+import { collectionValidator } from './model/content/snapshot'
+import { storedSnapshotValidator } from './model/content/storedsnapshot'
 import { MEDIA_TABLES } from './model/media/tables'
 import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
@@ -59,7 +57,7 @@ export default defineSchema({
   /** Site settings draft: menu, locales, redirects; SEO per locale in the row. */
   siteSettings: defineTable({
     key: v.string(),
-    ...siteSettingsFieldsValidator.fields,
+    ...storedSiteSettingsFieldsValidator.fields,
     content: v.array(
       siteSettingsContentFieldsValidator.extend({ locale: localeValidator }),
     ),

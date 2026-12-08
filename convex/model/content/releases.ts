@@ -27,8 +27,8 @@ import {
   documentRefValidator,
   type ReviewedDraft,
   type Snapshot,
-  toSnapshotFromStored,
 } from './snapshot'
+import { toSnapshotFromStored } from './storedsnapshot'
 import { readVersions, writeVersions } from './versions'
 
 /**

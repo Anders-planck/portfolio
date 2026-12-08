@@ -11,8 +11,8 @@ import {
   type Snapshot,
   toDocumentPath,
   toLocalizedDocumentFromSnapshot,
-  toSnapshotFromStored,
 } from './snapshot'
+import { toSnapshotFromStored } from './storedsnapshot'
 import { readVersions } from './versions'
 
 /**

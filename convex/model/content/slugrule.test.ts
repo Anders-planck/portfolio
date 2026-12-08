@@ -29,15 +29,6 @@ describe('slug rule', () => {
     expect(findRules([toEntry()])).toEqual([])
   })
 
-  test('only the site settings are checked', () => {
-    expect(
-      slugRule(
-        { collection: 'profile', key: 'profile' } as never,
-        toRuleContext(),
-      ),
-    ).toEqual([])
-  })
-
   test('a slug that is not lowercase words with hyphens is refused', () => {
     expect(findRules([toEntry({ slug: 'Compass' })])).toEqual([
       'slug-address localizedSlugs.0.slug en',
@@ -80,7 +71,7 @@ describe('slug rule', () => {
       noteSlugClaims: [
         { key: 'n1', slug: 'primo' },
         { key: 'n2', slug: 'secondo' },
-      ] as never,
+      ],
     })
     expect(
       findRules(

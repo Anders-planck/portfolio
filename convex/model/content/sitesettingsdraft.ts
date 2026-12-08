@@ -11,6 +11,7 @@ import {
   isSiteSettingsContentInLimits,
   siteSettingsContentFieldsValidator,
   siteSettingsFieldsValidator,
+  toSiteSettingsFields,
 } from './sitesettings'
 import type { SnapshotOf } from './snapshot'
 
@@ -90,7 +91,13 @@ function toSnapshotFromSiteSettingsRow(
   return {
     collection: 'siteSettings',
     key: settings.key,
-    fields: { menu, isCvButtonVisible, locales, redirects, localizedSlugs },
+    fields: toSiteSettingsFields({
+      menu,
+      isCvButtonVisible,
+      locales,
+      redirects,
+      localizedSlugs,
+    }),
     content: settings.content,
   }
 }

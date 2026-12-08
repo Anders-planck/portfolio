@@ -1,8 +1,8 @@
 import { v } from 'convex/values'
 
 import { query } from './_generated/server'
-import { localizedSlugValidator } from './model/content/localizedslug'
 import { localeValidator } from './model/content/locales'
+import { localizedSlugValidator } from './model/content/localizedslug'
 import { readPublishedSnapshot } from './model/content/pointers'
 import {
   SITE_SETTINGS_KEY,

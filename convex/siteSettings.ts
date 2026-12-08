@@ -22,9 +22,9 @@ import {
 import {
   servedRedirectsValidator,
   servedSlugsValidator,
-  toServedSlugs,
   toServedRedirects,
   toServedSiteSettings,
+  toServedSlugs,
 } from './model/sitesettings/serve'
 
 /**

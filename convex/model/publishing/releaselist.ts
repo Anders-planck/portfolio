@@ -2,7 +2,8 @@ import { type Infer, v } from 'convex/values'
 
 import type { Doc } from '../../_generated/dataModel'
 import type { QueryCtx } from '../../_generated/server'
-import { collectionValidator, toSnapshotFromStored } from '../content/snapshot'
+import { collectionValidator } from '../content/snapshot'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { readVersions } from '../content/versions'
 import { toDocumentTitle } from './title'
 

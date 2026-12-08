@@ -4,8 +4,8 @@ import { toSiteSettingsSnapshot } from '../content/sitesettings.fixture'
 import {
   toEnabledLocales,
   toServedRedirects,
-  toServedSlugs,
   toServedSiteSettings,
+  toServedSlugs,
 } from './serve'
 
 describe('served site settings', () => {
@@ -97,7 +97,9 @@ describe('served site settings', () => {
     ).toEqual([])
     expect(toServedRedirects(null)).toEqual([])
   })
+})
 
+describe('served addresses', () => {
   test('only usable addresses are served', () => {
     const entry = {
       kind: 'project' as const,

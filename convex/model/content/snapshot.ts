@@ -35,10 +35,6 @@ import {
   pickProjectContentFields,
   projectContentFieldsValidator,
   projectFieldsValidator,
-  storedProjectContentFieldsValidator,
-  storedProjectFieldsValidator,
-  toProjectContentRecord,
-  toProjectFields,
 } from './project'
 import {
   pickSceneContentFields,
@@ -94,7 +90,7 @@ export type ReviewedDraft = Infer<typeof reviewedDraftValidator>
  * A collection's snapshot: its literal, its shared fields and one content
  * record per locale. Built per collection so the union stays discriminated.
  */
-function toSnapshotShape<
+export function toSnapshotShape<
   TCollection extends Collection,
   Fields extends GenericValidator,
   Content extends PropertyValidators,
@@ -122,33 +118,33 @@ function toLocalizedShape<
   })
 }
 
-const profileShape = toSnapshotShape(
+export const profileShape = toSnapshotShape(
   'profile',
   profileFieldsValidator,
   storedProfileContentFieldsValidator.fields,
 )
-const noteShape = toSnapshotShape(
+export const noteShape = toSnapshotShape(
   'note',
   noteFieldsValidator,
   noteContentFieldsValidator.fields,
 )
-const pageShape = toSnapshotShape(
+export const pageShape = toSnapshotShape(
   'page',
   pageFieldsValidator,
   pageContentFieldsValidator.fields,
 )
-const sceneShape = toSnapshotShape(
+export const sceneShape = toSnapshotShape(
   'scene',
   sceneFieldsValidator,
   sceneContentFieldsValidator.fields,
 )
-const milestoneShape = toSnapshotShape(
+export const milestoneShape = toSnapshotShape(
   'milestone',
   storedMilestoneFieldsValidator,
   storedMilestoneContentFieldsValidator.fields,
 )
 // The appearance has no copy: its snapshot holds no locale content.
-const appearanceShape = toSnapshotShape(
+export const appearanceShape = toSnapshotShape(
   'appearance',
   appearanceFieldsValidator,
   {},
@@ -178,38 +174,6 @@ export const snapshotValidator = v.union(
   siteSettingsShape,
 )
 export type Snapshot = Infer<typeof snapshotValidator>
-
-/**
- * What a version row may hold: the same, except that a project saved before
- * ticket 09 lacks the fields it added. `toSnapshotFromStored` fills them in on
- * every read, so nothing outside the store sees the old shape.
- */
-export const storedSnapshotValidator = v.union(
-  profileShape,
-  noteShape,
-  pageShape,
-  sceneShape,
-  toSnapshotShape(
-    'project',
-    storedProjectFieldsValidator,
-    storedProjectContentFieldsValidator.fields,
-  ),
-  milestoneShape,
-  appearanceShape,
-  siteSettingsShape,
-)
-export type StoredSnapshot = Infer<typeof storedSnapshotValidator>
-
-export function toSnapshotFromStored(stored: StoredSnapshot): Snapshot {
-  if (stored.collection !== 'project') {
-    return stored
-  }
-  return {
-    ...stored,
-    fields: toProjectFields(stored.fields),
-    content: stored.content.map((record) => toProjectContentRecord(record)),
-  }
-}
 
 export type SnapshotOf<TCollection extends Collection> = Extract<
   Snapshot,
@@ -266,7 +230,6 @@ export function toLocalizedDocumentFromSnapshot(
   snapshot: Snapshot,
   locale: Locale,
 ): LocalizedDocument {
-  // One case per collection, so each content keeps its own type.
   switch (snapshot.collection) {
     case 'profile':
       return {

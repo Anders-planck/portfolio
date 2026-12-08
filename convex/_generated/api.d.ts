@@ -97,6 +97,7 @@ import type * as model_content_sitesettings from "../model/content/sitesettings.
 import type * as model_content_sitesettingsdraft from "../model/content/sitesettingsdraft.js";
 import type * as model_content_slugrule from "../model/content/slugrule.js";
 import type * as model_content_snapshot from "../model/content/snapshot.js";
+import type * as model_content_storedsnapshot from "../model/content/storedsnapshot.js";
 import type * as model_content_textfields from "../model/content/textfields.js";
 import type * as model_content_translationrule from "../model/content/translationrule.js";
 import type * as model_content_versions from "../model/content/versions.js";
@@ -330,6 +331,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/sitesettingsdraft": typeof model_content_sitesettingsdraft;
   "model/content/slugrule": typeof model_content_slugrule;
   "model/content/snapshot": typeof model_content_snapshot;
+  "model/content/storedsnapshot": typeof model_content_storedsnapshot;
   "model/content/textfields": typeof model_content_textfields;
   "model/content/translationrule": typeof model_content_translationrule;
   "model/content/versions": typeof model_content_versions;

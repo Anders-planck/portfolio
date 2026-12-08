@@ -195,7 +195,9 @@ describe('site settings that must not go live', () => {
       advisedDescription: 155,
     })
   })
+})
 
+describe('addresses per language', () => {
   test('the addresses the owner publishes are served, the ones that clash block', async () => {
     const backend = await createOwnerBackend()
     const entry = {

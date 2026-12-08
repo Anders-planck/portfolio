@@ -1,7 +1,8 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
-import { collectionValidator, toSnapshotFromStored } from '../content/snapshot'
+import { collectionValidator } from '../content/snapshot'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { toDocumentTitle } from './title'
 
 /**

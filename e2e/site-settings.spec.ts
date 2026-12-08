@@ -103,6 +103,28 @@ test('a redirect to another site saves but blocks the publish', async ({
   ).toBeVisible()
 })
 
+test('a project the owner names in a language answers there and moves from its key', async ({
+  ownerPage,
+  request,
+}) => {
+  await openNavigation(ownerPage)
+  await ownerPage
+    .getByRole('button', { name: 'Aggiungi un indirizzo per lingua' })
+    .click()
+  await setText(ownerPage, 'Chiave · riga 1', 'sdk')
+  await setText(ownerPage, 'Indirizzo · riga 1', 'the-sdk')
+  await publish(ownerPage)
+
+  expect((await request.get('/en/lavori/the-sdk')).status()).toBe(200)
+  const moved = await request.get('/en/lavori/sdk', { maxRedirects: 0 })
+  expect(moved.status()).toBe(301)
+  expect(moved.headers().location).toBe('/en/lavori/the-sdk')
+  // The other languages keep the key, and the page links the English name.
+  expect((await request.get('/lavori/sdk')).status()).toBe(200)
+  const italian = await (await request.get('/lavori/sdk')).text()
+  expect(italian).toContain('/en/lavori/the-sdk')
+})
+
 test('everything goes back as it was', async ({ ownerPage, request }) => {
   await openNavigation(ownerPage)
   await setText(ownerPage, 'Titolo · Home', '')
@@ -112,9 +134,11 @@ test('everything goes back as it was', async ({ ownerPage, request }) => {
   await ownerPage
     .getByRole('button', { name: /^Togli il reindirizzamento/ })
     .click()
+  await ownerPage.getByRole('button', { name: 'Togli la riga 1' }).click()
   await publish(ownerPage)
 
   expect((await request.get('/fr')).status()).toBe(200)
   const moved = await request.get('/vecchio/bussola', { maxRedirects: 0 })
   expect(moved.status()).toBe(404)
+  expect((await request.get('/en/lavori/the-sdk')).status()).toBe(404)
 })

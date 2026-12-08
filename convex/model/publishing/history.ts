@@ -6,11 +6,8 @@ import { recordActivity } from '../activity/log'
 import { readDraftSnapshot } from '../content/drafts'
 import { localeValidator } from '../content/locales'
 import { findPublishedPointer } from '../content/pointers'
-import {
-  collectionValidator,
-  type DocumentRef,
-  toSnapshotFromStored,
-} from '../content/snapshot'
+import { collectionValidator, type DocumentRef } from '../content/snapshot'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { fieldChangeValidator, toFieldChanges } from './diff'
 import { toDroppedLocales } from './droplocales'
 import { restoreDraftFromSnapshot } from './restoredraft'

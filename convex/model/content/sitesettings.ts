@@ -54,6 +54,28 @@ export const siteSettingsFieldsValidator = v.object({
 })
 export type SiteSettingsFields = Infer<typeof siteSettingsFieldsValidator>
 
+/**
+ * What a stored row may hold: the same, except that settings saved before
+ * per-language addresses lack `localizedSlugs`. `toSiteSettingsFields`
+ * fills it in on every read, so nothing outside the store sees the old shape.
+ */
+export const storedSiteSettingsFieldsValidator = v.object({
+  ...siteSettingsFieldsValidator.omit('localizedSlugs').fields,
+  localizedSlugs: v.optional(v.array(localizedSlugValidator)),
+})
+export type StoredSiteSettingsFields = Infer<
+  typeof storedSiteSettingsFieldsValidator
+>
+
+/** Stored settings with the defaults of what they lack. */
+export function toSiteSettingsFields(
+  stored: Omit<StoredSiteSettingsFields, 'localizedSlugs'> & {
+    localizedSlugs?: SiteSettingsFields['localizedSlugs'] | undefined
+  },
+): SiteSettingsFields {
+  return { ...stored, localizedSlugs: stored.localizedSlugs ?? [] }
+}
+
 /** The pages with SEO of their own; `project` and `note` are templates. */
 export const seoPageValidator = v.union(
   v.literal('home'),
