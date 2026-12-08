@@ -58,9 +58,10 @@ test('only an older published release can be gone back to', () => {
     />,
   )
 
-  const buttons = screen.getAllByRole('button')
-  expect(buttons).toHaveLength(1)
-  fireEvent.click(buttons[0] as HTMLElement)
+  expect(screen.getAllByRole('button')).toHaveLength(1)
+  fireEvent.click(
+    screen.getByRole('button', { name: /Torna a questa versione/ }),
+  )
   expect(onRollback).toHaveBeenCalledWith(older)
 })
 

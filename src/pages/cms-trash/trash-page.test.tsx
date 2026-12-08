@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import type { Id } from '../../../convex/_generated/dataModel'
-import { type TrashEntry, TrashPage, type TrashNotice } from './trash-page'
+import { type TrashEntry, type TrashNotice, TrashPage } from './trash-page'
 
 afterEach(cleanup)
 

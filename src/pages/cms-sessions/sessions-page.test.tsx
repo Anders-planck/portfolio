@@ -45,9 +45,9 @@ test('a session can be ended on its own', () => {
   const { onRevoke } = renderPage()
 
   fireEvent.click(
-    screen.getAllByRole('button', {
-      name: /Termina la sessione/,
-    })[1] as HTMLElement,
+    screen.getByRole('button', {
+      name: /Termina la sessione iniziata il 1 nov/,
+    }),
   )
 
   expect(onRevoke).toHaveBeenCalledWith(OTHER)
