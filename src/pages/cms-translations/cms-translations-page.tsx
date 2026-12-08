@@ -137,7 +137,11 @@ export function CmsTranslationsPage() {
       onSelect={setSelected}
       editor={
         selected === null ? null : (
-          <OpenedDocument target={selected} overview={overview.data} />
+          <OpenedDocument
+            key={`${selected.document.collection}/${selected.document.key}/${selected.locale}`}
+            target={selected}
+            overview={overview.data}
+          />
         )
       }
       glossary={<GlossarySection />}

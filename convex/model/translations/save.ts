@@ -1,14 +1,11 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
-import {
-  readDraftRevision,
-  readDraftSnapshot,
-  saveDraftEdit,
-} from '../content/drafts'
+import { saveDraftEdit } from '../content/drafts'
 import type { Locale } from '../content/locales'
 import type { DocumentRef } from '../content/snapshot'
 import { saveNoteDraftEdit } from '../notes/drafts'
+import { readDraftAtRevision } from './draftread'
 import { toTranslationEdit, type TranslationEdit } from './translationedit'
 
 /** A translated text is at most as long as a note body can be. */
@@ -137,17 +134,11 @@ export async function saveTranslation(
   if (text.length > MAX_TRANSLATION_LENGTH) {
     return { kind: 'refused', reason: 'too-long' }
   }
-  const [snapshot, current] = await Promise.all([
-    readDraftSnapshot(ctx, document),
-    readDraftRevision(ctx, document),
-  ])
-  if (snapshot === null || current === null) {
-    return { kind: 'refused', reason: 'no-document' }
+  const draft = await readDraftAtRevision(ctx, document, revision)
+  if (draft.kind !== 'ready') {
+    return draft
   }
-  if (current !== revision) {
-    return { kind: 'stale' }
-  }
-  const edit = toTranslationEdit(snapshot, locale, field, text)
+  const edit = toTranslationEdit(draft.snapshot, locale, field, text)
   const saved =
     edit === null
       ? null

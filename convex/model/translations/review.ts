@@ -1,9 +1,10 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
-import { readDraftRevision, readDraftSnapshot } from '../content/drafts'
 import type { Locale } from '../content/locales'
+import { isText } from '../content/localesread'
 import type { DocumentRef } from '../content/snapshot'
+import { readDraftAtRevision } from './draftread'
 import { readMarks, writeMarks } from './marks'
 import { toTranslationRows } from './rows'
 import { toTextHash } from './status'
@@ -48,23 +49,17 @@ export async function markTranslationsReviewed(
   if (fields.length > MAX_REVIEWED_FIELDS) {
     return { kind: 'refused', reason: 'too-many-fields' }
   }
-  const [snapshot, current] = await Promise.all([
-    readDraftSnapshot(ctx, document),
-    readDraftRevision(ctx, document),
-  ])
-  if (snapshot === null || current === null) {
-    return { kind: 'refused', reason: 'no-document' }
-  }
-  if (current !== revision) {
-    return { kind: 'stale' }
+  const draft = await readDraftAtRevision(ctx, document, revision)
+  if (draft.kind !== 'ready') {
+    return draft
   }
   const asked = new Set(fields)
   const marks = toTranslationRows(
-    snapshot,
+    draft.snapshot,
     locale,
     await readMarks(ctx, document, locale),
   )
-    .filter(({ field, text }) => asked.has(field) && text.trim() !== '')
+    .filter(({ field, text }) => asked.has(field) && isText(text))
     .map(({ field, source, text }) => ({
       field,
       sourceHash: toTextHash(source),
