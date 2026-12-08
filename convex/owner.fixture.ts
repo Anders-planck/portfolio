@@ -50,3 +50,12 @@ export async function signInAsOwner(backend: AuthBackend) {
 export async function createOwnerBackend() {
   return signInAsOwner(createAuthBackend())
 }
+
+/** The first of `items`; a test that needs one fails clearly when there is none. */
+export function requireFirst<T>(items: readonly T[]): T {
+  const [first] = items
+  if (first === undefined) {
+    throw new Error('Expected at least one item')
+  }
+  return first
+}

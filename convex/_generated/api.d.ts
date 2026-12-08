@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as activity from "../activity.js";
 import type * as ai from "../ai.js";
 import type * as aiRun from "../aiRun.js";
 import type * as appearance from "../appearance.js";
@@ -15,9 +16,12 @@ import type * as auth from "../auth.js";
 import type * as content from "../content.js";
 import type * as crons from "../crons.js";
 import type * as e2e from "../e2e.js";
+import type * as history from "../history.js";
 import type * as home from "../home.js";
 import type * as media from "../media.js";
 import type * as metrics from "../metrics.js";
+import type * as model_activity_log from "../model/activity/log.js";
+import type * as model_activity_tables from "../model/activity/tables.js";
 import type * as model_ai_cost from "../model/ai/cost.js";
 import type * as model_ai_decisions from "../model/ai/decisions.js";
 import type * as model_ai_modes from "../model/ai/modes.js";
@@ -160,6 +164,18 @@ import type * as model_projects_read from "../model/projects/read.js";
 import type * as model_projects_seed from "../model/projects/seed.js";
 import type * as model_projects_stablejson from "../model/projects/stablejson.js";
 import type * as model_projects_view from "../model/projects/view.js";
+import type * as model_publishing_backfill from "../model/publishing/backfill.js";
+import type * as model_publishing_diff from "../model/publishing/diff.js";
+import type * as model_publishing_droplocales from "../model/publishing/droplocales.js";
+import type * as model_publishing_history from "../model/publishing/history.js";
+import type * as model_publishing_overview from "../model/publishing/overview.js";
+import type * as model_publishing_pending from "../model/publishing/pending.js";
+import type * as model_publishing_releaselist from "../model/publishing/releaselist.js";
+import type * as model_publishing_restoredraft from "../model/publishing/restoredraft.js";
+import type * as model_publishing_rollbackeffects from "../model/publishing/rollbackeffects.js";
+import type * as model_publishing_rollbackpreview from "../model/publishing/rollbackpreview.js";
+import type * as model_publishing_tables from "../model/publishing/tables.js";
+import type * as model_publishing_title from "../model/publishing/title.js";
 import type * as model_reserved_matcher from "../model/reserved/matcher.js";
 import type * as model_reserved_normalize from "../model/reserved/normalize.js";
 import type * as model_reserved_tables from "../model/reserved/tables.js";
@@ -184,14 +200,20 @@ import type * as model_translations_status from "../model/translations/status.js
 import type * as model_translations_tables from "../model/translations/tables.js";
 import type * as model_translations_textpath from "../model/translations/textpath.js";
 import type * as model_translations_translationedit from "../model/translations/translationedit.js";
+import type * as model_trash_movetotrash from "../model/trash/movetotrash.js";
+import type * as model_trash_restore from "../model/trash/restore.js";
+import type * as model_trash_tables from "../model/trash/tables.js";
 import type * as model_users from "../model/users.js";
 import type * as notes from "../notes.js";
+import type * as overview from "../overview.js";
 import type * as percorso from "../percorso.js";
 import type * as projects from "../projects.js";
+import type * as publishing from "../publishing.js";
 import type * as rules from "../rules.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
 import type * as translations from "../translations.js";
+import type * as trash from "../trash.js";
 import type * as users from "../users.js";
 
 import type {
@@ -201,6 +223,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  activity: typeof activity;
   ai: typeof ai;
   aiRun: typeof aiRun;
   appearance: typeof appearance;
@@ -208,9 +231,12 @@ declare const fullApi: ApiFromModules<{
   content: typeof content;
   crons: typeof crons;
   e2e: typeof e2e;
+  history: typeof history;
   home: typeof home;
   media: typeof media;
   metrics: typeof metrics;
+  "model/activity/log": typeof model_activity_log;
+  "model/activity/tables": typeof model_activity_tables;
   "model/ai/cost": typeof model_ai_cost;
   "model/ai/decisions": typeof model_ai_decisions;
   "model/ai/modes": typeof model_ai_modes;
@@ -353,6 +379,18 @@ declare const fullApi: ApiFromModules<{
   "model/projects/seed": typeof model_projects_seed;
   "model/projects/stablejson": typeof model_projects_stablejson;
   "model/projects/view": typeof model_projects_view;
+  "model/publishing/backfill": typeof model_publishing_backfill;
+  "model/publishing/diff": typeof model_publishing_diff;
+  "model/publishing/droplocales": typeof model_publishing_droplocales;
+  "model/publishing/history": typeof model_publishing_history;
+  "model/publishing/overview": typeof model_publishing_overview;
+  "model/publishing/pending": typeof model_publishing_pending;
+  "model/publishing/releaselist": typeof model_publishing_releaselist;
+  "model/publishing/restoredraft": typeof model_publishing_restoredraft;
+  "model/publishing/rollbackeffects": typeof model_publishing_rollbackeffects;
+  "model/publishing/rollbackpreview": typeof model_publishing_rollbackpreview;
+  "model/publishing/tables": typeof model_publishing_tables;
+  "model/publishing/title": typeof model_publishing_title;
   "model/reserved/matcher": typeof model_reserved_matcher;
   "model/reserved/normalize": typeof model_reserved_normalize;
   "model/reserved/tables": typeof model_reserved_tables;
@@ -377,14 +415,20 @@ declare const fullApi: ApiFromModules<{
   "model/translations/tables": typeof model_translations_tables;
   "model/translations/textpath": typeof model_translations_textpath;
   "model/translations/translationedit": typeof model_translations_translationedit;
+  "model/trash/movetotrash": typeof model_trash_movetotrash;
+  "model/trash/restore": typeof model_trash_restore;
+  "model/trash/tables": typeof model_trash_tables;
   "model/users": typeof model_users;
   notes: typeof notes;
+  overview: typeof overview;
   percorso: typeof percorso;
   projects: typeof projects;
+  publishing: typeof publishing;
   rules: typeof rules;
   seed: typeof seed;
   sessions: typeof sessions;
   translations: typeof translations;
+  trash: typeof trash;
   users: typeof users;
 }>;
 

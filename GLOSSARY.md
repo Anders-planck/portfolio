@@ -23,6 +23,9 @@ Domain words for the portfolio and its CMS. Code identifiers use the English ter
 | Draft | bozza | The live-saved editable state of a document. |
 | Version | versione | An immutable snapshot of a document. |
 | Release | pubblicazione | A set of versions made live together by one publish. Can be scheduled and rolled back. |
+| Activity | attività | The log of what happened to the site and to the owner's access: publishes, rollbacks, restores, deletions, sign-ins, rule changes. Names documents and releases, never their text or a reserved term. |
+| Trash | cestino | Where a deleted draft waits, whole, until the owner restores it as a draft. Never online by itself. |
+| History | cronologia | The versions of a published document with what each changed; a version can be restored into the draft. |
 | Rule | regola | A publish check with severity block or warn. Runs in the CMS and again on the server at publish. |
 | Reserved term | termine riservato | A word that must never appear in public content (employer product details). Stored hashed, never readable back. |
 | AI suggestion | proposta AI | A change proposed by the assistant for one field in one locale. States: running · ready · accepted · rejected · failed · cancelled. Never applied without the owner. The text it offers is the "proposal" in code (`Proposal`, `proposalOutput`). |

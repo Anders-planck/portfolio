@@ -3,6 +3,7 @@ import { ConvexError, type Infer, v } from 'convex/values'
 import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import { recordActivity } from '../activity/log'
 import { recordNoteFirstPublications } from '../notes/firstpublication'
 import { readDraftRevision, readDraftSnapshot } from './drafts'
 import { checkPublishLimits } from './limits'
@@ -162,6 +163,11 @@ export async function publishSelection(
     await ctx.scheduler.runAt(scheduledAt, internal.content.publishScheduled, {
       releaseId,
     })
+    await recordActivity(
+      ctx,
+      { kind: 'scheduled', releaseId, scheduledAt },
+      now,
+    )
     return { status: 'scheduled', releaseId, findings }
   }
   const versions = await readVersions(ctx, versionIds)
@@ -173,6 +179,11 @@ export async function publishSelection(
   })
   await movePublishedPointers(ctx, releaseId, versions)
   await recordNoteFirstPublications(ctx, versions, now)
+  await recordActivity(
+    ctx,
+    { kind: 'published', releaseId, documentCount: versions.length },
+    now,
+  )
   return { status: 'published', releaseId, findings }
 }
 
@@ -211,6 +222,11 @@ export async function publishScheduledRelease(
       failedAt: now,
       failure,
     })
+    await recordActivity(
+      ctx,
+      { kind: 'schedule-failed', releaseId, reason: failure.kind },
+      now,
+    )
     return
   }
   await ctx.db.replace(releaseId, {
@@ -222,6 +238,7 @@ export async function publishScheduledRelease(
   })
   await movePublishedPointers(ctx, releaseId, versions)
   await recordNoteFirstPublications(ctx, versions, now)
+  await recordActivity(ctx, { kind: 'schedule-applied', releaseId }, now)
 }
 
 function toPublishOutcomeFromRelease(release: Doc<'releases'>): PublishOutcome {

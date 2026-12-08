@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
 import { AI_TABLES } from './model/ai/tables'
+import { ACTIVITY_TABLES } from './model/activity/tables'
 import { appearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {
@@ -32,9 +33,11 @@ import {
 import { MEDIA_TABLES } from './model/media/tables'
 import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
+import { HISTORY_TABLES } from './model/publishing/tables'
 import { RESERVED_TABLES } from './model/reserved/tables'
 import { RULE_SETTINGS_TABLES } from './model/rules/settings'
 import { TRANSLATION_TABLES } from './model/translations/tables'
+import { TRASH_TABLES } from './model/trash/tables'
 import { userFieldsValidator } from './model/users'
 
 export default defineSchema({
@@ -134,7 +137,8 @@ export default defineSchema({
   /** Versions made live together by one publish (or a rollback). */
   releases: defineTable(releaseValidator)
     .index('by_request_id', ['requestId'])
-    .index('by_status', ['status']),
+    .index('by_status', ['status'])
+    .index('by_status_and_published_at', ['status', 'publishedAt']),
 
   /** What the public site reads: the live version of each document. */
   publishedPointers: defineTable({
@@ -162,6 +166,10 @@ export default defineSchema({
   // The owner's choices for the configurable publish checks (Regole).
   ...RULE_SETTINGS_TABLES,
 
+  // Pubblica's companions: the activity log and the trash of deleted drafts.
+  ...ACTIVITY_TABLES,
+  ...HISTORY_TABLES,
+  ...TRASH_TABLES,
   // Translation marks and the glossary (ticket 13).
   ...TRANSLATION_TABLES,
 

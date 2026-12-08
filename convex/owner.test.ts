@@ -27,6 +27,8 @@ afterEach(() => {
 interface ExistingRecords {
   releaseId: Id<'releases'>
   mediaId: Id<'media'>
+  versionId: Id<'versions'>
+  trashId: Id<'trash'>
 }
 
 /** An upload request; storage is not configured here, which is not a refusal. */
@@ -72,7 +74,7 @@ function callEveryTranslationFunction(caller: AuthBackend | SignedInBackend) {
 /** One call to every CMS function, as `caller` (ADR 0005: all of them). */
 function callEveryCmsFunction(
   caller: AuthBackend | SignedInBackend,
-  { releaseId, mediaId }: ExistingRecords,
+  { releaseId, mediaId, versionId, trashId }: ExistingRecords,
 ) {
   return [
     caller.mutation(api.content.saveDraft, {
@@ -146,12 +148,23 @@ function callEveryCmsFunction(
     caller.mutation(api.rules.addTerm, { term: 'zorpwidget' }),
     caller.mutation(api.rules.removeTerm, { term: 'zorpwidget' }),
     caller.query(api.rules.listLiveViolations, {}),
+    caller.query(api.publishing.getPendingChanges, {}),
+    caller.query(api.publishing.listReleases, {}),
+    caller.query(api.publishing.getRollbackPreview, { releaseId }),
+    caller.query(api.overview.getOverview, {}),
+    caller.query(api.history.listDocuments, {}),
+    caller.query(api.history.listVersions, PROFILE),
+    caller.query(api.history.getVersionDetail, { versionId }),
+    caller.mutation(api.history.restore, { versionId }),
+    caller.query(api.trash.listTrash, {}),
+    caller.mutation(api.trash.restore, { trashId }),
+    caller.query(api.activity.listActivity, {}),
     ...callEveryTranslationFunction(caller),
   ]
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 38
+const CMS_FUNCTION_COUNT = 49
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {
@@ -183,7 +196,23 @@ async function publishFirstRelease(backend: AuthBackend) {
     mime: 'image/png',
     objectKey: `media/${UPLOAD.requestId}/bussola-chat.png`,
   })
-  return { owner, existing: { releaseId: outcome.releaseId, mediaId } }
+  const { versions } = await owner.query(api.history.listVersions, PROFILE)
+  const [version] = versions
+  await owner.mutation(api.projects.createProject, { key: 'trashed' })
+  await owner.mutation(api.projects.deleteProject, { key: 'trashed' })
+  const [trashed] = await owner.query(api.trash.listTrash, {})
+  if (version === undefined || trashed === undefined) {
+    throw new Error('Expected a version and a trashed project')
+  }
+  return {
+    owner,
+    existing: {
+      releaseId: outcome.releaseId,
+      mediaId,
+      versionId: version.versionId,
+      trashId: trashed.trashId,
+    },
+  }
 }
 
 async function expectEveryCallRefused(
@@ -327,6 +356,25 @@ describe('GitHub sign-in', () => {
       login: 'someone',
       role: 'owner',
     })
+  })
+
+  test('the first sign-in is logged as one, like every later one', async () => {
+    const backend = createAuthBackend()
+    stubLocalOwnerEnv()
+
+    const userId = await backend.mutation(internal.users.admitGithubUser, {
+      method: githubSignIn(TEST_OWNER_GITHUB_ID),
+    })
+    await backend.mutation(internal.users.readmitGithubUser, {
+      method: githubSignIn(TEST_OWNER_GITHUB_ID),
+      userId,
+    })
+
+    const kinds = await backend.run(async (ctx) =>
+      (await ctx.db.query('activity').take(10)).map(({ entry }) => entry.kind),
+    )
+    // Convex Auth runs `createUser` then (on the next sign-in) `onSignIn`.
+    expect(kinds).toEqual(['signed-in', 'signed-in'])
   })
 
   test('an account off the allowlist is refused and gets no user', async () => {

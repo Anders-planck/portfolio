@@ -7,13 +7,28 @@ import type { PublishState } from './publish-outcome-banner'
 
 type Selection = FunctionArgs<typeof api.content.publish>['selection']
 
-/** The request id to send for `selection`: the unconfirmed one if it is the same. */
+/** What a release carries besides its documents: a note, a time to go live. */
+export interface ReleaseOptions {
+  note?: string
+  /** Epoch ms; without it the release goes live now. */
+  scheduledAt?: number
+}
+
+/**
+ * The request id to send for `selection` with `options`: the unconfirmed one
+ * if it is the same request (a changed note or time is a new request).
+ */
 export function toRequestIdForSelection(
   unconfirmed: { signature: string; requestId: string } | null,
   selection: Selection,
   createRequestId: () => string,
+  options: ReleaseOptions = {},
 ): { signature: string; requestId: string } {
-  const signature = JSON.stringify(selection)
+  const signature = JSON.stringify([
+    selection,
+    options.note,
+    options.scheduledAt,
+  ])
   return unconfirmed?.signature === signature
     ? unconfirmed
     : { signature, requestId: createRequestId() }
@@ -34,18 +49,25 @@ export function usePublishSelection() {
     kind: 'idle',
   })
 
-  const publishSelection = async (selection: Selection) => {
+  const publishSelection = async (
+    selection: Selection,
+    options: ReleaseOptions = {},
+  ) => {
     const request = toRequestIdForSelection(
       unconfirmed.current,
       selection,
       () => crypto.randomUUID(),
+      options,
     )
     unconfirmed.current = request
     try {
       const outcome = await publish({
         selection,
-        note: '',
+        note: options.note ?? '',
         requestId: request.requestId,
+        ...(options.scheduledAt === undefined
+          ? {}
+          : { scheduledAt: options.scheduledAt }),
       })
       unconfirmed.current = null
       setPublishState({ kind: 'answered', outcome })

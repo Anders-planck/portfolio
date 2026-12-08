@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 import { components } from '../_generated/api'
 import type { Doc } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { recordActivity } from './activity/log'
 
 /**
  * The owner's sessions (ADR 0005: listed and revocable). They live in the
@@ -44,6 +45,7 @@ export async function revokeOwnerSession(
   ctx: MutationCtx,
   owner: Doc<'users'>,
   sessionId: string,
+  now: number,
 ) {
   const sessions = await listOwnerSessions(ctx, owner)
   if (!sessions.some((session) => session.sessionId === sessionId)) {
@@ -52,16 +54,25 @@ export async function revokeOwnerSession(
   await ctx.runMutation(components.auth.public.revokeSessions, {
     sessionIds: [sessionId],
   })
+  await recordActivity(ctx, { kind: 'session-revoked' }, now)
 }
 
 /** Ends every session of the owner, this one included: signed out everywhere. */
 export async function revokeAllOwnerSessions(
   ctx: MutationCtx,
   owner: Doc<'users'>,
+  now: number,
 ): Promise<number> {
   const sessions = await listOwnerSessions(ctx, owner)
   const revoked = await ctx.runMutation(components.auth.public.revokeSessions, {
     sessionIds: sessions.map((session) => session.sessionId),
   })
+  if (revoked.length > 0) {
+    await recordActivity(
+      ctx,
+      { kind: 'all-sessions-revoked', sessionCount: revoked.length },
+      now,
+    )
+  }
   return revoked.length
 }

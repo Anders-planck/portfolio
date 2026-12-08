@@ -6,9 +6,11 @@ import { isProjectKey } from '../content/project'
 import {
   findProjectDraft,
   MAX_PROJECTS,
+  readProjectDraftSnapshot,
   saveProjectDraftEdit,
 } from '../content/projectdraft'
 import { readLinkedProjectKeys } from '../notes/links'
+import { moveDraftToTrash } from '../trash/movetotrash'
 
 /**
  * What the owner does to the set of projects (CMS Progetti): create one,
@@ -97,11 +99,13 @@ export type ProjectDeletion =
  * Deletes a project draft. A project that was ever published is refused,
  * hidden or not: its live version would be left with no draft (hide it
  * instead). So is a project a note still links (draft or live). A draft that
- * was never published goes at once. Past versions stay (ADR 0003).
+ * was never published goes to the trash (the owner can bring it back). Past
+ * versions stay (ADR 0003).
  */
 export async function deleteProjectDraft(
   ctx: MutationCtx,
   key: string,
+  now: number,
 ): Promise<ProjectDeletion> {
   const project = await findProjectDraft(ctx, key)
   if (project === null) {
@@ -113,6 +117,10 @@ export async function deleteProjectDraft(
   }
   if ((await readLinkedProjectKeys(ctx)).has(key)) {
     return { kind: 'linked' }
+  }
+  const snapshot = await readProjectDraftSnapshot(ctx, key)
+  if (snapshot !== null) {
+    await moveDraftToTrash(ctx, snapshot, now)
   }
   await ctx.db.delete(project._id)
   return { kind: 'deleted' }

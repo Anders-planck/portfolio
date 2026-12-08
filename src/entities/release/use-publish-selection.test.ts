@@ -31,3 +31,24 @@ test('a selection that changed (a newer revision) is a new request', () => {
     toRequestIdForSelection(first, changed, () => 'second').requestId,
   ).toBe('second')
 })
+
+test('the same selection with another note is a new request', () => {
+  const first = toRequestIdForSelection(null, SELECTION, () => 'first', {
+    note: 'uno',
+  })
+
+  expect(
+    toRequestIdForSelection(first, SELECTION, () => 'second', { note: 'due' })
+      .requestId,
+  ).toBe('second')
+})
+
+test('the same selection, note and time sent again keeps the request id', () => {
+  const options = { note: 'uno', scheduledAt: 1_800_000_000_000 }
+  const first = toRequestIdForSelection(null, SELECTION, () => 'first', options)
+
+  expect(
+    toRequestIdForSelection(first, SELECTION, () => 'second', options)
+      .requestId,
+  ).toBe('first')
+})

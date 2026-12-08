@@ -1,0 +1,123 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { api } from './_generated/api'
+import {
+  createAuthBackend,
+  createOwnerBackend,
+  type SignedInBackend,
+  signInAsOwner,
+} from './owner.fixture'
+
+const SALT = 'a-test-salt-that-is-at-least-thirty-two-bytes'
+
+beforeEach(() => {
+  vi.stubEnv('RESERVED_TERMS_SALT', SALT)
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+async function publishSubtitle(
+  backend: SignedInBackend,
+  subtitle: string,
+  requestId = crypto.randomUUID(),
+) {
+  const { revision } = await backend.mutation(api.content.saveDraft, {
+    edit: {
+      collection: 'profile',
+      key: 'main',
+      localeEdit: { locale: 'it', content: { subtitle } },
+    },
+  })
+  return backend.mutation(api.content.publish, {
+    selection: [{ collection: 'profile', key: 'main', revision }],
+    note: '',
+    requestId,
+  })
+}
+
+async function listKinds(backend: SignedInBackend) {
+  const rows = await backend.query(api.activity.listActivity, {})
+  return rows.map(({ entry }) => entry.kind)
+}
+
+describe('activity log', () => {
+  test('a publish and a rollback are logged, newest first', async () => {
+    const backend = await createOwnerBackend()
+    const first = await publishSubtitle(backend, 'Uno')
+    if (first.status !== 'published') {
+      throw new Error('Expected published')
+    }
+    await publishSubtitle(backend, 'Due')
+
+    await backend.mutation(api.content.rollback, {
+      releaseId: first.releaseId,
+      requestId: crypto.randomUUID(),
+    })
+
+    expect(await listKinds(backend)).toEqual([
+      'rolled-back',
+      'published',
+      'published',
+    ])
+  })
+
+  test('a publish repeated with the same request is logged once', async () => {
+    const backend = await createOwnerBackend()
+    const requestId = crypto.randomUUID()
+
+    await publishSubtitle(backend, 'Uno', requestId)
+    await publishSubtitle(backend, 'Uno', requestId)
+
+    expect(await listKinds(backend)).toEqual(['published'])
+  })
+
+  test('a scheduled publish is logged as scheduled', async () => {
+    const backend = await createOwnerBackend()
+    const { revision } = await backend.mutation(api.content.saveDraft, {
+      edit: { collection: 'profile', key: 'main' },
+    })
+
+    await backend.mutation(api.content.publish, {
+      selection: [{ collection: 'profile', key: 'main', revision }],
+      note: '',
+      requestId: crypto.randomUUID(),
+      scheduledAt: Date.now() + 60 * 60 * 1000,
+    })
+
+    expect(await listKinds(backend)).toEqual(['scheduled'])
+  })
+
+  test('reserved terms and rule settings are logged without their text', async () => {
+    const backend = await createOwnerBackend()
+
+    await backend.mutation(api.rules.addTerm, { term: 'Quuxbrand' })
+    await backend.mutation(api.rules.chooseRuleSetting, {
+      key: 'image-weight',
+      isEnabled: false,
+      severity: 'warn',
+    })
+    await backend.mutation(api.rules.removeTerm, { term: 'Quuxbrand' })
+
+    const rows = await backend.query(api.activity.listActivity, {})
+    expect(rows.map(({ entry }) => entry)).toEqual([
+      { kind: 'reserved-term-removed' },
+      { kind: 'rule-setting-changed', rule: 'image-weight' },
+      { kind: 'reserved-term-added' },
+    ])
+    expect(JSON.stringify(rows)).not.toMatch(/quuxbrand/i)
+  })
+
+  test('revoking all sessions is logged with how many ended', async () => {
+    const base = createAuthBackend()
+    const owner = await signInAsOwner(base)
+
+    await owner.mutation(api.sessions.revokeAllSessions, {})
+
+    const rows = await base.run((ctx) => ctx.db.query('activity').collect())
+    expect(rows.map(({ entry }) => entry)).toEqual([
+      { kind: 'all-sessions-revoked', sessionCount: 1 },
+    ])
+  })
+})

@@ -1,0 +1,138 @@
+import { type Infer, v } from 'convex/values'
+
+import type { QueryCtx } from '../../_generated/server'
+import { readLiveViolations } from '../content/liveviolations'
+import { documentFindingValidator } from '../content/rules'
+import { collectionValidator } from '../content/snapshot'
+import { aiStatusValidator, readAiStatus } from '../ai/overview'
+import { readGithubToken } from '../env'
+import { readSourcesOverview } from '../metrics/overview'
+import { readPendingSummary } from './pending'
+
+/**
+ * Panoramica (resolution 15): the last release, the drafts waiting, what
+ * blocks them, live content that now fails a rule, source health and, the
+ * assistant's pending proposals and spend. It reads what the
+ * other screens read, so the overview never says anything they do not.
+ */
+
+/** Scheduled releases one read counts; far above what one owner schedules. */
+const MAX_SCHEDULED_READ = 50
+
+export const overviewValidator = v.object({
+  lastRelease: v.union(
+    v.object({ kind: v.literal('none') }),
+    v.object({
+      kind: v.literal('release'),
+      releaseId: v.id('releases'),
+      at: v.number(),
+      note: v.string(),
+      isRollback: v.boolean(),
+    }),
+  ),
+  scheduled: v.object({
+    count: v.number(),
+    nextAt: v.union(v.number(), v.null()),
+  }),
+  drafts: v.object({
+    total: v.number(),
+    newCount: v.number(),
+    listed: v.array(
+      v.object({
+        collection: collectionValidator,
+        key: v.string(),
+        title: v.string(),
+        isNew: v.boolean(),
+      }),
+    ),
+  }),
+  /** The rules on the drafts waiting to be published. */
+  draftChecks: v.object({ blockCount: v.number(), warnCount: v.number() }),
+  /** Live content that fails a rule now (ADR 0003). */
+  liveViolations: v.array(documentFindingValidator),
+  sources: v.object({
+    total: v.number(),
+    failingCount: v.number(),
+    expiredCount: v.number(),
+    awaitingCount: v.number(),
+  }),
+  /** The assistant: proposals waiting and what this month cost (ticket 14). */
+  ai: aiStatusValidator,
+})
+export type Overview = Infer<typeof overviewValidator>
+
+export async function readOverview(
+  ctx: QueryCtx,
+  now: number,
+): Promise<Overview> {
+  const pending = await readPendingSummary(ctx)
+  const sources = await readSourcesOverview(
+    ctx,
+    readGithubToken() !== null,
+    now,
+  )
+  return {
+    lastRelease: await readLastRelease(ctx),
+    scheduled: await readScheduled(ctx),
+    drafts: {
+      total: pending.total,
+      newCount: pending.newCount,
+      listed: pending.listed,
+    },
+    draftChecks: {
+      blockCount: pending.blockCount,
+      warnCount: pending.warnCount,
+    },
+    liveViolations: await readLiveViolations(ctx),
+    sources: {
+      total: sources.metrics.length,
+      failingCount: countStatus(sources.metrics, 'failing'),
+      expiredCount: countStatus(sources.metrics, 'expired'),
+      awaitingCount: countStatus(sources.metrics, 'awaiting-reading'),
+    },
+    ai: await readAiStatus(ctx, now),
+  }
+}
+
+function countStatus(
+  metrics: readonly { status: { kind: string } }[],
+  kind: string,
+) {
+  return metrics.filter(({ status }) => status.kind === kind).length
+}
+
+async function readLastRelease(
+  ctx: QueryCtx,
+): Promise<Overview['lastRelease']> {
+  const release = await ctx.db
+    .query('releases')
+    .withIndex('by_status_and_published_at', (query) =>
+      query.eq('status', 'published'),
+    )
+    .order('desc')
+    .first()
+  if (release?.status !== 'published') {
+    return { kind: 'none' }
+  }
+  return {
+    kind: 'release',
+    releaseId: release._id,
+    at: release.publishedAt,
+    note: release.note,
+    isRollback: release.rolledBackFrom !== undefined,
+  }
+}
+
+async function readScheduled(ctx: QueryCtx): Promise<Overview['scheduled']> {
+  const releases = await ctx.db
+    .query('releases')
+    .withIndex('by_status', (query) => query.eq('status', 'scheduled'))
+    .take(MAX_SCHEDULED_READ)
+  const times = releases.flatMap((release) =>
+    release.status === 'scheduled' ? [release.scheduledAt] : [],
+  )
+  return {
+    count: times.length,
+    nextAt: times.length === 0 ? null : Math.min(...times),
+  }
+}

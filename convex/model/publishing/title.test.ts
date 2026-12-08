@@ -1,0 +1,45 @@
+import { expect, test } from 'vitest'
+
+import {
+  EMPTY_PROFILE_CONTENT_FIELDS,
+  EMPTY_PROFILE_FIELDS,
+} from '../content/profile'
+import type { Snapshot } from '../content/snapshot'
+import { EMPTY_NOTE_CONTENT_FIELDS, EMPTY_NOTE_FIELDS } from '../notes/fields'
+import { toDocumentTitle } from './title'
+
+test('a note is named by its Italian title', () => {
+  const note: Snapshot = {
+    collection: 'note',
+    key: 'abc12345',
+    fields: EMPTY_NOTE_FIELDS,
+    content: [
+      { ...EMPTY_NOTE_CONTENT_FIELDS, locale: 'en', title: 'Title' },
+      { ...EMPTY_NOTE_CONTENT_FIELDS, locale: 'it', title: 'Titolo' },
+    ],
+  }
+
+  expect(toDocumentTitle(note)).toBe('Titolo')
+})
+
+test('a document with no Italian title is named by its key', () => {
+  const note: Snapshot = {
+    collection: 'note',
+    key: 'abc12345',
+    fields: EMPTY_NOTE_FIELDS,
+    content: [{ ...EMPTY_NOTE_CONTENT_FIELDS, locale: 'it', title: '' }],
+  }
+
+  expect(toDocumentTitle(note)).toBe('abc12345')
+})
+
+test('the Profile is named by the owner name', () => {
+  const profile: Snapshot = {
+    collection: 'profile',
+    key: 'main',
+    fields: { ...EMPTY_PROFILE_FIELDS, name: 'Anders Planck' },
+    content: [{ ...EMPTY_PROFILE_CONTENT_FIELDS, locale: 'it' }],
+  }
+
+  expect(toDocumentTitle(profile)).toBe('Anders Planck')
+})

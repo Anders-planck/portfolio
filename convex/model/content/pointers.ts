@@ -164,7 +164,8 @@ function hasVersionOf(versions: Doc<'versions'>[], ref: DocumentRef) {
   )
 }
 
-async function readAllPointers(ctx: QueryCtx) {
+/** Every published pointer: the whole live site, document by document. */
+export async function readAllPointers(ctx: QueryCtx) {
   const pointers = await ctx.db
     .query('publishedPointers')
     .take(MAX_LIVE_DOCUMENTS + 1)
