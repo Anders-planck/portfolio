@@ -39,7 +39,7 @@ test('crossing 1024px keeps the reader on the chapter they were reading', async 
   await expect(findActiveStep(page)).toContainText('Ancore')
   // Scrolling on past the anchor: the address keeps a stale #ancore.
   const scrollBefore = await page.evaluate(() => window.scrollY)
-  await page.mouse.wheel(0, 400)
+  await page.mouse.wheel(0, 700)
   // The reading position is remembered a frame after a scroll: let the
   // scroll land and settle before the layout flips (slower on a CI runner).
   await expect
