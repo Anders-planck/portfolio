@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { SITE_SETTINGS_FIELDS } from '../../entities/site-settings/site-settings.fixture'
-import { MenuEditor, toMenuMoved } from './menu-editor'
+import { MenuEditor, toMenuMovedTo } from './menu-editor'
 
 afterEach(cleanup)
 
@@ -23,51 +23,27 @@ function renderMenu(isCvButtonVisible = true) {
   return { onMenuChange, onCvButtonChange }
 }
 
-const isDisabled = (name: string) =>
-  screen.getByRole('button', { name }).getAttribute('aria-disabled') === 'true'
-
-test('moving an item swaps it with its neighbour', () => {
-  expect(toMenuMoved(MENU, 0, 1).map((item) => item.section)).toEqual([
-    'notes',
-    'projects',
-    'careerPath',
-  ])
+test('moving an item to a place keeps the others in order', () => {
+  expect(
+    toMenuMovedTo(MENU, 'projects', 1).map((item) => item.section),
+  ).toEqual(['notes', 'projects', 'careerPath'])
+  expect(
+    toMenuMovedTo(MENU, 'careerPath', 0).map((item) => item.section),
+  ).toEqual(['careerPath', 'projects', 'notes'])
 })
 
-test('moving past either end leaves the menu as it is', () => {
-  expect(toMenuMoved(MENU, 0, -1)).toEqual(MENU)
+test('moving an item that is not in the menu leaves it as it is', () => {
+  expect(toMenuMovedTo(MENU, 'nowhere', 0)).toEqual(MENU)
 })
 
-test('the menu lists its items in order', () => {
+test('the menu lists its items in order, each with a handle to reorder it', () => {
   renderMenu()
 
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
     'Menu principale',
   )
-  expect(screen.getByRole('button', { name: 'Sposta Note su' })).toBeDefined()
-})
-
-test('moving an item down hands over the swapped order', () => {
-  const { onMenuChange } = renderMenu()
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sposta Lavori giù' }))
-
-  expect(onMenuChange).toHaveBeenCalledWith([MENU[1], MENU[0], MENU[2]])
-})
-
-test('moving an item up hands over the swapped order', () => {
-  const { onMenuChange } = renderMenu()
-
-  fireEvent.click(screen.getByRole('button', { name: 'Sposta Percorso su' }))
-
-  expect(onMenuChange).toHaveBeenCalledWith([MENU[0], MENU[2], MENU[1]])
-})
-
-test('the first item cannot move up and the last cannot move down', () => {
-  renderMenu()
-
-  expect(isDisabled('Sposta Lavori su')).toBe(true)
-  expect(isDisabled('Sposta Percorso giù')).toBe(true)
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  expect(screen.getAllByRole('button', { name: /^Reorder / })).toHaveLength(3)
 })
 
 test('hiding an item keeps the rest of the menu', () => {
@@ -91,4 +67,14 @@ test('the CV button switch reports the new state', () => {
 
   // The switch also passes its event along: only the value counts.
   expect(onCvButtonChange.mock.calls[0]?.[0]).toBe(false)
+})
+
+test('a handle opens reorder mode and the arrow keys move the item', () => {
+  const { onMenuChange } = renderMenu()
+  const handle = screen.getByRole('button', { name: 'Reorder Lavori' })
+
+  fireEvent.click(handle)
+  fireEvent.keyDown(handle, { key: 'ArrowDown' })
+
+  expect(onMenuChange).toHaveBeenCalledWith([MENU[1], MENU[0], MENU[2]])
 })
