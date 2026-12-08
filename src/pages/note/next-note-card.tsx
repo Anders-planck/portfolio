@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { NotePage } from '../../entities/note/note-query-options'
 import { NoteRuns } from '../../entities/note/note-runs'
 import { pickNextNoteTranslation } from '../../entities/note/pick-note-translation'
+import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -19,6 +20,7 @@ export function NextNoteCard({
 }) {
   const locale = useLocale()
   const { notes } = useMessages()
+  const readCursor = useCursorLabel('note', notes.readCursor)
   const notePageCopy = NOTE_PAGE_COPY[locale]
   const picked = pickNextNoteTranslation(next.translations, locale)
   if (picked.kind === 'missing') {
@@ -32,7 +34,7 @@ export function NextNoteCard({
         </Text>
         <Link
           href={toPathnameInLocale(`/note/${next.slug}`, locale)}
-          data-cursor={notes.readCursor}
+          data-cursor={readCursor}
         >
           <NoteRuns runs={picked.content.title} />
         </Link>

@@ -28,6 +28,13 @@ export interface MotionKnobs {
   /** How far a project card leans toward the pointer, per axis. */
   cardTiltPitchDeg: number
   cardTiltYawDeg: number
+  /** Which entrances and scroll aids are on. */
+  isTitleLinesOn: boolean
+  isStaggerOn: boolean
+  isReadingBarOn: boolean
+  isTocFollowingOn: boolean
+  /** What the ring says over a slab, a note row and the Block; empty is the site's own word. */
+  cursorLabels: { slab: string; note: string; block: string }
 }
 
 /**
@@ -48,6 +55,11 @@ export const DEFAULT_MOTION_KNOBS: MotionKnobs = {
   magneticStrength: 0.35,
   cardTiltPitchDeg: 6,
   cardTiltYawDeg: 8,
+  isTitleLinesOn: true,
+  isStaggerOn: true,
+  isReadingBarOn: true,
+  isTocFollowingOn: true,
+  cursorLabels: { slab: '', note: '', block: '' },
 }
 
 /**
@@ -57,7 +69,7 @@ export const DEFAULT_MOTION_KNOBS: MotionKnobs = {
 export function toMotionKnobsFromMotion(
   motion: Appearance['motion'],
 ): MotionKnobs {
-  const { cursor, magnetic, cardTilt } = motion
+  const { cursor, magnetic, cardTilt, entries, cursorLabels } = motion
   return {
     entryDistancePx: motion.entryDistancePx,
     staggerDelayMs: motion.staggerDelayMs * motion.tempo,
@@ -71,5 +83,10 @@ export function toMotionKnobsFromMotion(
     magneticStrength: magnetic.strength,
     cardTiltPitchDeg: cardTilt.pitchDeg,
     cardTiltYawDeg: cardTilt.yawDeg,
+    isTitleLinesOn: entries.titleLines,
+    isStaggerOn: entries.staggeredLists,
+    isReadingBarOn: entries.readingBar,
+    isTocFollowingOn: entries.tocFollowsScroll,
+    cursorLabels,
   }
 }

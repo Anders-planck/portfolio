@@ -166,3 +166,21 @@ test('a motion knob out of range or not a number is reported by its path', () =>
     'motion.cardTilt.pitchDeg',
   ])
 })
+
+test('a cursor label longer than the ring can hold is reported by its path', () => {
+  const problems = findAppearanceProblems({
+    ...DEFAULT_APPEARANCE,
+    motion: {
+      ...DEFAULT_APPEARANCE.motion,
+      cursorLabels: { slab: 'x'.repeat(17), note: 'Leggi', block: '' },
+    },
+  })
+  expect(problems).toEqual([
+    {
+      kind: 'out-of-range',
+      field: 'motion.cursorLabels.slab',
+      min: 0,
+      max: 16,
+    },
+  ])
+})

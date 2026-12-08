@@ -44,7 +44,7 @@ interface NumberParam {
 }
 
 function listNumberParams({ theme, motion }: Appearance): NumberParam[] {
-  const { cursor, magnetic, cardTilt } = motion
+  const { cursor, magnetic, cardTilt, cursorLabels } = motion
   return [
     {
       field: 'theme.basePx',
@@ -120,6 +120,21 @@ function listNumberParams({ theme, motion }: Appearance): NumberParam[] {
       field: 'motion.cardTilt.yawDeg',
       value: cardTilt.yawDeg,
       range: APPEARANCE_LIMITS.cardTiltYawDeg,
+    },
+    {
+      field: 'motion.cursorLabels.slab',
+      value: cursorLabels.slab.length,
+      range: APPEARANCE_LIMITS.cursorLabelLength,
+    },
+    {
+      field: 'motion.cursorLabels.note',
+      value: cursorLabels.note.length,
+      range: APPEARANCE_LIMITS.cursorLabelLength,
+    },
+    {
+      field: 'motion.cursorLabels.block',
+      value: cursorLabels.block.length,
+      range: APPEARANCE_LIMITS.cursorLabelLength,
     },
   ]
 }

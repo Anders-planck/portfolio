@@ -130,3 +130,30 @@ test('the card tilt changes only the axis moved', () => {
     cardTilt: { ...MOTION.cardTilt, yawDeg: 9 },
   })
 })
+
+test('an entrance switch hands the whole motion on with that one off', () => {
+  const onChange = renderEditor()
+
+  fireEvent.click(
+    screen.getByRole('switch', { name: 'Barra di lettura nelle note' }),
+  )
+
+  expect(onChange).toHaveBeenCalledWith({
+    ...MOTION,
+    entries: { ...MOTION.entries, readingBar: false },
+  })
+})
+
+test('a cursor label typed for the notes goes into the motion', () => {
+  const onChange = renderEditor()
+
+  fireEvent.change(
+    screen.getByRole('textbox', { name: 'Etichetta · Righe delle note' }),
+    { target: { value: 'Apri' } },
+  )
+
+  expect(onChange).toHaveBeenCalledWith({
+    ...MOTION,
+    cursorLabels: { ...MOTION.cursorLabels, note: 'Apri' },
+  })
+})

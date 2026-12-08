@@ -30,6 +30,13 @@ export function toAppearanceKey({ theme, motion }: Appearance): string {
     motion.magnetic.strength,
     motion.cardTilt.pitchDeg,
     motion.cardTilt.yawDeg,
+    motion.entries.titleLines,
+    motion.entries.staggeredLists,
+    motion.entries.readingBar,
+    motion.entries.tocFollowsScroll,
+    motion.cursorLabels.slab,
+    motion.cursorLabels.note,
+    motion.cursorLabels.block,
   ])
 }
 

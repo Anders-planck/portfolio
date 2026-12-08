@@ -43,3 +43,24 @@ test('light and dark force the html theme; system leaves it to the reader', () =
   expect(toHtmlDataThemeFromMode('dark')).toBe('dark')
   expect(toHtmlDataThemeFromMode('system')).toBeUndefined()
 })
+
+test('an entrance switch or a cursor label makes another appearance', () => {
+  const base = createAppearance()
+  const { motion } = base
+  expect(
+    isSameAppearance(
+      base,
+      createAppearance({
+        motion: { entries: { ...motion.entries, readingBar: false } },
+      }),
+    ),
+  ).toBe(false)
+  expect(
+    isSameAppearance(
+      base,
+      createAppearance({
+        motion: { cursorLabels: { ...motion.cursorLabels, note: 'Apri' } },
+      }),
+    ),
+  ).toBe(false)
+})

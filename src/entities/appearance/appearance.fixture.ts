@@ -34,6 +34,13 @@ export function createAppearance(
       },
       magnetic: { radiusPx: 200, strength: 0.35 },
       cardTilt: { pitchDeg: 6, yawDeg: 8 },
+      entries: {
+        titleLines: true,
+        staggeredLists: true,
+        readingBar: true,
+        tocFollowsScroll: true,
+      },
+      cursorLabels: { slab: '', note: '', block: '' },
       ...change.motion,
     },
   }

@@ -30,10 +30,13 @@ export function Block({
   faces,
   readScrollPose,
   settings = DEFAULT_BLOCK_SETTINGS,
+  cursorLabel,
 }: {
   faces: BlockFaces
   readScrollPose?: (() => BlockPose) | undefined
   settings?: BlockSettings
+  /** What the cursor ring says over the Block; the site's own word if not given. */
+  cursorLabel?: string
 }) {
   const { immersive } = useMessages()
   const hintId = useId()
@@ -55,7 +58,7 @@ export function Block({
     'aria-label': immersive.blockLabel,
     'aria-describedby': hintId,
     ...(settings.drag.isEnabled && {
-      'data-cursor': immersive.blockCursorLabel,
+      'data-cursor': cursorLabel ?? immersive.blockCursorLabel,
     }),
   }
 

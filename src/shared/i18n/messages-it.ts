@@ -56,6 +56,7 @@ export const MESSAGES_IT: Messages = {
     blockKeyboardHint:
       'Premi una faccia per portarla davanti; le frecce sinistra e destra girano il blocco.',
     blockCursorLabel: 'Trascina',
+    slabCursorLabel: 'Apri',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>

@@ -57,6 +57,7 @@ export const MESSAGES_DE: Messages = {
     blockKeyboardHint:
       'Drücke eine Seite, um sie nach vorne zu holen; die Pfeiltasten links und rechts drehen den Block.',
     blockCursorLabel: 'Ziehen',
+    slabCursorLabel: 'Öffnen',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>

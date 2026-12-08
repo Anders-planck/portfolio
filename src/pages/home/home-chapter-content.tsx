@@ -12,9 +12,11 @@ import type {
 } from '../../entities/home/home-query-options'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
+import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { Slab } from '../../features/slab/slab'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
+import { useMessages } from '../../shared/i18n/use-messages'
 import { HOME_COPY } from './home-copy'
 
 type SectionOf<Kind extends HomeSection['kind']> = Extract<
@@ -75,6 +77,8 @@ function SlabGallery({
   locale: Locale
 }) {
   const toText = usePlainText()
+  const { immersive } = useMessages()
+  const slabCursorLabel = useCursorLabel('slab', immersive.slabCursorLabel)
   return (
     <Grid columns={2} gap={3} role="list" className="perspective-midrange">
       {section.slabs.map((slab, slabIndex) => (
@@ -85,6 +89,7 @@ function SlabGallery({
             title={toText(slab.title)}
             line={toText(slab.line)}
             colorToken={slab.colorToken}
+            cursorLabel={slabCursorLabel}
           />
         </Stack>
       ))}

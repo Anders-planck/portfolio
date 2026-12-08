@@ -18,6 +18,7 @@ import {
   publishedNotesQueryOptions,
 } from '../../entities/note/note-query-options'
 import { NoteRuns } from '../../entities/note/note-runs'
+import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -37,6 +38,7 @@ import {
 export function NotesPage() {
   const locale = useLocale()
   const { notes } = useMessages()
+  const readCursor = useCursorLabel('note', notes.readCursor)
   const noteListCopy = NOTE_LIST_COPY[locale]
   const { data: cards } = useSuspenseQuery(publishedNotesQueryOptions())
   const [topic, setTopic] = useState<TopicFilter>(ALL_TOPICS)
@@ -97,7 +99,7 @@ export function NotesPage() {
                     <ListItem
                       key={entry.slug}
                       href={toPathnameInLocale(`/note/${entry.slug}`, locale)}
-                      data-cursor={notes.readCursor}
+                      data-cursor={readCursor}
                       label={<NoteRuns runs={entry.title} />}
                       description={<NoteRuns runs={entry.summary} />}
                       startContent={

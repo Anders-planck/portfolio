@@ -63,6 +63,23 @@ export const motionParamsValidator = v.object({
   }),
   /** How far a project card leans toward the pointer, per axis. */
   cardTilt: v.object({ pitchDeg: v.number(), yawDeg: v.number() }),
+  /** Which entrances and scroll aids the site shows; each can be switched off. */
+  entries: v.object({
+    titleLines: v.boolean(),
+    staggeredLists: v.boolean(),
+    readingBar: v.boolean(),
+    tocFollowsScroll: v.boolean(),
+  }),
+  /**
+   * What the cursor ring says over a slab, a note row and the Block. Empty
+   * means the site's own word, which is translated; a word set here is the
+   * same in every language.
+   */
+  cursorLabels: v.object({
+    slab: v.string(),
+    note: v.string(),
+    block: v.string(),
+  }),
 })
 
 export const appearanceValidator = v.object({
@@ -85,6 +102,8 @@ export const storedMotionParamsValidator = v.object({
   cursor: v.optional(motionParamsValidator.fields.cursor),
   magnetic: v.optional(motionParamsValidator.fields.magnetic),
   cardTilt: v.optional(motionParamsValidator.fields.cardTilt),
+  entries: v.optional(motionParamsValidator.fields.entries),
+  cursorLabels: v.optional(motionParamsValidator.fields.cursorLabels),
 })
 
 export const storedAppearanceValidator = v.object({
@@ -118,6 +137,13 @@ export const DEFAULT_APPEARANCE: Appearance = {
     },
     magnetic: { radiusPx: 200, strength: 0.35 },
     cardTilt: { pitchDeg: 6, yawDeg: 8 },
+    entries: {
+      titleLines: true,
+      staggeredLists: true,
+      readingBar: true,
+      tocFollowsScroll: true,
+    },
+    cursorLabels: { slab: '', note: '', block: '' },
   },
 }
 
@@ -137,6 +163,8 @@ export function toAppearance(stored: StoredAppearance): Appearance {
       cursor: stored.motion.cursor ?? defaults.cursor,
       magnetic: stored.motion.magnetic ?? defaults.magnetic,
       cardTilt: stored.motion.cardTilt ?? defaults.cardTilt,
+      entries: stored.motion.entries ?? defaults.entries,
+      cursorLabels: stored.motion.cursorLabels ?? defaults.cursorLabels,
     },
   }
 }
@@ -167,6 +195,8 @@ export const APPEARANCE_LIMITS = {
   magneticStrength: { min: 0, max: 1 },
   cardTiltPitchDeg: { min: 0, max: 20 },
   cardTiltYawDeg: { min: 0, max: 20 },
+  /** Characters of a cursor label: the ring is a few dozen pixels wide. */
+  cursorLabelLength: { min: 0, max: 16 },
 } as const satisfies Record<string, Range>
 
 export const appearanceLimitsValidator = v.object({
@@ -185,6 +215,7 @@ export const appearanceLimitsValidator = v.object({
   magneticStrength: v.object({ min: v.number(), max: v.number() }),
   cardTiltPitchDeg: v.object({ min: v.number(), max: v.number() }),
   cardTiltYawDeg: v.object({ min: v.number(), max: v.number() }),
+  cursorLabelLength: v.object({ min: v.number(), max: v.number() }),
 })
 
 /**

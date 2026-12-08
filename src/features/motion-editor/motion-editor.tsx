@@ -3,7 +3,6 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
-import { Slider } from '@astryxdesign/core/Slider'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
@@ -15,6 +14,8 @@ import type {
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CursorCard } from './cursor-card'
+import { Knob } from './knob'
 import { MotionTokensTable } from './motion-tokens-table'
 
 const COPY = CMS_MOTION_MESSAGES
@@ -22,45 +23,6 @@ const CHARACTERS = ['crisp', 'standard', 'expressive'] as const
 
 function isCharacter(value: string): value is MotionFields['character'] {
   return CHARACTERS.some((character) => character === value)
-}
-
-interface Range {
-  min: number
-  max: number
-}
-
-function Knob({
-  label,
-  description,
-  value,
-  range,
-  step,
-  format,
-  onChange,
-}: {
-  label: string
-  description?: string
-  value: number
-  range: Range
-  step: number
-  format: (value: number) => string
-  onChange: (value: number) => void
-}) {
-  return (
-    <Slider
-      label={label}
-      {...(description === undefined ? {} : { description })}
-      value={value}
-      min={range.min}
-      max={range.max}
-      step={step}
-      valueDisplay="text"
-      formatValue={format}
-      onChange={(next: number) => {
-        onChange(next)
-      }}
-    />
-  )
 }
 
 interface SectionProps {
@@ -110,6 +72,13 @@ function ThemeKnobsCard({ motion, limits, edit }: SectionProps) {
   )
 }
 
+const ENTRY_SWITCHES = [
+  { field: 'titleLines', label: COPY.entryTitleLines },
+  { field: 'staggeredLists', label: COPY.entryStaggeredLists },
+  { field: 'readingBar', label: COPY.entryReadingBar },
+  { field: 'tocFollowsScroll', label: COPY.entryTocFollows },
+] as const
+
 function EntryCard({ motion, limits, edit }: SectionProps) {
   return (
     <CmsCard title={COPY.entrySection}>
@@ -145,66 +114,16 @@ function EntryCard({ motion, limits, edit }: SectionProps) {
           }}
         />
       </Grid>
-    </CmsCard>
-  )
-}
-
-function CursorCard({ motion, limits, edit }: SectionProps) {
-  const { cursor } = motion
-  const editCursor = (change: Partial<MotionFields['cursor']>) => {
-    edit({ cursor: { ...cursor, ...change } })
-  }
-  return (
-    <CmsCard title={COPY.cursorSection}>
-      <Switch
-        label={COPY.cursorEnabled}
-        description={COPY.cursorHint}
-        value={cursor.isEnabled}
-        onChange={(isEnabled) => {
-          editCursor({ isEnabled })
-        }}
-      />
-      <Knob
-        label={COPY.ringInertia}
-        description={COPY.ringInertiaHint}
-        value={cursor.ringInertia}
-        range={limits.ringInertia}
-        step={0.01}
-        format={COPY.inertiaValue}
-        onChange={(ringInertia) => {
-          editCursor({ ringInertia })
-        }}
-      />
-      <Knob
-        label={COPY.ringDiameter}
-        value={cursor.ringDiameterPx}
-        range={limits.ringDiameterPx}
-        step={1}
-        format={COPY.pxValue}
-        onChange={(ringDiameterPx) => {
-          editCursor({ ringDiameterPx })
-        }}
-      />
-      <Knob
-        label={COPY.linkDiameter}
-        value={cursor.linkDiameterPx}
-        range={limits.linkDiameterPx}
-        step={1}
-        format={COPY.pxValue}
-        onChange={(linkDiameterPx) => {
-          editCursor({ linkDiameterPx })
-        }}
-      />
-      <Knob
-        label={COPY.labelDiameter}
-        value={cursor.labelDiameterPx}
-        range={limits.labelDiameterPx}
-        step={1}
-        format={COPY.pxValue}
-        onChange={(labelDiameterPx) => {
-          editCursor({ labelDiameterPx })
-        }}
-      />
+      {ENTRY_SWITCHES.map(({ field, label }) => (
+        <Switch
+          key={field}
+          label={label}
+          value={motion.entries[field]}
+          onChange={(isOn) => {
+            edit({ entries: { ...motion.entries, [field]: isOn } })
+          }}
+        />
+      ))}
     </CmsCard>
   )
 }

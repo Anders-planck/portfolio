@@ -8,6 +8,8 @@ import {
   type NotePage as PublishedNote,
   publishedNoteQueryOptions,
 } from '../../entities/note/note-query-options'
+import { DEFAULT_MOTION_KNOBS } from '../../features/motion/motion-knobs'
+import { MotionSettingsContext } from '../../features/motion/motion-provider'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { NotePage } from './note-page'
 
@@ -65,4 +67,33 @@ test('a note unpublished while open shows the not-found message', async () => {
       name: 'Questa pagina non esiste, o non più.',
     }),
   ).toBeDefined()
+})
+
+test('the reading bar is not drawn when the CMS switches it off', async () => {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(
+    publishedNoteQueryOptions(NOTE_PAGE.slug).queryKey,
+    NOTE_PAGE,
+  )
+  renderAtPath(
+    <MotionSettingsContext
+      value={{
+        mode: 'animated',
+        pointer: 'fine',
+        knobs: { ...DEFAULT_MOTION_KNOBS, isReadingBarOn: false },
+      }}
+    >
+      <NotePage slug={NOTE_PAGE.slug} />
+    </MotionSettingsContext>,
+    '/note/review-agenti',
+    queryClient,
+  )
+
+  expect(
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Cosa cerco nel codice di un agente',
+    }),
+  ).toBeDefined()
+  expect(screen.queryByRole('progressbar')).toBeNull()
 })

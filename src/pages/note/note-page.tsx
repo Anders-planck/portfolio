@@ -12,6 +12,7 @@ import { NoteBody } from '../../entities/note/note-body'
 import { publishedNoteQueryOptions } from '../../entities/note/note-query-options'
 import { NoteRuns } from '../../entities/note/note-runs'
 import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useLocale } from '../../shared/i18n/use-locale'
@@ -35,6 +36,7 @@ export function NotePage({ slug }: { slug: string }) {
   const { data: note } = useSuspenseQuery(publishedNoteQueryOptions(slug))
   const articleRef = useRef<HTMLElement>(null)
   const percentRead = useReadingProgress(articleRef)
+  const { knobs } = useMotionSettings()
   const progressRef = useRef<HTMLElement>(null)
   const progressHeight = useElementHeight(progressRef)
   const picked =
@@ -55,11 +57,13 @@ export function NotePage({ slug }: { slug: string }) {
   return (
     <Stack gap={6} padding={8}>
       <Stack ref={progressRef} className="sticky top-header z-10 bg-body">
-        <ProgressBar
-          label={notePageCopy.progressLabel}
-          value={percentRead}
-          isLabelHidden
-        />
+        {knobs.isReadingBarOn && (
+          <ProgressBar
+            label={notePageCopy.progressLabel}
+            value={percentRead}
+            isLabelHidden
+          />
+        )}
       </Stack>
       <Stack gap={10} className="lg:grid lg:grid-cols-4">
         <Stack
@@ -74,6 +78,8 @@ export function NotePage({ slug }: { slug: string }) {
               label={notePageCopy.outlineLabel}
               items={translation.outline}
               density="compact"
+              // Controlled, and none active, when the CMS turns the follow off.
+              {...(knobs.isTocFollowingOn ? {} : { activeId: '' })}
               // Headings clear the sticky header with their scroll margin
               // (so plain #anchor links land right too); the offset adds the
               // sticky reading bar under it.

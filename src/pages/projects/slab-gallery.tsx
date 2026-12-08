@@ -3,7 +3,9 @@ import { Text } from '@astryxdesign/core/Text'
 import { useEffect, useRef, useState } from 'react'
 
 import type { ProjectColorToken } from '../../entities/project/project-color'
+import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { Slab } from '../../features/slab/slab'
+import { useMessages } from '../../shared/i18n/use-messages'
 import { useImmersiveLayout } from '../../widgets/stage/use-immersive-layout'
 import { driveSlabGallery, type SlabGalleryDrive } from './drive-slab-gallery'
 import { toGalleryScrollLengthInViewports } from './to-slab-gallery-scroll'
@@ -44,6 +46,8 @@ export function SlabGallery({
   toPositionText: (index: string, total: string) => string
 }) {
   const isImmersive = useImmersiveLayout()
+  const { immersive } = useMessages()
+  const slabCursorLabel = useCursorLabel('slab', immersive.slabCursorLabel)
   const sectionRef = useRef<HTMLElement>(null)
   const slabElementsRef = useRef<(HTMLElement | null)[]>([])
   const driveRef = useRef<SlabGalleryDrive | null>(null)
@@ -96,6 +100,7 @@ export function SlabGallery({
                 title={slab.title}
                 line={slab.line}
                 colorToken={slab.colorToken}
+                cursorLabel={slabCursorLabel}
                 details={{
                   kindLabel: slab.kindLabel,
                   year: slab.year,

@@ -17,4 +17,5 @@ export const APPEARANCE_LIMITS: AppearanceLimits = {
   magneticStrength: { min: 0, max: 1 },
   cardTiltPitchDeg: { min: 0, max: 20 },
   cardTiltYawDeg: { min: 0, max: 20 },
+  cursorLabelLength: { min: 0, max: 16 },
 }

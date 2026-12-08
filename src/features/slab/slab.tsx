@@ -34,6 +34,7 @@ export function Slab({
   line,
   colorToken,
   details,
+  cursorLabel,
 }: {
   href: string
   /** The slab's place in its gallery, e.g. "01": a bare ordinal. */
@@ -42,6 +43,8 @@ export function Slab({
   line: string
   colorToken: ProjectColorToken
   details?: SlabDetails
+  /** What the cursor ring says over the slab; no label if not given. */
+  cursorLabel?: string
 }) {
   const descriptionId = useId()
   return (
@@ -49,6 +52,7 @@ export function Slab({
       href={href}
       display="block"
       color="inherit"
+      data-cursor={cursorLabel}
       aria-describedby={details === undefined ? undefined : descriptionId}
       className={`block h-full rounded-inner border border-border p-4 no-underline ${PROJECT_COLOR_CLASSES[colorToken]} transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0 focus-visible:outline-2 focus-visible:outline-primary`}
     >

@@ -1,8 +1,8 @@
 import { AppShell } from '@astryxdesign/core/AppShell'
 import { Banner } from '@astryxdesign/core/Banner'
 import { LinkProvider } from '@astryxdesign/core/Link'
-import { Theme } from '@astryxdesign/core/theme'
 import { Text } from '@astryxdesign/core/Text'
+import { Theme } from '@astryxdesign/core/theme'
 import { Outlet } from '@tanstack/react-router'
 
 import { themes } from '../../astryx-themes'

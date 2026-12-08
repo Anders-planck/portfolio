@@ -5,6 +5,7 @@ import { Block } from '../../features/block/block'
 import type { BlockFaces } from '../../features/block/block-face'
 import type { BlockPose } from '../../features/block/block-pose'
 import type { BlockSettings } from '../../features/block/block-settings'
+import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { ChapterIndex } from './chapter-index'
 import { ChapterNavigation } from './chapter-navigation'
@@ -35,6 +36,7 @@ export function StageScene({
   onGoToAdjacentChapter: (step: number) => number | undefined
 }) {
   const { immersive } = useMessages()
+  const blockCursorLabel = useCursorLabel('block', immersive.blockCursorLabel)
   return (
     <Stack
       direction="horizontal"
@@ -47,6 +49,7 @@ export function StageScene({
           faces={faces}
           readScrollPose={readScrollPose}
           settings={blockSettings}
+          cursorLabel={blockCursorLabel}
         />
         <Stack align="center" gap={4} className="hidden immersive:flex">
           <ChapterNavigation

@@ -72,6 +72,7 @@ export interface Messages {
     blockKeyboardHint: string
     /** The cursor label over the Block. */
     blockCursorLabel: string
+    slabCursorLabel: string
     /** A chapter's eyebrow, e.g. "01 / Discipline". */
     chapterEyebrow: (chapterNumber: string, eyebrow: string) => string
     /** A step of the chapter index, e.g. "01 Discipline". */

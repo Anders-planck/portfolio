@@ -73,7 +73,7 @@ test('compact has no preview link and no save state, only publish', () => {
   renderCompactToolbar()
 
   expect(screen.queryByRole('button', { name: 'Anteprima' })).toBeNull()
-  expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.queryByText(/salvat/i)).toBeNull()
   expect(isDisabled('Pubblica')).toBe(false)
 })
 

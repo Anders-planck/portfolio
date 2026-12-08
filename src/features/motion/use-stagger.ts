@@ -10,10 +10,10 @@ import { useMotionSettings } from './use-motion-settings'
  */
 export function useStagger<Target extends HTMLElement>(): RefCallback<Target> {
   const { mode, knobs } = useMotionSettings()
-  const { entryDistancePx, staggerDelayMs } = knobs
+  const { entryDistancePx, staggerDelayMs, isStaggerOn } = knobs
   return useCallback(
     (element: Target | null) => {
-      if (element === null || mode === 'reduced') {
+      if (element === null || mode === 'reduced' || !isStaggerOn) {
         return undefined
       }
       const staggerTargets = Array.from(element.children).filter(
@@ -24,6 +24,6 @@ export function useStagger<Target extends HTMLElement>(): RefCallback<Target> {
         staggerDelayMs,
       })
     },
-    [mode, entryDistancePx, staggerDelayMs],
+    [mode, entryDistancePx, staggerDelayMs, isStaggerOn],
   )
 }
