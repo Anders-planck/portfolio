@@ -6,11 +6,14 @@ import {
   toPlainTextFromRenderedText,
 } from '../../entities/metric/to-plain-text-from-rendered-text'
 import { projectQueryOptions } from '../../entities/project/project-query-options'
+import { loadDocumentKey } from '../../entities/site-settings/load-document-key'
 import type { Locale } from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 
 /** What a project page's head says. */
 export interface ProjectHeadCopy {
+  /** The project's key, which the address may name by its slug in the language. */
+  key: string
   title: string
   description: string
   /** The project's title, for the owner's `{title}` template. */
@@ -22,15 +25,23 @@ export interface ProjectHeadCopy {
 
 /**
  * For the project loader: the project's page (awaited on the server, so
- * the first paint has it), or the 404 page for a key no shown project has.
+ * the first paint has it), or the 404 page for an address no shown project
+ * has. The address is the project's slug in the page's language or its key
+ * (`loadDocumentKey` moves the key to the slug).
  * Returns the head copy: the SEO fields, else the title and subtitle; the
  * owner's published SEO template applies to what the project does not write.
  */
 export async function loadProjectPage(
   queryClient: QueryClient,
-  key: string,
+  slug: string,
   locale: Locale,
+  searchStr = '',
 ): Promise<ProjectHeadCopy> {
+  const key = await loadDocumentKey(
+    queryClient,
+    { kind: 'project', slug, locale },
+    searchStr,
+  )
   const project = await queryClient.query(projectQueryOptions(key, locale))
   if (project.status === 'missing') {
     return showNotFound()
@@ -42,6 +53,7 @@ export async function loadProjectPage(
   const seoDescription = toText(project.seo.description)
   const subject = toText(project.title)
   return {
+    key,
     title: `${seoTitle === '' ? subject : seoTitle} · ${site.name}`,
     description:
       seoDescription === '' ? toText(project.subtitle) : seoDescription,

@@ -62,6 +62,7 @@ export function toShellHead({
     siteOrigin,
     pathname,
     enabledLocales: settings.enabledLocales,
+    slugs: settings.slugs,
   })
   return { meta: [...sharedMeta, ...address.meta], links: address.links }
 }

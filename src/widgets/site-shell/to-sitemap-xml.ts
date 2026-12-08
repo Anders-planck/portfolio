@@ -1,4 +1,8 @@
 import {
+  type LocalizedSlugs,
+  toPathOfDocument,
+} from '../../entities/site-settings/localized-address'
+import {
   DEFAULT_LOCALE,
   type Locale,
   toPathnameInLocale,
@@ -12,6 +16,8 @@ export interface SitemapEntries {
   sections: readonly SiteSectionKey[]
   projects: readonly string[]
   notes: readonly string[]
+  /** Where a project or note has another address in a language. */
+  slugs: LocalizedSlugs
 }
 
 const XML_ESCAPES: Record<string, string> = {
@@ -29,23 +35,43 @@ function escapeXml(text: string): string {
   )
 }
 
-/** Unprefixed paths of every listed page, home first. */
-function toPaths({ sections, projects, notes }: SitemapEntries): string[] {
+/** The unprefixed path of a listed page in a locale. */
+type PathIn = (locale: Locale) => string
+
+/** Every listed page, home first, as its path in each language. */
+function toPaths({
+  sections,
+  projects,
+  notes,
+  slugs,
+}: SitemapEntries): PathIn[] {
+  const fixed =
+    (path: string): PathIn =>
+    () =>
+      path
   return [
-    '/',
-    ...toVisibleSections(sections).map(({ path }) => path),
-    ...projects.map((key) => `/lavori/${encodeURIComponent(key)}`),
-    ...notes.map((slug) => `/note/${encodeURIComponent(slug)}`),
+    fixed('/'),
+    ...toVisibleSections(sections).map(({ path }) => fixed(path)),
+    ...projects.map(
+      (key): PathIn =>
+        (locale) =>
+          toPathOfDocument(slugs, { kind: 'project', key }, locale),
+    ),
+    ...notes.map(
+      (key): PathIn =>
+        (locale) =>
+          toPathOfDocument(slugs, { kind: 'note', key }, locale),
+    ),
   ]
 }
 
 function toUrlElement(
-  path: string,
+  pathIn: PathIn,
   { canonicalOrigin }: SiteOrigin,
   locales: readonly Locale[],
 ): string {
   const toUrl = (locale: Locale) =>
-    escapeXml(`${canonicalOrigin}${toPathnameInLocale(path, locale)}`)
+    escapeXml(`${canonicalOrigin}${toPathnameInLocale(pathIn(locale), locale)}`)
   const alternates = [
     ...locales.map(
       (locale) =>
@@ -72,7 +98,7 @@ export function toSitemapXml(
 ): string {
   const urls = siteOrigin.isIndexable
     ? toPaths(entries)
-        .map((path) => toUrlElement(path, siteOrigin, entries.locales))
+        .map((pathIn) => toUrlElement(pathIn, siteOrigin, entries.locales))
         .join('\n')
     : ''
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls === '' ? '' : `\n${urls}`}\n</urlset>\n`

@@ -12,11 +12,12 @@ export const Route = createFileRoute('/{-$locale}/lavori/$slug')({
       context.queryClient,
       params.slug,
       toLocaleFromPathname(location.pathname),
+      location.searchStr,
     ),
   head: (context) => toDetailPageHead('project', context),
   component: ProjectRoute,
 })
 
 function ProjectRoute() {
-  return <ProjectPage projectKey={Route.useParams().slug} />
+  return <ProjectPage projectKey={Route.useLoaderData().key} />
 }

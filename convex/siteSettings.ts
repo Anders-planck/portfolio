@@ -51,18 +51,22 @@ export const getPublished = query({
     isCvButtonVisible: v.boolean(),
     enabledLocales: v.array(localeValidator),
     seo: publicSeoValidator,
+    /** Where a project or note has another address in a language. */
+    slugs: servedSlugsValidator,
   }),
   handler: async (ctx, { locales }) => {
     const [locale] = locales
     if (locale === undefined) {
       throw new Error('Site settings need the page locale')
     }
-    const served = toServedSiteSettings(
-      await readPublishedSiteSettings(ctx),
-      locales,
-    )
+    const snapshot = await readPublishedSiteSettings(ctx)
+    const served = toServedSiteSettings(snapshot, locales)
     const images = await readOgImages(ctx, served.seo, locale)
-    return { ...served, seo: toPublicSeo(served.seo, images) }
+    return {
+      ...served,
+      seo: toPublicSeo(served.seo, images),
+      slugs: toServedSlugs(snapshot),
+    }
   },
 })
 
@@ -72,13 +76,6 @@ export const getRedirects = query({
   returns: servedRedirectsValidator,
   handler: async (ctx) =>
     toServedRedirects(await readPublishedSiteSettings(ctx)),
-})
-
-/** The address projects and notes have in each language, where it differs. */
-export const getSlugs = query({
-  args: {},
-  returns: servedSlugsValidator,
-  handler: async (ctx) => toServedSlugs(await readPublishedSiteSettings(ctx)),
 })
 
 /** The locales the site serves, Italian included (also the sitemap's and hreflang's). */

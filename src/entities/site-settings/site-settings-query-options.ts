@@ -29,6 +29,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     note: EMPTY_SEO_ENTRY,
     notFound: EMPTY_SEO_ENTRY,
   },
+  slugs: [],
 }
 
 /**

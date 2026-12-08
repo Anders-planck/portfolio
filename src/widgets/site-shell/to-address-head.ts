@@ -1,9 +1,12 @@
 import {
+  type LocalizedSlugs,
+  toPathnameOfPageInLocale,
+} from '../../entities/site-settings/localized-address'
+import {
   DEFAULT_LOCALE,
   type Locale,
   LOCALES,
   toLocaleFromPathname,
-  toPathnameInLocale,
 } from '../../shared/i18n/locale'
 import type { SiteOrigin } from './site-origin'
 
@@ -36,15 +39,18 @@ export function toAddressHead({
   siteOrigin,
   pathname,
   enabledLocales = LOCALES,
+  slugs = [],
 }: {
   siteOrigin: SiteOrigin
   pathname: string
   /** The locales the site serves; the others are not linked. */
   enabledLocales?: readonly Locale[]
+  /** Where a project or note has another address in a language. */
+  slugs?: LocalizedSlugs
 }): { meta: AddressMeta[]; links: AddressLink[] } {
   const locale = toLocaleFromPathname(pathname)
   const toUrlInLocale = (target: Locale) =>
-    `${siteOrigin.canonicalOrigin}${toPathnameInLocale(pathname, target)}`
+    `${siteOrigin.canonicalOrigin}${toPathnameOfPageInLocale(slugs, pathname, target)}`
   const canonicalUrl = toUrlInLocale(locale)
   return {
     meta: [

@@ -4,11 +4,14 @@ import { notFound } from '@tanstack/react-router'
 import { publishedNoteQueryOptions } from '../../entities/note/note-query-options'
 import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
 import { toPlainTextFromNoteRuns } from '../../entities/note/to-plain-text-from-note-runs'
+import { loadDocumentKey } from '../../entities/site-settings/load-document-key'
 import type { Locale } from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 
 /** What the Nota page's head says: the note's title and summary as text. */
 export interface NoteHeadCopy {
+  /** The note's slug (its address in Italian), which the address may name by its slug in the language. */
+  key: string
   title: string
   description: string
   /** The note's title, for the owner's `{title}` template. */
@@ -22,9 +25,15 @@ export interface NoteHeadCopy {
  */
 export async function loadNotePage(
   queryClient: QueryClient,
-  slug: string,
+  address: string,
   locale: Locale,
+  searchStr = '',
 ): Promise<NoteHeadCopy> {
+  const slug = await loadDocumentKey(
+    queryClient,
+    { kind: 'note', slug: address, locale },
+    searchStr,
+  )
   const note = await queryClient.query(publishedNoteQueryOptions(slug))
   const picked =
     note === null ? null : pickNotePageTranslation(note.translations, locale)
@@ -37,6 +46,7 @@ export async function loadNotePage(
     notes.metricUnavailable,
   )
   return {
+    key: slug,
     title: `${title} · ${site.name}`,
     subject: title,
     description: toPlainTextFromNoteRuns(

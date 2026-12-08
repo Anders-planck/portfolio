@@ -12,11 +12,12 @@ export const Route = createFileRoute('/{-$locale}/note/$slug')({
       context.queryClient,
       params.slug,
       toLocaleFromPathname(location.pathname),
+      location.searchStr,
     ),
   head: (context) => toDetailPageHead('note', context),
   component: NoteRoute,
 })
 
 function NoteRoute() {
-  return <NotePage slug={Route.useParams().slug} />
+  return <NotePage slug={Route.useLoaderData().key} />
 }

@@ -64,6 +64,7 @@ describe('site settings', () => {
       description: '',
       ogImage: null,
     })
+    expect(served.slugs).toEqual([])
     expect(await backend.query(api.siteSettings.getRedirects, {})).toEqual([])
   })
 
@@ -208,12 +209,18 @@ describe('site settings that must not go live', () => {
     })
     const outcome = await publishSettings(backend, blocked.revision)
     expect(outcome.status).toBe('blocked')
-    expect(await backend.query(api.siteSettings.getSlugs, {})).toEqual([])
+    expect(
+      (await backend.query(api.siteSettings.getPublished, { locales: ['it'] }))
+        .slugs,
+    ).toEqual([])
 
     const { revision } = await saveFields(backend, {
       localizedSlugs: [entry],
     })
     await publishSettings(backend, revision)
-    expect(await backend.query(api.siteSettings.getSlugs, {})).toEqual([entry])
+    expect(
+      (await backend.query(api.siteSettings.getPublished, { locales: ['it'] }))
+        .slugs,
+    ).toEqual([entry])
   })
 })

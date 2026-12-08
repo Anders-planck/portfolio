@@ -12,6 +12,7 @@ const ENTRIES = {
   sections: ['projects', 'careerPath'],
   projects: ['bussola'],
   notes: ['agenti & test'],
+  slugs: [{ kind: 'project', key: 'bussola', locale: 'en', slug: 'compass' }],
 } as const
 
 describe('sitemap', () => {
@@ -31,11 +32,16 @@ describe('sitemap', () => {
 
   test('every url carries its hreflang alternates and x-default', () => {
     expect(xml).toContain(
-      '<xhtml:link rel="alternate" hreflang="en" href="https://example.test/en/lavori/bussola"/>',
+      '<xhtml:link rel="alternate" hreflang="en" href="https://example.test/en/lavori/compass"/>',
     )
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://example.test/lavori/bussola"/>',
     )
+  })
+
+  test('a project the owner named in a language is listed under that name there', () => {
+    expect(xml).toContain('<loc>https://example.test/en/lavori/compass</loc>')
+    expect(xml).not.toContain('/en/lavori/bussola')
   })
 
   test('a slug is encoded, then escaped, so it cannot break the document', () => {
