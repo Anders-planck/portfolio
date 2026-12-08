@@ -42,8 +42,8 @@ const GALLERY = {
 /** The fifth slot, out of the gallery, sits in the middle, small and clear. */
 const HIDDEN_SLOT_SCALE = 0.6
 
-/** A scroll position this close under a chapter's start counts as inside it. */
-const CHAPTER_EDGE_TOLERANCE = 1e-4
+/** A scroll position this close under a chapter's start (a few pixels: sections are laid out in whole pixels) counts as inside it. */
+const CHAPTER_EDGE_TOLERANCE = 1e-3
 
 /** A chapter's place on the scroll of the Stage, with the pose it holds. */
 export interface PosedChapter {

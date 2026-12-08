@@ -27,9 +27,11 @@ const VIEWPORT = { width: 1440, height: 900 }
 /**
  * How far above the noise floor (the mockup against a second render of
  * itself: font antialiasing and the masked areas) a chapter may sit, as a
- * share of the frame.
+ * share of the frame. macOS measures 0.01-0.03%; Linux (CI) 0.10%: its
+ * text rasteriser sets the same glyphs a hair differently in the logo, the
+ * counter and the 3D slab text, so the margin is the Linux figure, rounded up.
  */
-const NOISE_MARGIN = 0.0005
+const NOISE_MARGIN = 0.0015
 
 const HEADER_MASK: MaskedArea = { left: 590, top: 24, width: 260, height: 40 }
 const HEADER_END_MASK: MaskedArea = {

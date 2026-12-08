@@ -45,8 +45,10 @@ test('Page Down, Space and the arrows move through chapters without a click', as
 
   await pressAndSettle(page, 'End')
   await expect(findActiveStep(page)).toContainText('Impaginazione')
+  // The last chapter keeps a viewport of its own after its range, so two
+  // pages up are the chapter before it, whatever a page is on this platform.
   await pressAndSettle(page, 'PageUp')
-  await pressAndSettle(page, 'ArrowUp')
+  await pressAndSettle(page, 'PageUp')
   await expect(findActiveStep(page)).toContainText('Ancore')
 })
 
