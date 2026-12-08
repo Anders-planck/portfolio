@@ -7,6 +7,7 @@ import {
   NARROW,
   WIDE,
 } from './immersive-stage.fixture'
+import { waitForFadesToEnd } from './wait-for-fades'
 
 // The Convex webServer runs `seed:publishSeedContent`, which publishes the
 // seed Profile and the four steps once. cms-percorso.spec.ts edits and
@@ -47,6 +48,7 @@ test('the immersive layout turns the Block to a step’s face, with no axe viola
   await findBlock(page).getByRole('button', { name: /Unife/ }).press('Enter')
   await expect(findFrontFace(page)).toContainText('Unife')
 
+  await waitForFadesToEnd(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -72,6 +74,7 @@ test('a narrow screen gets the linear timeline, oldest step first, with no axe v
     STEP_TITLES[2],
     STEP_TITLES[3],
   ])
+  await waitForFadesToEnd(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })

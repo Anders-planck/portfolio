@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
 import { findBlock, NARROW, WIDE } from './immersive-stage.fixture'
+import { waitForFadesToEnd } from './wait-for-fades'
 
 // The Convex webServer seeds the nine projects once (convex/model/projects/
 // seed.ts); the CMS specs only create, move and delete drafts they put back,
@@ -13,21 +14,6 @@ function findSlabs(page: Page) {
   return page
     .getByRole('region', { name: 'Lastre dei lavori' })
     .getByRole('listitem')
-}
-
-// The details of a slab that is not in the middle fade out; axe must not
-// read them half way.
-async function waitForFadesToEnd(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .filter((animation) => animation.playState === 'running').length,
-      ),
-    )
-    .toBe(0)
 }
 
 test('Lavori lists the nine projects as slab links in project order', async ({

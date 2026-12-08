@@ -9,6 +9,7 @@ import {
   openImmersiveDemo,
   WIDE,
 } from './immersive-stage.fixture'
+import { waitForFadesToEnd } from './wait-for-fades'
 
 const CHAPTER_IDS = [
   'apertura',
@@ -104,6 +105,7 @@ test('at 1280×720 nothing overlaps and the scene stays on screen', async ({
 
 test('the immersive layout has no axe violations', async ({ page }) => {
   await openImmersiveDemo(page)
+  await waitForFadesToEnd(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -119,6 +121,7 @@ test('a narrow screen gets the linear layout, with no axe violations', async ({
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(4)
   await expect(findBlock(page)).toHaveCount(0)
   await expect(findChapterIndex(page)).toHaveCount(0)
+  await waitForFadesToEnd(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -139,6 +142,7 @@ test.describe('with reduced motion', () => {
     for (const chapterId of CHAPTER_IDS) {
       await expect(page.locator(`section#${chapterId}`)).toHaveCount(1)
     }
+    await waitForFadesToEnd(page)
     const results = await new AxeBuilder({ page }).analyze()
     expect(results.violations).toEqual([])
   })
