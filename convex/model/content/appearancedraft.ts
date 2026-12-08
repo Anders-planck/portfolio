@@ -1,8 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
-import type { Doc } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { appearanceValidator } from '../appearance'
+import { type Appearance, appearanceValidator, toAppearance } from '../appearance'
 import { findAppearanceProblems } from '../appearanceproblems'
 import { EMPTY_APPEARANCE_FIELDS } from './appearancecollection'
 import type { SnapshotOf } from './snapshot'
@@ -22,7 +21,7 @@ export const appearanceDraftEditValidator = v.object({
 export type AppearanceDraftEdit = Infer<typeof appearanceDraftEditValidator>
 
 /** Whether params keep what saving checks: numbers in range, fonts not huge. */
-function isSavable(appearance: Doc<'appearance'>): boolean {
+function isSavable(appearance: Appearance): boolean {
   const { fonts } = appearance.theme
   return (
     !findAppearanceProblems(appearance).some(
@@ -46,7 +45,7 @@ export async function saveAppearanceDraftEdit(
   savedAt: number,
 ) {
   const appearance = await findOrCreateAppearance(ctx, edit.key, savedAt)
-  if (!isSavable({ ...appearance, ...edit.fields })) {
+  if (!isSavable({ ...toAppearance(appearance), ...edit.fields })) {
     throw new Error('Appearance settings out of their limits')
   }
   const revision = appearance.revision + 1
@@ -76,7 +75,7 @@ export async function readAppearanceDraftSnapshot(
     : {
         collection: 'appearance',
         key: draft.key,
-        fields: { theme: draft.theme, motion: draft.motion },
+        fields: toAppearance(draft),
         content: [],
       }
 }

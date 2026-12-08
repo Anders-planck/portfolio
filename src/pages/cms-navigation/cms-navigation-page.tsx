@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
 import {
@@ -99,17 +100,7 @@ function SiteSettingsWorkspace({
       <CmsPageHeader
         title={COPY.title}
         description={COPY.description}
-        actions={
-          <DraftToolbar
-            isInHeader
-            document={SITE_SETTINGS_DOCUMENT}
-            locale={locale}
-            revision={draft.revision}
-            saveState={saveState}
-            onLocaleChange={onLocaleChange}
-            onRetry={retry}
-          />
-        }
+        actions={<SaveStatus saveState={saveState} onRetry={retry} />}
       />
       <SiteSettingsEditor
         initialFields={draft.fields}
@@ -117,6 +108,15 @@ function SiteSettingsWorkspace({
         limits={limits}
         imageChoices={imageChoices}
         onEdit={queueEdit}
+      />
+      <DraftToolbar
+        isCompact
+        saveState={saveState}
+        document={SITE_SETTINGS_DOCUMENT}
+        locale={locale}
+        revision={draft.revision}
+        onLocaleChange={onLocaleChange}
+        onRetry={retry}
       />
     </VStack>
   )

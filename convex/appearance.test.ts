@@ -137,3 +137,61 @@ test('the editor limits are for the owner only', async () => {
     (await backend.query(api.appearance.getEditorLimits, {})).tempo,
   ).toEqual({ min: 0.75, max: 1.5 })
 })
+
+const OLD_THEME = DARK_APPEARANCE.theme
+
+test('a draft saved before the motion params of ticket 16 reads with their defaults', async () => {
+  const backend = await createOwnerBackend()
+  await backend.run((ctx) =>
+    ctx.db.insert('appearance', {
+      key: KEY,
+      theme: OLD_THEME,
+      // The shape of the first appearance table: tempo and character only.
+      motion: { tempo: 1.2, character: 'crisp' },
+      revision: 3,
+      updatedAt: 1,
+    }),
+  )
+  const { revision } = await saveAppearance(backend, {})
+  expect(revision).toBe(4)
+  const outcome = await backend.mutation(api.content.publish, {
+    selection: [{ collection: 'appearance', key: KEY, revision }],
+    note: '',
+    requestId: crypto.randomUUID(),
+  })
+  expect(outcome.status).toBe('published')
+  expect(await backend.query(api.appearance.getPublished, {})).toEqual({
+    theme: OLD_THEME,
+    motion: {
+      ...DEFAULT_APPEARANCE.motion,
+      tempo: 1.2,
+      character: 'crisp',
+    },
+  })
+})
+
+test('a version stored before the motion params of ticket 16 is served with their defaults', async () => {
+  const backend = await createOwnerBackend()
+  await publishAppearance(backend, DARK_APPEARANCE)
+  await backend.run(async (ctx) => {
+    const version = await ctx.db.query('versions').first()
+    if (version === null) {
+      throw new Error('Expected a published version')
+    }
+    await ctx.db.patch(version._id, {
+      snapshot: {
+        collection: 'appearance',
+        key: KEY,
+        fields: {
+          theme: OLD_THEME,
+          motion: { tempo: 0.9, character: 'standard' },
+        },
+        content: [],
+      },
+    })
+  })
+  expect(await backend.query(api.appearance.getPublished, {})).toEqual({
+    theme: OLD_THEME,
+    motion: { ...DEFAULT_APPEARANCE.motion, tempo: 0.9 },
+  })
+})

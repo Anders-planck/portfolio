@@ -11,6 +11,7 @@ import {
   type EditableAppearanceDraft,
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
+import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { MotionEditor } from '../../features/motion-editor/motion-editor'
 import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
@@ -60,16 +61,7 @@ function MotionWorkspace({
       <CmsPageHeader
         title={COPY.title}
         description={COPY.description}
-        actions={
-          <DraftToolbar
-            isInHeader
-            document={APPEARANCE_DOCUMENT}
-            locale={DEFAULT_LOCALE}
-            revision={draft.revision}
-            saveState={saveState}
-            onRetry={retry}
-          />
-        }
+        actions={<SaveStatus saveState={saveState} onRetry={retry} />}
       />
       <MotionEditor
         initialMotion={draft.fields.motion}
@@ -77,6 +69,14 @@ function MotionWorkspace({
         onChange={(motion) => {
           queueEdit({ fields: { motion } })
         }}
+      />
+      <DraftToolbar
+        isCompact
+        saveState={saveState}
+        document={APPEARANCE_DOCUMENT}
+        locale={DEFAULT_LOCALE}
+        revision={draft.revision}
+        onRetry={retry}
       />
     </VStack>
   )

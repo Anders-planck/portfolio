@@ -13,6 +13,7 @@ import {
 } from '../../entities/project/project-choices-query-options'
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { ProjectColorBadge } from './project-color-badge'
 
 const COPY = CMS_THEME_MESSAGES
 type ColorToken = ProjectChoice['colorToken']
@@ -76,21 +77,23 @@ export function ProjectColorsEditor() {
               key: 'colorToken',
               header: COPY.tokenColumn,
               renderCell: (project) => (
-                <Selector
-                  key={`${project.key}-${project.colorToken}`}
-                  label={COPY.tokenLabel(project.title)}
-                  isLabelHidden
-                  value={project.colorToken}
-                  options={TOKENS.map((token) => ({
-                    value: token,
-                    label: COPY.tokens[token],
-                  }))}
-                  onChange={(value) => {
-                    if (isColorToken(value)) {
-                      void changeColor(project, value)
-                    }
-                  }}
-                />
+                <ProjectColorBadge token={project.colorToken}>
+                  <Selector
+                    key={`${project.key}-${project.colorToken}`}
+                    label={COPY.tokenLabel(project.title)}
+                    isLabelHidden
+                    value={project.colorToken}
+                    options={TOKENS.map((token) => ({
+                      value: token,
+                      label: COPY.tokens[token],
+                    }))}
+                    onChange={(value) => {
+                      if (isColorToken(value)) {
+                        void changeColor(project, value)
+                      }
+                    }}
+                  />
+                </ProjectColorBadge>
               ),
             },
           ]}

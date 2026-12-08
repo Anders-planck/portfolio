@@ -32,13 +32,3 @@
 @theme inline {
   --spacing-header: var(--_app-shell-header-height, 3.25rem);
 }
-
-/*
- * The CMS editors' two-column frame (cms-tema, cms-animazioni and
- * cms-navigazione): the wide column and the narrow one at 1.6 : 1, as in the
- * mockups. Astryx `Grid` only has equal columns, so the ratio is a token the
- * grid uses as `grid-cols-(--cms-split-columns)`.
- */
-@theme {
-  --cms-split-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-}

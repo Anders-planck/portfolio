@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useId } from 'react'
 
 import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
+import { useLineReveal } from '../../features/motion/use-line-reveal'
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { StageChapter } from './stage-chapter'
 
@@ -25,6 +26,7 @@ export function ChapterSection({
 }) {
   const { immersive } = useMessages()
   const headingId = useId()
+  const lineRevealRef = useLineReveal<HTMLHeadingElement>()
   const spacerLengthInViewports = lengthInViewports - 1
   return (
     <Stack
@@ -43,7 +45,11 @@ export function ChapterSection({
             chapter.eyebrow,
           )}
         </Text>
-        <Heading level={chapterIndex === 0 ? 1 : 2} id={headingId}>
+        <Heading
+          level={chapterIndex === 0 ? 1 : 2}
+          id={headingId}
+          ref={lineRevealRef}
+        >
           {chapter.title}
         </Heading>
         {chapter.content}

@@ -55,10 +55,10 @@ test('a document never saved has nothing to preview', () => {
   expect(isDisabled('Anteprima')).toBe(true)
 })
 
-function renderHeaderToolbar(onLocaleChange?: (locale: Locale) => void) {
+function renderCompactToolbar(onLocaleChange?: (locale: Locale) => void) {
   render(
     <DraftToolbar
-      isInHeader
+      isCompact
       document={{ collection: 'siteSettings', key: 'site' }}
       locale="it"
       revision={4}
@@ -69,16 +69,17 @@ function renderHeaderToolbar(onLocaleChange?: (locale: Locale) => void) {
   )
 }
 
-test('in a header there is no preview link, only save state and publish', () => {
-  renderHeaderToolbar()
+test('compact has no preview link and no save state, only publish', () => {
+  renderCompactToolbar()
 
   expect(screen.queryByRole('button', { name: 'Anteprima' })).toBeNull()
+  expect(screen.queryByRole('status')).toBeNull()
   expect(isDisabled('Pubblica')).toBe(false)
 })
 
-test('in a header the locale control switches the language', () => {
+test('compact: the locale control switches the language', () => {
   const onLocaleChange = vi.fn()
-  renderHeaderToolbar(onLocaleChange)
+  renderCompactToolbar(onLocaleChange)
 
   fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
 
@@ -86,7 +87,7 @@ test('in a header the locale control switches the language', () => {
 })
 
 test('without a locale handler there is no locale control', () => {
-  renderHeaderToolbar()
+  renderCompactToolbar()
 
   expect(screen.queryByRole('radio')).toBeNull()
 })

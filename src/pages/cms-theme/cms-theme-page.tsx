@@ -11,6 +11,7 @@ import {
   type EditableAppearanceDraft,
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
+import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { ThemeEditor } from '../../features/theme-editor/theme-editor'
 import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
@@ -63,16 +64,7 @@ function ThemeWorkspace({
       <CmsPageHeader
         title={COPY.title}
         description={COPY.description}
-        actions={
-          <DraftToolbar
-            isInHeader
-            document={APPEARANCE_DOCUMENT}
-            locale={DEFAULT_LOCALE}
-            revision={draft.revision}
-            saveState={saveState}
-            onRetry={retry}
-          />
-        }
+        actions={<SaveStatus saveState={saveState} onRetry={retry} />}
       />
       <ThemeEditor
         initialTheme={draft.fields.theme}
@@ -80,6 +72,14 @@ function ThemeWorkspace({
         onChange={(theme) => {
           queueEdit({ fields: { theme } })
         }}
+      />
+      <DraftToolbar
+        isCompact
+        saveState={saveState}
+        document={APPEARANCE_DOCUMENT}
+        locale={DEFAULT_LOCALE}
+        revision={draft.revision}
+        onRetry={retry}
       />
     </VStack>
   )

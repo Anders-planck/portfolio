@@ -21,6 +21,7 @@ export const CMS_THEME_MESSAGES = {
   scaleSection: 'Scala del testo',
   base: 'Base',
   ratio: 'Rapporto',
+  scaleNote: 'Il CMS usa la scala di default di Astryx (base 14, rapporto 1,2).',
   fontsSection: 'Font',
   fontsHint:
     'Solo il nome della famiglia, senza virgolette né fallback: il sito li aggiunge. Astryx non carica i font.',
@@ -44,6 +45,8 @@ export const CMS_THEME_MESSAGES = {
     orange: 'orange',
     yellow: 'yellow',
   },
+  contrastOk: 'contrasto ok',
+  contrastLow: 'contrasto basso',
   colorsFailed: 'Non riesco a leggere i progetti.',
   colorSaveFailed: 'Colore non salvato: riprova.',
   noProjects: 'Nessun progetto.',
@@ -60,7 +63,7 @@ export const CMS_MOTION_MESSAGES = {
   degValue: (value: number) => `${String(value)}°`,
   title: 'Animazioni e cursore',
   description:
-    'I tempi vengono dai token di movimento di Astryx: cambi due manopole del tema e tutto il sito si adegua. Sotto, i dettagli che sono solo nostri. «Riduci movimento» del lettore vince sempre.',
+    'I tempi vengono dai token di movimento di Astryx: cambi due manopole del tema e tutto il sito si adegua. Sotto, i dettagli che sono solo nostri.',
   themeSection: 'Manopole del tema (Astryx)',
   tempo: 'Tempo',
   tempoHint: 'Scala tutte le durate.',
@@ -96,7 +99,7 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   ...SHARED,
   title: 'Navigazione e SEO',
   description:
-    'Menu, lingue, indirizzi e come il sito appare su Google e quando lo condividi. Le bozze non vengono mai indicizzate.',
+    'Menu, lingue, indirizzi e come il sito appare su Google e quando lo condividi.',
   menuSection: 'Menu principale',
   menuItemColumn: 'Voce',
   menuPathColumn: 'Porta a',

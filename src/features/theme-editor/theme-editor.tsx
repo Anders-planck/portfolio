@@ -16,6 +16,7 @@ import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { ProjectColorsEditor } from './project-colors-editor'
+import { ScalePreview } from './scale-preview'
 
 const COPY = CMS_THEME_MESSAGES
 const FONT_ROLES = ['heading', 'body', 'code'] as const
@@ -60,6 +61,7 @@ function ScaleCard({ theme, limits, edit }: CardProps) {
           }}
         />
       </Grid>
+      <ScalePreview basePx={theme.basePx} ratio={theme.ratio} />
     </CmsCard>
   )
 }

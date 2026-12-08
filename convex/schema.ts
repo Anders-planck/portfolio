@@ -3,7 +3,7 @@ import { v } from 'convex/values'
 
 import { ACTIVITY_TABLES } from './model/activity/tables'
 import { AI_TABLES } from './model/ai/tables'
-import { appearanceValidator } from './model/appearance'
+import { storedAppearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {
   storedMilestoneContentFieldsValidator,
@@ -49,7 +49,7 @@ export default defineSchema({
   /** Appearance draft: the theme and motion params (ADR 0010), one row. */
   appearance: defineTable({
     key: v.string(),
-    ...appearanceValidator.fields,
+    ...storedAppearanceValidator.fields,
     revision: v.number(),
     updatedAt: v.number(),
   }).index('by_key', ['key']),

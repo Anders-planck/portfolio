@@ -11,7 +11,10 @@ import {
   pickNoteContentFields,
   storedNoteContentFieldsValidator,
 } from '../notes/fields'
-import { appearanceFieldsValidator } from './appearancecollection'
+import {
+  appearanceFieldsValidator,
+  storedAppearanceFieldsValidator,
+} from './appearancecollection'
 import { type Locale, localeValidator } from './locales'
 import {
   milestoneContentFieldsValidator,
@@ -150,6 +153,11 @@ export const milestoneShape = toSnapshotShape(
   storedMilestoneContentFieldsValidator.fields,
 )
 // The appearance has no copy: its snapshot holds no locale content.
+export const storedAppearanceShape = toSnapshotShape(
+  'appearance',
+  storedAppearanceFieldsValidator,
+  {},
+)
 export const appearanceShape = toSnapshotShape(
   'appearance',
   appearanceFieldsValidator,

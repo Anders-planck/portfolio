@@ -1,5 +1,6 @@
 import { type Infer, v } from 'convex/values'
 
+import { toAppearance } from '../appearance'
 import { pickNoteContentFields } from '../notes/fields'
 import {
   storedProjectContentFieldsValidator,
@@ -13,12 +14,12 @@ import {
   toSiteSettingsFields,
 } from './sitesettings'
 import {
-  appearanceShape,
   milestoneShape,
   pageShape,
   profileShape,
   sceneShape,
   type Snapshot,
+  storedAppearanceShape,
   storedNoteShape,
   toSnapshotShape,
 } from './snapshot'
@@ -36,7 +37,7 @@ export const storedSnapshotValidator = v.union(
     storedProjectContentFieldsValidator.fields,
   ),
   milestoneShape,
-  appearanceShape,
+  storedAppearanceShape,
   toSnapshotShape(
     'siteSettings',
     storedSiteSettingsFieldsValidator,
@@ -48,6 +49,9 @@ export type StoredSnapshot = Infer<typeof storedSnapshotValidator>
 export function toSnapshotFromStored(stored: StoredSnapshot): Snapshot {
   if (stored.collection === 'siteSettings') {
     return { ...stored, fields: toSiteSettingsFields(stored.fields) }
+  }
+  if (stored.collection === 'appearance') {
+    return { ...stored, fields: toAppearance(stored.fields) }
   }
   if (stored.collection === 'note') {
     return {

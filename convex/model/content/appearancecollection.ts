@@ -1,4 +1,8 @@
-import { appearanceValidator, DEFAULT_APPEARANCE } from '../appearance'
+import {
+  appearanceValidator,
+  DEFAULT_APPEARANCE,
+  storedAppearanceValidator,
+} from '../appearance'
 
 /**
  * Appearance collection: the site's theme and motion, one document
@@ -7,6 +11,9 @@ import { appearanceValidator, DEFAULT_APPEARANCE } from '../appearance'
  */
 
 export const appearanceFieldsValidator = appearanceValidator
+
+/** What storage may hold (see `storedAppearanceValidator`). */
+export const storedAppearanceFieldsValidator = storedAppearanceValidator
 
 export const EMPTY_APPEARANCE_FIELDS = DEFAULT_APPEARANCE
 

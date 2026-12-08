@@ -18,7 +18,7 @@ export function CmsPageHeader({
 }) {
   return (
     <HStack gap={4} align="end" justify="between" wrap="wrap">
-      <VStack gap={1} maxWidth="44rem">
+      <VStack gap={1} className="max-w-176">
         <Heading level={1} weight="bold">
           {title}
         </Heading>

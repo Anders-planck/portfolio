@@ -70,6 +70,28 @@ export const appearanceValidator = v.object({
   motion: motionParamsValidator,
 })
 
+/**
+ * What a stored appearance may hold: documents saved before the motion params
+ * of ticket 16 only have tempo and character, so every later param is
+ * optional in storage (a required one would fail the push on an existing
+ * row) and `toAppearance` fills it from the defaults on every read.
+ */
+export const storedMotionParamsValidator = v.object({
+  tempo: v.number(),
+  character: motionCharacterValidator,
+  entryDistancePx: v.optional(v.number()),
+  staggerDelayMs: v.optional(v.number()),
+  lineDelayMs: v.optional(v.number()),
+  cursor: v.optional(motionParamsValidator.fields.cursor),
+  magnetic: v.optional(motionParamsValidator.fields.magnetic),
+  cardTilt: v.optional(motionParamsValidator.fields.cardTilt),
+})
+
+export const storedAppearanceValidator = v.object({
+  theme: themeParamsValidator,
+  motion: storedMotionParamsValidator,
+})
+
 export type Appearance = Infer<typeof appearanceValidator>
 
 /** What the site renders before anything is published (resolution 11). */
@@ -97,6 +119,26 @@ export const DEFAULT_APPEARANCE: Appearance = {
     magnetic: { radiusPx: 200, strength: 0.35 },
     cardTilt: { pitchDeg: 6, yawDeg: 8 },
   },
+}
+
+export type StoredAppearance = Infer<typeof storedAppearanceValidator>
+
+/** The appearance a stored one stands for: later params default. */
+export function toAppearance(stored: StoredAppearance): Appearance {
+  const defaults = DEFAULT_APPEARANCE.motion
+  return {
+    theme: stored.theme,
+    motion: {
+      tempo: stored.motion.tempo,
+      character: stored.motion.character,
+      entryDistancePx: stored.motion.entryDistancePx ?? defaults.entryDistancePx,
+      staggerDelayMs: stored.motion.staggerDelayMs ?? defaults.staggerDelayMs,
+      lineDelayMs: stored.motion.lineDelayMs ?? defaults.lineDelayMs,
+      cursor: stored.motion.cursor ?? defaults.cursor,
+      magnetic: stored.motion.magnetic ?? defaults.magnetic,
+      cardTilt: stored.motion.cardTilt ?? defaults.cardTilt,
+    },
+  }
 }
 
 export interface Range {
