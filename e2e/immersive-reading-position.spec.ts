@@ -61,8 +61,29 @@ test('crossing 1024px keeps the reader on the chapter they were reading', async 
 
   await page.setViewportSize({ width: 900, height: 720 })
   await expect(heading).toBeInViewport()
+  const linear = await page.evaluate(() => ({
+    y: window.scrollY,
+    sections: Array.from(document.querySelectorAll('section[data-active]')).map(
+      (section) => {
+        const box = section.getBoundingClientRect()
+        return `${String(Math.round(box.top))}+${String(Math.round(box.height))}`
+      },
+    ),
+  }))
   await page.setViewportSize(WIDE)
-  await expect(findActiveStep(page)).toContainText('Ancore')
+  const immersive = await page.evaluate(() => ({
+    y: window.scrollY,
+    sections: Array.from(document.querySelectorAll('section[data-active]')).map(
+      (section) => {
+        const box = section.getBoundingClientRect()
+        return `${String(Math.round(box.top))}+${String(Math.round(box.height))}`
+      },
+    ),
+  }))
+  expect(
+    await findActiveStep(page).textContent(),
+    JSON.stringify({ before: scrollBefore, linear, immersive }),
+  ).toContain('Ancore')
 })
 
 test('the first load of the immersive layout does not shift (CLS < 0.1)', async ({
