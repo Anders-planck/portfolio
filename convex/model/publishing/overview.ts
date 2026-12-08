@@ -6,7 +6,7 @@ import { documentFindingValidator } from '../content/rules'
 import { collectionValidator } from '../content/snapshot'
 import { readGithubToken } from '../env'
 import { readSourcesOverview } from '../metrics/overview'
-import { readPendingChanges } from './pending'
+import { readPendingSummary } from './pending'
 
 /**
  * Panoramica (resolution 15): the last release, the drafts waiting, what
@@ -15,8 +15,6 @@ import { readPendingChanges } from './pending'
  * other screens read, so the overview never says anything they do not.
  */
 
-/** Drafts Panoramica names; Pubblica lists all of them. */
-const DRAFTS_LISTED = 8
 /** Scheduled releases one read counts; far above what one owner schedules. */
 const MAX_SCHEDULED_READ = 50
 
@@ -69,7 +67,7 @@ export async function readOverview(
   ctx: QueryCtx,
   now: number,
 ): Promise<Overview> {
-  const pending = await readPendingChanges(ctx)
+  const pending = await readPendingSummary(ctx)
   const sources = await readSourcesOverview(
     ctx,
     readGithubToken() !== null,
@@ -79,20 +77,13 @@ export async function readOverview(
     lastRelease: await readLastRelease(ctx),
     scheduled: await readScheduled(ctx),
     drafts: {
-      total: pending.documents.length,
-      newCount: pending.documents.filter(({ isNew }) => isNew).length,
-      listed: pending.documents
-        .slice(0, DRAFTS_LISTED)
-        .map(({ collection, key, title, isNew }) => ({
-          collection,
-          key,
-          title,
-          isNew,
-        })),
+      total: pending.total,
+      newCount: pending.newCount,
+      listed: pending.listed,
     },
     draftChecks: {
-      blockCount: countSeverity(pending.findings, 'block'),
-      warnCount: countSeverity(pending.findings, 'warn'),
+      blockCount: pending.blockCount,
+      warnCount: pending.warnCount,
     },
     liveViolations: await readLiveViolations(ctx),
     sources: {
@@ -103,13 +94,6 @@ export async function readOverview(
     },
     ai: { kind: 'not-started' },
   }
-}
-
-function countSeverity(
-  findings: readonly { severity: 'block' | 'warn' }[],
-  severity: 'block' | 'warn',
-) {
-  return findings.filter((finding) => finding.severity === severity).length
 }
 
 function countStatus(
@@ -124,7 +108,9 @@ async function readLastRelease(
 ): Promise<Overview['lastRelease']> {
   const release = await ctx.db
     .query('releases')
-    .withIndex('by_status', (query) => query.eq('status', 'published'))
+    .withIndex('by_status_and_published_at', (query) =>
+      query.eq('status', 'published'),
+    )
     .order('desc')
     .first()
   if (release?.status !== 'published') {

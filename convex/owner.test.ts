@@ -165,7 +165,8 @@ async function publishFirstRelease(backend: AuthBackend) {
     mime: 'image/png',
     objectKey: `media/${UPLOAD.requestId}/bussola-chat.png`,
   })
-  const [version] = await owner.query(api.history.listVersions, PROFILE)
+  const { versions } = await owner.query(api.history.listVersions, PROFILE)
+  const [version] = versions
   await owner.mutation(api.projects.createProject, { key: 'trashed' })
   await owner.mutation(api.projects.deleteProject, { key: 'trashed' })
   const [trashed] = await owner.query(api.trash.listTrash, {})
@@ -324,6 +325,25 @@ describe('GitHub sign-in', () => {
       login: 'someone',
       role: 'owner',
     })
+  })
+
+  test('the first sign-in is logged as one, like every later one', async () => {
+    const backend = createAuthBackend()
+    stubLocalOwnerEnv()
+
+    const userId = await backend.mutation(internal.users.admitGithubUser, {
+      method: githubSignIn(TEST_OWNER_GITHUB_ID),
+    })
+    await backend.mutation(internal.users.readmitGithubUser, {
+      method: githubSignIn(TEST_OWNER_GITHUB_ID),
+      userId,
+    })
+
+    const kinds = await backend.run(async (ctx) =>
+      (await ctx.db.query('activity').take(10)).map(({ entry }) => entry.kind),
+    )
+    // Convex Auth runs `createUser` then (on the next sign-in) `onSignIn`.
+    expect(kinds).toEqual(['signed-in', 'signed-in'])
   })
 
   test('an account off the allowlist is refused and gets no user', async () => {

@@ -46,6 +46,8 @@ export function SessionsPage({
   onRevokeAll,
 }: SessionsPageProps) {
   const [isConfirming, setIsConfirming] = useState(false)
+  // This browser's own session: ending it signs out, so it asks first.
+  const [revoking, setRevoking] = useState<OwnerSession | null>(null)
   const columns: TableColumn<SessionRow>[] = [
     {
       key: 'started',
@@ -71,7 +73,13 @@ export function SessionsPage({
         <Button
           size="sm"
           label={COPY.revokeFor(formatCmsDateTime(session.createdAt))}
-          clickAction={() => onRevoke(session)}
+          clickAction={() => {
+            if (session.isCurrent) {
+              setRevoking(session)
+              return Promise.resolve()
+            }
+            return onRevoke(session)
+          }}
         >
           {COPY.revoke}
         </Button>
@@ -111,17 +119,48 @@ export function SessionsPage({
         }}
       />
       {isConfirming && (
-        <ConfirmDialog
-          title={COPY.revokeAllTitle}
-          description={COPY.revokeAllDescription}
-          confirmLabel={COPY.confirm}
-          cancelLabel={COPY.cancel}
+        <RevokeDialog
+          kind="all"
           onConfirm={onRevokeAll}
           onClose={() => {
             setIsConfirming(false)
           }}
         />
       )}
+      {revoking !== null && (
+        <RevokeDialog
+          kind="current"
+          onConfirm={() => onRevoke(revoking)}
+          onClose={() => {
+            setRevoking(null)
+          }}
+        />
+      )}
     </VStack>
+  )
+}
+
+/** The question before ending every session, or this browser's own. */
+function RevokeDialog({
+  kind,
+  onConfirm,
+  onClose,
+}: {
+  kind: 'all' | 'current'
+  onConfirm: () => Promise<void>
+  onClose: () => void
+}) {
+  const isAll = kind === 'all'
+  return (
+    <ConfirmDialog
+      title={isAll ? COPY.revokeAllTitle : COPY.revokeCurrentTitle}
+      description={
+        isAll ? COPY.revokeAllDescription : COPY.revokeCurrentDescription
+      }
+      confirmLabel={isAll ? COPY.confirm : COPY.revokeCurrentConfirm}
+      cancelLabel={COPY.cancel}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
   )
 }

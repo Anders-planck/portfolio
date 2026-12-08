@@ -71,6 +71,10 @@ export const CMS_AUDIT_MESSAGES = {
     revokeAllTitle: 'Terminare tutte le sessioni?',
     revokeAllDescription:
       'Tutti i browser escono, anche questo: per rientrare accedi di nuovo con GitHub.',
+    revokeCurrentTitle: 'Terminare questa sessione?',
+    revokeCurrentDescription:
+      'È la sessione di questo browser: esci subito. Per rientrare accedi di nuovo con GitHub.',
+    revokeCurrentConfirm: 'Termina questa sessione',
     confirm: 'Termina tutte',
     cancel: 'Annulla',
     failed: 'Non riuscito: riprova.',

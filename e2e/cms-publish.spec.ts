@@ -26,12 +26,35 @@ async function writeNote(page: Page, title: string, slug: string) {
   ).toBeVisible()
 }
 
-test('the owner reviews a note, publishes it, reads its history and takes the site back', async ({
+test('the owner edits, previews, publishes, reads the history and takes the site back', async ({
   ownerPage,
+  context,
 }) => {
   const word = createUniqueWord()
   const title = `Pubblica ${word}`
+  const chapterTitle = `Da Ferrara ${word}.`
   await writeNote(ownerPage, title, `pubblica-${word}`)
+
+  // Anteprima: a chapter edit shows as a draft, with the public site unchanged.
+  await ownerPage.goto('/cms/pagine')
+  await ownerPage
+    .getByRole('region', { name: '04 · Percorso' })
+    .getByLabel('Titolo')
+    .fill(chapterTitle)
+  await expect(
+    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+  ).toBeVisible()
+  await ownerPage.getByRole('button', { name: 'Anteprima' }).click()
+  const [preview] = await Promise.all([
+    context.waitForEvent('page'),
+    ownerPage.getByRole('link', { name: /Apri l’anteprima/ }).click(),
+  ])
+  await expect(
+    preview.getByText(
+      'Stai guardando una bozza: il sito pubblico non è cambiato.',
+    ),
+  ).toBeVisible()
+  await preview.close()
 
   // Pubblica: only this note is chosen, with what changes and the checks.
   await ownerPage.goto('/cms/pubblica')
@@ -40,6 +63,7 @@ test('the owner reviews a note, publishes it, reads its history and takes the si
   ).toBeVisible()
   await ownerPage.getByRole('checkbox', { name: 'Seleziona tutto' }).uncheck()
   await ownerPage.getByRole('checkbox', { name: `Nota · ${title}` }).check()
+  await ownerPage.getByRole('checkbox', { name: /^Pagina · / }).check()
   await ownerPage.getByText(`Cosa cambia in ${title}`).click()
   await expect(
     ownerPage.getByRole('cell', { name: title }).first(),
@@ -93,7 +117,7 @@ test('the owner reviews a note, publishes it, reads its history and takes the si
     ownerPage.getByText(/Sito riportato a com’era dopo il/).first(),
   ).toBeVisible()
   await expect(
-    ownerPage.getByText('Pubblicato 1 documento').first(),
+    ownerPage.getByText('Pubblicati 2 documenti').first(),
   ).toBeVisible()
   await expectNoAxeViolations(ownerPage)
 })

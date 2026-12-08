@@ -66,6 +66,8 @@ test('the versions of a document name the live one and the note of each', () => 
     <VersionsList
       name="Profilo · Anders"
       versions={[version]}
+      hasMore={false}
+      onLoadMore={vi.fn()}
       selectedId={null}
       onSelect={onSelect}
       detail={null}
@@ -77,4 +79,23 @@ test('the versions of a document name the live one and the note of each', () => 
   expect(screen.getByText('4 campi cambiati')).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: /Versione del/ }))
   expect(onSelect).toHaveBeenCalledWith(version)
+})
+
+test('older versions are asked for with a button, shown only when there are more', () => {
+  const onLoadMore = vi.fn()
+  const props = {
+    name: 'Profilo · Anders',
+    versions: [],
+    selectedId: null,
+    onSelect: vi.fn(),
+    detail: null,
+    onLoadMore,
+  }
+  const { rerender } = render(<VersionsList {...props} hasMore={false} />)
+  expect(screen.queryByRole('button', { name: /più vecchie/ })).toBeNull()
+
+  rerender(<VersionsList {...props} hasMore />)
+  fireEvent.click(screen.getByRole('button', { name: /più vecchie/ }))
+
+  expect(onLoadMore).toHaveBeenCalledOnce()
 })

@@ -31,6 +31,22 @@ export interface RollbackDialogProps {
   onClose: () => void
 }
 
+/** What the dialog reports above the buttons, if anything. */
+function toDialogError(
+  previewState: RollbackPreviewState,
+  hasFailed: boolean,
+): string | null {
+  if (hasFailed) return COPY.failed
+  if (previewState.kind === 'failed') return COPY.loadFailed
+  if (
+    previewState.kind === 'ready' &&
+    previewState.preview.kind === 'not-rollbackable'
+  ) {
+    return COPY.notRollbackable
+  }
+  return null
+}
+
 /**
  * Going back to an earlier release: says first what each document does
  * online (back to its old version, back online, offline) and that the rules
@@ -43,6 +59,9 @@ export function RollbackDialog({
   onConfirm,
   onClose,
 }: RollbackDialogProps) {
+  const isNotRollbackable =
+    previewState.kind === 'ready' &&
+    previewState.preview.kind === 'not-rollbackable'
   const effects =
     previewState.kind === 'ready' && previewState.preview.kind === 'effects'
       ? previewState.preview.effects
@@ -53,14 +72,8 @@ export function RollbackDialog({
       description={COPY.description(formatCmsDateTime(release.at))}
       confirmLabel={COPY.confirm}
       cancelLabel={COPY.cancel}
-      error={
-        hasFailed
-          ? COPY.failed
-          : previewState.kind === 'failed'
-            ? COPY.loadFailed
-            : null
-      }
-      isConfirmDisabled={previewState.kind !== 'ready'}
+      error={toDialogError(previewState, hasFailed)}
+      isConfirmDisabled={previewState.kind !== 'ready' || isNotRollbackable}
       onConfirm={onConfirm}
       onClose={onClose}
     >
@@ -71,9 +84,11 @@ export function RollbackDialog({
             {CMS_PUBLISHING_MESSAGES.loading}
           </Text>
         )}
-        {previewState.kind === 'ready' && effects.length === 0 && (
-          <Text color="secondary">{COPY.noEffects}</Text>
-        )}
+        {previewState.kind === 'ready' &&
+          !isNotRollbackable &&
+          effects.length === 0 && (
+            <Text color="secondary">{COPY.noEffects}</Text>
+          )}
         {effects.length > 0 && (
           <List density="compact">
             {effects.map((effect) => (

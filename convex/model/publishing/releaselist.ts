@@ -44,9 +44,17 @@ export async function readReleaseList(ctx: QueryCtx): Promise<ReleaseEntry[]> {
     .query('releases')
     .order('desc')
     .take(RELEASE_PAGE_SIZE)
-  const currentId = releases.find(
-    (release) => release.status === 'published',
-  )?._id
+  // The live one is the last to go live, not the last created: a release
+  // scheduled early is created early but can apply after a later one.
+  const currentId = releases
+    .filter((release) => release.status === 'published')
+    .reduce<Doc<'releases'> | null>(
+      (latest, release) =>
+        latest === null || toReleaseTime(release) >= toReleaseTime(latest)
+          ? release
+          : latest,
+      null,
+    )?._id
   return Promise.all(
     releases.map((release) =>
       toReleaseEntry(ctx, release, release._id === currentId),

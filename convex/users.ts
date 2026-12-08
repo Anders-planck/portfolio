@@ -20,16 +20,24 @@ const githubSignInValidator = v.object({
   profile: vGithubProfile,
 })
 
-/** Convex Auth's `createUser` for GitHub: refuses accounts off the allowlist. */
+/**
+ * Convex Auth's `createUser` for GitHub: refuses accounts off the allowlist.
+ * It runs on the first sign-in only (later ones go through `onSignIn`), so it
+ * logs that one too.
+ */
 export const admitGithubUser = internalMutation({
   args: { method: githubSignInValidator },
   returns: v.id('users'),
-  handler: (ctx, { method }) =>
-    admitOwner(
+  handler: async (ctx, { method }) => {
+    const now = Date.now()
+    const userId = await admitOwner(
       ctx,
       toOwnerProfileFromGithubProfile(method.profile),
-      Date.now(),
-    ),
+      now,
+    )
+    await recordActivity(ctx, { kind: 'signed-in' }, now)
+    return userId
+  },
 })
 
 /**

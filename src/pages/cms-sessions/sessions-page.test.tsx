@@ -53,6 +53,23 @@ test('a session can be ended on its own', () => {
   expect(onRevoke).toHaveBeenCalledWith(OTHER)
 })
 
+test("ending this browser's own session asks first, and only the confirmation does it", async () => {
+  const { onRevoke } = renderPage()
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /Termina la sessione iniziata il 2 dic/,
+    }),
+  )
+  expect(onRevoke).not.toHaveBeenCalled()
+  expect(await screen.findByText('Terminare questa sessione?')).toBeDefined()
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Termina questa sessione' }),
+  )
+  expect(onRevoke).toHaveBeenCalledWith(CURRENT)
+})
+
 test('ending every session asks first, and only the confirmation does it', () => {
   const { onRevokeAll } = renderPage()
 

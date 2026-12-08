@@ -32,6 +32,7 @@ import {
 import { MEDIA_TABLES } from './model/media/tables'
 import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
+import { HISTORY_TABLES } from './model/publishing/tables'
 import { RESERVED_TABLES } from './model/reserved/tables'
 import { RULE_SETTINGS_TABLES } from './model/rules/settings'
 import { TRASH_TABLES } from './model/trash/tables'
@@ -134,7 +135,8 @@ export default defineSchema({
   /** Versions made live together by one publish (or a rollback). */
   releases: defineTable(releaseValidator)
     .index('by_request_id', ['requestId'])
-    .index('by_status', ['status']),
+    .index('by_status', ['status'])
+    .index('by_status_and_published_at', ['status', 'publishedAt']),
 
   /** What the public site reads: the live version of each document. */
   publishedPointers: defineTable({
@@ -164,5 +166,6 @@ export default defineSchema({
 
   // Pubblica's companions: the activity log and the trash of deleted drafts.
   ...ACTIVITY_TABLES,
+  ...HISTORY_TABLES,
   ...TRASH_TABLES,
 })

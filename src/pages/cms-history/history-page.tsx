@@ -17,7 +17,7 @@ export type VersionedDocument = FunctionReturnType<
 >['documents'][number]
 export type VersionEntry = FunctionReturnType<
   typeof api.history.listVersions
->[number]
+>['versions'][number]
 
 const COPY = CMS_PUBLISHING_MESSAGES.history
 

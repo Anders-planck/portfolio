@@ -73,7 +73,7 @@ describe('version history', () => {
       key: 'main',
     })
     expect(
-      versions.map(({ note, isLive, changeCount }) => ({
+      versions.versions.map(({ note, isLive, changeCount }) => ({
         note,
         isLive,
         changeCount,
@@ -82,6 +82,35 @@ describe('version history', () => {
       { note: 'Seconda', isLive: true, changeCount: 1 },
       { note: 'Prima', isLive: false, changeCount: 2 },
     ])
+  })
+})
+
+describe('version detail, paging and restore', () => {
+  test('the oldest version listed is diffed against its real predecessor, and more can be asked for', async () => {
+    const backend = await createOwnerBackend()
+    await saveSubtitle(backend, 'it', 'Uno')
+    await publishCurrentDraft(backend, 'Prima')
+    await saveSubtitle(backend, 'it', 'Due')
+    await publishCurrentDraft(backend, 'Seconda')
+    await saveSubtitle(backend, 'it', 'Tre')
+    await publishCurrentDraft(backend, 'Terza')
+    const profile = { collection: 'profile', key: 'main' } as const
+
+    const page = await backend.query(api.history.listVersions, {
+      ...profile,
+      limit: 2,
+    })
+    const all = await backend.query(api.history.listVersions, profile)
+
+    expect(page.hasMore).toBe(true)
+    expect(page.versions.map(({ note, changeCount }) => [note, changeCount]))
+      // "Seconda" changed one field since "Prima", not the whole document.
+      .toEqual([
+        ['Terza', 1],
+        ['Seconda', 1],
+      ])
+    expect(all.hasMore).toBe(false)
+    expect(all.versions).toHaveLength(3)
   })
 
   test('a version shows what it changed and what restoring it would change in the draft', async () => {
@@ -94,7 +123,7 @@ describe('version history', () => {
       collection: 'profile',
       key: 'main',
     })
-    const first = requireFirst(versions.slice(1))
+    const first = requireFirst(versions.versions.slice(1))
 
     const detail = await backend.query(api.history.getVersionDetail, {
       versionId: first.versionId,
@@ -115,10 +144,12 @@ describe('version history', () => {
     await saveSubtitle(backend, 'it', 'Due')
     await saveSubtitle(backend, 'en', 'Two')
     const first = requireFirst(
-      await backend.query(api.history.listVersions, {
-        collection: 'profile',
-        key: 'main',
-      }),
+      (
+        await backend.query(api.history.listVersions, {
+          collection: 'profile',
+          key: 'main',
+        })
+      ).versions,
     )
 
     const outcome = await backend.mutation(api.history.restore, {

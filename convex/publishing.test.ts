@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api } from './_generated/api'
-import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { api, internal } from './_generated/api'
+import {
+  createAuthBackend,
+  createOwnerBackend,
+  type SignedInBackend,
+  signInAsOwner,
+} from './owner.fixture'
 
 // Synthetic salt and term: real reserved terms never appear in the repo.
 const SALT = 'a-test-salt-that-is-at-least-thirty-two-bytes'
@@ -194,5 +199,64 @@ describe('releases and rollback', () => {
     ).toEqual({ kind: 'not-rollbackable' })
     const releases = await backend.query(api.publishing.listReleases, {})
     expect(releases[0]).toMatchObject({ status: 'scheduled', isCurrent: false })
+  })
+})
+
+describe('the current release is the one that went live last', () => {
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('a release scheduled first but applied after a later one is the current one', async () => {
+    const root = createAuthBackend()
+    const backend = await signInAsOwner(root)
+    await backend.mutation(internal.seed.publishSeedContent, {})
+    const profile = await saveSubtitle(backend, 'Domani')
+    const scheduled = await backend.mutation(api.content.publish, {
+      selection: [
+        { collection: 'profile', key: 'main', revision: profile.revision },
+      ],
+      note: '',
+      requestId: crypto.randomUUID(),
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    const scene = await backend.mutation(api.content.saveDraft, {
+      edit: { collection: 'scene', key: 'home', fields: { size: 'large' } },
+    })
+    const immediate = await backend.mutation(api.content.publish, {
+      selection: [
+        { collection: 'scene', key: 'home', revision: scene.revision },
+      ],
+      note: '',
+      requestId: crypto.randomUUID(),
+    })
+    if (scheduled.status !== 'scheduled' || immediate.status !== 'published') {
+      throw new Error(JSON.stringify([scheduled, immediate]))
+    }
+
+    vi.advanceTimersByTime(ONE_DAY_MS)
+    await root.finishInProgressScheduledFunctions()
+
+    const releases = await backend.query(api.publishing.listReleases, {})
+    expect(
+      releases
+        .filter(({ releaseId }) =>
+          [immediate.releaseId, scheduled.releaseId].includes(releaseId),
+        )
+        .map(({ releaseId, isCurrent }) => [releaseId, isCurrent]),
+    ).toEqual([
+      [immediate.releaseId, false],
+      [scheduled.releaseId, true],
+    ])
+    const overview = await backend.query(api.overview.getOverview, {})
+    expect(overview.lastRelease).toMatchObject({
+      kind: 'release',
+      releaseId: scheduled.releaseId,
+    })
   })
 })

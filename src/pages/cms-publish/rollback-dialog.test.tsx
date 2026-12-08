@@ -90,3 +90,14 @@ test('a site that is already as it was says nothing changes', () => {
 
   expect(screen.getByText('Il sito è già com’era.')).toBeDefined()
 })
+
+test('a release that cannot be rolled back says why and cannot be confirmed', () => {
+  renderDialog({ kind: 'ready', preview: { kind: 'not-rollbackable' } })
+
+  expect(
+    screen.getByText(/Non si può tornare a questa pubblicazione/),
+  ).toBeDefined()
+  expect(isOff(screen.getByRole('button', { name: 'Torna indietro' }))).toBe(
+    true,
+  )
+})

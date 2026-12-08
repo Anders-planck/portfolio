@@ -1,6 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Text } from '@astryxdesign/core/Text'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMutation } from 'convex/react'
 import { useState } from 'react'
 
@@ -20,6 +20,9 @@ const DOCUMENTS_QUERY_OPTIONS = convexQueryOptions(
   api.history.listDocuments,
   {},
 )
+
+/** How many versions one "load more" adds. */
+const VERSIONS_PAGE = 50
 
 /** `/cms/cronologia` on the owner's Convex functions. */
 export function CmsHistoryPage() {
@@ -57,12 +60,16 @@ export function CmsHistoryPage() {
 
 /** The versions of one document, and the detail of the one being looked at. */
 function DocumentVersions({ document }: { document: VersionedDocument }) {
-  const versions = useQuery(
-    convexQueryOptions(api.history.listVersions, {
+  const [limit, setLimit] = useState(VERSIONS_PAGE)
+  const versions = useQuery({
+    ...convexQueryOptions(api.history.listVersions, {
       collection: document.collection,
       key: document.key,
+      limit,
     }),
-  )
+    // Asking for more keeps the list on screen while the longer one loads.
+    placeholderData: keepPreviousData,
+  })
   const [selectedId, setSelectedId] = useState<Id<'versions'> | null>(null)
 
   if (versions.isError) {
@@ -75,13 +82,17 @@ function DocumentVersions({ document }: { document: VersionedDocument }) {
       </Text>
     )
   }
-  const selectedVersion = versions.data.find(
+  const selectedVersion = versions.data.versions.find(
     (version) => version.versionId === selectedId,
   )
   return (
     <VersionsList
       name={toVersionedDocumentName(document)}
-      versions={versions.data}
+      versions={versions.data.versions}
+      hasMore={versions.data.hasMore}
+      onLoadMore={() => {
+        setLimit((current) => current + VERSIONS_PAGE)
+      }}
       selectedId={selectedId}
       onSelect={(version) => {
         setSelectedId(version.versionId)

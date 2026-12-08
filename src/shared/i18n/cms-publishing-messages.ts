@@ -110,6 +110,8 @@ export const CMS_PUBLISHING_MESSAGES = {
       confirm: 'Torna indietro',
       cancel: 'Annulla',
       loadFailed: 'Non riesco a calcolare cosa cambierebbe.',
+      notRollbackable:
+        'Non si può tornare a questa pubblicazione: non ha una versione da rimettere online.',
       done: 'Il sito è tornato indietro.',
       failed: 'Non riuscito: riprova.',
       violationsAfter: (count: string) =>
@@ -142,6 +144,7 @@ export const CMS_PUBLISHING_MESSAGES = {
       noNote: 'senza nota',
       changes: (count: string) => `${count} campi cambiati`,
       show: (when: string) => `Versione del ${when}`,
+      loadMore: 'Mostra versioni più vecchie',
     },
     detail: {
       title: (when: string) => `Versione del ${when}`,

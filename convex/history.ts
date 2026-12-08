@@ -4,6 +4,8 @@ import { mutation, query } from './_generated/server'
 import { documentRefValidator } from './model/content/snapshot'
 import { requireOwner } from './model/owner'
 import {
+  MAX_VERSIONS_ASKED,
+  MAX_VERSIONS_LISTED,
   readDocumentVersions,
   readVersionDetail,
   readVersionedDocuments,
@@ -11,7 +13,7 @@ import {
   restoreVersion,
   versionDetailValidator,
   versionedDocumentsValidator,
-  versionEntryValidator,
+  versionListValidator,
 } from './model/publishing/history'
 
 /**
@@ -19,6 +21,11 @@ import {
  * and restoring a version into the draft (story 44). Past versions are never
  * changed (ADR 0003); a restore only writes the draft.
  */
+
+/** The limit the client asked for, kept within what one read may list. */
+function toVersionLimit(limit: number | undefined) {
+  return Math.min(Math.max(limit ?? MAX_VERSIONS_LISTED, 1), MAX_VERSIONS_ASKED)
+}
 
 export const listDocuments = query({
   args: {},
@@ -30,11 +37,15 @@ export const listDocuments = query({
 })
 
 export const listVersions = query({
-  args: documentRefValidator.fields,
-  returns: v.array(versionEntryValidator),
-  handler: async (ctx, ref) => {
+  args: {
+    ...documentRefValidator.fields,
+    /** How many of the newest versions to list; "load more" asks for more. */
+    limit: v.optional(v.number()),
+  },
+  returns: versionListValidator,
+  handler: async (ctx, { limit, ...ref }) => {
     await requireOwner(ctx)
-    return readDocumentVersions(ctx, ref)
+    return readDocumentVersions(ctx, ref, toVersionLimit(limit))
   },
 })
 

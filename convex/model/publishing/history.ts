@@ -12,7 +12,6 @@ import {
 } from '../content/snapshot'
 import { fieldChangeValidator, toFieldChanges } from './diff'
 import { restoreDraftFromSnapshot } from './restoredraft'
-import { toDocumentTitle } from './title'
 
 /**
  * Version history (story 44): every document that was ever published, its
@@ -21,8 +20,10 @@ import { toDocumentTitle } from './title'
 
 /** Versions of one document one read lists, newest first. */
 export const MAX_VERSIONS_LISTED = 50
-/** Versions one read scans to find the documents that have history. */
-const MAX_VERSIONS_SCANNED = 1000
+/** The most versions one read may be asked to list. */
+export const MAX_VERSIONS_ASKED = 500
+/** Documents one read of Cronologia lists (the light rows, newest first). */
+const MAX_DOCUMENTS_LISTED = 100
 /** Releases one read scans to name the release a version went out in. */
 const MAX_RELEASES_SCANNED = 200
 
@@ -74,45 +75,46 @@ export const versionedDocumentsValidator = v.object({
 export async function readVersionedDocuments(
   ctx: QueryCtx,
 ): Promise<Infer<typeof versionedDocumentsValidator>> {
-  const scanned = await ctx.db
-    .query('versions')
+  const rows = await ctx.db
+    .query('versionedDocuments')
+    .withIndex('by_last_version_at')
     .order('desc')
-    .take(MAX_VERSIONS_SCANNED + 1)
-  const versions = scanned.slice(0, MAX_VERSIONS_SCANNED)
-  const latest = new Map<string, { version: Doc<'versions'>; count: number }>()
-  for (const version of versions) {
-    const path = `${version.collection}/${version.key}`
-    const seen = latest.get(path)
-    latest.set(path, {
-      version:
-        seen === undefined || seen.version.createdAt <= version.createdAt
-          ? version
-          : seen.version,
-      count: (seen?.count ?? 0) + 1,
-    })
+    .take(MAX_DOCUMENTS_LISTED + 1)
+  return {
+    documents: rows
+      .slice(0, MAX_DOCUMENTS_LISTED)
+      .map(({ collection, key, title, versionCount, lastVersionAt }) => ({
+        collection,
+        key,
+        title,
+        versionCount,
+        lastVersionAt,
+      })),
+    isTruncated: rows.length > MAX_DOCUMENTS_LISTED,
   }
-  const documents = [...latest.values()]
-    .map(({ version, count }) => ({
-      collection: version.collection,
-      key: version.key,
-      title: toDocumentTitle(toSnapshotFromStored(version.snapshot)),
-      versionCount: count,
-      lastVersionAt: version.createdAt,
-    }))
-    .sort((first, second) => second.lastVersionAt - first.lastVersionAt)
-  return { documents, isTruncated: scanned.length > MAX_VERSIONS_SCANNED }
 }
 
-/** One document's versions, newest first. */
+export const versionListValidator = v.object({
+  versions: v.array(versionEntryValidator),
+  /** There are older versions than the ones listed. */
+  hasMore: v.boolean(),
+})
+
+/**
+ * One document's newest `limit` versions, newest first. One more is read
+ * only to diff the oldest listed against its real predecessor.
+ */
 export async function readDocumentVersions(
   ctx: QueryCtx,
   ref: DocumentRef,
-): Promise<VersionEntry[]> {
-  const versions = await readVersionsOf(ctx, ref)
+  limit: number = MAX_VERSIONS_LISTED,
+): Promise<Infer<typeof versionListValidator>> {
+  const read = await readVersionsOf(ctx, ref, limit + 1)
+  const versions = read.slice(0, limit)
   const pointer = await findPublishedPointer(ctx, ref)
   const notes = await readReleaseNotesByVersion(ctx)
-  return versions.map((version, index) => {
-    const previous = versions[index + 1] ?? null
+  const entries = versions.map((version, index) => {
+    const previous = read[index + 1] ?? null
     return {
       versionId: version._id,
       createdAt: version.createdAt,
@@ -124,6 +126,7 @@ export async function readDocumentVersions(
       ).length,
     }
   })
+  return { versions: entries, hasMore: read.length > limit }
 }
 
 /** What a version changed, and what restoring it would change in the draft. */
@@ -136,9 +139,7 @@ export async function readVersionDetail(
     return { kind: 'not-found' }
   }
   const { collection, key } = version
-  const versions = await readVersionsOf(ctx, { collection, key })
-  const index = versions.findIndex(({ _id }) => _id === versionId)
-  const previous = index === -1 ? null : (versions[index + 1] ?? null)
+  const previous = await readVersionBefore(ctx, version)
   const snapshot = toSnapshotFromStored(version.snapshot)
   const draft = await readDraftSnapshot(ctx, { collection, key })
   return {
@@ -177,14 +178,32 @@ export async function restoreVersion(
   return { kind: 'restored' }
 }
 
-function readVersionsOf(ctx: QueryCtx, { collection, key }: DocumentRef) {
+/** The version of the same document made just before this one, if any. */
+function readVersionBefore(ctx: QueryCtx, version: Doc<'versions'>) {
+  return ctx.db
+    .query('versions')
+    .withIndex('by_collection_and_key', (query) =>
+      query
+        .eq('collection', version.collection)
+        .eq('key', version.key)
+        .lt('_creationTime', version._creationTime),
+    )
+    .order('desc')
+    .first()
+}
+
+function readVersionsOf(
+  ctx: QueryCtx,
+  { collection, key }: DocumentRef,
+  count: number,
+) {
   return ctx.db
     .query('versions')
     .withIndex('by_collection_and_key', (query) =>
       query.eq('collection', collection).eq('key', key),
     )
     .order('desc')
-    .take(MAX_VERSIONS_LISTED)
+    .take(count)
 }
 
 /** The note of the publish each version went out in (rollbacks restate old versions). */

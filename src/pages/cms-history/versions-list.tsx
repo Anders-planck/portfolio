@@ -21,6 +21,9 @@ export interface VersionsListProps {
   /** The document's name, for the heading. */
   name: string
   versions: readonly VersionEntry[]
+  /** There are older versions than the ones listed. */
+  hasMore: boolean
+  onLoadMore: () => void
   selectedId: string | null
   onSelect: (version: VersionEntry) => void
   /** The chosen version's detail (it reads its own data). */
@@ -31,6 +34,8 @@ export interface VersionsListProps {
 export function VersionsList({
   name,
   versions,
+  hasMore,
+  onLoadMore,
   selectedId,
   onSelect,
   detail,
@@ -84,6 +89,17 @@ export function VersionsList({
         idKey="id"
         emptyState={<Text color="secondary">{COPY.empty}</Text>}
       />
+      {hasMore && (
+        <Button
+          size="sm"
+          variant="secondary"
+          label={COPY.loadMore}
+          clickAction={() => {
+            onLoadMore()
+            return Promise.resolve()
+          }}
+        />
+      )}
       {selectedId !== null && detail}
     </VStack>
   )
