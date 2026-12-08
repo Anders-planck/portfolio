@@ -106,7 +106,6 @@ export async function prepareRun(
     : refuse('budget-exceeded')
 }
 
-/** Schedules the action for one try of a row; what an older try reports is ignored. */
 /**
  * A run the owner cancelled may not have reported yet; a retry replaces it,
  * so it is charged now for what it wrote (its late report is then ignored).
@@ -126,6 +125,7 @@ async function settleUnreportedRun(
   return settleRun(ctx, { row, usage }, now)
 }
 
+/** Schedules the action for one try of a row; what an older try reports is ignored. */
 function scheduleRun(
   ctx: MutationCtx,
   run: { suggestionId: Id<'aiSuggestions'>; attempt: number },

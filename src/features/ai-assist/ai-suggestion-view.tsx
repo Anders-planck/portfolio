@@ -150,6 +150,11 @@ function ReadyActions({
   )
 }
 
+/** A translation and an alt are still the owner's to read after they are accepted. */
+function isModeNeedingReview(mode: AiSuggestion['mode']): boolean {
+  return mode === 'translate' || mode === 'alt-text'
+}
+
 /** Where an accepted text is: in the field, still waiting for it, or changed since. */
 type AcceptedPlace = 'applied' | 'waiting' | 'touched'
 
@@ -241,9 +246,7 @@ function SuggestionBody({
         <VStack gap={2}>
           <Proposal suggestion={suggestion} />
           <AcceptedActions
-            needsReview={
-              suggestion.mode === 'translate' || suggestion.mode === 'alt-text'
-            }
+            needsReview={isModeNeedingReview(suggestion.mode)}
             place={toAcceptedPlace(suggestion, currentText)}
             onUndo={onUndo}
             onApplyAccepted={onApplyAccepted}

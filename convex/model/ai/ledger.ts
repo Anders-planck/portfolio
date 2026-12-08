@@ -8,7 +8,7 @@ import { toMonthStartMs } from './cost'
  */
 
 export interface LedgerTotals {
-  /** What this month's finished runs cost. */
+  /** What this month's finished runs cost: an estimate from the tokens reported. */
   spentUsd: number
   /** The worst case of runs that are going, set aside from the budget. */
   reservedUsd: number
