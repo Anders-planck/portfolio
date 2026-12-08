@@ -66,6 +66,10 @@ const RULES = [
   'Answer with a JSON object: "text" is the proposal, "rationale" is one or two sentences in Italian saying what you changed and why.',
 ]
 
+/** An image run has no text of its own to start from: the message asks. */
+const IMAGE_REQUEST =
+  'Write the alt text for the attached image. The text below, if any, is its current alt text.'
+
 export function buildPrompt(input: PromptInput): Prompt {
   const { mode, locale, source, glossary } = input
   const { task, maxLength } = AI_MODE_SPECS[mode]
@@ -81,5 +85,9 @@ export function buildPrompt(input: PromptInput): Prompt {
   const system = [...RULES, task, language, ...limit, ...glossaryLines].join(
     '\n',
   )
-  return { system, user: `<text>\n${source}\n</text>` }
+  const text = `<text>\n${source}\n</text>`
+  return {
+    system,
+    user: mode === 'alt-text' ? `${IMAGE_REQUEST}\n${text}` : text,
+  }
 }

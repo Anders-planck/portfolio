@@ -6,13 +6,11 @@ import { Token } from '@astryxdesign/core/Token'
 import { useEffect, useState } from 'react'
 
 import { AI_ASSIST_MESSAGES, toModelLabel } from './ai-assist-messages'
-import type {
-  AiCommands,
-  AiDecisionOutcome,
-  AiStartOutcome,
-  AiSuggestion,
-} from './ai-assist-types'
-import { attempt, Proposal, RejectForm, toCostLabel } from './ai-proposal-parts'
+import type { AiCommands, AiSuggestion } from './ai-assist-types'
+import { runOrNotify, toDecisionNotice, toStartNotice } from './ai-notices'
+import { Proposal } from './ai-proposal'
+import { RejectForm } from './ai-reject-form'
+import { toCostLabel } from './to-cost-label'
 
 const COPY = AI_ASSIST_MESSAGES
 
@@ -26,12 +24,57 @@ export interface AiSuggestionViewProps {
   onNotice: (notice: string) => void
 }
 
-function toStartNotice(outcome: AiStartOutcome) {
-  return outcome.kind === 'refused' ? COPY.start[outcome.reason] : ''
+/** What the owner can do with a suggestion; each one says how it went. */
+interface SuggestionHandlers {
+  onCancel: () => Promise<void>
+  onAccept: () => Promise<void>
+  onReject: (reason: string) => Promise<void>
+  onRegenerate: () => Promise<void>
+  onUndo: () => Promise<void>
+  onRetry: () => Promise<void>
 }
 
-function toDecisionNotice(outcome: AiDecisionOutcome) {
-  return outcome.kind === 'refused' ? COPY.decision[outcome.reason] : ''
+function useSuggestionHandlers({
+  suggestion,
+  commands,
+  onApply,
+  onNotice,
+}: AiSuggestionViewProps): SuggestionHandlers {
+  const { id } = suggestion
+  return {
+    onCancel: () =>
+      runOrNotify(onNotice, async () => {
+        await commands.cancel(id)
+      }),
+    onAccept: () =>
+      runOrNotify(onNotice, async () => {
+        const outcome = await commands.accept(id)
+        onNotice(toDecisionNotice(outcome))
+        if (outcome.kind === 'done') {
+          onApply(suggestion.after)
+        }
+      }),
+    onReject: (reason) =>
+      runOrNotify(onNotice, async () => {
+        onNotice(toDecisionNotice(await commands.reject(id, reason)))
+      }),
+    onRegenerate: () =>
+      runOrNotify(onNotice, async () => {
+        onNotice(toStartNotice(await commands.start(suggestion.mode)))
+      }),
+    onUndo: () =>
+      runOrNotify(onNotice, async () => {
+        const outcome = await commands.undo(id)
+        onNotice(toDecisionNotice(outcome))
+        if (outcome.kind === 'done') {
+          onApply(suggestion.before)
+        }
+      }),
+    onRetry: () =>
+      runOrNotify(onNotice, async () => {
+        onNotice(toStartNotice(await commands.retry(id)))
+      }),
+  }
 }
 
 function toFailureText(failure: AiSuggestion['failure']) {
@@ -42,36 +85,25 @@ function toFailureText(failure: AiSuggestion['failure']) {
 
 /** The decision on a proposal that is ready. */
 function ReadyActions({
-  suggestion,
-  currentText,
-  commands,
-  onApply,
-  onNotice,
-}: AiSuggestionViewProps) {
+  isStale,
+  onAccept,
+  onReject,
+  onRegenerate,
+}: {
+  /** The text changed after the proposal was made. */
+  isStale: boolean
+  onAccept: () => Promise<void>
+  onReject: (reason: string) => Promise<void>
+  onRegenerate: () => Promise<void>
+}) {
   const [isRejecting, setIsRejecting] = useState(false)
-  const isStale = currentText !== suggestion.before
-  const accept = () =>
-    attempt(onNotice, async () => {
-      const outcome = await commands.accept(suggestion.id)
-      onNotice(toDecisionNotice(outcome))
-      if (outcome.kind === 'done') {
-        onApply(suggestion.after)
-      }
-    })
-  const reject = (reason: string) =>
-    attempt(onNotice, async () => {
-      const outcome = await commands.reject(suggestion.id, reason)
-      onNotice(toDecisionNotice(outcome))
-      setIsRejecting(outcome.kind === 'refused')
-    })
-  const regenerate = () =>
-    attempt(onNotice, async () => {
-      onNotice(toStartNotice(await commands.start(suggestion.mode)))
-    })
   if (isRejecting) {
     return (
       <RejectForm
-        onConfirm={reject}
+        onConfirm={async (reason) => {
+          await onReject(reason)
+          setIsRejecting(false)
+        }}
         onKeep={() => {
           setIsRejecting(false)
         }}
@@ -91,7 +123,7 @@ function ReadyActions({
           variant="primary"
           label={COPY.accept}
           isDisabled={isStale}
-          clickAction={accept}
+          clickAction={onAccept}
         />
         <Button
           size="sm"
@@ -100,23 +132,26 @@ function ReadyActions({
             setIsRejecting(true)
           }}
         />
-        <Button size="sm" label={COPY.regenerate} clickAction={regenerate} />
+        <Button size="sm" label={COPY.regenerate} clickAction={onRegenerate} />
       </HStack>
     </VStack>
   )
 }
 
 function AcceptedActions({
-  suggestion,
-  currentText,
-  commands,
-  onApply,
-  onNotice,
-}: AiSuggestionViewProps) {
-  const isTouched = currentText !== suggestion.after
+  needsReview,
+  isTouched,
+  onUndo,
+}: {
+  /** The owner still has to read the text (a translation, an alt). */
+  needsReview: boolean
+  /** The owner changed the text since it was accepted. */
+  isTouched: boolean
+  onUndo: () => Promise<void>
+}) {
   return (
     <HStack gap={2} wrap="wrap" align="center">
-      {suggestion.mode === 'translate' || suggestion.mode === 'alt-text' ? (
+      {needsReview ? (
         <Text type="supporting" color="secondary">
           {COPY.reviewHint}
         </Text>
@@ -125,43 +160,26 @@ function AcceptedActions({
         size="sm"
         label={COPY.undo}
         isDisabled={isTouched}
-        clickAction={() =>
-          attempt(onNotice, async () => {
-            const outcome = await commands.undo(suggestion.id)
-            onNotice(toDecisionNotice(outcome))
-            if (outcome.kind === 'done') {
-              onApply(suggestion.before)
-            }
-          })
-        }
+        clickAction={onUndo}
       />
     </HStack>
   )
 }
 
-function RetryAction({
-  onRetry,
-  onNotice,
-}: {
-  onRetry: () => Promise<AiStartOutcome>
-  onNotice: (notice: string) => void
-}) {
-  return (
-    <Button
-      size="sm"
-      label={COPY.retry}
-      clickAction={() =>
-        attempt(onNotice, async () => {
-          onNotice(toStartNotice(await onRetry()))
-        })
-      }
-    />
-  )
+function RetryAction({ onRetry }: { onRetry: () => Promise<void> }) {
+  return <Button size="sm" label={COPY.retry} clickAction={onRetry} />
 }
 
 /** What the owner sees of one suggestion, by where it is. */
-function SuggestionBody(props: AiSuggestionViewProps) {
-  const { suggestion, commands, onNotice } = props
+function SuggestionBody({
+  suggestion,
+  currentText,
+  handlers,
+}: {
+  suggestion: AiSuggestion
+  currentText: string
+  handlers: SuggestionHandlers
+}) {
   switch (suggestion.status) {
     case 'running':
       return (
@@ -170,11 +188,7 @@ function SuggestionBody(props: AiSuggestionViewProps) {
           <Button
             size="sm"
             label={COPY.cancel}
-            clickAction={() =>
-              attempt(onNotice, async () => {
-                await commands.cancel(suggestion.id)
-              })
-            }
+            clickAction={handlers.onCancel}
           />
         </VStack>
       )
@@ -183,11 +197,10 @@ function SuggestionBody(props: AiSuggestionViewProps) {
         <VStack gap={3}>
           <Proposal suggestion={suggestion} />
           <ReadyActions
-            suggestion={suggestion}
-            currentText={props.currentText}
-            commands={commands}
-            onApply={props.onApply}
-            onNotice={onNotice}
+            isStale={currentText !== suggestion.before}
+            onAccept={handlers.onAccept}
+            onReject={handlers.onReject}
+            onRegenerate={handlers.onRegenerate}
           />
         </VStack>
       )
@@ -196,11 +209,11 @@ function SuggestionBody(props: AiSuggestionViewProps) {
         <VStack gap={2}>
           <Proposal suggestion={suggestion} />
           <AcceptedActions
-            suggestion={suggestion}
-            currentText={props.currentText}
-            commands={commands}
-            onApply={props.onApply}
-            onNotice={onNotice}
+            needsReview={
+              suggestion.mode === 'translate' || suggestion.mode === 'alt-text'
+            }
+            isTouched={currentText !== suggestion.after}
+            onUndo={handlers.onUndo}
           />
         </VStack>
       )
@@ -214,20 +227,14 @@ function SuggestionBody(props: AiSuggestionViewProps) {
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{toFailureText(suggestion.failure)}</Text>
-          <RetryAction
-            onRetry={() => commands.retry(suggestion.id)}
-            onNotice={onNotice}
-          />
+          <RetryAction onRetry={handlers.onRetry} />
         </HStack>
       )
     case 'cancelled':
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{COPY.status.cancelled}</Text>
-          <RetryAction
-            onRetry={() => commands.retry(suggestion.id)}
-            onNotice={onNotice}
-          />
+          <RetryAction onRetry={handlers.onRetry} />
         </HStack>
       )
   }
@@ -255,7 +262,8 @@ function useAnnounceOutcome(suggestion: AiSuggestion) {
 
 /** One suggestion: its state, the text, the model and the cost. */
 export function AiSuggestionView(props: AiSuggestionViewProps) {
-  const { suggestion } = props
+  const { suggestion, currentText } = props
+  const handlers = useSuggestionHandlers(props)
   useAnnounceOutcome(suggestion)
   return (
     <VStack gap={3}>
@@ -269,7 +277,11 @@ export function AiSuggestionView(props: AiSuggestionViewProps) {
         </Text>
       </HStack>
       <Text type="label">{COPY.status[suggestion.status]}</Text>
-      <SuggestionBody {...props} />
+      <SuggestionBody
+        suggestion={suggestion}
+        currentText={currentText}
+        handlers={handlers}
+      />
     </VStack>
   )
 }

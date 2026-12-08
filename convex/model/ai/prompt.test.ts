@@ -82,4 +82,15 @@ describe('the prompt', () => {
 
     expect(system).toContain('155')
   })
+
+  test('an image is asked for in the message itself: its text may be empty', () => {
+    const { user } = buildPrompt({
+      ...base,
+      source: '',
+      mode: 'alt-text',
+      locale: 'it',
+    })
+
+    expect(user).toContain('attached image')
+  })
 })

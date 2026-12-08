@@ -33,16 +33,15 @@ const RUN_TIMEOUT_MS = 120_000
 type RunPlan = Extract<RunInputs, { kind: 'run' }>
 
 function toMessages(plan: RunPlan) {
-  const text = plan.user === '' ? 'Describe the image.' : plan.user
   if (plan.imageUrl === null) {
-    return [{ role: 'user' as const, content: text }]
+    return [{ role: 'user' as const, content: plan.user }]
   }
   return [
     {
       role: 'user' as const,
       content: [
         { type: 'image' as const, image: new URL(plan.imageUrl) },
-        { type: 'text' as const, text },
+        { type: 'text' as const, text: plan.user },
       ],
     },
   ]

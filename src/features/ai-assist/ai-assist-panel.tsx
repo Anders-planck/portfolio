@@ -13,8 +13,9 @@ import type {
   AiStatus,
   AiSuggestion,
 } from './ai-assist-types'
-import { attempt, toCostLabel } from './ai-proposal-parts'
+import { runOrNotify, toStartNotice } from './ai-notices'
 import { AiSuggestionView } from './ai-suggestion-view'
+import { toCostLabel } from './to-cost-label'
 
 const COPY = AI_ASSIST_MESSAGES
 
@@ -84,9 +85,8 @@ export function AiAssistPanel({
     return <Banner status="info" title={COPY.notConfigured} />
   }
   const ask = (mode: AiMode) =>
-    attempt(setNotice, async () => {
-      const outcome = await commands.start(mode)
-      setNotice(outcome.kind === 'refused' ? COPY.start[outcome.reason] : '')
+    runOrNotify(setNotice, async () => {
+      setNotice(toStartNotice(await commands.start(mode)))
     })
   return (
     <Section variant="muted">
