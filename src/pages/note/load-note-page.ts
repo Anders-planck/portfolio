@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
 
 import { publishedNoteQueryOptions } from '../../entities/note/note-query-options'
-import { pickNoteTranslation } from '../../entities/note/pick-note-translation'
+import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
 import { toPlainTextFromNoteRuns } from '../../entities/note/to-plain-text-from-note-runs'
 import type { Locale } from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
@@ -25,7 +25,7 @@ export async function loadNotePage(
 ): Promise<NoteHeadCopy> {
   const note = await queryClient.query(publishedNoteQueryOptions(slug))
   const picked =
-    note === null ? null : pickNoteTranslation(note.translations, locale)
+    note === null ? null : pickNotePageTranslation(note.translations, locale)
   if (picked === null || picked.kind === 'missing') {
     return showNotFound()
   }

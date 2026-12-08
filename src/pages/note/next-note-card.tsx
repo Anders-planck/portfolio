@@ -5,7 +5,7 @@ import { Text } from '@astryxdesign/core/Text'
 
 import type { NotePage } from '../../entities/note/note-query-options'
 import { NoteRuns } from '../../entities/note/note-runs'
-import { pickNoteTranslation } from '../../entities/note/pick-note-translation'
+import { pickNextNoteTranslation } from '../../entities/note/pick-note-translation'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -20,7 +20,7 @@ export function NextNoteCard({
   const locale = useLocale()
   const { notes } = useMessages()
   const notePageCopy = NOTE_PAGE_COPY[locale]
-  const picked = pickNoteTranslation(next.translations, locale)
+  const picked = pickNextNoteTranslation(next.translations, locale)
   if (picked.kind === 'missing') {
     return null
   }

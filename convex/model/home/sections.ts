@@ -1,14 +1,11 @@
+import { isText, type LocalesRead } from '../content/localesread'
 import { sortMilestonesChronologically } from '../content/milestoneorder'
 import type { ChapterSource } from '../content/page'
+import { pickProfileContentFields } from '../content/profile'
 import type { SnapshotOf } from '../content/snapshot'
 import { isSafeHref } from '../notes/inline'
 import { pickProjectContent } from '../projects/pick'
-import {
-  type HomeRendering,
-  type HomeSources,
-  pickFirstTranslation,
-  renderProse,
-} from './sources'
+import { type HomeRendering, type HomeSources, renderProse } from './sources'
 import type {
   HomeFace,
   HomeMilestone,
@@ -28,16 +25,24 @@ export function toHomeFaces(
   scene: SnapshotOf<'scene'>,
   { projects }: HomeSources,
   rendering: HomeRendering,
+  read: LocalesRead,
 ): HomeFace[] {
-  const labels = pickFirstTranslation(scene.content, rendering.locales)
   return scene.fields.faces.map((face) => {
     const project = projects.find((entry) => entry.key === face.projectKey)
     const projectTitle =
       project === undefined
         ? null
         : pickProjectContent(project.content, rendering.locales).content.title
-    const label =
-      labels?.faces.find((entry) => entry.faceKey === face.key)?.label ?? ''
+    // One face at a time: a locale that labelled only some faces shows them.
+    const label = read.pick(
+      scene.content.map(({ locale, faces }) => ({
+        locale,
+        label: faces.find((entry) => entry.faceKey === face.key)?.label ?? '',
+      })),
+      (record) => record.label,
+      isText,
+      '',
+    )
     return {
       key: face.key,
       label: renderProse(label, rendering),
@@ -76,40 +81,64 @@ function toHomeSlabsFromSources(
 function toHomeMilestonesFromSources(
   sources: HomeSources,
   rendering: HomeRendering,
+  read: LocalesRead,
 ): HomeMilestone[] {
-  return sortMilestonesChronologically(sources.milestones).map((milestone) => {
-    const copy = pickFirstTranslation(milestone.content, rendering.locales)
-    return {
-      key: milestone.key,
-      startedOn: milestone.fields.startedOn,
-      endedOn: milestone.fields.endedOn,
-      title: renderProse(copy?.title ?? '', rendering),
-    }
-  })
+  return sortMilestonesChronologically(sources.milestones).map((milestone) => ({
+    key: milestone.key,
+    startedOn: milestone.fields.startedOn,
+    endedOn: milestone.fields.endedOn,
+    title: renderProse(
+      read.pick(milestone.content, (record) => record.title, isText, ''),
+      rendering,
+    ),
+  }))
+}
+
+/** The Profile's copy per locale, with the fields of older records filled in. */
+export function toProfileRecords(profile: SnapshotOf<'profile'>) {
+  return profile.content.map((record) => ({
+    ...pickProfileContentFields(record),
+    locale: record.locale,
+  }))
 }
 
 function toProfileSection(
   profile: SnapshotOf<'profile'>,
   rendering: HomeRendering,
+  read: LocalesRead,
 ): HomeSection {
-  const copy = pickFirstTranslation(profile.content, rendering.locales)
+  const records = toProfileRecords(profile)
   return {
     kind: 'profile',
-    statusLabel: renderProse(copy?.statusLabel ?? '', rendering),
+    statusLabel: renderProse(
+      read.pick(records, (record) => record.statusLabel, isText, ''),
+      rendering,
+    ),
     isAvailable: profile.fields.isAvailable,
-    availabilityLabel: renderProse(copy?.availabilityLabel ?? '', rendering),
+    availabilityLabel: renderProse(
+      read.pick(records, (record) => record.availabilityLabel, isText, ''),
+      rendering,
+    ),
   }
 }
 
 function toContactsSection(
   profile: SnapshotOf<'profile'>,
   rendering: HomeRendering,
+  read: LocalesRead,
 ): HomeSection {
-  const copy = pickFirstTranslation(profile.content, rendering.locales)
   return {
     kind: 'contacts',
     email: profile.fields.email,
-    contactLabel: renderProse(copy?.contactLabel ?? '', rendering),
+    contactLabel: renderProse(
+      read.pick(
+        toProfileRecords(profile),
+        (record) => record.contactLabel,
+        isText,
+        '',
+      ),
+      rendering,
+    ),
     links: profile.fields.links
       .filter((link) => isSafeHref(link.href))
       .map((link) => ({
@@ -126,17 +155,18 @@ export interface SectionInputs {
   profile: SnapshotOf<'profile'>
   faces: HomeFace[]
   points: RenderedText[]
+  read: LocalesRead
 }
 
 /** What a chapter shows under its copy, from the source the owner chose. */
 export function toHomeSection(
   source: ChapterSource,
-  { sources, profile, faces, points }: SectionInputs,
+  { sources, profile, faces, points, read }: SectionInputs,
   rendering: HomeRendering,
 ): HomeSection {
   switch (source) {
     case 'profile':
-      return toProfileSection(profile, rendering)
+      return toProfileSection(profile, rendering, read)
     case 'faces':
       return { kind: 'faces', faces }
     case 'projects':
@@ -149,9 +179,9 @@ export function toHomeSection(
     case 'milestones':
       return {
         kind: 'milestones',
-        milestones: toHomeMilestonesFromSources(sources, rendering),
+        milestones: toHomeMilestonesFromSources(sources, rendering, read),
       }
     case 'contacts':
-      return toContactsSection(profile, rendering)
+      return toContactsSection(profile, rendering, read)
   }
 }

@@ -28,6 +28,7 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `milestone.ts`, `milestoneorder.ts`, `milestonerule.ts` | Milestones (ticket 10): period, face number, per-locale role, note, bullets and tags with their limits and key rule, and their chronological order (`model/percorso/`); the stored validators keep `faceNumber` optional (defaults on read), and `milestonerule.ts` holds the publish rules `milestone-name` (block) and `milestone-face` (warn). |
 | `profiledraft.ts`, `pagedraft.ts`, `scenedraft.ts`, `projectdraft.ts`, `milestonedraft.ts` | Each collection's draft tables: save, read as a snapshot. |
 | `localeedit.ts` | A locale edit to content kept in the draft row (pure). |
+| `localesread.ts` | The field-by-field locale fallback every composer shares (`LocalesRead`): the first asked locale that wrote a field wins, and `shown` is the least preferred locale used. |
 | `editable.ts` | What a CMS editor opens, for every collection. |
 | `snapshot.ts` | Collections, the snapshot of a whole document, its per-locale view. |
 | `drafts.ts` | The entry point to every collection's drafts: save, revision, snapshot, preview. |

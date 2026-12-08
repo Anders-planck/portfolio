@@ -24,22 +24,6 @@ export interface HomeRendering {
   largeNumberStyle: LargeNumberStyle
 }
 
-/**
- * The content of the first asked locale a document has, with that locale
- * (pure). Each document falls back on its own, so an untranslated project
- * shows in Italian on an English page.
- */
-export function pickFirstTranslation<Content extends { locale: Locale }>(
-  records: readonly Content[],
-  locales: readonly Locale[],
-): Content | null {
-  return (
-    locales
-      .map((locale) => records.find((record) => record.locale === locale))
-      .find((record) => record !== undefined) ?? null
-  )
-}
-
 /** Renders the metric references of one prose text in the page locale. */
 export function renderProse(
   text: string,

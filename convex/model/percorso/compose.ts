@@ -1,4 +1,5 @@
 import type { Locale } from '../content/locales'
+import { isList, isText, LocalesRead } from '../content/localesread'
 import {
   type MilestoneContentFields,
   pickMilestoneContentFields,
@@ -15,47 +16,6 @@ export interface PercorsoSources {
   profile: SnapshotOf<'profile'> | null
   milestones: readonly SnapshotOf<'milestone'>[]
 }
-
-/** Where the copy shown came from: the asked locales read, as they are used. */
-class LocalesRead {
-  private readonly used = new Set<Locale>()
-  private readonly asked: readonly Locale[]
-
-  constructor(asked: readonly Locale[]) {
-    this.asked = asked
-  }
-
-  /**
-   * The first asked locale whose record has the field written (a field
-   * saved empty counts as not written, so editing one field of a locale
-   * never blanks the others). Records the locale of what it returns.
-   */
-  pick<LocaleRecord extends { locale: Locale }, FieldValue>(
-    records: readonly LocaleRecord[],
-    read: (record: LocaleRecord) => FieldValue,
-    isWritten: (value: FieldValue) => boolean,
-    empty: FieldValue,
-  ): FieldValue {
-    for (const locale of this.asked) {
-      const record = records.find((entry) => entry.locale === locale)
-      if (record !== undefined && isWritten(read(record))) {
-        this.used.add(locale)
-        return read(record)
-      }
-    }
-    return empty
-  }
-
-  /** The least preferred asked locale that gave something: the one to name. */
-  get shown(): Locale | null {
-    return (
-      [...this.asked].reverse().find((locale) => this.used.has(locale)) ?? null
-    )
-  }
-}
-
-const isText = (text: string) => text.trim() !== ''
-const isList = (list: readonly unknown[]) => list.length > 0
 
 function pickMilestoneCopy(
   records: readonly (MilestoneContentFields & { locale: Locale })[],

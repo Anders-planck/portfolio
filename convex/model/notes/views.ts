@@ -21,7 +21,8 @@ import {
 /**
  * What the site shows of published notes: every translation, rendered in
  * its own locale (metric figures follow the locale), so the page picks the
- * reader's translation or a fallback with the shell's `pickTranslation`.
+ * reader's translation, field by field, or a fallback with the shell's
+ * `pickTranslationFields`.
  */
 
 const runsValidator = v.array(inlineRunValidator)

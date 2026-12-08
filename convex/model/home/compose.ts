@@ -1,3 +1,4 @@
+import { isList, isText, LocalesRead } from '../content/localesread'
 import {
   type ChapterContentFields,
   type ChapterFields,
@@ -6,13 +7,13 @@ import {
 import type { ChapterMotion } from '../content/scene'
 import type { SnapshotOf } from '../content/snapshot'
 import { isSafeHref } from '../notes/inline'
-import { type SectionInputs, toHomeFaces, toHomeSection } from './sections'
 import {
-  type HomeRendering,
-  type HomeSources,
-  pickFirstTranslation,
-  renderProse,
-} from './sources'
+  type SectionInputs,
+  toHomeFaces,
+  toHomeSection,
+  toProfileRecords,
+} from './sections'
+import { type HomeRendering, type HomeSources, renderProse } from './sources'
 import type { HomeChapter, HomeView } from './view'
 
 /** A chapter the scene gives no motion holds the Block still, at full size. */
@@ -40,6 +41,30 @@ export function toBlockPosesFromChapterMotion(
   }))
 }
 
+/** The hero's heading and subtitle, each field from the first locale that wrote it. */
+function pickHeroCopy({
+  profile,
+  read,
+}: Pick<SectionInputs, 'profile' | 'read'>) {
+  const records = toProfileRecords(profile)
+  const firstLine = read.pick(
+    records,
+    (record) => record.titleLine1,
+    isText,
+    '',
+  )
+  const secondLine = read.pick(
+    records,
+    (record) => record.titleLine2,
+    isText,
+    '',
+  )
+  return {
+    title: [firstLine, secondLine].filter(isText).join(' '),
+    subtitle: read.pick(records, (record) => record.subtitle, isText, ''),
+  }
+}
+
 function toHomeChapter(
   chapter: ChapterFields,
   copy: ChapterContentFields,
@@ -50,17 +75,12 @@ function toHomeChapter(
 ): HomeChapter {
   const { blockPose, ...inputs } = context
   const render = (text: string) => renderProse(text, rendering)
-  const hero =
-    chapter.source === 'profile'
-      ? pickFirstTranslation(inputs.profile.content, rendering.locales)
-      : null
+  // The hero's heading and subtitle are the Profile's (one source for them).
+  const hero = chapter.source === 'profile' ? pickHeroCopy(inputs) : null
   return {
     key: chapter.key,
     eyebrow: render(copy.eyebrow),
-    // The hero's heading and subtitle are the Profile's (one source for them).
-    title: render(
-      hero === null ? copy.title : `${hero.titleLine1} ${hero.titleLine2}`,
-    ),
+    title: render(hero === null ? copy.title : hero.title),
     body: render(hero === null ? copy.body : hero.subtitle),
     // An address the publish rules would refuse never reaches the page, even
     // from a draft in preview or a version published before the rule.
@@ -78,50 +98,60 @@ function toHomeChapter(
 }
 
 /**
- * A chapter's copy in the first asked locale that has it (pure): a locale
- * with copy for only some chapters still shows those, and the others fall
- * back chapter by chapter. A chapter no locale has copy for starts empty.
+ * A chapter's copy, one field at a time: eyebrow, title, body, points and
+ * the call-to-action list each come from the first asked locale that wrote
+ * them, so a chapter written in part shows what it has and the rest falls
+ * back. A chapter no asked locale wrote starts empty.
  */
 function pickChapterCopy(
   page: SnapshotOf<'page'>,
   chapterKey: string,
-  { locales }: HomeRendering,
+  read: LocalesRead,
 ): ChapterContentFields {
-  for (const locale of locales) {
-    const copy = page.content
-      .find((record) => record.locale === locale)
-      ?.chapters.find((entry) => entry.chapterKey === chapterKey)
-    if (copy !== undefined) {
-      return copy
-    }
+  const records = page.content.flatMap(({ locale, chapters }) => {
+    const copy = chapters.find((entry) => entry.chapterKey === chapterKey)
+    return copy === undefined ? [] : [{ ...copy, locale }]
+  })
+  const empty = toEmptyChapterContent(chapterKey)
+  return {
+    chapterKey,
+    eyebrow: read.pick(
+      records,
+      (record) => record.eyebrow,
+      isText,
+      empty.eyebrow,
+    ),
+    title: read.pick(records, (record) => record.title, isText, empty.title),
+    body: read.pick(records, (record) => record.body, isText, empty.body),
+    points: read.pick(records, (record) => record.points, isList, empty.points),
+    ctas: read.pick(records, (record) => record.ctas, isList, empty.ctas),
   }
-  return toEmptyChapterContent(chapterKey)
 }
 
 /**
  * Home from its documents (pure): the visible chapters in page order with
- * their copy in the first asked locale the page has, the Block faces and
- * settings of the scene, and what each chapter's source brings. Missing
- * while the page, the scene or the Profile is not there.
+ * their copy, each field from the first asked locale that wrote it (never
+ * one whole record), the Block faces and settings of the scene, and what
+ * each chapter's source brings. Missing while the page, the scene or the
+ * Profile is not there, or the page has no copy in any asked locale.
  */
 export function composeHomeView(
   sources: HomeSources,
   rendering: HomeRendering,
 ): HomeView {
   const { page, scene, profile } = sources
-  const pageCopy =
-    page === null ? null : pickFirstTranslation(page.content, rendering.locales)
   // The hero and the contacts are the Profile's: without it Home would show
   // made-up defaults ("not available", no email), so it is missing too.
   if (
     page === null ||
     scene === null ||
     profile === null ||
-    pageCopy === null
+    !page.content.some(({ locale }) => rendering.locales.includes(locale))
   ) {
     return { status: 'missing' }
   }
-  const faces = toHomeFaces(scene, sources, rendering)
+  const read = new LocalesRead(rendering.locales)
+  const faces = toHomeFaces(scene, sources, rendering, read)
   // Poses follow every chapter, hidden ones too: hiding a chapter never
   // turns the Block to another face for the chapters after it.
   const blockPoses = toBlockPosesFromChapterMotion(
@@ -129,26 +159,30 @@ export function composeHomeView(
     scene.fields.chapterMotion,
   )
   const { size, perspective, tiltDeg, drag, pointerFollow } = scene.fields
+  const chapters = page.fields.chapters.flatMap((chapter, chapterIndex) =>
+    chapter.isVisible
+      ? [
+          toHomeChapter(
+            chapter,
+            pickChapterCopy(page, chapter.key, read),
+            {
+              sources,
+              profile,
+              faces,
+              read,
+              blockPose: blockPoses[chapterIndex] ?? STILL_MOTION_POSE,
+            },
+            rendering,
+          ),
+        ]
+      : [],
+  )
   return {
     status: 'ready',
-    shownLocale: pageCopy.locale,
-    chapters: page.fields.chapters.flatMap((chapter, chapterIndex) =>
-      chapter.isVisible
-        ? [
-            toHomeChapter(
-              chapter,
-              pickChapterCopy(page, chapter.key, rendering),
-              {
-                sources,
-                profile,
-                faces,
-                blockPose: blockPoses[chapterIndex] ?? STILL_MOTION_POSE,
-              },
-              rendering,
-            ),
-          ]
-        : [],
-    ),
+    // The least preferred locale any shown text came from, so the notice
+    // shows whenever part of the page fell back.
+    shownLocale: read.shown ?? rendering.locales[0],
+    chapters,
     faces,
     block: { size, perspective, tiltDeg, drag, pointerFollow },
   }

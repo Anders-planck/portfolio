@@ -67,6 +67,25 @@ test('a locale added since shows its written fields as new', () => {
   ])
 })
 
+test('a list with a blank entry counts as not written, like it does for a page', () => {
+  const before = toProfile('Anders', [])
+  const unfinished = toProfile(
+    'Anders',
+    [],
+    [
+      { label: 'GitHub', href: '/g' },
+      { label: '', href: '' },
+    ],
+  )
+  const complete = toProfile('Anders', [], [{ label: 'GitHub', href: '/g' }])
+
+  expect(toFieldChanges(before, unfinished)).toEqual([])
+  expect(toFieldChanges(before, complete)).toEqual([
+    { field: 'links.0.label', locale: null, before: null, after: 'GitHub' },
+    { field: 'links.0.href', locale: null, before: null, after: '/g' },
+  ])
+})
+
 test('a locale dropped shows its fields as removed', () => {
   const before = toProfile('Anders', [
     { locale: 'it', subtitle: 'Ciao' },

@@ -32,6 +32,7 @@ import type * as model_content_limits from "../model/content/limits.js";
 import type * as model_content_liveviolations from "../model/content/liveviolations.js";
 import type * as model_content_localeedit from "../model/content/localeedit.js";
 import type * as model_content_locales from "../model/content/locales.js";
+import type * as model_content_localesread from "../model/content/localesread.js";
 import type * as model_content_mediarule from "../model/content/mediarule.js";
 import type * as model_content_milestone from "../model/content/milestone.js";
 import type * as model_content_milestonedraft from "../model/content/milestonedraft.js";
@@ -150,6 +151,7 @@ import type * as model_publishing_releaselist from "../model/publishing/releasel
 import type * as model_publishing_restoredraft from "../model/publishing/restoredraft.js";
 import type * as model_publishing_rollbackeffects from "../model/publishing/rollbackeffects.js";
 import type * as model_publishing_rollbackpreview from "../model/publishing/rollbackpreview.js";
+import type * as model_publishing_tables from "../model/publishing/tables.js";
 import type * as model_publishing_title from "../model/publishing/title.js";
 import type * as model_reserved_matcher from "../model/reserved/matcher.js";
 import type * as model_reserved_normalize from "../model/reserved/normalize.js";
@@ -164,6 +166,19 @@ import type * as model_sessions from "../model/sessions.js";
 import type * as model_trash_movetotrash from "../model/trash/movetotrash.js";
 import type * as model_trash_restore from "../model/trash/restore.js";
 import type * as model_trash_tables from "../model/trash/tables.js";
+import type * as model_translations_document from "../model/translations/document.js";
+import type * as model_translations_fields from "../model/translations/fields.js";
+import type * as model_translations_glossary from "../model/translations/glossary.js";
+import type * as model_translations_marks from "../model/translations/marks.js";
+import type * as model_translations_overview from "../model/translations/overview.js";
+import type * as model_translations_review from "../model/translations/review.js";
+import type * as model_translations_rows from "../model/translations/rows.js";
+import type * as model_translations_save from "../model/translations/save.js";
+import type * as model_translations_seed from "../model/translations/seed.js";
+import type * as model_translations_status from "../model/translations/status.js";
+import type * as model_translations_tables from "../model/translations/tables.js";
+import type * as model_translations_textpath from "../model/translations/textpath.js";
+import type * as model_translations_translationedit from "../model/translations/translationedit.js";
 import type * as model_users from "../model/users.js";
 import type * as notes from "../notes.js";
 import type * as overview from "../overview.js";
@@ -174,6 +189,7 @@ import type * as rules from "../rules.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
 import type * as trash from "../trash.js";
+import type * as translations from "../translations.js";
 import type * as users from "../users.js";
 
 import type {
@@ -207,6 +223,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/liveviolations": typeof model_content_liveviolations;
   "model/content/localeedit": typeof model_content_localeedit;
   "model/content/locales": typeof model_content_locales;
+  "model/content/localesread": typeof model_content_localesread;
   "model/content/mediarule": typeof model_content_mediarule;
   "model/content/milestone": typeof model_content_milestone;
   "model/content/milestonedraft": typeof model_content_milestonedraft;
@@ -325,6 +342,7 @@ declare const fullApi: ApiFromModules<{
   "model/publishing/restoredraft": typeof model_publishing_restoredraft;
   "model/publishing/rollbackeffects": typeof model_publishing_rollbackeffects;
   "model/publishing/rollbackpreview": typeof model_publishing_rollbackpreview;
+  "model/publishing/tables": typeof model_publishing_tables;
   "model/publishing/title": typeof model_publishing_title;
   "model/reserved/matcher": typeof model_reserved_matcher;
   "model/reserved/normalize": typeof model_reserved_normalize;
@@ -339,6 +357,19 @@ declare const fullApi: ApiFromModules<{
   "model/trash/movetotrash": typeof model_trash_movetotrash;
   "model/trash/restore": typeof model_trash_restore;
   "model/trash/tables": typeof model_trash_tables;
+  "model/translations/document": typeof model_translations_document;
+  "model/translations/fields": typeof model_translations_fields;
+  "model/translations/glossary": typeof model_translations_glossary;
+  "model/translations/marks": typeof model_translations_marks;
+  "model/translations/overview": typeof model_translations_overview;
+  "model/translations/review": typeof model_translations_review;
+  "model/translations/rows": typeof model_translations_rows;
+  "model/translations/save": typeof model_translations_save;
+  "model/translations/seed": typeof model_translations_seed;
+  "model/translations/status": typeof model_translations_status;
+  "model/translations/tables": typeof model_translations_tables;
+  "model/translations/textpath": typeof model_translations_textpath;
+  "model/translations/translationedit": typeof model_translations_translationedit;
   "model/users": typeof model_users;
   notes: typeof notes;
   overview: typeof overview;
@@ -349,6 +380,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   sessions: typeof sessions;
   trash: typeof trash;
+  translations: typeof translations;
   users: typeof users;
 }>;
 

@@ -1,19 +1,64 @@
 import { expect, test } from 'vitest'
 
-import { pickNoteTranslation } from './pick-note-translation'
+import type { NotePageTranslation } from './note-query-options'
+import {
+  pickNextNoteTranslation,
+  pickNotePageTranslation,
+} from './pick-note-translation'
 
-test('a note shows its own translation, else English, else Italian', () => {
-  const italian = { locale: 'it' as const, title: 'Ciao' }
-  const english = { locale: 'en' as const, title: 'Hello' }
+function createTranslation(
+  locale: NotePageTranslation['locale'],
+  copy: { title: string; summary: string; hasBody: boolean },
+): NotePageTranslation {
+  const toRuns = (text: string): NotePageTranslation['title'] =>
+    text === '' ? [] : [{ kind: 'text', text, marks: [] }]
+  return {
+    locale,
+    title: toRuns(copy.title),
+    summary: toRuns(copy.summary),
+    readingMinutes: copy.hasBody ? 4 : 0,
+    blocks: copy.hasBody
+      ? [{ kind: 'paragraph', inlines: toRuns(copy.title) }]
+      : [],
+    outline: [],
+  }
+}
 
-  expect(pickNoteTranslation([italian, english], 'it')).toEqual({
+const italian = createTranslation('it', {
+  title: 'Ciao',
+  summary: 'Riassunto',
+  hasBody: true,
+})
+
+test('a note shows its own translation when it is written whole', () => {
+  const french = createTranslation('fr', {
+    title: 'Salut',
+    summary: 'Résumé',
+    hasBody: true,
+  })
+  expect(pickNotePageTranslation([italian, french], 'fr')).toMatchObject({
     kind: 'requested',
-    locale: 'it',
-    content: italian,
+    locale: 'fr',
   })
-  expect(pickNoteTranslation([italian, english], 'de')).toMatchObject({
-    kind: 'fallback',
-    locale: 'en',
+})
+
+test('a translation with only a title keeps it and takes the summary and body from the fallback', () => {
+  const titleOnly = createTranslation('fr', {
+    title: 'Salut',
+    summary: '',
+    hasBody: false,
   })
-  expect(pickNoteTranslation([], 'de')).toEqual({ kind: 'missing' })
+  const picked = pickNotePageTranslation([italian, titleOnly], 'fr')
+  if (picked.kind === 'missing') {
+    throw new Error('Expected a translation')
+  }
+  expect(picked.kind).toBe('fallback')
+  expect(picked.content.title).toEqual(titleOnly.title)
+  expect(picked.content.summary).toEqual(italian.summary)
+  expect(picked.content.blocks).toEqual(italian.blocks)
+  expect(picked.toGroupLocale('body')).toBe('it')
+})
+
+test('a note nobody wrote anything of is missing', () => {
+  expect(pickNextNoteTranslation([], 'de')).toEqual({ kind: 'missing' })
 })

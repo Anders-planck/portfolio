@@ -35,6 +35,7 @@ import { NOTES_TABLES } from './model/notes/tables'
 import { HISTORY_TABLES } from './model/publishing/tables'
 import { RESERVED_TABLES } from './model/reserved/tables'
 import { RULE_SETTINGS_TABLES } from './model/rules/settings'
+import { TRANSLATION_TABLES } from './model/translations/tables'
 import { TRASH_TABLES } from './model/trash/tables'
 import { userFieldsValidator } from './model/users'
 
@@ -168,4 +169,6 @@ export default defineSchema({
   ...ACTIVITY_TABLES,
   ...HISTORY_TABLES,
   ...TRASH_TABLES,
+  // Translation marks and the glossary (ticket 13).
+  ...TRANSLATION_TABLES,
 })

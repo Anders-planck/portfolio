@@ -28,6 +28,31 @@ test('each field comes from the first asked locale where it is written', () => {
   expect(usedLocales).toEqual(['en', 'it'])
 })
 
+test('a list with a blank entry or blank text falls back whole', () => {
+  const italian = {
+    ...ITALIAN,
+    limits: ['a', 'b'],
+    stats: [
+      { label: 'Anni', value: '3' },
+      { label: 'Test', value: '9' },
+    ],
+  }
+  // `limits.1` and `stats.1.label` saved alone, the entries before them blank.
+  const english = {
+    ...PARTIAL_ENGLISH,
+    limits: ['', 'b-en'],
+    stats: [
+      { label: '', value: '' },
+      { label: 'Tests', value: '' },
+    ],
+  }
+
+  const { content } = pickProjectContent([english, italian], ['en', 'it'])
+
+  expect(content.limits).toEqual(['a', 'b'])
+  expect(content.stats).toEqual(italian.stats)
+})
+
 test('a blank text or an empty list counts as not written', () => {
   const { content } = pickProjectContent(
     [{ ...PARTIAL_ENGLISH, title: '  ', limits: [] }, ITALIAN],

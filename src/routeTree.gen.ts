@@ -23,6 +23,7 @@ import { Route as CmsPubblicaRouteImport } from './routes/cms/pubblica'
 import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
 import { Route as CmsScenaRouteImport } from './routes/cms/scena'
 import { Route as CmsSessioniRouteImport } from './routes/cms/sessioni'
+import { Route as CmsTraduzioniRouteImport } from './routes/cms/traduzioni'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
 import { Route as Char123LocaleChar125AnteprimaRouteImport } from './routes/{-$locale}/anteprima'
@@ -106,6 +107,11 @@ const CmsScenaRoute = CmsScenaRouteImport.update({
 const CmsSessioniRoute = CmsSessioniRouteImport.update({
   id: '/sessioni',
   path: '/sessioni',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsTraduzioniRoute = CmsTraduzioniRouteImport.update({
+  id: '/traduzioni',
+  path: '/traduzioni',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const Char123LocaleChar125IndexRoute =
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
@@ -462,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsSessioniRouteImport
       parentRoute: typeof CmsRouteRoute
     }
+    '/cms/traduzioni': {
+      id: '/cms/traduzioni'
+      path: '/traduzioni'
+      fullPath: '/cms/traduzioni'
+      preLoaderRoute: typeof CmsTraduzioniRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
     '/{-$locale}/': {
       id: '/{-$locale}/'
       path: '/'
@@ -568,6 +587,7 @@ interface CmsRouteRouteChildren {
   CmsRegoleRoute: typeof CmsRegoleRoute
   CmsScenaRoute: typeof CmsScenaRoute
   CmsSessioniRoute: typeof CmsSessioniRoute
+  CmsTraduzioniRoute: typeof CmsTraduzioniRoute
   CmsIndexRoute: typeof CmsIndexRoute
   CmsNoteKeyRoute: typeof CmsNoteKeyRoute
   CmsProgettiKeyRoute: typeof CmsProgettiKeyRoute
@@ -587,6 +607,7 @@ const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsRegoleRoute: CmsRegoleRoute,
   CmsScenaRoute: CmsScenaRoute,
   CmsSessioniRoute: CmsSessioniRoute,
+  CmsTraduzioniRoute: CmsTraduzioniRoute,
   CmsIndexRoute: CmsIndexRoute,
   CmsNoteKeyRoute: CmsNoteKeyRoute,
   CmsProgettiKeyRoute: CmsProgettiKeyRoute,

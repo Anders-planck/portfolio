@@ -41,6 +41,36 @@ const UPLOAD = {
   heightPx: 900,
 }
 
+/** One call to every Translations function, as `caller`. */
+function callEveryTranslationFunction(caller: AuthBackend | SignedInBackend) {
+  return [
+    caller.query(api.translations.getOverview, {}),
+    caller.query(api.translations.getDocument, {
+      document: PROFILE,
+      locale: 'en',
+    }),
+    caller.mutation(api.translations.saveText, {
+      document: PROFILE,
+      locale: 'en',
+      field: 'subtitle',
+      text: 'Draft',
+      revision: 1,
+    }),
+    caller.mutation(api.translations.markReviewed, {
+      document: PROFILE,
+      locale: 'en',
+      fields: ['subtitle'],
+      revision: 1,
+    }),
+    caller.query(api.translations.listGlossaryTerms, {}),
+    caller.mutation(api.translations.saveGlossaryEntry, {
+      term: 'diff',
+      rule: { kind: 'keep' },
+    }),
+    caller.mutation(api.translations.removeGlossaryEntry, { term: 'diff' }),
+  ]
+}
+
 /** One call to every CMS function, as `caller` (ADR 0005: all of them). */
 function callEveryCmsFunction(
   caller: AuthBackend | SignedInBackend,
@@ -129,11 +159,12 @@ function callEveryCmsFunction(
     caller.query(api.trash.listTrash, {}),
     caller.mutation(api.trash.restore, { trashId }),
     caller.query(api.activity.listActivity, {}),
+    ...callEveryTranslationFunction(caller),
   ]
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 42
+const CMS_FUNCTION_COUNT = 49
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {

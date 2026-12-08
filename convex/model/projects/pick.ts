@@ -1,4 +1,5 @@
 import type { Locale } from '../content/locales'
+import { isList, isText } from '../content/localesread'
 import {
   EMPTY_PROJECT_CONTENT_FIELDS,
   type ProjectContentFields,
@@ -7,7 +8,7 @@ import {
 type ContentRecord = ProjectContentFields & { locale: Locale }
 
 function isWritten(value: string | readonly (string | object)[]): boolean {
-  return typeof value === 'string' ? value.trim() !== '' : value.length > 0
+  return typeof value === 'string' ? isText(value) : isList(value)
 }
 
 /**

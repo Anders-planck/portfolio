@@ -6,7 +6,7 @@ import { useMessages } from './use-messages'
 
 /**
  * Tells the reader that the page below is in another language, because its
- * own has no translation yet (`pickTranslation` gave a fallback). The words
+ * own has no translation yet (`pickTranslationFields` gave a fallback). The words
  * are in the reader's locale; the language is named in its own.
  */
 export function TranslationFallbackNotice({

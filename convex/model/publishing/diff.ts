@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import { type Locale, LOCALES, localeValidator } from '../content/locales'
+import { isList } from '../content/localesread'
 import type { Snapshot } from '../content/snapshot'
 
 /**
@@ -97,6 +98,18 @@ function toWrittenFields(value: StoredValue): WrittenFields {
 function toEntries(path: string, value: StoredValue): [string, string][] {
   if (value === null || value === undefined) {
     return []
+  }
+  if (Array.isArray(value)) {
+    const list: readonly StoredValue[] = value
+    // A list is one field, written only when every entry is (as on the site).
+    return isList(list)
+      ? list.flatMap((entry, index) =>
+          toEntries(
+            path === '' ? String(index) : `${path}.${String(index)}`,
+            entry,
+          ),
+        )
+      : []
   }
   if (typeof value === 'object') {
     return Object.entries(value).flatMap(([name, entry]) =>

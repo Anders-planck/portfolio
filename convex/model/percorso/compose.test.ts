@@ -188,6 +188,26 @@ describe('composePercorsoView field by field', () => {
     expect(view.stats).toHaveLength(1)
   })
 
+  it('keeps the Italian stats while the English ones are only partly written', () => {
+    const view = ready(
+      composePercorsoView(
+        {
+          profile: withEnglishCopy({
+            // `stats.1.label` saved alone: a blank stat before it.
+            stats: [
+              { label: '', value: '' },
+              { label: 'Degrees', value: '' },
+            ],
+          }),
+          milestones: [createMilestone('now', { year: 2026, month: 3 })],
+        },
+        ENGLISH_RENDERING,
+      ),
+    )
+
+    expect(view.stats).toHaveLength(1)
+  })
+
   it('names the locale actually read: the fallback when any field fell back', () => {
     const mixed = composePercorsoView(
       {
