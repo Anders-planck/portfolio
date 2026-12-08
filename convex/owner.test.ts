@@ -39,6 +39,35 @@ const UPLOAD = {
   heightPx: 900,
 }
 
+/** One call to every Translations function, as `caller`. */
+function callEveryTranslationFunction(caller: AuthBackend | SignedInBackend) {
+  return [
+    caller.query(api.translations.getOverview, {}),
+    caller.query(api.translations.getDocument, {
+      document: PROFILE,
+      locale: 'en',
+    }),
+    caller.mutation(api.translations.saveText, {
+      document: PROFILE,
+      locale: 'en',
+      field: 'subtitle',
+      text: 'Draft',
+      revision: 1,
+    }),
+    caller.mutation(api.translations.markReviewed, {
+      document: PROFILE,
+      locale: 'en',
+      fields: ['subtitle'],
+    }),
+    caller.query(api.translations.listGlossaryTerms, {}),
+    caller.mutation(api.translations.saveGlossaryEntry, {
+      term: 'diff',
+      rule: { kind: 'keep' },
+    }),
+    caller.mutation(api.translations.removeGlossaryEntry, { term: 'diff' }),
+  ]
+}
+
 /** One call to every CMS function, as `caller` (ADR 0005: all of them). */
 function callEveryCmsFunction(
   caller: AuthBackend | SignedInBackend,
@@ -116,29 +145,7 @@ function callEveryCmsFunction(
     caller.mutation(api.rules.addTerm, { term: 'zorpwidget' }),
     caller.mutation(api.rules.removeTerm, { term: 'zorpwidget' }),
     caller.query(api.rules.listLiveViolations, {}),
-    caller.query(api.translations.getOverview, {}),
-    caller.query(api.translations.getDocument, {
-      document: PROFILE,
-      locale: 'en',
-    }),
-    caller.mutation(api.translations.saveText, {
-      document: PROFILE,
-      locale: 'en',
-      field: 'subtitle',
-      text: 'Draft',
-      revision: 1,
-    }),
-    caller.mutation(api.translations.markReviewed, {
-      document: PROFILE,
-      locale: 'en',
-      fields: ['subtitle'],
-    }),
-    caller.query(api.translations.listGlossaryTerms, {}),
-    caller.mutation(api.translations.saveGlossaryEntry, {
-      term: 'diff',
-      rule: { kind: 'keep' },
-    }),
-    caller.mutation(api.translations.removeGlossaryEntry, { term: 'diff' }),
+    ...callEveryTranslationFunction(caller),
   ]
 }
 

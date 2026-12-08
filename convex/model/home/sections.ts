@@ -1,7 +1,7 @@
 import { isText, type LocalesRead } from '../content/localesread'
 import { sortMilestonesChronologically } from '../content/milestoneorder'
-import { pickProfileContentFields } from '../content/profile'
 import type { ChapterSource } from '../content/page'
+import { pickProfileContentFields } from '../content/profile'
 import type { SnapshotOf } from '../content/snapshot'
 import { isSafeHref } from '../notes/inline'
 import { pickProjectContent } from '../projects/pick'

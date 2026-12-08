@@ -48,12 +48,11 @@ export interface TranslationSaveRequest {
 
 function saveEdit(
   ctx: MutationCtx,
-  document: DocumentRef,
-  locale: Locale,
+  target: { key: string; locale: Locale },
   edit: TranslationEdit,
   now: number,
 ): Promise<{ revision: number } | null> {
-  const { key } = document
+  const { key, locale } = target
   switch (edit.collection) {
     case 'profile':
       return saveDraftEdit(
@@ -144,7 +143,9 @@ export async function saveTranslation(
   }
   const edit = toTranslationEdit(snapshot, locale, field, text)
   const saved =
-    edit === null ? null : await saveEdit(ctx, document, locale, edit, now)
+    edit === null
+      ? null
+      : await saveEdit(ctx, { key: document.key, locale }, edit, now)
   return saved === null
     ? { kind: 'refused', reason: 'no-such-field' }
     : { kind: 'saved', savedAt: now, revision: saved.revision }

@@ -18,6 +18,7 @@ export const CMS_MESSAGES = {
     notes: 'Note',
     sources: 'Fonti dei numeri',
     rules: 'Regole di pubblicazione',
+    translations: 'Traduzioni',
     viewSite: 'Vedi il sito',
   },
   /** The locale of the copy an editor shows (the CMS itself is Italian). */

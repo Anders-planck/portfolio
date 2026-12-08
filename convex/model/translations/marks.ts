@@ -1,8 +1,8 @@
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import type { Locale } from '../content/locales'
 import type { DocumentRef } from '../content/snapshot'
-import { MAX_MARK_ROWS } from './tables'
 import type { TranslationMark } from './status'
+import { MAX_MARK_ROWS } from './tables'
 
 /** The marks row of one document in one locale, or null. */
 function findMarksRow(ctx: QueryCtx, ref: DocumentRef, locale: Locale) {

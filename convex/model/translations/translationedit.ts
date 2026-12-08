@@ -1,9 +1,9 @@
+import type { Locale } from '../content/locales'
 import {
   EMPTY_MILESTONE_CONTENT_FIELDS,
   type MilestoneContentFields,
   pickMilestoneContentFields,
 } from '../content/milestone'
-import type { Locale } from '../content/locales'
 import {
   EMPTY_PAGE_CONTENT_FIELDS,
   type PageContentFields,
@@ -91,7 +91,7 @@ export function toTranslationEdit(
   field: string,
   text: string,
 ): TranslationEdit | null {
-  const change = { path: field.split('.'), text }
+  const change: Change = { path: field.split('.'), text }
   switch (snapshot.collection) {
     case 'profile': {
       const content = toContentEdit(
@@ -120,6 +120,23 @@ export function toTranslationEdit(
       )
       return content && { collection: 'page', content }
     }
+    default:
+      return toLayoutEdit(snapshot, locale, change)
+  }
+}
+
+interface Change {
+  path: readonly string[]
+  text: string
+}
+
+/** The scene, project and milestone share this half of `toTranslationEdit`. */
+function toLayoutEdit(
+  snapshot: Exclude<Snapshot, { collection: 'profile' | 'note' | 'page' }>,
+  locale: Locale,
+  change: Change,
+): TranslationEdit | null {
+  switch (snapshot.collection) {
     case 'scene': {
       const content = toContentEdit(
         snapshot.content,

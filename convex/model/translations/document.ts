@@ -3,7 +3,7 @@ import { type Infer, v } from 'convex/values'
 import type { QueryCtx } from '../../_generated/server'
 import { readDraftRevision, readDraftSnapshot } from '../content/drafts'
 import type { Locale } from '../content/locales'
-import { type DocumentRef } from '../content/snapshot'
+import type { DocumentRef } from '../content/snapshot'
 import { readMarks } from './marks'
 import { toTranslationRows, translationRowValidator } from './rows'
 

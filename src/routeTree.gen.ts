@@ -18,6 +18,7 @@ import { Route as CmsPagineRouteImport } from './routes/cms/pagine'
 import { Route as CmsProfiloRouteImport } from './routes/cms/profilo'
 import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
 import { Route as CmsScenaRouteImport } from './routes/cms/scena'
+import { Route as CmsTraduzioniRouteImport } from './routes/cms/traduzioni'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
 import { Route as Char123LocaleChar125AnteprimaRouteImport } from './routes/{-$locale}/anteprima'
@@ -76,6 +77,11 @@ const CmsRegoleRoute = CmsRegoleRouteImport.update({
 const CmsScenaRoute = CmsScenaRouteImport.update({
   id: '/scena',
   path: '/scena',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsTraduzioniRoute = CmsTraduzioniRouteImport.update({
+  id: '/traduzioni',
+  path: '/traduzioni',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const Char123LocaleChar125IndexRoute =
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
+  '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
+  '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
+  '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/cms/profilo'
     | '/cms/regole'
     | '/cms/scena'
+    | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/cms/profilo'
     | '/cms/regole'
     | '/cms/scena'
+    | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/cms/profilo'
     | '/cms/regole'
     | '/cms/scena'
+    | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
@@ -365,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/scena'
       fullPath: '/cms/scena'
       preLoaderRoute: typeof CmsScenaRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/traduzioni': {
+      id: '/cms/traduzioni'
+      path: '/traduzioni'
+      fullPath: '/cms/traduzioni'
+      preLoaderRoute: typeof CmsTraduzioniRouteImport
       parentRoute: typeof CmsRouteRoute
     }
     '/{-$locale}/': {
@@ -468,6 +487,7 @@ interface CmsRouteRouteChildren {
   CmsProfiloRoute: typeof CmsProfiloRoute
   CmsRegoleRoute: typeof CmsRegoleRoute
   CmsScenaRoute: typeof CmsScenaRoute
+  CmsTraduzioniRoute: typeof CmsTraduzioniRoute
   CmsIndexRoute: typeof CmsIndexRoute
   CmsNoteKeyRoute: typeof CmsNoteKeyRoute
   CmsProgettiKeyRoute: typeof CmsProgettiKeyRoute
@@ -482,6 +502,7 @@ const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsProfiloRoute: CmsProfiloRoute,
   CmsRegoleRoute: CmsRegoleRoute,
   CmsScenaRoute: CmsScenaRoute,
+  CmsTraduzioniRoute: CmsTraduzioniRoute,
   CmsIndexRoute: CmsIndexRoute,
   CmsNoteKeyRoute: CmsNoteKeyRoute,
   CmsProgettiKeyRoute: CmsProgettiKeyRoute,

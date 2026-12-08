@@ -4,9 +4,9 @@ import type { Locale } from '../content/locales'
 import type { Snapshot } from '../content/snapshot'
 import { SOURCE_LOCALE, toTranslationFields } from './fields'
 import {
+  toTranslationState,
   type TranslationMark,
   type TranslationState,
-  toTranslationState,
 } from './status'
 
 /** One translated field: the Italian, the locale's text and where it stands. */

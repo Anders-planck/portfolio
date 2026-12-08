@@ -43,7 +43,7 @@ export function toTranslationState({
   if (text.trim() === '') {
     return 'missing'
   }
-  if (mark === undefined || mark.textHash !== toTextHash(text)) {
+  if (mark?.textHash !== toTextHash(text)) {
     return 'to-review'
   }
   if (mark.sourceHash !== toTextHash(source)) {

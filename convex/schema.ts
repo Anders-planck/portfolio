@@ -33,8 +33,8 @@ import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
 import { RESERVED_TABLES } from './model/reserved/tables'
 import { RULE_SETTINGS_TABLES } from './model/rules/settings'
-import { userFieldsValidator } from './model/users'
 import { TRANSLATION_TABLES } from './model/translations/tables'
+import { userFieldsValidator } from './model/users'
 
 export default defineSchema({
   // One row: the published theme and motion params (ADR 0010). A stand-in

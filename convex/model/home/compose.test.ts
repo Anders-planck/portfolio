@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
-import { composeHomeView, toBlockPosesFromChapterMotion } from './compose'
 import { EMPTY_PROFILE_CONTENT_FIELDS } from '../content/profile'
+import { composeHomeView, toBlockPosesFromChapterMotion } from './compose'
 import {
   createPage,
   createProfile,

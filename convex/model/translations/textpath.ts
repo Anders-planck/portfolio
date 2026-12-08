@@ -23,7 +23,7 @@ const KEPT_PROPERTIES = ['chapterKey', 'faceKey', 'href']
 /** Properties that name an entry of a list, so a path can say `chapters.hero`. */
 const KEY_PROPERTIES = ['chapterKey', 'faceKey']
 
-function isRecord(value: Stored): value is { readonly [name: string]: Stored } {
+function isRecord(value: Stored): value is Readonly<Record<string, Stored>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
