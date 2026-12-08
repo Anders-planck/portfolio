@@ -9,7 +9,10 @@ test.describe.configure({ mode: 'serial' })
 /** Types into a number field of the CMS and leaves it, so the value is committed. */
 async function setNumber(page: Page, label: string, value: number) {
   const field = page.getByLabel(label, { exact: true })
-  await field.fill(String(value))
+  // Typed, not filled: the number field formats what it holds as you edit.
+  await field.click()
+  await field.press('ControlOrMeta+a')
+  await field.pressSequentially(String(value))
   await field.press('Tab')
 }
 
@@ -198,8 +201,6 @@ test('a publish restyles an open page without a reload, and the defaults come ba
     ring: 32,
     yaw: 8,
   })
-  const html = await (await visitor.request.get('/')).text()
-  console.log('SERVER', html.match(/--_astryx-motion-tempo: [0-9.]+/g))
   await expect
     .poll(() => readRenderedAppearance(open))
     .toMatchObject({ headingFont: 'Figtree', tempo: '1' })

@@ -54,12 +54,16 @@ test('the SEO, the menu and the languages the owner publishes reach the site', a
   expect(home).toContain(`content="${HOME_DESCRIPTION}"`)
   expect(home).toContain(`property="og:title" content="${HOME_TITLE}"`)
   // The header no longer links Note, and no page links French.
-  expect(home).not.toMatch(/<a[^>]*href="\/note"/)
-  expect(home).toContain('hreflang="en"')
-  expect(home).not.toContain('hreflang="fr"')
+  expect(home).toContain('hrefLang="en"')
+  expect(home).not.toContain('hrefLang="fr"')
   // A language switched off is a page that does not exist.
   expect((await request.get('/fr')).status()).toBe(404)
   expect((await request.get('/en')).status()).toBe(200)
+
+  await ownerPage.goto('/')
+  const header = ownerPage.getByRole('navigation').first()
+  await expect(header.getByRole('link', { name: 'Lavori' })).toBeVisible()
+  await expect(header.getByRole('link', { name: 'Note' })).toHaveCount(0)
 })
 
 test('the sitemap and robots stay closed off the production host', async ({
