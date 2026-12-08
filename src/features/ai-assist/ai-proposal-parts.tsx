@@ -40,7 +40,7 @@ export function Proposal({ suggestion }: { suggestion: AiSuggestion }) {
         {COPY.steps.before}
       </Text>
       <Text hasStrikethrough color="secondary">
-        {suggestion.before === '' ? '—' : suggestion.before}
+        {suggestion.before === '' ? COPY.noBefore : suggestion.before}
       </Text>
       <Text type="label" color="secondary">
         {COPY.steps.after}

@@ -140,17 +140,19 @@ function AcceptedActions({
 }
 
 function RetryAction({
-  suggestion,
-  commands,
+  onRetry,
   onNotice,
-}: AiSuggestionViewProps) {
+}: {
+  onRetry: () => Promise<AiStartOutcome>
+  onNotice: (notice: string) => void
+}) {
   return (
     <Button
       size="sm"
       label={COPY.retry}
       clickAction={() =>
         attempt(onNotice, async () => {
-          onNotice(toStartNotice(await commands.retry(suggestion.id)))
+          onNotice(toStartNotice(await onRetry()))
         })
       }
     />
@@ -180,14 +182,26 @@ function SuggestionBody(props: AiSuggestionViewProps) {
       return (
         <VStack gap={3}>
           <Proposal suggestion={suggestion} />
-          <ReadyActions {...props} />
+          <ReadyActions
+            suggestion={suggestion}
+            currentText={props.currentText}
+            commands={commands}
+            onApply={props.onApply}
+            onNotice={onNotice}
+          />
         </VStack>
       )
     case 'accepted':
       return (
         <VStack gap={2}>
           <Proposal suggestion={suggestion} />
-          <AcceptedActions {...props} />
+          <AcceptedActions
+            suggestion={suggestion}
+            currentText={props.currentText}
+            commands={commands}
+            onApply={props.onApply}
+            onNotice={onNotice}
+          />
         </VStack>
       )
     case 'rejected':
@@ -200,14 +214,20 @@ function SuggestionBody(props: AiSuggestionViewProps) {
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{toFailureText(suggestion.failure)}</Text>
-          <RetryAction {...props} />
+          <RetryAction
+            onRetry={() => commands.retry(suggestion.id)}
+            onNotice={onNotice}
+          />
         </HStack>
       )
     case 'cancelled':
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{COPY.status.cancelled}</Text>
-          <RetryAction {...props} />
+          <RetryAction
+            onRetry={() => commands.retry(suggestion.id)}
+            onNotice={onNotice}
+          />
         </HStack>
       )
   }

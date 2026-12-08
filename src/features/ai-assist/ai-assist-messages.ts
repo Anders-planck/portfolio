@@ -5,6 +5,8 @@ export const AI_ASSIST_MESSAGES = {
   title: 'Assistente AI',
   badge: 'propone · decidi tu',
   loading: 'Sto controllando l’assistente…',
+  loadFailed: 'Non riesco a leggere l’assistente: ricarica la pagina.',
+  noBefore: '—',
   notConfigured:
     'L’assistente non è ancora attivo: manca la chiave del servizio. Il resto del CMS funziona come sempre.',
   footnote:
@@ -44,7 +46,6 @@ export const AI_ASSIST_MESSAGES = {
   cancel: 'Annulla',
   retry: 'Riprova',
   undo: 'Annulla l’accettazione',
-  markReviewed: 'Segna come rivista',
   reviewHint:
     'Resta «da rivedere» finché non la rileggi e la segni come rivista.',
   reasonLabel: 'Perché la rifiuti?',

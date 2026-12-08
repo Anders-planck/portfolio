@@ -69,6 +69,7 @@ export function AiAssist({
     <AiAssistPanel
       modes={modes}
       status={status.data}
+      hasLoadFailed={status.isError || suggestions.isError}
       suggestion={suggestions.data?.[0]}
       currentText={currentText}
       commands={commands}

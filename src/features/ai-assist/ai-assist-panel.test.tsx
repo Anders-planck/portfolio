@@ -79,6 +79,7 @@ function renderPanel(overrides: Partial<AiAssistPanelProps> = {}) {
   const props: AiAssistPanelProps = {
     modes: ['rewrite', 'shorten'],
     status: STATUS,
+    hasLoadFailed: false,
     suggestion: undefined,
     currentText: BEFORE,
     commands: toCommands(),
@@ -165,6 +166,21 @@ describe('asking', () => {
 
     const button = screen.getByRole('button', { name: 'Riscrivi' })
     expect(isDisabled(button)).toBe(true)
+  })
+})
+
+describe('before there is anything to show', () => {
+  test('while the status loads the panel says so', () => {
+    renderPanel({ status: undefined })
+
+    expect(screen.getByText(/Sto controllando/)).toBeDefined()
+  })
+
+  test('when the assistant cannot be read the panel says so, not that it loads', () => {
+    renderPanel({ status: undefined, hasLoadFailed: true })
+
+    expect(screen.getByText(/Non riesco a leggere l’assistente/)).toBeDefined()
+    expect(screen.queryByText(/Sto controllando/)).toBeNull()
   })
 })
 

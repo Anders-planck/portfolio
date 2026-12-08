@@ -4,10 +4,10 @@ import { z } from 'zod'
 import { internal } from '../../_generated/api'
 import type { Id } from '../../_generated/dataModel'
 import type { ActionCtx } from '../../_generated/server'
-import { readAiProviderSettings } from '../env'
+import { type AiProviderSettings, readAiProviderSettings } from '../env'
 import { toEstimatedUsageFromCharacters } from './cost'
 import { toLanguageModel } from './provider'
-import { toProviderFailureReason } from './providerfailure'
+import { type ProviderReason, toProviderFailureReason } from './providerfailure'
 import type { RunInputs } from './runinputs'
 import type { SuggestionFailure } from './tables'
 
@@ -112,6 +112,75 @@ async function followStream(
 
 const proposalOutput = Output.object({ schema: proposalOutputSchema })
 
+/** What a run knows of itself while it streams, for how it ends. */
+interface RunProgress {
+  writtenText: string
+  /** The provider's own answer: the stream itself only says "no output". */
+  providerReason: ProviderReason | null
+}
+
+/** Streams the answer into the row and completes it, or reports why not. */
+async function streamProposal(
+  ctx: ActionCtx,
+  suggestionId: Id<'aiSuggestions'>,
+  run: { plan: RunPlan; settings: AiProviderSettings },
+  progress: RunProgress,
+) {
+  const { plan, settings } = run
+  const controller = new AbortController()
+  const result = streamText({
+    model: toLanguageModel(settings, plan.model),
+    instructions: plan.system,
+    messages: toMessages(plan),
+    output: proposalOutput,
+    maxOutputTokens: plan.maxOutputTokens,
+    maxRetries: 1,
+    abortSignal: AbortSignal.any([
+      controller.signal,
+      AbortSignal.timeout(RUN_TIMEOUT_MS),
+    ]),
+    onError: ({ error }) => {
+      progress.providerReason = toProviderFailureReason(error)
+    },
+  })
+  const end = await followStream(
+    ctx,
+    suggestionId,
+    result.partialOutputStream,
+    controller,
+  )
+  progress.writtenText = end.writtenText
+  const unfinishedUsage = toUsageOfUnfinishedRun(plan, end.writtenText)
+  if (end.kind === 'stopped') {
+    await reportFailure(
+      ctx,
+      suggestionId,
+      { kind: 'provider', reason: 'unavailable' },
+      unfinishedUsage,
+    )
+    return
+  }
+  if ((await result.finishReason) === 'content-filter') {
+    await reportFailure(
+      ctx,
+      suggestionId,
+      { kind: 'provider', reason: 'refusal' },
+      unfinishedUsage,
+    )
+    return
+  }
+  const [output, usage] = await Promise.all([result.output, result.usage])
+  await ctx.runMutation(internal.ai.completeRun, {
+    suggestionId,
+    text: output.text,
+    rationale: output.rationale,
+    usage: {
+      inputTokens: usage.inputTokens ?? 0,
+      outputTokens: usage.outputTokens ?? 0,
+    },
+  })
+}
+
 export async function executeRun(
   ctx: ActionCtx,
   suggestionId: Id<'aiSuggestions'>,
@@ -130,72 +199,18 @@ export async function executeRun(
     )
     return
   }
-  const controller = new AbortController()
-  const signal = AbortSignal.any([
-    controller.signal,
-    AbortSignal.timeout(RUN_TIMEOUT_MS),
-  ])
-  let writtenText = ''
-  // The stream only says "no output"; what the provider answered is here.
-  let providerError: unknown = null
+  const progress: RunProgress = { writtenText: '', providerReason: null }
   try {
-    const result = streamText({
-      model: toLanguageModel(settings, plan.model),
-      instructions: plan.system,
-      messages: toMessages(plan),
-      output: proposalOutput,
-      maxOutputTokens: plan.maxOutputTokens,
-      maxRetries: 1,
-      abortSignal: signal,
-      onError: ({ error }) => {
-        providerError = error
-      },
-    })
-    const end = await followStream(
-      ctx,
-      suggestionId,
-      result.partialOutputStream,
-      controller,
-    )
-    writtenText = end.writtenText
-    if (end.kind === 'stopped') {
-      await reportFailure(
-        ctx,
-        suggestionId,
-        { kind: 'provider', reason: 'unavailable' },
-        toUsageOfUnfinishedRun(plan, writtenText),
-      )
-      return
-    }
-    const finishReason = await result.finishReason
-    if (finishReason === 'content-filter') {
-      await reportFailure(
-        ctx,
-        suggestionId,
-        { kind: 'provider', reason: 'refusal' },
-        toUsageOfUnfinishedRun(plan, writtenText),
-      )
-      return
-    }
-    const [output, usage] = await Promise.all([result.output, result.usage])
-    await ctx.runMutation(internal.ai.completeRun, {
-      suggestionId,
-      text: output.text,
-      rationale: output.rationale,
-      usage: {
-        inputTokens: usage.inputTokens ?? 0,
-        outputTokens: usage.outputTokens ?? 0,
-      },
-    })
+    await streamProposal(ctx, suggestionId, { plan, settings }, progress)
   } catch (error) {
     await reportFailure(
       ctx,
       suggestionId,
       {
         kind: 'provider',
-        reason: toProviderFailureReason(providerError ?? error),
+        reason: progress.providerReason ?? toProviderFailureReason(error),
       },
-      toUsageOfUnfinishedRun(plan, writtenText),
+      toUsageOfUnfinishedRun(plan, progress.writtenText),
     )
   }
 }

@@ -1,6 +1,5 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { APICallError, type LanguageModel, simulateReadableStream } from 'ai'
-import { MockLanguageModelV4 } from 'ai/test'
 
 import type { AiProviderSettings, FakeAiFailure } from '../env'
 import type { AiModelId } from './modes'
@@ -29,20 +28,23 @@ const FAKE_USAGE = {
 /** The slices a fake reply streams in, so a run has something to follow. */
 const FAKE_SLICE_COUNT = 3
 
+function isTextPart(part: unknown): part is { text: string } {
+  return (
+    typeof part === 'object' &&
+    part !== null &&
+    'text' in part &&
+    typeof part.text === 'string'
+  )
+}
+
 function readTextOfPrompt(
   prompt: readonly { role: string; content: unknown }[],
 ): string {
   const user = prompt.filter((message) => message.role === 'user').at(-1)
-  const parts = Array.isArray(user?.content) ? (user.content as unknown[]) : []
+  const parts: unknown[] = Array.isArray(user?.content) ? user.content : []
   const joined = parts
-    .map((part) =>
-      typeof part === 'object' &&
-      part !== null &&
-      'text' in part &&
-      typeof part.text === 'string'
-        ? part.text
-        : '',
-    )
+    .filter(isTextPart)
+    .map(({ text }) => text)
     .join('\n')
   return TEXT_IN_PROMPT.exec(joined)?.[1] ?? ''
 }
@@ -54,8 +56,15 @@ function toSlices(json: string): string[] {
   ).filter((slice) => slice !== '')
 }
 
-function toFakeModel(settings: Extract<AiProviderSettings, { kind: 'fake' }>) {
-  return new MockLanguageModelV4({
+function toFakeModel(
+  settings: Extract<AiProviderSettings, { kind: 'fake' }>,
+): LanguageModel {
+  return {
+    specificationVersion: 'v4',
+    provider: 'fake',
+    modelId: 'fake-model',
+    supportedUrls: {},
+    doGenerate: () => Promise.reject(new Error('The fake model only streams')),
     doStream: (options) => {
       const { failure } = settings
       if (failure !== null && failure !== 'refusal') {
@@ -99,7 +108,7 @@ function toFakeModel(settings: Extract<AiProviderSettings, { kind: 'fake' }>) {
         }),
       })
     },
-  })
+  }
 }
 
 export function toLanguageModel(

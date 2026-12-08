@@ -49,11 +49,12 @@ export async function readAiStatus(
   }
 }
 
-/** The latest suggestions of one target, newest first. */
+/** How many suggestions of one target the CMS lists. */
 export const SUGGESTIONS_LISTED = 10
 
 export const suggestionListValidator = v.array(suggestionViewValidator)
 
+/** The latest suggestions of one target, newest first. */
 export async function readSuggestionsOfTarget(
   ctx: QueryCtx,
   target: SuggestionTarget,

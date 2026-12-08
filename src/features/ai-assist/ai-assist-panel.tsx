@@ -23,6 +23,8 @@ export interface AiAssistPanelProps {
   modes: readonly AiMode[]
   /** Undefined while it loads. */
   status: AiStatus | undefined
+  /** True when the status or the suggestions could not be read. */
+  hasLoadFailed: boolean
   /** The latest suggestion of this target, if any. */
   suggestion: AiSuggestion | undefined
   /** The text now in the field the assistant works on. */
@@ -65,12 +67,16 @@ function ModeButtons({
 export function AiAssistPanel({
   modes,
   status,
+  hasLoadFailed,
   suggestion,
   currentText,
   commands,
   onApply,
 }: AiAssistPanelProps) {
   const [notice, setNotice] = useState('')
+  if (hasLoadFailed) {
+    return <Banner status="error" title={COPY.loadFailed} />
+  }
   if (status === undefined) {
     return <Text role="status">{COPY.loading}</Text>
   }

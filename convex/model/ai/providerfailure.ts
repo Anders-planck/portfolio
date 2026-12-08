@@ -7,7 +7,10 @@ import type { SuggestionFailure } from './tables'
  * error is untrusted data from a library: it is only read for its status.
  */
 
-type ProviderReason = Extract<SuggestionFailure, { kind: 'provider' }>['reason']
+export type ProviderReason = Extract<
+  SuggestionFailure,
+  { kind: 'provider' }
+>['reason']
 
 const TIMEOUT_STATUSES = [408, 504]
 const RATE_LIMIT_STATUS = 429
