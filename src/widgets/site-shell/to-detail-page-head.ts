@@ -1,4 +1,4 @@
-import { readSeo,type SeoPage } from './read-seo'
+import { readSeo, type SeoPage } from './read-seo'
 import { toPageHead } from './to-page-head'
 
 /** What a project's or note's loader returns for the head. */

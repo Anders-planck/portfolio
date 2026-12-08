@@ -201,6 +201,7 @@ import type * as rules from "../rules.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
 import type * as siteSettings from "../siteSettings.js";
+import type * as sitemap from "../sitemap.js";
 import type * as translations from "../translations.js";
 import type * as trash from "../trash.js";
 import type * as users from "../users.js";
@@ -405,6 +406,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   sessions: typeof sessions;
   siteSettings: typeof siteSettings;
+  sitemap: typeof sitemap;
   translations: typeof translations;
   trash: typeof trash;
   users: typeof users;

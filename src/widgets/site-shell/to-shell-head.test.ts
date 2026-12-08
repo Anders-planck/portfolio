@@ -164,6 +164,8 @@ test('a page links only the languages the owner keeps on', () => {
     },
   })
   expect(
-    links.filter((link) => link.rel === 'alternate').map((link) => link.hrefLang),
+    links
+      .filter((link) => link.rel === 'alternate')
+      .map((link) => link.hrefLang),
   ).toEqual(['it', 'x-default'])
 })

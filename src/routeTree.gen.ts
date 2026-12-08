@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as CmsRouteRouteImport } from './routes/cms/route'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as CmsIndexRouteImport } from './routes/cms/index'
 import { Route as CmsAttivitaRouteImport } from './routes/cms/attivita'
@@ -41,6 +43,16 @@ import { Route as Char123LocaleChar125NoteSlugRouteImport } from './routes/{-$lo
 const CmsRouteRoute = CmsRouteRouteImport.update({
   id: '/cms',
   path: '/cms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char123LocaleChar125RouteRoute =
@@ -192,6 +204,8 @@ const Char123LocaleChar125NoteSlugRoute =
 export interface FileRoutesByFullPath {
   '/cms': typeof CmsRouteRouteWithChildren
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/cms/attivita': typeof CmsAttivitaRoute
   '/cms/cestino': typeof CmsCestinoRoute
   '/cms/cronologia': typeof CmsCronologiaRoute
@@ -220,6 +234,8 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/note/': typeof Char123LocaleChar125NoteIndexRoute
 }
 export interface FileRoutesByTo {
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/cms/attivita': typeof CmsAttivitaRoute
   '/cms/cestino': typeof CmsCestinoRoute
   '/cms/cronologia': typeof CmsCronologiaRoute
@@ -251,6 +267,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/cms': typeof CmsRouteRouteWithChildren
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/cms/attivita': typeof CmsAttivitaRoute
   '/cms/cestino': typeof CmsCestinoRoute
   '/cms/cronologia': typeof CmsCronologiaRoute
@@ -283,6 +301,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/cms'
     | '/{-$locale}'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/cms/attivita'
     | '/cms/cestino'
     | '/cms/cronologia'
@@ -311,6 +331,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/note/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/cms/attivita'
     | '/cms/cestino'
     | '/cms/cronologia'
@@ -341,6 +363,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/cms'
     | '/{-$locale}'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/cms/attivita'
     | '/cms/cestino'
     | '/cms/cronologia'
@@ -372,6 +396,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   CmsRouteRoute: typeof CmsRouteRouteWithChildren
   Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -381,6 +407,20 @@ declare module '@tanstack/react-router' {
       path: '/cms'
       fullPath: '/cms'
       preLoaderRoute: typeof CmsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$locale}': {
@@ -652,6 +692,8 @@ const Char123LocaleChar125RouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   CmsRouteRoute: CmsRouteRouteWithChildren,
   Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
