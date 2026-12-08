@@ -4,14 +4,19 @@ import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { applyLocaleEdit } from './localeedit'
 import { localeValidator } from './locales'
 import {
+  areMilestoneContentInLimits,
+  areMilestoneFieldsInLimits,
   EMPTY_MILESTONE_CONTENT_FIELDS,
   EMPTY_MILESTONE_FIELDS,
+  isMilestoneKey,
+  MAX_MILESTONES,
   milestoneContentFieldsValidator,
   milestoneFieldsValidator,
+  type StoredMilestoneContentFields,
 } from './milestone'
 import type { SnapshotOf } from './snapshot'
 
-/** A live-save edit to a milestone: its dates and/or one locale's title. */
+/** A live-save edit to a milestone: its dates and face and/or one locale's copy. */
 export const milestoneDraftEditValidator = v.object({
   collection: v.literal('milestone'),
   key: v.string(),
@@ -25,18 +30,30 @@ export const milestoneDraftEditValidator = v.object({
 })
 export type MilestoneDraftEdit = Infer<typeof milestoneDraftEditValidator>
 
-/** Applies a live-save edit to a milestone draft, creating it if needed. */
+/**
+ * Applies a live-save edit to a milestone draft, creating it if needed. A
+ * save the CMS could not have sent (a key that is no anchor, dates out of
+ * order, more bullets than the page holds) is a bug or a forged call: it
+ * throws and nothing is saved.
+ */
 export async function saveMilestoneDraftEdit(
   ctx: MutationCtx,
   edit: MilestoneDraftEdit,
   savedAt: number,
 ) {
+  if (
+    !isMilestoneKey(edit.key) ||
+    !areMilestoneFieldsInLimits(edit.fields ?? {}) ||
+    !areMilestoneContentInLimits(edit.localeEdit?.content ?? {})
+  ) {
+    throw new Error('Milestone out of its limits')
+  }
   const milestone = await findOrCreateMilestone(ctx, edit.key, savedAt)
   const revision = milestone.revision + 1
   await ctx.db.patch(milestone._id, {
     ...edit.fields,
     ...(edit.localeEdit !== undefined && {
-      content: applyLocaleEdit(
+      content: applyLocaleEdit<StoredMilestoneContentFields>(
         milestone.content,
         edit.localeEdit,
         EMPTY_MILESTONE_CONTENT_FIELDS,
@@ -64,11 +81,15 @@ export async function readMilestoneDraftSnapshot(
   if (milestone === null) {
     return null
   }
-  const { startedOn, endedOn, content } = milestone
+  const { startedOn, endedOn, faceNumber, content } = milestone
   return {
     collection: 'milestone',
     key,
-    fields: { startedOn, endedOn },
+    fields: {
+      startedOn,
+      endedOn,
+      ...(faceNumber === undefined ? {} : { faceNumber }),
+    },
     content,
   }
 }
@@ -81,6 +102,10 @@ async function findOrCreateMilestone(
   const existing = await findMilestoneDraft(ctx, key)
   if (existing !== null) {
     return existing
+  }
+  const count = (await ctx.db.query('milestones').take(MAX_MILESTONES)).length
+  if (count >= MAX_MILESTONES) {
+    throw new Error('The career path holds no more steps')
   }
   const milestone = {
     key,

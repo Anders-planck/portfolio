@@ -4,15 +4,28 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { toAdjacentChapterIndex } from './to-adjacent-chapter-index'
 
+/** Whether the page is scrolled as far down as it goes. */
+function isScrolledToEnd() {
+  const { scrollingElement } = document
+  return (
+    scrollingElement !== null &&
+    window.scrollY + window.innerHeight >= scrollingElement.scrollHeight - 1
+  )
+}
+
 /**
  * Going to a chapter from the chapter index or the ‹ › navigation: scrolls
  * its section to the top (smoothly unless motion is reduced, resolution 9)
  * and puts its anchor in the address, replacing the entry, so the link can
  * be shared and Back still leaves the page.
  *
- * ‹ › step from the chapter last asked for while the scroll is still on its
- * way there, so two quick clicks go two chapters. The request is forgotten
- * once that chapter is active or the scrolling ends.
+ * ‹ › step from the chapter last asked for until the active chapter has
+ * caught up with it, so two quick clicks go two chapters even when the
+ * scroll has ended before the active chapter is updated (the active chapter
+ * follows an observer, a beat behind the scroll). The request is dropped
+ * when the active chapter changes after the scroll ended, or at once if the
+ * scroll ended at the foot of the page (a last chapter too short to reach
+ * the top never becomes active on its own).
  */
 export function useChapterNavigation(
   chapterIds: readonly string[],
@@ -21,9 +34,13 @@ export function useChapterNavigation(
   const navigate = useNavigate()
   const { mode } = useMotionSettings()
   const requestedChapterIndexRef = useRef<number>(undefined)
+  const hasScrollEndedRef = useRef(false)
 
   useEffect(() => {
-    if (requestedChapterIndexRef.current === activeChapterIndex) {
+    if (
+      requestedChapterIndexRef.current === activeChapterIndex ||
+      hasScrollEndedRef.current
+    ) {
       requestedChapterIndexRef.current = undefined
     }
   }, [activeChapterIndex])
@@ -35,10 +52,14 @@ export function useChapterNavigation(
         return
       }
       requestedChapterIndexRef.current = chapterIndex
+      hasScrollEndedRef.current = false
       window.addEventListener(
         'scrollend',
         () => {
-          requestedChapterIndexRef.current = undefined
+          hasScrollEndedRef.current = true
+          if (isScrolledToEnd()) {
+            requestedChapterIndexRef.current = undefined
+          }
         },
         { once: true },
       )

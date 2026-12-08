@@ -23,6 +23,17 @@ export const profileFieldsValidator = v.object({
   cvMediaId: v.optional(v.union(v.id('media'), v.null())),
 })
 
+/** One figure of Percorso's header: a label and a value written as prose. */
+export const profileStatValidator = v.object({
+  label: v.string(),
+  /** Prose: a figure is a metric reference `{{m:key}}` (ADR 0004). */
+  value: v.string(),
+})
+export type ProfileStat = Infer<typeof profileStatValidator>
+
+/** The header of Percorso shows at most this many stats. */
+export const MAX_PROFILE_STATS = 6
+
 export const profileContentFieldsValidator = v.object({
   statusLabel: v.string(),
   /** Accessible name of the availability dot next to the status label. */
@@ -33,7 +44,28 @@ export const profileContentFieldsValidator = v.object({
   /** Text of the email link. */
   contactLabel: v.string(),
   languages: v.string(),
+  /** The heading and lead of Percorso's opening chapter. */
+  percorsoTitle: v.string(),
+  percorsoLead: v.string(),
+  /** The stats under Percorso's lead, in order. */
+  stats: v.array(profileStatValidator),
 })
+
+/**
+ * A locale's content as stored (a draft row, a version): records written
+ * before Percorso's header existed lack it, so the three fields are optional
+ * there and `pickProfileContentFields` turns a missing one into its empty
+ * value. Nothing else sees the optional shape.
+ */
+export const storedProfileContentFieldsValidator = v.object({
+  ...profileContentFieldsValidator.fields,
+  percorsoTitle: v.optional(v.string()),
+  percorsoLead: v.optional(v.string()),
+  stats: v.optional(v.array(profileStatValidator)),
+})
+export type StoredProfileContentFields = Infer<
+  typeof storedProfileContentFieldsValidator
+>
 
 export type ProfileFields = Infer<typeof profileFieldsValidator>
 export type ProfileContentFields = Infer<typeof profileContentFieldsValidator>
@@ -44,7 +76,7 @@ export type ProfileContentFields = Infer<typeof profileContentFieldsValidator>
  * here and in the validator only.
  */
 export function pickProfileContentFields(
-  record: ProfileContentFields,
+  record: StoredProfileContentFields,
 ): ProfileContentFields {
   return {
     statusLabel: record.statusLabel,
@@ -54,6 +86,9 @@ export function pickProfileContentFields(
     subtitle: record.subtitle,
     contactLabel: record.contactLabel,
     languages: record.languages,
+    percorsoTitle: record.percorsoTitle ?? '',
+    percorsoLead: record.percorsoLead ?? '',
+    stats: record.stats ?? [],
   }
 }
 
@@ -75,4 +110,7 @@ export const EMPTY_PROFILE_CONTENT_FIELDS: ProfileContentFields = {
   subtitle: '',
   contactLabel: '',
   languages: '',
+  percorsoTitle: '',
+  percorsoLead: '',
+  stats: [],
 }

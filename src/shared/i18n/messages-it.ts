@@ -32,6 +32,12 @@ export const MESSAGES_IT: Messages = {
   homePreview: {
     title: 'Anteprima della home',
   },
+  percorso: {
+    title: 'Percorso',
+    description:
+      'Le tappe del mio percorso: studi, aziende e progetti, una tappa per ogni faccia del blocco.',
+    emptyTitle: 'Il percorso non è ancora pubblicato.',
+  },
   metric: {
     unavailable: 'n/d',
   },

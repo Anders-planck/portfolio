@@ -1,4 +1,4 @@
-import type { MonthOfYear } from '../content/milestone'
+import { sortMilestonesChronologically } from '../content/milestoneorder'
 import type { ChapterSource } from '../content/page'
 import type { SnapshotOf } from '../content/snapshot'
 import { isSafeHref } from '../notes/inline'
@@ -72,33 +72,20 @@ function toHomeSlabsFromSources(
     })
 }
 
-const MONTHS_PER_YEAR = 12
-
-/** A step dated by its year only sorts as if it began in January. */
-function toMonthIndex({ year, month }: MonthOfYear) {
-  return year * MONTHS_PER_YEAR + (month ?? 1)
-}
-
 /** The career steps in chronological order (resolution 12), oldest first. */
 function toHomeMilestonesFromSources(
   sources: HomeSources,
   rendering: HomeRendering,
 ): HomeMilestone[] {
-  return [...sources.milestones]
-    .sort(
-      (first, second) =>
-        toMonthIndex(first.fields.startedOn) -
-          toMonthIndex(second.fields.startedOn) ||
-        first.key.localeCompare(second.key),
-    )
-    .map((milestone) => {
-      const copy = pickFirstTranslation(milestone.content, rendering.locales)
-      return {
-        key: milestone.key,
-        ...milestone.fields,
-        title: renderProse(copy?.title ?? '', rendering),
-      }
-    })
+  return sortMilestonesChronologically(sources.milestones).map((milestone) => {
+    const copy = pickFirstTranslation(milestone.content, rendering.locales)
+    return {
+      key: milestone.key,
+      startedOn: milestone.fields.startedOn,
+      endedOn: milestone.fields.endedOn,
+      title: renderProse(copy?.title ?? '', rendering),
+    }
+  })
 }
 
 function toProfileSection(

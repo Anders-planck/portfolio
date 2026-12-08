@@ -1,4 +1,10 @@
 import type { Locale } from '../content/locales'
+import {
+  EMPTY_MILESTONE_CONTENT_FIELDS,
+  type FaceNumber,
+  type MilestoneContentFields,
+  type MonthOfYear,
+} from '../content/milestone'
 import type { ChapterSource } from '../content/page'
 import {
   EMPTY_PROFILE_CONTENT_FIELDS,
@@ -91,12 +97,25 @@ export function createProject(
 export function createMilestone(
   key: string,
   startedOn: { year: number; month: number | null },
+  options: {
+    faceNumber?: FaceNumber
+    endedOn?: MonthOfYear | null
+    content?: Partial<MilestoneContentFields>
+  } = {},
 ): SnapshotOf<'milestone'> {
+  const { faceNumber = 1, endedOn = null, content = {} } = options
   return {
     collection: 'milestone',
     key,
-    fields: { startedOn, endedOn: null },
-    content: [{ locale: 'it', title: `Step ${key}` }],
+    fields: { startedOn, endedOn, faceNumber },
+    content: [
+      {
+        ...EMPTY_MILESTONE_CONTENT_FIELDS,
+        locale: 'it',
+        title: `Step ${key}`,
+        ...content,
+      },
+    ],
   }
 }
 
@@ -117,6 +136,7 @@ export function createProfile(): SnapshotOf<'profile'> {
         titleLine2: 'Engineer.',
         subtitle: 'Frontend e full-stack.',
         statusLabel: 'Disponibile a Ferrara',
+        percorsoTitle: 'Da Ferrara.',
       },
     ],
   }

@@ -26,6 +26,9 @@ const CONTENT: ProfileContent = {
   subtitle: 'Frontend e full-stack in TypeScript.',
   contactLabel: 'Scrivimi',
   languages: 'Italiano',
+  percorsoTitle: 'Da Ferrara.',
+  percorsoLead: 'Un passo alla volta.',
+  stats: [{ label: 'Lauree', value: 'Ferrara' }],
 }
 
 function renderEditor() {
@@ -35,6 +38,7 @@ function renderEditor() {
       initialFields={FIELDS}
       initialContent={CONTENT}
       cvChoices={{ kind: 'ready', choices: [] }}
+      maxStats={6}
       onEdit={onEdit}
     />,
   )

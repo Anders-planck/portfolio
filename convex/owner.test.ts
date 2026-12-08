@@ -68,6 +68,12 @@ function callEveryCmsFunction(
     }),
     caller.query(api.projects.listChoices, {}),
     caller.query(api.home.getEditorLimits, {}),
+    caller.query(api.percorso.listMilestones, {}),
+    caller.query(api.percorso.getEditorLimits, {}),
+    caller.mutation(api.percorso.swapFaces, {
+      first: { key: 'madisoft', revision: 1 },
+      second: { key: 'unife', revision: 1 },
+    }),
     caller.query(api.metrics.getSourcesOverview, {}),
     caller.mutation(api.metrics.createMetric, {
       key: 'test-files',
@@ -114,7 +120,7 @@ function callEveryCmsFunction(
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 28
+const CMS_FUNCTION_COUNT = 31
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {

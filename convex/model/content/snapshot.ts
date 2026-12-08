@@ -15,6 +15,9 @@ import {
   milestoneContentFieldsValidator,
   milestoneFieldsValidator,
   pickMilestoneContentFields,
+  storedMilestoneContentFieldsValidator,
+  storedMilestoneFieldsValidator,
+  toMilestoneFields,
 } from './milestone'
 import {
   pageContentFieldsValidator,
@@ -25,6 +28,7 @@ import {
   pickProfileContentFields,
   profileContentFieldsValidator,
   profileFieldsValidator,
+  storedProfileContentFieldsValidator,
 } from './profile'
 import {
   pickProjectContentFields,
@@ -113,7 +117,7 @@ function toLocalizedShape<
 const profileShape = toSnapshotShape(
   'profile',
   profileFieldsValidator,
-  profileContentFieldsValidator.fields,
+  storedProfileContentFieldsValidator.fields,
 )
 const noteShape = toSnapshotShape(
   'note',
@@ -132,8 +136,8 @@ const sceneShape = toSnapshotShape(
 )
 const milestoneShape = toSnapshotShape(
   'milestone',
-  milestoneFieldsValidator,
-  milestoneContentFieldsValidator.fields,
+  storedMilestoneFieldsValidator,
+  storedMilestoneContentFieldsValidator.fields,
 )
 
 /**
@@ -276,6 +280,7 @@ export function toLocalizedDocumentFromSnapshot(
     case 'milestone':
       return {
         ...snapshot,
+        fields: toMilestoneFields(snapshot.fields),
         locale,
         content: pickInLocale(
           snapshot.content,

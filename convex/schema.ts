@@ -4,16 +4,16 @@ import { v } from 'convex/values'
 import { appearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {
-  milestoneContentFieldsValidator,
-  milestoneFieldsValidator,
+  storedMilestoneContentFieldsValidator,
+  storedMilestoneFieldsValidator,
 } from './model/content/milestone'
 import {
   chapterContentFieldsValidator,
   chapterFieldsValidator,
 } from './model/content/page'
 import {
-  profileContentFieldsValidator,
   profileFieldsValidator,
+  storedProfileContentFieldsValidator,
 } from './model/content/profile'
 import {
   storedProjectContentFieldsValidator,
@@ -57,7 +57,7 @@ export default defineSchema({
   profileContent: defineTable({
     profileId: v.id('profile'),
     locale: localeValidator,
-    ...profileContentFieldsValidator.fields,
+    ...storedProfileContentFieldsValidator.fields,
     updatedAt: v.number(),
   }).index('by_profile_and_locale', ['profileId', 'locale']),
 
@@ -113,9 +113,9 @@ export default defineSchema({
   /** Milestone draft: the part the Home timeline needs (ticket 10 grows it). */
   milestones: defineTable({
     key: v.string(),
-    ...milestoneFieldsValidator.fields,
+    ...storedMilestoneFieldsValidator.fields,
     content: v.array(
-      milestoneContentFieldsValidator.extend({ locale: localeValidator }),
+      storedMilestoneContentFieldsValidator.extend({ locale: localeValidator }),
     ),
     revision: v.number(),
     updatedAt: v.number(),

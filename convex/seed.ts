@@ -8,8 +8,8 @@ import { publishSeedNoteOnce } from './model/notes/seed'
 import { publishSeedProjectsOnce } from './model/projects/seed'
 
 /**
- * Publishes the seed content: the Profile, the nine projects (with the
- * metrics their figures name), then Home (its page, scene and milestones). Run with `bunx convex run seed:publishSeedContent`;
+ * Publishes the seed content: the metrics, the Profile, the nine projects,
+ * then Home (its page, scene and milestones). Run with `bunx convex run seed:publishSeedContent`;
  * each part does nothing once it has been published, so retries are safe.
  */
 export const publishSeedContent = internalMutation({
@@ -17,6 +17,8 @@ export const publishSeedContent = internalMutation({
   returns: v.null(),
   handler: async (ctx) => {
     const now = Date.now()
+    // Percorso's stats and bullets reference these metrics.
+    await seedMetricsOnce(ctx, now)
     await publishSeedProfileOnce(ctx, now)
     await publishSeedProjectsOnce(ctx, now)
     await publishSeedHomeOnce(ctx, now)

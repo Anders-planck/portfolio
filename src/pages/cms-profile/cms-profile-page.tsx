@@ -8,6 +8,7 @@ import { useState } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
+import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
 import {
   type EditableProfileDraft,
   PROFILE_DOCUMENT,
@@ -17,17 +18,21 @@ import {
 import type { CvChoices } from '../../features/profile-editor/profile-cv-field'
 import { ProfileEditor } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsMilestonesSection } from './cms-milestones-section'
 import { ProfileChecks } from './profile-checks'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
+const MILESTONES_COPY = CMS_PERCORSO_MESSAGES.milestones
 
 /** `/cms/profilo`: edit the Profile draft, saved as you type, and publish it. */
 export function CmsProfilePage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const draft = useQuery(profileDraftQueryOptions(locale))
   const cvChoices = useCvChoices()
+  const limits = useQuery(percorsoEditorLimitsQueryOptions())
 
   return (
     <VStack gap={6}>
@@ -52,9 +57,19 @@ export function CmsProfilePage() {
           draft={draft.data}
           locale={locale}
           cvChoices={cvChoices}
+          maxStats={limits.data?.maxStats ?? 0}
           onLocaleChange={setLocale}
         />
       )}
+      {limits.isPending && (
+        <Text type="body" role="status">
+          {MILESTONES_COPY.limitsLoading}
+        </Text>
+      )}
+      {limits.isError && (
+        <Banner status="error" title={MILESTONES_COPY.limitsErrorTitle} />
+      )}
+      {limits.isSuccess && <CmsMilestonesSection limits={limits.data} />}
     </VStack>
   )
 }
@@ -64,11 +79,13 @@ function ProfileDraftWorkspace({
   draft,
   locale,
   cvChoices,
+  maxStats,
   onLocaleChange,
 }: {
   draft: EditableProfileDraft
   locale: Locale
   cvChoices: CvChoices
+  maxStats: number
   onLocaleChange: (locale: Locale) => void
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
@@ -97,6 +114,7 @@ function ProfileDraftWorkspace({
         initialFields={draft.fields}
         initialContent={draft.content}
         cvChoices={cvChoices}
+        maxStats={maxStats}
         onEdit={queueEdit}
       />
     </VStack>

@@ -41,6 +41,13 @@ export interface Messages {
   homePreview: {
     title: string
   }
+  /** The head of Percorso and its empty state; the rest is in its route chunk (ADR 0013). */
+  percorso: {
+    title: string
+    description: string
+    /** Shown while the Profile or every step is not published. */
+    emptyTitle: string
+  }
   metric: {
     /** Where a figure has no verified reading (never a guessed number). */
     unavailable: string

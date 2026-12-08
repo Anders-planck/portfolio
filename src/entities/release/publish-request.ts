@@ -1,6 +1,9 @@
-/** A publish of a draft at the revision the owner saw. */
-export interface PublishRequest {
-  revision: number
+/**
+ * A publish at what the owner saw: the revision of one draft, or (for
+ * several drafts released together) a signature of their revisions.
+ */
+export interface PublishRequest<Version = number> {
+  revision: Version
   /** Idempotency key: the backend answers a repeat with the first release. */
   requestId: string
 }
@@ -10,11 +13,11 @@ export interface PublishRequest {
  * dropped after sending it) is sent again with the same id, so the backend
  * cannot publish twice; a newer revision is a new request.
  */
-export function toPublishRequest(
-  unconfirmed: PublishRequest | null,
-  revision: number,
+export function toPublishRequest<Version = number>(
+  unconfirmed: PublishRequest<Version> | null,
+  revision: Version,
   createRequestId: () => string,
-): PublishRequest {
+): PublishRequest<Version> {
   if (unconfirmed !== null && unconfirmed.revision === revision) {
     return unconfirmed
   }

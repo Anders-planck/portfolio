@@ -22,6 +22,7 @@ import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
 import { Route as Char123LocaleChar125AnteprimaRouteImport } from './routes/{-$locale}/anteprima'
 import { Route as Char123LocaleChar125DemoRouteImport } from './routes/{-$locale}/demo'
+import { Route as Char123LocaleChar125PercorsoRouteImport } from './routes/{-$locale}/percorso'
 import { Route as CmsNoteIndexRouteImport } from './routes/cms/note/index'
 import { Route as CmsNoteKeyRouteImport } from './routes/cms/note/$key'
 import { Route as CmsProgettiIndexRouteImport } from './routes/cms/progetti/index'
@@ -101,6 +102,12 @@ const Char123LocaleChar125DemoRoute =
     path: '/demo',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125PercorsoRoute =
+  Char123LocaleChar125PercorsoRouteImport.update({
+    id: '/percorso',
+    path: '/percorso',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const CmsNoteIndexRoute = CmsNoteIndexRouteImport.update({
   id: '/note/',
   path: '/note/',
@@ -158,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
+  '/{-$locale}/percorso': typeof Char123LocaleChar125PercorsoRoute
   '/cms/': typeof CmsIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/cms/note/$key': typeof CmsNoteKeyRoute
@@ -179,6 +187,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
+  '/{-$locale}/percorso': typeof Char123LocaleChar125PercorsoRoute
   '/cms': typeof CmsIndexRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/cms/note/$key': typeof CmsNoteKeyRoute
@@ -203,6 +212,7 @@ export interface FileRoutesById {
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
+  '/{-$locale}/percorso': typeof Char123LocaleChar125PercorsoRoute
   '/cms/': typeof CmsIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/cms/note/$key': typeof CmsNoteKeyRoute
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
+    | '/{-$locale}/percorso'
     | '/cms/'
     | '/{-$locale}/'
     | '/cms/note/$key'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
+    | '/{-$locale}/percorso'
     | '/cms'
     | '/{-$locale}'
     | '/cms/note/$key'
@@ -272,6 +284,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
     | '/{-$locale}/demo'
+    | '/{-$locale}/percorso'
     | '/cms/'
     | '/{-$locale}/'
     | '/cms/note/$key'
@@ -382,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125DemoRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/percorso': {
+      id: '/{-$locale}/percorso'
+      path: '/percorso'
+      fullPath: '/{-$locale}/percorso'
+      preLoaderRoute: typeof Char123LocaleChar125PercorsoRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/cms/note/': {
       id: '/cms/note/'
       path: '/note'
@@ -477,6 +497,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125SplatRoute: typeof Char123LocaleChar125SplatRoute
   Char123LocaleChar125AnteprimaRoute: typeof Char123LocaleChar125AnteprimaRoute
   Char123LocaleChar125DemoRoute: typeof Char123LocaleChar125DemoRoute
+  Char123LocaleChar125PercorsoRoute: typeof Char123LocaleChar125PercorsoRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125LavoriSlugRoute: typeof Char123LocaleChar125LavoriSlugRoute
   Char123LocaleChar125NoteSlugRoute: typeof Char123LocaleChar125NoteSlugRoute
@@ -489,6 +510,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125SplatRoute: Char123LocaleChar125SplatRoute,
     Char123LocaleChar125AnteprimaRoute: Char123LocaleChar125AnteprimaRoute,
     Char123LocaleChar125DemoRoute: Char123LocaleChar125DemoRoute,
+    Char123LocaleChar125PercorsoRoute: Char123LocaleChar125PercorsoRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
     Char123LocaleChar125LavoriSlugRoute: Char123LocaleChar125LavoriSlugRoute,
     Char123LocaleChar125NoteSlugRoute: Char123LocaleChar125NoteSlugRoute,

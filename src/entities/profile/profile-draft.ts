@@ -14,6 +14,7 @@ export type EditableProfileDraft = EditableDraftOf<'profile'>
 export type ProfileFields = EditableProfileDraft['fields']
 export type ProfileContent = EditableProfileDraft['content']
 export type ProfileLink = ProfileFields['links'][number]
+export type ProfileStat = ProfileContent['stats'][number]
 
 /** One live-save edit: some shared fields and/or some fields of the locale. */
 export interface ProfileEdit {

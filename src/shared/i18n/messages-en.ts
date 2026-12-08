@@ -32,6 +32,12 @@ export const MESSAGES_EN: Messages = {
   homePreview: {
     title: 'Home preview',
   },
+  percorso: {
+    title: 'Career path',
+    description:
+      'The steps of my career: studies, companies and projects, one step for each face of the block.',
+    emptyTitle: 'The career path is not published yet.',
+  },
   metric: {
     unavailable: 'n/a',
   },

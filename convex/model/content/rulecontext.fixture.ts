@@ -15,6 +15,7 @@ export function toRuleContext(
     ruleSettings: new Map(),
     unreviewedAiFields: [],
     pageChapterKeys: new Map(),
+    milestoneFaces: new Map(),
     ...overrides,
   }
 }

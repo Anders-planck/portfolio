@@ -32,6 +32,12 @@ export const MESSAGES_DE: Messages = {
   homePreview: {
     title: 'Vorschau der Startseite',
   },
+  percorso: {
+    title: 'Werdegang',
+    description:
+      'Die Stationen meines Werdegangs: Studium, Unternehmen und Projekte, eine Station pro Seite des Blocks.',
+    emptyTitle: 'Der Werdegang ist noch nicht veröffentlicht.',
+  },
   metric: {
     unavailable: 'k. A.',
   },

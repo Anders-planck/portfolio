@@ -25,7 +25,10 @@ export function DraftToolbar({
   onLocaleChange,
   onRetry,
 }: {
-  document: { collection: 'profile' | 'page' | 'scene'; key: string }
+  document: {
+    collection: 'profile' | 'page' | 'scene' | 'milestone'
+    key: string
+  }
   locale: Locale
   revision: number | null
   saveState: SaveState

@@ -6,6 +6,7 @@ import { type Locale, LOCALES, localeValidator } from './locales'
 import {
   EMPTY_PROFILE_CONTENT_FIELDS,
   EMPTY_PROFILE_FIELDS,
+  MAX_PROFILE_STATS,
   pickProfileContentFields,
   type ProfileContentFields,
   profileContentFieldsValidator,
@@ -40,6 +41,10 @@ export async function saveProfileDraftEdit(
   edit: ProfileDraftEdit,
   savedAt: number,
 ) {
+  // More stats than the header holds is a forged call: nothing is saved.
+  if ((edit.localeEdit?.content.stats?.length ?? 0) > MAX_PROFILE_STATS) {
+    throw new Error('Too many stats')
+  }
   const profile = await findOrCreateProfile(ctx, edit.key, savedAt)
   // Every save moves the revision, so publish can tell whether the draft the
   // owner reviewed is still the current one.
