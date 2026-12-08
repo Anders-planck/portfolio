@@ -1,31 +1,27 @@
-import { EmptyState } from '@astryxdesign/core/EmptyState'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
+import { Banner } from '@astryxdesign/core/Banner'
 import { Text } from '@astryxdesign/core/Text'
+import { useQuery } from '@tanstack/react-query'
 
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { api } from '../../../convex/_generated/api'
+import { convexQueryOptions } from '../../shared/convex/convex-query-options'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { OverviewPage } from './overview-page'
 
-const OVERVIEW_COPY = CMS_MESSAGES.overview
+const OVERVIEW_QUERY_OPTIONS = convexQueryOptions(api.overview.getOverview, {})
 
-/**
- * Panoramica, empty for now: last release, drafts, AI proposals, violations,
- * source health and AI spend (resolution 15) come with the tickets that make
- * them.
- */
+/** `/cms` on the owner's Convex functions. */
 export function CmsOverviewPage() {
-  return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{OVERVIEW_COPY.title}</Heading>
-        <Text type="body" as="p">
-          {OVERVIEW_COPY.description}
-        </Text>
-      </VStack>
-      <EmptyState
-        title={OVERVIEW_COPY.emptyTitle}
-        description={OVERVIEW_COPY.emptyDescription}
-        headingLevel={2}
-      />
-    </VStack>
-  )
+  const overview = useQuery(OVERVIEW_QUERY_OPTIONS)
+
+  if (overview.isError) {
+    return <Banner status="error" title={CMS_PUBLISHING_MESSAGES.loadFailed} />
+  }
+  if (overview.isPending) {
+    return (
+      <Text type="body" role="status">
+        {CMS_PUBLISHING_MESSAGES.loading}
+      </Text>
+    )
+  }
+  return <OverviewPage overview={overview.data} />
 }

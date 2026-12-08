@@ -53,6 +53,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
         'cms-percorso.spec.ts',
+        'cms-publish.spec.ts',
       ],
       dependencies: ['media'],
     },
@@ -62,7 +63,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'performance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'immersive-performance.spec.ts',
-      dependencies: ['chromium', 'cms-home', 'cms-percorso'],
+      dependencies: ['chromium', 'cms-home', 'cms-percorso', 'cms-publish'],
     },
     {
       // Publishing Home (order, visibility, scene) changes what the specs
@@ -79,6 +80,15 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-percorso.spec.ts',
       dependencies: ['chromium', 'cms-home'],
+    },
+    {
+      // Publishes a note and takes the whole site back to the release before
+      // it, so no other spec may publish while it runs: it goes last of the
+      // content specs.
+      name: 'cms-publish',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'cms-publish.spec.ts',
+      dependencies: ['chromium', 'cms-home', 'cms-percorso'],
     },
     {
       // Publishing an appearance changes every open page (colours included),

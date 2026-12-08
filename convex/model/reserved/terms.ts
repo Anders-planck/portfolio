@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import { recordActivity } from '../activity/log'
 import { readReservedTermsSalt } from '../env'
 import {
   createReservedTermMatcher,
@@ -60,12 +61,14 @@ export async function addReservedTerm(
     hash: outcome.hash,
     createdAt: now,
   })
+  await recordActivity(ctx, { kind: 'reserved-term-added' }, now)
   return { kind: 'added' }
 }
 
 export async function removeReservedTerm(
   ctx: MutationCtx,
   term: string,
+  now: number,
 ): Promise<TermRemoveOutcome> {
   const outcome = hashReservedTerm(readReservedTermsSalt(), term)
   if (outcome.kind === 'refused') {
@@ -76,6 +79,7 @@ export async function removeReservedTerm(
     return { kind: 'not-found' }
   }
   await ctx.db.delete(stored._id)
+  await recordActivity(ctx, { kind: 'reserved-term-removed' }, now)
   return { kind: 'removed' }
 }
 

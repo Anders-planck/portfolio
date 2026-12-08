@@ -1,0 +1,105 @@
+import { type Infer, v } from 'convex/values'
+
+import type { Doc } from '../../_generated/dataModel'
+import type { QueryCtx } from '../../_generated/server'
+import { collectionValidator, toSnapshotFromStored } from '../content/snapshot'
+import { readVersions } from '../content/versions'
+import { toDocumentTitle } from './title'
+
+/** What Pubblica's release list reads: the latest releases. */
+export const RELEASE_PAGE_SIZE = 50
+
+const releaseDocumentValidator = v.object({
+  collection: collectionValidator,
+  key: v.string(),
+  title: v.string(),
+})
+
+export const releaseEntryValidator = v.object({
+  releaseId: v.id('releases'),
+  /** A rollback is a release of its own (ADR 0003). */
+  kind: v.union(v.literal('publish'), v.literal('rollback')),
+  status: v.union(
+    v.literal('scheduled'),
+    v.literal('published'),
+    v.literal('failed'),
+  ),
+  note: v.string(),
+  /** When it went live, is due, or failed. */
+  at: v.number(),
+  failure: v.union(v.literal('rules'), v.literal('conflict'), v.null()),
+  /** The release a rollback restored. */
+  restoredReleaseId: v.union(v.id('releases'), v.null()),
+  /** The documents a publish carried (empty for a rollback: the whole site). */
+  documents: v.array(releaseDocumentValidator),
+  warningCount: v.number(),
+  /** The release the live site is at now: a rollback to it would change nothing. */
+  isCurrent: v.boolean(),
+})
+export type ReleaseEntry = Infer<typeof releaseEntryValidator>
+
+/** The latest releases, newest first. */
+export async function readReleaseList(ctx: QueryCtx): Promise<ReleaseEntry[]> {
+  const releases = await ctx.db
+    .query('releases')
+    .order('desc')
+    .take(RELEASE_PAGE_SIZE)
+  const currentId = releases.find(
+    (release) => release.status === 'published',
+  )?._id
+  return Promise.all(
+    releases.map((release) =>
+      toReleaseEntry(ctx, release, release._id === currentId),
+    ),
+  )
+}
+
+async function toReleaseEntry(
+  ctx: QueryCtx,
+  release: Doc<'releases'>,
+  isCurrent: boolean,
+): Promise<ReleaseEntry> {
+  const restoredReleaseId =
+    release.status === 'published' ? (release.rolledBackFrom ?? null) : null
+  const documents =
+    restoredReleaseId === null
+      ? await readReleaseDocuments(ctx, release.versionIds)
+      : []
+  return {
+    releaseId: release._id,
+    kind: restoredReleaseId === null ? 'publish' : 'rollback',
+    status: release.status,
+    note: release.note,
+    at: toReleaseTime(release),
+    failure: release.status === 'failed' ? release.failure.kind : null,
+    restoredReleaseId,
+    documents,
+    warningCount: release.findings.filter(
+      (finding) => finding.severity === 'warn',
+    ).length,
+    isCurrent,
+  }
+}
+
+function toReleaseTime(release: Doc<'releases'>) {
+  switch (release.status) {
+    case 'scheduled':
+      return release.scheduledAt
+    case 'published':
+      return release.publishedAt
+    case 'failed':
+      return release.failedAt
+  }
+}
+
+async function readReleaseDocuments(
+  ctx: QueryCtx,
+  versionIds: Doc<'releases'>['versionIds'],
+) {
+  const versions = await readVersions(ctx, versionIds)
+  return versions.map(({ collection, key, snapshot }) => ({
+    collection,
+    key,
+    title: toDocumentTitle(toSnapshotFromStored(snapshot)),
+  }))
+}

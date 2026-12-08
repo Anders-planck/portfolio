@@ -2,6 +2,7 @@ import { defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import { recordActivity } from '../activity/log'
 import {
   type RuleSetting,
   type RuleSettings,
@@ -44,7 +45,8 @@ export async function saveRuleSetting(
     .unique()
   if (row === null) {
     await ctx.db.insert('rules', { key, ...setting, updatedAt: now })
-    return
+  } else {
+    await ctx.db.patch(row._id, { ...setting, updatedAt: now })
   }
-  await ctx.db.patch(row._id, { ...setting, updatedAt: now })
+  await recordActivity(ctx, { kind: 'rule-setting-changed', rule: key }, now)
 }

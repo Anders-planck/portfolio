@@ -10,8 +10,8 @@ import {
 } from './model/sessions'
 
 /**
- * The owner's sessions (ADR 0005). The CMS screen that lists and revokes
- * them comes with ticket 15b (#24).
+ * The owner's sessions (ADR 0005), listed and revoked in the CMS screen
+ * "Accessi".
  */
 
 export const listSessions = query({
@@ -28,7 +28,7 @@ export const revokeSession = mutation({
   returns: v.null(),
   handler: async (ctx, { sessionId }) => {
     const owner = await requireOwner(ctx)
-    await revokeOwnerSession(ctx, owner, sessionId)
+    await revokeOwnerSession(ctx, owner, sessionId, Date.now())
     return null
   },
 })
@@ -38,6 +38,8 @@ export const revokeAllSessions = mutation({
   returns: v.object({ revokedCount: v.number() }),
   handler: async (ctx) => {
     const owner = await requireOwner(ctx)
-    return { revokedCount: await revokeAllOwnerSessions(ctx, owner) }
+    return {
+      revokedCount: await revokeAllOwnerSessions(ctx, owner, Date.now()),
+    }
   },
 })

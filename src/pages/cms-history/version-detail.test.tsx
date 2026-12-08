@@ -1,0 +1,80 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import {
+  type RestoreNotice,
+  VersionDetail,
+  type VersionDetailData,
+} from './version-detail'
+
+afterEach(cleanup)
+
+const AT = Date.UTC(2026, 11, 2, 9, 0)
+
+const FOUND: VersionDetailData = {
+  kind: 'found',
+  collection: 'profile',
+  key: 'main',
+  changesFromPrevious: [
+    { field: 'subtitle', locale: 'it', before: 'Uno', after: 'Due' },
+  ],
+  changesToDraft: [
+    { field: 'subtitle', locale: 'it', before: 'Tre', after: 'Due' },
+  ],
+}
+
+function renderDetail(
+  detail: VersionDetailData | null,
+  notice: RestoreNotice = 'none',
+) {
+  const onRestore = vi.fn(() => Promise.resolve())
+  render(
+    <VersionDetail
+      createdAt={AT}
+      detail={detail}
+      notice={notice}
+      onRestore={onRestore}
+    />,
+  )
+  return { onRestore }
+}
+
+test('it shows what the version changed and what restoring would change', () => {
+  renderDetail(FOUND)
+
+  expect(
+    screen.getByText('Cosa cambiava rispetto alla versione prima'),
+  ).toBeDefined()
+  expect(
+    screen.getByText('Cosa cambia in bozza se la ripristini'),
+  ).toBeDefined()
+  expect(screen.getByText('Tre')).toBeDefined()
+})
+
+test('restoring asks first and then restores', () => {
+  const { onRestore } = renderDetail(FOUND)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
+  expect(onRestore).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Ripristina' }))
+
+  expect(onRestore).toHaveBeenCalledTimes(1)
+})
+
+test('a restored version points to Pubblica', () => {
+  renderDetail(FOUND, 'restored')
+
+  expect(
+    screen.getByRole('link', { name: 'Vai a Pubblica' }).getAttribute('href'),
+  ).toBe('/cms/pubblica')
+})
+
+test('a version that is gone says so, and one still loading waits', () => {
+  renderDetail({ kind: 'not-found' })
+  expect(screen.getByText('Questa versione non esiste.')).toBeDefined()
+
+  cleanup()
+  renderDetail(null)
+  expect(screen.getByText('Caricamento…')).toBeDefined()
+})

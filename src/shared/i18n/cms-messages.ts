@@ -9,6 +9,7 @@ export const CMS_MESSAGES = {
     content: 'Contenuti',
     site: 'Sito',
     quality: 'Qualità',
+    publishing: 'Pubblicazione',
     overview: 'Panoramica',
     profile: 'Profilo',
     projects: 'Progetti',
@@ -19,6 +20,11 @@ export const CMS_MESSAGES = {
     sources: 'Fonti dei numeri',
     rules: 'Regole di pubblicazione',
     viewSite: 'Vedi il sito',
+    publish: 'Pubblica',
+    history: 'Cronologia',
+    trash: 'Cestino',
+    activity: 'Attività',
+    sessions: 'Accessi',
   },
   /** The locale of the copy an editor shows (the CMS itself is Italian). */
   locale: {
@@ -41,14 +47,6 @@ export const CMS_MESSAGES = {
     loading: 'Caricamento del CMS…',
     errorTitle: 'Il CMS non risponde',
     errorDescription: 'Ricarica la pagina tra qualche istante.',
-  },
-  overview: {
-    title: 'Panoramica',
-    description:
-      'Lo stato del sito in un colpo d’occhio: cosa è pronto, cosa manca, cosa aspetta di essere pubblicato.',
-    emptyTitle: 'Ancora niente da mostrare',
-    emptyDescription:
-      'Bozze, controlli e ultimo rilascio compariranno qui con le prossime schermate.',
   },
   profile: {
     title: 'Profilo',

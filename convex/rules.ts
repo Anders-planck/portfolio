@@ -62,7 +62,7 @@ export const removeTerm = mutation({
   returns: termRemoveOutcomeValidator,
   handler: async (ctx, { term }) => {
     await requireOwner(ctx)
-    return removeReservedTerm(ctx, term)
+    return removeReservedTerm(ctx, term, Date.now())
   },
 })
 

@@ -10,3 +10,8 @@ Published content that later violates a rule (e.g. a rule is tightened) stays li
 
 - **Rollback restores the site, not a document.** Rolling back to release R makes the site exactly what it was right after R: every document points again at the version it had then, and documents first published after R are unpublished. Each published release stores its full set of live versions for this. The rollback is recorded as a new release with `rolledBackFrom = R`, so it can itself be rolled back; drafts are untouched and rules are not re-run.
 - **Newer content wins over a scheduled release.** A scheduled release remembers, per document, which release its published pointer came from. When it comes due, if any of those pointers moved since (a later publish or rollback), the release fails with a `conflict` listing those documents and applies nothing; otherwise the rules run again and a block fails it with `rules`. A release is always applied whole or not at all.
+
+## Amendment · 2026-12-08 (ticket 15b)
+
+- **After a rollback, Pubblica lists what is live and breaks a rule.** A rollback still does not run the rules, so content restored from an older release may now violate one. It stays online; `rules.listLiveViolations` names it and Pubblica and Panoramica show where, until it is fixed in the draft and published again.
+- **Restoring a version writes the draft only.** Cronologia (and the trash) make the draft equal to the snapshot, a locale the snapshot lacks included; nothing goes live until the next publish, with the rules run.

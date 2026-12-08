@@ -117,7 +117,7 @@ export const deleteProject = mutation({
   ),
   handler: async (ctx, { key }) => {
     await requireOwner(ctx)
-    return deleteProjectDraft(ctx, key)
+    return deleteProjectDraft(ctx, key, Date.now())
   },
 })
 

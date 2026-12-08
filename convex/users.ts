@@ -5,6 +5,7 @@ import {
 import { v } from 'convex/values'
 
 import { internalMutation, internalQuery, query } from './_generated/server'
+import { recordActivity } from './model/activity/log'
 import { admitOwner, readViewer, requireOwner } from './model/owner'
 import type { OwnerProfile } from './model/users'
 import { viewerValidator } from './model/users'
@@ -39,11 +40,9 @@ export const readmitGithubUser = internalMutation({
   args: { method: githubSignInValidator, userId: v.id('users') },
   returns: v.null(),
   handler: async (ctx, { method }) => {
-    await admitOwner(
-      ctx,
-      toOwnerProfileFromGithubProfile(method.profile),
-      Date.now(),
-    )
+    const now = Date.now()
+    await admitOwner(ctx, toOwnerProfileFromGithubProfile(method.profile), now)
+    await recordActivity(ctx, { kind: 'signed-in' }, now)
     return null
   },
 })

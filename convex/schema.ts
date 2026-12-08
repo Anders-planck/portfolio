@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
+import { ACTIVITY_TABLES } from './model/activity/tables'
 import { appearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {
@@ -33,6 +34,7 @@ import { METRICS_TABLES } from './model/metrics/tables'
 import { NOTES_TABLES } from './model/notes/tables'
 import { RESERVED_TABLES } from './model/reserved/tables'
 import { RULE_SETTINGS_TABLES } from './model/rules/settings'
+import { TRASH_TABLES } from './model/trash/tables'
 import { userFieldsValidator } from './model/users'
 
 export default defineSchema({
@@ -159,4 +161,8 @@ export default defineSchema({
 
   // The owner's choices for the configurable publish checks (Regole).
   ...RULE_SETTINGS_TABLES,
+
+  // Pubblica's companions: the activity log and the trash of deleted drafts.
+  ...ACTIVITY_TABLES,
+  ...TRASH_TABLES,
 })

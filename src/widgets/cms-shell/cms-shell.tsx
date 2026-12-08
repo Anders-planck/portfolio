@@ -40,10 +40,19 @@ const QUALITY_SCREENS: readonly CmsScreen[] = [
   { href: `${CMS_PATHNAME}/regole`, label: NAVIGATION_COPY.rules },
 ]
 
+/** CMS screens of the Pubblicazione group: what goes live and its audit trail. */
+const PUBLISHING_SCREENS: readonly CmsScreen[] = [
+  { href: `${CMS_PATHNAME}/pubblica`, label: NAVIGATION_COPY.publish },
+  { href: `${CMS_PATHNAME}/cronologia`, label: NAVIGATION_COPY.history },
+  { href: `${CMS_PATHNAME}/cestino`, label: NAVIGATION_COPY.trash },
+  { href: `${CMS_PATHNAME}/attivita`, label: NAVIGATION_COPY.activity },
+  { href: `${CMS_PATHNAME}/sessioni`, label: NAVIGATION_COPY.sessions },
+]
+
 /**
  * The frame of every CMS screen after sign-in: AppShell with a SideNav in
- * three groups, "Contenuti", "Sito" and "Qualità" (PLAN, CMS app). Groups
- * list only screens that exist.
+ * four groups, "Contenuti", "Sito", "Qualità" and "Pubblicazione" (PLAN, CMS
+ * app). Groups list only screens that exist.
  */
 export function CmsShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
@@ -78,6 +87,16 @@ export function CmsShell({ children }: { children: ReactNode }) {
           </SideNavSection>
           <SideNavSection title={NAVIGATION_COPY.quality}>
             {QUALITY_SCREENS.map((screen) => (
+              <SideNavItem
+                key={screen.href}
+                label={screen.label}
+                href={screen.href}
+                isSelected={isOnScreen(pathname, screen.href)}
+              />
+            ))}
+          </SideNavSection>
+          <SideNavSection title={NAVIGATION_COPY.publishing}>
+            {PUBLISHING_SCREENS.map((screen) => (
               <SideNavItem
                 key={screen.href}
                 label={screen.label}

@@ -66,7 +66,7 @@ export const CMS_PROJECT_MESSAGES = {
     remove: (title: string) => `Elimina ${title}`,
     removeConfirmTitle: (title: string) => `Eliminare ${title}?`,
     removeConfirmDescription:
-      'La bozza e tutte le sue lingue vanno perse. Non si può annullare.',
+      'La bozza va nel Cestino con tutte le sue lingue: da lì puoi ripristinarla.',
     removeConfirm: 'Elimina il progetto',
     removeCancel: 'Annulla',
     removeLive:

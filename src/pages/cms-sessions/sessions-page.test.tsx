@@ -1,0 +1,73 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import { type OwnerSession, SessionsPage } from './sessions-page'
+
+afterEach(cleanup)
+
+const CURRENT: OwnerSession = {
+  sessionId: 's1',
+  createdAt: Date.UTC(2026, 11, 2, 9, 0),
+  lastRefreshedAt: Date.UTC(2026, 11, 2, 10, 0),
+  isCurrent: true,
+}
+const OTHER: OwnerSession = {
+  sessionId: 's2',
+  createdAt: Date.UTC(2026, 10, 1, 9, 0),
+  lastRefreshedAt: Date.UTC(2026, 10, 1, 10, 0),
+  isCurrent: false,
+}
+
+function renderPage(hasFailed = false) {
+  const onRevoke = vi.fn(() => Promise.resolve())
+  const onRevokeAll = vi.fn(() => Promise.resolve())
+  render(
+    <SessionsPage
+      owner={{ name: 'Anders', login: 'anders' }}
+      sessions={[CURRENT, OTHER]}
+      hasFailed={hasFailed}
+      onRevoke={onRevoke}
+      onRevokeAll={onRevokeAll}
+    />,
+  )
+  return { onRevoke, onRevokeAll }
+}
+
+test('the owner and this browser are named', () => {
+  renderPage()
+
+  expect(screen.getByText(/Anders \(@anders\)/)).toBeDefined()
+  expect(screen.getByText('Questo browser')).toBeDefined()
+})
+
+test('a session can be ended on its own', () => {
+  const { onRevoke } = renderPage()
+
+  fireEvent.click(
+    screen.getAllByRole('button', {
+      name: /Termina la sessione/,
+    })[1] as HTMLElement,
+  )
+
+  expect(onRevoke).toHaveBeenCalledWith(OTHER)
+})
+
+test('ending every session asks first, and only the confirmation does it', () => {
+  const { onRevokeAll } = renderPage()
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Termina tutte le sessioni' }),
+  )
+  expect(onRevokeAll).not.toHaveBeenCalled()
+  expect(screen.getByText('Terminare tutte le sessioni?')).toBeDefined()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Termina tutte' }))
+  expect(onRevokeAll).toHaveBeenCalledTimes(1)
+})
+
+test('a session that could not be ended says so', () => {
+  renderPage(true)
+
+  expect(screen.getByText('Non riuscito: riprova.')).toBeDefined()
+})

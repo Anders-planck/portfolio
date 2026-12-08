@@ -2,6 +2,7 @@ import { ConvexError } from 'convex/values'
 
 import type { Id } from '../../_generated/dataModel'
 import type { MutationCtx } from '../../_generated/server'
+import { recordActivity } from '../activity/log'
 import { replaceLiveSite } from './pointers'
 import { findRepeatedRequest } from './requests'
 
@@ -45,5 +46,10 @@ export async function rollBackToRelease(
     rolledBackFrom: targetId,
   })
   await replaceLiveSite(ctx, releaseId, liveVersionIds)
+  await recordActivity(
+    ctx,
+    { kind: 'rolled-back', releaseId, restoredReleaseId: targetId },
+    now,
+  )
   return releaseId
 }

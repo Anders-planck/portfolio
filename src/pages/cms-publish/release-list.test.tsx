@@ -1,0 +1,87 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import type { Id } from '../../../convex/_generated/dataModel'
+import { type ReleaseEntry, ReleaseList } from './release-list'
+
+afterEach(cleanup)
+
+const AT = Date.UTC(2026, 11, 2, 9, 0)
+
+function release(overrides: Partial<ReleaseEntry>): ReleaseEntry {
+  return {
+    releaseId: 'r1' as Id<'releases'>,
+    kind: 'publish',
+    status: 'published',
+    note: '',
+    at: AT,
+    failure: null,
+    restoredReleaseId: null,
+    documents: [{ collection: 'note', key: 'uno', title: 'Una nota' }],
+    warningCount: 0,
+    isCurrent: false,
+    ...overrides,
+  }
+}
+
+test('without releases the list says nothing was published', () => {
+  render(<ReleaseList releases={[]} onRollback={vi.fn()} />)
+
+  expect(screen.getByText('Non hai ancora pubblicato niente.')).toBeDefined()
+})
+
+test('a release shows what it carried, its note and that it is live', () => {
+  render(
+    <ReleaseList
+      releases={[release({ note: 'Prima volta', isCurrent: true })]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText('Nota · Una nota')).toBeDefined()
+  expect(screen.getByText('Prima volta')).toBeDefined()
+  expect(screen.getAllByText('Online ora').length).toBeGreaterThan(0)
+})
+
+test('only an older published release can be gone back to', () => {
+  const onRollback = vi.fn()
+  const older = release({ releaseId: 'r1' as Id<'releases'> })
+  render(
+    <ReleaseList
+      releases={[
+        release({ releaseId: 'r2' as Id<'releases'>, isCurrent: true }),
+        older,
+        release({ releaseId: 'r3' as Id<'releases'>, status: 'scheduled' }),
+      ]}
+      onRollback={onRollback}
+    />,
+  )
+
+  const buttons = screen.getAllByRole('button')
+  expect(buttons).toHaveLength(1)
+  fireEvent.click(buttons[0] as HTMLElement)
+  expect(onRollback).toHaveBeenCalledWith(older)
+})
+
+test('a failed release says why and a rollback says what it restored', () => {
+  render(
+    <ReleaseList
+      releases={[
+        release({
+          releaseId: 'r4' as Id<'releases'>,
+          kind: 'rollback',
+          restoredReleaseId: 'r1' as Id<'releases'>,
+          documents: [],
+        }),
+        release({ failure: 'rules', status: 'failed' }),
+      ]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(
+    screen.getByText('Non riuscita: i controlli la bloccano'),
+  ).toBeDefined()
+  expect(screen.getByText(/Il sito com’era dopo il/)).toBeDefined()
+})
