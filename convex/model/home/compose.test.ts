@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest'
 
 import { composeHomeView, toBlockPosesFromChapterMotion } from './compose'
-import { createPage, createSources, ITALIAN_RENDERING } from './home.fixture'
+import { EMPTY_PROFILE_CONTENT_FIELDS } from '../content/profile'
+import {
+  createPage,
+  createProfile,
+  createScene,
+  createSources,
+  ITALIAN_RENDERING,
+} from './home.fixture'
 import type { HomeView, RenderedText } from './view'
 
 function expectReady(view: HomeView) {
@@ -155,6 +162,102 @@ describe('Block poses with hidden chapters', () => {
       return view.chapters.find((chapter) => chapter.key === 'three')?.blockPose
     }
     expect(poseOfThree(false)).toEqual(poseOfThree(true))
+  })
+})
+
+describe('Home copy falls back one field at a time', () => {
+  const FRENCH_FIRST = {
+    ...ITALIAN_RENDERING,
+    locales: ['fr', 'it'] as const,
+  }
+
+  test('a chapter written in part keeps its fields and takes the rest from the next locale', () => {
+    const page = createPage([{ key: 'one', source: 'page' }])
+    page.content.push({
+      locale: 'fr',
+      chapters: [
+        {
+          chapterKey: 'one',
+          eyebrow: '',
+          title: 'Titre un',
+          body: '',
+          points: [],
+          ctas: [],
+        },
+      ],
+    })
+    const view = expectReady(
+      composeHomeView(createSources({ page }), FRENCH_FIRST),
+    )
+    const [chapter] = view.chapters
+    expect(textOf(chapter?.title)).toBe('Titre un')
+    expect(textOf(chapter?.eyebrow)).toBe('Eyebrow one')
+    expect(textOf(chapter?.body)).toBe('Body one')
+    expect(view.shownLocale).toBe('it')
+  })
+
+  test('a chapter written whole in the asked locale shows no fallback', () => {
+    const page = createPage([{ key: 'one', source: 'page' }], 'fr')
+    const view = expectReady(
+      composeHomeView(createSources({ page }), FRENCH_FIRST),
+    )
+    expect(view.shownLocale).toBe('fr')
+  })
+
+  test('the hero takes each Profile field from the first locale that wrote it', () => {
+    const profile = createProfile()
+    profile.content.push({
+      ...EMPTY_PROFILE_CONTENT_FIELDS,
+      locale: 'fr',
+      titleLine1: 'Ingénieur',
+    })
+    const page = createPage([{ key: 'hero', source: 'profile' }], 'fr')
+    const view = expectReady(
+      composeHomeView(createSources({ page, profile }), FRENCH_FIRST),
+    )
+    expect(textOf(view.chapters[0]?.title)).toBe('Ingénieur Engineer.')
+    expect(textOf(view.chapters[0]?.body)).toBe('Frontend e full-stack.')
+  })
+
+  test('the status label of the Profile section falls back on its own', () => {
+    const profile = createProfile()
+    profile.content.push({
+      ...EMPTY_PROFILE_CONTENT_FIELDS,
+      locale: 'fr',
+      availabilityLabel: 'Disponible',
+    })
+    const page = createPage([{ key: 'hero', source: 'profile' }], 'fr')
+    const view = expectReady(
+      composeHomeView(createSources({ page, profile }), FRENCH_FIRST),
+    )
+    const section = view.chapters[0]?.section
+    if (section?.kind !== 'profile') {
+      throw new Error('Expected the Profile section')
+    }
+    expect(textOf(section.availabilityLabel)).toBe('Disponible')
+    expect(textOf(section.statusLabel)).toBe('Disponibile a Ferrara')
+  })
+
+  test('a face label falls back face by face', () => {
+    const scene = createScene([
+      { key: 'one', projectKey: null },
+      { key: 'two', projectKey: null },
+    ])
+    scene.content.push({
+      locale: 'fr',
+      faces: [
+        { faceKey: 'one', label: 'Face un' },
+        { faceKey: 'two', label: '' },
+      ],
+    })
+    const page = createPage([{ key: 'faces', source: 'faces' }], 'fr')
+    const view = expectReady(
+      composeHomeView(createSources({ page, scene }), FRENCH_FIRST),
+    )
+    expect(view.faces.map((face) => textOf(face.label))).toEqual([
+      'Face un',
+      'Face two',
+    ])
   })
 })
 

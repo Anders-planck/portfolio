@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { LocalesRead } from '../content/localesread'
 import { EMPTY_PROJECT_CONTENT_FIELDS } from '../content/project'
 import {
   createMilestone,
@@ -29,6 +30,7 @@ function toSection(
       profile: createProfile(),
       faces: [],
       points: [],
+      read: new LocalesRead(['en', 'it']),
     },
     ITALIAN_RENDERING,
   )
@@ -42,6 +44,7 @@ test("a face wears its project's colour, and the neutral one without a published
     ]),
     createSources({ projects: [createProject('sdk', 1, 'blue')] }),
     ITALIAN_RENDERING,
+    new LocalesRead(ITALIAN_RENDERING.locales),
   )
   expect(
     faces.map(({ colorToken, projectTitle }) => ({
@@ -84,6 +87,7 @@ test('a slab takes each field from the first asked locale that wrote it, as Lavo
       profile: createProfile(),
       faces: [],
       points: [],
+      read: new LocalesRead(['en', 'it']),
     },
     { ...ITALIAN_RENDERING, locales: ['en', 'it'] },
   )
@@ -125,6 +129,7 @@ test('the page source shows the chapter points as they come', () => {
         profile: createProfile(),
         faces: [],
         points,
+        read: new LocalesRead(ITALIAN_RENDERING.locales),
       },
       ITALIAN_RENDERING,
     ),

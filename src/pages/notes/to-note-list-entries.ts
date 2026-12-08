@@ -3,7 +3,7 @@ import type {
   NoteInlineRun,
   NoteTopic,
 } from '../../entities/note/note-query-options'
-import { pickNoteTranslation } from '../../entities/note/pick-note-translation'
+import { pickNoteCardTranslation } from '../../entities/note/pick-note-translation'
 import type { Locale } from '../../shared/i18n/locale'
 
 /** The filter option that shows every topic. */
@@ -27,7 +27,7 @@ export function toNoteListEntries(
   locale: Locale,
 ): NoteListEntry[] {
   return cards.flatMap((card) => {
-    const picked = pickNoteTranslation(card.translations, locale)
+    const picked = pickNoteCardTranslation(card.translations, locale)
     if (picked.kind === 'missing') {
       return []
     }

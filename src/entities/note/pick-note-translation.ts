@@ -1,21 +1,82 @@
 import type { Locale } from '../../shared/i18n/locale'
 import {
-  type PickedTranslation,
-  pickTranslation,
-} from '../../shared/i18n/pick-translation'
+  type PickedFields,
+  pickTranslationFields,
+} from '../../shared/i18n/pick-translation-fields'
+import type {
+  NoteCard,
+  NotePage,
+  NotePageTranslation,
+} from './note-query-options'
+
+type CardTranslation = NoteCard['translations'][number]
+type NextTranslation = NonNullable<NotePage['next']>['translations'][number]
+
+function hasRuns(runs: readonly unknown[]): boolean {
+  return runs.length > 0
+}
+
+const TITLE_GROUP = {
+  name: 'title',
+  keys: ['title'],
+  isWritten: ({ title }: { title: readonly unknown[] }) => hasRuns(title),
+} as const
+
+const SUMMARY_GROUP = {
+  name: 'summary',
+  keys: ['summary'],
+  isWritten: ({ summary }: { summary: readonly unknown[] }) => hasRuns(summary),
+} as const
+
+const READING_GROUP = {
+  name: 'reading',
+  keys: ['readingMinutes'],
+  isWritten: ({ readingMinutes }: { readingMinutes: number }) =>
+    readingMinutes > 0,
+} as const
+
+const BODY_GROUP = {
+  name: 'body',
+  keys: ['blocks', 'outline', 'readingMinutes'],
+  isWritten: ({ blocks }: { blocks: readonly unknown[] }) => hasRuns(blocks),
+} as const
 
 /**
- * The translation of a note a page shows in `locale`: its own, or the
- * shell's fallback (English, then Italian) marked so the page shows the
- * notice. Notes carry their translations as a list, one per locale.
+ * What the Note list shows of a note in `locale`, one field at a time: the
+ * title, the summary and the reading time each come from the first locale
+ * (the reader's, then English, then Italian) that wrote them, so a
+ * translation with only a title still shows it, and the rest falls back.
  */
-export function pickNoteTranslation<Translation extends { locale: Locale }>(
-  translations: readonly Translation[],
+export function pickNoteCardTranslation(
+  translations: readonly CardTranslation[],
   locale: Locale,
-): PickedTranslation<Translation> {
-  const byLocale = translations.reduce<Partial<Record<Locale, Translation>>>(
-    (picked, translation) => ({ ...picked, [translation.locale]: translation }),
-    {},
-  )
-  return pickTranslation(byLocale, locale)
+): PickedFields<CardTranslation, 'title' | 'summary' | 'reading'> {
+  return pickTranslationFields<
+    CardTranslation,
+    'title' | 'summary' | 'reading'
+  >(translations, locale, [TITLE_GROUP, SUMMARY_GROUP, READING_GROUP])
+}
+
+/**
+ * What the Nota page shows, one field at a time: the title, the summary and
+ * the body (its blocks, outline and reading time together).
+ */
+export function pickNotePageTranslation(
+  translations: readonly NotePageTranslation[],
+  locale: Locale,
+): PickedFields<NotePageTranslation, 'title' | 'summary' | 'body'> {
+  return pickTranslationFields<
+    NotePageTranslation,
+    'title' | 'summary' | 'body'
+  >(translations, locale, [TITLE_GROUP, SUMMARY_GROUP, BODY_GROUP])
+}
+
+/** The title the link to the next note shows, in the reader's language or its fallback. */
+export function pickNextNoteTranslation(
+  translations: readonly NextTranslation[],
+  locale: Locale,
+): PickedFields<NextTranslation, 'title'> {
+  return pickTranslationFields<NextTranslation, 'title'>(translations, locale, [
+    TITLE_GROUP,
+  ])
 }

@@ -11,7 +11,7 @@ import { useRef } from 'react'
 import { NoteBody } from '../../entities/note/note-body'
 import { publishedNoteQueryOptions } from '../../entities/note/note-query-options'
 import { NoteRuns } from '../../entities/note/note-runs'
-import { pickNoteTranslation } from '../../entities/note/pick-note-translation'
+import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useLocale } from '../../shared/i18n/use-locale'
@@ -38,7 +38,7 @@ export function NotePage({ slug }: { slug: string }) {
   const progressRef = useRef<HTMLElement>(null)
   const progressHeight = useElementHeight(progressRef)
   const picked =
-    note === null ? null : pickNoteTranslation(note.translations, locale)
+    note === null ? null : pickNotePageTranslation(note.translations, locale)
 
   if (note === null || picked === null || picked.kind === 'missing') {
     return (
@@ -98,7 +98,10 @@ export function NotePage({ slug }: { slug: string }) {
           <Text type="large" as="p" color="secondary">
             <NoteRuns runs={translation.summary} />
           </Text>
-          <NoteBody blocks={translation.blocks} locale={translation.locale} />
+          <NoteBody
+            blocks={translation.blocks}
+            locale={picked.toGroupLocale('body') ?? picked.locale}
+          />
           {note.next !== null && <NextNoteCard next={note.next} />}
         </Stack>
       </Stack>
