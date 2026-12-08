@@ -15,6 +15,7 @@ import type {
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { MotionTokensTable } from './motion-tokens-table'
 
 const COPY = CMS_MOTION_MESSAGES
 const CHARACTERS = ['crisp', 'standard', 'expressive'] as const
@@ -104,6 +105,7 @@ function ThemeKnobsCard({ motion, limits, edit }: SectionProps) {
       <Text type="supporting" as="p">
         {COPY.characterHint}
       </Text>
+      <MotionTokensTable motion={motion} />
     </CmsCard>
   )
 }

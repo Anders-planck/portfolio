@@ -21,7 +21,8 @@ export const CMS_THEME_MESSAGES = {
   scaleSection: 'Scala del testo',
   base: 'Base',
   ratio: 'Rapporto',
-  scaleNote: 'Il CMS usa la scala di default di Astryx (base 14, rapporto 1,2).',
+  scaleNote:
+    'Il CMS usa la scala di default di Astryx (base 14, rapporto 1,2).',
   fontsSection: 'Font',
   fontsHint:
     'Solo il nome della famiglia, senza virgolette né fallback: il sito li aggiunge. Astryx non carica i font.',
@@ -65,6 +66,10 @@ export const CMS_MOTION_MESSAGES = {
   description:
     'I tempi vengono dai token di movimento di Astryx: cambi due manopole del tema e tutto il sito si adegua. Sotto, i dettagli che sono solo nostri.',
   themeSection: 'Manopole del tema (Astryx)',
+  tokenColumn: 'Token Astryx',
+  tokenValueColumn: (tempo: number) =>
+    `Valore a tempo ${tempo.toFixed(1).replace('.', ',')}`,
+  tokenUseColumn: 'Dove lo usiamo',
   tempo: 'Tempo',
   tempoHint: 'Scala tutte le durate.',
   character: 'Carattere',
