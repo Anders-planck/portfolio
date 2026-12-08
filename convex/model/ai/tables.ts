@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 
 import { localeValidator } from '../content/locales'
 import { collectionValidator } from '../content/snapshot'
+import { translationMarkValidator } from '../translations/status'
 import { aiModelValidator, aiModeValidator } from './modes'
 import { proposalRefusalReasonValidator } from './proposalcheck'
 import { suggestionStatusValidator } from './suggestionstate'
@@ -44,6 +45,8 @@ export const suggestionFailureValidator = v.union(
       v.literal('rate-limit'),
       v.literal('refusal'),
       v.literal('unavailable'),
+      /** The model ran out of room before it finished its answer. */
+      v.literal('cut-off'),
     ),
   }),
   /** The model answered, but its text broke a publish rule: never stored. */
@@ -54,7 +57,22 @@ export const suggestionFailureValidator = v.union(
 )
 export type SuggestionFailure = Infer<typeof suggestionFailureValidator>
 
+/**
+ * What the assistant has used, in one row (README): the month's spend, what
+ * running requests have set aside, the month's request count, and the
+ * proposals waiting. The budget check and the status read only this.
+ */
+export const AI_LEDGER_TABLE = defineTable({
+  /** The first instant (UTC) of the month the spend and the count belong to. */
+  monthStartMs: v.number(),
+  spentUsd: v.number(),
+  reservedUsd: v.number(),
+  requestCount: v.number(),
+  pendingCount: v.number(),
+})
+
 export const AI_TABLES = {
+  aiLedger: AI_LEDGER_TABLE,
   aiSuggestions: defineTable({
     target: suggestionTargetValidator,
     /** `collection/key` or `media/<id>`: finds every suggestion of a document. */
@@ -75,7 +93,20 @@ export const AI_TABLES = {
     model: aiModelValidator,
     inputTokens: v.number(),
     outputTokens: v.number(),
+    /** What the run cost, once it has ended; the worst case is `reservedCostUsd` until then. */
     estimatedCostUsd: v.number(),
+    /**
+     * Which try of the row this is: a retry makes a new one, and what an
+     * older try reports is ignored, so one run writes at a time.
+     */
+    attempt: v.number(),
+    /** The worst case set aside from the budget while the run is going; 0 once it has ended. */
+    reservedCostUsd: v.number(),
+    /**
+     * The translation mark this proposal replaced when it was accepted
+     * (null: there was none), put back by an undo. Absent: nothing to put back.
+     */
+    previousMark: v.optional(v.union(v.null(), translationMarkValidator)),
     failure: v.optional(suggestionFailureValidator),
     rejectReason: v.optional(v.string()),
     decidedAt: v.optional(v.number()),

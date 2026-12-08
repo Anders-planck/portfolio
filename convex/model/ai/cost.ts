@@ -22,10 +22,13 @@ const CHARACTERS_PER_TOKEN = 2.5
 /** The prompt around the text: instructions, the glossary and the framing. */
 const PROMPT_OVERHEAD_TOKENS = 1500
 
-export function toEstimatedCostUsd(
-  model: AiModelId,
-  usage: { inputTokens: number; outputTokens: number },
-): number {
+/** Tokens a run used; the output includes any the model spent thinking. */
+export interface RunUsage {
+  inputTokens: number
+  outputTokens: number
+}
+
+export function toEstimatedCostUsd(model: AiModelId, usage: RunUsage): number {
   const price = PRICE_PER_MILLION_TOKENS_USD[model]
   return (
     (usage.inputTokens * price.input + usage.outputTokens * price.output) /

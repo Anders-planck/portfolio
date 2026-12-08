@@ -2,14 +2,15 @@ import { Output, streamText } from 'ai'
 import { z } from 'zod'
 
 import { internal } from '../../_generated/api'
-import type { Id } from '../../_generated/dataModel'
 import type { ActionCtx } from '../../_generated/server'
 import { type AiProviderSettings, readAiProviderSettings } from '../env'
 import { toEstimatedUsageFromCharacters } from './cost'
-import { toLanguageModel } from './provider'
+import type { RunRef } from './progress'
+import { toLanguageModel, toProviderOptions } from './provider'
 import { type ProviderReason, toProviderFailureReason } from './providerfailure'
 import type { RunInputs } from './runinputs'
 import type { SuggestionFailure } from './tables'
+import { toRunUsage } from './usage'
 
 /**
  * Runs one suggestion against the model (README): streams the answer into
@@ -57,15 +58,11 @@ function toUsageOfUnfinishedRun(plan: RunPlan, writtenText: string) {
 
 async function reportFailure(
   ctx: ActionCtx,
-  suggestionId: Id<'aiSuggestions'>,
+  ref: RunRef,
   failure: SuggestionFailure,
   usage: { inputTokens: number; outputTokens: number },
 ) {
-  await ctx.runMutation(internal.ai.abandonRun, {
-    suggestionId,
-    failure,
-    usage,
-  })
+  await ctx.runMutation(internal.ai.abandonRun, { ...ref, failure, usage })
 }
 
 /** What the model has written so far: either field may still be missing. */
@@ -82,7 +79,7 @@ interface StreamedEnd {
 /** Follows the stream, writing what comes; stops it when the row says so. */
 async function followStream(
   ctx: ActionCtx,
-  suggestionId: Id<'aiSuggestions'>,
+  ref: RunRef,
   partials: AsyncIterable<PartialProposal>,
   controller: AbortController,
 ): Promise<StreamedEnd> {
@@ -97,7 +94,7 @@ async function followStream(
     lastWriteAt = Date.now()
     writtenText = text
     const answer = await ctx.runMutation(internal.ai.saveProgress, {
-      suggestionId,
+      ...ref,
       text,
       rationale: partial.rationale ?? '',
     })
@@ -121,7 +118,7 @@ interface RunProgress {
 /** Streams the answer into the row and completes it, or reports why not. */
 async function streamProposal(
   ctx: ActionCtx,
-  suggestionId: Id<'aiSuggestions'>,
+  ref: RunRef,
   run: { plan: RunPlan; settings: AiProviderSettings },
   progress: RunProgress,
 ) {
@@ -134,6 +131,7 @@ async function streamProposal(
     output: proposalOutput,
     maxOutputTokens: plan.maxOutputTokens,
     maxRetries: 1,
+    providerOptions: toProviderOptions(plan.model),
     abortSignal: AbortSignal.any([
       controller.signal,
       AbortSignal.timeout(RUN_TIMEOUT_MS),
@@ -144,7 +142,7 @@ async function streamProposal(
   })
   const end = await followStream(
     ctx,
-    suggestionId,
+    ref,
     stream.partialOutputStream,
     controller,
   )
@@ -153,46 +151,57 @@ async function streamProposal(
   if (end.kind === 'stopped') {
     await reportFailure(
       ctx,
-      suggestionId,
+      ref,
       { kind: 'provider', reason: 'unavailable' },
       unfinishedUsage,
     )
     return
   }
-  if ((await stream.finishReason) === 'content-filter') {
+  const endReason = toEndedWithoutAnswer(await stream.finishReason)
+  if (endReason !== null) {
     await reportFailure(
       ctx,
-      suggestionId,
-      { kind: 'provider', reason: 'refusal' },
-      unfinishedUsage,
+      ref,
+      { kind: 'provider', reason: endReason },
+      toRunUsage(await stream.usage),
     )
     return
   }
   const [output, usage] = await Promise.all([stream.output, stream.usage])
   await ctx.runMutation(internal.ai.completeRun, {
-    suggestionId,
+    ...ref,
     text: output.text,
     rationale: output.rationale,
-    usage: {
-      inputTokens: usage.inputTokens ?? 0,
-      outputTokens: usage.outputTokens ?? 0,
-    },
+    usage: toRunUsage(usage),
   })
 }
 
-export async function executeRun(
-  ctx: ActionCtx,
-  suggestionId: Id<'aiSuggestions'>,
-): Promise<void> {
-  const plan = await ctx.runQuery(internal.ai.readRun, { suggestionId })
+/** Why a finished stream has no answer to use: refused, or cut for room. */
+function toEndedWithoutAnswer(finishReason: string): ProviderReason | null {
+  if (finishReason === 'content-filter') {
+    return 'refusal'
+  }
+  return finishReason === 'length' ? 'cut-off' : null
+}
+
+export async function executeRun(ctx: ActionCtx, ref: RunRef): Promise<void> {
+  const plan = await ctx.runQuery(internal.ai.readRun, ref)
   if (plan.kind === 'skip') {
+    // Not running any more (cancelled before it began): what was set aside
+    // is given back; for a try that was replaced, this changes nothing.
+    await reportFailure(
+      ctx,
+      ref,
+      { kind: 'provider', reason: 'unavailable' },
+      { inputTokens: 0, outputTokens: 0 },
+    )
     return
   }
   const settings = readAiProviderSettings()
   if (settings === null) {
     await reportFailure(
       ctx,
-      suggestionId,
+      ref,
       { kind: 'provider', reason: 'unavailable' },
       { inputTokens: 0, outputTokens: 0 },
     )
@@ -200,11 +209,11 @@ export async function executeRun(
   }
   const progress: RunProgress = { writtenText: '', providerReason: null }
   try {
-    await streamProposal(ctx, suggestionId, { plan, settings }, progress)
+    await streamProposal(ctx, ref, { plan, settings }, progress)
   } catch (error) {
     await reportFailure(
       ctx,
-      suggestionId,
+      ref,
       {
         kind: 'provider',
         reason: progress.providerReason ?? toProviderFailureReason(error),

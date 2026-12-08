@@ -1,8 +1,8 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
-import { AI_TABLES } from './model/ai/tables'
 import { ACTIVITY_TABLES } from './model/activity/tables'
+import { AI_TABLES } from './model/ai/tables'
 import { appearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {

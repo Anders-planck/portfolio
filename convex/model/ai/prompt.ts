@@ -70,6 +70,14 @@ const RULES = [
 const IMAGE_REQUEST =
   'Write the alt text for the attached image. The text below, if any, is its current alt text.'
 
+/**
+ * A text that holds the closing delimiter would end the data early and let
+ * what follows read as instructions: its slash is escaped.
+ */
+function toNeutralised(text: string): string {
+  return text.replace(/<\/(text)/gi, '<\\/$1')
+}
+
 export function buildPrompt(input: PromptInput): Prompt {
   const { mode, locale, source, before, glossary } = input
   const { task, maxLength } = AI_MODE_SPECS[mode]
@@ -85,7 +93,7 @@ export function buildPrompt(input: PromptInput): Prompt {
   const system = [...RULES, task, language, ...limit, ...glossaryLines].join(
     '\n',
   )
-  const text = `<text>\n${mode === 'alt-text' ? before : source}\n</text>`
+  const text = `<text>\n${toNeutralised(mode === 'alt-text' ? before : source)}\n</text>`
   return {
     system,
     user: mode === 'alt-text' ? `${IMAGE_REQUEST}\n${text}` : text,

@@ -31,10 +31,10 @@ export type RunInputs = Infer<typeof runInputsValidator>
 
 export async function readRunInputs(
   ctx: QueryCtx,
-  suggestionId: Id<'aiSuggestions'>,
+  run: { suggestionId: Id<'aiSuggestions'>; attempt: number },
 ): Promise<RunInputs> {
-  const row = await ctx.db.get(suggestionId)
-  if (row?.status !== 'running') {
+  const row = await ctx.db.get(run.suggestionId)
+  if (row?.status !== 'running' || row.attempt !== run.attempt) {
     return { kind: 'skip' }
   }
   const matcher = await readReservedTermMatcher(ctx)

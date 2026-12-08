@@ -45,6 +45,8 @@ export const AI_ASSIST_MESSAGES = {
   regenerate: 'Rigenera',
   cancel: 'Annulla',
   retry: 'Riprova',
+  notApplied: 'Accettata, ma non ancora nel testo.',
+  applyAccepted: 'Metti nel testo',
   undo: 'Annulla l’accettazione',
   reviewHint:
     'Resta «da rivedere» finché non la rileggi e la segni come rivista.',
@@ -60,6 +62,8 @@ export const AI_ASSIST_MESSAGES = {
     'rate-limit': 'Troppe richieste in poco tempo: aspetta un momento.',
     refusal: 'Il servizio ha rifiutato di rispondere a questo testo.',
     unavailable: 'Il servizio non risponde.',
+    'cut-off':
+      'La risposta è stata interrotta perché troppo lunga: prova con un testo più corto.',
     empty: 'La proposta era vuota.',
     'too-long': 'La proposta era più lunga del consentito.',
     'free-numeral':
@@ -96,6 +100,8 @@ export const AI_ASSIST_MESSAGES = {
     'reason-required': 'Scrivi perché la rifiuti.',
     'reserved-term':
       'Nel frattempo un termine della proposta è diventato riservato: non la accetto.',
+    stale:
+      'Il testo è cambiato (o non è ancora salvato): non lo tocco. Riprova tra un istante.',
   } as const,
   failedToRun: 'Non sono riuscito a parlare con il server: riprova.',
 } as const

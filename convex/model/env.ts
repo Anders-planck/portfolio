@@ -233,7 +233,12 @@ export function readGithubToken(): string | null {
 }
 
 /** The failures the fake model can be told to produce (`FAKE_AI_FAILURE`). */
-export const FAKE_AI_FAILURES = ['timeout', 'rate-limit', 'refusal'] as const
+export const FAKE_AI_FAILURES = [
+  'timeout',
+  'rate-limit',
+  'refusal',
+  'length',
+] as const
 export type FakeAiFailure = (typeof FAKE_AI_FAILURES)[number]
 
 export type AiProviderSettings =

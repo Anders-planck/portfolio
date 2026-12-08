@@ -1,10 +1,11 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
+import { useAnnounce } from '@astryxdesign/core/hooks'
 import { Section } from '@astryxdesign/core/Section'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
-import { useState } from 'react'
+import { type Ref, useRef, useState } from 'react'
 
 import { AI_ASSIST_MESSAGES } from './ai-assist-messages'
 import type {
@@ -39,16 +40,20 @@ function ModeButtons({
   modes,
   isBusy,
   onAsk,
+  firstButtonRef,
 }: {
   modes: readonly AiMode[]
   isBusy: boolean
   onAsk: (mode: AiMode) => Promise<void>
+  /** The button focus returns to when the place of a decision is gone. */
+  firstButtonRef: Ref<HTMLButtonElement>
 }) {
   return (
     <HStack gap={2} wrap="wrap" role="group" aria-label={COPY.modeGroup}>
-      {modes.map((mode) => (
+      {modes.map((mode, position) => (
         <Button
           key={mode}
+          {...(position === 0 ? { ref: firstButtonRef } : {})}
           size="sm"
           label={COPY.modes[mode]}
           isDisabled={isBusy}
@@ -75,6 +80,15 @@ export function AiAssistPanel({
   onApply,
 }: AiAssistPanelProps) {
   const [notice, setNotice] = useState('')
+  const announce = useAnnounce()
+  const firstModeButton = useRef<HTMLButtonElement>(null)
+  /** Shown, and said aloud every time: a repeated refusal is a new answer. */
+  const notify = (text: string) => {
+    setNotice(text)
+    if (text !== '') {
+      announce(text, 'assertive')
+    }
+  }
   if (hasLoadFailed) {
     return <Banner status="error" title={COPY.loadFailed} />
   }
@@ -85,8 +99,8 @@ export function AiAssistPanel({
     return <Banner status="info" title={COPY.notConfigured} />
   }
   const ask = (mode: AiMode) =>
-    runOrNotify(setNotice, async () => {
-      setNotice(toStartNotice(await commands.start(mode)))
+    runOrNotify(notify, async () => {
+      notify(toStartNotice(await commands.start(mode)))
     })
   return (
     <Section variant="muted">
@@ -99,6 +113,7 @@ export function AiAssistPanel({
           modes={modes}
           isBusy={suggestion?.status === 'running'}
           onAsk={ask}
+          firstButtonRef={firstModeButton}
         />
         {suggestion === undefined ? null : (
           <AiSuggestionView
@@ -106,14 +121,13 @@ export function AiAssistPanel({
             currentText={currentText}
             commands={commands}
             onApply={onApply}
-            onNotice={setNotice}
+            onNotice={notify}
+            onDecided={() => {
+              firstModeButton.current?.focus()
+            }}
           />
         )}
-        {notice === '' ? null : (
-          <Text role="alert" color="secondary">
-            {notice}
-          </Text>
-        )}
+        {notice === '' ? null : <Text color="secondary">{notice}</Text>}
         <Text type="supporting" color="secondary">
           {COPY.footnote}
         </Text>

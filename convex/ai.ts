@@ -119,15 +119,16 @@ export const undo = mutation({
 })
 
 export const readRun = internalQuery({
-  args: { suggestionId: v.id('aiSuggestions') },
+  args: { suggestionId: v.id('aiSuggestions'), attempt: v.number() },
   returns: runInputsValidator,
-  handler: (ctx, { suggestionId }) => readRunInputs(ctx, suggestionId),
+  handler: (ctx, run) => readRunInputs(ctx, run),
 })
 
 /** The text written so far; answers whether the run should go on. */
 export const saveProgress = internalMutation({
   args: {
     suggestionId: v.id('aiSuggestions'),
+    attempt: v.number(),
     text: v.string(),
     rationale: v.string(),
   },
@@ -138,6 +139,7 @@ export const saveProgress = internalMutation({
 export const completeRun = internalMutation({
   args: {
     suggestionId: v.id('aiSuggestions'),
+    attempt: v.number(),
     text: v.string(),
     rationale: v.string(),
     usage: usageValidator,
@@ -152,6 +154,7 @@ export const completeRun = internalMutation({
 export const abandonRun = internalMutation({
   args: {
     suggestionId: v.id('aiSuggestions'),
+    attempt: v.number(),
     failure: suggestionFailureValidator,
     usage: usageValidator,
   },

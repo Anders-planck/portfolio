@@ -2,17 +2,15 @@ import { type Infer, v } from 'convex/values'
 
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx } from '../../_generated/server'
-import { restoreAltBeforeAi, saveAcceptedAiAlt } from '../media/alts'
 import { readReservedTermMatcher } from '../reserved/terms'
-import { SOURCE_LOCALE } from '../translations/fields'
-import { writeMarks } from '../translations/marks'
-import { toTextHash } from '../translations/status'
-import { isTranslationMode } from './modes'
+import { applyAcceptance, revertAcceptance } from './acceptance'
+import { changeLedger } from './ledger'
 import {
   type SuggestionEvent,
   suggestionStatusValidator,
   toSuggestionTransition,
 } from './suggestionstate'
+import { readCurrentTargetText } from './target'
 
 /**
  * The commands of the owner on a suggestion (README): cancel while it runs,
@@ -32,6 +30,8 @@ export const decisionOutcomeValidator = v.union(
       v.literal('not-allowed'),
       v.literal('reason-required'),
       v.literal('reserved-term'),
+      /** The text is no longer the one the decision is about: nothing was changed. */
+      v.literal('stale'),
     ),
   }),
 )
@@ -90,40 +90,6 @@ export async function cancelSuggestion(
   return { kind: 'done', status: decided.status }
 }
 
-/** What the server does when a proposal is accepted, beyond the decision. */
-async function applyAcceptance(
-  ctx: MutationCtx,
-  row: Doc<'aiSuggestions'>,
-  now: number,
-): Promise<'applied' | 'reserved-term'> {
-  const { target } = row
-  if (target.kind === 'media-alt') {
-    const outcome = await saveAcceptedAiAlt(
-      ctx,
-      { mediaId: target.mediaId, locale: target.locale, alt: row.after },
-      now,
-    )
-    return outcome.kind === 'saved' ? 'applied' : 'reserved-term'
-  }
-  if (isTranslationMode(row.mode) && target.locale !== SOURCE_LOCALE) {
-    // A machine translation is "da rivedere" until the owner reads it.
-    await writeMarks(
-      ctx,
-      { collection: target.collection, key: target.key, locale: target.locale },
-      [
-        {
-          field: target.field,
-          sourceHash: toTextHash(row.source),
-          textHash: toTextHash(row.after),
-          state: 'to-review',
-        },
-      ],
-      now,
-    )
-  }
-  return 'applied'
-}
-
 /** The owner takes the proposal; the term list is read again, it may have grown. */
 export async function acceptSuggestion(
   ctx: MutationCtx,
@@ -138,15 +104,23 @@ export async function acceptSuggestion(
     return { kind: 'done', status: decided.row.status }
   }
   const { row } = decided
+  if ((await readCurrentTargetText(ctx, row.target)) !== row.before) {
+    return { kind: 'refused', reason: 'stale' }
+  }
   const matcher = await readReservedTermMatcher(ctx)
   if (matcher.hasTermIn(row.after)) {
     return { kind: 'refused', reason: 'reserved-term' }
   }
-  if ((await applyAcceptance(ctx, row, now)) === 'reserved-term') {
+  const acceptance = await applyAcceptance(ctx, row, now)
+  if (acceptance.kind === 'reserved-term') {
     return { kind: 'refused', reason: 'reserved-term' }
   }
+  await changeLedger(ctx, { pendingCount: -1 }, now)
   await ctx.db.patch(row._id, {
     status: decided.status,
+    ...(acceptance.previousMark === undefined
+      ? {}
+      : { previousMark: acceptance.previousMark }),
     decidedAt: now,
     updatedAt: now,
   })
@@ -168,6 +142,7 @@ export async function rejectSuggestion(
     return decided
   }
   if (decided.kind === 'moved') {
+    await changeLedger(ctx, { pendingCount: -1 }, now)
     await ctx.db.patch(decided.row._id, {
       status: decided.status,
       rejectReason: reason,
@@ -191,19 +166,14 @@ export async function undoSuggestion(
   }
   if (decided.kind === 'moved') {
     const { row } = decided
-    if (row.target.kind === 'media-alt') {
-      await restoreAltBeforeAi(
-        ctx,
-        {
-          mediaId: row.target.mediaId,
-          locale: row.target.locale,
-          alt: row.before,
-        },
-        now,
-      )
+    if ((await readCurrentTargetText(ctx, row.target)) !== row.after) {
+      return { kind: 'refused', reason: 'stale' }
     }
+    await revertAcceptance(ctx, row, now)
+    await changeLedger(ctx, { pendingCount: 1 }, now)
     await ctx.db.patch(row._id, {
       status: decided.status,
+      previousMark: undefined,
       decidedAt: undefined,
       updatedAt: now,
     })

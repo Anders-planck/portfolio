@@ -11,10 +11,10 @@ import { executeRun } from './model/ai/runner'
  * comes and ends it as `ready` or `failed`. All of it is in `model/ai/`.
  */
 export const runSuggestion = internalAction({
-  args: { suggestionId: v.id('aiSuggestions') },
+  args: { suggestionId: v.id('aiSuggestions'), attempt: v.number() },
   returns: v.null(),
-  handler: async (ctx, { suggestionId }) => {
-    await executeRun(ctx, suggestionId)
+  handler: async (ctx, run) => {
+    await executeRun(ctx, run)
     return null
   },
 })

@@ -1,10 +1,10 @@
 import { type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
+import { aiStatusValidator, readAiStatus } from '../ai/overview'
 import { readLiveViolations } from '../content/liveviolations'
 import { documentFindingValidator } from '../content/rules'
 import { collectionValidator } from '../content/snapshot'
-import { aiStatusValidator, readAiStatus } from '../ai/overview'
 import { readGithubToken } from '../env'
 import { readSourcesOverview } from '../metrics/overview'
 import { readPendingSummary } from './pending'

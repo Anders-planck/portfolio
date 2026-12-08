@@ -114,3 +114,26 @@ export function isSameTarget(
     first.locale === second.locale
   )
 }
+
+/**
+ * The text now in the place a suggestion is for (null: the document is gone).
+ * Accepting and undoing compare it with what the proposal expects, so a text
+ * that moved is never overwritten.
+ */
+export async function readCurrentTargetText(
+  ctx: QueryCtx,
+  target: SuggestionTarget,
+): Promise<string | null> {
+  if (target.kind === 'media-alt') {
+    const alts = await readAltRecords(ctx, target.mediaId)
+    return alts.find(({ locale }) => locale === target.locale)?.alt ?? ''
+  }
+  const snapshot = await readDraftSnapshot(ctx, target)
+  if (snapshot === null) {
+    return null
+  }
+  return (
+    toTextMap(toTranslationFields(snapshot, target.locale)).get(target.field) ??
+    ''
+  )
+}

@@ -23,6 +23,8 @@ export interface AiSuggestionViewProps {
   /** Puts a text into the field being edited (the editor saves it). */
   onApply: (text: string) => void
   onNotice: (notice: string) => void
+  /** A decision was taken or refused: where it was made may be gone, so focus moves on. */
+  onDecided: () => void
 }
 
 /** What the owner can do with a suggestion; each one says how it went. */
@@ -33,6 +35,8 @@ interface SuggestionHandlers {
   onRegenerate: () => Promise<void>
   onUndo: () => Promise<void>
   onRetry: () => Promise<void>
+  /** Puts the accepted text in the field, for a tab that was closed before it was. */
+  onApplyAccepted: () => void
 }
 
 function useSuggestionHandlers({
@@ -40,6 +44,7 @@ function useSuggestionHandlers({
   commands,
   onApply,
   onNotice,
+  onDecided,
 }: AiSuggestionViewProps): SuggestionHandlers {
   const { id } = suggestion
   return {
@@ -54,10 +59,12 @@ function useSuggestionHandlers({
         if (outcome.kind === 'done') {
           onApply(suggestion.after)
         }
+        onDecided()
       }),
     onReject: (reason) =>
       runOrNotify(onNotice, async () => {
         onNotice(toDecisionNotice(await commands.reject(id, reason)))
+        onDecided()
       }),
     onRegenerate: () =>
       runOrNotify(onNotice, async () => {
@@ -70,11 +77,15 @@ function useSuggestionHandlers({
         if (outcome.kind === 'done') {
           onApply(suggestion.before)
         }
+        onDecided()
       }),
     onRetry: () =>
       runOrNotify(onNotice, async () => {
         onNotice(toStartNotice(await commands.retry(id)))
       }),
+    onApplyAccepted: () => {
+      onApply(suggestion.after)
+    },
   }
 }
 
@@ -139,19 +150,45 @@ function ReadyActions({
   )
 }
 
+/** Where an accepted text is: in the field, still waiting for it, or changed since. */
+type AcceptedPlace = 'applied' | 'waiting' | 'touched'
+
+function toAcceptedPlace(
+  suggestion: AiSuggestion,
+  currentText: string,
+): AcceptedPlace {
+  if (currentText === suggestion.after) {
+    return 'applied'
+  }
+  return currentText === suggestion.before ? 'waiting' : 'touched'
+}
+
 function AcceptedActions({
   needsReview,
-  isTouched,
+  place,
   onUndo,
+  onApplyAccepted,
 }: {
   /** The owner still has to read the text (a translation, an alt). */
   needsReview: boolean
-  /** The owner changed the text since it was accepted. */
-  isTouched: boolean
+  place: AcceptedPlace
   onUndo: () => Promise<void>
+  onApplyAccepted: () => void
 }) {
   return (
     <HStack gap={2} wrap="wrap" align="center">
+      {place === 'waiting' ? (
+        <>
+          <Text type="supporting" color="secondary">
+            {COPY.notApplied}
+          </Text>
+          <Button
+            size="sm"
+            label={COPY.applyAccepted}
+            onClick={onApplyAccepted}
+          />
+        </>
+      ) : null}
       {needsReview ? (
         <Text type="supporting" color="secondary">
           {COPY.reviewHint}
@@ -160,7 +197,7 @@ function AcceptedActions({
       <Button
         size="sm"
         label={COPY.undo}
-        isDisabled={isTouched}
+        isDisabled={place !== 'applied'}
         clickAction={onUndo}
       />
     </HStack>
@@ -177,6 +214,7 @@ function SuggestionBody({
   onRegenerate,
   onUndo,
   onRetry,
+  onApplyAccepted,
 }: { suggestion: AiSuggestion; currentText: string } & SuggestionHandlers) {
   switch (suggestion.status) {
     case 'running':
@@ -206,8 +244,9 @@ function SuggestionBody({
             needsReview={
               suggestion.mode === 'translate' || suggestion.mode === 'alt-text'
             }
-            isTouched={currentText !== suggestion.after}
+            place={toAcceptedPlace(suggestion, currentText)}
             onUndo={onUndo}
+            onApplyAccepted={onApplyAccepted}
           />
         </VStack>
       )

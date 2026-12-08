@@ -2,8 +2,10 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { MAX_METRICS } from '../metrics/tables'
 import { readReservedTermMatcher } from '../reserved/terms'
-import { toEstimatedCostUsd } from './cost'
+import type { RunUsage } from './cost'
+import { changeLedger } from './ledger'
 import { checkProposal, type ProposalCheckOutcome } from './proposalcheck'
+import { isInFlight, type SettledPatch, settleRun } from './settle'
 import { toSuggestionTransition } from './suggestionstate'
 import type { SuggestionFailure } from './tables'
 
@@ -11,14 +13,17 @@ import type { SuggestionFailure } from './tables'
  * What a run writes into its row while it goes and when it ends (README).
  * Every text passes the publish rules before it is stored, so a proposal
  * that breaks one is never shown, not even while it streams (ADR 0006).
+ * Every report names the try it comes from: what an older try says after a
+ * cancel and a retry is ignored, so one run writes into a row at a time.
  */
 
 /** A rationale is one or two sentences; a model that writes more is cut. */
 const MAX_RATIONALE_LENGTH = 600
 
-export interface RunUsage {
-  inputTokens: number
-  outputTokens: number
+/** Which try of which row a report is about. */
+export interface RunRef {
+  suggestionId: Id<'aiSuggestions'>
+  attempt: number
 }
 
 /** Judges a text of one run against the rules, with the owner's data read once. */
@@ -29,7 +34,11 @@ async function readProposalJudge(ctx: QueryCtx, row: Doc<'aiSuggestions'>) {
   ])
   const knownMetricKeys = new Set(metrics.map((metric) => metric.key))
   return {
-    hasReservedTerm: (text: string) => matcher.hasTermIn(text),
+    /** A rationale that repeats a reserved term is left out, not shown. */
+    toShownRationale: (rationale: string) => {
+      const cut = rationale.slice(0, MAX_RATIONALE_LENGTH)
+      return matcher.hasTermIn(cut) ? '' : cut
+    },
     judge: (text: string, isPartial: boolean): ProposalCheckOutcome =>
       checkProposal({
         text,
@@ -45,7 +54,7 @@ async function readProposalJudge(ctx: QueryCtx, row: Doc<'aiSuggestions'>) {
 function toFailedPatch(
   failure: SuggestionFailure,
   now: number,
-  spent?: { row: Doc<'aiSuggestions'>; usage: RunUsage },
+  settled: Partial<SettledPatch> = {},
 ) {
   return {
     status: 'failed' as const,
@@ -54,39 +63,31 @@ function toFailedPatch(
     rationale: '',
     failure,
     updatedAt: now,
-    ...(spent === undefined ? {} : toSpentPatch(spent.row, spent.usage)),
+    ...settled,
   }
 }
 
-/** The row's totals once `usage` is added to what earlier runs of it cost. */
-function toSpentPatch(row: Doc<'aiSuggestions'>, usage: RunUsage) {
-  return {
-    inputTokens: row.inputTokens + usage.inputTokens,
-    outputTokens: row.outputTokens + usage.outputTokens,
-    estimatedCostUsd:
-      row.estimatedCostUsd + toEstimatedCostUsd(row.model, usage),
-  }
+/** The row of a report, if the report is from its current try. */
+async function findRowOfTry(ctx: MutationCtx, run: RunRef) {
+  const row = await ctx.db.get(run.suggestionId)
+  return row !== null && row.attempt === run.attempt ? row : null
 }
 
 /**
  * Stores the text written so far. Answers whether the run goes on: not when
- * the owner cancelled it, nor when what it wrote broke a rule (then the run
- * has failed and its text is gone).
+ * the owner cancelled it, when a newer try took the row, nor when what it
+ * wrote broke a rule (then the run has failed and its text is gone).
  */
 export async function recordProgress(
   ctx: MutationCtx,
-  progress: {
-    suggestionId: Id<'aiSuggestions'>
-    text: string
-    rationale: string
-  },
+  progress: RunRef & { text: string; rationale: string },
   now: number,
 ): Promise<'continue' | 'stop'> {
-  const row = await ctx.db.get(progress.suggestionId)
+  const row = await findRowOfTry(ctx, progress)
   if (row?.status !== 'running') {
     return 'stop'
   }
-  const { judge } = await readProposalJudge(ctx, row)
+  const { judge, toShownRationale } = await readProposalJudge(ctx, row)
   const outcome = judge(progress.text, true)
   if (outcome.kind === 'refused') {
     await ctx.db.patch(
@@ -97,7 +98,7 @@ export async function recordProgress(
   }
   await ctx.db.patch(row._id, {
     after: progress.text,
-    rationale: progress.rationale.slice(0, MAX_RATIONALE_LENGTH),
+    rationale: toShownRationale(progress.rationale),
     updatedAt: now,
   })
   return 'continue'
@@ -110,43 +111,38 @@ export async function recordProgress(
  */
 export async function finishRun(
   ctx: MutationCtx,
-  completion: {
-    suggestionId: Id<'aiSuggestions'>
-    text: string
-    rationale: string
-    usage: RunUsage
-  },
+  completion: RunRef & { text: string; rationale: string; usage: RunUsage },
   now: number,
 ): Promise<void> {
-  const row = await ctx.db.get(completion.suggestionId)
-  if (row === null) {
+  const row = await findRowOfTry(ctx, completion)
+  if (row === null || !isInFlight(row)) {
     return
   }
-  const spent = toSpentPatch(row, completion.usage)
+  const settled = await settleRun(ctx, { row, usage: completion.usage }, now)
   const transition = toSuggestionTransition(row.status, 'finish')
   if (transition.kind !== 'moved') {
-    await ctx.db.patch(row._id, { ...spent, updatedAt: now })
+    await ctx.db.patch(row._id, { ...settled, updatedAt: now })
     return
   }
-  const { judge, hasReservedTerm } = await readProposalJudge(ctx, row)
+  const { judge, toShownRationale } = await readProposalJudge(ctx, row)
   const outcome = judge(completion.text, false)
   if (outcome.kind === 'refused') {
     await ctx.db.patch(
       row._id,
-      toFailedPatch({ kind: 'output-refused', reason: outcome.reason }, now, {
-        row,
-        usage: completion.usage,
-      }),
+      toFailedPatch(
+        { kind: 'output-refused', reason: outcome.reason },
+        now,
+        settled,
+      ),
     )
     return
   }
-  const rationale = completion.rationale.slice(0, MAX_RATIONALE_LENGTH)
+  await changeLedger(ctx, { pendingCount: 1 }, now)
   await ctx.db.patch(row._id, {
+    ...settled,
     status: transition.status,
     after: outcome.text,
-    // A rationale that repeats a reserved term is left out, not shown.
-    rationale: hasReservedTerm(rationale) ? '' : rationale,
-    ...spent,
+    rationale: toShownRationale(completion.rationale),
     updatedAt: now,
   })
 }
@@ -154,27 +150,19 @@ export async function finishRun(
 /** The model could not answer (timeout, rate limit, refusal): the run failed. */
 export async function failRun(
   ctx: MutationCtx,
-  failure: {
-    suggestionId: Id<'aiSuggestions'>
-    failure: SuggestionFailure
-    usage: RunUsage
-  },
+  failure: RunRef & { failure: SuggestionFailure; usage: RunUsage },
   now: number,
 ): Promise<void> {
-  const row = await ctx.db.get(failure.suggestionId)
-  if (row === null) {
+  const row = await findRowOfTry(ctx, failure)
+  if (row === null || !isInFlight(row)) {
     return
   }
+  const settled = await settleRun(ctx, { row, usage: failure.usage }, now)
   const transition = toSuggestionTransition(row.status, 'fail')
-  if (transition.kind !== 'moved') {
-    await ctx.db.patch(row._id, {
-      ...toSpentPatch(row, failure.usage),
-      updatedAt: now,
-    })
-    return
-  }
   await ctx.db.patch(
     row._id,
-    toFailedPatch(failure.failure, now, { row, usage: failure.usage }),
+    transition.kind === 'moved'
+      ? toFailedPatch(failure.failure, now, settled)
+      : { ...settled, updatedAt: now },
   )
 }

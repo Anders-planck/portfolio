@@ -42,6 +42,7 @@ function renderView(suggestion: AiSuggestion, commands: Partial<AiCommands>) {
       commands={commands as AiCommands}
       onApply={vi.fn()}
       onNotice={onNotice}
+      onDecided={vi.fn()}
     />,
   )
   return onNotice

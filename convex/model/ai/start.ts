@@ -5,17 +5,15 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { readAiMonthlyBudgetUsd, readAiProviderSettings } from '../env'
 import { readReservedTermMatcher } from '../reserved/terms'
-import { toWorstCaseCostUsd } from './cost'
+import { toEstimatedUsageFromCharacters, toWorstCaseCostUsd } from './cost'
+import { changeLedger, readLedger } from './ledger'
 import { AI_MODE_SPECS, type AiMode } from './modes'
 import {
   type StartRefusalReason,
   startRefusalReasonValidator,
 } from './refusals'
-import {
-  findSuggestionsOfDocument,
-  findSuggestionsOfMonth,
-  toSpentUsd,
-} from './rows'
+import { findSuggestionsOfDocument } from './rows'
+import { isInFlight, settleRun } from './settle'
 import { toSuggestionTransition } from './suggestionstate'
 import type { SuggestionTarget } from './tables'
 import {
@@ -30,6 +28,8 @@ import {
  * `aiRun.runSuggestion` does that, for a row that is `running`.
  */
 
+const FIRST_ATTEMPT = 1
+
 /** A text longer than this is not sent: the request cap, in characters. */
 export const MAX_SOURCE_LENGTH = 30_000
 
@@ -42,25 +42,31 @@ export type StartOutcome = Infer<typeof startOutcomeValidator>
 interface RunPlan {
   before: string
   source: string
+  /** The most the run can cost: set aside from the budget while it goes. */
+  worstCaseUsd: number
 }
 
 type RunPreparation =
   | ({ kind: 'ready' } & RunPlan)
   | { kind: 'refused'; reason: StartRefusalReason }
 
-/** Whether the run fits what is left of the month's budget. */
-export async function isWithinBudget(
+/** The most a run of `mode` over `inputCharacters` of text can cost. */
+function toWorstCaseOfRun(mode: AiMode, inputCharacters: number): number {
+  const { model, maxOutputTokens } = AI_MODE_SPECS[mode]
+  return toWorstCaseCostUsd(model, { inputCharacters, maxOutputTokens })
+}
+
+/**
+ * Whether the run fits what is left of the month's budget: what finished
+ * runs cost and what the running ones may still cost count before it.
+ */
+async function isWithinBudget(
   ctx: QueryCtx,
-  request: { mode: AiMode; inputCharacters: number },
+  worstCaseUsd: number,
   now: number,
 ): Promise<boolean> {
-  const { model, maxOutputTokens } = AI_MODE_SPECS[request.mode]
-  const worstCase = toWorstCaseCostUsd(model, {
-    inputCharacters: request.inputCharacters,
-    maxOutputTokens,
-  })
-  const spent = toSpentUsd(await findSuggestionsOfMonth(ctx, now))
-  return spent + worstCase <= readAiMonthlyBudgetUsd()
+  const { spentUsd, reservedUsd } = await readLedger(ctx, now)
+  return spentUsd + reservedUsd + worstCaseUsd <= readAiMonthlyBudgetUsd()
 }
 
 /**
@@ -94,20 +100,37 @@ export async function prepareRun(
   if (matcher.hasTermIn(source) || matcher.hasTermIn(before)) {
     return refuse('reserved-term-in-source')
   }
-  const isAffordable = await isWithinBudget(
-    ctx,
-    { mode: request.mode, inputCharacters: source.length },
-    now,
-  )
-  return isAffordable
-    ? { kind: 'ready', before, source }
+  const worstCaseUsd = toWorstCaseOfRun(request.mode, source.length)
+  return (await isWithinBudget(ctx, worstCaseUsd, now))
+    ? { kind: 'ready', before, source, worstCaseUsd }
     : refuse('budget-exceeded')
 }
 
-function scheduleRun(ctx: MutationCtx, suggestionId: Id<'aiSuggestions'>) {
-  return ctx.scheduler.runAfter(0, internal.aiRun.runSuggestion, {
-    suggestionId,
+/** Schedules the action for one try of a row; what an older try reports is ignored. */
+/**
+ * A run the owner cancelled may not have reported yet; a retry replaces it,
+ * so it is charged now for what it wrote (its late report is then ignored).
+ */
+async function settleUnreportedRun(
+  ctx: MutationCtx,
+  row: Doc<'aiSuggestions'>,
+  now: number,
+) {
+  if (!isInFlight(row)) {
+    return {}
+  }
+  const usage = toEstimatedUsageFromCharacters({
+    inputCharacters: row.source.length,
+    outputCharacters: row.after.length,
   })
+  return settleRun(ctx, { row, usage }, now)
+}
+
+function scheduleRun(
+  ctx: MutationCtx,
+  run: { suggestionId: Id<'aiSuggestions'>; attempt: number },
+) {
+  return ctx.scheduler.runAfter(0, internal.aiRun.runSuggestion, run)
 }
 
 /**
@@ -136,17 +159,25 @@ export async function startSuggestion(
   if (plan.kind === 'refused') {
     return plan
   }
+  const setAside = sameTarget.filter((row) => row.status === 'ready')
   await Promise.all(
-    sameTarget
-      .filter((row) => row.status === 'ready')
-      .map((row) =>
-        ctx.db.patch(row._id, {
-          status: 'rejected',
-          rejectReason: 'regenerated',
-          decidedAt: now,
-          updatedAt: now,
-        }),
-      ),
+    setAside.map((row) =>
+      ctx.db.patch(row._id, {
+        status: 'rejected',
+        rejectReason: 'regenerated',
+        decidedAt: now,
+        updatedAt: now,
+      }),
+    ),
+  )
+  await changeLedger(
+    ctx,
+    {
+      pendingCount: -setAside.length,
+      reservedUsd: plan.worstCaseUsd,
+      requestCount: 1,
+    },
+    now,
   )
   const suggestionId = await ctx.db.insert('aiSuggestions', {
     target,
@@ -161,10 +192,12 @@ export async function startSuggestion(
     inputTokens: 0,
     outputTokens: 0,
     estimatedCostUsd: 0,
+    attempt: FIRST_ATTEMPT,
+    reservedCostUsd: plan.worstCaseUsd,
     createdAt: now,
     updatedAt: now,
   })
-  await scheduleRun(ctx, suggestionId)
+  await scheduleRun(ctx, { suggestionId, attempt: FIRST_ATTEMPT })
   return { kind: 'started', suggestionId }
 }
 
@@ -193,15 +226,25 @@ export async function retrySuggestion(
   if (plan.kind === 'refused') {
     return plan
   }
+  const attempt = row.attempt + 1
+  const settled = await settleUnreportedRun(ctx, row, now)
+  await changeLedger(
+    ctx,
+    { reservedUsd: plan.worstCaseUsd, requestCount: 1 },
+    now,
+  )
   await ctx.db.patch(suggestionId, {
+    ...settled,
     status: transition.status,
     before: plan.before,
     source: plan.source,
     after: '',
     rationale: '',
     failure: undefined,
+    attempt,
+    reservedCostUsd: plan.worstCaseUsd,
     updatedAt: now,
   })
-  await scheduleRun(ctx, suggestionId)
+  await scheduleRun(ctx, { suggestionId, attempt })
   return { kind: 'started', suggestionId }
 }

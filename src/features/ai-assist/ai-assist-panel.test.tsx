@@ -332,4 +332,43 @@ describe('after the decision', () => {
       expect(props.commands.retry).toHaveBeenCalledWith(SUGGESTION_ID)
     })
   })
+
+  test('a text accepted in a tab that closed before it was applied can be applied later', () => {
+    const props = renderPanel({
+      suggestion: toSuggestion({ status: 'accepted' }),
+      currentText: BEFORE,
+    })
+
+    expect(
+      screen.getByText('Accettata, ma non ancora nel testo.'),
+    ).toBeDefined()
+    expect(
+      isDisabled(
+        screen.getByRole('button', { name: 'Annulla l’accettazione' }),
+      ),
+    ).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Metti nel testo' }))
+
+    expect(props.onApply).toHaveBeenCalledWith(AFTER)
+  })
+
+  test('a refused decision is said aloud and focus goes to a button that stays', async () => {
+    renderPanel({
+      suggestion: toSuggestion(),
+      commands: toCommands({
+        accept: vi.fn(() =>
+          Promise.resolve({ kind: 'refused', reason: 'stale' } as const),
+        ),
+      }),
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accetta' }))
+
+    await waitFor(() => {
+      expect(liveRegionText()).toContain('Il testo è cambiato')
+    })
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Riscrivi' }),
+    )
+  })
 })

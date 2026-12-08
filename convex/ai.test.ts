@@ -1,36 +1,23 @@
-import type { FunctionReturnType } from 'convex/server'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api, internal } from './_generated/api'
-import type { Id } from './_generated/dataModel'
+import { api } from './_generated/api'
 import {
-  type AuthBackend,
-  createAuthBackend,
-  type SignedInBackend,
-  signInAsOwner,
-} from './owner.fixture'
+  createSession,
+  ENGLISH_LINE,
+  LINE,
+  MADISOFT_LINE,
+  readSuggestion,
+  runMode,
+  saveText,
+  SEO_TITLE,
+  settle,
+  toSuggestionId,
+} from './ai.fixture'
 
 /**
  * The AI assistant against a backend with the fake model (ADR 0011): no test
  * here reaches a real provider.
  */
-
-const LINE = {
-  kind: 'field' as const,
-  collection: 'project' as const,
-  key: 'expo',
-  field: 'line',
-  locale: 'it' as const,
-}
-const ENGLISH_LINE = { ...LINE, locale: 'en' as const }
-const MADISOFT_LINE = { ...LINE, key: 'madisoft' }
-const SEO_TITLE = { ...LINE, field: 'seoTitle' }
-const SALT = 'test-reserved-terms-salt-of-32-bytes'
-
-interface Session {
-  root: AuthBackend
-  owner: SignedInBackend
-}
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -40,52 +27,6 @@ afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllEnvs()
 })
-
-async function createSession(): Promise<Session> {
-  const root = createAuthBackend()
-  const owner = await signInAsOwner(root)
-  await owner.mutation(internal.seed.publishSeedContent, {})
-  vi.stubEnv('AI_PROVIDER', 'fake')
-  vi.stubEnv('RESERVED_TERMS_SALT', SALT)
-  return { root, owner }
-}
-
-async function settle({ root }: Session) {
-  await root.finishAllScheduledFunctions(vi.runAllTimers)
-}
-
-async function readSuggestion(
-  { owner }: Session,
-  target:
-    typeof LINE | typeof ENGLISH_LINE | typeof MADISOFT_LINE | typeof SEO_TITLE,
-) {
-  const [latest] = await owner.query(api.ai.listSuggestions, { target })
-  if (latest === undefined) {
-    throw new Error('A suggestion was expected')
-  }
-  return latest
-}
-
-/** Asks for a suggestion and lets the run end. */
-async function runMode(
-  session: Session,
-  target: typeof LINE | typeof ENGLISH_LINE,
-  mode: 'rewrite' | 'translate',
-) {
-  const outcome = await session.owner.mutation(api.ai.start, { target, mode })
-  expect(outcome.kind).toBe('started')
-  await settle(session)
-  return readSuggestion(session, target)
-}
-
-function toSuggestionId(
-  outcome: FunctionReturnType<typeof api.ai.start>,
-): Id<'aiSuggestions'> {
-  if (outcome.kind !== 'started') {
-    throw new Error('The run was expected to start')
-  }
-  return outcome.suggestionId
-}
 
 describe('a suggestion from request to decision', () => {
   test('runs, becomes ready with a text, a reason, the model and its cost', async () => {
@@ -154,7 +95,7 @@ describe('a suggestion from request to decision', () => {
 
   test('accepting, undoing and accepting again follow the states, and repeating changes nothing', async () => {
     const session = await createSession()
-    const { id } = await runMode(session, LINE, 'rewrite')
+    const { id, after } = await runMode(session, LINE, 'rewrite')
     const { owner } = session
 
     expect(await owner.mutation(api.ai.accept, { suggestionId: id })).toEqual({
@@ -165,6 +106,7 @@ describe('a suggestion from request to decision', () => {
       kind: 'done',
       status: 'accepted',
     })
+    await saveText(session, 'it', after)
     expect(await owner.mutation(api.ai.undo, { suggestionId: id })).toEqual({
       kind: 'done',
       status: 'ready',

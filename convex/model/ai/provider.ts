@@ -2,7 +2,7 @@ import { createAnthropic } from '@ai-sdk/anthropic'
 import { APICallError, type LanguageModel, simulateReadableStream } from 'ai'
 
 import type { AiProviderSettings, FakeAiFailure } from '../env'
-import type { AiModelId } from './modes'
+import { AI_MODEL_IDS, type AiModelId } from './modes'
 
 /**
  * The model a run talks to (ADR 0006, ADR 0011): Claude through the AI SDK's
@@ -12,7 +12,7 @@ import type { AiModelId } from './modes'
  */
 
 const FAKE_STATUS_OF_FAILURE: Readonly<
-  Record<Exclude<FakeAiFailure, 'refusal'>, number>
+  Record<Exclude<FakeAiFailure, 'refusal' | 'length'>, number>
 > = {
   timeout: 408,
   'rate-limit': 429,
@@ -56,6 +56,13 @@ function toSlices(json: string): string[] {
   ).filter((slice) => slice !== '')
 }
 
+function toFakeFinishReason(end: { isRefusal: boolean; isCut: boolean }) {
+  if (end.isRefusal) {
+    return 'content-filter' as const
+  }
+  return end.isCut ? ('length' as const) : ('stop' as const)
+}
+
 function toFakeModel(
   settings: Extract<AiProviderSettings, { kind: 'fake' }>,
 ): LanguageModel {
@@ -63,11 +70,12 @@ function toFakeModel(
     specificationVersion: 'v4',
     provider: 'fake',
     modelId: 'fake-model',
-    supportedUrls: {},
+    // Any image address is passed along, never downloaded: no network in tests.
+    supportedUrls: { '*/*': [/.*/] },
     doGenerate: () => Promise.reject(new Error('The fake model only streams')),
     doStream: (options) => {
       const { failure } = settings
-      if (failure !== null && failure !== 'refusal') {
+      if (failure === 'timeout' || failure === 'rate-limit') {
         return Promise.reject(
           new APICallError({
             message: `Fake ${failure}`,
@@ -84,22 +92,23 @@ function toFakeModel(
         rationale: 'Proposta di prova, nessun numero aggiunto.',
       })
       const isRefusal = failure === 'refusal'
+      const isCut = failure === 'length'
       return Promise.resolve({
         stream: simulateReadableStream({
           chunks: [
             { type: 'text-start' as const, id: 'text-1' },
-            ...toSlices(isRefusal ? '' : json).map((delta) => ({
-              type: 'text-delta' as const,
-              id: 'text-1',
-              delta,
-            })),
+            ...toSlices(isRefusal ? '' : json)
+              .slice(0, isCut ? 1 : FAKE_SLICE_COUNT)
+              .map((delta) => ({
+                type: 'text-delta' as const,
+                id: 'text-1',
+                delta,
+              })),
             { type: 'text-end' as const, id: 'text-1' },
             {
               type: 'finish' as const,
               finishReason: {
-                unified: isRefusal
-                  ? ('content-filter' as const)
-                  : ('stop' as const),
+                unified: toFakeFinishReason({ isRefusal, isCut }),
                 raw: undefined,
               },
               usage: FAKE_USAGE,
@@ -107,6 +116,23 @@ function toFakeModel(
           ],
         }),
       })
+    },
+  }
+}
+
+/**
+ * How the model thinks: not at all, for every task here. Thinking tokens
+ * count against the output cap, and these answers are a line or a page that
+ * the prompt already fully specifies. Sonnet 5.5 turns it off with
+ * `between_tools`, Haiku 5.5 with `disabled` (each rejects the other's).
+ */
+export function toProviderOptions(modelId: AiModelId) {
+  return {
+    anthropic: {
+      thinking:
+        modelId === AI_MODEL_IDS.sonnet
+          ? { type: 'between_tools' as const }
+          : { type: 'disabled' as const },
     },
   }
 }

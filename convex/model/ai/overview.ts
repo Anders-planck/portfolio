@@ -2,12 +2,9 @@ import { type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
 import { readAiMonthlyBudgetUsd, readAiProviderSettings } from '../env'
-import {
-  findSuggestionsOfDocument,
-  findSuggestionsOfMonth,
-  toSpentUsd,
-} from './rows'
-import { MAX_SUGGESTION_ROWS, type SuggestionTarget } from './tables'
+import { readLedger } from './ledger'
+import { findSuggestionsOfDocument } from './rows'
+import type { SuggestionTarget } from './tables'
 import { isSameTarget, toDocumentPathOfTarget } from './target'
 import { suggestionViewValidator, toSuggestionView } from './views'
 
@@ -33,17 +30,13 @@ export async function readAiStatus(
   ctx: QueryCtx,
   now: number,
 ): Promise<AiStatus> {
-  const thisMonth = await findSuggestionsOfMonth(ctx, now)
-  const pending = await ctx.db
-    .query('aiSuggestions')
-    .withIndex('by_status', (query) => query.eq('status', 'ready'))
-    .take(MAX_SUGGESTION_ROWS)
+  const ledger = await readLedger(ctx, now)
   return {
     isConfigured: readAiProviderSettings() !== null,
     budgetUsd: readAiMonthlyBudgetUsd(),
-    spentUsd: toSpentUsd(thisMonth),
-    pendingCount: pending.length,
-    requestCount: thisMonth.length,
+    spentUsd: ledger.spentUsd,
+    pendingCount: ledger.pendingCount,
+    requestCount: ledger.requestCount,
   }
 }
 
