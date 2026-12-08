@@ -82,7 +82,9 @@ test('a redirect the owner publishes answers with its status', async ({
   request,
 }) => {
   await openNavigation(ownerPage)
-  await ownerPage.getByRole('button', { name: 'Aggiungi un indirizzo' }).click()
+  await ownerPage
+    .getByRole('button', { name: 'Aggiungi un indirizzo', exact: true })
+    .click()
   await setText(ownerPage, 'Vecchio indirizzo', '/vecchio/:slug')
   await setText(ownerPage, 'Nuovo indirizzo', '/lavori/:slug')
   await publish(ownerPage)
@@ -108,6 +110,9 @@ test('a project the owner names in a language answers there and moves from its k
   request,
 }) => {
   await openNavigation(ownerPage)
+  // The test before left a redirect to another site in the draft (it blocks
+  // the publish); put the valid address back.
+  await setText(ownerPage, 'Nuovo indirizzo', '/lavori/:slug')
   await ownerPage
     .getByRole('button', { name: 'Aggiungi un indirizzo per lingua' })
     .click()

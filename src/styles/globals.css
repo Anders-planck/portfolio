@@ -32,3 +32,28 @@
 @theme inline {
   --spacing-header: var(--_app-shell-header-height, 3.25rem);
 }
+
+/*
+ * The CMS editors' two-column frame (cms-tema, cms-animazioni and
+ * cms-navigazione): the wide column and the narrow one at 1.6 : 1, as in the
+ * mockups. Astryx `Grid` only has equal columns, so the ratio is a token the
+ * grid uses as `grid-cols-(--cms-split-columns)`.
+ */
+@theme {
+  --cms-split-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+/*
+ * The CMS mockups' own sizes (their token set is the Astryx default scale at
+ * base 14, ratio 1.2, and 16px card corners), as named tokens: the CMS cards
+ * and headings take them as `rounded-cms-card`, `text-cms-title` and
+ * `text-cms-card-title`, so the look of the CMS does not follow the owner's
+ * published theme. The built theme's own values are not touched.
+ */
+@theme {
+  --radius-cms-card: 1rem;
+  --text-cms-title: 1.5rem;
+  --text-cms-title--line-height: 1.15;
+  --text-cms-card-title: 1.0625rem;
+  --text-cms-card-title--line-height: 1.5;
+}

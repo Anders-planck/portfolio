@@ -1,10 +1,8 @@
-import { Heading } from '@astryxdesign/core/Heading'
-import { Section } from '@astryxdesign/core/Section'
-import { VStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { SiteSettingsFields } from '../../entities/site-settings/site-settings-draft'
+import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 
@@ -23,26 +21,21 @@ export function LanguagesEditor({
   onChange: (locales: SiteSettingsFields['locales']) => void
 }) {
   return (
-    <Section>
-      <VStack gap={4}>
-        <Heading level={2}>{COPY.localesSection}</Heading>
-        <Text type="supporting" as="p">
-          {COPY.localesHint}
-        </Text>
-        <Text type="body">{COPY.localeItalian}</Text>
-        {OPTIONAL_LOCALES.map((locale) => (
-          <Switch
-            key={locale}
-            label={COPY.localeSwitch(
-              toMessagesFromLocale(locale).language.name,
-            )}
-            value={locales[locale]}
-            onChange={(isOn) => {
-              onChange({ ...locales, [locale]: isOn })
-            }}
-          />
-        ))}
-      </VStack>
-    </Section>
+    <CmsCard title={COPY.localesSection}>
+      <Text type="supporting" as="p">
+        {COPY.localesHint}
+      </Text>
+      <Text type="body">{COPY.localeItalian}</Text>
+      {OPTIONAL_LOCALES.map((locale) => (
+        <Switch
+          key={locale}
+          label={COPY.localeSwitch(toMessagesFromLocale(locale).language.name)}
+          value={locales[locale]}
+          onChange={(isOn) => {
+            onChange({ ...locales, [locale]: isOn })
+          }}
+        />
+      ))}
+    </CmsCard>
   )
 }

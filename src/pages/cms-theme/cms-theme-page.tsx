@@ -1,5 +1,4 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
@@ -13,8 +12,8 @@ import {
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import { ProjectColorsEditor } from '../../features/theme-editor/project-colors-editor'
 import { ThemeEditor } from '../../features/theme-editor/theme-editor'
+import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -31,23 +30,18 @@ export function CmsThemePage() {
   const isError = draft.isError || limits.isError
 
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-      </VStack>
+    <VStack gap={5}>
+      {draft.isSuccess && limits.isSuccess ? (
+        <ThemeWorkspace draft={draft.data} limits={limits.data} />
+      ) : (
+        <CmsPageHeader title={COPY.title} description={COPY.description} />
+      )}
       {(draft.isPending || limits.isPending) && !isError && (
         <Text type="body" role="status">
           {COPY.loading}
         </Text>
       )}
       {isError && <Banner status="error" title={COPY.errorTitle} />}
-      {draft.isSuccess && limits.isSuccess && (
-        <ThemeWorkspace draft={draft.data} limits={limits.data} />
-      )}
-      <ProjectColorsEditor />
     </VStack>
   )
 }
@@ -65,13 +59,20 @@ function ThemeWorkspace({
     toDraftEditFromAppearanceEdit,
   )
   return (
-    <VStack gap={6}>
-      <DraftToolbar
-        document={APPEARANCE_DOCUMENT}
-        locale={DEFAULT_LOCALE}
-        revision={draft.revision}
-        saveState={saveState}
-        onRetry={retry}
+    <VStack gap={5}>
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        actions={
+          <DraftToolbar
+            isInHeader
+            document={APPEARANCE_DOCUMENT}
+            locale={DEFAULT_LOCALE}
+            revision={draft.revision}
+            saveState={saveState}
+            onRetry={retry}
+          />
+        }
       />
       <ThemeEditor
         initialTheme={draft.fields.theme}

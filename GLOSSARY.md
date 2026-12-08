@@ -38,3 +38,8 @@ Domain words for the portfolio and its CMS. Code identifiers use the English ter
 | Appearance | aspetto | The published theme and motion together: what the site looks and moves like. |
 | Owner | proprietario | The only CMS user (GitHub account on the allowlist). |
 | Session | sessione | One signed-in browser of the owner (Convex Auth). Ends on sign-out, on expiry, or at once when the owner's id leaves the allowlist. |
+| Site settings | impostazioni del sito | The published document of menu, languages, SEO, redirects and slugs (`siteSettings/site`). Released like content. |
+| SEO row | riga SEO | Title, description and image of one page (Home, Lavori, project, Percorso, Note, note, 404) in one locale. A project or note without its own text uses the row's template. |
+| Slug (per locale) | indirizzo per lingua | The last part of a project's or note's address in one locale, e.g. `/en/lavori/the-sdk`. Without one the key is the address. Links use the key and answer a 301 to the slug. |
+| Redirect | indirizzo cambiato | An old path that sends visitors to a new one (301); the owner's list in Navigazione. |
+| Language switched off | lingua spenta | A locale the owner turned off: its pages answer 404 and it leaves the language menu, hreflang and the sitemap. Italian cannot be switched off. |

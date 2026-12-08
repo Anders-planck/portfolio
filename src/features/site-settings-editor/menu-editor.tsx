@@ -1,10 +1,12 @@
 import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Section } from '@astryxdesign/core/Section'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Icon } from '@astryxdesign/core/Icon'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
+import { Table } from '@astryxdesign/core/Table'
+import { Text } from '@astryxdesign/core/Text'
 
 import type { SiteSettingsFields } from '../../entities/site-settings/site-settings-draft'
+import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
@@ -47,53 +49,81 @@ export function MenuEditor({
   onMenuChange: (menu: MenuItem[]) => void
   onCvButtonChange: (isVisible: boolean) => void
 }) {
+  const rows = menu.map((item, index) => ({ ...item, index }))
   return (
-    <Section>
-      <VStack gap={4}>
-        <Heading level={2}>{COPY.menuSection}</Heading>
-        {menu.map((item, index) => {
-          const name = COPY.menuItem[item.section]
-          return (
-            <HStack key={item.section} gap={3} align="center">
+    <CmsCard title={COPY.menuSection}>
+      <Table
+        data={rows}
+        idKey="section"
+        columns={[
+          {
+            key: 'label',
+            header: COPY.menuItemColumn,
+            renderCell: (row) => <Text>{COPY.menuItem[row.section]}</Text>,
+          },
+          {
+            key: 'path',
+            header: COPY.menuPathColumn,
+            renderCell: (row) => (
+              <Text type="code">{COPY.menuPath[row.section]}</Text>
+            ),
+          },
+          {
+            key: 'isVisible',
+            header: COPY.menuVisibleColumn,
+            renderCell: (row) => (
               <Switch
-                label={COPY.menuVisible(name)}
-                value={item.isVisible}
+                label={COPY.menuVisible(COPY.menuItem[row.section])}
+                isLabelHidden
+                value={row.isVisible}
                 onChange={(isVisible) => {
                   onMenuChange(
                     menu.map((entry) =>
-                      entry.section === item.section
+                      entry.section === row.section
                         ? { ...entry, isVisible }
                         : entry,
                     ),
                   )
                 }}
               />
-              <Button
-                label={COPY.moveUp(name)}
-                variant="ghost"
-                isDisabled={index === 0}
-                clickAction={() => {
-                  onMenuChange(toMenuMoved(menu, index, -1))
-                }}
-              />
-              <Button
-                label={COPY.moveDown(name)}
-                variant="ghost"
-                isDisabled={index === menu.length - 1}
-                clickAction={() => {
-                  onMenuChange(toMenuMoved(menu, index, 1))
-                }}
-              />
-            </HStack>
-          )
-        })}
-        <Switch
-          label={COPY.cvButton}
-          description={COPY.cvButtonHint}
-          value={isCvButtonVisible}
-          onChange={onCvButtonChange}
-        />
-      </VStack>
-    </Section>
+            ),
+          },
+          {
+            key: 'order',
+            header: COPY.menuOrderColumn,
+            renderCell: (row) => (
+              <HStack gap={1}>
+                <Button
+                  label={COPY.moveUp(COPY.menuItem[row.section])}
+                  variant="ghost"
+                  isIconOnly
+                  icon={<Icon icon="arrowUp" />}
+                  isDisabled={row.index === 0}
+                  clickAction={() => {
+                    onMenuChange(toMenuMoved(menu, row.index, -1))
+                  }}
+                />
+                <Button
+                  label={COPY.moveDown(COPY.menuItem[row.section])}
+                  variant="ghost"
+                  isIconOnly
+                  icon={<Icon icon="arrowDown" />}
+                  isDisabled={row.index === menu.length - 1}
+                  clickAction={() => {
+                    onMenuChange(toMenuMoved(menu, row.index, 1))
+                  }}
+                />
+              </HStack>
+            ),
+          },
+        ]}
+      />
+      <Switch
+        label={COPY.cvButton}
+        description={COPY.cvButtonHint}
+        value={isCvButtonVisible}
+        onChange={onCvButtonChange}
+      />
+    </CmsCard>
   )
 }

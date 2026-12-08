@@ -24,6 +24,7 @@ export function DraftToolbar({
   saveState,
   onLocaleChange,
   onRetry,
+  isInHeader = false,
 }: {
   document: {
     collection:
@@ -36,32 +37,49 @@ export function DraftToolbar({
   /** Without it the document has no copy to switch: no locale control. */
   onLocaleChange?: (locale: Locale) => void
   onRetry: () => void
+  /** One row for a screen's header (locale control, save state, publish). */
+  isInHeader?: boolean
 }) {
   const isEverythingSaved = saveState.kind === 'saved'
   const previewDocument = toPreviewableDocument(document)
+  const localeControl =
+    onLocaleChange === undefined ? null : (
+      <SegmentedControl
+        label={CMS_MESSAGES.locale.label}
+        value={locale}
+        isDisabled={!isEverythingSaved}
+        onChange={(value) => {
+          if (isLocale(value)) {
+            onLocaleChange(value)
+          }
+        }}
+      >
+        {LOCALES.map((entry) => (
+          <SegmentedControlItem
+            key={entry}
+            value={entry}
+            label={CMS_MESSAGES.locale.names[entry]}
+          />
+        ))}
+      </SegmentedControl>
+    )
+  if (isInHeader) {
+    return (
+      <HStack gap={3} align="center">
+        {localeControl}
+        <SaveStatus saveState={saveState} onRetry={onRetry} />
+        <PublishDraftButton
+          document={document}
+          revision={revision}
+          isDisabled={!isEverythingSaved}
+        />
+      </HStack>
+    )
+  }
   return (
     <VStack gap={4}>
       <HStack gap={4} align="center" justify="between">
-        {onLocaleChange === undefined ? null : (
-          <SegmentedControl
-            label={CMS_MESSAGES.locale.label}
-            value={locale}
-            isDisabled={!isEverythingSaved}
-            onChange={(value) => {
-              if (isLocale(value)) {
-                onLocaleChange(value)
-              }
-            }}
-          >
-            {LOCALES.map((entry) => (
-              <SegmentedControlItem
-                key={entry}
-                value={entry}
-                label={CMS_MESSAGES.locale.names[entry]}
-              />
-            ))}
-          </SegmentedControl>
-        )}
+        {localeControl}
         <SaveStatus saveState={saveState} onRetry={onRetry} />
       </HStack>
       <HStack gap={4} align="start">

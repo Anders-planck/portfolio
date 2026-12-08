@@ -6,14 +6,26 @@ import { test } from './cms-test'
 // after another and the last one puts the defaults back.
 test.describe.configure({ mode: 'serial' })
 
-/** Types into a number field of the CMS and leaves it, so the value is committed. */
-async function setNumber(page: Page, label: string, value: number) {
-  const field = page.getByLabel(label, { exact: true })
-  // Typed, not filled: the number field formats what it holds as you edit.
-  await field.click()
-  await field.press('ControlOrMeta+a')
-  await field.pressSequentially(String(value))
-  await field.press('Tab')
+/**
+ * Moves a slider of the CMS to `value` with the arrow keys, `step` at a time
+ * (the keyboard is how a slider is set without guessing pixels).
+ */
+async function setSlider(
+  page: Page,
+  label: string,
+  value: number,
+  step: number,
+) {
+  const slider = page.getByRole('slider', { name: label })
+  await slider.focus()
+  const current = Number(await slider.getAttribute('aria-valuenow'))
+  const presses = Math.round((value - current) / step)
+  await slider.press(presses > 0 ? 'ArrowRight' : 'ArrowLeft', {
+    delay: 0,
+  })
+  for (let press = 1; press < Math.abs(presses); press += 1) {
+    await slider.press(presses > 0 ? 'ArrowRight' : 'ArrowLeft')
+  }
 }
 
 async function setText(page: Page, label: string, value: string) {
@@ -44,10 +56,10 @@ async function publishTheme(
   await expect(
     page.getByRole('heading', { level: 1, name: 'Tema e tipografia' }),
   ).toBeVisible()
-  await setNumber(page, 'Base (px)', theme.base)
-  await setNumber(page, 'Rapporto', theme.ratio)
+  await setSlider(page, 'Base', theme.base, 1)
+  await setSlider(page, 'Rapporto', theme.ratio, 0.01)
   await setText(page, 'Titoli', theme.heading)
-  await setNumber(page, 'Moltiplicatore dei raggi', theme.radius)
+  await setSlider(page, 'Moltiplicatore dei raggi', theme.radius, 0.1)
   await page.getByRole('radio', { name: theme.mode }).click()
   await publish(page)
 }
@@ -60,10 +72,10 @@ async function publishMotion(
   await expect(
     page.getByRole('heading', { level: 1, name: 'Animazioni e cursore' }),
   ).toBeVisible()
-  await setNumber(page, 'Tempo', motion.tempo)
+  await setSlider(page, 'Tempo', motion.tempo, 0.05)
   await page.getByRole('radio', { name: motion.character }).click()
-  await setNumber(page, 'Diametro: testo e spazio vuoto (px)', motion.ring)
-  await setNumber(page, 'Inclinazione schede · Y (°)', motion.yaw)
+  await setSlider(page, 'Diametro: testo e spazio vuoto', motion.ring, 1)
+  await setSlider(page, 'Inclinazione schede · Y', motion.yaw, 1)
   await publish(page)
 }
 

@@ -11,12 +11,15 @@ const SHARED = {
 } as const
 
 export const CMS_THEME_MESSAGES = {
+  baseValue: (value: number) => `${String(value)}px`,
+  ratioValue: (value: number) => value.toFixed(2),
+  radiusValue: (value: number) => `${value.toFixed(1)}×`,
   ...SHARED,
   title: 'Tema e tipografia',
   description:
-    'Il tema del sito è un’estensione del tema neutral di Astryx. Si cambia qui, non nei componenti: tutto il sito usa solo token. Qui vedi i parametri salvati, non il codice generato.',
+    'Il tema del sito è un’estensione del tema neutral di Astryx. Si cambia qui, non nei componenti: tutto il sito usa solo token.',
   scaleSection: 'Scala del testo',
-  base: 'Base (px)',
+  base: 'Base',
   ratio: 'Rapporto',
   fontsSection: 'Font',
   fontsHint:
@@ -49,6 +52,12 @@ export const CMS_THEME_MESSAGES = {
 
 export const CMS_MOTION_MESSAGES = {
   ...SHARED,
+  tempoValue: (value: number) => `${value.toFixed(1)}×`,
+  pxValue: (value: number) => `${String(value)}px`,
+  msValue: (value: number) => `${String(value)}ms`,
+  inertiaValue: (value: number) => value.toFixed(2),
+  strengthValue: (value: number) => `${String(Math.round(value * 100))}%`,
+  degValue: (value: number) => `${String(value)}°`,
   title: 'Animazioni e cursore',
   description:
     'I tempi vengono dai token di movimento di Astryx: cambi due manopole del tema e tutto il sito si adegua. Sotto, i dettagli che sono solo nostri. «Riduci movimento» del lettore vince sempre.',
@@ -63,23 +72,23 @@ export const CMS_MOTION_MESSAGES = {
   },
   characterHint: 'expressive aggiunge un piccolo rimbalzo in entrata.',
   entrySection: 'Ingressi',
-  entryDistance: 'Distanza di ingresso (px)',
-  stagger: 'Cascata tra elementi (ms)',
-  lineDelay: 'Ritardo tra righe del titolo (ms)',
+  entryDistance: 'Distanza di ingresso',
+  stagger: 'Cascata tra elementi',
+  lineDelay: 'Ritardo tra righe del titolo',
   cursorSection: 'Cursore',
   cursorEnabled: 'Cursore personalizzato su desktop',
   cursorHint:
     'Punto di 6px + anello che lo insegue. Su touch e con «riduci movimento» non compare mai.',
   ringInertia: 'Inerzia dell’anello',
   ringInertiaHint: 'Più bassa = più lento a raggiungere il punto.',
-  ringDiameter: 'Diametro: testo e spazio vuoto (px)',
-  linkDiameter: 'Diametro: link e bottoni (px)',
-  labelDiameter: 'Diametro: con etichetta (px)',
+  ringDiameter: 'Diametro: testo e spazio vuoto',
+  linkDiameter: 'Diametro: link e bottoni',
+  labelDiameter: 'Diametro: con etichetta',
   magneticSection: 'Magnetico e inclinazione',
-  magneticRadius: 'Raggio magnetico (px)',
+  magneticRadius: 'Raggio magnetico',
   magneticStrength: 'Forza sul bottone',
-  tiltPitch: 'Inclinazione schede · X (°)',
-  tiltYaw: 'Inclinazione schede · Y (°)',
+  tiltPitch: 'Inclinazione schede · X',
+  tiltYaw: 'Inclinazione schede · Y',
   limitsErrorTitle: 'Non riesco a leggere i limiti delle animazioni',
 } as const
 
@@ -89,6 +98,15 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   description:
     'Menu, lingue, indirizzi e come il sito appare su Google e quando lo condividi. Le bozze non vengono mai indicizzate.',
   menuSection: 'Menu principale',
+  menuItemColumn: 'Voce',
+  menuPathColumn: 'Porta a',
+  menuVisibleColumn: 'Visibile',
+  menuOrderColumn: 'Ordine',
+  menuPath: { projects: '/lavori', notes: '/note', careerPath: '/percorso' },
+  seoPageColumn: 'Pagina',
+  seoTitleColumn: 'Titolo',
+  seoDescriptionColumn: 'Descrizione',
+  seoImageColumn: 'Immagine',
   menuItem: { projects: 'Lavori', notes: 'Note', careerPath: 'Percorso' },
   menuVisible: (item: string) => `${item} visibile nel menu`,
   moveUp: (item: string) => `Sposta ${item} su`,

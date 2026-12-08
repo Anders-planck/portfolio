@@ -84,3 +84,11 @@ Every rule runs on the server: at publish, when a scheduled release comes due, i
 
 - **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.
 - **Unreviewed AI suggestions**: `readRuleContext` fills `unreviewedAiFields` from `model/ai/unreviewed.ts` (a `ready` proposal on a field, and an accepted translation until the owner marks it reviewed); `aireviewrule.ts` blocks on them.
+
+## Appearance and site settings (ticket 16)
+
+`appearancecollection.ts` and `sitesettings.ts` are two single-document collections (`appearance/site`, `siteSettings/site`) with their own draft modules (`appearancedraft.ts`, `sitesettingsdraft.ts`) and publish rules (`appearancerule.ts`, `slugrule.ts`). Pure validators, defaults and limits live in `model/appearance.ts` and `model/sitesettings/`; `model/sitesettings/serve.ts` shapes what the public site reads (`siteSettings.getPublished`: menu, CV button, enabled locales, SEO, slugs).
+
+**Stored versus served.** A field added after documents were saved is optional in the *stored* validator (`storedSiteSettingsFieldsValidator`, `storedSnapshotValidator` in `storedsnapshot.ts`) and filled on read (`toSiteSettingsFields`, `toSnapshotFromStored`), so a push never fails validation on old drafts or versions. New writes always use the full validator. `localizedSlugs` is the first such field.
+
+`localizedslug.ts` and `slugrule.ts`: per-locale slugs (project or note, locale, slug) with their limits; the publish rule blocks a malformed slug, a repeated one in a language, and one that is another document's address.

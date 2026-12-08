@@ -1,8 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Section } from '@astryxdesign/core/Section'
 import { Selector } from '@astryxdesign/core/Selector'
-import { VStack } from '@astryxdesign/core/Stack'
+import { Table } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useMutation } from 'convex/react'
@@ -13,6 +11,7 @@ import {
   type ProjectChoice,
   projectChoicesQueryOptions,
 } from '../../entities/project/project-choices-query-options'
+import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 
 const COPY = CMS_THEME_MESSAGES
@@ -51,40 +50,55 @@ export function ProjectColorsEditor() {
     }
   }
 
+  const rows = projects.isSuccess ? projects.data : []
   return (
-    <Section>
-      <VStack gap={4}>
-        <Heading level={2}>{COPY.projectColorsSection}</Heading>
-        <Text type="supporting" as="p">
-          {COPY.projectColorsHint}
-        </Text>
-        {projects.isError && (
-          <Banner status="error" title={COPY.colorsFailed} />
-        )}
-        {failedKey !== null && (
-          <Banner status="error" title={COPY.colorSaveFailed} />
-        )}
-        {projects.isSuccess && projects.data.length === 0 && (
-          <Text type="body">{COPY.noProjects}</Text>
-        )}
-        {projects.isSuccess &&
-          projects.data.map((project) => (
-            <Selector
-              key={`${project.key}-${project.colorToken}`}
-              label={COPY.tokenLabel(project.title)}
-              value={project.colorToken}
-              options={TOKENS.map((token) => ({
-                value: token,
-                label: COPY.tokens[token],
-              }))}
-              onChange={(value) => {
-                if (isColorToken(value)) {
-                  void changeColor(project, value)
-                }
-              }}
-            />
-          ))}
-      </VStack>
-    </Section>
+    <CmsCard title={COPY.projectColorsSection}>
+      {projects.isError && <Banner status="error" title={COPY.colorsFailed} />}
+      {failedKey !== null && (
+        <Banner status="error" title={COPY.colorSaveFailed} />
+      )}
+      {projects.isSuccess && rows.length === 0 && (
+        <Text type="body">{COPY.noProjects}</Text>
+      )}
+      {rows.length > 0 && (
+        <Table
+          data={rows}
+          idKey="key"
+          columns={[
+            {
+              key: 'title',
+              header: COPY.projectColumn,
+              renderCell: (project) => (
+                <Text weight="bold">{project.title}</Text>
+              ),
+            },
+            {
+              key: 'colorToken',
+              header: COPY.tokenColumn,
+              renderCell: (project) => (
+                <Selector
+                  key={`${project.key}-${project.colorToken}`}
+                  label={COPY.tokenLabel(project.title)}
+                  isLabelHidden
+                  value={project.colorToken}
+                  options={TOKENS.map((token) => ({
+                    value: token,
+                    label: COPY.tokens[token],
+                  }))}
+                  onChange={(value) => {
+                    if (isColorToken(value)) {
+                      void changeColor(project, value)
+                    }
+                  }}
+                />
+              ),
+            },
+          ]}
+        />
+      )}
+      <Text type="supporting" as="p">
+        {COPY.projectColorsHint}
+      </Text>
+    </CmsCard>
   )
 }

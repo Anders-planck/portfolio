@@ -57,6 +57,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'cms-home.spec.ts',
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
+        'fidelity.spec.ts',
       ],
       dependencies: ['media'],
     },
@@ -94,12 +95,22 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       dependencies: ['chromium', 'cms-home', 'cms-percorso'],
     },
     {
+      // Renders each CMS mockup and the live screen at 1440x900 and compares
+      // them. It publishes nothing but runs alone, so a busy machine cannot
+      // move what the other specs measure, and before the appearance spec
+      // publishes a theme (it measures the defaults).
+      name: 'fidelity',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'fidelity.spec.ts',
+      dependencies: ['chromium'],
+    },
+    {
       // Publishing an appearance changes every open page (colours included),
       // so it runs alone, after the specs that check pages, e.g. with axe.
       name: 'appearance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'appearance.spec.ts',
-      dependencies: ['performance'],
+      dependencies: ['performance', 'fidelity'],
     },
     {
       // Hides a menu item, switches a language off and adds a redirect, so it

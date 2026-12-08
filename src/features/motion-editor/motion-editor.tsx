@@ -1,11 +1,9 @@
-import { FormLayout } from '@astryxdesign/core/FormLayout'
-import { Heading } from '@astryxdesign/core/Heading'
-import { NumberInput } from '@astryxdesign/core/NumberInput'
-import { Section } from '@astryxdesign/core/Section'
+import { Grid } from '@astryxdesign/core/Grid'
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
+import { Slider } from '@astryxdesign/core/Slider'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
@@ -14,6 +12,8 @@ import type {
   AppearanceLimits,
   MotionFields,
 } from '../../entities/appearance/appearance-draft'
+import { CmsCard } from '../../shared/cms-page/cms-card'
+import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
 
 const COPY = CMS_MOTION_MESSAGES
@@ -34,6 +34,7 @@ function Knob({
   value,
   range,
   step,
+  format,
   onChange,
 }: {
   label: string
@@ -41,17 +42,22 @@ function Knob({
   value: number
   range: Range
   step: number
+  format: (value: number) => string
   onChange: (value: number) => void
 }) {
   return (
-    <NumberInput
+    <Slider
       label={label}
       {...(description === undefined ? {} : { description })}
       value={value}
       min={range.min}
       max={range.max}
       step={step}
-      onChange={onChange}
+      valueDisplay="text"
+      formatValue={format}
+      onChange={(next: number) => {
+        onChange(next)
+      }}
     />
   )
 }
@@ -62,87 +68,92 @@ interface SectionProps {
   edit: (change: Partial<MotionFields>) => void
 }
 
-function ThemeKnobsSection({ motion, limits, edit }: SectionProps) {
+function ThemeKnobsCard({ motion, limits, edit }: SectionProps) {
   return (
-    <Section>
-      <Heading level={2}>{COPY.themeSection}</Heading>
-      <Knob
-        label={COPY.tempo}
-        description={COPY.tempoHint}
-        value={motion.tempo}
-        range={limits.tempo}
-        step={0.05}
-        onChange={(tempo) => {
-          edit({ tempo })
-        }}
-      />
-      <SegmentedControl
-        label={COPY.character}
-        value={motion.character}
-        onChange={(value) => {
-          if (isCharacter(value)) {
-            edit({ character: value })
-          }
-        }}
-      >
-        {CHARACTERS.map((character) => (
-          <SegmentedControlItem
-            key={character}
-            value={character}
-            label={COPY.characters[character]}
-          />
-        ))}
-      </SegmentedControl>
+    <CmsCard title={COPY.themeSection}>
+      <Grid columns={2} gap={4}>
+        <Knob
+          label={COPY.tempo}
+          description={COPY.tempoHint}
+          value={motion.tempo}
+          range={limits.tempo}
+          step={0.05}
+          format={COPY.tempoValue}
+          onChange={(tempo) => {
+            edit({ tempo })
+          }}
+        />
+        <SegmentedControl
+          label={COPY.character}
+          value={motion.character}
+          onChange={(value) => {
+            if (isCharacter(value)) {
+              edit({ character: value })
+            }
+          }}
+        >
+          {CHARACTERS.map((character) => (
+            <SegmentedControlItem
+              key={character}
+              value={character}
+              label={COPY.characters[character]}
+            />
+          ))}
+        </SegmentedControl>
+      </Grid>
       <Text type="supporting" as="p">
         {COPY.characterHint}
       </Text>
-    </Section>
+    </CmsCard>
   )
 }
 
-function EntrySection({ motion, limits, edit }: SectionProps) {
+function EntryCard({ motion, limits, edit }: SectionProps) {
   return (
-    <Section>
-      <Heading level={2}>{COPY.entrySection}</Heading>
-      <Knob
-        label={COPY.entryDistance}
-        value={motion.entryDistancePx}
-        range={limits.entryDistancePx}
-        step={1}
-        onChange={(entryDistancePx) => {
-          edit({ entryDistancePx })
-        }}
-      />
-      <Knob
-        label={COPY.stagger}
-        value={motion.staggerDelayMs}
-        range={limits.staggerDelayMs}
-        step={5}
-        onChange={(staggerDelayMs) => {
-          edit({ staggerDelayMs })
-        }}
-      />
-      <Knob
-        label={COPY.lineDelay}
-        value={motion.lineDelayMs}
-        range={limits.lineDelayMs}
-        step={5}
-        onChange={(lineDelayMs) => {
-          edit({ lineDelayMs })
-        }}
-      />
-    </Section>
+    <CmsCard title={COPY.entrySection}>
+      <Grid columns={3} gap={4}>
+        <Knob
+          label={COPY.entryDistance}
+          value={motion.entryDistancePx}
+          range={limits.entryDistancePx}
+          step={1}
+          format={COPY.pxValue}
+          onChange={(entryDistancePx) => {
+            edit({ entryDistancePx })
+          }}
+        />
+        <Knob
+          label={COPY.stagger}
+          value={motion.staggerDelayMs}
+          range={limits.staggerDelayMs}
+          step={5}
+          format={COPY.msValue}
+          onChange={(staggerDelayMs) => {
+            edit({ staggerDelayMs })
+          }}
+        />
+        <Knob
+          label={COPY.lineDelay}
+          value={motion.lineDelayMs}
+          range={limits.lineDelayMs}
+          step={5}
+          format={COPY.msValue}
+          onChange={(lineDelayMs) => {
+            edit({ lineDelayMs })
+          }}
+        />
+      </Grid>
+    </CmsCard>
   )
 }
 
-function CursorSection({ motion, limits, edit }: SectionProps) {
+function CursorCard({ motion, limits, edit }: SectionProps) {
   const { cursor } = motion
   const editCursor = (change: Partial<MotionFields['cursor']>) => {
     edit({ cursor: { ...cursor, ...change } })
   }
   return (
-    <Section>
-      <Heading level={2}>{COPY.cursorSection}</Heading>
+    <CmsCard title={COPY.cursorSection}>
       <Switch
         label={COPY.cursorEnabled}
         description={COPY.cursorHint}
@@ -157,6 +168,7 @@ function CursorSection({ motion, limits, edit }: SectionProps) {
         value={cursor.ringInertia}
         range={limits.ringInertia}
         step={0.01}
+        format={COPY.inertiaValue}
         onChange={(ringInertia) => {
           editCursor({ ringInertia })
         }}
@@ -166,6 +178,7 @@ function CursorSection({ motion, limits, edit }: SectionProps) {
         value={cursor.ringDiameterPx}
         range={limits.ringDiameterPx}
         step={1}
+        format={COPY.pxValue}
         onChange={(ringDiameterPx) => {
           editCursor({ ringDiameterPx })
         }}
@@ -175,6 +188,7 @@ function CursorSection({ motion, limits, edit }: SectionProps) {
         value={cursor.linkDiameterPx}
         range={limits.linkDiameterPx}
         step={1}
+        format={COPY.pxValue}
         onChange={(linkDiameterPx) => {
           editCursor({ linkDiameterPx })
         }}
@@ -184,56 +198,62 @@ function CursorSection({ motion, limits, edit }: SectionProps) {
         value={cursor.labelDiameterPx}
         range={limits.labelDiameterPx}
         step={1}
+        format={COPY.pxValue}
         onChange={(labelDiameterPx) => {
           editCursor({ labelDiameterPx })
         }}
       />
-    </Section>
+    </CmsCard>
   )
 }
 
-function MagnetSection({ motion, limits, edit }: SectionProps) {
+function MagnetCard({ motion, limits, edit }: SectionProps) {
   const { magnetic, cardTilt } = motion
   return (
-    <Section>
-      <Heading level={2}>{COPY.magneticSection}</Heading>
-      <Knob
-        label={COPY.magneticRadius}
-        value={magnetic.radiusPx}
-        range={limits.magneticRadiusPx}
-        step={5}
-        onChange={(radiusPx) => {
-          edit({ magnetic: { ...magnetic, radiusPx } })
-        }}
-      />
-      <Knob
-        label={COPY.magneticStrength}
-        value={magnetic.strength}
-        range={limits.magneticStrength}
-        step={0.05}
-        onChange={(strength) => {
-          edit({ magnetic: { ...magnetic, strength } })
-        }}
-      />
-      <Knob
-        label={COPY.tiltPitch}
-        value={cardTilt.pitchDeg}
-        range={limits.cardTiltPitchDeg}
-        step={1}
-        onChange={(pitchDeg) => {
-          edit({ cardTilt: { ...cardTilt, pitchDeg } })
-        }}
-      />
-      <Knob
-        label={COPY.tiltYaw}
-        value={cardTilt.yawDeg}
-        range={limits.cardTiltYawDeg}
-        step={1}
-        onChange={(yawDeg) => {
-          edit({ cardTilt: { ...cardTilt, yawDeg } })
-        }}
-      />
-    </Section>
+    <CmsCard title={COPY.magneticSection}>
+      <Grid columns={2} gap={4}>
+        <Knob
+          label={COPY.magneticRadius}
+          value={magnetic.radiusPx}
+          range={limits.magneticRadiusPx}
+          step={5}
+          format={COPY.pxValue}
+          onChange={(radiusPx) => {
+            edit({ magnetic: { ...magnetic, radiusPx } })
+          }}
+        />
+        <Knob
+          label={COPY.magneticStrength}
+          value={magnetic.strength}
+          range={limits.magneticStrength}
+          step={0.05}
+          format={COPY.strengthValue}
+          onChange={(strength) => {
+            edit({ magnetic: { ...magnetic, strength } })
+          }}
+        />
+        <Knob
+          label={COPY.tiltPitch}
+          value={cardTilt.pitchDeg}
+          range={limits.cardTiltPitchDeg}
+          step={1}
+          format={COPY.degValue}
+          onChange={(pitchDeg) => {
+            edit({ cardTilt: { ...cardTilt, pitchDeg } })
+          }}
+        />
+        <Knob
+          label={COPY.tiltYaw}
+          value={cardTilt.yawDeg}
+          range={limits.cardTiltYawDeg}
+          step={1}
+          format={COPY.degValue}
+          onChange={(yawDeg) => {
+            edit({ cardTilt: { ...cardTilt, yawDeg } })
+          }}
+        />
+      </Grid>
+    </CmsCard>
   )
 }
 
@@ -262,11 +282,19 @@ export function MotionEditor({
   const section = { motion, limits, edit }
 
   return (
-    <FormLayout>
-      <ThemeKnobsSection {...section} />
-      <EntrySection {...section} />
-      <CursorSection {...section} />
-      <MagnetSection {...section} />
-    </FormLayout>
+    <CmsSplit
+      wide={
+        <>
+          <ThemeKnobsCard {...section} />
+          <EntryCard {...section} />
+        </>
+      }
+      narrow={
+        <>
+          <CursorCard {...section} />
+          <MagnetCard {...section} />
+        </>
+      }
+    />
   )
 }

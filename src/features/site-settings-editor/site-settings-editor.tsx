@@ -1,4 +1,3 @@
-import { VStack } from '@astryxdesign/core/Stack'
 import { useState } from 'react'
 
 import type {
@@ -7,6 +6,7 @@ import type {
   SiteSettingsFields,
   SiteSettingsLimits,
 } from '../../entities/site-settings/site-settings-draft'
+import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { LanguagesEditor } from './languages-editor'
 import { MenuEditor } from './menu-editor'
 import { RedirectsEditor } from './redirects-editor'
@@ -41,46 +41,54 @@ export function SiteSettingsEditor({
   }
 
   return (
-    <VStack gap={8}>
-      <MenuEditor
-        menu={fields.menu}
-        isCvButtonVisible={fields.isCvButtonVisible}
-        onMenuChange={(menu) => {
-          editFields({ menu })
-        }}
-        onCvButtonChange={(isCvButtonVisible) => {
-          editFields({ isCvButtonVisible })
-        }}
-      />
-      <LanguagesEditor
-        locales={fields.locales}
-        onChange={(locales) => {
-          editFields({ locales })
-        }}
-      />
-      <SeoEditor
-        seo={seo}
-        limits={limits}
-        imageChoices={imageChoices}
-        onChange={(next) => {
-          setSeo(next)
-          onEdit({ content: { seo: next } })
-        }}
-      />
-      <SlugsEditor
-        slugs={fields.localizedSlugs}
-        maxSlugs={limits.slugs}
-        onChange={(localizedSlugs) => {
-          editFields({ localizedSlugs })
-        }}
-      />
-      <RedirectsEditor
-        redirects={fields.redirects}
-        maxRedirects={limits.redirects}
-        onChange={(redirects) => {
-          editFields({ redirects })
-        }}
-      />
-    </VStack>
+    <CmsSplit
+      wide={
+        <>
+          <MenuEditor
+            menu={fields.menu}
+            isCvButtonVisible={fields.isCvButtonVisible}
+            onMenuChange={(menu) => {
+              editFields({ menu })
+            }}
+            onCvButtonChange={(isCvButtonVisible) => {
+              editFields({ isCvButtonVisible })
+            }}
+          />
+          <SeoEditor
+            seo={seo}
+            limits={limits}
+            imageChoices={imageChoices}
+            onChange={(next) => {
+              setSeo(next)
+              onEdit({ content: { seo: next } })
+            }}
+          />
+        </>
+      }
+      narrow={
+        <>
+          <LanguagesEditor
+            locales={fields.locales}
+            onChange={(locales) => {
+              editFields({ locales })
+            }}
+          />
+          <RedirectsEditor
+            redirects={fields.redirects}
+            maxRedirects={limits.redirects}
+            onChange={(redirects) => {
+              editFields({ redirects })
+            }}
+          />
+          <SlugsEditor
+            slugs={fields.localizedSlugs}
+            maxSlugs={limits.slugs}
+            onChange={(localizedSlugs) => {
+              editFields({ localizedSlugs })
+            }}
+          />
+        </>
+      }
+    />
   )
 }

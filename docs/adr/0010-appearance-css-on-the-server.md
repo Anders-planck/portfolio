@@ -18,3 +18,11 @@ Limits, for later tickets:
 - Project colour tokens are not covered yet.
 - The `appearance` table is a stand-in: the content store (ADR 0003, ticket 03) replaces it with `theme` and `motion` documents with drafts and releases, and owner auth guards the write.
 - The defaults (base 16, ratio 1.25, design resolution 11) differ from the built theme (14, 1.2), so the generated CSS always applies.
+
+## Amendment · ticket 16 (2026-12)
+
+- **Store.** The `appearance` stand-in is gone: the theme and motion params are one content-store document (`appearance/site`, ADR 0003) with a draft, versions and releases, edited in the CMS (Tema e tipografia, Animazioni e cursore) and published like any content. The server function and the root loader read the published document, so everything above is unchanged.
+- **Params added.** Motion gains `entryDistancePx`, `staggerDelayMs`, `lineDelayMs`, `cursor` (on/off, ring inertia, ring, link and label diameters), `magnetic` (radius, strength) and `cardTilt` (pitch, yaw). The site reads them (cursor, magnetic controls, card tilt, entry distance and stagger); `lineDelayMs` is stored and published but no page animates a title line by line yet. Every number has a range (`APPEARANCE_LIMITS`) that Convex enforces at publish and serves to the CMS (`appearance.getEditorLimits`), so the sliders and the server use one rule. A published row with a number out of range or a bad font name serves the defaults.
+- **Project colours** are not appearance: the owner edits them in Tema, but each colour is saved in its project's draft and goes live with that project.
+- **Site settings** (`siteSettings/site`) are a second content-store document: menu and CV button, enabled languages, per-page per-locale SEO (Home, Lavori, project template, Percorso, Note, note template, 404), redirects and per-locale slugs for projects and notes. The site reads the published one through `siteSettings.getPublished`; sitemap and robots come from it too and stay closed off the production host (`SITE_ORIGIN`).
+- **The defaults** (base 16, ratio 1.25) still differ from the built theme (14, 1.2).

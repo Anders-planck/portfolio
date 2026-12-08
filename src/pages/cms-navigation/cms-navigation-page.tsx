@@ -1,5 +1,4 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
@@ -17,6 +16,7 @@ import {
 } from '../../entities/site-settings/site-settings-draft'
 import type { ImageChoices } from '../../features/site-settings-editor/seo-editor'
 import { SiteSettingsEditor } from '../../features/site-settings-editor/site-settings-editor'
+import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
@@ -52,20 +52,8 @@ export function CmsNavigationPage() {
   const isError = draft.isError || limits.isError
 
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-      </VStack>
-      {(draft.isPending || limits.isPending) && !isError && (
-        <Text type="body" role="status">
-          {COPY.loading}
-        </Text>
-      )}
-      {isError && <Banner status="error" title={COPY.errorTitle} />}
-      {draft.isSuccess && limits.isSuccess && (
+    <VStack gap={5}>
+      {draft.isSuccess && limits.isSuccess ? (
         // Keyed by locale: each locale opens with its own saved SEO texts.
         <SiteSettingsWorkspace
           key={locale}
@@ -75,7 +63,15 @@ export function CmsNavigationPage() {
           locale={locale}
           onLocaleChange={setLocale}
         />
+      ) : (
+        <CmsPageHeader title={COPY.title} description={COPY.description} />
       )}
+      {(draft.isPending || limits.isPending) && !isError && (
+        <Text type="body" role="status">
+          {COPY.loading}
+        </Text>
+      )}
+      {isError && <Banner status="error" title={COPY.errorTitle} />}
     </VStack>
   )
 }
@@ -99,14 +95,21 @@ function SiteSettingsWorkspace({
     toDraftEditFromSiteSettingsEdit,
   )
   return (
-    <VStack gap={6}>
-      <DraftToolbar
-        document={SITE_SETTINGS_DOCUMENT}
-        locale={locale}
-        revision={draft.revision}
-        saveState={saveState}
-        onLocaleChange={onLocaleChange}
-        onRetry={retry}
+    <VStack gap={5}>
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        actions={
+          <DraftToolbar
+            isInHeader
+            document={SITE_SETTINGS_DOCUMENT}
+            locale={locale}
+            revision={draft.revision}
+            saveState={saveState}
+            onLocaleChange={onLocaleChange}
+            onRetry={retry}
+          />
+        }
       />
       <SiteSettingsEditor
         initialFields={draft.fields}
