@@ -5,6 +5,7 @@ import { applyRuleSettings } from '../rules/apply'
 import { severityValidator } from '../rules/catalog'
 import { unreviewedAiRule } from './aireviewrule'
 import { projectAiSectionRule } from './aisectionrule'
+import { appearanceRule } from './appearancerule'
 import { hrefRule } from './hrefrule'
 import { imageWeightRule } from './imageweightrule'
 import { localeValidator } from './locales'
@@ -12,10 +13,12 @@ import { mediaRule } from './mediarule'
 import { milestoneFaceRule, milestoneNameRule } from './milestonerule'
 import { numeralRule } from './numeralrule'
 import { placeholderRule } from './placeholderrule'
+import { redirectRule } from './redirectrule'
 import { referenceRule } from './referencerule'
 import { reservedTermRule } from './reservedrule'
 import type { RuleContext } from './rulecontext'
 import { sceneFacesRule, sceneMotionRule } from './scenerule'
+import { seoRule } from './seorule'
 import { collectionValidator, type Snapshot } from './snapshot'
 import { translationCoverageRule } from './translationrule'
 
@@ -64,6 +67,9 @@ export const PUBLISH_RULES: readonly Rule[] = [
   hrefRule,
   milestoneNameRule,
   milestoneFaceRule,
+  appearanceRule,
+  redirectRule,
+  seoRule,
 ]
 
 export function runPublishRules(

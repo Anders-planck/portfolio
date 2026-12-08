@@ -1,11 +1,10 @@
 import { expect, test } from 'vitest'
 
+import { type Appearance, DEFAULT_APPEARANCE } from './appearance'
 import {
-  type Appearance,
-  DEFAULT_APPEARANCE,
   findAppearanceProblems,
   toServedAppearanceFromStored,
-} from './appearance'
+} from './appearanceproblems'
 
 function withTheme(theme: Partial<Appearance['theme']>): Appearance {
   return {
@@ -22,7 +21,7 @@ test('the range limits are inclusive', () => {
   expect(
     findAppearanceProblems({
       theme: { ...DEFAULT_APPEARANCE.theme, basePx: 24, radiusMultiplier: 0 },
-      motion: { tempo: 0.75, character: 'crisp' },
+      motion: { ...DEFAULT_APPEARANCE.motion, tempo: 0.75, character: 'crisp' },
     }),
   ).toEqual([])
 })
@@ -36,7 +35,7 @@ test('every number out of range is reported with its field', () => {
         ratio: Number.NaN,
         radiusMultiplier: 4,
       },
-      motion: { tempo: 2, character: 'standard' },
+      motion: { ...DEFAULT_APPEARANCE.motion, tempo: 2 },
     }),
   ).toEqual([
     { kind: 'out-of-range', field: 'theme.basePx', min: 12, max: 24 },
@@ -117,4 +116,53 @@ test('stored params that break a rule serve the defaults', () => {
   expect(toServedAppearanceFromStored(withTheme({ basePx: 99 }))).toEqual(
     DEFAULT_APPEARANCE,
   )
+})
+
+test('every motion knob has its own range, edges included', () => {
+  const edges = (key: 'min' | 'max'): Appearance['motion'] => ({
+    ...DEFAULT_APPEARANCE.motion,
+    entryDistancePx: key === 'min' ? 0 : 120,
+    staggerDelayMs: key === 'min' ? 0 : 300,
+    lineDelayMs: key === 'min' ? 0 : 300,
+    cursor: {
+      isEnabled: true,
+      ringInertia: key === 'min' ? 0.05 : 1,
+      ringDiameterPx: key === 'min' ? 16 : 96,
+      linkDiameterPx: key === 'min' ? 16 : 128,
+      labelDiameterPx: key === 'min' ? 48 : 160,
+    },
+    magnetic: {
+      radiusPx: key === 'min' ? 0 : 400,
+      strength: key === 'min' ? 0 : 1,
+    },
+    cardTilt: {
+      pitchDeg: key === 'min' ? 0 : 20,
+      yawDeg: key === 'min' ? 0 : 20,
+    },
+  })
+  for (const key of ['min', 'max'] as const) {
+    expect(
+      findAppearanceProblems({ ...DEFAULT_APPEARANCE, motion: edges(key) }),
+    ).toEqual([])
+  }
+})
+
+test('a motion knob out of range or not a number is reported by its path', () => {
+  const problems = findAppearanceProblems({
+    ...DEFAULT_APPEARANCE,
+    motion: {
+      ...DEFAULT_APPEARANCE.motion,
+      entryDistancePx: 500,
+      cursor: { ...DEFAULT_APPEARANCE.motion.cursor, ringInertia: Number.NaN },
+      magnetic: { radiusPx: -1, strength: 2 },
+      cardTilt: { pitchDeg: 30, yawDeg: 0 },
+    },
+  })
+  expect(problems.map(({ field }) => field)).toEqual([
+    'motion.entryDistancePx',
+    'motion.cursor.ringInertia',
+    'motion.magnetic.radiusPx',
+    'motion.magnetic.strength',
+    'motion.cardTilt.pitchDeg',
+  ])
 })

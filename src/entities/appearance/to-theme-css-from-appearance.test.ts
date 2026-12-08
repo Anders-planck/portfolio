@@ -107,3 +107,23 @@ test('nothing in the CSS can close the style element it goes into', () => {
   // Media queries keep their range syntax.
   expect(css).toContain('(width < 1024px)')
 })
+
+test('the cursor sizes and the card tilt become custom properties of the themed element', () => {
+  const css = renderCss({
+    motion: {
+      cursor: {
+        isEnabled: true,
+        ringInertia: 0.2,
+        ringDiameterPx: 40,
+        linkDiameterPx: 60,
+        labelDiameterPx: 90,
+      },
+      cardTilt: { pitchDeg: 3, yawDeg: 5 },
+    },
+  })
+  expect(css).toContain('--site-cursor-ring: 40px')
+  expect(css).toContain('--site-cursor-link: 60px')
+  expect(css).toContain('--site-cursor-label: 90px')
+  expect(css).toContain('--site-card-tilt-pitch: 3deg')
+  expect(css).toContain('--site-card-tilt-yaw: 5deg')
+})

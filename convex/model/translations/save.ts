@@ -94,6 +94,16 @@ function saveEdit(
         },
         now,
       )
+    case 'siteSettings':
+      return saveDraftEdit(
+        ctx,
+        {
+          collection: 'siteSettings',
+          key,
+          localeEdit: { locale, content: edit.content },
+        },
+        now,
+      )
     case 'note':
       return saveNoteDraftEdit(
         ctx,

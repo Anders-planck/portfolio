@@ -1,6 +1,10 @@
 import { type GenericValidator, type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
+import {
+  appearanceFieldsValidator,
+  EMPTY_APPEARANCE_FIELDS,
+} from './appearancecollection'
 import { findDraftHead, readDraftSnapshot } from './drafts'
 import type { Locale } from './locales'
 import {
@@ -34,6 +38,12 @@ import {
   sceneFieldsValidator,
 } from './scene'
 import {
+  EMPTY_SITE_SETTINGS_CONTENT_FIELDS,
+  EMPTY_SITE_SETTINGS_FIELDS,
+  siteSettingsContentFieldsValidator,
+  siteSettingsFieldsValidator,
+} from './sitesettings'
+import {
   type Collection,
   type LocalizedDocument,
   toLocalizedDocumentFromSnapshot,
@@ -54,6 +64,8 @@ export const editableCollectionValidator = v.union(
   v.literal('scene'),
   v.literal('project'),
   v.literal('milestone'),
+  v.literal('appearance'),
+  v.literal('siteSettings'),
 )
 type EditableCollection = Infer<typeof editableCollectionValidator>
 
@@ -72,6 +84,11 @@ const EMPTY_DRAFT_VALUES = {
   milestone: {
     fields: EMPTY_MILESTONE_FIELDS,
     content: EMPTY_MILESTONE_CONTENT_FIELDS,
+  },
+  appearance: { fields: EMPTY_APPEARANCE_FIELDS, content: {} },
+  siteSettings: {
+    fields: EMPTY_SITE_SETTINGS_FIELDS,
+    content: EMPTY_SITE_SETTINGS_CONTENT_FIELDS,
   },
 } as const
 
@@ -113,6 +130,12 @@ export const editableDraftValidator = v.union(
     milestoneFieldsValidator,
     milestoneContentFieldsValidator,
   ),
+  toEditableShape('appearance', appearanceFieldsValidator, v.object({})),
+  toEditableShape(
+    'siteSettings',
+    siteSettingsFieldsValidator,
+    siteSettingsContentFieldsValidator,
+  ),
 )
 export type EditableDraft = Infer<typeof editableDraftValidator>
 
@@ -145,6 +168,20 @@ export async function readEditableDraft(
         document,
         head,
         EMPTY_DRAFT_VALUES.milestone,
+      )
+    case 'appearance':
+      return {
+        collection: 'appearance',
+        revision: head.revision,
+        savedAt: head.updatedAt,
+        fields: document.fields,
+        content: {},
+      }
+    case 'siteSettings':
+      return toEditableFromDocument(
+        document,
+        head,
+        EMPTY_DRAFT_VALUES.siteSettings,
       )
   }
 }
@@ -183,5 +220,9 @@ function toEmptyEditableDraft(collection: EditableCollection): EditableDraft {
       return { collection, ...unsaved, ...EMPTY_DRAFT_VALUES.project }
     case 'milestone':
       return { collection, ...unsaved, ...EMPTY_DRAFT_VALUES.milestone }
+    case 'appearance':
+      return { collection, ...unsaved, ...EMPTY_DRAFT_VALUES.appearance }
+    case 'siteSettings':
+      return { collection, ...unsaved, ...EMPTY_DRAFT_VALUES.siteSettings }
   }
 }

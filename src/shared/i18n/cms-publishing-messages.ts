@@ -12,6 +12,8 @@ const COLLECTION_NAMES = {
   scene: 'Scena 3D',
   project: 'Progetto',
   milestone: 'Tappa',
+  appearance: 'Tema e animazioni',
+  siteSettings: 'Navigazione e SEO',
 } as const
 
 export const CMS_PUBLISHING_MESSAGES = {

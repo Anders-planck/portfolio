@@ -7,8 +7,12 @@ test('the same params in another key order are the same appearance', () => {
   const appearance = createAppearance()
   const reordered = {
     motion: {
-      character: appearance.motion.character,
-      tempo: appearance.motion.tempo,
+      ...appearance.motion,
+      cursor: { ...appearance.motion.cursor },
+      cardTilt: {
+        yawDeg: appearance.motion.cardTilt.yawDeg,
+        pitchDeg: appearance.motion.cardTilt.pitchDeg,
+      },
     },
     theme: { ...appearance.theme },
   }

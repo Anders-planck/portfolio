@@ -5,6 +5,7 @@ import { findPageDraft } from '../content/pagedraft'
 import { findProfileDraft } from '../content/profiledraft'
 import { findProjectDraft } from '../content/projectdraft'
 import { findSceneDraft } from '../content/scenedraft'
+import { findSiteSettingsDraft } from '../content/sitesettingsdraft'
 import type { DocumentRef, Snapshot } from '../content/snapshot'
 import { findNote } from '../notes/drafts'
 
@@ -52,6 +53,11 @@ export async function dropDraftLocalesOutside(
       return dropProjectLocales(ctx, key, dropped)
     case 'milestone':
       return dropMilestoneLocales(ctx, key, dropped)
+    case 'siteSettings':
+      return dropSiteSettingsLocales(ctx, key, dropped)
+    // The appearance has no per-locale content.
+    case 'appearance':
+      return
   }
 }
 
@@ -149,6 +155,19 @@ async function dropProjectLocales(
   dropped: readonly Locale[],
 ) {
   const row = await findProjectDraft(ctx, key)
+  if (row !== null) {
+    await ctx.db.patch(row._id, {
+      content: row.content.filter(({ locale }) => !dropped.includes(locale)),
+    })
+  }
+}
+
+async function dropSiteSettingsLocales(
+  ctx: MutationCtx,
+  key: string,
+  dropped: readonly Locale[],
+) {
+  const row = await findSiteSettingsDraft(ctx, key)
   if (row !== null) {
     await ctx.db.patch(row._id, {
       content: row.content.filter(({ locale }) => !dropped.includes(locale)),

@@ -1,0 +1,126 @@
+import { type Infer, v } from 'convex/values'
+
+import { type Locale, LOCALES, localeValidator } from '../content/locales'
+import { LocalesRead } from '../content/localesread'
+import { findRedirectProblems } from '../content/redirectrule'
+import {
+  EMPTY_SITE_SETTINGS_FIELDS,
+  type SeoPage,
+  siteRedirectValidator,
+  siteSectionValidator,
+  type SiteSettingsFields,
+} from '../content/sitesettings'
+import type { SnapshotOf } from '../content/snapshot'
+
+/**
+ * What the site is served from the published site settings (pure): the menu
+ * as visitors see it, the locales it serves, its SEO for one locale and the
+ * redirects. Rules that matter for safety are checked again here, so a row
+ * written past `publish` can never reach a page: a redirect list with any
+ * problem is served empty.
+ */
+
+const servedSeoEntryValidator = v.object({
+  /** Empty: the page keeps its built-in title. */
+  title: v.string(),
+  /** Empty: the page keeps its own description. */
+  description: v.string(),
+  /** The media id of the Open Graph image; null: none. */
+  ogMediaId: v.union(v.string(), v.null()),
+})
+export type ServedSeoEntry = Infer<typeof servedSeoEntryValidator>
+
+export const servedSiteSettingsValidator = v.object({
+  /** The visible sections of the menu, in order. */
+  menu: v.array(siteSectionValidator),
+  isCvButtonVisible: v.boolean(),
+  /** The locales served; Italian is always one. */
+  enabledLocales: v.array(localeValidator),
+  seo: v.object({
+    home: servedSeoEntryValidator,
+    projects: servedSeoEntryValidator,
+    careerPath: servedSeoEntryValidator,
+    notes: servedSeoEntryValidator,
+    project: servedSeoEntryValidator,
+    note: servedSeoEntryValidator,
+    notFound: servedSeoEntryValidator,
+  }),
+})
+export type ServedSiteSettings = Infer<typeof servedSiteSettingsValidator>
+
+export const servedRedirectsValidator = v.array(siteRedirectValidator)
+
+type SiteSettingsSnapshot = SnapshotOf<'siteSettings'>
+
+export function toEnabledLocales(
+  locales: SiteSettingsFields['locales'],
+): Locale[] {
+  return LOCALES.filter((locale) => locale === 'it' || locales[locale])
+}
+
+function toServedSeoEntry(
+  snapshot: SiteSettingsSnapshot | null,
+  page: SeoPage,
+  read: LocalesRead,
+): ServedSeoEntry {
+  const records = snapshot?.content ?? []
+  const isWritten = (text: string) => text.trim() !== ''
+  return {
+    title: read.pick(
+      records,
+      (record) => record.seo[page].title,
+      isWritten,
+      '',
+    ),
+    description: read.pick(
+      records,
+      (record) => record.seo[page].description,
+      isWritten,
+      '',
+    ),
+    ogMediaId: read.pick(
+      records,
+      (record) => record.seo[page].ogMediaId,
+      (mediaId) => mediaId !== null,
+      null,
+    ),
+  }
+}
+
+/**
+ * The settings for a page in the first of `locales`; each SEO text and image
+ * falls back field by field to the next locale (English, then Italian), so a
+ * half-translated page still has its title.
+ */
+export function toServedSiteSettings(
+  snapshot: SiteSettingsSnapshot | null,
+  locales: readonly Locale[],
+): ServedSiteSettings {
+  const fields = snapshot?.fields ?? EMPTY_SITE_SETTINGS_FIELDS
+  const read = new LocalesRead(locales)
+  const toEntry = (page: SeoPage) => toServedSeoEntry(snapshot, page, read)
+  return {
+    menu: fields.menu
+      .filter(({ isVisible }) => isVisible)
+      .map(({ section }) => section),
+    isCvButtonVisible: fields.isCvButtonVisible,
+    enabledLocales: toEnabledLocales(fields.locales),
+    seo: {
+      home: toEntry('home'),
+      projects: toEntry('projects'),
+      careerPath: toEntry('careerPath'),
+      notes: toEntry('notes'),
+      project: toEntry('project'),
+      note: toEntry('note'),
+      notFound: toEntry('notFound'),
+    },
+  }
+}
+
+/** The redirects the site applies: none at all if any breaks a rule. */
+export function toServedRedirects(
+  snapshot: SiteSettingsSnapshot | null,
+): Infer<typeof servedRedirectsValidator> {
+  const redirects = snapshot?.fields.redirects ?? []
+  return findRedirectProblems(redirects).length > 0 ? [] : redirects
+}

@@ -24,6 +24,11 @@ import {
   pickSceneContentFields,
   type SceneContentFields,
 } from '../content/scene'
+import {
+  EMPTY_SITE_SETTINGS_CONTENT_FIELDS,
+  pickSiteSettingsContentFields,
+  type SiteSettingsContentFields,
+} from '../content/sitesettings'
 import type { Snapshot } from '../content/snapshot'
 import {
   EMPTY_NOTE_CONTENT_FIELDS,
@@ -45,6 +50,7 @@ export type TranslationEdit =
   | { collection: 'scene'; content: Partial<SceneContentFields> }
   | { collection: 'project'; content: Partial<ProjectContentFields> }
   | { collection: 'milestone'; content: Partial<MilestoneContentFields> }
+  | { collection: 'siteSettings'; content: Partial<SiteSettingsContentFields> }
 
 /** One text to put at a field path. */
 interface Change {
@@ -168,5 +174,20 @@ function toLayoutEdit(
       )
       return content && { collection: 'milestone', content }
     }
+    case 'siteSettings': {
+      const content = toContentEdit(
+        snapshot.content,
+        locale,
+        {
+          pick: pickSiteSettingsContentFields,
+          empty: EMPTY_SITE_SETTINGS_CONTENT_FIELDS,
+        },
+        change,
+      )
+      return content && { collection: 'siteSettings', content }
+    }
+    // The appearance has no copy to translate.
+    case 'appearance':
+      return null
   }
 }

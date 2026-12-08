@@ -50,6 +50,8 @@ function toItalianTitle(snapshot: Snapshot): string | null {
     case 'profile':
     case 'page':
     case 'scene':
+    case 'appearance':
+    case 'siteSettings':
       return null
   }
 }

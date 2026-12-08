@@ -26,6 +26,10 @@ import {
   sceneFieldsValidator,
 } from './model/content/scene'
 import {
+  siteSettingsContentFieldsValidator,
+  siteSettingsFieldsValidator,
+} from './model/content/sitesettings'
+import {
   collectionValidator,
   storedSnapshotValidator,
 } from './model/content/snapshot'
@@ -40,13 +44,27 @@ import { TRASH_TABLES } from './model/trash/tables'
 import { userFieldsValidator } from './model/users'
 
 export default defineSchema({
-  // One row: the published theme and motion params (ADR 0010). A stand-in
-  // until the content store gives `theme` and `motion` drafts and releases
-  // (ticket 16 moves it into the content store).
-  appearance: defineTable(appearanceValidator),
-
   // Content store (ADR 0003). Drafts live in one table per collection; the
   // store owns versions, releases and the published pointers.
+
+  /** Appearance draft: the theme and motion params (ADR 0010), one row. */
+  appearance: defineTable({
+    key: v.string(),
+    ...appearanceValidator.fields,
+    revision: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
+
+  /** Site settings draft: menu, locales, redirects; SEO per locale in the row. */
+  siteSettings: defineTable({
+    key: v.string(),
+    ...siteSettingsFieldsValidator.fields,
+    content: v.array(
+      siteSettingsContentFieldsValidator.extend({ locale: localeValidator }),
+    ),
+    revision: v.number(),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
 
   /** Profile draft: shared fields. */
   profile: defineTable({

@@ -52,6 +52,8 @@ export function toContentLabel({
     case 'profile':
     case 'page':
     case 'scene':
+    case 'appearance':
+    case 'siteSettings':
       return kind
     case 'project':
     case 'note':

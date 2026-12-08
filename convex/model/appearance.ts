@@ -1,9 +1,11 @@
 import { type Infer, v } from 'convex/values'
 
 /**
- * Appearance: the published theme and motion params (ADR 0010). Pure domain
- * rules for the Convex functions: validators, defaults and the publish checks.
- * The site turns validated params into Astryx CSS (src/entities/appearance).
+ * Appearance: the published theme and motion params (ADR 0010), one document
+ * of the content store (`appearance/site`, ADR 0003). Pure domain rules for
+ * the Convex functions: validators, defaults and limits. The publish checks
+ * are in `appearanceproblems.ts`; the site turns validated params into Astryx
+ * CSS and knobs (src/entities/appearance).
  */
 
 export const colorModeValidator = v.union(
@@ -38,6 +40,29 @@ export const motionParamsValidator = v.object({
   /** Multiplies every motion duration of the theme. */
   tempo: v.number(),
   character: motionCharacterValidator,
+  /** How far a revealed block travels up as it fades in. */
+  entryDistancePx: v.number(),
+  /** Delay between two items of a staggered list. */
+  staggerDelayMs: v.number(),
+  /** Delay between the lines of a title that rises line by line. */
+  lineDelayMs: v.number(),
+  cursor: v.object({
+    isEnabled: v.boolean(),
+    /** Share of the distance the ring closes each frame. */
+    ringInertia: v.number(),
+    /** Ring diameter at rest, over a link and over an action label. */
+    ringDiameterPx: v.number(),
+    linkDiameterPx: v.number(),
+    labelDiameterPx: v.number(),
+  }),
+  magnetic: v.object({
+    /** Pointer distance from a control's centre where it starts to pull. */
+    radiusPx: v.number(),
+    /** Share of the pointer offset the control follows. */
+    strength: v.number(),
+  }),
+  /** How far a project card leans toward the pointer, per axis. */
+  cardTilt: v.object({ pitchDeg: v.number(), yawDeg: v.number() }),
 })
 
 export const appearanceValidator = v.object({
@@ -56,21 +81,69 @@ export const DEFAULT_APPEARANCE: Appearance = {
     radiusMultiplier: 1,
     mode: 'system',
   },
-  motion: { tempo: 1, character: 'standard' },
+  motion: {
+    tempo: 1,
+    character: 'standard',
+    entryDistancePx: 28,
+    staggerDelayMs: 60,
+    lineDelayMs: 70,
+    cursor: {
+      isEnabled: true,
+      ringInertia: 0.18,
+      ringDiameterPx: 32,
+      linkDiameterPx: 52,
+      labelDiameterPx: 84,
+    },
+    magnetic: { radiusPx: 200, strength: 0.35 },
+    cardTilt: { pitchDeg: 6, yawDeg: 8 },
+  },
 }
 
-interface Range {
+export interface Range {
   min: number
   max: number
 }
 
-/** Ranges every published number must fall in; Astryx clamps tempo to the same. */
-const RANGES = {
+/**
+ * Ranges every published number must fall in; Astryx clamps tempo to the
+ * same. The CMS reads them (`appearance.getEditorLimits`) for its inputs, so
+ * both sides use one rule.
+ */
+export const APPEARANCE_LIMITS = {
   basePx: { min: 12, max: 24 },
   ratio: { min: 1.05, max: 1.6 },
   radiusMultiplier: { min: 0, max: 3 },
   tempo: { min: 0.75, max: 1.5 },
+  entryDistancePx: { min: 0, max: 120 },
+  staggerDelayMs: { min: 0, max: 300 },
+  lineDelayMs: { min: 0, max: 300 },
+  ringInertia: { min: 0.05, max: 1 },
+  ringDiameterPx: { min: 16, max: 96 },
+  linkDiameterPx: { min: 16, max: 128 },
+  labelDiameterPx: { min: 48, max: 160 },
+  magneticRadiusPx: { min: 0, max: 400 },
+  magneticStrength: { min: 0, max: 1 },
+  cardTiltPitchDeg: { min: 0, max: 20 },
+  cardTiltYawDeg: { min: 0, max: 20 },
 } as const satisfies Record<string, Range>
+
+export const appearanceLimitsValidator = v.object({
+  basePx: v.object({ min: v.number(), max: v.number() }),
+  ratio: v.object({ min: v.number(), max: v.number() }),
+  radiusMultiplier: v.object({ min: v.number(), max: v.number() }),
+  tempo: v.object({ min: v.number(), max: v.number() }),
+  entryDistancePx: v.object({ min: v.number(), max: v.number() }),
+  staggerDelayMs: v.object({ min: v.number(), max: v.number() }),
+  lineDelayMs: v.object({ min: v.number(), max: v.number() }),
+  ringInertia: v.object({ min: v.number(), max: v.number() }),
+  ringDiameterPx: v.object({ min: v.number(), max: v.number() }),
+  linkDiameterPx: v.object({ min: v.number(), max: v.number() }),
+  labelDiameterPx: v.object({ min: v.number(), max: v.number() }),
+  magneticRadiusPx: v.object({ min: v.number(), max: v.number() }),
+  magneticStrength: v.object({ min: v.number(), max: v.number() }),
+  cardTiltPitchDeg: v.object({ min: v.number(), max: v.number() }),
+  cardTiltYawDeg: v.object({ min: v.number(), max: v.number() }),
+})
 
 /**
  * A font family name the site may write into CSS: words of letters, digits
@@ -89,7 +162,7 @@ const CSS_WIDE_KEYWORDS: readonly string[] = [
   'default',
 ]
 
-function isFontName(name: string): boolean {
+export function isFontName(name: string): boolean {
   return (
     name.length <= FONT_NAME_MAX_LENGTH &&
     FONT_NAME.test(name) &&
@@ -97,81 +170,6 @@ function isFontName(name: string): boolean {
   )
 }
 
-function isInRange(value: number, range: Range): boolean {
+export function isInRange(value: number, range: Range): boolean {
   return Number.isFinite(value) && value >= range.min && value <= range.max
-}
-
-export const appearanceProblemValidator = v.union(
-  v.object({
-    kind: v.literal('out-of-range'),
-    field: v.union(
-      v.literal('theme.basePx'),
-      v.literal('theme.ratio'),
-      v.literal('theme.radiusMultiplier'),
-      v.literal('motion.tempo'),
-    ),
-    min: v.number(),
-    max: v.number(),
-  }),
-  v.object({
-    kind: v.literal('not-a-font-name'),
-    field: v.union(
-      v.literal('theme.fonts.body'),
-      v.literal('theme.fonts.heading'),
-      v.literal('theme.fonts.code'),
-    ),
-  }),
-)
-
-/** Why params cannot be published; the CMS words it from its messages. */
-export type AppearanceProblem = Infer<typeof appearanceProblemValidator>
-
-/** Every reason `appearance` cannot be published; empty when it can. */
-export function findAppearanceProblems({
-  theme,
-  motion,
-}: Appearance): AppearanceProblem[] {
-  const numbers = [
-    { field: 'theme.basePx', value: theme.basePx, range: RANGES.basePx },
-    { field: 'theme.ratio', value: theme.ratio, range: RANGES.ratio },
-    {
-      field: 'theme.radiusMultiplier',
-      value: theme.radiusMultiplier,
-      range: RANGES.radiusMultiplier,
-    },
-    { field: 'motion.tempo', value: motion.tempo, range: RANGES.tempo },
-  ] as const
-  const fonts = [
-    { field: 'theme.fonts.body', name: theme.fonts.body },
-    { field: 'theme.fonts.heading', name: theme.fonts.heading },
-    { field: 'theme.fonts.code', name: theme.fonts.code },
-  ] as const
-  return [
-    ...numbers
-      .filter(({ value, range }) => !isInRange(value, range))
-      .map(({ field, range }) => ({
-        kind: 'out-of-range' as const,
-        field,
-        min: range.min,
-        max: range.max,
-      })),
-    ...fonts
-      .filter(({ name }) => !isFontName(name))
-      .map(({ field }) => ({ kind: 'not-a-font-name' as const, field })),
-  ]
-}
-
-/**
- * What the site is served for the stored params: them if they keep every
- * rule, else the defaults. The table takes any string its validator allows
- * and only `publish` checks the rules, so a row written another way
- * (dashboard, import, migration) is checked again before it reaches the CSS.
- */
-export function toServedAppearanceFromStored(
-  stored: Appearance | null,
-): Appearance {
-  if (stored === null || findAppearanceProblems(stored).length > 0) {
-    return DEFAULT_APPEARANCE
-  }
-  return stored
 }

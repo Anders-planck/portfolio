@@ -15,6 +15,8 @@ function toTitle(snapshot: Snapshot): string {
       return snapshot.fields.name
     case 'page':
     case 'scene':
+    case 'appearance':
+    case 'siteSettings':
       return snapshot.key
     case 'note':
     case 'project':

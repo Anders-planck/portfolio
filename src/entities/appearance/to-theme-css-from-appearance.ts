@@ -20,7 +20,26 @@ export function toThemeCssFromAppearance(
   const { component } = generateThemeCSS(
     toThemeFromAppearance(base, appearance),
   )
-  return escapeForStyleElement(`@layer astryx-theme {\n${component}\n}`)
+  return escapeForStyleElement(
+    `@layer astryx-theme {\n${component}\n}\n${toSiteVariablesCss(appearance)}`,
+  )
+}
+
+/**
+ * The site's own motion params as custom properties on the themed element
+ * (not Astryx tokens): the cursor ring sizes and the card tilt. Every value
+ * is a number Convex range-checked, so none can break out of the rule.
+ */
+function toSiteVariablesCss({ motion }: Appearance): string {
+  const { cursor, cardTilt } = motion
+  const declarations = [
+    `--site-cursor-ring: ${String(cursor.ringDiameterPx)}px`,
+    `--site-cursor-link: ${String(cursor.linkDiameterPx)}px`,
+    `--site-cursor-label: ${String(cursor.labelDiameterPx)}px`,
+    `--site-card-tilt-pitch: ${String(cardTilt.pitchDeg)}deg`,
+    `--site-card-tilt-yaw: ${String(cardTilt.yawDeg)}deg`,
+  ]
+  return `[data-astryx-theme] {\n  ${declarations.join(';\n  ')};\n}`
 }
 
 /**

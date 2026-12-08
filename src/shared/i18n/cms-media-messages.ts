@@ -71,6 +71,8 @@ export const CMS_MEDIA_MESSAGES = {
       scene: 'Scena',
       project: 'Progetto',
       milestone: 'Tappa',
+      appearance: 'Tema e animazioni',
+      siteSettings: 'Navigazione e SEO',
     },
     fields: { cvMediaId: 'CV', body: 'testo' },
     states: { draft: 'bozza', live: 'pubblicato' },

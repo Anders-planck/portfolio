@@ -22,7 +22,25 @@ export function toAppearanceKey({ theme, motion }: Appearance): string {
     theme.mode,
     motion.tempo,
     motion.character,
+    motion.entryDistancePx,
+    motion.staggerDelayMs,
+    motion.lineDelayMs,
+    ...toCursorValues(motion.cursor),
+    motion.magnetic.radiusPx,
+    motion.magnetic.strength,
+    motion.cardTilt.pitchDeg,
+    motion.cardTilt.yawDeg,
   ])
+}
+
+function toCursorValues(cursor: Appearance['motion']['cursor']) {
+  return [
+    cursor.isEnabled,
+    cursor.ringInertia,
+    cursor.ringDiameterPx,
+    cursor.linkDiameterPx,
+    cursor.labelDiameterPx,
+  ]
 }
 
 /**

@@ -5,7 +5,7 @@ import { useAppearance } from '../../entities/appearance/use-appearance'
 import {
   DEFAULT_MOTION_KNOBS,
   type MotionKnobs,
-  toMotionKnobsFromTempo,
+  toMotionKnobsFromMotion,
 } from './motion-knobs'
 
 /** Reduced motion always wins over the published params (GLOSSARY: Motion). */
@@ -52,14 +52,14 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const { appearance } = useAppearance()
   const isReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY, true)
   const hasFinePointer = useMediaQuery(FINE_POINTER_QUERY, false)
-  const { tempo } = appearance.motion
+  const { motion } = appearance
   const motionSettings = useMemo<MotionSettings>(
     () => ({
       mode: isReducedMotion ? 'reduced' : 'animated',
       pointer: hasFinePointer ? 'fine' : 'coarse',
-      knobs: toMotionKnobsFromTempo(tempo),
+      knobs: toMotionKnobsFromMotion(motion),
     }),
-    [isReducedMotion, hasFinePointer, tempo],
+    [isReducedMotion, hasFinePointer, motion],
   )
   return (
     <MotionSettingsContext value={motionSettings}>

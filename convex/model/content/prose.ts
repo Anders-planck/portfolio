@@ -39,6 +39,15 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
       return toProseFieldsFromProject(snapshot)
     case 'milestone':
       return toProseFieldsFromMilestone(snapshot)
+    case 'appearance':
+      return []
+    case 'siteSettings':
+      return snapshot.content.flatMap(({ locale, seo }) =>
+        Object.entries(seo).flatMap(([page, { title, description }]) => [
+          { field: `seo.${page}.title`, locale, text: title },
+          { field: `seo.${page}.description`, locale, text: description },
+        ]),
+      )
   }
 }
 

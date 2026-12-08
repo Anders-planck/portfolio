@@ -10,6 +10,7 @@ import {
   noteFieldsValidator,
   pickNoteContentFields,
 } from '../notes/fields'
+import { appearanceFieldsValidator } from './appearancecollection'
 import { type Locale, localeValidator } from './locales'
 import {
   milestoneContentFieldsValidator,
@@ -44,6 +45,11 @@ import {
   sceneContentFieldsValidator,
   sceneFieldsValidator,
 } from './scene'
+import {
+  pickSiteSettingsContentFields,
+  siteSettingsContentFieldsValidator,
+  siteSettingsFieldsValidator,
+} from './sitesettings'
 
 /** Collections the store knows. Each one adds a literal and a snapshot shape. */
 export const collectionValidator = v.union(
@@ -53,6 +59,8 @@ export const collectionValidator = v.union(
   v.literal('scene'),
   v.literal('project'),
   v.literal('milestone'),
+  v.literal('appearance'),
+  v.literal('siteSettings'),
 )
 export type Collection = Infer<typeof collectionValidator>
 
@@ -139,6 +147,17 @@ const milestoneShape = toSnapshotShape(
   storedMilestoneFieldsValidator,
   storedMilestoneContentFieldsValidator.fields,
 )
+// The appearance has no copy: its snapshot holds no locale content.
+const appearanceShape = toSnapshotShape(
+  'appearance',
+  appearanceFieldsValidator,
+  {},
+)
+const siteSettingsShape = toSnapshotShape(
+  'siteSettings',
+  siteSettingsFieldsValidator,
+  siteSettingsContentFieldsValidator.fields,
+)
 
 /**
  * A whole document at one point in time: shared fields plus every locale.
@@ -155,6 +174,8 @@ export const snapshotValidator = v.union(
     projectContentFieldsValidator.fields,
   ),
   milestoneShape,
+  appearanceShape,
+  siteSettingsShape,
 )
 export type Snapshot = Infer<typeof snapshotValidator>
 
@@ -174,6 +195,8 @@ export const storedSnapshotValidator = v.union(
     storedProjectContentFieldsValidator.fields,
   ),
   milestoneShape,
+  appearanceShape,
+  siteSettingsShape,
 )
 export type StoredSnapshot = Infer<typeof storedSnapshotValidator>
 
@@ -212,6 +235,12 @@ export const localizedDocumentValidator = v.union(
     'milestone',
     milestoneFieldsValidator,
     milestoneContentFieldsValidator,
+  ),
+  toLocalizedShape('appearance', appearanceFieldsValidator, v.object({})),
+  toLocalizedShape(
+    'siteSettings',
+    siteSettingsFieldsValidator,
+    siteSettingsContentFieldsValidator,
   ),
 )
 export type LocalizedDocument = Infer<typeof localizedDocumentValidator>
@@ -286,6 +315,18 @@ export function toLocalizedDocumentFromSnapshot(
           snapshot.content,
           locale,
           pickMilestoneContentFields,
+        ),
+      }
+    case 'appearance':
+      return { ...snapshot, locale, content: null }
+    case 'siteSettings':
+      return {
+        ...snapshot,
+        locale,
+        content: pickInLocale(
+          snapshot.content,
+          locale,
+          pickSiteSettingsContentFields,
         ),
       }
   }

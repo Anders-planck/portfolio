@@ -13,7 +13,7 @@ import { canFollowPointer, useMotionSettings } from './use-motion-settings'
  */
 export function Cursor() {
   const motion = useMotionSettings()
-  if (!canFollowPointer(motion)) {
+  if (!canFollowPointer(motion) || !motion.knobs.isCursorEnabled) {
     return null
   }
   return <CursorShape ringInertia={motion.knobs.ringInertia} />
@@ -42,7 +42,7 @@ function CursorShape({ ringInertia }: { ringInertia: number }) {
         ref={ringRef}
         aria-hidden="true"
         data-cursor-ring=""
-        className="group pointer-events-none fixed top-0 left-0 z-50 size-8 -translate-1/2 rounded-full border-2 border-accent opacity-0 outline-2 outline-surface data-active:opacity-100 data-label:size-21 data-label:bg-accent data-link:size-13"
+        className="group pointer-events-none fixed top-0 left-0 z-50 size-(--site-cursor-ring) -translate-1/2 rounded-full border-2 border-accent opacity-0 outline-2 outline-surface data-active:opacity-100 data-label:size-(--site-cursor-label) data-label:bg-accent data-link:size-(--site-cursor-link)"
       >
         <Text
           ref={labelRef}

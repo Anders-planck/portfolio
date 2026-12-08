@@ -44,6 +44,8 @@ function toAiSectionsFromSnapshot(snapshot: Snapshot): AiSection[] | null {
     case 'page':
     case 'scene':
     case 'milestone':
+    case 'appearance':
+    case 'siteSettings':
       return null
     case 'project':
       return snapshot.content.map(({ locale, aiProduct, aiDev }) => ({

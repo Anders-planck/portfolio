@@ -19,6 +19,22 @@ export function createAppearance(
       mode: 'system',
       ...change.theme,
     },
-    motion: { tempo: 1, character: 'standard', ...change.motion },
+    motion: {
+      tempo: 1,
+      character: 'standard',
+      entryDistancePx: 28,
+      staggerDelayMs: 60,
+      lineDelayMs: 70,
+      cursor: {
+        isEnabled: true,
+        ringInertia: 0.18,
+        ringDiameterPx: 32,
+        linkDiameterPx: 52,
+        labelDiameterPx: 84,
+      },
+      magnetic: { radiusPx: 200, strength: 0.35 },
+      cardTilt: { pitchDeg: 6, yawDeg: 8 },
+      ...change.motion,
+    },
   }
 }

@@ -50,7 +50,7 @@ export function Slab({
       display="block"
       color="inherit"
       aria-describedby={details === undefined ? undefined : descriptionId}
-      className={`block h-full rounded-inner border border-border p-4 no-underline ${PROJECT_COLOR_CLASSES[colorToken]} transform-3d motion-safe:-rotate-y-6 motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-y-0 focus-visible:outline-2 focus-visible:outline-primary`}
+      className={`block h-full rounded-inner border border-border p-4 no-underline ${PROJECT_COLOR_CLASSES[colorToken]} transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0 focus-visible:outline-2 focus-visible:outline-primary`}
     >
       <Stack gap={2}>
         <Stack direction="horizontal" justify="between">

@@ -51,7 +51,24 @@ export function findMediaReferences(snapshot: Snapshot): MediaReference[] {
     case 'scene':
     case 'project':
     case 'milestone':
+    case 'appearance':
       return []
+    // The Open Graph image of each page, in the locale that names it.
+    case 'siteSettings':
+      return snapshot.content.flatMap(({ locale, seo }) =>
+        Object.entries(seo).flatMap(([page, { ogMediaId }]) =>
+          ogMediaId === null
+            ? []
+            : [
+                {
+                  mediaId: ogMediaId,
+                  field: `seo.${page}.ogMediaId`,
+                  locale,
+                  expectedKind: 'image' as const,
+                },
+              ],
+        ),
+      )
   }
 }
 

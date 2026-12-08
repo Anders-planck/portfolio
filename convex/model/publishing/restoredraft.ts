@@ -1,4 +1,5 @@
 import type { MutationCtx } from '../../_generated/server'
+import { saveAppearanceDraftEdit } from '../content/appearancedraft'
 import {
   pickMilestoneContentFields,
   toMilestoneFields,
@@ -12,6 +13,8 @@ import { pickProjectContentFields } from '../content/project'
 import { saveProjectDraftEdit } from '../content/projectdraft'
 import { pickSceneContentFields } from '../content/scene'
 import { saveSceneDraftEdit } from '../content/scenedraft'
+import { pickSiteSettingsContentFields } from '../content/sitesettings'
+import { saveSiteSettingsDraftEdit } from '../content/sitesettingsdraft'
 import type { Snapshot, SnapshotOf } from '../content/snapshot'
 import { saveNoteDraftEdit } from '../notes/drafts'
 import { pickNoteContentFields } from '../notes/fields'
@@ -55,6 +58,10 @@ async function writeSnapshot(
       return writeProject(ctx, snapshot, now)
     case 'milestone':
       return writeMilestone(ctx, snapshot, now)
+    case 'appearance':
+      return saveAppearanceDraftEdit(ctx, snapshot, now)
+    case 'siteSettings':
+      return writeSiteSettings(ctx, snapshot, now)
   }
 }
 
@@ -143,6 +150,25 @@ async function writeProject(
         collection,
         key,
         localeEdit: { locale, content: pickProjectContentFields(record) },
+      },
+      now,
+    )
+  }
+}
+
+async function writeSiteSettings(
+  ctx: MutationCtx,
+  { collection, key, fields, content }: SnapshotOf<'siteSettings'>,
+  now: number,
+) {
+  await saveSiteSettingsDraftEdit(ctx, { collection, key, fields }, now)
+  for (const { locale, ...record } of content) {
+    await saveSiteSettingsDraftEdit(
+      ctx,
+      {
+        collection,
+        key,
+        localeEdit: { locale, content: pickSiteSettingsContentFields(record) },
       },
       now,
     )

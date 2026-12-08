@@ -24,6 +24,8 @@ export const TRANSLATIONS_MESSAGES = {
       project: 'Progetto',
       note: 'Nota',
       milestone: 'Tappa',
+      appearance: 'Tema e animazioni',
+      siteSettings: 'Navigazione e SEO',
     },
     untitled: 'senza titolo',
     named: (kind: string, title: string) => `${kind} · ${title}`,

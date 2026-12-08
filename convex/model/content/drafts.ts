@@ -2,6 +2,12 @@ import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { findNote, readNoteDraft, readNoteDrafts } from '../notes/drafts'
+import {
+  appearanceDraftEditValidator,
+  findAppearanceDraft,
+  readAppearanceDraftSnapshot,
+  saveAppearanceDraftEdit,
+} from './appearancedraft'
 import type { Locale } from './locales'
 import {
   findMilestoneDraft,
@@ -34,6 +40,12 @@ import {
   sceneDraftEditValidator,
 } from './scenedraft'
 import {
+  findSiteSettingsDraft,
+  readSiteSettingsDraftSnapshot,
+  saveSiteSettingsDraftEdit,
+  siteSettingsDraftEditValidator,
+} from './sitesettingsdraft'
+import {
   type DocumentRef,
   localizedDocumentValidator,
   type Snapshot,
@@ -54,6 +66,8 @@ export const draftEditValidator = v.union(
   sceneDraftEditValidator,
   projectDraftEditValidator,
   milestoneDraftEditValidator,
+  appearanceDraftEditValidator,
+  siteSettingsDraftEditValidator,
 )
 export type DraftEdit = Infer<typeof draftEditValidator>
 
@@ -74,6 +88,10 @@ export function saveDraftEdit(
       return saveProjectDraftEdit(ctx, edit, savedAt)
     case 'milestone':
       return saveMilestoneDraftEdit(ctx, edit, savedAt)
+    case 'appearance':
+      return saveAppearanceDraftEdit(ctx, edit, savedAt)
+    case 'siteSettings':
+      return saveSiteSettingsDraftEdit(ctx, edit, savedAt)
   }
 }
 
@@ -95,6 +113,10 @@ export function findDraftHead(
       return findProjectDraft(ctx, key)
     case 'milestone':
       return findMilestoneDraft(ctx, key)
+    case 'appearance':
+      return findAppearanceDraft(ctx, key)
+    case 'siteSettings':
+      return findSiteSettingsDraft(ctx, key)
   }
 }
 
@@ -125,6 +147,10 @@ export function readDraftSnapshot(
       return readProjectDraftSnapshot(ctx, key)
     case 'milestone':
       return readMilestoneDraftSnapshot(ctx, key)
+    case 'appearance':
+      return readAppearanceDraftSnapshot(ctx, key)
+    case 'siteSettings':
+      return readSiteSettingsDraftSnapshot(ctx, key)
   }
 }
 
@@ -182,15 +208,25 @@ const MAX_DRAFT_DOCUMENTS = 1000
 export async function readAllDraftSnapshots(
   ctx: QueryCtx,
 ): Promise<Snapshot[]> {
-  const [profiles, notes, pages, scenes, projects, milestones] =
-    await Promise.all([
-      ctx.db.query('profile').take(MAX_DRAFT_DOCUMENTS),
-      readNoteDrafts(ctx),
-      ctx.db.query('pages').take(MAX_DRAFT_DOCUMENTS),
-      ctx.db.query('scenes').take(MAX_DRAFT_DOCUMENTS),
-      ctx.db.query('projects').take(MAX_DRAFT_DOCUMENTS),
-      ctx.db.query('milestones').take(MAX_DRAFT_DOCUMENTS),
-    ])
+  const [
+    profiles,
+    notes,
+    pages,
+    scenes,
+    projects,
+    milestones,
+    appearances,
+    siteSettings,
+  ] = await Promise.all([
+    ctx.db.query('profile').take(MAX_DRAFT_DOCUMENTS),
+    readNoteDrafts(ctx),
+    ctx.db.query('pages').take(MAX_DRAFT_DOCUMENTS),
+    ctx.db.query('scenes').take(MAX_DRAFT_DOCUMENTS),
+    ctx.db.query('projects').take(MAX_DRAFT_DOCUMENTS),
+    ctx.db.query('milestones').take(MAX_DRAFT_DOCUMENTS),
+    ctx.db.query('appearance').take(MAX_DRAFT_DOCUMENTS),
+    ctx.db.query('siteSettings').take(MAX_DRAFT_DOCUMENTS),
+  ])
   const documents: DocumentRef[] = [
     ...profiles.map(({ key }) => ({ collection: 'profile' as const, key })),
     ...notes.map(({ key }) => ({ collection: 'note' as const, key })),
@@ -198,6 +234,14 @@ export async function readAllDraftSnapshots(
     ...scenes.map(({ key }) => ({ collection: 'scene' as const, key })),
     ...projects.map(({ key }) => ({ collection: 'project' as const, key })),
     ...milestones.map(({ key }) => ({ collection: 'milestone' as const, key })),
+    ...appearances.map(({ key }) => ({
+      collection: 'appearance' as const,
+      key,
+    })),
+    ...siteSettings.map(({ key }) => ({
+      collection: 'siteSettings' as const,
+      key,
+    })),
   ]
   const snapshots = await Promise.all(
     documents.map((document) => readDraftSnapshot(ctx, document)),
