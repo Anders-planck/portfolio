@@ -33,15 +33,17 @@ export function toEstimatedCostUsd(
   )
 }
 
+function toInputTokensFromCharacters(characters: number): number {
+  return Math.ceil(characters / CHARACTERS_PER_TOKEN) + PROMPT_OVERHEAD_TOKENS
+}
+
 /** The most one request can cost: its prompt, and the model writing up to the cap. */
 export function toWorstCaseCostUsd(
   model: AiModelId,
   request: { inputCharacters: number; maxOutputTokens: number },
 ): number {
   return toEstimatedCostUsd(model, {
-    inputTokens:
-      Math.ceil(request.inputCharacters / CHARACTERS_PER_TOKEN) +
-      PROMPT_OVERHEAD_TOKENS,
+    inputTokens: toInputTokensFromCharacters(request.inputCharacters),
     outputTokens: request.maxOutputTokens,
   })
 }
@@ -55,9 +57,7 @@ export function toEstimatedUsageFromCharacters(request: {
   outputCharacters: number
 }): { inputTokens: number; outputTokens: number } {
   return {
-    inputTokens:
-      Math.ceil(request.inputCharacters / CHARACTERS_PER_TOKEN) +
-      PROMPT_OVERHEAD_TOKENS,
+    inputTokens: toInputTokensFromCharacters(request.inputCharacters),
     outputTokens: Math.ceil(request.outputCharacters / CHARACTERS_PER_TOKEN),
   }
 }

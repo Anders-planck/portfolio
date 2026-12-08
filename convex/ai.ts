@@ -143,8 +143,8 @@ export const completeRun = internalMutation({
     usage: usageValidator,
   },
   returns: v.null(),
-  handler: async (ctx, result) => {
-    await finishRun(ctx, result, Date.now())
+  handler: async (ctx, completion) => {
+    await finishRun(ctx, completion, Date.now())
     return null
   },
 })

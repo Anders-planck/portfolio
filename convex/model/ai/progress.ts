@@ -110,7 +110,7 @@ export async function recordProgress(
  */
 export async function finishRun(
   ctx: MutationCtx,
-  result: {
+  completion: {
     suggestionId: Id<'aiSuggestions'>
     text: string
     rationale: string
@@ -118,29 +118,29 @@ export async function finishRun(
   },
   now: number,
 ): Promise<void> {
-  const row = await ctx.db.get(result.suggestionId)
+  const row = await ctx.db.get(completion.suggestionId)
   if (row === null) {
     return
   }
-  const spent = toSpentPatch(row, result.usage)
+  const spent = toSpentPatch(row, completion.usage)
   const transition = toSuggestionTransition(row.status, 'finish')
   if (transition.kind !== 'moved') {
     await ctx.db.patch(row._id, { ...spent, updatedAt: now })
     return
   }
   const { judge, hasReservedTerm } = await readProposalJudge(ctx, row)
-  const outcome = judge(result.text, false)
+  const outcome = judge(completion.text, false)
   if (outcome.kind === 'refused') {
     await ctx.db.patch(
       row._id,
       toFailedPatch({ kind: 'output-refused', reason: outcome.reason }, now, {
         row,
-        usage: result.usage,
+        usage: completion.usage,
       }),
     )
     return
   }
-  const rationale = result.rationale.slice(0, MAX_RATIONALE_LENGTH)
+  const rationale = completion.rationale.slice(0, MAX_RATIONALE_LENGTH)
   await ctx.db.patch(row._id, {
     status: transition.status,
     after: outcome.text,

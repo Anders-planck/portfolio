@@ -5,13 +5,17 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { readAiMonthlyBudgetUsd, readAiProviderSettings } from '../env'
 import { readReservedTermMatcher } from '../reserved/terms'
-import { toMonthStartMs, toWorstCaseCostUsd } from './cost'
+import { toWorstCaseCostUsd } from './cost'
 import { AI_MODE_SPECS, type AiMode } from './modes'
 import {
   type StartRefusalReason,
   startRefusalReasonValidator,
 } from './refusals'
-import { findSuggestionsOfDocument } from './rows'
+import {
+  findSuggestionsOfDocument,
+  findSuggestionsOfMonth,
+  toSpentUsd,
+} from './rows'
 import { toSuggestionTransition } from './suggestionstate'
 import type { SuggestionTarget } from './tables'
 import {
@@ -44,17 +48,6 @@ type RunPreparation =
   | ({ kind: 'ready' } & RunPlan)
   | { kind: 'refused'; reason: StartRefusalReason }
 
-/** What this month's runs cost so far (running ones count when they finish). */
-async function readSpentThisMonthUsd(ctx: QueryCtx, now: number) {
-  const rows = await ctx.db
-    .query('aiSuggestions')
-    .withIndex('by_created_at', (query) =>
-      query.gte('createdAt', toMonthStartMs(now)),
-    )
-    .collect()
-  return rows.reduce((total, row) => total + row.estimatedCostUsd, 0)
-}
-
 /** Whether the run fits what is left of the month's budget. */
 export async function isWithinBudget(
   ctx: QueryCtx,
@@ -66,7 +59,7 @@ export async function isWithinBudget(
     inputCharacters: request.inputCharacters,
     maxOutputTokens,
   })
-  const spent = await readSpentThisMonthUsd(ctx, now)
+  const spent = toSpentUsd(await findSuggestionsOfMonth(ctx, now))
   return spent + worstCase <= readAiMonthlyBudgetUsd()
 }
 

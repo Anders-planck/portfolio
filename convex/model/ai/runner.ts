@@ -127,7 +127,7 @@ async function streamProposal(
 ) {
   const { plan, settings } = run
   const controller = new AbortController()
-  const result = streamText({
+  const stream = streamText({
     model: toLanguageModel(settings, plan.model),
     instructions: plan.system,
     messages: toMessages(plan),
@@ -145,7 +145,7 @@ async function streamProposal(
   const end = await followStream(
     ctx,
     suggestionId,
-    result.partialOutputStream,
+    stream.partialOutputStream,
     controller,
   )
   progress.writtenText = end.writtenText
@@ -159,7 +159,7 @@ async function streamProposal(
     )
     return
   }
-  if ((await result.finishReason) === 'content-filter') {
+  if ((await stream.finishReason) === 'content-filter') {
     await reportFailure(
       ctx,
       suggestionId,
@@ -168,7 +168,7 @@ async function streamProposal(
     )
     return
   }
-  const [output, usage] = await Promise.all([result.output, result.usage])
+  const [output, usage] = await Promise.all([stream.output, stream.usage])
   await ctx.runMutation(internal.ai.completeRun, {
     suggestionId,
     text: output.text,

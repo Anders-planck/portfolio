@@ -99,8 +99,3 @@ export const AI_ASSIST_MESSAGES = {
   } as const,
   failedToRun: 'Non sono riuscito a parlare con il server: riprova.',
 } as const
-
-/** The model's name without the vendor prefix, for the line under a proposal. */
-export function toModelLabel(model: string) {
-  return model.replace(/^claude-/, '')
-}

@@ -5,12 +5,13 @@ import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { useEffect, useState } from 'react'
 
-import { AI_ASSIST_MESSAGES, toModelLabel } from './ai-assist-messages'
+import { AI_ASSIST_MESSAGES } from './ai-assist-messages'
 import type { AiCommands, AiSuggestion } from './ai-assist-types'
 import { runOrNotify, toDecisionNotice, toStartNotice } from './ai-notices'
 import { Proposal } from './ai-proposal'
 import { RejectForm } from './ai-reject-form'
 import { toCostLabel } from './to-cost-label'
+import { toModelLabel } from './to-model-label'
 
 const COPY = AI_ASSIST_MESSAGES
 
@@ -166,30 +167,23 @@ function AcceptedActions({
   )
 }
 
-function RetryAction({ onRetry }: { onRetry: () => Promise<void> }) {
-  return <Button size="sm" label={COPY.retry} clickAction={onRetry} />
-}
-
 /** What the owner sees of one suggestion, by where it is. */
 function SuggestionBody({
   suggestion,
   currentText,
-  handlers,
-}: {
-  suggestion: AiSuggestion
-  currentText: string
-  handlers: SuggestionHandlers
-}) {
+  onCancel,
+  onAccept,
+  onReject,
+  onRegenerate,
+  onUndo,
+  onRetry,
+}: { suggestion: AiSuggestion; currentText: string } & SuggestionHandlers) {
   switch (suggestion.status) {
     case 'running':
       return (
         <VStack gap={2}>
           {suggestion.after === '' ? null : <Text>{suggestion.after}</Text>}
-          <Button
-            size="sm"
-            label={COPY.cancel}
-            clickAction={handlers.onCancel}
-          />
+          <Button size="sm" label={COPY.cancel} clickAction={onCancel} />
         </VStack>
       )
     case 'ready':
@@ -198,9 +192,9 @@ function SuggestionBody({
           <Proposal suggestion={suggestion} />
           <ReadyActions
             isStale={currentText !== suggestion.before}
-            onAccept={handlers.onAccept}
-            onReject={handlers.onReject}
-            onRegenerate={handlers.onRegenerate}
+            onAccept={onAccept}
+            onReject={onReject}
+            onRegenerate={onRegenerate}
           />
         </VStack>
       )
@@ -213,7 +207,7 @@ function SuggestionBody({
               suggestion.mode === 'translate' || suggestion.mode === 'alt-text'
             }
             isTouched={currentText !== suggestion.after}
-            onUndo={handlers.onUndo}
+            onUndo={onUndo}
           />
         </VStack>
       )
@@ -227,14 +221,14 @@ function SuggestionBody({
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{toFailureText(suggestion.failure)}</Text>
-          <RetryAction onRetry={handlers.onRetry} />
+          <Button size="sm" label={COPY.retry} clickAction={onRetry} />
         </HStack>
       )
     case 'cancelled':
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{COPY.status.cancelled}</Text>
-          <RetryAction onRetry={handlers.onRetry} />
+          <Button size="sm" label={COPY.retry} clickAction={onRetry} />
         </HStack>
       )
   }
@@ -280,7 +274,7 @@ export function AiSuggestionView(props: AiSuggestionViewProps) {
       <SuggestionBody
         suggestion={suggestion}
         currentText={currentText}
-        handlers={handlers}
+        {...handlers}
       />
     </VStack>
   )

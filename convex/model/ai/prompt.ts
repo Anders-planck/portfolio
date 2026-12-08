@@ -71,7 +71,7 @@ const IMAGE_REQUEST =
   'Write the alt text for the attached image. The text below, if any, is its current alt text.'
 
 export function buildPrompt(input: PromptInput): Prompt {
-  const { mode, locale, source, glossary } = input
+  const { mode, locale, source, before, glossary } = input
   const { task, maxLength } = AI_MODE_SPECS[mode]
   const language = `Write the proposal in ${LANGUAGE_NAMES[locale]}.`
   const limit =
@@ -85,7 +85,7 @@ export function buildPrompt(input: PromptInput): Prompt {
   const system = [...RULES, task, language, ...limit, ...glossaryLines].join(
     '\n',
   )
-  const text = `<text>\n${source}\n</text>`
+  const text = `<text>\n${mode === 'alt-text' ? before : source}\n</text>`
   return {
     system,
     user: mode === 'alt-text' ? `${IMAGE_REQUEST}\n${text}` : text,

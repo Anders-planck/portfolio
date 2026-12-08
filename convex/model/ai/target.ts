@@ -3,7 +3,6 @@ import { readDraftSnapshot } from '../content/drafts'
 import { readMediaStorageSettings } from '../env'
 import { readAltRecords } from '../media/alts'
 import { toMediaKindFromMime } from '../media/files'
-import { toPublicObjectUrl } from '../media/storage'
 import { SOURCE_LOCALE, toTranslationFields } from '../translations/fields'
 import type { AiMode } from './modes'
 import type { StartRefusalReason } from './refusals'
@@ -20,8 +19,6 @@ export type TargetReading =
       kind: 'ready'
       before: string
       source: string
-      /** The public address of the image to describe, for alt text. */
-      imageUrl: string | null
     }
   | { kind: 'refused'; reason: StartRefusalReason }
 
@@ -57,7 +54,6 @@ async function readFieldTarget(
     kind: 'ready',
     before: texts.get(target.field) ?? '',
     source,
-    imageUrl: null,
   }
 }
 
@@ -78,7 +74,6 @@ async function readAltTarget(
     kind: 'ready',
     before: alts.find(({ locale }) => locale === target.locale)?.alt ?? '',
     source: '',
-    imageUrl: toPublicObjectUrl(storage.publicOrigin, media.objectKey),
   }
 }
 

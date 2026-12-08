@@ -68,7 +68,8 @@ export function AiAssist({
   return (
     <AiAssistPanel
       modes={modes}
-      status={status.data}
+      // The panel waits for both reads: its mode buttons need to know what is open.
+      status={suggestions.isPending ? undefined : status.data}
       hasLoadFailed={status.isError || suggestions.isError}
       suggestion={suggestions.data?.[0]}
       currentText={currentText}

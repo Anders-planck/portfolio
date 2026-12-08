@@ -87,10 +87,12 @@ describe('the prompt', () => {
     const { user } = buildPrompt({
       ...base,
       source: '',
+      before: 'Vecchio testo alternativo',
       mode: 'alt-text',
       locale: 'it',
     })
 
     expect(user).toContain('attached image')
+    expect(user).toContain('<text>\nVecchio testo alternativo\n</text>')
   })
 })
