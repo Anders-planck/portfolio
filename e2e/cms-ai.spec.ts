@@ -95,7 +95,9 @@ test('a reserved project is never sent to the assistant', async ({
   await ownerPage.getByRole('button', { name: 'Riscrivi' }).click()
 
   await expect(
-    ownerPage.getByText(/Questo progetto è riservato: il suo testo non esce/),
+    ownerPage
+      .getByRole('tabpanel')
+      .getByText(/Questo progetto è riservato: il suo testo non esce/),
   ).toBeVisible()
 
   await deleteProject(ownerPage, title)
