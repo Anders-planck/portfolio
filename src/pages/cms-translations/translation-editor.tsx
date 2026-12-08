@@ -2,9 +2,12 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Heading, Text } from '@astryxdesign/core/Text'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
-import { TranslationFieldRow } from './translation-field-row'
+import {
+  type FieldAssistantProps,
+  TranslationFieldRow,
+} from './translation-field-row'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
   TranslationLocale,
@@ -23,6 +26,8 @@ export interface TranslationEditorProps {
   rows: TranslationRow[]
   onSaveText: (field: string, text: string) => Promise<TranslationSaveOutcome>
   onMarkReviewed: (fields: string[]) => Promise<TranslationReviewOutcome>
+  /** The AI assistant of a field, shown under it. */
+  renderAssistant?: (props: FieldAssistantProps) => ReactNode
 }
 
 function toReviewMessage(outcome: TranslationReviewOutcome) {
@@ -47,6 +52,7 @@ export function TranslationEditor({
   rows,
   onSaveText,
   onMarkReviewed,
+  renderAssistant,
 }: TranslationEditorProps) {
   const [reviewMessage, setReviewMessage] = useState('')
   const unreviewedFields = rows
@@ -79,6 +85,7 @@ export function TranslationEditor({
               language={language}
               onSaveText={onSaveText}
               onMarkReviewed={(field) => onMarkReviewed([field])}
+              {...(renderAssistant === undefined ? {} : { renderAssistant })}
             />
           ))}
         </>

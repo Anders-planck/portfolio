@@ -21,6 +21,8 @@ const e2eEnv = {
   // Salt of the local backend's reserved-term hashes; its terms are synthetic.
   E2E_RESERVED_TERMS_SALT: 'local-e2e-reserved-terms-salt-loopback-only',
   E2E_FAKE_R2_ORIGIN: fakeR2Origin,
+  // The AI assistant answers from a fake model on the local backend (ADR 0011).
+  E2E_AI_PROVIDER: 'fake',
 }
 
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).

@@ -5,6 +5,7 @@ import { useAction, useMutation } from 'convex/react'
 
 import { api } from '../../../convex/_generated/api'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
+import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import { MediaPage } from './media-page'
 
@@ -34,6 +35,14 @@ export function CmsMediaPage() {
       onCreateUploadUrl={createUploadUrl}
       onCompleteUpload={completeUpload}
       onSaveAlt={saveAlt}
+      renderAssistant={({ mediaId, locale, currentText, onApply }) => (
+        <AiAssist
+          target={{ kind: 'media-alt', mediaId, locale }}
+          modes={['alt-text']}
+          currentText={currentText}
+          onApply={onApply}
+        />
+      )}
     />
   )
 }

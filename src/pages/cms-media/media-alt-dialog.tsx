@@ -1,8 +1,9 @@
+import { Button } from '@astryxdesign/core/Button'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Layout, LayoutContent, VStack } from '@astryxdesign/core/Layout'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import type {
   AltSaveOutcome,
@@ -14,7 +15,19 @@ import { type Locale, LOCALES } from '../../shared/i18n/locale'
 
 const ALT_COPY = CMS_MEDIA_MESSAGES.alt
 
+/** What the dialog gives a place beside one alt field to show the AI assistant. */
+export interface AltAssistantRequest {
+  mediaId: MediaEntry['mediaId']
+  locale: Locale
+  /** The text now in the field, as typed. */
+  currentText: string
+  /** Puts a text in the field (the assistant has already stored it). */
+  onApply: (text: string) => void
+}
+
 export interface MediaAltDialogProps {
+  /** The AI assistant of a field, shown under it; absent where there is none. */
+  renderAssistant?: (request: AltAssistantRequest) => ReactNode
   /** The image being described; null keeps the dialog closed. */
   entry: MediaEntry | null
   /** The server's limit (`media.listMedia` limits). */
@@ -34,6 +47,7 @@ export function MediaAltDialog({
   maxAltLength,
   onSaveAlt,
   onClose,
+  renderAssistant,
 }: MediaAltDialogProps) {
   return (
     <Dialog
@@ -61,13 +75,14 @@ export function MediaAltDialog({
                   <AltField
                     // Keyed by image too: another image opens on its own text.
                     key={`${entry.mediaId}-${locale}`}
+                    mediaId={entry.mediaId}
                     locale={locale}
                     maxAltLength={maxAltLength}
-                    savedAlt={
-                      entry.alts.find((record) => record.locale === locale)
-                        ?.alt ?? ''
-                    }
+                    saved={entry.alts.find(
+                      (record) => record.locale === locale,
+                    )}
                     onSaveAlt={onSaveAlt}
+                    renderAssistant={renderAssistant}
                   />
                 ))}
               </VStack>
@@ -103,26 +118,34 @@ function toSaveStateFromOutcome(outcome: AltSaveOutcome): SaveState {
 }
 
 function AltField({
+  mediaId,
   locale,
   maxAltLength,
-  savedAlt,
+  saved,
   onSaveAlt,
+  renderAssistant,
 }: {
+  mediaId: MediaEntry['mediaId']
   locale: Locale
   maxAltLength: number
-  savedAlt: string
+  saved: MediaEntry['alts'][number] | undefined
   onSaveAlt: MediaAltDialogProps['onSaveAlt']
+  renderAssistant: MediaAltDialogProps['renderAssistant']
 }) {
+  const savedAlt = saved?.alt ?? ''
   const [alt, setAlt] = useState(savedAlt)
+  // An alt written elsewhere (an accepted proposal, taken back) replaces it.
+  const [seenAlt, setSeenAlt] = useState(savedAlt)
+  if (savedAlt !== seenAlt) {
+    setSeenAlt(savedAlt)
+    setAlt(savedAlt)
+  }
   const [saveState, setSaveState] = useState<SaveState>('unchanged')
   const takeRefusal = useBackendRefusal()
 
-  const saveAlt = async () => {
-    if (alt.trim() === savedAlt) {
-      return
-    }
+  const save = async (text: string) => {
     try {
-      const outcome = await onSaveAlt({ locale, alt })
+      const outcome = await onSaveAlt({ locale, alt: text })
       setSaveState(toSaveStateFromOutcome(outcome))
     } catch (error) {
       // Only a lost save is shown here; a backend refusal goes to the route.
@@ -133,15 +156,32 @@ function AltField({
   }
 
   return (
-    <TextArea
-      label={ALT_COPY.fieldLabel(CMS_MEDIA_MESSAGES.locales[locale])}
-      value={alt}
-      maxLength={maxAltLength}
-      onChange={setAlt}
-      onBlur={() => {
-        void saveAlt()
-      }}
-      {...SAVE_STATUS_PROPS[saveState]}
-    />
+    <VStack gap={2}>
+      <TextArea
+        label={ALT_COPY.fieldLabel(CMS_MEDIA_MESSAGES.locales[locale])}
+        value={alt}
+        maxLength={maxAltLength}
+        onChange={setAlt}
+        onBlur={() => {
+          if (alt.trim() !== savedAlt) {
+            void save(alt)
+          }
+        }}
+        {...SAVE_STATUS_PROPS[saveState]}
+      />
+      {saved?.reviewState === 'to-review' && (
+        <Button
+          size="sm"
+          label={ALT_COPY.markReviewed(CMS_MEDIA_MESSAGES.locales[locale])}
+          clickAction={() => save(savedAlt)}
+        />
+      )}
+      {renderAssistant?.({
+        mediaId,
+        locale,
+        currentText: alt,
+        onApply: setAlt,
+      })}
+    </VStack>
   )
 }

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import {
+  readAiMonthlyBudgetUsd,
+  readAiProviderSettings,
   readAuthRedirectOrigins,
   readImageTransformOrigin,
   readMediaStorageSettings,
@@ -170,5 +172,67 @@ describe('readReservedTermsSalt', () => {
 
     vi.stubEnv('RESERVED_TERMS_SALT', 'too-short')
     expect(() => readReservedTermsSalt()).toThrow('at least')
+  })
+})
+
+describe('readAiProviderSettings', () => {
+  test('is null while nothing is set: the assistant then says it is not configured', () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', '')
+    vi.stubEnv('AI_PROVIDER', '')
+
+    expect(readAiProviderSettings()).toBeNull()
+  })
+
+  test('is the Anthropic provider once the key is set', () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'sk-ant-test-key')
+
+    expect(readAiProviderSettings()).toEqual({
+      kind: 'anthropic',
+      apiKey: 'sk-ant-test-key',
+    })
+  })
+
+  test('the fake model is only for a local backend; on a cloud deployment it is ignored', () => {
+    vi.stubEnv('AI_PROVIDER', 'fake')
+    vi.stubEnv('CONVEX_CLOUD_URL', 'https://example.convex.cloud')
+
+    expect(readAiProviderSettings()).toBeNull()
+
+    vi.stubEnv('CONVEX_CLOUD_URL', 'http://127.0.0.1:3210')
+    vi.stubEnv('FAKE_AI_REPLY', 'Testo finto')
+    expect(readAiProviderSettings()).toEqual({
+      kind: 'fake',
+      reply: 'Testo finto',
+      failure: null,
+    })
+  })
+
+  test('a fake failure other than a known one is a configuration error', () => {
+    vi.stubEnv('AI_PROVIDER', 'fake')
+    vi.stubEnv('CONVEX_CLOUD_URL', 'http://127.0.0.1:3210')
+    vi.stubEnv('FAKE_AI_FAILURE', 'on-fire')
+
+    expect(() => readAiProviderSettings()).toThrow('FAKE_AI_FAILURE')
+  })
+})
+
+describe('readAiMonthlyBudgetUsd', () => {
+  test('defaults to a small budget when unset', () => {
+    vi.stubEnv('AI_MONTHLY_BUDGET_USD', '')
+
+    expect(readAiMonthlyBudgetUsd()).toBe(10)
+  })
+
+  test('reads the owner\u2019s figure', () => {
+    vi.stubEnv('AI_MONTHLY_BUDGET_USD', '25.5')
+
+    expect(readAiMonthlyBudgetUsd()).toBe(25.5)
+  })
+
+  test('a figure that is not a positive number is a configuration error', () => {
+    vi.stubEnv('AI_MONTHLY_BUDGET_USD', 'lots')
+    expect(() => readAiMonthlyBudgetUsd()).toThrow('AI_MONTHLY_BUDGET_USD')
+    vi.stubEnv('AI_MONTHLY_BUDGET_USD', '0')
+    expect(() => readAiMonthlyBudgetUsd()).toThrow('AI_MONTHLY_BUDGET_USD')
   })
 })

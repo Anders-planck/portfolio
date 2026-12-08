@@ -55,3 +55,27 @@ export async function writeMarks(
   }
   await ctx.db.patch(row._id, next)
 }
+
+/**
+ * Puts a field's mark back as it was: `mark` replaces the current one, null
+ * means the field had none, so the current one is dropped.
+ */
+export async function restoreMark(
+  ctx: MutationCtx,
+  target: { document: DocumentRef; locale: Locale; field: string },
+  mark: TranslationMark | null,
+  now: number,
+): Promise<void> {
+  const { document, locale, field } = target
+  if (mark !== null) {
+    await writeMarks(ctx, { ...document, locale }, [mark], now)
+    return
+  }
+  const row = await findMarksRow(ctx, document, locale)
+  if (row !== null) {
+    await ctx.db.patch(row._id, {
+      marks: row.marks.filter((existing) => existing.field !== field),
+      updatedAt: now,
+    })
+  }
+}

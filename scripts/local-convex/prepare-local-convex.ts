@@ -11,7 +11,8 @@
 // E2E_OWNER_GITHUB_ID and E2E_SIGN_IN_SECRET (the test-only sign-in,
 // convex/e2e.ts, which works only on a loopback backend whatever its env says),
 // E2E_FAKE_R2_ORIGIN (media on the fake R2 server, scripts/fake-r2),
-// E2E_RESERVED_TERMS_SALT (the salt of reserved-term hashes, ADR 0009).
+// E2E_RESERVED_TERMS_SALT (the salt of reserved-term hashes, ADR 0009),
+// E2E_AI_PROVIDER=fake (the AI assistant answers from a fake model, ADR 0011).
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -109,6 +110,7 @@ function toLocalEnv(): Record<string, string> {
     E2E_SIGN_IN_SECRET,
     E2E_FAKE_R2_ORIGIN,
     E2E_RESERVED_TERMS_SALT,
+    E2E_AI_PROVIDER,
   } = process.env
   return {
     // Placeholders: the local backend never talks to GitHub.
@@ -124,6 +126,7 @@ function toLocalEnv(): Record<string, string> {
     ...(E2E_RESERVED_TERMS_SALT === undefined
       ? {}
       : { RESERVED_TERMS_SALT: E2E_RESERVED_TERMS_SALT }),
+    ...(E2E_AI_PROVIDER === undefined ? {} : { AI_PROVIDER: E2E_AI_PROVIDER }),
     // Media on the fake R2 server (scripts/fake-r2), never a real bucket.
     ...(E2E_FAKE_R2_ORIGIN === undefined
       ? {}

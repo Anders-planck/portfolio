@@ -33,7 +33,12 @@ describe('overview', () => {
       drafts: { total: 0, newCount: 0, listed: [] },
       draftChecks: { blockCount: 0, warnCount: 0 },
       liveViolations: [],
-      ai: { kind: 'not-started' },
+      ai: {
+        isConfigured: false,
+        pendingCount: 0,
+        spentUsd: 0,
+        requestCount: 0,
+      },
     })
   })
 

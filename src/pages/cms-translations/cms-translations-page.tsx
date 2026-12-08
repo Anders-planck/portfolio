@@ -5,6 +5,7 @@ import { useMutation } from 'convex/react'
 import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
+import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { GlossaryPanel } from './glossary-panel'
 import { toContentLabel } from './to-translation-cell'
@@ -80,6 +81,20 @@ function OpenedDocument({
           }),
         )
       }
+      renderAssistant={({ field, currentText, onApply }) => (
+        <AiAssist
+          target={{
+            kind: 'field',
+            collection: target.document.collection,
+            key: target.document.key,
+            field,
+            locale: target.locale,
+          }}
+          modes={['translate']}
+          currentText={currentText}
+          onApply={onApply}
+        />
+      )}
       onMarkReviewed={(fields) =>
         inTurn((revision) =>
           markReviewed({

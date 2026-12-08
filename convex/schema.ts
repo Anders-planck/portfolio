@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
 import { ACTIVITY_TABLES } from './model/activity/tables'
+import { AI_TABLES } from './model/ai/tables'
 import { appearanceValidator } from './model/appearance'
 import { localeValidator } from './model/content/locales'
 import {
@@ -189,4 +190,7 @@ export default defineSchema({
   ...TRASH_TABLES,
   // Translation marks and the glossary (ticket 13).
   ...TRANSLATION_TABLES,
+
+  // The AI assistant's suggestions (ticket 14, ADR 0006).
+  ...AI_TABLES,
 })

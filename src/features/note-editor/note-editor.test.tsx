@@ -48,3 +48,45 @@ test('the form opens on the saved values, the linked projects picker included', 
   expect(screen.getByText('Collegata a')).toBeDefined()
   expect(screen.getByText('Tema')).toBeDefined()
 })
+
+test('the assistant of a text sits under it and can put a text in it', () => {
+  const onEdit = vi.fn()
+  render(
+    <NoteEditor
+      initialFields={EDITABLE_NOTE.fields}
+      initialContent={EDITABLE_NOTE.content}
+      linkableProjects={[]}
+      onEdit={onEdit}
+      renderAssistant={({ field, modes, onApply }) => (
+        <button
+          type="button"
+          onClick={() => {
+            onApply(`Proposta per ${field}`)
+          }}
+        >
+          {`assistente ${field}: ${modes.join(',')}`}
+        </button>
+      )}
+    />,
+  )
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'assistente body: rewrite,clarity,repetitions,verify-claims',
+    }),
+  )
+
+  expect(onEdit).toHaveBeenCalledWith({
+    content: { body: 'Proposta per body' },
+  })
+  expect(screen.getByLabelText('Testo in Markdown')).toHaveProperty(
+    'value',
+    'Proposta per body',
+  )
+  expect(
+    screen.getByRole('button', { name: /assistente title: title/ }),
+  ).toBeDefined()
+  expect(
+    screen.getByRole('button', { name: /assistente summary: / }),
+  ).toBeDefined()
+})

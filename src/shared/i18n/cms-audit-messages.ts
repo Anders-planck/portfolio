@@ -129,8 +129,13 @@ export const CMS_AUDIT_MESSAGES = {
     },
     ai: {
       title: 'Assistente AI',
-      value: 'Non ancora attivo',
-      detail: 'Le proposte in attesa e la spesa compariranno qui.',
+      notConfigured: 'Non configurato',
+      notConfiguredDetail:
+        'Manca la chiave del modello: finché non c’è, nessuna proposta parte.',
+      pending: (count: string) =>
+        count === '1' ? '1 proposta in attesa' : `${count} proposte in attesa`,
+      spend: (spent: string, budget: string, requests: string) =>
+        `Questo mese ${spent} su ${budget} · ${requests} richieste`,
     },
   },
 } as const

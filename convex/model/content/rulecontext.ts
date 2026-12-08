@@ -1,4 +1,5 @@
 import type { QueryCtx } from '../../_generated/server'
+import { readUnreviewedAiTexts } from '../ai/unreviewed'
 import { readRuleMedia, type RuleMedia } from '../media/rulemedia'
 import { MAX_METRICS } from '../metrics/tables'
 import { readNoteDrafts } from '../notes/drafts'
@@ -135,9 +136,7 @@ export async function readRuleContext(
     media: await readRuleMedia(ctx, snapshots),
     reservedTerms: await readReservedTermMatcher(ctx),
     ruleSettings: await readRuleSettings(ctx),
-    // TODO(#23): the AI assistant's suggestions that are ready but not yet
-    // accepted or rejected, once its `aiSuggestions` table exists.
-    unreviewedAiFields: [],
+    unreviewedAiFields: await readUnreviewedAiTexts(ctx, snapshots),
     pageChapterKeys: await readPageChapterKeys(ctx, snapshots),
     milestoneFaces: await readMilestoneFaces(ctx, snapshots),
   }

@@ -4,6 +4,11 @@ import type { Snapshot } from './snapshot'
 /** `[nome cliente]`, `[...]`, `[TODO]`: a bracketed span on one line. */
 const PLACEHOLDER = /\[[^[\]\n]*\]/g
 
+/** The bracketed placeholders in one text (also read for what the assistant writes). */
+export function findPlaceholders(text: string): string[] {
+  return Array.from(text.matchAll(PLACEHOLDER), ([placeholder]) => placeholder)
+}
+
 /**
  * The placeholder rule (configurable in Regole, blocks by default): prose a
  * visitor would read must not hold text in square brackets left to fill in.
@@ -14,7 +19,7 @@ const PLACEHOLDER = /\[[^[\]\n]*\]/g
 export function placeholderRule(snapshot: Snapshot) {
   return toProseFieldsFromSnapshot(snapshot).flatMap(
     ({ field, locale, text }) =>
-      Array.from(text.matchAll(PLACEHOLDER), () => ({
+      findPlaceholders(text).map(() => ({
         rule: 'placeholder',
         severity: 'block' as const,
         field,

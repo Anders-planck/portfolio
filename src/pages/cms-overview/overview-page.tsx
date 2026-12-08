@@ -10,6 +10,7 @@ import type { FunctionReturnType } from 'convex/server'
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { LiveViolations } from '../../entities/release/live-violations'
+import { toCostLabel } from '../../features/ai-assist/to-cost-label'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
@@ -17,6 +18,35 @@ import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 export type Overview = FunctionReturnType<typeof api.overview.getOverview>
 
 const COPY = CMS_AUDIT_MESSAGES.overview
+
+/** The assistant: proposals waiting and the month's spend against its budget. */
+function AiSection({ overview }: { overview: Overview }) {
+  const { ai } = overview
+  return (
+    <VStack gap={1}>
+      <Heading level={2}>{COPY.ai.title}</Heading>
+      {ai.isConfigured ? (
+        <>
+          <Text>{COPY.ai.pending(String(ai.pendingCount))}</Text>
+          <Text type="supporting" color="secondary">
+            {COPY.ai.spend(
+              toCostLabel(ai.spentUsd),
+              toCostLabel(ai.budgetUsd),
+              String(ai.requestCount),
+            )}
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text>{COPY.ai.notConfigured}</Text>
+          <Text type="supporting" color="secondary">
+            {COPY.ai.notConfiguredDetail}
+          </Text>
+        </>
+      )}
+    </VStack>
+  )
+}
 
 /** The last release and what is scheduled after it. */
 function LastReleaseSection({ overview }: { overview: Overview }) {
@@ -154,13 +184,7 @@ export function OverviewPage({ overview }: { overview: Overview }) {
         )}
       </VStack>
       <SourcesSection overview={overview} />
-      <VStack gap={1}>
-        <Heading level={2}>{COPY.ai.title}</Heading>
-        <Text>{COPY.ai.value}</Text>
-        <Text type="supporting" color="secondary">
-          {COPY.ai.detail}
-        </Text>
-      </VStack>
+      <AiSection overview={overview} />
     </VStack>
   )
 }

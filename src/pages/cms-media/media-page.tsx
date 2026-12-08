@@ -14,10 +14,12 @@ import {
 } from '../../features/media-upload/media-upload-field'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import type { Locale } from '../../shared/i18n/locale'
-import { MediaAltDialog } from './media-alt-dialog'
+import { MediaAltDialog, type MediaAltDialogProps } from './media-alt-dialog'
 import { MediaTable } from './media-table'
 
 export interface MediaPageProps {
+  /** The AI assistant of an alt field; absent where there is none. */
+  renderAssistant?: MediaAltDialogProps['renderAssistant']
   library: MediaLibrary
   onCreateUploadUrl: MediaUploadFieldProps['onCreateUploadUrl']
   onCompleteUpload: MediaUploadFieldProps['onCompleteUpload']
@@ -38,6 +40,7 @@ export function MediaPage({
   onCreateUploadUrl,
   onCompleteUpload,
   onSaveAlt,
+  renderAssistant,
 }: MediaPageProps) {
   const [altMediaId, setAltMediaId] = useState<MediaEntry['mediaId'] | null>(
     null,
@@ -77,6 +80,7 @@ export function MediaPage({
           <MediaAltDialog
             entry={altEntry}
             maxAltLength={library.limits.maxAltLength}
+            {...(renderAssistant === undefined ? {} : { renderAssistant })}
             onSaveAlt={(edit) => {
               if (altEntry === null) {
                 throw new Error('No image is open in the alt editor')

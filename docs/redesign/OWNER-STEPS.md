@@ -45,6 +45,10 @@ Run `scripts/wizard/r2-media.sh` from the repo root of the checkout whose `.env.
 
 The five storage values are all-or-none: with only some set, Media refuses to load. Production gets its own token (and may share the bucket or get its own) with the production deployment's ticket.
 
+### Ticket 14 · Anthropic key for the AI assistant (dev)
+
+Run `scripts/wizard/anthropic-key.sh` from the repo root of the checkout whose `.env.local` links the cloud dev deployment. It walks you through creating an API key in the Anthropic Console (name it for this site, give its workspace a spend limit) and sets `ANTHROPIC_API_KEY` (read hidden, sent through stdin, never written to disk) and optionally `AI_MONTHLY_BUDGET_USD` (default 10) in the Convex env of that deployment. Until the key is set the AI panels say the assistant is not active and the rest of the CMS works as before. Production gets its own key with the production deployment's ticket. `AI_PROVIDER=fake` is for the local backend only (e2e): it is ignored on any cloud deployment.
+
 ## Later tickets
 
 - **Content of the nine projects (ticket 09).** The seed leaves these empty or out on purpose; the CMS (Progetti) shows them as missing until written: "Cosa ho imparato" for every project (the mockups only had the placeholder "[Due o tre righe tue.]"); the pizzeria's client need; LECO's users; the links (repo, npm, live) of each project; and the numbers (add each metric in Fonti, then reference it as `{{m:key}}` in "In breve" and the copy; the seed has none that the mockups do not source). Translations (EN, FR, ES) fall back to Italian field by field until written.

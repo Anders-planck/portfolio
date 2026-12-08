@@ -3,6 +3,7 @@ import { Section } from '@astryxdesign/core/Section'
 import { TextArea } from '@astryxdesign/core/TextArea'
 
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { PROSE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
@@ -12,7 +13,11 @@ const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
  * rules read both (a project without them is flagged), and a reserved
  * project keeps the product part off the site.
  */
-export function AiTab({ content, onContentChange }: ProjectTabProps) {
+export function AiTab({
+  content,
+  onContentChange,
+  renderAssistant,
+}: ProjectTabProps) {
   return (
     <Section>
       <FormLayout>
@@ -25,6 +30,14 @@ export function AiTab({ content, onContentChange }: ProjectTabProps) {
             onContentChange({ aiProduct })
           }}
         />
+        {renderAssistant?.({
+          field: 'aiProduct',
+          modes: PROSE_MODES,
+          currentText: content.aiProduct,
+          onApply: (aiProduct) => {
+            onContentChange({ aiProduct })
+          },
+        })}
         <TextArea
           label={FIELD_COPY.aiDev}
           value={content.aiDev}
@@ -33,6 +46,14 @@ export function AiTab({ content, onContentChange }: ProjectTabProps) {
             onContentChange({ aiDev })
           }}
         />
+        {renderAssistant?.({
+          field: 'aiDev',
+          modes: PROSE_MODES,
+          currentText: content.aiDev,
+          onApply: (aiDev) => {
+            onContentChange({ aiDev })
+          },
+        })}
       </FormLayout>
     </Section>
   )

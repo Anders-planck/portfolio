@@ -19,6 +19,7 @@ import { useNoteAutosave } from '../../features/note-editor/use-note-autosave'
 import { PublishNoteControls } from '../../features/publish-note/publish-note-controls'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { isLocale, type Locale, LOCALES } from '../../shared/i18n/locale'
+import { toNoteAssistant } from './note-field-assistant'
 import { NoteStructure } from './note-structure'
 
 const NOTES_COPY = CMS_MESSAGES.notes
@@ -87,6 +88,7 @@ export function NoteWorkspace({
             initialContent={draft.content}
             linkableProjects={projectChoices.data ?? []}
             onEdit={queueEdit}
+            renderAssistant={toNoteAssistant(noteKey, locale)}
           />
         </VStack>
         <VStack gap={4}>

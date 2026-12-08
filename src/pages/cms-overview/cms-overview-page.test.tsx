@@ -14,7 +14,13 @@ const EMPTY: Overview = {
   draftChecks: { blockCount: 0, warnCount: 0 },
   liveViolations: [],
   sources: { total: 0, failingCount: 0, expiredCount: 0, awaitingCount: 0 },
-  ai: { kind: 'not-started' },
+  ai: {
+    isConfigured: false,
+    budgetUsd: 10,
+    spentUsd: 0,
+    pendingCount: 0,
+    requestCount: 0,
+  },
 }
 
 test('a site with nothing published says so and what to do', () => {
@@ -28,7 +34,7 @@ test('a site with nothing published says so and what to do', () => {
   expect(
     screen.getByText('Tutto il contenuto online rispetta le regole.'),
   ).toBeDefined()
-  expect(screen.getByText('Non ancora attivo')).toBeDefined()
+  expect(screen.getByText('Non configurato')).toBeDefined()
 })
 
 test('drafts waiting are named, with a way to review them and what the checks say', () => {
@@ -90,4 +96,24 @@ test('sources that need a look are counted and linked', () => {
   expect(
     screen.getByRole('link', { name: 'Apri Fonti' }).getAttribute('href'),
   ).toBe('/cms/fonti')
+})
+
+test('the assistant shows its waiting proposals and the month’s spend', () => {
+  render(
+    <OverviewPage
+      overview={{
+        ...EMPTY,
+        ai: {
+          isConfigured: true,
+          budgetUsd: 10,
+          spentUsd: 0.5,
+          pendingCount: 2,
+          requestCount: 7,
+        },
+      }}
+    />,
+  )
+
+  expect(screen.getByText('2 proposte in attesa')).toBeDefined()
+  expect(screen.getByText(/7 richieste/)).toBeDefined()
 })

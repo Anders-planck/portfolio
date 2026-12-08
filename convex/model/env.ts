@@ -231,3 +231,69 @@ export function readGithubToken(): string | null {
   const token = process.env.GITHUB_TOKEN
   return token === undefined || token === '' ? null : token
 }
+
+/** The failures the fake model can be told to produce (`FAKE_AI_FAILURE`). */
+export const FAKE_AI_FAILURES = [
+  'timeout',
+  'rate-limit',
+  'refusal',
+  'length',
+] as const
+export type FakeAiFailure = (typeof FAKE_AI_FAILURES)[number]
+
+export type AiProviderSettings =
+  | { kind: 'anthropic'; apiKey: string }
+  | { kind: 'fake'; reply: string | null; failure: FakeAiFailure | null }
+
+/**
+ * Which model the assistant talks to (ADR 0006, ADR 0011): Claude through
+ * `ANTHROPIC_API_KEY`, or on a local backend only, a fake model
+ * (`AI_PROVIDER=fake`, optionally `FAKE_AI_REPLY` and `FAKE_AI_FAILURE`)
+ * that tests and e2e use so they never call the real API. Null while
+ * neither is set: the assistant then answers that it is not configured.
+ */
+export function readAiProviderSettings(): AiProviderSettings | null {
+  if (process.env.AI_PROVIDER === 'fake' && isLocalBackend()) {
+    return {
+      kind: 'fake',
+      reply: nonEmpty(process.env.FAKE_AI_REPLY),
+      failure: readFakeAiFailure(),
+    }
+  }
+  const apiKey = nonEmpty(process.env.ANTHROPIC_API_KEY)
+  return apiKey === null ? null : { kind: 'anthropic', apiKey }
+}
+
+function readFakeAiFailure(): FakeAiFailure | null {
+  const raw = nonEmpty(process.env.FAKE_AI_FAILURE)
+  if (raw === null) {
+    return null
+  }
+  const failure = FAKE_AI_FAILURES.find((known) => known === raw)
+  if (failure === undefined) {
+    throw new Error(
+      `FAKE_AI_FAILURE must be one of ${FAKE_AI_FAILURES.join(', ')}`,
+    )
+  }
+  return failure
+}
+
+function nonEmpty(value: string | undefined): string | null {
+  return value === undefined || value === '' ? null : value
+}
+
+/** Used when the owner sets no budget: small, so a loop can never cost much. */
+const DEFAULT_AI_MONTHLY_BUDGET_USD = 10
+
+/** The most the assistant may cost in a calendar month (`AI_MONTHLY_BUDGET_USD`). */
+export function readAiMonthlyBudgetUsd(): number {
+  const raw = nonEmpty(process.env.AI_MONTHLY_BUDGET_USD)
+  if (raw === null) {
+    return DEFAULT_AI_MONTHLY_BUDGET_USD
+  }
+  const budget = Number(raw)
+  if (!Number.isFinite(budget) || budget <= 0) {
+    throw new Error('AI_MONTHLY_BUDGET_USD must be a positive number')
+  }
+  return budget
+}

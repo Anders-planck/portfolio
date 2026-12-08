@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
+import { aiStatusValidator, readAiStatus } from '../ai/overview'
 import { readLiveViolations } from '../content/liveviolations'
 import { documentFindingValidator } from '../content/rules'
 import { collectionValidator } from '../content/snapshot'
@@ -10,8 +11,8 @@ import { readPendingSummary } from './pending'
 
 /**
  * Panoramica (resolution 15): the last release, the drafts waiting, what
- * blocks them, live content that now fails a rule, source health and, once
- * the assistant exists, its pending proposals and spend. It reads what the
+ * blocks them, live content that now fails a rule, source health and, the
+ * assistant's pending proposals and spend. It reads what the
  * other screens read, so the overview never says anything they do not.
  */
 
@@ -55,11 +56,8 @@ export const overviewValidator = v.object({
     expiredCount: v.number(),
     awaitingCount: v.number(),
   }),
-  /**
-   * The assistant (ticket 14, #23) is not built yet: pending proposals and
-   * spend have no source. Ticket 14 gives this its `ready` member.
-   */
-  ai: v.object({ kind: v.literal('not-started') }),
+  /** The assistant: proposals waiting and what this month cost (ticket 14). */
+  ai: aiStatusValidator,
 })
 export type Overview = Infer<typeof overviewValidator>
 
@@ -92,7 +90,7 @@ export async function readOverview(
       expiredCount: countStatus(sources.metrics, 'expired'),
       awaitingCount: countStatus(sources.metrics, 'awaiting-reading'),
     },
-    ai: { kind: 'not-started' },
+    ai: await readAiStatus(ctx, now),
   }
 }
 
