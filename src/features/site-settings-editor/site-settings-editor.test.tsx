@@ -45,10 +45,15 @@ test('the editor shows its four sections', () => {
   ])
 })
 
+function moveDown(handle: HTMLElement) {
+  fireEvent.click(handle)
+  fireEvent.keyDown(handle, { key: 'ArrowDown' })
+}
+
 test('moving a menu item hands only the menu to the autosave', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Sposta Lavori giù' }))
+  moveDown(screen.getByRole('button', { name: 'Reorder Lavori' }))
 
   expect(onEdit).toHaveBeenCalledWith({
     fields: {
@@ -64,14 +69,13 @@ test('moving a menu item hands only the menu to the autosave', () => {
 test('the menu shows the new order after a move', async () => {
   renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Sposta Lavori giù' }))
+  moveDown(screen.getByRole('button', { name: 'Reorder Lavori' }))
 
   await waitFor(() => {
-    expect(
-      screen
-        .getByRole('button', { name: 'Sposta Note su' })
-        .getAttribute('aria-disabled'),
-    ).toBe('true')
+    const handles = screen.getAllByRole('button', { name: /^Reorder / })
+    expect(handles[1]).toBe(
+      screen.getByRole('button', { name: 'Reorder Lavori' }),
+    )
   })
 })
 

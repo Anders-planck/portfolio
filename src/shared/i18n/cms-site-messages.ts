@@ -99,8 +99,7 @@ export const CMS_MOTION_MESSAGES = {
   cursorRingDiameter: (value: number) => `${String(value)}px (anello)`,
   cursorLabelFor: (where: string) => `Etichetta · ${where}`,
   cursorEnabled: 'Cursore personalizzato su desktop',
-  cursorHint:
-    'Punto di 6px + anello che lo insegue',
+  cursorHint: 'Punto di 6px + anello che lo insegue',
   ringInertia: 'Inerzia dell’anello',
   ringInertiaHint: 'Più bassa = più lento a raggiungere il punto.',
   ringDiameter: 'Diametro: testo e spazio vuoto',

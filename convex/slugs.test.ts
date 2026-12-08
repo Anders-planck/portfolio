@@ -92,7 +92,7 @@ function readServedSlugs(backend: SignedInBackend) {
     .then(({ slugs }) => slugs)
 }
 
-describe('addresses per language', () => {
+describe('addresses a document had before', () => {
   test('an address a project had before is served as retired, not dropped', async () => {
     const backend = await createSeededBackend()
     for (const seoSlug of ['compass', 'kompass']) {
@@ -117,7 +117,9 @@ describe('addresses per language', () => {
       { kind: 'project', key: 'bussola', locale: 'en', slug: 'compass' },
     ])
   })
+})
 
+describe('addresses per language', () => {
   test('a project is served at the slug its copy holds, and the sitemap follows', async () => {
     const backend = await createSeededBackend()
     expect(await readServedSlugs(backend)).toEqual([])

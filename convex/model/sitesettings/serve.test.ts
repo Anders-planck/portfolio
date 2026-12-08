@@ -5,9 +5,9 @@ import type { SnapshotOf } from '../content/snapshot'
 import { createProjectSnapshot } from '../projects/projects.fixture'
 import {
   toEnabledLocales,
+  toRetiredSlugs,
   toServedRedirects,
   toServedSiteSettings,
-  toRetiredSlugs,
   toServedSlugs,
 } from './serve'
 
