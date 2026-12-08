@@ -39,10 +39,10 @@ const STYLE_PROPERTIES: Property[] = [
 export const ALLOWED_DELTAS: AllowedDelta[] = [
   {
     text: 'Lavori',
-    properties: ['left', 'width', 'fontWeight', 'color'],
+    properties: ['left', 'width'],
     resolution: 1,
     reason:
-      'the header marks the current route (aria-current) and Home is not Lavori; the mockup bolds it anyway',
+      'the header nav sits in the one TopNav every page shares; Home keeps aria-current off but Lavori carries the mockup emphasis',
   },
   {
     text: 'Note',

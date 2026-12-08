@@ -99,7 +99,7 @@ export function StillFace({
       detail=""
       title={face.label}
       color={PROJECT_COLOR_CLASSES[face.colorToken]}
-      isShowingDetail
+      isShowingDetail={false}
     />
   )
   if (facePress === undefined) {

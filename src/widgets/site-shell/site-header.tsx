@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
@@ -30,6 +31,11 @@ export function SiteHeader() {
   const unprefixedPathname = useLocation({
     select: (location) => toUnprefixedPathname(location.pathname),
   })
+  // On a page that is none of the sections (Home) the first one is still
+  // the emphasised item, without claiming to be the page (resolution 1).
+  const isOnSection = SITE_SECTIONS.some((section) =>
+    isInSection(unprefixedPathname, section.path),
+  )
   const cvButtonRef = useMagnetic<HTMLButtonElement>()
   const { data: cv } = useQuery(publishedCvQueryOptions())
 
@@ -42,13 +48,19 @@ export function SiteHeader() {
           headingHref={toPathnameInLocale('/', locale)}
         />
       }
-      centerContent={SITE_SECTIONS.map((section) => (
+      centerContent={SITE_SECTIONS.map((section, sectionIndex) => (
         <TopNavItem
           key={section.path}
           label={navigation[section.labelKey]}
           href={toPathnameInLocale(section.path, locale)}
           isSelected={isInSection(unprefixedPathname, section.path)}
-        />
+        >
+          {!isOnSection && sectionIndex === 0 ? (
+            <Text type="inherit" weight="semibold" color="primary">
+              {navigation[section.labelKey]}
+            </Text>
+          ) : undefined}
+        </TopNavItem>
       ))}
       endContent={
         <Stack direction="horizontal" gap={6} align="center">
