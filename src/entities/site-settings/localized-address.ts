@@ -48,13 +48,15 @@ export function toPathOfDocument(
  * The document an address in `locale` names, and the slug that address
  * should carry: the one the owner gave it there, else its key. An address
  * that is not the canonical one (the key of a document with its own slug)
- * differs from `canonicalSlug`, and the loader redirects it.
+ * differs from `canonicalSlug`, and the loader redirects it; so does an
+ * address the document had before (`retired`).
  */
 export function toDocumentFromAddress(
   slugs: LocalizedSlugs,
   target: { kind: AddressKind; slug: string; locale: Locale },
+  retired: LocalizedSlugs = [],
 ): { key: string; canonicalSlug: string } {
-  const own = slugs.find(
+  const own = [...slugs, ...retired].find(
     (entry) =>
       entry.kind === target.kind &&
       entry.locale === target.locale &&

@@ -7,6 +7,7 @@ import {
   toEnabledLocales,
   toServedRedirects,
   toServedSiteSettings,
+  toRetiredSlugs,
   toServedSlugs,
 } from './serve'
 
@@ -155,5 +156,71 @@ describe('served addresses', () => {
         [],
       ),
     ).toEqual([entry])
+  })
+})
+
+describe('retired addresses', () => {
+  function toNote(
+    key: string,
+    slug: string,
+    seoSlug: string,
+  ): SnapshotOf<'note'> {
+    return {
+      collection: 'note',
+      key,
+      fields: { slug, topic: 'ai', linkedProjectKeys: [] },
+      content: [{ locale: 'fr', title: 'T', summary: '', body: '', seoSlug }],
+    }
+  }
+
+  function toProject(key: string, seoSlug: string) {
+    return createProjectSnapshot(key, {
+      fields: { isHidden: false },
+      content: { seoSlug },
+      locale: 'en',
+    })
+  }
+
+  test('an address a live project had before is retired, once', () => {
+    const live = [toProject('bussola', 'compass')]
+    const history = [
+      toProject('bussola', 'old-compass'),
+      toProject('bussola', 'old-compass'),
+      toProject('bussola', 'compass'),
+    ]
+    expect(toRetiredSlugs(live, [], history)).toEqual([
+      { kind: 'project', key: 'bussola', locale: 'en', slug: 'old-compass' },
+    ])
+  })
+
+  test('an address that another live document holds now is not retired', () => {
+    const live = [toProject('bussola', 'compass'), toProject('faro', 'beacon')]
+    const history = [toProject('bussola', 'beacon')]
+    expect(toRetiredSlugs(live, [], history)).toEqual([])
+  })
+
+  test('an address that is now another document key is not retired', () => {
+    const live = [toProject('bussola', 'compass'), toProject('faro', '')]
+    const history = [toProject('bussola', 'faro')]
+    expect(toRetiredSlugs(live, [], history)).toEqual([])
+  })
+
+  test('a document that is no longer live has no retired addresses', () => {
+    expect(toRetiredSlugs([], [], [toProject('gone', 'old-gone')])).toEqual([])
+  })
+
+  test('a note keeps its retired address under its live slug', () => {
+    const live = [toNote('note-key', 'primo', 'first')]
+    const history = [toNote('note-key', 'vecchio', 'older')]
+    expect(toRetiredSlugs([], live, history)).toEqual([
+      { kind: 'note', key: 'primo', locale: 'fr', slug: 'older' },
+    ])
+  })
+
+  test('a malformed old address is left out', () => {
+    const live = [toProject('bussola', 'compass')]
+    expect(
+      toRetiredSlugs(live, [], [toProject('bussola', 'Bad Slug')]),
+    ).toEqual([])
   })
 })

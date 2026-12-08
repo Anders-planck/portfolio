@@ -3,6 +3,8 @@ import { type Infer, v } from 'convex/values'
 import { type Locale, LOCALES, localeValidator } from '../content/locales'
 import { LocalesRead } from '../content/localesread'
 import {
+  isSlug,
+  type LocalizedSlug,
   localizedSlugValidator,
   toUsableLocalizedSlugs,
 } from '../content/localizedslug'
@@ -162,4 +164,76 @@ export function toServedSlugs(
       slug === key ||
       !ownAddresses.some((own) => own.kind === kind && own.address === slug),
   )
+}
+
+/** The addresses a live document has right now, and the ones that are its own. */
+function toTakenAddresses(
+  projects: readonly ProjectSnapshot[],
+  notes: readonly NoteSnapshot[],
+) {
+  return [
+    ...projects
+      .filter(({ fields }) => !fields.isHidden)
+      .map(({ key }) => ({ kind: 'project', address: key })),
+    ...notes.map(({ fields }) => ({ kind: 'note', address: fields.slug })),
+    ...toServedSlugs(projects, notes).map(({ kind, slug }) => ({
+      kind,
+      address: slug,
+    })),
+  ]
+}
+
+/** What an older version of a live document held, under the live document's key. */
+function toPastEntries(
+  snapshot: ProjectSnapshot | NoteSnapshot,
+  liveKeys: ReadonlyMap<string, string>,
+): LocalizedSlug[] {
+  const liveKey = liveKeys.get(`${snapshot.collection}:${snapshot.key}`)
+  return liveKey === undefined
+    ? []
+    : toLocalizedSlugsOfSnapshot(snapshot).map((entry) => ({
+        ...entry,
+        key: liveKey,
+      }))
+}
+
+/**
+ * The addresses that live projects and notes had in earlier versions and no
+ * longer have (pure): each is served as a 301 to the document's current
+ * address, so a link that was shared never turns into a 404 when the owner
+ * renames a slug. An address is left out when it is malformed, when a live
+ * document holds it now (or it is a live document's own key), and when the
+ * document is no longer live. `history` holds the earlier versions of any
+ * documents, live ones among them.
+ */
+export function toRetiredSlugs(
+  projects: readonly ProjectSnapshot[],
+  notes: readonly NoteSnapshot[],
+  history: readonly (ProjectSnapshot | NoteSnapshot)[],
+): LocalizedSlug[] {
+  const taken = toTakenAddresses(projects, notes)
+  const liveKeys = new Map<string, string>([
+    ...projects
+      .filter(({ fields }) => !fields.isHidden)
+      .map(({ key }): [string, string] => [`project:${key}`, key]),
+    ...notes.map(({ key, fields }): [string, string] => [
+      `note:${key}`,
+      fields.slug,
+    ]),
+  ])
+  const seen = new Set<string>()
+  return history
+    .flatMap((snapshot) => toPastEntries(snapshot, liveKeys))
+    .filter((entry) => {
+      const id = `${entry.kind}:${entry.key}:${entry.locale}:${entry.slug}`
+      const isNew = !seen.has(id)
+      seen.add(id)
+      return (
+        isNew &&
+        isSlug(entry.slug) &&
+        !taken.some(
+          ({ kind, address }) => kind === entry.kind && address === entry.slug,
+        )
+      )
+    })
 }

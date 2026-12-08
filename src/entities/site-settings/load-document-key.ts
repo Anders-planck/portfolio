@@ -25,10 +25,14 @@ export async function loadDocumentKey(
   target: { kind: AddressKind; slug: string; locale: Locale },
   searchStr: string,
 ): Promise<string> {
-  const { slugs } = await queryClient
+  const { slugs, retiredSlugs } = await queryClient
     .query(siteSettingsQueryOptions(target.locale))
     .catch(() => DEFAULT_SITE_SETTINGS)
-  const { key, canonicalSlug } = toDocumentFromAddress(slugs, target)
+  const { key, canonicalSlug } = toDocumentFromAddress(
+    slugs,
+    target,
+    retiredSlugs,
+  )
   if (canonicalSlug !== target.slug) {
     // `throw: true` makes the router throw its own redirect object.
     redirect({

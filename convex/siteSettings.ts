@@ -16,7 +16,10 @@ import {
   readOgImages,
   toPublicSeo,
 } from './model/sitesettings/ogimage'
-import { readServedSlugs } from './model/sitesettings/readslugs'
+import {
+  readRetiredSlugs,
+  readServedSlugs,
+} from './model/sitesettings/readslugs'
 import {
   servedRedirectsValidator,
   servedSlugsValidator,
@@ -51,6 +54,8 @@ export const getPublished = query({
     seo: publicSeoValidator,
     /** Where a project or note has another address in a language, from its own copy. */
     slugs: servedSlugsValidator,
+    /** Addresses a project or note had before: each goes to the current one. */
+    retiredSlugs: servedSlugsValidator,
   }),
   handler: async (ctx, { locales }) => {
     const [locale] = locales
@@ -64,6 +69,7 @@ export const getPublished = query({
       ...served,
       seo: toPublicSeo(served.seo, images),
       slugs: await readServedSlugs(ctx),
+      retiredSlugs: await readRetiredSlugs(ctx),
     }
   },
 })

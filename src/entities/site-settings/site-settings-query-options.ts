@@ -31,6 +31,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     notFound: EMPTY_SEO_ENTRY,
   },
   slugs: [],
+  retiredSlugs: [],
 }
 
 /**

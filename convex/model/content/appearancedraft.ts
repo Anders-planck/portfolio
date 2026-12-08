@@ -1,7 +1,11 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { type Appearance, appearanceValidator, toAppearance } from '../appearance'
+import {
+  type Appearance,
+  appearanceValidator,
+  toAppearance,
+} from '../appearance'
 import { findAppearanceProblems } from '../appearanceproblems'
 import { EMPTY_APPEARANCE_FIELDS } from './appearancecollection'
 import type { SnapshotOf } from './snapshot'

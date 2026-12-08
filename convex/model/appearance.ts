@@ -157,7 +157,8 @@ export function toAppearance(stored: StoredAppearance): Appearance {
     motion: {
       tempo: stored.motion.tempo,
       character: stored.motion.character,
-      entryDistancePx: stored.motion.entryDistancePx ?? defaults.entryDistancePx,
+      entryDistancePx:
+        stored.motion.entryDistancePx ?? defaults.entryDistancePx,
       staggerDelayMs: stored.motion.staggerDelayMs ?? defaults.staggerDelayMs,
       lineDelayMs: stored.motion.lineDelayMs ?? defaults.lineDelayMs,
       cursor: stored.motion.cursor ?? defaults.cursor,

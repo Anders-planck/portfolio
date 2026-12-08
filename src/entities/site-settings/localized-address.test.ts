@@ -77,4 +77,30 @@ describe('localized address', () => {
       '/en/lavori/%E0%A4',
     )
   })
+
+  test('an address a document had before names it, and its canonical one is the current', () => {
+    const retired: LocalizedSlugs = [
+      { kind: 'project', key: 'bussola', locale: 'en', slug: 'old-compass' },
+    ]
+    expect(
+      toDocumentFromAddress(
+        SLUGS,
+        { kind: 'project', slug: 'old-compass', locale: 'en' },
+        retired,
+      ),
+    ).toEqual({ key: 'bussola', canonicalSlug: 'compass' })
+  })
+
+  test('a retired address in another language or kind names nothing', () => {
+    const retired: LocalizedSlugs = [
+      { kind: 'project', key: 'bussola', locale: 'en', slug: 'old-compass' },
+    ]
+    expect(
+      toDocumentFromAddress(
+        SLUGS,
+        { kind: 'note', slug: 'old-compass', locale: 'en' },
+        retired,
+      ),
+    ).toEqual({ key: 'old-compass', canonicalSlug: 'old-compass' })
+  })
 })

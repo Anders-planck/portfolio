@@ -93,6 +93,31 @@ function readServedSlugs(backend: SignedInBackend) {
 }
 
 describe('addresses per language', () => {
+  test('an address a project had before is served as retired, not dropped', async () => {
+    const backend = await createSeededBackend()
+    for (const seoSlug of ['compass', 'kompass']) {
+      const { revision } = await saveProjectSlug(
+        backend,
+        'bussola',
+        'en',
+        seoSlug,
+      )
+      await publishDocuments(backend, [
+        { collection: 'project', key: 'bussola', revision },
+      ])
+    }
+
+    const served = await backend.query(api.siteSettings.getPublished, {
+      locales: ['en'],
+    })
+    expect(served.slugs).toEqual([
+      { kind: 'project', key: 'bussola', locale: 'en', slug: 'kompass' },
+    ])
+    expect(served.retiredSlugs).toEqual([
+      { kind: 'project', key: 'bussola', locale: 'en', slug: 'compass' },
+    ])
+  })
+
   test('a project is served at the slug its copy holds, and the sitemap follows', async () => {
     const backend = await createSeededBackend()
     expect(await readServedSlugs(backend)).toEqual([])
