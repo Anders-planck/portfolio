@@ -27,8 +27,6 @@ export const CMS_THEME_MESSAGES = {
   fontsHint:
     'Astryx non carica i font: il sito li carica da Google Fonts, con display=swap.',
   fontLabels: { text: 'Titoli e testo', code: 'Codice' },
-  textFonts: ['Figtree', 'Inter', 'Space Grotesk'],
-  codeFonts: ['SF Mono', 'JetBrains Mono'],
   shapeSection: 'Forma e modalità',
   radius: 'Moltiplicatore dei raggi',
   radiusHint: '0 = angoli netti, 1 = quelli del tema, 3 = molto arrotondati.',

@@ -11,6 +11,7 @@ import type {
   AppearanceLimits,
   ThemeFields,
 } from '../../entities/appearance/appearance-draft'
+import { FONT_CHOICES } from '../../entities/appearance/to-fonts-href'
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { RangeField } from '../../shared/cms-page/range-field'
@@ -64,8 +65,9 @@ function ScaleCard({ theme, limits, edit }: CardProps) {
 }
 
 /** The listed families, plus the saved one when it is not among them. */
-function toFontOptions(listed: readonly string[], saved: string) {
-  return (listed.includes(saved) ? listed : [saved, ...listed]).map(
+function toFontOptions(listed: readonly { family: string }[], saved: string) {
+  const families = listed.map(({ family }) => family)
+  return (families.includes(saved) ? families : [saved, ...families]).map(
     (family) => ({ value: family, label: family }),
   )
 }
@@ -83,7 +85,7 @@ function FontsCard({
         <Selector
           label={COPY.fontLabels.text}
           value={fonts.heading}
-          options={toFontOptions(COPY.textFonts, fonts.heading)}
+          options={toFontOptions(FONT_CHOICES.text, fonts.heading)}
           onChange={(family) => {
             onChange({ heading: family, body: family })
           }}
@@ -91,7 +93,7 @@ function FontsCard({
         <Selector
           label={COPY.fontLabels.code}
           value={fonts.code}
-          options={toFontOptions(COPY.codeFonts, fonts.code)}
+          options={toFontOptions(FONT_CHOICES.code, fonts.code)}
           onChange={(family) => {
             onChange({ code: family })
           }}

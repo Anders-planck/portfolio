@@ -2,6 +2,7 @@ import { Grid } from '@astryxdesign/core/Grid'
 import { Text } from '@astryxdesign/core/Text'
 import { defineTheme, Theme } from '@astryxdesign/core/theme'
 import { VStack } from '@astryxdesign/core/VStack'
+import { useMemo } from 'react'
 
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { portfolioTheme } from '../../themes/portfolio/portfolioTheme'
@@ -42,11 +43,15 @@ export function ScalePreview({
   basePx: number
   ratio: number
 }) {
-  const theme = defineTheme({
-    extends: portfolioTheme,
-    name: portfolioTheme.name,
-    typography: { scale: { base: basePx, ratio } },
-  })
+  const theme = useMemo(
+    () =>
+      defineTheme({
+        extends: portfolioTheme,
+        name: portfolioTheme.name,
+        typography: { scale: { base: basePx, ratio } },
+      }),
+    [basePx, ratio],
+  )
   return (
     <VStack gap={2}>
       <Theme theme={theme}>

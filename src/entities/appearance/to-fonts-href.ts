@@ -1,10 +1,21 @@
-/** The families Google Fonts serves; any other family is the system's. */
-const GOOGLE_FAMILIES = new Set([
-  'Figtree',
-  'Inter',
-  'Space Grotesk',
-  'JetBrains Mono',
-])
+/** The families the theme editor offers, from Google Fonts or the system's. */
+export const FONT_CHOICES = {
+  text: [
+    { family: 'Figtree', isGoogle: true },
+    { family: 'Inter', isGoogle: true },
+    { family: 'Space Grotesk', isGoogle: true },
+  ],
+  code: [
+    { family: 'SF Mono', isGoogle: false },
+    { family: 'JetBrains Mono', isGoogle: true },
+  ],
+} as const
+
+const GOOGLE_FAMILIES = new Set<string>(
+  [...FONT_CHOICES.text, ...FONT_CHOICES.code]
+    .filter(({ isGoogle }) => isGoogle)
+    .map(({ family }) => family),
+)
 
 const WEIGHTS = '400;500;600;700'
 
