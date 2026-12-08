@@ -53,7 +53,7 @@ export const TRANSLATIONS_MESSAGES = {
     markAllReviewed: 'Segna tutto come rivisto',
     saved: 'Salvato',
     saveFailed: 'Non salvato: riprova.',
-    stale: 'Il contenuto è cambiato altrove: ricarico i testi, riprova.',
+    stale: 'Il contenuto è cambiato altrove: riprova a salvare.',
     refused: 'Questo testo non si può più tradurre da qui.',
   },
   glossary: {

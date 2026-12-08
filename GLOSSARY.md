@@ -26,6 +26,8 @@ Domain words for the portfolio and its CMS. Code identifiers use the English ter
 | Rule | regola | A publish check with severity block or warn. Runs in the CMS and again on the server at publish. |
 | Reserved term | termine riservato | A word that must never appear in public content (employer product details). Stored hashed, never readable back. |
 | AI suggestion | proposta AI | A change proposed by the assistant for one field in one locale. States: running · ready · accepted · rejected · failed · cancelled. Never applied without the owner. |
+| Translation state | stato della traduzione | Per field and locale: missing (manca) · to review (da rivedere: nobody has read it against the Italian, or it was edited since) · stale (da aggiornare: the Italian changed after the review) · reviewed (rivista). Only the owner marks a text reviewed. Fallback to another locale is always field by field. |
+| Glossary | glossario | The site's words a translation keeps as they are or renames per locale. The assistant reads it before translating. |
 | Media | media | An image or file the owner uploaded to R2 (the CV is one). Documents point at it by id; it is live data, not released. |
 | Alt text | testo alternativo | What a screen reader says for an image, one per locale. Required in every locale that shows the image (publish rule); never blank. |
 | Theme | tema | The look the owner can change without a deploy: type scale, fonts, corner radius, colour mode. Published like content. |

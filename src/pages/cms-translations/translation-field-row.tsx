@@ -71,6 +71,12 @@ export function TranslationFieldRow({
   onMarkReviewed,
 }: TranslationFieldRowProps) {
   const [draft, setDraft] = useState(row.text)
+  // A text that changed elsewhere (or was just saved) replaces the draft.
+  const [seenText, setSeenText] = useState(row.text)
+  if (row.text !== seenText) {
+    setSeenText(row.text)
+    setDraft(row.text)
+  }
   const [saveState, setSaveState] = useState<FieldSaveState>({ kind: 'idle' })
   const takeRefusal = useBackendRefusal()
 

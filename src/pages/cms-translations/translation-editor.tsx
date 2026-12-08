@@ -49,7 +49,7 @@ export function TranslationEditor({
           />
           {rows.map((row) => (
             <TranslationFieldRow
-              key={`${row.field}:${row.text}`}
+              key={row.field}
               row={row}
               language={language}
               onSaveText={onSaveText}
