@@ -28,6 +28,7 @@ import type * as model_content_limits from "../model/content/limits.js";
 import type * as model_content_liveviolations from "../model/content/liveviolations.js";
 import type * as model_content_localeedit from "../model/content/localeedit.js";
 import type * as model_content_locales from "../model/content/locales.js";
+import type * as model_content_localesread from "../model/content/localesread.js";
 import type * as model_content_mediarule from "../model/content/mediarule.js";
 import type * as model_content_milestone from "../model/content/milestone.js";
 import type * as model_content_milestonedraft from "../model/content/milestonedraft.js";
@@ -147,6 +148,17 @@ import type * as model_rules_overview from "../model/rules/overview.js";
 import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
 import type * as model_sessions from "../model/sessions.js";
+import type * as model_translations_document from "../model/translations/document.js";
+import type * as model_translations_fields from "../model/translations/fields.js";
+import type * as model_translations_glossary from "../model/translations/glossary.js";
+import type * as model_translations_marks from "../model/translations/marks.js";
+import type * as model_translations_overview from "../model/translations/overview.js";
+import type * as model_translations_rows from "../model/translations/rows.js";
+import type * as model_translations_save from "../model/translations/save.js";
+import type * as model_translations_status from "../model/translations/status.js";
+import type * as model_translations_tables from "../model/translations/tables.js";
+import type * as model_translations_textpath from "../model/translations/textpath.js";
+import type * as model_translations_translationedit from "../model/translations/translationedit.js";
 import type * as model_users from "../model/users.js";
 import type * as notes from "../notes.js";
 import type * as percorso from "../percorso.js";
@@ -154,6 +166,7 @@ import type * as projects from "../projects.js";
 import type * as rules from "../rules.js";
 import type * as seed from "../seed.js";
 import type * as sessions from "../sessions.js";
+import type * as translations from "../translations.js";
 import type * as users from "../users.js";
 
 import type {
@@ -183,6 +196,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/liveviolations": typeof model_content_liveviolations;
   "model/content/localeedit": typeof model_content_localeedit;
   "model/content/locales": typeof model_content_locales;
+  "model/content/localesread": typeof model_content_localesread;
   "model/content/mediarule": typeof model_content_mediarule;
   "model/content/milestone": typeof model_content_milestone;
   "model/content/milestonedraft": typeof model_content_milestonedraft;
@@ -302,6 +316,17 @@ declare const fullApi: ApiFromModules<{
   "model/rules/settings": typeof model_rules_settings;
   "model/secret": typeof model_secret;
   "model/sessions": typeof model_sessions;
+  "model/translations/document": typeof model_translations_document;
+  "model/translations/fields": typeof model_translations_fields;
+  "model/translations/glossary": typeof model_translations_glossary;
+  "model/translations/marks": typeof model_translations_marks;
+  "model/translations/overview": typeof model_translations_overview;
+  "model/translations/rows": typeof model_translations_rows;
+  "model/translations/save": typeof model_translations_save;
+  "model/translations/status": typeof model_translations_status;
+  "model/translations/tables": typeof model_translations_tables;
+  "model/translations/textpath": typeof model_translations_textpath;
+  "model/translations/translationedit": typeof model_translations_translationedit;
   "model/users": typeof model_users;
   notes: typeof notes;
   percorso: typeof percorso;
@@ -309,6 +334,7 @@ declare const fullApi: ApiFromModules<{
   rules: typeof rules;
   seed: typeof seed;
   sessions: typeof sessions;
+  translations: typeof translations;
   users: typeof users;
 }>;
 

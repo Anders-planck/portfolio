@@ -34,6 +34,7 @@ import { NOTES_TABLES } from './model/notes/tables'
 import { RESERVED_TABLES } from './model/reserved/tables'
 import { RULE_SETTINGS_TABLES } from './model/rules/settings'
 import { userFieldsValidator } from './model/users'
+import { TRANSLATION_TABLES } from './model/translations/tables'
 
 export default defineSchema({
   // One row: the published theme and motion params (ADR 0010). A stand-in
@@ -159,4 +160,7 @@ export default defineSchema({
 
   // The owner's choices for the configurable publish checks (Regole).
   ...RULE_SETTINGS_TABLES,
+
+  // Translation marks and the glossary (ticket 13).
+  ...TRANSLATION_TABLES,
 })

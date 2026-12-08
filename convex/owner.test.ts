@@ -116,11 +116,34 @@ function callEveryCmsFunction(
     caller.mutation(api.rules.addTerm, { term: 'zorpwidget' }),
     caller.mutation(api.rules.removeTerm, { term: 'zorpwidget' }),
     caller.query(api.rules.listLiveViolations, {}),
+    caller.query(api.translations.getOverview, {}),
+    caller.query(api.translations.getDocument, {
+      document: PROFILE,
+      locale: 'en',
+    }),
+    caller.mutation(api.translations.saveText, {
+      document: PROFILE,
+      locale: 'en',
+      field: 'subtitle',
+      text: 'Draft',
+      revision: 1,
+    }),
+    caller.mutation(api.translations.markReviewed, {
+      document: PROFILE,
+      locale: 'en',
+      fields: ['subtitle'],
+    }),
+    caller.query(api.translations.listGlossaryTerms, {}),
+    caller.mutation(api.translations.saveGlossaryEntry, {
+      term: 'diff',
+      rule: { kind: 'keep' },
+    }),
+    caller.mutation(api.translations.removeGlossaryEntry, { term: 'diff' }),
   ]
 }
 
 /** How many CMS functions `callEveryCmsFunction` calls. */
-const CMS_FUNCTION_COUNT = 31
+const CMS_FUNCTION_COUNT = 38
 
 /** A backend with a published release and an image, and the owner’s session on it. */
 async function createBackendWithExistingRecords() {
