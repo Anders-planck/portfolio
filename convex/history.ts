@@ -1,8 +1,14 @@
 import { v } from 'convex/values'
 
-import { mutation, query } from './_generated/server'
+import { internal } from './_generated/api'
+import { internalMutation, mutation, query } from './_generated/server'
 import { documentRefValidator } from './model/content/snapshot'
 import { requireOwner } from './model/owner'
+import {
+  backfillTotalValidator,
+  backfillVersionedDocumentsPage,
+  DEFAULT_BACKFILL_PAGE_SIZE,
+} from './model/publishing/backfill'
 import {
   MAX_VERSIONS_ASKED,
   MAX_VERSIONS_LISTED,
@@ -26,6 +32,37 @@ import {
 function toVersionLimit(limit: number | undefined) {
   return Math.min(Math.max(limit ?? MAX_VERSIONS_LISTED, 1), MAX_VERSIONS_ASKED)
 }
+
+/**
+ * One-time backfill of Cronologia's document rows for versions written
+ * before the table existed (run it once per deployment, see OWNER-STEPS.md):
+ * `bunx convex run history:backfillVersionedDocuments`. It chains itself
+ * page by page, and can be run again.
+ */
+export const backfillVersionedDocuments = internalMutation({
+  args: {
+    cursor: v.optional(v.string()),
+    totals: v.optional(v.array(backfillTotalValidator)),
+    pageSize: v.optional(v.number()),
+  },
+  returns: v.null(),
+  handler: async (ctx, { cursor, totals, pageSize }) => {
+    const size = pageSize ?? DEFAULT_BACKFILL_PAGE_SIZE
+    const step = await backfillVersionedDocumentsPage(ctx, {
+      cursor: cursor ?? null,
+      totals: totals ?? [],
+      pageSize: size,
+    })
+    if (step.kind === 'next') {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.history.backfillVersionedDocuments,
+        { cursor: step.cursor, totals: step.totals, pageSize: size },
+      )
+    }
+    return null
+  },
+})
 
 export const listDocuments = query({
   args: {},

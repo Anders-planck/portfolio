@@ -57,3 +57,5 @@ The five storage values are all-or-none: with only some set, Media refuses to lo
 - **`RESERVED_TERMS_SALT` (set on the cloud dev deployment by the parent session).** Each deployment gets its own random value of at least 32 bytes (production with its deployment); the owner then enters the reserved terms in Regole on that deployment, since the stored hashes depend on the salt.
 
 - Convex production deployment and deploy key; production GitHub OAuth app; production R2 token and `IMAGE_TRANSFORM_ORIGIN`; Convex env vars (`docs/redesign/PLAN.md` → Environments and secrets); DNS cutover. Each gets its wizard in the ticket that needs it.
+
+- **Cronologia backfill (ticket 15b, once per deployment that already has versions).** Versions written before ticket 15b have no row in `versionedDocuments`, so Cronologia would not list their documents. After pushing the new functions, run `bunx convex run history:backfillVersionedDocuments` against that deployment (the parent session can run it; nothing to enter). It reads the versions a page at a time, chains itself, and rewrites each document row with exact values, so running it again changes nothing.

@@ -142,6 +142,7 @@ import type * as model_projects_read from "../model/projects/read.js";
 import type * as model_projects_seed from "../model/projects/seed.js";
 import type * as model_projects_stablejson from "../model/projects/stablejson.js";
 import type * as model_projects_view from "../model/projects/view.js";
+import type * as model_publishing_backfill from "../model/publishing/backfill.js";
 import type * as model_publishing_diff from "../model/publishing/diff.js";
 import type * as model_publishing_droplocales from "../model/publishing/droplocales.js";
 import type * as model_publishing_history from "../model/publishing/history.js";
@@ -334,6 +335,7 @@ declare const fullApi: ApiFromModules<{
   "model/projects/seed": typeof model_projects_seed;
   "model/projects/stablejson": typeof model_projects_stablejson;
   "model/projects/view": typeof model_projects_view;
+  "model/publishing/backfill": typeof model_publishing_backfill;
   "model/publishing/diff": typeof model_publishing_diff;
   "model/publishing/droplocales": typeof model_publishing_droplocales;
   "model/publishing/history": typeof model_publishing_history;
