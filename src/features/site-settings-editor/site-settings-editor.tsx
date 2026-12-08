@@ -68,8 +68,12 @@ export function SiteSettingsEditor({
         <>
           <LanguagesEditor
             locales={fields.locales}
+            keepsPage={fields.keepsPageOnLanguageSwitch}
             onChange={(locales) => {
               editFields({ locales })
+            }}
+            onKeepsPageChange={(keepsPageOnLanguageSwitch) => {
+              editFields({ keepsPageOnLanguageSwitch })
             }}
           />
           <RedirectsEditor

@@ -15,10 +15,15 @@ const OPTIONAL_LOCALES = ['en', 'fr', 'de'] as const
  */
 export function LanguagesEditor({
   locales,
+  keepsPage,
   onChange,
+  onKeepsPageChange,
 }: {
   locales: SiteSettingsFields['locales']
+  /** Whether the language menu keeps the reader on the same page. */
+  keepsPage: boolean
   onChange: (locales: SiteSettingsFields['locales']) => void
+  onKeepsPageChange: (keepsPage: boolean) => void
 }) {
   return (
     <CmsCard title={COPY.localesSection}>
@@ -36,6 +41,13 @@ export function LanguagesEditor({
           }}
         />
       ))}
+      <Switch
+        label={COPY.keepsPageOnSwitch}
+        value={keepsPage}
+        onChange={(isOn) => {
+          onKeepsPageChange(isOn)
+        }}
+      />
     </CmsCard>
   )
 }

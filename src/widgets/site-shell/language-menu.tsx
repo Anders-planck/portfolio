@@ -10,7 +10,11 @@ import { useLocation, useNavigate } from '@tanstack/react-router'
 import { toPathnameOfPageInLocale } from '../../entities/site-settings/localized-address'
 import { useSiteSettings } from '../../entities/site-settings/use-site-settings'
 import { astryxCatalogQueryOptions } from '../../shared/i18n/astryx-catalog-query-options'
-import { isLocale, type Locale } from '../../shared/i18n/locale'
+import {
+  isLocale,
+  type Locale,
+  toPathnameInLocale,
+} from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -35,7 +39,7 @@ export function LanguageMenu() {
   const location = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { enabledLocales, slugs } = useSiteSettings()
+  const { enabledLocales, slugs, keepsPageOnLanguageSwitch } = useSiteSettings()
 
   const prefetchOtherLocales = (isOpen: boolean) => {
     if (!isOpen) {
@@ -53,6 +57,10 @@ export function LanguageMenu() {
 
   const openLocale = (value: string) => {
     if (!isLocale(value) || value === locale) {
+      return
+    }
+    if (!keepsPageOnLanguageSwitch) {
+      void navigate({ href: toPathnameInLocale('/', value) })
       return
     }
     // Query and anchor stay; a project or note takes its address in `value`.

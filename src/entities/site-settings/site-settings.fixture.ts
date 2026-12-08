@@ -14,6 +14,7 @@ export const SITE_SETTINGS_FIELDS: SiteSettingsFields = {
     { section: 'careerPath', isVisible: false },
   ],
   isCvButtonVisible: true,
+  keepsPageOnLanguageSwitch: true,
   locales: { en: true, fr: false, de: false },
   redirects: [],
 }

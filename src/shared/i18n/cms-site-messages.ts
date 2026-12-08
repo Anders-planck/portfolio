@@ -140,6 +140,7 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
     'L’italiano è la lingua principale e resta sempre accesa. Una lingua spenta dà 404 e sparisce dal menu, da hreflang e dalla sitemap.',
   localeItalian: 'IT · principale',
   localeSwitch: (name: string) => `${name} attiva`,
+  keepsPageOnSwitch: 'Cambiando lingua resta sulla stessa pagina',
   seoSection: 'SEO per pagina',
   seoHint:
     'Titolo e descrizione sono nella lingua scelta in alto; se manca, vale quella di riserva, campo per campo. Per Progetto e Nota usa {title} al posto del titolo del documento.',

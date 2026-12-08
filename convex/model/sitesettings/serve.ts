@@ -39,6 +39,8 @@ export const servedSiteSettingsValidator = v.object({
   /** The visible sections of the menu, in order. */
   menu: v.array(siteSectionValidator),
   isCvButtonVisible: v.boolean(),
+  /** Whether the language menu keeps the reader on the same page. */
+  keepsPageOnLanguageSwitch: v.boolean(),
   /** The locales served; Italian is always one. */
   enabledLocales: v.array(localeValidator),
   seo: v.object({
@@ -110,6 +112,7 @@ export function toServedSiteSettings(
       .filter(({ isVisible }) => isVisible)
       .map(({ section }) => section),
     isCvButtonVisible: fields.isCvButtonVisible,
+    keepsPageOnLanguageSwitch: fields.keepsPageOnLanguageSwitch,
     enabledLocales: toEnabledLocales(fields.locales),
     seo: {
       home: toEntry('home'),

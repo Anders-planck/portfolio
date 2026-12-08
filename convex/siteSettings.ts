@@ -46,6 +46,7 @@ export const getPublished = query({
   returns: v.object({
     menu: v.array(siteSectionValidator),
     isCvButtonVisible: v.boolean(),
+    keepsPageOnLanguageSwitch: v.boolean(),
     enabledLocales: v.array(localeValidator),
     seo: publicSeoValidator,
     /** Where a project or note has another address in a language, from its own copy. */

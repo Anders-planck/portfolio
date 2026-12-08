@@ -49,6 +49,11 @@ export const siteSettingsFieldsValidator = v.object({
     de: v.boolean(),
   }),
   redirects: v.array(siteRedirectValidator),
+  /**
+   * Whether the language menu keeps the reader on the same page (the
+   * default) or takes them to the home page of the language.
+   */
+  keepsPageOnLanguageSwitch: v.boolean(),
 })
 export type SiteSettingsFields = Infer<typeof siteSettingsFieldsValidator>
 
@@ -61,6 +66,8 @@ export type SiteSettingsFields = Infer<typeof siteSettingsFieldsValidator>
  */
 export const storedSiteSettingsFieldsValidator = v.object({
   ...siteSettingsFieldsValidator.fields,
+  /** Absent on rows saved before the setting: it reads as on. */
+  keepsPageOnLanguageSwitch: v.optional(v.boolean()),
   localizedSlugs: v.optional(v.array(localizedSlugValidator)),
 })
 export type StoredSiteSettingsFields = Infer<
@@ -72,7 +79,13 @@ export function toSiteSettingsFields(
   stored: StoredSiteSettingsFields,
 ): SiteSettingsFields {
   const { menu, isCvButtonVisible, locales, redirects } = stored
-  return { menu, isCvButtonVisible, locales, redirects }
+  return {
+    menu,
+    isCvButtonVisible,
+    locales,
+    redirects,
+    keepsPageOnLanguageSwitch: stored.keepsPageOnLanguageSwitch ?? true,
+  }
 }
 
 /** The pages with SEO of their own; `project` and `note` are templates. */
@@ -143,6 +156,7 @@ export const EMPTY_SEO_ENTRY: SeoEntry = {
 export const EMPTY_SITE_SETTINGS_FIELDS: SiteSettingsFields = {
   menu: SITE_SECTIONS.map((section) => ({ section, isVisible: true })),
   isCvButtonVisible: true,
+  keepsPageOnLanguageSwitch: true,
   locales: { en: true, fr: true, de: true },
   redirects: [],
 }

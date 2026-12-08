@@ -10,7 +10,15 @@ const LOCALES = { en: true, fr: false, de: false }
 
 function renderLanguages() {
   const onChange = vi.fn()
-  render(<LanguagesEditor locales={LOCALES} onChange={onChange} />)
+  const onKeepsPageChange = vi.fn()
+  render(
+    <LanguagesEditor
+      locales={LOCALES}
+      keepsPage
+      onChange={onChange}
+      onKeepsPageChange={onKeepsPageChange}
+    />,
+  )
   return onChange
 }
 
@@ -25,7 +33,7 @@ test('Italian is the main language and has no switch', () => {
   renderLanguages()
 
   expect(screen.getByText('IT · principale')).toBeDefined()
-  expect(screen.getAllByRole('switch')).toHaveLength(3)
+  expect(screen.getAllByRole('switch')).toHaveLength(4)
 })
 
 test('each optional language shows whether it is on', () => {
@@ -49,4 +57,20 @@ test('turning a language off leaves the others as they are', () => {
   fireEvent.click(languageSwitch('English attiva'))
 
   expect(onChange).toHaveBeenCalledWith({ en: false, fr: false, de: false })
+})
+
+test('the page-keeping switch hands its new value over', () => {
+  const onKeepsPageChange = vi.fn()
+  render(
+    <LanguagesEditor
+      locales={LOCALES}
+      keepsPage
+      onChange={vi.fn()}
+      onKeepsPageChange={onKeepsPageChange}
+    />,
+  )
+
+  fireEvent.click(languageSwitch('Cambiando lingua resta sulla stessa pagina'))
+
+  expect(onKeepsPageChange).toHaveBeenCalledWith(false)
 })

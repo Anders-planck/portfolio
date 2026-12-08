@@ -19,6 +19,7 @@ const EMPTY_SEO_ENTRY: SeoEntry = { title: '', description: '', ogImage: null }
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   menu: ['projects', 'notes', 'careerPath'],
   isCvButtonVisible: true,
+  keepsPageOnLanguageSwitch: true,
   enabledLocales: ['it', 'en', 'fr', 'de'],
   seo: {
     home: EMPTY_SEO_ENTRY,
