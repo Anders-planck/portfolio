@@ -55,9 +55,9 @@ test('Tema opens on the saved theme, with when it was saved', () => {
     screen.getByRole('heading', { level: 1, name: 'Tema e tipografia' }),
   ).toBeDefined()
   expect(screen.getByText('Salvato · 09:05')).toBeDefined()
-  expect(screen.getByLabelText<HTMLInputElement>('Titoli').value).toBe(
-    'Figtree',
-  )
+  expect(
+    screen.getByRole('combobox', { name: 'Titoli e testo' }).textContent,
+  ).toContain('Figtree')
 })
 
 test('while the draft loads the page says so', () => {
@@ -77,5 +77,5 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
   })
 
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
-  expect(screen.queryByLabelText('Titoli')).toBeNull()
+  expect(screen.queryByRole('combobox', { name: 'Titoli e testo' })).toBeNull()
 })

@@ -22,7 +22,7 @@ export function CmsPageHeader({
         <Heading level={1} weight="bold">
           {title}
         </Heading>
-        <Text type="supporting" as="p">
+        <Text color="secondary" as="p">
           {description}
         </Text>
       </VStack>

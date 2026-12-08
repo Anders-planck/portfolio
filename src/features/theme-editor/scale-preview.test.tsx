@@ -15,10 +15,10 @@ test('one row per step, each with its size and what it is used for', () => {
   expect(screen.getByText('Etichette')).toBeDefined()
 })
 
-test('a sample is set in the size of its step', () => {
+test('a sample takes its size from the theme, not from an inline style', () => {
   render(<ScalePreview basePx={16} ratio={1.25} />)
 
-  expect(screen.getByText('Titoli di sezione').style.fontSize).toBe('3.052rem')
+  expect(screen.getByText('Titoli di sezione').getAttribute('style')).toBeNull()
 })
 
 test('the note says the CMS keeps the Astryx default scale', () => {

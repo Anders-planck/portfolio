@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { defaultThemeSlug, themes } from '../../astryx-themes'
 import { toHtmlDataThemeFromMode } from '../../entities/appearance/appearance'
+import { toFontsHref } from '../../entities/appearance/to-fonts-href'
 import { useAppearance } from '../../entities/appearance/use-appearance'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { isCmsPathname } from '../../shared/router/is-cms-pathname'
@@ -18,7 +19,8 @@ const SITE_THEME = themes[defaultThemeSlug]
  */
 export function SiteDocument({ children }: { children: ReactNode }) {
   const { appearance, css } = useAppearance()
-  const { mode } = appearance.theme
+  const { mode, fonts } = appearance.theme
+  const fontsHref = toFontsHref(fonts)
   const locale = useLocale()
   const { pathname } = useLocation()
   return (
@@ -30,6 +32,9 @@ export function SiteDocument({ children }: { children: ReactNode }) {
     >
       <head>
         <HeadContent />
+        {fontsHref === undefined ? null : (
+          <link rel="stylesheet" href={fontsHref} />
+        )}
         {/* After the built theme stylesheet, so the params win by order. */}
         {css === undefined ? null : (
           <style data-appearance="" dangerouslySetInnerHTML={{ __html: css }} />

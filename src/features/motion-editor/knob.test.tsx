@@ -18,7 +18,7 @@ test('a knob shows its label and its value in the unit it formats', () => {
     />,
   )
 
-  expect(screen.getByText('Distanza')).toBeDefined()
+  expect(screen.getByRole('slider', { name: 'Distanza' })).toBeDefined()
   expect(screen.getByText('28px')).toBeDefined()
   expect(screen.getByRole('slider').getAttribute('aria-valuemax')).toBe('60')
 })

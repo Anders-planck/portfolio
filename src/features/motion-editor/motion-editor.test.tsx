@@ -28,7 +28,7 @@ function pressKey(slider: string, key: string) {
   fireEvent.keyDown(screen.getByRole('slider', { name: slider }), { key })
 }
 
-test('the editor shows its four cards', () => {
+test('the editor shows its five cards', () => {
   renderEditor()
 
   const titles = screen
@@ -39,7 +39,19 @@ test('the editor shows its four cards', () => {
     'Ingressi',
     'Cursore',
     'Magnetico e inclinazione',
+    'Accessibilità',
   ])
+})
+
+test('the accessibility rules are text: they always apply, so no switch', () => {
+  renderEditor()
+
+  expect(screen.getByText('Rispetta «riduci movimento»')).toBeDefined()
+  expect(
+    screen.getByText('Su touch niente cursore personalizzato'),
+  ).toBeDefined()
+  expect(screen.getAllByText('Sempre attivo', { exact: false })).toHaveLength(2)
+  expect(screen.queryByRole('switch', { name: /riduci movimento/ })).toBeNull()
 })
 
 test('the editor opens on the saved values', () => {

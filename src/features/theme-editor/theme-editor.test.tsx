@@ -35,12 +35,9 @@ function renderEditor() {
 test('the editor opens on the saved theme', () => {
   renderEditor()
 
-  expect(screen.getByLabelText<HTMLInputElement>('Titoli').value).toBe(
-    'Figtree',
-  )
-  expect(screen.getByLabelText<HTMLInputElement>('Codice').value).toBe(
-    'ui-monospace',
-  )
+  expect(
+    screen.getByRole('combobox', { name: 'Titoli e testo' }).textContent,
+  ).toContain('Figtree')
   expect(screen.getByText('16px')).toBeDefined()
 })
 
@@ -58,27 +55,44 @@ test('the editor shows the theme cards and the project colours', () => {
   ])
 })
 
-test('typing a font hands over the whole theme with only that role changed', () => {
+async function choose(name: string, option: string) {
+  fireEvent.click(screen.getByRole('combobox', { name }))
+  // The open list renders each option twice in happy-dom: any one will do.
+  const [first] = await screen.findAllByRole('option', { name: option })
+  if (first === undefined) {
+    throw new Error(`No option ${option}`)
+  }
+  fireEvent.click(first)
+}
+
+test('choosing the headings and text font sets both roles', async () => {
   const onChange = renderEditor()
 
-  fireEvent.change(screen.getByLabelText('Testo'), {
-    target: { value: 'Inter' },
-  })
+  await choose('Titoli e testo', 'Inter')
 
   expect(onChange).toHaveBeenCalledWith({
     ...THEME,
-    fonts: { ...THEME.fonts, body: 'Inter' },
+    fonts: { ...THEME.fonts, heading: 'Inter', body: 'Inter' },
   })
 })
 
-test('the font input keeps what was typed', () => {
+test('choosing the code font sets only that role', async () => {
+  const onChange = renderEditor()
+
+  await choose('Codice', 'JetBrains Mono')
+
+  expect(onChange).toHaveBeenCalledWith({
+    ...THEME,
+    fonts: { ...THEME.fonts, code: 'JetBrains Mono' },
+  })
+})
+
+test('a saved font outside the lists stays selectable', () => {
   renderEditor()
 
-  fireEvent.change(screen.getByLabelText('Testo'), {
-    target: { value: 'Inter' },
-  })
-
-  expect(screen.getByLabelText<HTMLInputElement>('Testo').value).toBe('Inter')
+  expect(
+    screen.getByRole('combobox', { name: 'Codice' }).textContent,
+  ).toContain('ui-monospace')
 })
 
 test('choosing a mode hands over the theme in that mode', () => {

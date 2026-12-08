@@ -3,6 +3,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
@@ -178,6 +179,22 @@ function MagnetCard({ motion, limits, edit }: SectionProps) {
   )
 }
 
+/** The rules that always apply: text, not switches (resolution 18). */
+function AccessibilityCard() {
+  return (
+    <CmsCard title={COPY.accessibilitySection}>
+      {COPY.accessibilityRules.map(({ title, note }) => (
+        <VStack key={title} gap={0}>
+          <Text weight="bold">{title}</Text>
+          <Text type="supporting" as="p">
+            {note}
+          </Text>
+        </VStack>
+      ))}
+    </CmsCard>
+  )
+}
+
 /**
  * Animazioni e cursore (cms-animazioni): tempo and character (the Astryx
  * knobs), the entrances, the cursor, and the magnet and tilt. It owns the
@@ -214,6 +231,7 @@ export function MotionEditor({
         <>
           <CursorCard {...section} />
           <MagnetCard {...section} />
+          <AccessibilityCard />
         </>
       }
     />

@@ -28,10 +28,10 @@ async function setSlider(
   }
 }
 
-async function setText(page: Page, label: string, value: string) {
-  const field = page.getByLabel(label, { exact: true })
-  await field.fill(value)
-  await field.press('Tab')
+/** Picks a family in a font selector. */
+async function setFont(page: Page, label: string, family: string) {
+  await page.getByRole('combobox', { name: label }).click()
+  await page.getByRole('option', { name: family, exact: true }).click()
 }
 
 /** Publishes the draft on screen and waits for the answer. */
@@ -58,7 +58,7 @@ async function publishTheme(
   ).toBeVisible()
   await setSlider(page, 'Base', theme.base, 1)
   await setSlider(page, 'Rapporto', theme.ratio, 0.01)
-  await setText(page, 'Titoli', theme.heading)
+  await setFont(page, 'Titoli e testo', theme.heading)
   await setSlider(page, 'Moltiplicatore dei raggi', theme.radius, 0.1)
   await page.getByRole('radio', { name: theme.mode }).click()
   await publish(page)
@@ -102,7 +102,7 @@ function readRenderedAppearance(page: Page) {
 const DARK_THEME = {
   base: 20,
   ratio: 1.35,
-  heading: 'Georgia',
+  heading: 'Inter',
   radius: 2,
   mode: 'Scuro',
 } as const
@@ -122,7 +122,7 @@ test('the theme the owner publishes reaches the server-rendered HTML', async ({
   await publishTheme(ownerPage, DARK_THEME)
   const html = await (await request.get('/')).text()
   expect(html).toMatch(/<html[^>]* data-theme="dark"/)
-  expect(html).toContain('--font-family-heading: Georgia, ')
+  expect(html).toContain('--font-family-heading: Inter, ')
   // The params' stylesheet comes after the built theme's.
   const head = html.slice(0, html.indexOf('</head>'))
   expect(head.indexOf('<style data-appearance')).toBeGreaterThan(
@@ -158,7 +158,7 @@ test('the first paint already has the params, and hydration keeps them', async (
   await noJs.close()
   expect(firstPaint).toMatchObject({
     colorScheme: 'dark',
-    headingFont: 'Georgia',
+    headingFont: 'Inter',
     tempo: '1.5',
   })
 
@@ -177,21 +177,6 @@ test('the first paint already has the params, and hydration keeps them', async (
   expect(await readRenderedAppearance(page)).toEqual(firstPaint)
   expect(errors).toEqual([])
   await context.close()
-})
-
-test('a font that could break out of the CSS saves but blocks the publish', async ({
-  ownerPage,
-  request,
-}) => {
-  await ownerPage.goto('/cms/tema')
-  await setText(ownerPage, 'Titoli', 'Georgia; } body { display: none')
-  await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
-  await expect(
-    ownerPage.getByText('Pubblicazione bloccata dai controlli'),
-  ).toBeVisible()
-  const html = await (await request.get('/')).text()
-  expect(html).not.toContain('display: none')
-  expect(html).toContain('--font-family-heading: Georgia, ')
 })
 
 test('a publish restyles an open page without a reload, and the defaults come back', async ({

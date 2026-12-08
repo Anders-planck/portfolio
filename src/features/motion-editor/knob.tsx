@@ -1,4 +1,4 @@
-import { Slider } from '@astryxdesign/core/Slider'
+import { RangeField } from '../../shared/cms-page/range-field'
 
 export interface Range {
   min: number
@@ -24,18 +24,15 @@ export function Knob({
   onChange: (value: number) => void
 }) {
   return (
-    <Slider
+    <RangeField
       label={label}
       {...(description === undefined ? {} : { description })}
       value={value}
       min={range.min}
       max={range.max}
       step={step}
-      valueDisplay="text"
-      formatValue={format}
-      onChange={(next: number) => {
-        onChange(next)
-      }}
+      format={format}
+      onChange={onChange}
     />
   )
 }

@@ -25,8 +25,10 @@ export const CMS_THEME_MESSAGES = {
     'Il CMS usa la scala di default di Astryx (base 14, rapporto 1,2).',
   fontsSection: 'Font',
   fontsHint:
-    'Solo il nome della famiglia, senza virgolette né fallback: il sito li aggiunge. Astryx non carica i font.',
-  fontLabels: { heading: 'Titoli', body: 'Testo', code: 'Codice' },
+    'Astryx non carica i font: il sito li carica da Google Fonts, con display=swap.',
+  fontLabels: { text: 'Titoli e testo', code: 'Codice' },
+  textFonts: ['Figtree', 'Inter', 'Space Grotesk'],
+  codeFonts: ['SF Mono', 'JetBrains Mono'],
   shapeSection: 'Forma e modalità',
   radius: 'Moltiplicatore dei raggi',
   radiusHint: '0 = angoli netti, 1 = quelli del tema, 3 = molto arrotondati.',
@@ -106,6 +108,17 @@ export const CMS_MOTION_MESSAGES = {
   linkDiameter: 'Diametro: link e bottoni',
   labelDiameter: 'Diametro: con etichetta',
   magneticSection: 'Magnetico e inclinazione',
+  accessibilitySection: 'Accessibilità',
+  accessibilityRules: [
+    {
+      title: 'Rispetta «riduci movimento»',
+      note: 'Sempre attivo: niente rotazioni continue, capitoli in dissolvenza',
+    },
+    {
+      title: 'Su touch niente cursore personalizzato',
+      note: 'Sempre attivo',
+    },
+  ],
   magneticRadius: 'Raggio magnetico',
   magneticStrength: 'Forza sul bottone',
   tiltPitch: 'Inclinazione schede · X',

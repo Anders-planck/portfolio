@@ -3,9 +3,8 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
-import { Slider } from '@astryxdesign/core/Slider'
+import { Selector } from '@astryxdesign/core/Selector'
 import { Text } from '@astryxdesign/core/Text'
-import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
 import type {
@@ -14,12 +13,12 @@ import type {
 } from '../../entities/appearance/appearance-draft'
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CmsSplit } from '../../shared/cms-page/cms-split'
+import { RangeField } from '../../shared/cms-page/range-field'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { ProjectColorsEditor } from './project-colors-editor'
 import { ScalePreview } from './scale-preview'
 
 const COPY = CMS_THEME_MESSAGES
-const FONT_ROLES = ['heading', 'body', 'code'] as const
 const MODES = ['light', 'dark', 'system'] as const
 
 function isMode(value: string): value is ThemeFields['mode'] {
@@ -36,27 +35,25 @@ function ScaleCard({ theme, limits, edit }: CardProps) {
   return (
     <CmsCard title={COPY.scaleSection}>
       <Grid columns={2} gap={4}>
-        <Slider
+        <RangeField
           label={COPY.base}
           value={theme.basePx}
           min={limits.basePx.min}
           max={limits.basePx.max}
           step={1}
-          valueDisplay="text"
-          formatValue={COPY.baseValue}
-          onChange={(basePx: number) => {
+          format={COPY.baseValue}
+          onChange={(basePx) => {
             edit({ basePx })
           }}
         />
-        <Slider
+        <RangeField
           label={COPY.ratio}
           value={theme.ratio}
           min={limits.ratio.min}
           max={limits.ratio.max}
           step={0.01}
-          valueDisplay="text"
-          formatValue={COPY.ratioValue}
-          onChange={(ratio: number) => {
+          format={COPY.ratioValue}
+          onChange={(ratio) => {
             edit({ ratio })
           }}
         />
@@ -66,26 +63,39 @@ function ScaleCard({ theme, limits, edit }: CardProps) {
   )
 }
 
+/** The listed families, plus the saved one when it is not among them. */
+function toFontOptions(listed: readonly string[], saved: string) {
+  return (listed.includes(saved) ? listed : [saved, ...listed]).map(
+    (family) => ({ value: family, label: family }),
+  )
+}
+
 function FontsCard({
   fonts,
   onChange,
 }: {
   fonts: ThemeFields['fonts']
-  onChange: (role: keyof ThemeFields['fonts'], value: string) => void
+  onChange: (change: Partial<ThemeFields['fonts']>) => void
 }) {
   return (
     <CmsCard title={COPY.fontsSection}>
-      <Grid columns={3} gap={4}>
-        {FONT_ROLES.map((role) => (
-          <TextInput
-            key={role}
-            label={COPY.fontLabels[role]}
-            value={fonts[role]}
-            onChange={(value) => {
-              onChange(role, value)
-            }}
-          />
-        ))}
+      <Grid columns={2} gap={4}>
+        <Selector
+          label={COPY.fontLabels.text}
+          value={fonts.heading}
+          options={toFontOptions(COPY.textFonts, fonts.heading)}
+          onChange={(family) => {
+            onChange({ heading: family, body: family })
+          }}
+        />
+        <Selector
+          label={COPY.fontLabels.code}
+          value={fonts.code}
+          options={toFontOptions(COPY.codeFonts, fonts.code)}
+          onChange={(family) => {
+            onChange({ code: family })
+          }}
+        />
       </Grid>
       <Text type="supporting" as="p">
         {COPY.fontsHint}
@@ -115,8 +125,8 @@ export function ThemeEditor({
     setTheme(next)
     onChange(next)
   }
-  const editFont = (role: keyof ThemeFields['fonts'], value: string) => {
-    edit({ fonts: { ...theme.fonts, [role]: value } })
+  const editFont = (change: Partial<ThemeFields['fonts']>) => {
+    edit({ fonts: { ...theme.fonts, ...change } })
   }
 
   return (
@@ -131,16 +141,15 @@ export function ThemeEditor({
         <>
           <ProjectColorsEditor />
           <CmsCard title={COPY.shapeSection}>
-            <Slider
+            <RangeField
               label={COPY.radius}
               description={COPY.radiusHint}
               value={theme.radiusMultiplier}
               min={limits.radiusMultiplier.min}
               max={limits.radiusMultiplier.max}
               step={0.1}
-              valueDisplay="text"
-              formatValue={COPY.radiusValue}
-              onChange={(radiusMultiplier: number) => {
+              format={COPY.radiusValue}
+              onChange={(radiusMultiplier) => {
                 edit({ radiusMultiplier })
               }}
             />
