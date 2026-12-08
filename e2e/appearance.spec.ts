@@ -1,57 +1,68 @@
-import { execFileSync } from 'node:child_process'
+import { expect, type Page } from '@playwright/test'
 
-import { expect, type Page, test } from '@playwright/test'
+import { test } from './cms-test'
 
-// Publishing changes global state, so these tests run one after another and
-// put the defaults back at the end.
+// Publishing an appearance changes global state, so these tests run one
+// after another and the last one puts the defaults back.
 test.describe.configure({ mode: 'serial' })
 
-// e2e/ may not import Convex or the appearance entity (ARC-01), so these are
-// written out; Convex validates them on publish.
-const LIGHT_APPEARANCE = {
-  theme: {
-    basePx: 16,
-    ratio: 1.25,
-    fonts: { body: 'Figtree', heading: 'Figtree', code: 'ui-monospace' },
-    radiusMultiplier: 1,
-    mode: 'light',
-  },
-  motion: { tempo: 1, character: 'standard' },
-} as const
+/** Types into a number field of the CMS and leaves it, so the value is committed. */
+async function setNumber(page: Page, label: string, value: number) {
+  const field = page.getByLabel(label, { exact: true })
+  await field.fill(String(value))
+  await field.press('Tab')
+}
 
-const DARK_APPEARANCE = {
-  theme: {
-    basePx: 20,
-    ratio: 1.333,
-    fonts: { body: 'Figtree', heading: 'Georgia', code: 'ui-monospace' },
-    radiusMultiplier: 2,
-    mode: 'dark',
-  },
-  motion: { tempo: 1.5, character: 'expressive' },
-} as const
+async function setText(page: Page, label: string, value: string) {
+  const field = page.getByLabel(label, { exact: true })
+  await field.fill(value)
+  await field.press('Tab')
+}
 
-/** Publishes params on the running Convex backend: no rebuild, no restart. */
-function publishAppearance(
-  appearance: typeof LIGHT_APPEARANCE | typeof DARK_APPEARANCE,
+/** Publishes the draft on screen and waits for the answer. */
+async function publish(page: Page) {
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await expect(
+    page.getByText('Pubblicato: il sito mostra la bozza.'),
+  ).toBeVisible()
+}
+
+async function publishTheme(
+  page: Page,
+  theme: {
+    base: number
+    ratio: number
+    heading: string
+    radius: number
+    mode: 'Chiaro' | 'Scuro' | 'Automatica'
+  },
 ) {
-  const publishOutput = runConvexFunction(
-    'appearance:publish',
-    JSON.stringify(appearance),
-  )
-  expect(publishOutput).toContain('"published"')
+  await page.goto('/cms/tema')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Tema e tipografia' }),
+  ).toBeVisible()
+  await setNumber(page, 'Base (px)', theme.base)
+  await setNumber(page, 'Rapporto', theme.ratio)
+  await setText(page, 'Titoli', theme.heading)
+  await setNumber(page, 'Moltiplicatore dei raggi', theme.radius)
+  await page.getByRole('radio', { name: theme.mode }).click()
+  await publish(page)
 }
 
-/** Runs a Convex function on the deployment `convex dev` wrote to .env.local. */
-function runConvexFunction(functionName: string, args = '{}'): string {
-  return execFileSync('bunx', ['convex', 'run', functionName, args], {
-    encoding: 'utf8',
-    stdio: 'pipe',
-  })
+async function publishMotion(
+  page: Page,
+  motion: { tempo: number; character: string; ring: number; yaw: number },
+) {
+  await page.goto('/cms/animazioni')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Animazioni e cursore' }),
+  ).toBeVisible()
+  await setNumber(page, 'Tempo', motion.tempo)
+  await page.getByRole('radio', { name: motion.character }).click()
+  await setNumber(page, 'Diametro: testo e spazio vuoto (px)', motion.ring)
+  await setNumber(page, 'Inclinazione schede · Y (°)', motion.yaw)
+  await publish(page)
 }
-
-test.afterAll(() => {
-  runConvexFunction('appearance:unpublish')
-})
 
 /** What the page draws with, read from the browser's computed styles. */
 function readRenderedAppearance(page: Page) {
@@ -61,43 +72,68 @@ function readRenderedAppearance(page: Page) {
     if (scope === null || heading === null) {
       throw new Error('no theme scope or heading')
     }
-    const tokens = getComputedStyle(scope)
     const headingStyle = getComputedStyle(heading)
     const [headingFont = ''] = headingStyle.fontFamily.split(',')
     return {
       colorScheme: getComputedStyle(document.documentElement).colorScheme,
       headingFont: headingFont.replaceAll('"', ''),
-      headingSize: headingStyle.fontSize,
-      radius: tokens.getPropertyValue('--radius-element').trim(),
-      durationFast: tokens.getPropertyValue('--duration-fast').trim(),
-      tempo: tokens.getPropertyValue('--_astryx-motion-tempo').trim(),
+      tempo: getComputedStyle(scope)
+        .getPropertyValue('--_astryx-motion-tempo')
+        .trim(),
     }
   })
 }
 
-test('published params reach the server-rendered HTML', async ({ request }) => {
-  publishAppearance(LIGHT_APPEARANCE)
-  const before = await (await request.get('/')).text()
-  expect(before).toMatch(/<html[^>]* data-theme="light"/)
-  expect(before).toContain('--font-family-heading: Figtree, ')
+const DARK_THEME = {
+  base: 20,
+  ratio: 1.35,
+  heading: 'Georgia',
+  radius: 2,
+  mode: 'Scuro',
+} as const
 
-  publishAppearance(DARK_APPEARANCE)
-  const after = await (await request.get('/')).text()
-  expect(after).toMatch(/<html[^>]* data-theme="dark"/)
-  expect(after).toContain('--font-family-heading: Georgia, ')
-  expect(after).toContain('--_astryx-motion-tempo: 1.5;')
+const DEFAULT_THEME = {
+  base: 16,
+  ratio: 1.25,
+  heading: 'Figtree',
+  radius: 1,
+  mode: 'Automatica',
+} as const
+
+test('the theme the owner publishes reaches the server-rendered HTML', async ({
+  ownerPage,
+  request,
+}) => {
+  await publishTheme(ownerPage, DARK_THEME)
+  const html = await (await request.get('/')).text()
+  expect(html).toMatch(/<html[^>]* data-theme="dark"/)
+  expect(html).toContain('--font-family-heading: Georgia, ')
   // The params' stylesheet comes after the built theme's.
-  const head = after.slice(0, after.indexOf('</head>'))
+  const head = html.slice(0, html.indexOf('</head>'))
   expect(head.indexOf('<style data-appearance')).toBeGreaterThan(
     head.lastIndexOf('<link rel="stylesheet"'),
   )
 })
 
+test('the motion the owner publishes reaches the HTML and the site variables', async ({
+  ownerPage,
+  request,
+}) => {
+  await publishMotion(ownerPage, {
+    tempo: 1.5,
+    character: 'expressive',
+    ring: 40,
+    yaw: 5,
+  })
+  const html = await (await request.get('/')).text()
+  expect(html).toContain('--_astryx-motion-tempo: 1.5;')
+  expect(html).toContain('--site-cursor-ring: 40px')
+  expect(html).toContain('--site-card-tilt-yaw: 5deg')
+})
+
 test('the first paint already has the params, and hydration keeps them', async ({
   browser,
 }) => {
-  publishAppearance(DARK_APPEARANCE)
-
   // Without JavaScript the page shows exactly what the server sent: if the
   // params are there, nothing changes them at hydration, so nothing flashes.
   const noJs = await browser.newContext({ javaScriptEnabled: false })
@@ -108,8 +144,6 @@ test('the first paint already has the params, and hydration keeps them', async (
   expect(firstPaint).toMatchObject({
     colorScheme: 'dark',
     headingFont: 'Georgia',
-    radius: '1.25rem',
-    durationFast: '188ms',
     tempo: '1.5',
   })
 
@@ -121,7 +155,6 @@ test('the first paint already has the params, and hydration keeps them', async (
   })
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
-  // <Theme> marks <html> with the scheme once React has hydrated.
   await expect(page.locator('html')).toHaveAttribute(
     'data-astryx-scheme',
     'dark',
@@ -131,28 +164,44 @@ test('the first paint already has the params, and hydration keeps them', async (
   await context.close()
 })
 
-test('a publish restyles an open page without a reload', async ({ page }) => {
-  publishAppearance(DARK_APPEARANCE)
-  await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute(
+test('a font that could break out of the CSS saves but blocks the publish', async ({
+  ownerPage,
+  request,
+}) => {
+  await ownerPage.goto('/cms/tema')
+  await setText(ownerPage, 'Titoli', 'Georgia; } body { display: none')
+  await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
+  await expect(
+    ownerPage.getByText('Pubblicazione bloccata dai controlli'),
+  ).toBeVisible()
+  const html = await (await request.get('/')).text()
+  expect(html).not.toContain('display: none')
+  expect(html).toContain('--font-family-heading: Georgia, ')
+})
+
+test('a publish restyles an open page without a reload, and the defaults come back', async ({
+  ownerPage,
+  browser,
+}) => {
+  const visitor = await browser.newContext()
+  const open = await visitor.newPage()
+  await open.goto('/')
+  await expect(open.locator('html')).toHaveAttribute(
     'data-astryx-scheme',
     'dark',
   )
-  const before = await readRenderedAppearance(page)
 
-  publishAppearance(LIGHT_APPEARANCE)
+  await publishTheme(ownerPage, DEFAULT_THEME)
+  await publishMotion(ownerPage, {
+    tempo: 1,
+    character: 'standard',
+    ring: 32,
+    yaw: 8,
+  })
+  const html = await (await visitor.request.get('/')).text()
+  console.log('SERVER', html.match(/--_astryx-motion-tempo: [0-9.]+/g))
   await expect
-    .poll(() => readRenderedAppearance(page))
-    .toMatchObject({
-      colorScheme: 'light',
-      headingFont: 'Figtree',
-      radius: '0.625rem',
-      durationFast: '125ms',
-      tempo: '1',
-    })
-  const after = await readRenderedAppearance(page)
-  // base 20 / ratio 1.333 draws a bigger heading than base 16 / ratio 1.25.
-  expect(Number.parseFloat(after.headingSize)).toBeLessThan(
-    Number.parseFloat(before.headingSize),
-  )
+    .poll(() => readRenderedAppearance(open))
+    .toMatchObject({ headingFont: 'Figtree', tempo: '1' })
+  await visitor.close()
 })

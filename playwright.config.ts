@@ -49,6 +49,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       use: { ...devices['Desktop Chrome'] },
       testIgnore: [
         'appearance.spec.ts',
+        'site-settings.spec.ts',
         'cms-media.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
@@ -97,6 +98,14 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'appearance.spec.ts',
       dependencies: ['performance'],
+    },
+    {
+      // Hides a menu item, switches a language off and adds a redirect, so it
+      // runs alone, after every spec that reads those.
+      name: 'site-settings',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'site-settings.spec.ts',
+      dependencies: ['appearance'],
     },
   ],
   webServer: [
