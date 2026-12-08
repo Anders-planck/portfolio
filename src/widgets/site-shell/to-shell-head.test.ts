@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router'
 import { describe, expect, test } from 'vitest'
 
+import { DEFAULT_SITE_SETTINGS } from '../../entities/site-settings/site-settings-query-options'
 import { hasNotFoundMatch, toShellHead } from './to-shell-head'
 
 const PREVIEW = { canonicalOrigin: 'https://example.test', isIndexable: false }
@@ -64,7 +65,11 @@ describe('the 404 page', () => {
     expect(
       toShellHead({
         matches: [{ status: 'notFound', pathname: '/de/x' }],
-        shell: { locale: 'de', siteOrigin: PREVIEW },
+        shell: {
+          locale: 'de',
+          siteOrigin: PREVIEW,
+          settings: DEFAULT_SITE_SETTINGS,
+        },
       }),
     ).toEqual({
       meta: [
@@ -84,7 +89,11 @@ test('a page that loaded gets the address head of the deepest match', () => {
       { status: 'success', pathname: '/' },
       { status: 'success', pathname: '/en' },
     ],
-    shell: { locale: 'en', siteOrigin: PREVIEW },
+    shell: {
+      locale: 'en',
+      siteOrigin: PREVIEW,
+      settings: DEFAULT_SITE_SETTINGS,
+    },
   })
   expect(links).toContainEqual({
     rel: 'canonical',
@@ -99,7 +108,11 @@ test('the CMS gets only the shared meta, no address head of the site', () => {
       { status: 'success', pathname: '/' },
       { status: 'success', pathname: '/cms/profilo' },
     ],
-    shell: { locale: 'it', siteOrigin: PREVIEW },
+    shell: {
+      locale: 'it',
+      siteOrigin: PREVIEW,
+      settings: DEFAULT_SITE_SETTINGS,
+    },
   })
   expect(links).toEqual([])
 })
@@ -112,4 +125,45 @@ test('before the root loader answers only the shared meta is known', () => {
     ],
     links: [],
   })
+})
+
+test('the 404 takes the title the owner published for it', () => {
+  const { meta } = toShellHead({
+    matches: [{ status: 'notFound', pathname: '/x' }],
+    shell: {
+      locale: 'it',
+      siteOrigin: PREVIEW,
+      settings: {
+        ...DEFAULT_SITE_SETTINGS,
+        seo: {
+          ...DEFAULT_SITE_SETTINGS.seo,
+          notFound: {
+            title: 'Pagina smarrita',
+            description: 'Torna alla home.',
+            ogImage: null,
+          },
+        },
+      },
+    },
+  })
+  expect(meta).toContainEqual({ title: 'Pagina smarrita' })
+  expect(meta).toContainEqual({
+    name: 'description',
+    content: 'Torna alla home.',
+  })
+  expect(meta).toContainEqual({ name: 'robots', content: 'noindex' })
+})
+
+test('a page links only the languages the owner keeps on', () => {
+  const { links } = toShellHead({
+    matches: [{ status: 'success', pathname: '/lavori' }],
+    shell: {
+      locale: 'it',
+      siteOrigin: PREVIEW,
+      settings: { ...DEFAULT_SITE_SETTINGS, enabledLocales: ['it'] },
+    },
+  })
+  expect(
+    links.filter((link) => link.rel === 'alternate').map((link) => link.hrefLang),
+  ).toEqual(['it', 'x-default'])
 })

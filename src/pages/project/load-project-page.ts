@@ -13,12 +13,18 @@ import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 export interface ProjectHeadCopy {
   title: string
   description: string
+  /** The project's title, for the owner's `{title}` template. */
+  subject: string
+  /** The project writes its own SEO text, which the template never replaces. */
+  hasOwnTitle: boolean
+  hasOwnDescription: boolean
 }
 
 /**
  * For the project loader: the project's page (awaited on the server, so
  * the first paint has it), or the 404 page for a key no shown project has.
- * Returns the head copy: the SEO fields, else the title and subtitle.
+ * Returns the head copy: the SEO fields, else the title and subtitle; the
+ * owner's published SEO template applies to what the project does not write.
  */
 export async function loadProjectPage(
   queryClient: QueryClient,
@@ -34,10 +40,14 @@ export async function loadProjectPage(
     toPlainTextFromRenderedText(text, metric.unavailable)
   const seoTitle = toText(project.seo.title)
   const seoDescription = toText(project.seo.description)
+  const subject = toText(project.title)
   return {
-    title: `${seoTitle === '' ? toText(project.title) : seoTitle} · ${site.name}`,
+    title: `${seoTitle === '' ? subject : seoTitle} · ${site.name}`,
     description:
       seoDescription === '' ? toText(project.subtitle) : seoDescription,
+    subject,
+    hasOwnTitle: seoTitle !== '',
+    hasOwnDescription: seoDescription !== '',
   }
 }
 

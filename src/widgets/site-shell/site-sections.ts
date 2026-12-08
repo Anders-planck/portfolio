@@ -10,15 +10,24 @@ export interface SiteSection {
 /** Lavori: the 404 page sends readers there too. */
 export const WORK_PATH = '/lavori'
 
+/** The sections the owner can order and hide in the CMS (Navigazione). */
+export type SiteSectionKey = 'projects' | 'notes' | 'careerPath'
+
+const SECTION_BY_KEY: Record<SiteSectionKey, SiteSection> = {
+  projects: { path: WORK_PATH, labelKey: 'work' },
+  notes: { path: '/note', labelKey: 'notes' },
+  careerPath: { path: '/percorso', labelKey: 'careerPath' },
+}
+
 /**
- * Lavori, Note, Percorso (resolution 1). Fixed until navigation is edited
- * in the CMS (ticket 16, #25).
+ * The sections the header and footer link, in the published order and
+ * without the hidden ones (resolution 1: Lavori, Note, Percorso as built).
  */
-export const SITE_SECTIONS: readonly SiteSection[] = [
-  { path: WORK_PATH, labelKey: 'work' },
-  { path: '/note', labelKey: 'notes' },
-  { path: '/percorso', labelKey: 'careerPath' },
-]
+export function toVisibleSections(
+  menu: readonly SiteSectionKey[],
+): SiteSection[] {
+  return menu.map((key) => SECTION_BY_KEY[key])
+}
 
 /** Whether the page on screen is the section or one of its pages. */
 export function isInSection(

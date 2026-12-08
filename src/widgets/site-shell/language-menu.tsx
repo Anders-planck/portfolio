@@ -7,13 +7,9 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 
+import { useSiteSettings } from '../../entities/site-settings/use-site-settings'
 import { astryxCatalogQueryOptions } from '../../shared/i18n/astryx-catalog-query-options'
-import {
-  isLocale,
-  type Locale,
-  LOCALES,
-  toHrefInLocale,
-} from '../../shared/i18n/locale'
+import { isLocale, type Locale, toHrefInLocale } from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -38,15 +34,20 @@ export function LanguageMenu() {
   const location = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { enabledLocales } = useSiteSettings()
 
   const prefetchOtherLocales = (isOpen: boolean) => {
     if (!isOpen) {
       return
     }
-    LOCALES.filter((other) => other !== locale).forEach((other) => {
-      // A failed prefetch only means the root loader fetches it again.
-      queryClient.query(astryxCatalogQueryOptions(other)).catch(() => undefined)
-    })
+    enabledLocales
+      .filter((other) => other !== locale)
+      .forEach((other) => {
+        // A failed prefetch only means the root loader fetches it again.
+        queryClient
+          .query(astryxCatalogQueryOptions(other))
+          .catch(() => undefined)
+      })
   }
 
   const openLocale = (value: string) => {
@@ -76,7 +77,7 @@ export function LanguageMenu() {
         value={locale}
         onChange={openLocale}
       >
-        {LOCALES.map((option) => {
+        {enabledLocales.map((option) => {
           const optionLanguage = toMessagesFromLocale(option).language
           return (
             <DropdownMenuRadioItem

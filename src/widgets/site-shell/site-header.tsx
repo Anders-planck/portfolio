@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 
 import { publishedCvQueryOptions } from '../../entities/media/published-cv-query-options'
+import { useSiteSettings } from '../../entities/site-settings/use-site-settings'
 import { useMagnetic } from '../../features/motion/use-magnetic'
 import {
   toPathnameInLocale,
@@ -13,7 +14,7 @@ import {
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { LanguageMenu } from './language-menu'
-import { isInSection, SITE_SECTIONS } from './site-sections'
+import { isInSection, toVisibleSections } from './site-sections'
 
 /**
  * The one header of every page (resolution 1): wordmark to Home, the
@@ -30,6 +31,7 @@ export function SiteHeader() {
   })
   const cvButtonRef = useMagnetic<HTMLButtonElement>()
   const { data: cv } = useQuery(publishedCvQueryOptions())
+  const { menu, isCvButtonVisible } = useSiteSettings()
 
   return (
     <TopNav
@@ -40,7 +42,7 @@ export function SiteHeader() {
           headingHref={toPathnameInLocale('/', locale)}
         />
       }
-      startContent={SITE_SECTIONS.map((section) => (
+      startContent={toVisibleSections(menu).map((section) => (
         <TopNavItem
           key={section.path}
           label={navigation[section.labelKey]}
@@ -51,7 +53,7 @@ export function SiteHeader() {
       endContent={
         <Stack direction="horizontal" gap={2} align="center">
           <LanguageMenu />
-          {cv === undefined || cv === null ? null : (
+          {!isCvButtonVisible || cv === undefined || cv === null ? null : (
             <Button
               ref={cvButtonRef}
               label={navigation.cv}

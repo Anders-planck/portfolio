@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { loadNotePage } from '../../../pages/note/load-note-page'
 import { NotePage } from '../../../pages/note/note-page'
 import { toLocaleFromPathname } from '../../../shared/i18n/locale'
-import { toPageHead } from '../../../widgets/site-shell/to-page-head'
+import { toDetailPageHead } from '../../../widgets/site-shell/to-detail-page-head'
 
 export const Route = createFileRoute('/{-$locale}/note/$slug')({
   // Awaited on the server; an unknown or unpublished slug is the 404 page.
@@ -13,11 +13,7 @@ export const Route = createFileRoute('/{-$locale}/note/$slug')({
       params.slug,
       toLocaleFromPathname(location.pathname),
     ),
-  head: ({ match, loaderData }) =>
-    toPageHead(match.pathname, () => ({
-      title: loaderData?.title ?? '',
-      description: loaderData?.description ?? '',
-    })),
+  head: (context) => toDetailPageHead('note', context),
   component: NoteRoute,
 })
 

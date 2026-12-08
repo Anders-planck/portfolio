@@ -1,8 +1,7 @@
 import { isNotFound } from '@tanstack/react-router'
 
-import type { Locale } from '../../shared/i18n/locale'
 import { isCmsPathname } from '../../shared/router/is-cms-pathname'
-import type { SiteOrigin } from './site-origin'
+import type { ShellData } from './read-seo'
 import { toAddressHead } from './to-address-head'
 import { toNotFoundHead } from './to-not-found-head'
 
@@ -37,7 +36,7 @@ export function toShellHead({
   shell,
 }: {
   matches: readonly MatchState[]
-  shell: { locale: Locale; siteOrigin: SiteOrigin } | undefined
+  shell: ShellData | undefined
 }) {
   const sharedMeta = [
     { charSet: 'utf-8' },
@@ -46,15 +45,23 @@ export function toShellHead({
   if (shell === undefined) {
     return { meta: sharedMeta, links: [] }
   }
-  const { locale, siteOrigin } = shell
+  const { locale, siteOrigin, settings } = shell
   if (hasNotFoundMatch(matches)) {
-    return { meta: [...sharedMeta, ...toNotFoundHead(locale).meta], links: [] }
+    const seo = { entry: settings.seo.notFound, siteOrigin }
+    return {
+      meta: [...sharedMeta, ...toNotFoundHead(locale, seo).meta],
+      links: [],
+    }
   }
   const pathname = matches.at(-1)?.pathname ?? '/'
   // The CMS is no page of the site: no canonical, hreflang or OG of its own.
   if (isCmsPathname(pathname)) {
     return { meta: sharedMeta, links: [] }
   }
-  const address = toAddressHead({ siteOrigin, pathname })
+  const address = toAddressHead({
+    siteOrigin,
+    pathname,
+    enabledLocales: settings.enabledLocales,
+  })
   return { meta: [...sharedMeta, ...address.meta], links: address.links }
 }

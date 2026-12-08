@@ -26,6 +26,7 @@ test('the head copy is the note’s title and summary in the reader’s fallback
   ).resolves.toEqual({
     title: 'Cosa cerco nel codice di un agente · Anders Planck',
     description: 'Errori tipici e come li intercetto.',
+    subject: 'Cosa cerco nel codice di un agente',
   })
 })
 

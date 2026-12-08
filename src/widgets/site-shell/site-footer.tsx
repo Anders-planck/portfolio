@@ -8,11 +8,12 @@ import {
   profileQueryOptions,
   toPublishedProfile,
 } from '../../entities/profile/profile-query-options'
+import { useSiteSettings } from '../../entities/site-settings/use-site-settings'
 import { useReveal } from '../../features/motion/use-reveal'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
-import { SITE_SECTIONS } from './site-sections'
+import { toVisibleSections } from './site-sections'
 
 /**
  * The footer of every page: the wordmark home, the same sections as the
@@ -26,6 +27,7 @@ export function SiteFooter() {
   const revealRef = useReveal<HTMLDivElement>()
   const profile = toPublishedProfile(useQuery(profileQueryOptions(locale)).data)
   const { data: cv } = useQuery(publishedCvQueryOptions())
+  const { menu, isCvButtonVisible } = useSiteSettings()
 
   return (
     <LayoutFooter role="contentinfo" label={navigation.footerLabel} hasDivider>
@@ -41,7 +43,7 @@ export function SiteFooter() {
           {site.wordmark}
         </Link>
         <Stack direction="horizontal" gap={4} wrap="wrap">
-          {SITE_SECTIONS.map((section) => (
+          {toVisibleSections(menu).map((section) => (
             <Link
               key={section.path}
               href={toPathnameInLocale(section.path, locale)}
@@ -50,7 +52,7 @@ export function SiteFooter() {
               {navigation[section.labelKey]}
             </Link>
           ))}
-          {cv === undefined || cv === null ? null : (
+          {!isCvButtonVisible || cv === undefined || cv === null ? null : (
             <Link href={cv.url} color="secondary">
               {navigation.cv}
             </Link>

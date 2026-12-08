@@ -23,6 +23,9 @@ test('the head is the project title and its subtitle when no SEO copy is written
   ).resolves.toEqual({
     title: 'Expo Mutual TLS · Anders Planck',
     description: 'Un modulo Expo con certificato client.',
+    subject: 'Expo Mutual TLS',
+    hasOwnTitle: false,
+    hasOwnDescription: false,
   })
 })
 
@@ -40,6 +43,9 @@ test('written SEO copy replaces them', async () => {
   ).resolves.toEqual({
     title: 'Titolo SEO · Anders Planck',
     description: 'Descrizione SEO',
+    subject: 'Expo Mutual TLS',
+    hasOwnTitle: true,
+    hasOwnDescription: true,
   })
 })
 

@@ -11,6 +11,8 @@ import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 export interface NoteHeadCopy {
   title: string
   description: string
+  /** The note's title, for the owner's `{title}` template. */
+  subject: string
 }
 
 /**
@@ -36,6 +38,7 @@ export async function loadNotePage(
   )
   return {
     title: `${title} · ${site.name}`,
+    subject: title,
     description: toPlainTextFromNoteRuns(
       picked.content.summary,
       notes.metricUnavailable,

@@ -1,10 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 
-import { FIXED_REDIRECT_RULES } from '../entities/redirect/redirect-rule'
 import { redirectToCanonicalAddress } from '../entities/redirect/redirect-to-canonical-address'
 import { NotFoundPage } from '../pages/not-found/not-found-page'
 import globalsCss from '../styles/globals.css?url'
+import { loadRedirectRules } from '../widgets/site-shell/load-redirect-rules'
 import { loadSiteShell } from '../widgets/site-shell/load-site-shell'
 import { SiteDocument } from '../widgets/site-shell/site-document'
 import { toShellHead } from '../widgets/site-shell/to-shell-head'
@@ -12,8 +12,11 @@ import { toShellHead } from '../widgets/site-shell/to-shell-head'
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
 }>()({
-  beforeLoad: ({ location }) => {
-    redirectToCanonicalAddress(location, FIXED_REDIRECT_RULES)
+  beforeLoad: async ({ context, location }) => {
+    redirectToCanonicalAddress(
+      location,
+      await loadRedirectRules(context.queryClient),
+    )
   },
   // On the server, so the first paint already has the params (ADR 0010).
   loader: ({ context, location }) =>

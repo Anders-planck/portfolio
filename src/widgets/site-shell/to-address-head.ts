@@ -27,17 +27,20 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
 /**
  * The part of a page's head that depends on its address: canonical, one
  * hreflang link per locale plus `x-default` (the IT page), `og:url` and
- * `og:locale`, and `noindex` off the production host. Every locale serves
- * every page (a missing translation falls back with a notice), so each page
- * links all four. The router does not merge links, so only the root route
+ * `og:locale`, and `noindex` off the production host. Every locale the owner
+ * keeps on serves every page (a missing translation falls back with a
+ * notice), so each page links them all. The router does not merge links, so only the root route
  * returns this.
  */
 export function toAddressHead({
   siteOrigin,
   pathname,
+  enabledLocales = LOCALES,
 }: {
   siteOrigin: SiteOrigin
   pathname: string
+  /** The locales the site serves; the others are not linked. */
+  enabledLocales?: readonly Locale[]
 }): { meta: AddressMeta[]; links: AddressLink[] } {
   const locale = toLocaleFromPathname(pathname)
   const toUrlInLocale = (target: Locale) =>
@@ -54,7 +57,7 @@ export function toAddressHead({
     ],
     links: [
       { rel: 'canonical', href: canonicalUrl },
-      ...LOCALES.map((other) => ({
+      ...enabledLocales.map((other) => ({
         rel: 'alternate' as const,
         hrefLang: other,
         href: toUrlInLocale(other),

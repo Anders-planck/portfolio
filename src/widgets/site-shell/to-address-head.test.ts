@@ -55,3 +55,16 @@ test('off the production host the page is kept out of search results', () => {
     href: 'https://example.test/de',
   })
 })
+
+test('only the languages the owner keeps on are linked', () => {
+  const { links } = toAddressHead({
+    siteOrigin: PRODUCTION,
+    pathname: '/lavori',
+    enabledLocales: ['it', 'en'],
+  })
+  expect(
+    links
+      .filter((link) => link.rel === 'alternate')
+      .map((link) => link.hrefLang),
+  ).toEqual(['it', 'en', 'x-default'])
+})
