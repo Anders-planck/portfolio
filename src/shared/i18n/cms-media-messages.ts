@@ -81,6 +81,7 @@ export const CMS_MEDIA_MESSAGES = {
       'Obbligatorio: senza, la pubblicazione di una pagina che usa l’immagine si blocca. Descrivi cosa mostra, senza numeri.',
     fieldLabel: (localeName: string) => `Alt · ${localeName}`,
     saved: 'Salvato',
+    markReviewed: (localeName: string) => `Segna come rivista: ${localeName}`,
     saveFailed: 'Non salvato. Riprova.',
     emptyRefused:
       'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',

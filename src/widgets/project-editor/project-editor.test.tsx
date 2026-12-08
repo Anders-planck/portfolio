@@ -79,3 +79,34 @@ test('each tab opens a panel named for it', () => {
 
   expect(screen.getByRole('tabpanel', { name: 'Lastra 3D' })).toBeDefined()
 })
+
+test('the assistant of a text sits under it and puts its text through the editor', () => {
+  const onEdit = vi.fn()
+  render(
+    <ProjectEditor
+      initialFields={PROJECT_FIELDS}
+      initialContent={PROJECT_CONTENT}
+      onEdit={onEdit}
+      renderAssistant={({ field, modes, onApply }) => (
+        <button
+          type="button"
+          onClick={() => {
+            onApply(`Proposta per ${field}`)
+          }}
+        >
+          {`assistente ${field}: ${modes.join(',')}`}
+        </button>
+      )}
+    />,
+  )
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'assistente subtitle: rewrite,shorten,clarity,verify-claims',
+    }),
+  )
+
+  expect(onEdit).toHaveBeenCalledWith({
+    content: { subtitle: 'Proposta per subtitle' },
+  })
+})

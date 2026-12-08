@@ -4,7 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { Token } from '@astryxdesign/core/Token'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
 import { toFieldLabel } from './to-field-label'
@@ -83,7 +83,18 @@ function toRowCount(field: string) {
   return field === BODY_FIELD ? BODY_ROWS : SHORT_FIELD_ROWS
 }
 
+/** What a place beside a field gets to show the AI assistant for that field. */
+export interface FieldAssistantProps {
+  field: string
+  /** The text now in the locale's field, as typed. */
+  currentText: string
+  /** Puts a text in the field and saves it. */
+  onApply: (text: string) => void
+}
+
 export interface TranslationFieldRowProps {
+  /** The assistant of the field, put under it; absent where there is none. */
+  renderAssistant?: (props: FieldAssistantProps) => ReactNode
   row: TranslationRow
   locale: TranslationLocale
   language: string
@@ -104,6 +115,7 @@ export function TranslationFieldRow({
   language,
   onSaveText,
   onMarkReviewed,
+  renderAssistant,
 }: TranslationFieldRowProps) {
   const [draft, setDraft] = useState(row.text)
   // A text that changed elsewhere (or was just saved) replaces the draft.
@@ -187,6 +199,14 @@ export function TranslationFieldRow({
           {toSaveMessage(saveState)}
         </Text>
       </HStack>
+      {renderAssistant?.({
+        field: row.field,
+        currentText: draft,
+        onApply: (text) => {
+          setDraft(text)
+          void save(text)
+        },
+      })}
     </VStack>
   )
 }

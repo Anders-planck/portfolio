@@ -139,3 +139,31 @@ test('a text that changed elsewhere replaces what was shown', () => {
   expect(shown).not.toBe(field)
   expect('value' in shown ? shown.value : '').toBe('Hello there')
 })
+
+test('the assistant of the field sits under it; a text it applies is saved', () => {
+  const onSaveText = vi.fn(() =>
+    Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
+  )
+  renderRow({
+    onSaveText,
+    renderAssistant: ({ field, currentText, onApply }) => (
+      <button
+        type="button"
+        onClick={() => {
+          onApply('Hi')
+        }}
+      >
+        {`assistente ${field} (${currentText})`}
+      </button>
+    ),
+  })
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'assistente chapters.hero.title (Hello)',
+    }),
+  )
+
+  expect(onSaveText).toHaveBeenCalledWith('chapters.hero.title', 'Hi')
+  expect(screen.getByLabelText(TARGET_LABEL)).toHaveProperty('value', 'Hi')
+})

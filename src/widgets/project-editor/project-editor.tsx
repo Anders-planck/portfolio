@@ -46,10 +46,13 @@ export function ProjectEditor({
   initialFields,
   initialContent,
   onEdit,
+  renderAssistant,
 }: {
   initialFields: ProjectFields
   initialContent: ProjectContent
   onEdit: (edit: ProjectEdit) => void
+  /** The AI assistant for a text field, shown under it. */
+  renderAssistant?: ProjectTabProps['renderAssistant']
 }) {
   const [fields, setFields] = useState(initialFields)
   const [content, setContent] = useState(initialContent)
@@ -66,6 +69,7 @@ export function ProjectEditor({
       setContent((current) => ({ ...current, ...edit }))
       onEdit({ content: edit })
     },
+    ...(renderAssistant === undefined ? {} : { renderAssistant }),
   }
   const active = TABS.find((tab) => tab.name === activeTab) ?? TABS[0]
 

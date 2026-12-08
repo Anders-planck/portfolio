@@ -14,6 +14,7 @@ import {
 } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { MonthYearField } from './month-year-field'
+import { PROSE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
@@ -102,6 +103,7 @@ export function CardTab({
   content,
   onFieldsChange,
   onContentChange,
+  renderAssistant,
 }: ProjectTabProps) {
   return (
     <Section>
@@ -120,6 +122,14 @@ export function CardTab({
             onContentChange({ subtitle })
           }}
         />
+        {renderAssistant?.({
+          field: 'subtitle',
+          modes: PROSE_MODES,
+          currentText: content.subtitle,
+          onApply: (subtitle) => {
+            onContentChange({ subtitle })
+          },
+        })}
         <Selector
           label={FIELD_COPY.kind}
           options={KIND_OPTIONS}

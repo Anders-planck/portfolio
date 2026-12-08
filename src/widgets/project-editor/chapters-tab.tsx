@@ -10,6 +10,7 @@ import type { ProjectArchitectureStep } from '../../entities/project/project-dra
 import { MAX_PROJECT_LIST_ITEMS } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { ListEditor } from './list-editor'
+import { CHAPTER_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
@@ -44,33 +45,54 @@ function LimitsList({
   )
 }
 
+function ProblemFields({
+  content,
+  onContentChange,
+  renderAssistant,
+}: ProjectTabProps) {
+  return (
+    <>
+      <TextInput
+        label={FIELD_COPY.problemTitle}
+        value={content.problemTitle}
+        onChange={(problemTitle) => {
+          onContentChange({ problemTitle })
+        }}
+      />
+      <TextArea
+        label={FIELD_COPY.problem}
+        value={content.problem}
+        rows={6}
+        onChange={(problem) => {
+          onContentChange({ problem })
+        }}
+      />
+      {renderAssistant?.({
+        field: 'problem',
+        modes: CHAPTER_MODES,
+        currentText: content.problem,
+        onApply: (problem) => {
+          onContentChange({ problem })
+        },
+      })}
+    </>
+  )
+}
+
 /**
  * Capitoli: the copy of the project's chapters after the opening: the
  * problem, the architecture (steps and a note), the limits and what was
  * learned. The AI chapter has its own tab.
  */
-export function ChaptersTab({ content, onContentChange }: ProjectTabProps) {
+export function ChaptersTab(props: ProjectTabProps) {
+  const { content, onContentChange } = props
   return (
     <Section>
       <FormLayout>
         <Text type="supporting" color="secondary">
           {FIELD_COPY.chaptersNote}
         </Text>
-        <TextInput
-          label={FIELD_COPY.problemTitle}
-          value={content.problemTitle}
-          onChange={(problemTitle) => {
-            onContentChange({ problemTitle })
-          }}
-        />
-        <TextArea
-          label={FIELD_COPY.problem}
-          value={content.problem}
-          rows={6}
-          onChange={(problem) => {
-            onContentChange({ problem })
-          }}
-        />
+        <ProblemFields {...props} />
         <Heading level={2}>{FIELD_COPY.architectureTitle}</Heading>
         <ListEditor<ProjectArchitectureStep>
           title={FIELD_COPY.stepTitle}

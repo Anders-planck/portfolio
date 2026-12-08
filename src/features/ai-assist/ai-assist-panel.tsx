@@ -1,0 +1,123 @@
+import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
+import { Section } from '@astryxdesign/core/Section'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+import { Token } from '@astryxdesign/core/Token'
+import { useState } from 'react'
+
+import { AI_ASSIST_MESSAGES } from './ai-assist-messages'
+import type {
+  AiCommands,
+  AiMode,
+  AiStatus,
+  AiSuggestion,
+} from './ai-assist-types'
+import { attempt, toCostLabel } from './ai-proposal-parts'
+import { AiSuggestionView } from './ai-suggestion-view'
+
+const COPY = AI_ASSIST_MESSAGES
+
+export interface AiAssistPanelProps {
+  /** The requests this place offers, as buttons. */
+  modes: readonly AiMode[]
+  /** Undefined while it loads. */
+  status: AiStatus | undefined
+  /** The latest suggestion of this target, if any. */
+  suggestion: AiSuggestion | undefined
+  /** The text now in the field the assistant works on. */
+  currentText: string
+  commands: AiCommands
+  /** Puts a text into the field being edited (the editor saves it). */
+  onApply: (text: string) => void
+}
+
+function ModeButtons({
+  modes,
+  isBusy,
+  onAsk,
+}: {
+  modes: readonly AiMode[]
+  isBusy: boolean
+  onAsk: (mode: AiMode) => Promise<void>
+}) {
+  return (
+    <HStack gap={2} wrap="wrap" role="group" aria-label={COPY.modeGroup}>
+      {modes.map((mode) => (
+        <Button
+          key={mode}
+          size="sm"
+          label={COPY.modes[mode]}
+          isDisabled={isBusy}
+          clickAction={() => onAsk(mode)}
+        />
+      ))}
+    </HStack>
+  )
+}
+
+/**
+ * The AI assistant of one field or image (ticket 14, mockup `AiAssist`): the
+ * requests it offers, the proposal with the old text and the new one, and the
+ * owner's decision. It only proposes; accepting puts the text in the draft
+ * the owner is editing, and publishing stays the owner's.
+ */
+export function AiAssistPanel({
+  modes,
+  status,
+  suggestion,
+  currentText,
+  commands,
+  onApply,
+}: AiAssistPanelProps) {
+  const [notice, setNotice] = useState('')
+  if (status === undefined) {
+    return <Text role="status">{COPY.loading}</Text>
+  }
+  if (!status.isConfigured) {
+    return <Banner status="info" title={COPY.notConfigured} />
+  }
+  const ask = (mode: AiMode) =>
+    attempt(setNotice, async () => {
+      const outcome = await commands.start(mode)
+      setNotice(outcome.kind === 'refused' ? COPY.start[outcome.reason] : '')
+    })
+  return (
+    <Section variant="muted">
+      <VStack gap={3}>
+        <HStack gap={2} align="center" wrap="wrap">
+          <Text weight="semibold">{COPY.title}</Text>
+          <Token label={COPY.badge} />
+        </HStack>
+        <ModeButtons
+          modes={modes}
+          isBusy={suggestion?.status === 'running'}
+          onAsk={ask}
+        />
+        {suggestion === undefined ? null : (
+          <AiSuggestionView
+            suggestion={suggestion}
+            currentText={currentText}
+            commands={commands}
+            onApply={onApply}
+            onNotice={setNotice}
+          />
+        )}
+        {notice === '' ? null : (
+          <Text role="alert" color="secondary">
+            {notice}
+          </Text>
+        )}
+        <Text type="supporting" color="secondary">
+          {COPY.footnote}
+        </Text>
+        <Text type="supporting" color="secondary">
+          {COPY.monthLine(
+            toCostLabel(status.spentUsd),
+            toCostLabel(status.budgetUsd),
+          )}
+        </Text>
+      </VStack>
+    </Section>
+  )
+}

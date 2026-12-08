@@ -8,6 +8,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 
 import { SaveStatus } from '../../entities/draft/save-status'
 import type { EditableProjectDraft } from '../../entities/project/project-draft'
+import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { PublishDraftButton } from '../../features/publish-draft/publish-draft-button'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
@@ -75,6 +76,20 @@ export function ProjectWorkspace({
             initialFields={draft.fields}
             initialContent={draft.content}
             onEdit={queueEdit}
+            renderAssistant={({ field, modes, currentText, onApply }) => (
+              <AiAssist
+                target={{
+                  kind: 'field',
+                  collection: 'project',
+                  key: projectKey,
+                  field,
+                  locale,
+                }}
+                modes={modes}
+                currentText={currentText}
+                onApply={onApply}
+              />
+            )}
           />
         </VStack>
         <VStack gap={4}>

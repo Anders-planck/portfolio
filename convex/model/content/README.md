@@ -46,7 +46,7 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `mediarule.ts` | Media a document points at exist, are the kind the field shows (the CV a PDF) and, for images, have alt in the locales that show them (`model/media/`). |
 | `translationrule.ts` | Every locale has the document and the prose written in Italian (warns). |
 | `imageweightrule.ts` | Images shown weigh at most 300 KB (warns). |
-| `aireviewrule.ts` | No AI-written text nobody reviewed: alt marked `to-review`, and the fields ticket 14 lists. |
+| `aireviewrule.ts` | No AI-written text nobody reviewed: alt marked `to-review`, and the fields `model/ai/unreviewed.ts` lists. |
 | `draftfindings.ts` | The rules on one saved draft, for the editors' live checks. |
 | `liveviolations.ts` | Live content that fails a rule now, for Panoramica. |
 | `versions.ts` | Writing and reading immutable versions. |
@@ -83,4 +83,4 @@ Every rule runs on the server: at publish, when a scheduled release comes due, i
 (A note's linked projects are checked against the projects that are live and shown, `RuleContext.shownProjectKeys`; the project AI section rule reads each project's `aiProduct` and `aiDev` per locale, `aisectionrule.ts`.)
 
 - **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.
-- **Unreviewed AI suggestions** (TODO(#23)): ticket 14 fills `unreviewedAiFields` in `readRuleContext` from its suggestions; `aireviewrule.ts` already blocks on them.
+- **Unreviewed AI suggestions**: `readRuleContext` fills `unreviewedAiFields` from `model/ai/unreviewed.ts` (a `ready` proposal on a field, and an accepted translation until the owner marks it reviewed); `aireviewrule.ts` blocks on them.

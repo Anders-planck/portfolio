@@ -90,6 +90,8 @@ test('the owner uploads an image without its EXIF and writes its alt', async ({
   await expect(
     ownerPage.getByRole('dialog').getByText('Salvato', { exact: true }).first(),
   ).toBeVisible()
+  // The status fades in; axe must not read its colours half way.
+  await ownerPage.emulateMedia({ reducedMotion: 'reduce' })
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
