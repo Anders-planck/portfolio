@@ -119,6 +119,7 @@ export async function readEditableNote(
       title: content.title,
       summary: content.summary,
       body: content.body,
+      seoSlug: content.seoSlug,
     },
     translatedLocales: draft.content.map((entry) => entry.locale),
     publication: await readNotePublication(

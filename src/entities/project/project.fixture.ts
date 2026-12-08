@@ -122,6 +122,7 @@ export const PROJECT_CONTENT: ProjectContent = {
   learned: '',
   seoTitle: '',
   seoDescription: '',
+  seoSlug: '',
 }
 
 export const PROJECT_ROWS: ProjectRow[] = [

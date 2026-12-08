@@ -1,5 +1,6 @@
 import { type Infer, v } from 'convex/values'
 
+import { pickNoteContentFields } from '../notes/fields'
 import {
   storedProjectContentFieldsValidator,
   storedProjectFieldsValidator,
@@ -14,11 +15,11 @@ import {
 import {
   appearanceShape,
   milestoneShape,
-  noteShape,
   pageShape,
   profileShape,
   sceneShape,
   type Snapshot,
+  storedNoteShape,
   toSnapshotShape,
 } from './snapshot'
 
@@ -26,7 +27,7 @@ import {
  * field was added lack it; `toSnapshotFromStored` fills it in on every read. */
 export const storedSnapshotValidator = v.union(
   profileShape,
-  noteShape,
+  storedNoteShape,
   pageShape,
   sceneShape,
   toSnapshotShape(
@@ -47,6 +48,15 @@ export type StoredSnapshot = Infer<typeof storedSnapshotValidator>
 export function toSnapshotFromStored(stored: StoredSnapshot): Snapshot {
   if (stored.collection === 'siteSettings') {
     return { ...stored, fields: toSiteSettingsFields(stored.fields) }
+  }
+  if (stored.collection === 'note') {
+    return {
+      ...stored,
+      content: stored.content.map((record) => ({
+        ...pickNoteContentFields(record),
+        locale: record.locale,
+      })),
+    }
   }
   if (stored.collection !== 'project') {
     return stored

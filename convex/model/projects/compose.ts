@@ -74,7 +74,7 @@ function toShownLink(href: string, isReserved: boolean): string | null {
 
 /** The copy of a project page: each field rendered, a reserved one method-only. */
 function toPageCopy(
-  copy: ProjectContentFields,
+  copy: Omit<ProjectContentFields, 'seoSlug'>,
   rendering: HomeRendering,
   isReserved: boolean,
 ) {

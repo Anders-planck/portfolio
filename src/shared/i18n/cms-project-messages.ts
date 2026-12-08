@@ -115,6 +115,7 @@ export const CMS_PROJECT_MESSAGES = {
       learned: 'Cosa ho imparato',
       seoTitle: 'Titolo SEO',
       seoDescription: 'Descrizione SEO',
+      seoSlug: 'Indirizzo in questa lingua',
       organization: 'Organizzazione',
       'links.repo': 'Repository',
       'links.npm': 'Pacchetto npm',
@@ -187,6 +188,9 @@ export const CMS_PROJECT_MESSAGES = {
     seoTitle: 'Titolo per i motori di ricerca',
     seoDescription: 'Descrizione per i motori di ricerca',
     seoHelp: 'Se restano vuoti, valgono il titolo e il sottotitolo.',
+    seoSlug: 'Indirizzo in questa lingua',
+    seoSlugHelp:
+      'L’ultima parte dell’indirizzo della pagina in questa lingua, ad esempio /en/lavori/compass. Vuoto: vale la chiave del progetto.',
     chaptersSection: 'Capitoli della pagina',
     chaptersNote:
       'Apertura, problema, architettura, AI, limiti e prossimo: l’ordine è fisso e ogni capitolo ha la sua faccia del blocco.',

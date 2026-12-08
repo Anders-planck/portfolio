@@ -20,7 +20,8 @@ export const NOTE_TOPICS: readonly NoteTopic[] = noteTopicValidator.members.map(
 )
 
 export const noteFieldsValidator = v.object({
-  /** The address of the note, `/note/<slug>`, the same in every locale. */
+  /** The note's own address, `/note/<slug>`: its address in Italian, and the
+   * one a language without a slug of its own (`seoSlug`) keeps. */
   slug: v.string(),
   topic: noteTopicValidator,
   /** Keys of the projects whose pages also show the note (ticket 09). */
@@ -33,16 +34,37 @@ export const noteContentFieldsValidator = v.object({
   summary: v.string(),
   /** Markdown with the `case`, `metric` and `figure` directives. */
   body: v.string(),
+  /** The address of the note in this language (resolution 19); '' keeps the
+   * note's `slug`. The only place a per-language slug is stored. */
+  seoSlug: v.string(),
 })
+
+/**
+ * What the database may hold of one locale's copy: notes saved before
+ * per-language slugs lack `seoSlug`. `toNoteContentRecord` fills it in on
+ * every read, so nothing outside the store sees the old shape.
+ */
+export const storedNoteContentFieldsValidator = v.object({
+  ...noteContentFieldsValidator.omit('seoSlug').fields,
+  seoSlug: v.optional(v.string()),
+})
+export type StoredNoteContentFields = Infer<
+  typeof storedNoteContentFieldsValidator
+>
 
 export type NoteFields = Infer<typeof noteFieldsValidator>
 export type NoteContentFields = Infer<typeof noteContentFieldsValidator>
 
 /** The per-locale fields of a record that carries more (row, snapshot entry). */
 export function pickNoteContentFields(
-  record: NoteContentFields,
+  record: StoredNoteContentFields,
 ): NoteContentFields {
-  return { title: record.title, summary: record.summary, body: record.body }
+  return {
+    title: record.title,
+    summary: record.summary,
+    body: record.body,
+    seoSlug: record.seoSlug ?? '',
+  }
 }
 
 /** Values a note or locale record starts from before its first edit. */
@@ -56,4 +78,5 @@ export const EMPTY_NOTE_CONTENT_FIELDS: NoteContentFields = {
   title: '',
   summary: '',
   body: '',
+  seoSlug: '',
 }

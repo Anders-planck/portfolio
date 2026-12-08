@@ -66,6 +66,7 @@ test('references in a note body are checked like any prose', () => {
         locale: 'it',
         title: '{{m:sdk-commits}} commit',
         summary: '',
+        seoSlug: '',
         body: '## Con {{m:leco-commits}}\n\nE {{ m:sdk }} qui. `{{m:in-code}}`',
       },
     ],

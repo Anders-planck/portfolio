@@ -187,42 +187,10 @@ describe('site settings that must not go live', () => {
     expect(await backend.query(api.siteSettings.getEditorLimits, {})).toEqual({
       redirects: 200,
       redirectAddress: 300,
-      slugs: 200,
-      slugLength: 64,
       seoTitle: 160,
       seoDescription: 400,
       advisedTitle: 70,
       advisedDescription: 155,
     })
-  })
-})
-
-describe('addresses per language', () => {
-  test('the addresses the owner publishes are served, the ones that clash block', async () => {
-    const backend = await createOwnerBackend()
-    const entry = {
-      kind: 'project' as const,
-      key: 'bussola',
-      locale: 'en' as const,
-      slug: 'compass',
-    }
-    const blocked = await saveFields(backend, {
-      localizedSlugs: [entry, { ...entry, key: 'faro' }],
-    })
-    const outcome = await publishSettings(backend, blocked.revision)
-    expect(outcome.status).toBe('blocked')
-    expect(
-      (await backend.query(api.siteSettings.getPublished, { locales: ['it'] }))
-        .slugs,
-    ).toEqual([])
-
-    const { revision } = await saveFields(backend, {
-      localizedSlugs: [entry],
-    })
-    await publishSettings(backend, revision)
-    expect(
-      (await backend.query(api.siteSettings.getPublished, { locales: ['it'] }))
-        .slugs,
-    ).toEqual([entry])
   })
 })

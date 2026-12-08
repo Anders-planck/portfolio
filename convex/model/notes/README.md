@@ -21,6 +21,6 @@ The `note` collection of the content store (ADR 0003): articles in Markdown with
 - A note's status (draft, scheduled, published) is never stored: `publication.ts` reads it from pointers and scheduled releases.
 - A note's public date is when it first went live: publish records it once per key in `noteFirstPublications` (`firstpublication.ts`, called from `content/releases.ts`), so publishing an edit, a scheduled release or a rollback never moves it. The Note list and "next" go newest first by that date.
 - "Next" is the next older **published** note: unpublished notes are never read by the site.
-- The slug is shared by every locale (`/note/<slug>`); the key never changes. Per-locale slugs (resolution 19) are deferred to ticket 16 (#25).
+- The slug (`/note/<slug>`) is the note's address in Italian and the one a language keeps without a slug of its own; a language's own address is `seoSlug` of its copy (resolution 19, see `content/README.md` "Slugs per locale"). The key never changes.
 - The key is an editor-made id: `createNote` and `saveDraft` both refuse any other through `createNoteDraft`. Reads list at most `MAX_NOTES` notes, and that cap is never passed: `createNote` returns `limit-reached` and a publish past it is blocked.
 - Linked project keys must name a project that is live and shown (counting the projects of the same publish): the `note-linked-project` rule blocks the publish otherwise (`noterule.ts`, `RuleContext.shownProjectKeys`).

@@ -40,7 +40,13 @@ describe('toTranslationFields', () => {
           key: 'review-agenti',
           fields: { slug: 'review', topic: 'ai', linkedProjectKeys: [] },
           content: [
-            { locale: 'it', title: 'Review', summary: 'Sintesi', body },
+            {
+              locale: 'it',
+              title: 'Review',
+              summary: 'Sintesi',
+              body,
+              seoSlug: '',
+            },
           ],
         },
         'it',

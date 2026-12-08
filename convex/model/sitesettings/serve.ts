@@ -15,6 +15,7 @@ import {
   type SiteSettingsFields,
 } from '../content/sitesettings'
 import type { SnapshotOf } from '../content/snapshot'
+import { toLocalizedSlugsOfSnapshot } from '../content/snapshotslugs'
 
 /**
  * What the site is served from the published site settings (pure): the menu
@@ -130,9 +131,32 @@ export function toServedRedirects(
   return findRedirectProblems(redirects).length > 0 ? [] : redirects
 }
 
-/** The addresses projects and notes have per language: the usable entries only. */
+type ProjectSnapshot = SnapshotOf<'project'>
+type NoteSnapshot = SnapshotOf<'note'>
+
+/**
+ * The addresses projects and notes have per language, read from each
+ * document's own copy (`seoSlug`): the usable entries only. A hidden
+ * project has none, and a slug that is another document's own address
+ * (a project's key, a note's slug) is left out, so a row written past
+ * `publish` can never make two pages share an address.
+ */
 export function toServedSlugs(
-  snapshot: SiteSettingsSnapshot | null,
+  projects: readonly ProjectSnapshot[],
+  notes: readonly NoteSnapshot[],
 ): Infer<typeof servedSlugsValidator> {
-  return toUsableLocalizedSlugs(snapshot?.fields.localizedSlugs ?? [])
+  const shown = projects.filter(({ fields }) => !fields.isHidden)
+  const entries = [
+    ...shown.flatMap(toLocalizedSlugsOfSnapshot),
+    ...notes.flatMap(toLocalizedSlugsOfSnapshot),
+  ]
+  const ownAddresses = [
+    ...shown.map(({ key }) => ({ kind: 'project', address: key })),
+    ...notes.map(({ fields }) => ({ kind: 'note', address: fields.slug })),
+  ]
+  return toUsableLocalizedSlugs(entries).filter(
+    ({ kind, key, slug }) =>
+      slug === key ||
+      !ownAddresses.some((own) => own.kind === kind && own.address === slug),
+  )
 }

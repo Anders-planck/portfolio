@@ -38,6 +38,16 @@ test('each typed field becomes an edit of the locale copy or of the shared field
   )
 })
 
+test('the address of the note in the language is an edit of the locale copy', () => {
+  const onEdit = renderEditor()
+
+  fireEvent.change(screen.getByLabelText('Indirizzo in questa lingua'), {
+    target: { value: 'first-note' },
+  })
+
+  expect(onEdit).toHaveBeenCalledWith({ content: { seoSlug: 'first-note' } })
+})
+
 test('the form opens on the saved values, the linked projects picker included', () => {
   renderEditor()
 

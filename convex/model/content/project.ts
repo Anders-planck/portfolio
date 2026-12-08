@@ -114,6 +114,10 @@ export const projectContentFieldsValidator = v.object({
   learned: v.string(),
   seoTitle: v.string(),
   seoDescription: v.string(),
+  /** The address of the project in this language (resolution 19), the last
+   * part of `/en/lavori/<slug>`; '' keeps the project's key. The only place
+   * a per-language slug is stored. */
+  seoSlug: v.string(),
 })
 export type ProjectContentFields = Infer<typeof projectContentFieldsValidator>
 
@@ -171,6 +175,7 @@ export const EMPTY_PROJECT_CONTENT_FIELDS: ProjectContentFields = {
   learned: '',
   seoTitle: '',
   seoDescription: '',
+  seoSlug: '',
 }
 
 /** The per-locale content of a record that carries more (a snapshot entry). */
@@ -193,6 +198,7 @@ export function pickProjectContentFields(
     learned: record.learned,
     seoTitle: record.seoTitle,
     seoDescription: record.seoDescription,
+    seoSlug: record.seoSlug,
   }
 }
 

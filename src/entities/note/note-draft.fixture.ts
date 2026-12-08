@@ -10,6 +10,7 @@ export const EDITABLE_NOTE: EditableNote = {
     title: 'Cosa cerco nel codice di un agente',
     summary: 'Errori tipici.',
     body: '## Il metodo\n\nChi scrive non rivede.',
+    seoSlug: '',
   },
   translatedLocales: ['it'],
   publication: { kind: 'draft' },

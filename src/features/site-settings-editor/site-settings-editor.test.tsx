@@ -31,7 +31,7 @@ function renderEditor() {
   return onEdit
 }
 
-test('the editor shows its five sections', () => {
+test('the editor shows its four sections', () => {
   renderEditor()
 
   const titles = screen
@@ -42,7 +42,6 @@ test('the editor shows its five sections', () => {
     'SEO per pagina',
     'Lingue',
     'Indirizzi cambiati',
-    'Indirizzi per lingua',
   ])
 })
 
@@ -122,19 +121,5 @@ test('adding a redirect hands it to the autosave', () => {
 
   expect(onEdit).toHaveBeenCalledWith({
     fields: { redirects: [{ from: '', to: '', status: 301 }] },
-  })
-})
-
-test('adding an address per language hands it to the autosave', () => {
-  const onEdit = renderEditor()
-
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Aggiungi un indirizzo per lingua' }),
-  )
-
-  expect(onEdit).toHaveBeenCalledWith({
-    fields: {
-      localizedSlugs: [{ kind: 'project', key: '', locale: 'en', slug: '' }],
-    },
   })
 })

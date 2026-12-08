@@ -2,7 +2,7 @@ import { defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
 import { localeValidator } from '../content/locales'
-import { noteContentFieldsValidator, noteFieldsValidator } from './fields'
+import { noteFieldsValidator, storedNoteContentFieldsValidator } from './fields'
 
 /** The most notes one read lists; the site has a handful. */
 export const MAX_NOTES = 200
@@ -26,7 +26,7 @@ export const NOTES_TABLES = {
   noteContent: defineTable({
     noteId: v.id('notes'),
     locale: localeValidator,
-    ...noteContentFieldsValidator.fields,
+    ...storedNoteContentFieldsValidator.fields,
     updatedAt: v.number(),
   }).index('by_note_and_locale', ['noteId', 'locale']),
 

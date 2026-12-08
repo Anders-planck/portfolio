@@ -1,6 +1,6 @@
 import { type Infer, v } from 'convex/values'
 
-import { localizedSlugValidator, MAX_LOCALIZED_SLUGS } from './localizedslug'
+import { localizedSlugValidator } from './localizedslug'
 
 /**
  * Site settings collection (cms-navigazione): one document (`siteSettings/site`)
@@ -49,31 +49,30 @@ export const siteSettingsFieldsValidator = v.object({
     de: v.boolean(),
   }),
   redirects: v.array(siteRedirectValidator),
-  /** The address of a project or a note in a language, where it differs. */
-  localizedSlugs: v.array(localizedSlugValidator),
 })
 export type SiteSettingsFields = Infer<typeof siteSettingsFieldsValidator>
 
 /**
- * What a stored row may hold: the same, except that settings saved before
- * per-language addresses lack `localizedSlugs`. `toSiteSettingsFields`
- * fills it in on every read, so nothing outside the store sees the old shape.
+ * What a stored row may hold: the same, plus the `localizedSlugs` settings
+ * saved by ticket 16's first design hold. Addresses now live in each
+ * project's and note's own copy (`seoSlug`), so `toSiteSettingsFields`
+ * drops the old field on every read and `moveLocalizedSlugs` (see
+ * `model/sitesettings/moveslugs.ts`) moves its entries there.
  */
 export const storedSiteSettingsFieldsValidator = v.object({
-  ...siteSettingsFieldsValidator.omit('localizedSlugs').fields,
+  ...siteSettingsFieldsValidator.fields,
   localizedSlugs: v.optional(v.array(localizedSlugValidator)),
 })
 export type StoredSiteSettingsFields = Infer<
   typeof storedSiteSettingsFieldsValidator
 >
 
-/** Stored settings with the defaults of what they lack. */
+/** Stored settings as served: the fields that still exist, nothing of the old addresses. */
 export function toSiteSettingsFields(
-  stored: Omit<StoredSiteSettingsFields, 'localizedSlugs'> & {
-    localizedSlugs?: SiteSettingsFields['localizedSlugs'] | undefined
-  },
+  stored: StoredSiteSettingsFields,
 ): SiteSettingsFields {
-  return { ...stored, localizedSlugs: stored.localizedSlugs ?? [] }
+  const { menu, isCvButtonVisible, locales, redirects } = stored
+  return { menu, isCvButtonVisible, locales, redirects }
 }
 
 /** The pages with SEO of their own; `project` and `note` are templates. */
@@ -130,8 +129,6 @@ export const SITE_SETTINGS_LIMITS = {
   seoTitle: 160,
   seoDescription: 400,
   mediaId: 64,
-  /** Longest slug or key a draft holds; the rule is stricter. */
-  slug: 120,
 } as const
 
 /** What a title and description should not pass to read well in results. */
@@ -148,7 +145,6 @@ export const EMPTY_SITE_SETTINGS_FIELDS: SiteSettingsFields = {
   isCvButtonVisible: true,
   locales: { en: true, fr: true, de: true },
   redirects: [],
-  localizedSlugs: [],
 }
 
 export const EMPTY_SITE_SETTINGS_CONTENT_FIELDS: SiteSettingsContentFields = {
@@ -178,7 +174,7 @@ export function pickSiteSettingsContentFields(
 export function areSiteSettingsFieldsInLimits(
   fields: Partial<SiteSettingsFields>,
 ): boolean {
-  const { menu, redirects, localizedSlugs } = fields
+  const { menu, redirects } = fields
   return [
     menu === undefined ||
       (menu.length === SITE_SECTIONS.length &&
@@ -191,13 +187,6 @@ export function areSiteSettingsFieldsInLimits(
           ({ from, to }) =>
             from.length <= SITE_SETTINGS_LIMITS.redirectAddress &&
             to.length <= SITE_SETTINGS_LIMITS.redirectAddress,
-        )),
-    localizedSlugs === undefined ||
-      (localizedSlugs.length <= MAX_LOCALIZED_SLUGS &&
-        localizedSlugs.every(
-          ({ key, slug }) =>
-            key.length <= SITE_SETTINGS_LIMITS.slug &&
-            slug.length <= SITE_SETTINGS_LIMITS.slug,
         )),
   ].every(Boolean)
 }

@@ -8,6 +8,7 @@ export function toRuleContext(
   return {
     metricKeys: new Set(),
     noteSlugClaims: [],
+    slugClaims: [],
     noteCount: 0,
     shownProjectKeys: new Set(),
     media: new Map(),

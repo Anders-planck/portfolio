@@ -9,6 +9,7 @@ import {
   noteContentFieldsValidator,
   noteFieldsValidator,
   pickNoteContentFields,
+  storedNoteContentFieldsValidator,
 } from '../notes/fields'
 import { appearanceFieldsValidator } from './appearancecollection'
 import { type Locale, localeValidator } from './locales'
@@ -127,6 +128,11 @@ export const noteShape = toSnapshotShape(
   'note',
   noteFieldsValidator,
   noteContentFieldsValidator.fields,
+)
+export const storedNoteShape = toSnapshotShape(
+  'note',
+  noteFieldsValidator,
+  storedNoteContentFieldsValidator.fields,
 )
 export const pageShape = toSnapshotShape(
   'page',

@@ -1,9 +1,11 @@
 import { AppShell } from '@astryxdesign/core/AppShell'
 import { Banner } from '@astryxdesign/core/Banner'
 import { LinkProvider } from '@astryxdesign/core/Link'
+import { Theme } from '@astryxdesign/core/theme'
 import { Text } from '@astryxdesign/core/Text'
 import { Outlet } from '@tanstack/react-router'
 
+import { themes } from '../../astryx-themes'
 import { OwnerAuthProvider } from '../../features/owner-auth/owner-auth-provider'
 import { useViewer } from '../../features/owner-auth/use-viewer'
 import { AstryxLocaleProvider } from '../../shared/i18n/astryx-locale-provider'
@@ -19,13 +21,17 @@ import { CmsShell } from '../../widgets/cms-shell/cms-shell'
  */
 export function CmsPage() {
   return (
-    <LinkProvider component={RouterLink}>
-      <AstryxLocaleProvider>
-        <OwnerAuthProvider>
-          <CmsGate />
-        </OwnerAuthProvider>
-      </AstryxLocaleProvider>
-    </LinkProvider>
+    // The CMS has its own look, the cms theme (neutral at the mockups' scale,
+    // corners and colours), whatever the owner publishes for the site.
+    <Theme theme={themes.cms}>
+      <LinkProvider component={RouterLink}>
+        <AstryxLocaleProvider>
+          <OwnerAuthProvider>
+            <CmsGate />
+          </OwnerAuthProvider>
+        </AstryxLocaleProvider>
+      </LinkProvider>
+    </Theme>
   )
 }
 

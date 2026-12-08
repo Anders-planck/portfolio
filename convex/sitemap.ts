@@ -10,7 +10,8 @@ import {
 } from './model/content/sitesettings'
 import { listPublishedNoteCards } from './model/notes/published'
 import { readProjectCards } from './model/projects/read'
-import { toServedSiteSettings, toServedSlugs } from './model/sitesettings/serve'
+import { readServedSlugs } from './model/sitesettings/readslugs'
+import { toServedSiteSettings } from './model/sitesettings/serve'
 
 /**
  * What the sitemap lists (ADR 0003): only what is published and shown. The
@@ -42,7 +43,7 @@ export const getEntries = query({
       sections: served.menu,
       projects: projects.map(({ key }) => key),
       notes: notes.map(({ slug }) => slug),
-      slugs: toServedSlugs(settings),
+      slugs: await readServedSlugs(ctx),
     }
   },
 })

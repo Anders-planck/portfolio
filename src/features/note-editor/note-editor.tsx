@@ -173,6 +173,14 @@ export function NoteEditor({
               editFields({ slug })
             }}
           />
+          <TextInput
+            label={FIELD_COPY.seoSlug}
+            description={FIELD_COPY.seoSlugHelp}
+            value={content.seoSlug}
+            onChange={(seoSlug) => {
+              editContent({ seoSlug })
+            }}
+          />
           <Selector
             label={FIELD_COPY.topic}
             options={TOPIC_OPTIONS}

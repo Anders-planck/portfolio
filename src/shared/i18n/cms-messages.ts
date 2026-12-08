@@ -180,7 +180,11 @@ export const CMS_MESSAGES = {
         bodyHelp:
           'Titoli ## e ###, elenchi, citazioni, codice. Direttive: :::case{title="…"} … :::, ::metric[etichetta]{key="…"}, ::figure[didascalia]{media="…"}. Ogni numero è un riferimento {{m:chiave}}.',
         slug: 'Slug',
-        slugHelp: 'L’indirizzo della nota: /note/slug, uguale in ogni lingua.',
+        slugHelp:
+          'L’indirizzo della nota: /note/slug, quello della versione italiana.',
+        seoSlug: 'Indirizzo in questa lingua',
+        seoSlugHelp:
+          'L’ultima parte dell’indirizzo della nota in questa lingua, ad esempio /en/note/first. Vuoto: vale lo slug della nota.',
         topic: 'Tema',
         linkedProjects: 'Collegata a',
         linkedProjectsHelp: 'Mostrata anche nelle pagine di questi progetti.',
@@ -201,6 +205,7 @@ export const CMS_MESSAGES = {
       summary: 'Sintesi',
       body: 'Testo',
       slug: 'Slug',
+      seoSlug: 'Indirizzo in questa lingua',
       content: 'Tutti i testi',
     },
   },
@@ -210,6 +215,11 @@ export const CMS_MESSAGES = {
       'note-slug':
         'Lo slug deve essere fatto di parole minuscole unite da trattini.',
       'note-slug-taken': 'Un’altra nota usa già questo slug.',
+      'slug-address':
+        'L’indirizzo deve essere fatto di parole minuscole unite da trattini, da 2 a 64 caratteri.',
+      'slug-duplicate':
+        'Un altro documento ha già questo indirizzo in questa lingua.',
+      'slug-taken': 'Un altro documento ha già questo indirizzo.',
       'note-title': 'Manca il titolo (serve almeno quello italiano).',
       'note-unknown-directive':
         'Una direttiva non esiste: usa case, metric o figure.',

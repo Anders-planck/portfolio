@@ -128,3 +128,14 @@ test('SEO edits the title and the description', () => {
     seoDescription: 'Descrizione',
   })
 })
+
+test('SEO edits the address of the project in the language', () => {
+  const props = createProps()
+  render(<SeoTab {...props} />)
+
+  fireEvent.change(screen.getByLabelText('Indirizzo in questa lingua'), {
+    target: { value: 'compass' },
+  })
+
+  expect(props.onContentChange).toHaveBeenCalledWith({ seoSlug: 'compass' })
+})

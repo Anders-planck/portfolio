@@ -82,13 +82,21 @@ Every rule runs on the server: at publish, when a scheduled release comes due, i
 
 (A note's linked projects are checked against the projects that are live and shown, `RuleContext.shownProjectKeys`; the project AI section rule reads each project's `aiProduct` and `aiDev` per locale, `aisectionrule.ts`.)
 
-- **Per-locale slugs** (resolution 19): deferred to ticket 16 (#25); a note's slug is shared by every locale today.
+- **Per-locale slugs** (resolution 19): done in ticket 16, see "Slugs per locale" below.
 - **Unreviewed AI suggestions**: `readRuleContext` fills `unreviewedAiFields` from `model/ai/unreviewed.ts` (a `ready` proposal on a field, and an accepted translation until the owner marks it reviewed); `aireviewrule.ts` blocks on them.
 
 ## Appearance and site settings (ticket 16)
 
-`appearancecollection.ts` and `sitesettings.ts` are two single-document collections (`appearance/site`, `siteSettings/site`) with their own draft modules (`appearancedraft.ts`, `sitesettingsdraft.ts`) and publish rules (`appearancerule.ts`, `slugrule.ts`). Pure validators, defaults and limits live in `model/appearance.ts` and `model/sitesettings/`; `model/sitesettings/serve.ts` shapes what the public site reads (`siteSettings.getPublished`: menu, CV button, enabled locales, SEO, slugs).
+`appearancecollection.ts` and `sitesettings.ts` are two single-document collections (`appearance/site`, `siteSettings/site`) with their own draft modules (`appearancedraft.ts`, `sitesettingsdraft.ts`) and publish rules (`appearancerule.ts`, `redirectrule.ts`, `seorule.ts`). Pure validators, defaults and limits live in `model/appearance.ts` and `model/sitesettings/`; `model/sitesettings/serve.ts` shapes what the public site reads (`siteSettings.getPublished`: menu, CV button, enabled locales, SEO, and the slugs read from the projects and notes).
 
-**Stored versus served.** A field added after documents were saved is optional in the *stored* validator (`storedSiteSettingsFieldsValidator`, `storedSnapshotValidator` in `storedsnapshot.ts`) and filled on read (`toSiteSettingsFields`, `toSnapshotFromStored`), so a push never fails validation on old drafts or versions. New writes always use the full validator. `localizedSlugs` is the first such field.
+**Stored versus served.** A field added after documents were saved is optional in the *stored* validator (`storedSiteSettingsFieldsValidator`, `storedSnapshotValidator` in `storedsnapshot.ts`) and filled on read (`toSiteSettingsFields`, `toSnapshotFromStored`), so a push never fails validation on old drafts or versions. New writes always use the full validator. `seoSlug` of a project's and a note's copy is such a field (`storedNoteContentFieldsValidator`, `storedProjectContentFieldsValidator`, filled with `''`).
 
-`localizedslug.ts` and `slugrule.ts`: per-locale slugs (project or note, locale, slug) with their limits; the publish rule blocks a malformed slug, a repeated one in a language, and one that is another document's address.
+### Slugs per locale
+
+A project's or a note's address in a language (resolution 19, `/en/lavori/<slug>`) lives in one place only: `seoSlug` of that document's copy in that language (the draft row and every version), `''` meaning "keep the key" (a project's key, a note's own `slug`). The site settings hold no slug: the route segments (`lavori`, `note`, `percorso`) are the same in every language, so there is nothing else per language to store. `siteSettings.localizedSlugs` of the first design is only still *accepted* on old rows (stored validator) and dropped on read.
+
+- `localizedslug.ts`: the served shape (kind, key, locale, slug), the slug pattern and `toUsableLocalizedSlugs`.
+- `snapshotslugs.ts`: the entries a project or note snapshot holds (the one reader of `seoSlug`).
+- `slugrule.ts`: runs on a project or note; blocks a malformed slug (`slug-address`), the same slug on another document of the kind in that language (`slug-duplicate`) and another document's address (`slug-taken`). `RuleContext.slugClaims` is every slug as live after the publish (the publish's documents over the live ones).
+- `model/sitesettings/readslugs.ts` + `serve.ts`: what the public site, the sitemap and the language menu read, from the published project and note versions (a hidden project has none).
+- `model/sitesettings/moveslugs.ts`: `bunx convex run siteSettings:moveSlugsIntoDocuments` moves the entries an old deployment still holds in the settings into the matching copy of the draft and of the live version (a language that already has a slug keeps it; an entry for a language the document has no copy in is dropped), then removes them from the settings. Idempotent.

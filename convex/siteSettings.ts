@@ -1,11 +1,7 @@
 import { v } from 'convex/values'
 
-import { query, type QueryCtx } from './_generated/server'
+import { internalMutation, query, type QueryCtx } from './_generated/server'
 import { localeValidator } from './model/content/locales'
-import {
-  MAX_LOCALIZED_SLUGS,
-  MAX_SLUG_LENGTH,
-} from './model/content/localizedslug'
 import { readPublishedSnapshot } from './model/content/pointers'
 import {
   SEO_ADVISED_LENGTH,
@@ -14,17 +10,18 @@ import {
   siteSectionValidator,
 } from './model/content/sitesettings'
 import { requireOwner } from './model/owner'
+import { moveLocalizedSlugs } from './model/sitesettings/moveslugs'
 import {
   publicSeoValidator,
   readOgImages,
   toPublicSeo,
 } from './model/sitesettings/ogimage'
+import { readServedSlugs } from './model/sitesettings/readslugs'
 import {
   servedRedirectsValidator,
   servedSlugsValidator,
   toServedRedirects,
   toServedSiteSettings,
-  toServedSlugs,
 } from './model/sitesettings/serve'
 
 /**
@@ -51,7 +48,7 @@ export const getPublished = query({
     isCvButtonVisible: v.boolean(),
     enabledLocales: v.array(localeValidator),
     seo: publicSeoValidator,
-    /** Where a project or note has another address in a language. */
+    /** Where a project or note has another address in a language, from its own copy. */
     slugs: servedSlugsValidator,
   }),
   handler: async (ctx, { locales }) => {
@@ -65,7 +62,7 @@ export const getPublished = query({
     return {
       ...served,
       seo: toPublicSeo(served.seo, images),
-      slugs: toServedSlugs(snapshot),
+      slugs: await readServedSlugs(ctx),
     }
   },
 })
@@ -94,8 +91,6 @@ export const getEditorLimits = query({
   returns: v.object({
     redirects: v.number(),
     redirectAddress: v.number(),
-    slugs: v.number(),
-    slugLength: v.number(),
     seoTitle: v.number(),
     seoDescription: v.number(),
     advisedTitle: v.number(),
@@ -106,12 +101,22 @@ export const getEditorLimits = query({
     return {
       redirects: SITE_SETTINGS_LIMITS.redirects,
       redirectAddress: SITE_SETTINGS_LIMITS.redirectAddress,
-      slugs: MAX_LOCALIZED_SLUGS,
-      slugLength: MAX_SLUG_LENGTH,
       seoTitle: SITE_SETTINGS_LIMITS.seoTitle,
       seoDescription: SITE_SETTINGS_LIMITS.seoDescription,
       advisedTitle: SEO_ADVISED_LENGTH.title,
       advisedDescription: SEO_ADVISED_LENGTH.description,
     }
   },
+})
+
+/**
+ * One-time move of the per-language addresses ticket 16's first design kept
+ * in the site settings into each project's and note's own copy (run it once
+ * per deployment that held some, see OWNER-STEPS.md):
+ * `bunx convex run siteSettings:moveSlugsIntoDocuments`. It can be run again.
+ */
+export const moveSlugsIntoDocuments = internalMutation({
+  args: {},
+  returns: v.object({ moved: v.number() }),
+  handler: (ctx) => moveLocalizedSlugs(ctx),
 })

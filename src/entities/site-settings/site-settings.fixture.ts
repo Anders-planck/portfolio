@@ -16,7 +16,6 @@ export const SITE_SETTINGS_FIELDS: SiteSettingsFields = {
   isCvButtonVisible: true,
   locales: { en: true, fr: false, de: false },
   redirects: [],
-  localizedSlugs: [],
 }
 
 /** Blank SEO texts for every page, with `change` applied to some. */
@@ -42,8 +41,6 @@ export const SITE_SETTINGS_CONTENT = createSeoContent()
 export const SITE_SETTINGS_LIMITS: SiteSettingsLimits = {
   redirects: 200,
   redirectAddress: 300,
-  slugs: 200,
-  slugLength: 64,
   seoTitle: 160,
   seoDescription: 400,
   advisedTitle: 70,

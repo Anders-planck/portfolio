@@ -1,0 +1,62 @@
+{
+  "name": "cms",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "--radius-inner",
+      "value": "8px",
+      "source": "token"
+    },
+    {
+      "thing": "--radius-element",
+      "value": "12px",
+      "source": "token"
+    },
+    {
+      "thing": "--radius-container",
+      "value": "16px",
+      "source": "token"
+    },
+    {
+      "thing": "border",
+      "value": "none",
+      "source": "property",
+      "on": "card"
+    },
+    {
+      "thing": "--border-width",
+      "value": "0px",
+      "source": "token",
+      "on": "card"
+    },
+    {
+      "thing": "padding",
+      "value": "20px",
+      "source": "property",
+      "on": "card"
+    },
+    {
+      "thing": "font-size",
+      "value": "17px",
+      "source": "property",
+      "on": "heading",
+      "when": "level:2"
+    },
+    {
+      "thing": "line-height",
+      "value": "1.5",
+      "source": "property",
+      "on": "heading",
+      "when": "level:2"
+    },
+    {
+      "thing": "line-height",
+      "value": "1.15",
+      "source": "property",
+      "on": "heading",
+      "when": "level:1"
+    }
+  ],
+  "lifted": []
+}

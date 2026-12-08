@@ -30,7 +30,7 @@ function toNote({
     collection: 'note',
     key: 'note-a',
     fields: { slug, topic: 'ai', linkedProjectKeys },
-    content: [{ locale: 'it', title, summary: 'Sintesi.', body }],
+    content: [{ locale: 'it', title, summary: 'Sintesi.', body, seoSlug: '' }],
   }
 }
 
@@ -77,7 +77,9 @@ test('a note needs an Italian title, and every translation a title', () => {
     collection: 'note',
     key: 'note-a',
     fields: { slug: 'review-agenti', topic: 'ai', linkedProjectKeys: [] },
-    content: [{ locale: 'en', title: 'Title', summary: '', body: '' }],
+    content: [
+      { locale: 'en', title: 'Title', summary: '', body: '', seoSlug: '' },
+    ],
   }
   expect(rulesOf(englishOnly)).toEqual([
     { rule: 'note-title', severity: 'block', locale: 'it' },

@@ -97,6 +97,7 @@ import type * as model_content_sitesettings from "../model/content/sitesettings.
 import type * as model_content_sitesettingsdraft from "../model/content/sitesettingsdraft.js";
 import type * as model_content_slugrule from "../model/content/slugrule.js";
 import type * as model_content_snapshot from "../model/content/snapshot.js";
+import type * as model_content_snapshotslugs from "../model/content/snapshotslugs.js";
 import type * as model_content_storedsnapshot from "../model/content/storedsnapshot.js";
 import type * as model_content_textfields from "../model/content/textfields.js";
 import type * as model_content_translationrule from "../model/content/translationrule.js";
@@ -201,7 +202,9 @@ import type * as model_rules_overview from "../model/rules/overview.js";
 import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
 import type * as model_sessions from "../model/sessions.js";
+import type * as model_sitesettings_moveslugs from "../model/sitesettings/moveslugs.js";
 import type * as model_sitesettings_ogimage from "../model/sitesettings/ogimage.js";
+import type * as model_sitesettings_readslugs from "../model/sitesettings/readslugs.js";
 import type * as model_sitesettings_serve from "../model/sitesettings/serve.js";
 import type * as model_translations_document from "../model/translations/document.js";
 import type * as model_translations_draftread from "../model/translations/draftread.js";
@@ -331,6 +334,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/sitesettingsdraft": typeof model_content_sitesettingsdraft;
   "model/content/slugrule": typeof model_content_slugrule;
   "model/content/snapshot": typeof model_content_snapshot;
+  "model/content/snapshotslugs": typeof model_content_snapshotslugs;
   "model/content/storedsnapshot": typeof model_content_storedsnapshot;
   "model/content/textfields": typeof model_content_textfields;
   "model/content/translationrule": typeof model_content_translationrule;
@@ -435,7 +439,9 @@ declare const fullApi: ApiFromModules<{
   "model/rules/settings": typeof model_rules_settings;
   "model/secret": typeof model_secret;
   "model/sessions": typeof model_sessions;
+  "model/sitesettings/moveslugs": typeof model_sitesettings_moveslugs;
   "model/sitesettings/ogimage": typeof model_sitesettings_ogimage;
+  "model/sitesettings/readslugs": typeof model_sitesettings_readslugs;
   "model/sitesettings/serve": typeof model_sitesettings_serve;
   "model/translations/document": typeof model_translations_document;
   "model/translations/draftread": typeof model_translations_draftread;

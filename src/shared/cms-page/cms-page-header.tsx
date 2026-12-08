@@ -19,7 +19,7 @@ export function CmsPageHeader({
   return (
     <HStack gap={4} align="end" justify="between" wrap="wrap">
       <VStack gap={1} maxWidth="44rem">
-        <Heading level={1} weight="bold" className="text-cms-title">
+        <Heading level={1} weight="bold">
           {title}
         </Heading>
         <Text type="supporting" as="p">

@@ -11,7 +11,6 @@ import { LanguagesEditor } from './languages-editor'
 import { MenuEditor } from './menu-editor'
 import { RedirectsEditor } from './redirects-editor'
 import { type ImageChoices, SeoEditor } from './seo-editor'
-import { SlugsEditor } from './slugs-editor'
 
 /**
  * Navigazione e SEO (cms-navigazione) in one locale: menu, languages,
@@ -78,13 +77,6 @@ export function SiteSettingsEditor({
             maxRedirects={limits.redirects}
             onChange={(redirects) => {
               editFields({ redirects })
-            }}
-          />
-          <SlugsEditor
-            slugs={fields.localizedSlugs}
-            maxSlugs={limits.slugs}
-            onChange={(localizedSlugs) => {
-              editFields({ localizedSlugs })
             }}
           />
         </>

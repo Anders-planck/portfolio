@@ -5,7 +5,10 @@ import {
   type ProjectContentFields,
 } from '../content/project'
 
-type ContentRecord = ProjectContentFields & { locale: Locale }
+/** The copy a page shows: a slug is an address, never a fallback text. */
+type ShownContentFields = Omit<ProjectContentFields, 'seoSlug'>
+
+type ContentRecord = ShownContentFields & { locale: Locale }
 
 function isWritten(value: string | readonly (string | object)[]): boolean {
   return typeof value === 'string' ? isText(value) : isList(value)
@@ -21,11 +24,11 @@ function isWritten(value: string | readonly (string | object)[]): boolean {
 export function pickProjectContent(
   records: readonly ContentRecord[],
   locales: readonly Locale[],
-): { content: ProjectContentFields; usedLocales: Locale[] } {
+): { content: ShownContentFields; usedLocales: Locale[] } {
   const used = new Set<Locale>()
-  const pick = <Key extends keyof ProjectContentFields>(
+  const pick = <Key extends keyof ShownContentFields>(
     key: Key,
-  ): ProjectContentFields[Key] => {
+  ): ShownContentFields[Key] => {
     for (const locale of locales) {
       const record = records.find((entry) => entry.locale === locale)
       if (record !== undefined && isWritten(record[key])) {
@@ -35,7 +38,7 @@ export function pickProjectContent(
     }
     return EMPTY_PROJECT_CONTENT_FIELDS[key]
   }
-  const content: ProjectContentFields = {
+  const content: ShownContentFields = {
     title: pick('title'),
     line: pick('line'),
     proof: pick('proof'),

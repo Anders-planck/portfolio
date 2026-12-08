@@ -1,12 +1,14 @@
 import { type Infer, v } from 'convex/values'
 
-import { type Locale, localeValidator } from './locales'
+import { localeValidator } from './locales'
 
 /**
- * The address a project or a note has in one language (resolution 19):
- * `/en/lavori/<slug>` can read differently from `/lavori/<slug>`. A document
- * without an entry for a language keeps its own address there. `key` is the
- * project's key or the note's slug (its address in Italian, as written).
+ * The address a project or a note is served at in one language (resolution
+ * 19): `/en/lavori/<slug>` can read differently from `/lavori/<slug>`. It is
+ * read from the document's own copy (`seoSlug` of the project's or the
+ * note's content in that language) and never stored anywhere else. A
+ * document without one in a language keeps its own address there. `key` is
+ * the project's key or the note's slug (its address in Italian, as written).
  */
 export const localizedSlugKindValidator = v.union(
   v.literal('project'),
@@ -21,8 +23,6 @@ export const localizedSlugValidator = v.object({
   slug: v.string(),
 })
 export type LocalizedSlug = Infer<typeof localizedSlugValidator>
-
-export const MAX_LOCALIZED_SLUGS = 200
 
 /** Lowercase words joined by hyphens, like a project key. */
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -71,17 +71,4 @@ export function toUsableLocalizedSlugs(
             ),
         ),
   )
-}
-
-/** The slug of a document in `locale`: its own entry, else undefined. */
-export function findLocalizedSlug(
-  entries: readonly LocalizedSlug[],
-  target: { kind: LocalizedSlugKind; key: string; locale: Locale },
-): string | undefined {
-  return entries.find(
-    (entry) =>
-      entry.kind === target.kind &&
-      entry.key === target.key &&
-      entry.locale === target.locale,
-  )?.slug
 }

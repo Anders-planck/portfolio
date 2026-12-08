@@ -75,7 +75,16 @@ function toNoteSnapshot(content: {
     collection: 'note',
     key: 'note-a',
     fields: { slug: 'nota-2026', topic: 'ai', linkedProjectKeys: ['p1'] },
-    content: [{ locale: 'en', title: '', summary: '', body: '', ...content }],
+    content: [
+      {
+        locale: 'en',
+        title: '',
+        summary: '',
+        body: '',
+        seoSlug: '',
+        ...content,
+      },
+    ],
   }
 }
 

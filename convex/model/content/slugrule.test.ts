@@ -1,69 +1,98 @@
 import { describe, expect, test } from 'vitest'
 
+import { createProjectSnapshot } from '../projects/projects.fixture'
 import type { LocalizedSlug } from './localizedslug'
 import { toRuleContext } from './rulecontext.fixture'
 import { toSiteSettingsSnapshot } from './sitesettings.fixture'
 import { slugRule } from './slugrule'
+import type { Snapshot } from './snapshot'
+import { toLocalizedSlugsOfSnapshot } from './snapshotslugs'
 
-function toEntry(overrides: Partial<LocalizedSlug> = {}): LocalizedSlug {
+function toProject(seoSlug: string, key = 'bussola') {
+  return createProjectSnapshot(key, { content: { seoSlug }, locale: 'en' })
+}
+
+function toNote(seoSlug: string, slug = 'primo'): Snapshot {
+  return {
+    collection: 'note',
+    key: 'note-a',
+    fields: { slug, topic: 'ai', linkedProjectKeys: [] },
+    content: [{ locale: 'en', title: 'T', summary: '', body: '', seoSlug }],
+  }
+}
+
+function toClaim(overrides: Partial<LocalizedSlug> = {}): LocalizedSlug {
   return {
     kind: 'project',
-    key: 'bussola',
+    key: 'faro',
     locale: 'en',
-    slug: 'compass',
+    slug: 'lighthouse',
     ...overrides,
   }
 }
 
 function findRules(
-  localizedSlugs: LocalizedSlug[],
+  snapshot: Snapshot,
   context = toRuleContext({ shownProjectKeys: new Set(['bussola']) }),
 ) {
-  return slugRule(toSiteSettingsSnapshot({ localizedSlugs }), context).map(
+  return slugRule(snapshot, context).map(
     ({ rule, field, locale }) => `${rule} ${field} ${locale}`,
   )
 }
 
 describe('slug rule', () => {
-  test('a well-formed address passes', () => {
-    expect(findRules([toEntry()])).toEqual([])
+  test('a document without a slug, or a well-formed one, passes', () => {
+    expect(findRules(toProject(''))).toEqual([])
+    expect(findRules(toProject('compass'))).toEqual([])
+    expect(findRules(toNote('first-note'))).toEqual([])
+  })
+
+  test('documents that hold no slugs are not checked', () => {
+    expect(findRules(toSiteSettingsSnapshot())).toEqual([])
   })
 
   test('a slug that is not lowercase words with hyphens is refused', () => {
-    expect(findRules([toEntry({ slug: 'Compass' })])).toEqual([
-      'slug-address localizedSlugs.0.slug en',
-    ])
-    expect(findRules([toEntry({ slug: 'a' })])).toEqual([
-      'slug-address localizedSlugs.0.slug en',
-    ])
-    expect(findRules([toEntry({ slug: '../etc' })])).toEqual([
-      'slug-address localizedSlugs.0.slug en',
-    ])
+    for (const slug of ['Compass', 'a', '../etc', 'x'.repeat(65)]) {
+      expect(findRules(toProject(slug))).toEqual(['slug-address seoSlug en'])
+    }
   })
 
-  test('two documents cannot share an address in a language', () => {
+  test('two projects cannot share an address in a language, a note may', () => {
+    const context = toRuleContext({
+      shownProjectKeys: new Set(['bussola', 'faro']),
+      slugClaims: [toClaim({ slug: 'compass' })],
+    })
+    expect(findRules(toProject('compass'), context)).toEqual([
+      'slug-duplicate seoSlug en',
+    ])
+    expect(findRules(toNote('compass'), context)).toEqual([])
     expect(
-      findRules([toEntry(), toEntry({ key: 'faro', slug: 'compass' })]),
-    ).toEqual(['slug-duplicate localizedSlugs.1.slug en'])
-    expect(
-      findRules([toEntry(), toEntry({ key: 'faro', locale: 'fr' })]),
+      findRules(
+        toProject('compass'),
+        toRuleContext({
+          shownProjectKeys: new Set(['bussola', 'faro']),
+          slugClaims: [toClaim({ slug: 'compass', locale: 'fr' })],
+        }),
+      ),
     ).toEqual([])
   })
 
-  test('a document has one address per language', () => {
-    expect(findRules([toEntry(), toEntry({ slug: 'north-star' })])).toEqual([
-      'slug-repeated localizedSlugs.1.slug en',
-    ])
+  test('the claim of the document itself is not a duplicate', () => {
+    const context = toRuleContext({
+      shownProjectKeys: new Set(['bussola']),
+      slugClaims: toLocalizedSlugsOfSnapshot(toProject('compass')),
+    })
+    expect(findRules(toProject('compass'), context)).toEqual([])
   })
 
   test('a project cannot take the key another project already has', () => {
     const context = toRuleContext({
       shownProjectKeys: new Set(['bussola', 'faro']),
     })
-    expect(findRules([toEntry({ slug: 'faro' })], context)).toEqual([
-      'slug-taken localizedSlugs.0.slug en',
+    expect(findRules(toProject('faro'), context)).toEqual([
+      'slug-taken seoSlug en',
     ])
-    expect(findRules([toEntry({ slug: 'bussola' })], context)).toEqual([])
+    expect(findRules(toProject('bussola'), context)).toEqual([])
   })
 
   test('a note cannot take the slug another note already has', () => {
@@ -73,11 +102,9 @@ describe('slug rule', () => {
         { key: 'n2', slug: 'secondo' },
       ],
     })
-    expect(
-      findRules(
-        [toEntry({ kind: 'note', key: 'primo', slug: 'secondo' })],
-        context,
-      ),
-    ).toEqual(['slug-taken localizedSlugs.0.slug en'])
+    expect(findRules(toNote('secondo'), context)).toEqual([
+      'slug-taken seoSlug en',
+    ])
+    expect(findRules(toNote('primo'), context)).toEqual([])
   })
 })

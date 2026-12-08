@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { createUniqueWord } from './unique-word.fixture'
 
 // Menu, languages, SEO and redirects are global state: these tests run one
 // after another, and the last one puts everything back.
@@ -18,6 +19,12 @@ async function publish(page: Page) {
   await page.getByRole('button', { name: 'Pubblica' }).click()
   await expect(
     page.getByText('Pubblicato: il sito mostra la bozza.'),
+  ).toBeVisible()
+}
+
+async function expectSaved(page: Page) {
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
 }
 
@@ -105,29 +112,44 @@ test('a redirect to another site saves but blocks the publish', async ({
   ).toBeVisible()
 })
 
-test('a project the owner names in a language answers there and moves from its key', async ({
+test('a note the owner names in a language answers there and moves from its slug', async ({
   ownerPage,
   request,
 }) => {
-  await openNavigation(ownerPage)
-  // The test before left a redirect to another site in the draft (it blocks
-  // the publish); put the valid address back.
-  await setText(ownerPage, 'Nuovo indirizzo', '/lavori/:slug')
-  await ownerPage
-    .getByRole('button', { name: 'Aggiungi un indirizzo per lingua' })
-    .click()
-  await setText(ownerPage, 'Chiave · riga 1', 'sdk')
-  await setText(ownerPage, 'Indirizzo · riga 1', 'the-sdk')
-  await publish(ownerPage)
+  // The address lives in the note's own English copy (not in Navigazione).
+  // The note stays published: its slug is unique to this run.
+  const word = createUniqueWord()
+  const italianSlug = `indirizzi-${word}`
+  const englishSlug = `addresses-${word}`
+  await ownerPage.goto('/cms/note')
+  await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
+  await ownerPage.getByLabel('Titolo').fill(`Indirizzi ${word}`)
+  await ownerPage.getByLabel('Testo in Markdown').fill('Una prova.')
+  await ownerPage.getByLabel('Slug', { exact: true }).fill(italianSlug)
+  await expectSaved(ownerPage)
 
-  expect((await request.get('/en/lavori/the-sdk')).status()).toBe(200)
-  const moved = await request.get('/en/lavori/sdk', { maxRedirects: 0 })
+  await ownerPage.getByRole('radio', { name: 'EN', exact: true }).click()
+  await ownerPage.getByLabel('Titolo').fill(`Addresses ${word}`)
+  await ownerPage.getByLabel('Testo in Markdown').fill('A test.')
+  await ownerPage
+    .getByLabel('Indirizzo in questa lingua', { exact: true })
+    .fill(englishSlug)
+  await expectSaved(ownerPage)
+  await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
+  await expect(
+    ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
+  ).toBeVisible()
+
+  expect((await request.get(`/en/note/${englishSlug}`)).status()).toBe(200)
+  const moved = await request.get(`/en/note/${italianSlug}`, {
+    maxRedirects: 0,
+  })
   expect(moved.status()).toBe(301)
-  expect(moved.headers().location).toBe('/en/lavori/the-sdk')
-  // The other languages keep the key, and the page links the English name.
-  expect((await request.get('/lavori/sdk')).status()).toBe(200)
-  const italian = await (await request.get('/lavori/sdk')).text()
-  expect(italian).toContain('/en/lavori/the-sdk')
+  expect(moved.headers().location).toBe(`/en/note/${englishSlug}`)
+  // Italian keeps the slug, and its page links the English name.
+  const italian = await request.get(`/note/${italianSlug}`)
+  expect(italian.status()).toBe(200)
+  expect(await italian.text()).toContain(`/en/note/${englishSlug}`)
 })
 
 test('everything goes back as it was', async ({ ownerPage, request }) => {
@@ -139,11 +161,9 @@ test('everything goes back as it was', async ({ ownerPage, request }) => {
   await ownerPage
     .getByRole('button', { name: /^Togli il reindirizzamento/ })
     .click()
-  await ownerPage.getByRole('button', { name: 'Togli la riga 1' }).click()
   await publish(ownerPage)
 
   expect((await request.get('/fr')).status()).toBe(200)
   const moved = await request.get('/vecchio/bussola', { maxRedirects: 0 })
   expect(moved.status()).toBe(404)
-  expect((await request.get('/en/lavori/the-sdk')).status()).toBe(404)
 })

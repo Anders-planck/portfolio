@@ -1,5 +1,6 @@
 import type { QueryCtx } from '../../_generated/server'
 import type { Snapshot } from '../content/snapshot'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { readNoteFirstPublishedAt } from './firstpublication'
 import { MAX_NOTES } from './tables'
 import {
@@ -33,7 +34,9 @@ async function readLiveNotes(ctx: QueryCtx): Promise<LiveNote[]> {
     pointers.map(async (pointer): Promise<LiveNote[]> => {
       const version = await ctx.db.get(pointer.versionId)
       const release = await ctx.db.get(pointer.releaseId)
-      if (version?.snapshot.collection !== 'note') {
+      const snapshot =
+        version === null ? null : toSnapshotFromStored(version.snapshot)
+      if (snapshot?.collection !== 'note') {
         // Versions are never deleted, and a note pointer names a note version.
         throw new Error(
           `Note pointer names no note version ${pointer.versionId}`,
@@ -49,7 +52,7 @@ async function readLiveNotes(ctx: QueryCtx): Promise<LiveNote[]> {
         pointer.key,
         release.publishedAt,
       )
-      return [{ snapshot: version.snapshot, publishedAt }]
+      return [{ snapshot, publishedAt }]
     }),
   )
   return notes

@@ -52,6 +52,14 @@ export function SeoTab({
             onContentChange({ seoDescription })
           },
         })}
+        <TextInput
+          label={FIELD_COPY.seoSlug}
+          description={FIELD_COPY.seoSlugHelp}
+          value={content.seoSlug}
+          onChange={(seoSlug) => {
+            onContentChange({ seoSlug })
+          }}
+        />
       </FormLayout>
     </Section>
   )

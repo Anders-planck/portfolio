@@ -9,9 +9,11 @@ import { readReservedTermMatcher } from '../reserved/terms'
 import type { RuleSettings } from '../rules/apply'
 import { readRuleSettings } from '../rules/settings'
 import type { Locale } from './locales'
+import type { LocalizedSlug } from './localizedslug'
 import { toMilestoneFields } from './milestone'
 import { readPublishedSnapshot, readPublishedSnapshotsOf } from './pointers'
-import type { Snapshot } from './snapshot'
+import { type Snapshot, toDocumentPath } from './snapshot'
+import { toLocalizedSlugsOfSnapshot } from './snapshotslugs'
 
 /** A field of a document holding AI-written text the owner has not reviewed. */
 export interface UnreviewedAiField {
@@ -33,6 +35,10 @@ export interface UnreviewedAiField {
 export interface RuleContext {
   metricKeys: ReadonlySet<string>
   noteSlugClaims: readonly NoteSlugClaim[]
+  /** The address every project and note has in each language (its own
+   * copy's `seoSlug`), as live after the publish: the publish's documents
+   * over the live ones. */
+  slugClaims: readonly LocalizedSlug[]
   noteCount: number
   /** The key of every project that is live and shown, as after the publish
    * (the projects of the publish count), so a note never links a project
@@ -122,6 +128,24 @@ async function readShownProjectKeys(
   return new Set([...shown].flatMap(([key, isShown]) => (isShown ? [key] : [])))
 }
 
+/** The per-language addresses of the site as it will be after the publish. */
+async function readSlugClaims(
+  ctx: QueryCtx,
+  snapshots: Snapshot[],
+): Promise<RuleContext['slugClaims']> {
+  const [projects, notes] = await Promise.all([
+    readPublishedSnapshotsOf(ctx, 'project'),
+    readPublishedSnapshotsOf(ctx, 'note'),
+  ])
+  const selected = new Set(snapshots.map(toDocumentPath))
+  return [
+    ...[...projects, ...notes].filter(
+      (snapshot) => !selected.has(toDocumentPath(snapshot)),
+    ),
+    ...snapshots,
+  ].flatMap(toLocalizedSlugsOfSnapshot)
+}
+
 export async function readRuleContext(
   ctx: QueryCtx,
   snapshots: Snapshot[],
@@ -131,6 +155,7 @@ export async function readRuleContext(
   return {
     metricKeys: new Set(metrics.map((metric) => metric.key)),
     noteSlugClaims: await readNoteSlugClaims(ctx, notes),
+    slugClaims: await readSlugClaims(ctx, snapshots),
     noteCount: notes.length,
     shownProjectKeys: await readShownProjectKeys(ctx, snapshots),
     media: await readRuleMedia(ctx, snapshots),

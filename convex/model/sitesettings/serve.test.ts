@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
 import { toSiteSettingsSnapshot } from '../content/sitesettings.fixture'
+import type { SnapshotOf } from '../content/snapshot'
+import { createProjectSnapshot } from '../projects/projects.fixture'
 import {
   toEnabledLocales,
   toServedRedirects,
@@ -100,23 +102,57 @@ describe('served site settings', () => {
 })
 
 describe('served addresses', () => {
-  test('only usable addresses are served', () => {
-    const entry = {
-      kind: 'project' as const,
-      key: 'bussola',
-      locale: 'en' as const,
-      slug: 'compass',
+  const entry = {
+    kind: 'project' as const,
+    key: 'bussola',
+    locale: 'en' as const,
+    slug: 'compass',
+  }
+
+  function toNote(slug: string, seoSlug: string): SnapshotOf<'note'> {
+    return {
+      collection: 'note',
+      key: `note-${slug}`,
+      fields: { slug, topic: 'ai', linkedProjectKeys: [] },
+      content: [{ locale: 'fr', title: 'T', summary: '', body: '', seoSlug }],
     }
-    expect(toServedSlugs(null)).toEqual([])
+  }
+
+  function toProject(key: string, seoSlug: string, isHidden = false) {
+    return createProjectSnapshot(key, {
+      fields: { isHidden },
+      content: { seoSlug },
+      locale: 'en',
+    })
+  }
+
+  test('nothing is served before anything is published', () => {
+    expect(toServedSlugs([], [])).toEqual([])
+  })
+
+  test('each document is served at the slug of its own copy', () => {
     expect(
       toServedSlugs(
-        toSiteSettingsSnapshot({
-          localizedSlugs: [
-            entry,
-            { ...entry, key: 'faro' },
-            { ...entry, key: 'ponte', locale: 'fr', slug: 'Bad Slug' },
-          ],
-        }),
+        [toProject('bussola', 'compass'), toProject('faro', '')],
+        [toNote('primo', 'first')],
+      ),
+    ).toEqual([
+      entry,
+      { kind: 'note', key: 'primo', locale: 'fr', slug: 'first' },
+    ])
+  })
+
+  test('only usable addresses are served', () => {
+    expect(
+      toServedSlugs(
+        [
+          toProject('bussola', 'compass'),
+          toProject('faro', 'compass'),
+          toProject('ponte', 'Bad Slug'),
+          toProject('molo', 'bussola'),
+          toProject('nascosto', 'hidden-one', true),
+        ],
+        [],
       ),
     ).toEqual([entry])
   })

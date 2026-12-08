@@ -12,12 +12,9 @@ export function CmsCard({
   children: ReactNode
 }) {
   return (
-    <Card
-      padding={5}
-      className="rounded-cms-card border-0 [--border-width:0px]"
-    >
+    <Card>
       <VStack gap={3}>
-        <Heading level={2} weight="bold" className="text-cms-card-title">
+        <Heading level={2} weight="bold">
           {title}
         </Heading>
         {children}
