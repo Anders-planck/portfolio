@@ -17,12 +17,15 @@ afterEach(cleanup)
 function renderEditor(overrides: Partial<TranslationEditorProps> = {}) {
   const props: TranslationEditorProps = {
     title: 'Progetto · Bussola · EN',
+    locale: 'en',
     language: 'EN',
     rows: ROWS,
     onSaveText: vi.fn(() =>
       Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
     ),
-    onMarkReviewed: vi.fn(() => Promise.resolve({ marked: 1 })),
+    onMarkReviewed: vi.fn(() =>
+      Promise.resolve({ kind: 'marked', marked: 1 } as const),
+    ),
     ...overrides,
   }
   render(<TranslationEditor {...props} />)

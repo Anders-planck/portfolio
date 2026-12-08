@@ -56,6 +56,6 @@ export function toContentLabel({
     case 'project':
     case 'note':
     case 'milestone':
-      return `${kind} · ${title ?? MATRIX_COPY.untitled}`
+      return MATRIX_COPY.named(kind, title ?? MATRIX_COPY.untitled)
   }
 }

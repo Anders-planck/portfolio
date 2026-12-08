@@ -21,8 +21,9 @@ import {
 } from './model/translations/overview'
 import {
   markTranslationsReviewed,
-  MAX_REVIEWED_FIELDS,
-  MAX_TRANSLATION_LENGTH,
+  translationReviewOutcomeValidator,
+} from './model/translations/review'
+import {
   saveTranslation,
   translationSaveOutcomeValidator,
 } from './model/translations/save'
@@ -64,9 +65,6 @@ export const saveText = mutation({
   returns: translationSaveOutcomeValidator,
   handler: async (ctx, request) => {
     await requireOwner(ctx)
-    if (request.text.length > MAX_TRANSLATION_LENGTH) {
-      throw new Error('Translation too long')
-    }
     return saveTranslation(ctx, request, Date.now())
   },
 })
@@ -77,19 +75,12 @@ export const markReviewed = mutation({
     document: documentRefValidator,
     locale: translationLocaleValidator,
     fields: v.array(v.string()),
+    revision: v.number(),
   },
-  returns: v.object({ marked: v.number() }),
-  handler: async (ctx, { document, locale, fields }) => {
+  returns: translationReviewOutcomeValidator,
+  handler: async (ctx, request) => {
     await requireOwner(ctx)
-    if (fields.length > MAX_REVIEWED_FIELDS) {
-      throw new Error('Too many fields')
-    }
-    const marked = await markTranslationsReviewed(
-      ctx,
-      { ...document, locale, fields },
-      Date.now(),
-    )
-    return { marked }
+    return markTranslationsReviewed(ctx, request, Date.now())
   },
 })
 

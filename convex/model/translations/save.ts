@@ -9,16 +9,10 @@ import {
 import type { Locale } from '../content/locales'
 import type { DocumentRef } from '../content/snapshot'
 import { saveNoteDraftEdit } from '../notes/drafts'
-import { readMarks, writeMarks } from './marks'
-import { toTranslationRows } from './rows'
-import { toTextHash } from './status'
 import { toTranslationEdit, type TranslationEdit } from './translationedit'
 
 /** A translated text is at most as long as a note body can be. */
 export const MAX_TRANSLATION_LENGTH = 50_000
-
-/** Most fields one "mark as reviewed" names. */
-export const MAX_REVIEWED_FIELDS = 500
 
 export const translationSaveOutcomeValidator = v.union(
   v.object({
@@ -30,7 +24,11 @@ export const translationSaveOutcomeValidator = v.union(
   v.object({ kind: v.literal('stale') }),
   v.object({
     kind: v.literal('refused'),
-    reason: v.union(v.literal('no-document'), v.literal('no-such-field')),
+    reason: v.union(
+      v.literal('no-document'),
+      v.literal('no-such-field'),
+      v.literal('too-long'),
+    ),
   }),
 )
 export type TranslationSaveOutcome = Infer<
@@ -136,6 +134,9 @@ export async function saveTranslation(
   now: number,
 ): Promise<TranslationSaveOutcome> {
   const { document, locale, field, text, revision } = request
+  if (text.length > MAX_TRANSLATION_LENGTH) {
+    return { kind: 'refused', reason: 'too-long' }
+  }
   const [snapshot, current] = await Promise.all([
     readDraftSnapshot(ctx, document),
     readDraftRevision(ctx, document),
@@ -154,38 +155,4 @@ export async function saveTranslation(
   return saved === null
     ? { kind: 'refused', reason: 'no-such-field' }
     : { kind: 'saved', savedAt: now, revision: saved.revision }
-}
-
-/**
- * The owner read these translations against the Italian as it is now: marks
- * them reviewed, recording the hash of both texts. A field that is blank in
- * either language, or is not a field of the document, is left alone.
- * Returns how many fields were marked.
- */
-export async function markTranslationsReviewed(
-  ctx: MutationCtx,
-  target: DocumentRef & { locale: Locale; fields: readonly string[] },
-  now: number,
-): Promise<number> {
-  const snapshot = await readDraftSnapshot(ctx, target)
-  if (snapshot === null) {
-    return 0
-  }
-  const asked = new Set(target.fields)
-  const marks = toTranslationRows(
-    snapshot,
-    target.locale,
-    await readMarks(ctx, target, target.locale),
-  )
-    .filter(({ field, text }) => asked.has(field) && text.trim() !== '')
-    .map(({ field, source, text }) => ({
-      field,
-      sourceHash: toTextHash(source),
-      textHash: toTextHash(text),
-      state: 'reviewed' as const,
-    }))
-  if (marks.length > 0) {
-    await writeMarks(ctx, target, marks, now)
-  }
-  return marks.length
 }

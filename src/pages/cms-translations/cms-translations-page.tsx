@@ -41,7 +41,7 @@ function OpenedDocument({
   )
   const saveText = useMutation(api.translations.saveText)
   const markReviewed = useMutation(api.translations.markReviewed)
-  const saveInTurn = useSerialSaves(
+  const inTurn = useSerialSaves(
     document.data?.status === 'ready' ? document.data.revision : 0,
   )
 
@@ -66,10 +66,11 @@ function OpenedDocument({
         row === undefined ? '' : toContentLabel(row),
         language,
       )}
+      locale={target.locale}
       language={language}
       rows={rows}
       onSaveText={(field, text) =>
-        saveInTurn((revision) =>
+        inTurn((revision) =>
           saveText({
             document: target.document,
             locale: target.locale,
@@ -80,11 +81,14 @@ function OpenedDocument({
         )
       }
       onMarkReviewed={(fields) =>
-        markReviewed({
-          document: target.document,
-          locale: target.locale,
-          fields,
-        })
+        inTurn((revision) =>
+          markReviewed({
+            document: target.document,
+            locale: target.locale,
+            fields,
+            revision,
+          }),
+        )
       }
     />
   )

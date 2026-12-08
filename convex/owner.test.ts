@@ -58,6 +58,7 @@ function callEveryTranslationFunction(caller: AuthBackend | SignedInBackend) {
       document: PROFILE,
       locale: 'en',
       fields: ['subtitle'],
+      revision: 1,
     }),
     caller.query(api.translations.listGlossaryTerms, {}),
     caller.mutation(api.translations.saveGlossaryEntry, {

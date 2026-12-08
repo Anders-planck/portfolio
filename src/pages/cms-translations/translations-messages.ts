@@ -26,6 +26,7 @@ export const TRANSLATIONS_MESSAGES = {
       milestone: 'Tappa',
     },
     untitled: 'senza titolo',
+    named: (kind: string, title: string) => `${kind} · ${title}`,
   },
   states: {
     missing: 'manca',
@@ -55,6 +56,7 @@ export const TRANSLATIONS_MESSAGES = {
     saveFailed: 'Non salvato: riprova.',
     stale: 'Il contenuto è cambiato altrove: riprova a salvare.',
     refused: 'Questo testo non si può più tradurre da qui.',
+    tooLong: 'Il testo è troppo lungo per essere salvato.',
     nothingToMark:
       'Non c’è nulla da segnare come rivisto: scrivi prima la traduzione.',
   },
@@ -89,6 +91,8 @@ export const TRANSLATIONS_MESSAGES = {
     },
   },
   languages: { it: 'IT', en: 'EN', fr: 'FR', de: 'DE' },
+  /** A field path read as words: its parts, joined. */
+  fieldPath: (parts: readonly string[]) => parts.join(' · '),
   /** The words a field path is made of, as the owner reads them. */
   fieldNames: {
     title: 'Titolo',

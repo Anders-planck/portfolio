@@ -153,6 +153,7 @@ import type * as model_translations_fields from "../model/translations/fields.js
 import type * as model_translations_glossary from "../model/translations/glossary.js";
 import type * as model_translations_marks from "../model/translations/marks.js";
 import type * as model_translations_overview from "../model/translations/overview.js";
+import type * as model_translations_review from "../model/translations/review.js";
 import type * as model_translations_rows from "../model/translations/rows.js";
 import type * as model_translations_save from "../model/translations/save.js";
 import type * as model_translations_seed from "../model/translations/seed.js";
@@ -322,6 +323,7 @@ declare const fullApi: ApiFromModules<{
   "model/translations/glossary": typeof model_translations_glossary;
   "model/translations/marks": typeof model_translations_marks;
   "model/translations/overview": typeof model_translations_overview;
+  "model/translations/review": typeof model_translations_review;
   "model/translations/rows": typeof model_translations_rows;
   "model/translations/save": typeof model_translations_save;
   "model/translations/seed": typeof model_translations_seed;

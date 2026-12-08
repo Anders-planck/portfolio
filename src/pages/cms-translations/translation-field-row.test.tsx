@@ -18,11 +18,14 @@ const ROW: TranslationRow = {
 function renderRow(overrides: Partial<TranslationFieldRowProps> = {}) {
   const props: TranslationFieldRowProps = {
     row: ROW,
+    locale: 'en',
     language: 'EN',
     onSaveText: vi.fn(() =>
       Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
     ),
-    onMarkReviewed: vi.fn(() => Promise.resolve({ marked: 1 })),
+    onMarkReviewed: vi.fn(() =>
+      Promise.resolve({ kind: 'marked', marked: 1 } as const),
+    ),
     ...overrides,
   }
   render(<TranslationFieldRow {...props} />)
@@ -56,6 +59,30 @@ test('a refused text says it can no longer be translated from here', async () =>
   ).toBeDefined()
 })
 
+test('each text says its own language', () => {
+  renderRow()
+
+  expect(
+    screen
+      .getByLabelText('IT · originale · Capitolo · hero · Titolo')
+      .getAttribute('lang'),
+  ).toBe('it')
+  expect(screen.getByLabelText(TARGET_LABEL).getAttribute('lang')).toBe('en')
+})
+
+test('a text that is too long says so', async () => {
+  renderRow({
+    onSaveText: vi.fn(() =>
+      Promise.resolve({ kind: 'refused', reason: 'too-long' } as const),
+    ),
+  })
+  const field = screen.getByLabelText(TARGET_LABEL)
+
+  fireEvent.change(field, { target: { value: 'Hi' } })
+  fireEvent.blur(field)
+  expect(await screen.findByText(/troppo lungo/)).toBeDefined()
+})
+
 test('a save that fails says it was not saved', async () => {
   renderRow({ onSaveText: vi.fn(() => Promise.reject(new Error('offline'))) })
   const field = screen.getByLabelText(TARGET_LABEL)
@@ -66,8 +93,28 @@ test('a save that fails says it was not saved', async () => {
   expect(await screen.findByText('Non salvato: riprova.')).toBeDefined()
 })
 
+test('a review of a draft that moved on says to try again', async () => {
+  renderRow({
+    onMarkReviewed: vi.fn(() => Promise.resolve({ kind: 'stale' } as const)),
+  })
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Segna come rivista: Capitolo · hero · Titolo',
+    }),
+  )
+
+  expect(
+    await screen.findByText(/Il contenuto è cambiato altrove/),
+  ).toBeDefined()
+})
+
 test('a review that marks nothing says there was nothing to mark', async () => {
-  renderRow({ onMarkReviewed: vi.fn(() => Promise.resolve({ marked: 0 })) })
+  renderRow({
+    onMarkReviewed: vi.fn(() =>
+      Promise.resolve({ kind: 'marked', marked: 0 } as const),
+    ),
+  })
 
   fireEvent.click(
     screen.getByRole('button', {

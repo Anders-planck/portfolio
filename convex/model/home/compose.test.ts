@@ -338,3 +338,43 @@ describe('Home sections', () => {
     ])
   })
 })
+
+describe('Home lists fall back whole', () => {
+  const FRENCH_FIRST = {
+    ...ITALIAN_RENDERING,
+    locales: ['fr', 'it'] as const,
+  }
+
+  test('a list of calls to action written in part keeps the Italian one whole', () => {
+    const page = createPage([{ key: 'one', source: 'page' }])
+    const [italian] = page.content
+    const [italianChapter] = italian?.chapters ?? []
+    if (italian === undefined || italianChapter === undefined) {
+      throw new Error('Expected an Italian chapter')
+    }
+    italianChapter.ctas = [
+      { label: 'Scrivimi', href: '/contatti' },
+      { label: 'Lavori', href: '/lavori' },
+    ]
+    page.content.push({
+      locale: 'fr',
+      chapters: [
+        {
+          ...italianChapter,
+          // `ctas.1.label` saved alone: a link with no name before it.
+          ctas: [
+            { label: '', href: '/contatti' },
+            { label: 'Travaux', href: '/lavori' },
+          ],
+        },
+      ],
+    })
+    const view = expectReady(
+      composeHomeView(createSources({ page }), FRENCH_FIRST),
+    )
+    expect(view.chapters[0]?.ctas.map((cta) => textOf(cta.label))).toEqual([
+      'Scrivimi',
+      'Lavori',
+    ])
+  })
+})

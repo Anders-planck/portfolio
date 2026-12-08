@@ -10,6 +10,8 @@ import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
 import { toFieldLabel } from './to-field-label'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
+  TranslationLocale,
+  TranslationReviewOutcome,
   TranslationRow,
   TranslationSaveOutcome,
 } from './translations-types'
@@ -23,6 +25,7 @@ type FieldSaveState =
   | { kind: 'failed' }
   | { kind: 'stale' }
   | { kind: 'refused' }
+  | { kind: 'too-long' }
   | { kind: 'nothing-to-mark' }
 
 // Grid takes its column width in px: the Italian beside the translation on a
@@ -43,6 +46,21 @@ function toSaveState(outcome: TranslationSaveOutcome): FieldSaveState {
     case 'stale':
       return { kind: 'stale' }
     case 'refused':
+      return outcome.reason === 'too-long'
+        ? { kind: 'too-long' }
+        : { kind: 'refused' }
+  }
+}
+
+function toReviewState(outcome: TranslationReviewOutcome): FieldSaveState {
+  switch (outcome.kind) {
+    case 'marked':
+      return outcome.marked === 0
+        ? { kind: 'nothing-to-mark' }
+        : { kind: 'idle' }
+    case 'stale':
+      return { kind: 'stale' }
+    case 'refused':
       return { kind: 'refused' }
   }
 }
@@ -52,15 +70,25 @@ const BODY_FIELD = 'body'
 const BODY_ROWS = 10
 const SHORT_FIELD_ROWS = 3
 
+/** The language a text is written in, for screen readers and spell checking. */
+const SOURCE_LANGUAGE = 'it'
+
+function toLanguageRef(language: string) {
+  return (element: HTMLTextAreaElement | null) => {
+    element?.setAttribute('lang', language)
+  }
+}
+
 function toRowCount(field: string) {
   return field === BODY_FIELD ? BODY_ROWS : SHORT_FIELD_ROWS
 }
 
 export interface TranslationFieldRowProps {
   row: TranslationRow
+  locale: TranslationLocale
   language: string
   onSaveText: (field: string, text: string) => Promise<TranslationSaveOutcome>
-  onMarkReviewed: (field: string) => Promise<{ marked: number }>
+  onMarkReviewed: (field: string) => Promise<TranslationReviewOutcome>
 }
 
 /**
@@ -72,6 +100,7 @@ export interface TranslationFieldRowProps {
  */
 export function TranslationFieldRow({
   row,
+  locale,
   language,
   onSaveText,
   onMarkReviewed,
@@ -110,10 +139,7 @@ export function TranslationFieldRow({
       return
     }
     try {
-      const { marked } = await onMarkReviewed(row.field)
-      setSaveState(
-        marked === 0 ? { kind: 'nothing-to-mark' } : { kind: 'idle' },
-      )
+      setSaveState(toReviewState(await onMarkReviewed(row.field)))
     } catch (error: unknown) {
       if (!takeRefusal(error)) {
         setSaveState({ kind: 'failed' })
@@ -129,6 +155,7 @@ export function TranslationFieldRow({
           value={row.source}
           rows={toRowCount(row.field)}
           isReadOnly
+          ref={toLanguageRef(SOURCE_LANGUAGE)}
         />
         <TextArea
           label={EDITOR_COPY.targetLabel(label, language)}
@@ -136,6 +163,7 @@ export function TranslationFieldRow({
           rows={toRowCount(row.field)}
           onChange={setDraft}
           onBlur={() => void save(draft)}
+          ref={toLanguageRef(locale)}
         />
       </Grid>
       <HStack gap={2} align="center" wrap="wrap">
@@ -175,6 +203,8 @@ function toSaveMessage(saveState: FieldSaveState) {
       return EDITOR_COPY.stale
     case 'refused':
       return EDITOR_COPY.refused
+    case 'too-long':
+      return EDITOR_COPY.tooLong
     case 'nothing-to-mark':
       return EDITOR_COPY.nothingToMark
   }

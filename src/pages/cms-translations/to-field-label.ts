@@ -14,13 +14,11 @@ function isFieldName(segment: string): segment is FieldName {
  * A word with no name here (a chapter key, a skill area) is shown as it is.
  */
 export function toFieldLabel(field: string): string {
-  return field
-    .split('.')
-    .map((segment) => {
-      if (/^\d+$/.test(segment)) {
-        return String(Number(segment) + 1)
-      }
-      return isFieldName(segment) ? FIELD_NAMES[segment] : segment
-    })
-    .join(' · ')
+  const parts = field.split('.').map((segment) => {
+    if (/^\d+$/.test(segment)) {
+      return String(Number(segment) + 1)
+    }
+    return isFieldName(segment) ? FIELD_NAMES[segment] : segment
+  })
+  return TRANSLATIONS_MESSAGES.fieldPath(parts)
 }

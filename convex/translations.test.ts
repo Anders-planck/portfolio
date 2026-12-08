@@ -122,11 +122,13 @@ describe('staleness and review', () => {
       'to-review',
     )
 
-    await backend.mutation(api.translations.markReviewed, {
+    const reviewed = await backend.mutation(api.translations.markReviewed, {
       document: EXPO,
       locale: 'en',
       fields: ['title'],
+      revision: (await readRows(backend)).revision,
     })
+    expect(reviewed).toEqual({ kind: 'marked', marked: 1 })
     expect(toRow((await readRows(backend)).rows, 'title').state).toBe(
       'reviewed',
     )
@@ -157,8 +159,46 @@ describe('staleness and review', () => {
         document: EXPO,
         locale: 'fr',
         fields: ['title'],
+        revision: (await readRows(backend, 'fr')).revision,
       }),
-    ).toEqual({ marked: 0 })
+    ).toEqual({ kind: 'marked', marked: 0 })
+  })
+
+  test('a review of a draft that changed since it was read marks nothing', async () => {
+    const backend = await createSeededBackend()
+    await writeEnglish(backend, 'title', 'Expo Mutual TLS EN')
+    const { revision } = await readRows(backend)
+    await writeEnglish(backend, 'line', 'A line')
+
+    const outcome = await backend.mutation(api.translations.markReviewed, {
+      document: EXPO,
+      locale: 'en',
+      fields: ['title'],
+      revision,
+    })
+
+    expect(outcome).toEqual({ kind: 'stale' })
+    expect(toRow((await readRows(backend)).rows, 'title').state).toBe(
+      'to-review',
+    )
+  })
+
+  test('too many fields, or too long a text, is refused, not thrown', async () => {
+    const backend = await createSeededBackend()
+    const { revision } = await readRows(backend)
+
+    expect(
+      await backend.mutation(api.translations.markReviewed, {
+        document: EXPO,
+        locale: 'en',
+        fields: Array.from({ length: 501 }, (_, at) => `f${String(at)}`),
+        revision,
+      }),
+    ).toEqual({ kind: 'refused', reason: 'too-many-fields' })
+    expect(await writeEnglish(backend, 'title', 'x'.repeat(50_001))).toEqual({
+      kind: 'refused',
+      reason: 'too-long',
+    })
   })
 })
 

@@ -4,9 +4,10 @@ import { expect, type Page } from '@playwright/test'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
-// These tests translate a project draft they create and delete, and add a
-// glossary term they remove; nothing is published, so what the site shows
-// does not change. They run one after another.
+// These tests translate a project draft they create and delete, add a
+// glossary term they remove, and publish one new note (like notes.spec.ts), so
+// what the site shows changes only by a note with a unique title. They run one
+// after another.
 test.describe.configure({ mode: 'serial' })
 
 async function openTranslations(page: Page) {
@@ -136,4 +137,53 @@ test('a glossary term is added, shown with its rule and removed', async ({
   await expect(
     ownerPage.getByRole('cell', { name: term, exact: true }),
   ).toHaveCount(0)
+})
+
+test('one field translated and published shows English for it and Italian for the rest, with the notice', async ({
+  ownerPage,
+}) => {
+  const word = createUniqueWord()
+  const title = `Nota parziale ${word}`
+  const summary = `Una sintesi ${word}.`
+  const english = `Partial note ${word}`
+
+  await ownerPage.goto('/cms/note')
+  await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
+  await expect(ownerPage).toHaveURL(/\/cms\/note\/.+/)
+  const editorUrl = ownerPage.url()
+  await ownerPage.getByLabel('Titolo').fill(title)
+  await ownerPage.getByLabel('Sintesi').fill(summary)
+  await ownerPage.getByLabel('Testo in Markdown').fill('Il testo italiano.')
+  await ownerPage.getByLabel('Slug', { exact: true }).fill(`parziale-${word}`)
+  await expect(
+    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+  ).toBeVisible()
+
+  // Only the title is translated: the summary and the body stay unwritten.
+  await openTranslations(ownerPage)
+  await ownerPage
+    .getByRole('button', { name: new RegExp(`${title} in EN`) })
+    .click()
+  const field = ownerPage.getByLabel('EN · Titolo')
+  await field.fill(english)
+  await field.blur()
+  await expect(ownerPage.getByText('Salvato', { exact: true })).toBeVisible()
+
+  await ownerPage.goto(editorUrl)
+  await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
+  await expect(
+    ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
+  ).toBeVisible()
+
+  await ownerPage.goto(`/en/note/parziale-${word}`)
+  await expect(
+    ownerPage.getByRole('heading', { level: 1, name: english }),
+  ).toBeVisible()
+  await expect(ownerPage.getByText(summary).first()).toBeVisible()
+  await expect(ownerPage.getByText('Il testo italiano.')).toBeVisible()
+  await expect(
+    ownerPage.getByText(
+      'This page is not translated yet: you are reading it in Italiano.',
+    ),
+  ).toBeVisible()
 })

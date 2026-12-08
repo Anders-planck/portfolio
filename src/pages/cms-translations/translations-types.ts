@@ -24,6 +24,10 @@ export type ReadyTranslationDocument = Extract<
 >
 export type TranslationRow = ReadyTranslationDocument['rows'][number]
 
+export type TranslationReviewOutcome = FunctionReturnType<
+  typeof api.translations.markReviewed
+>
+
 export type TranslationSaveOutcome = FunctionReturnType<
   typeof api.translations.saveText
 >
