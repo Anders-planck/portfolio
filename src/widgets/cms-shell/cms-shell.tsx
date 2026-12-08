@@ -31,6 +31,9 @@ const CONTENT_SCREENS: readonly CmsScreen[] = [
 const SITE_SCREENS: readonly CmsScreen[] = [
   { href: `${CMS_PATHNAME}/pagine`, label: NAVIGATION_COPY.pages },
   { href: `${CMS_PATHNAME}/scena`, label: NAVIGATION_COPY.scene },
+  { href: `${CMS_PATHNAME}/animazioni`, label: NAVIGATION_COPY.motion },
+  { href: `${CMS_PATHNAME}/tema`, label: NAVIGATION_COPY.theme },
+  { href: `${CMS_PATHNAME}/navigazione`, label: NAVIGATION_COPY.navigation },
 ]
 
 /** CMS screens of the Qualità group, in the mockups' order. */

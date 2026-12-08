@@ -14,17 +14,20 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as CmsIndexRouteImport } from './routes/cms/index'
+import { Route as CmsAnimazioniRouteImport } from './routes/cms/animazioni'
 import { Route as CmsAttivitaRouteImport } from './routes/cms/attivita'
 import { Route as CmsCestinoRouteImport } from './routes/cms/cestino'
 import { Route as CmsCronologiaRouteImport } from './routes/cms/cronologia'
 import { Route as CmsFontiRouteImport } from './routes/cms/fonti'
 import { Route as CmsMediaRouteImport } from './routes/cms/media'
+import { Route as CmsNavigazioneRouteImport } from './routes/cms/navigazione'
 import { Route as CmsPagineRouteImport } from './routes/cms/pagine'
 import { Route as CmsProfiloRouteImport } from './routes/cms/profilo'
 import { Route as CmsPubblicaRouteImport } from './routes/cms/pubblica'
 import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
 import { Route as CmsScenaRouteImport } from './routes/cms/scena'
 import { Route as CmsSessioniRouteImport } from './routes/cms/sessioni'
+import { Route as CmsTemaRouteImport } from './routes/cms/tema'
 import { Route as CmsTraduzioniRouteImport } from './routes/cms/traduzioni'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
@@ -66,6 +69,11 @@ const CmsIndexRoute = CmsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CmsRouteRoute,
 } as any)
+const CmsAnimazioniRoute = CmsAnimazioniRouteImport.update({
+  id: '/animazioni',
+  path: '/animazioni',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
 const CmsAttivitaRoute = CmsAttivitaRouteImport.update({
   id: '/attivita',
   path: '/attivita',
@@ -89,6 +97,11 @@ const CmsFontiRoute = CmsFontiRouteImport.update({
 const CmsMediaRoute = CmsMediaRouteImport.update({
   id: '/media',
   path: '/media',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsNavigazioneRoute = CmsNavigazioneRouteImport.update({
+  id: '/navigazione',
+  path: '/navigazione',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const CmsPagineRoute = CmsPagineRouteImport.update({
@@ -119,6 +132,11 @@ const CmsScenaRoute = CmsScenaRouteImport.update({
 const CmsSessioniRoute = CmsSessioniRouteImport.update({
   id: '/sessioni',
   path: '/sessioni',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsTemaRoute = CmsTemaRouteImport.update({
+  id: '/tema',
+  path: '/tema',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const CmsTraduzioniRoute = CmsTraduzioniRouteImport.update({
@@ -206,17 +224,20 @@ export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/cms/animazioni': typeof CmsAnimazioniRoute
   '/cms/attivita': typeof CmsAttivitaRoute
   '/cms/cestino': typeof CmsCestinoRoute
   '/cms/cronologia': typeof CmsCronologiaRoute
   '/cms/fonti': typeof CmsFontiRoute
   '/cms/media': typeof CmsMediaRoute
+  '/cms/navigazione': typeof CmsNavigazioneRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/pubblica': typeof CmsPubblicaRoute
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/tema': typeof CmsTemaRoute
   '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
@@ -236,17 +257,20 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/cms/animazioni': typeof CmsAnimazioniRoute
   '/cms/attivita': typeof CmsAttivitaRoute
   '/cms/cestino': typeof CmsCestinoRoute
   '/cms/cronologia': typeof CmsCronologiaRoute
   '/cms/fonti': typeof CmsFontiRoute
   '/cms/media': typeof CmsMediaRoute
+  '/cms/navigazione': typeof CmsNavigazioneRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/pubblica': typeof CmsPubblicaRoute
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/tema': typeof CmsTemaRoute
   '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
@@ -269,17 +293,20 @@ export interface FileRoutesById {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/cms/animazioni': typeof CmsAnimazioniRoute
   '/cms/attivita': typeof CmsAttivitaRoute
   '/cms/cestino': typeof CmsCestinoRoute
   '/cms/cronologia': typeof CmsCronologiaRoute
   '/cms/fonti': typeof CmsFontiRoute
   '/cms/media': typeof CmsMediaRoute
+  '/cms/navigazione': typeof CmsNavigazioneRoute
   '/cms/pagine': typeof CmsPagineRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/pubblica': typeof CmsPubblicaRoute
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/tema': typeof CmsTemaRoute
   '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/anteprima': typeof Char123LocaleChar125AnteprimaRoute
@@ -303,17 +330,20 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/cms/animazioni'
     | '/cms/attivita'
     | '/cms/cestino'
     | '/cms/cronologia'
     | '/cms/fonti'
     | '/cms/media'
+    | '/cms/navigazione'
     | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/pubblica'
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/tema'
     | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
@@ -333,17 +363,20 @@ export interface FileRouteTypes {
   to:
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/cms/animazioni'
     | '/cms/attivita'
     | '/cms/cestino'
     | '/cms/cronologia'
     | '/cms/fonti'
     | '/cms/media'
+    | '/cms/navigazione'
     | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/pubblica'
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/tema'
     | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
@@ -365,17 +398,20 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/cms/animazioni'
     | '/cms/attivita'
     | '/cms/cestino'
     | '/cms/cronologia'
     | '/cms/fonti'
     | '/cms/media'
+    | '/cms/navigazione'
     | '/cms/pagine'
     | '/cms/profilo'
     | '/cms/pubblica'
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/tema'
     | '/cms/traduzioni'
     | '/{-$locale}/$'
     | '/{-$locale}/anteprima'
@@ -437,6 +473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsIndexRouteImport
       parentRoute: typeof CmsRouteRoute
     }
+    '/cms/animazioni': {
+      id: '/cms/animazioni'
+      path: '/animazioni'
+      fullPath: '/cms/animazioni'
+      preLoaderRoute: typeof CmsAnimazioniRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
     '/cms/attivita': {
       id: '/cms/attivita'
       path: '/attivita'
@@ -470,6 +513,13 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/cms/media'
       preLoaderRoute: typeof CmsMediaRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/navigazione': {
+      id: '/cms/navigazione'
+      path: '/navigazione'
+      fullPath: '/cms/navigazione'
+      preLoaderRoute: typeof CmsNavigazioneRouteImport
       parentRoute: typeof CmsRouteRoute
     }
     '/cms/pagine': {
@@ -512,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/sessioni'
       fullPath: '/cms/sessioni'
       preLoaderRoute: typeof CmsSessioniRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/tema': {
+      id: '/cms/tema'
+      path: '/tema'
+      fullPath: '/cms/tema'
+      preLoaderRoute: typeof CmsTemaRouteImport
       parentRoute: typeof CmsRouteRoute
     }
     '/cms/traduzioni': {
@@ -616,17 +673,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface CmsRouteRouteChildren {
+  CmsAnimazioniRoute: typeof CmsAnimazioniRoute
   CmsAttivitaRoute: typeof CmsAttivitaRoute
   CmsCestinoRoute: typeof CmsCestinoRoute
   CmsCronologiaRoute: typeof CmsCronologiaRoute
   CmsFontiRoute: typeof CmsFontiRoute
   CmsMediaRoute: typeof CmsMediaRoute
+  CmsNavigazioneRoute: typeof CmsNavigazioneRoute
   CmsPagineRoute: typeof CmsPagineRoute
   CmsProfiloRoute: typeof CmsProfiloRoute
   CmsPubblicaRoute: typeof CmsPubblicaRoute
   CmsRegoleRoute: typeof CmsRegoleRoute
   CmsScenaRoute: typeof CmsScenaRoute
   CmsSessioniRoute: typeof CmsSessioniRoute
+  CmsTemaRoute: typeof CmsTemaRoute
   CmsTraduzioniRoute: typeof CmsTraduzioniRoute
   CmsIndexRoute: typeof CmsIndexRoute
   CmsNoteKeyRoute: typeof CmsNoteKeyRoute
@@ -636,17 +696,20 @@ interface CmsRouteRouteChildren {
 }
 
 const CmsRouteRouteChildren: CmsRouteRouteChildren = {
+  CmsAnimazioniRoute: CmsAnimazioniRoute,
   CmsAttivitaRoute: CmsAttivitaRoute,
   CmsCestinoRoute: CmsCestinoRoute,
   CmsCronologiaRoute: CmsCronologiaRoute,
   CmsFontiRoute: CmsFontiRoute,
   CmsMediaRoute: CmsMediaRoute,
+  CmsNavigazioneRoute: CmsNavigazioneRoute,
   CmsPagineRoute: CmsPagineRoute,
   CmsProfiloRoute: CmsProfiloRoute,
   CmsPubblicaRoute: CmsPubblicaRoute,
   CmsRegoleRoute: CmsRegoleRoute,
   CmsScenaRoute: CmsScenaRoute,
   CmsSessioniRoute: CmsSessioniRoute,
+  CmsTemaRoute: CmsTemaRoute,
   CmsTraduzioniRoute: CmsTraduzioniRoute,
   CmsIndexRoute: CmsIndexRoute,
   CmsNoteKeyRoute: CmsNoteKeyRoute,

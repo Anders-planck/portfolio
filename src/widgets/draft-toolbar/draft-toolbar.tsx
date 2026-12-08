@@ -26,45 +26,52 @@ export function DraftToolbar({
   onRetry,
 }: {
   document: {
-    collection: 'profile' | 'page' | 'scene' | 'milestone'
+    collection:
+      'profile' | 'page' | 'scene' | 'milestone' | 'appearance' | 'siteSettings'
     key: string
   }
   locale: Locale
   revision: number | null
   saveState: SaveState
-  onLocaleChange: (locale: Locale) => void
+  /** Without it the document has no copy to switch: no locale control. */
+  onLocaleChange?: (locale: Locale) => void
   onRetry: () => void
 }) {
   const isEverythingSaved = saveState.kind === 'saved'
+  const previewDocument = toPreviewableDocument(document)
   return (
     <VStack gap={4}>
       <HStack gap={4} align="center" justify="between">
-        <SegmentedControl
-          label={CMS_MESSAGES.locale.label}
-          value={locale}
-          isDisabled={!isEverythingSaved}
-          onChange={(value) => {
-            if (isLocale(value)) {
-              onLocaleChange(value)
-            }
-          }}
-        >
-          {LOCALES.map((entry) => (
-            <SegmentedControlItem
-              key={entry}
-              value={entry}
-              label={CMS_MESSAGES.locale.names[entry]}
-            />
-          ))}
-        </SegmentedControl>
+        {onLocaleChange === undefined ? null : (
+          <SegmentedControl
+            label={CMS_MESSAGES.locale.label}
+            value={locale}
+            isDisabled={!isEverythingSaved}
+            onChange={(value) => {
+              if (isLocale(value)) {
+                onLocaleChange(value)
+              }
+            }}
+          >
+            {LOCALES.map((entry) => (
+              <SegmentedControlItem
+                key={entry}
+                value={entry}
+                label={CMS_MESSAGES.locale.names[entry]}
+              />
+            ))}
+          </SegmentedControl>
+        )}
         <SaveStatus saveState={saveState} onRetry={onRetry} />
       </HStack>
       <HStack gap={4} align="start">
-        <HomePreviewLink
-          document={document}
-          locale={locale}
-          isDisabled={!isEverythingSaved || revision === null}
-        />
+        {previewDocument === undefined ? null : (
+          <HomePreviewLink
+            document={previewDocument}
+            locale={locale}
+            isDisabled={!isEverythingSaved || revision === null}
+          />
+        )}
         <PublishDraftButton
           document={document}
           revision={revision}
@@ -73,4 +80,17 @@ export function DraftToolbar({
       </HStack>
     </VStack>
   )
+}
+
+/** The documents that show on Home are previewed; the look and wiring are not. */
+function toPreviewableDocument(document: { collection: string; key: string }) {
+  switch (document.collection) {
+    case 'profile':
+    case 'page':
+    case 'scene':
+    case 'milestone':
+      return { collection: document.collection, key: document.key }
+    default:
+      return undefined
+  }
 }
