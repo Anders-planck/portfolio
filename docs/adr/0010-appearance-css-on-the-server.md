@@ -26,3 +26,12 @@ Limits, for later tickets:
 - **Project colours** are not appearance: the owner edits them in Tema, but each colour is saved in its project's draft and goes live with that project.
 - **Site settings** (`siteSettings/site`) are a second content-store document: menu and CV button, enabled languages, per-page per-locale SEO (Home, Lavori, project template, Percorso, Note, note template, 404), redirects and per-locale slugs for projects and notes. The site reads the published one through `siteSettings.getPublished`; sitemap and robots come from it too and stay closed off the production host (`SITE_ORIGIN`).
 - **The defaults** (base 16, ratio 1.25) still differ from the built theme (14, 1.2).
+
+## Amendment · ticket 16, fidelity (2026-12)
+
+- **`lineDelayMs` is wired**: the title line reveal reads it (`use-line-reveal.ts`), so the earlier "stored and not animated" note no longer holds.
+- **Stored versus served.** New motion fields (`entries` switches, `cursorLabels`) are optional in the stored validator and filled by `toAppearance`, so an older row serves the defaults; a test keeps an old-shape row reading cleanly. `keepsPageOnLanguageSwitch` follows the same rule in the site settings.
+- **Entries and labels.** Four switches (title lines, staggered lists, reading bar, table of contents following the scroll) and three cursor labels (empty means the site's translated word) are published with the appearance; the site honours them.
+- **The CMS theme.** The CMS has its own Astryx theme (`themes/cms`, a nested `<Theme>` under the CMS routes), with the mockup's type leading, radii, card padding and borders. It does not touch the public site.
+- **The fidelity gate** (`e2e/fidelity.spec.ts`, project `fidelity`, run with `FIDELITY=1`): per card the ink diff must be at or under the noise floor (two renderings of the mockup), every text and labelled control of the mockup must be on the screen with the same type values (controls within 2px), and a difference must be listed in `e2e/fidelity-allowed.ts` with the ticket or resolution that makes it so. The project is off in CI while the screens differ from the mockups.
+- **Retired slugs.** The addresses a project or note had in past versions redirect to the current one (`siteSettings.getPublished` returns `retiredSlugs`; the serve step drops a retired slug that now belongs to a live page).

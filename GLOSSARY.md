@@ -43,3 +43,5 @@ Domain words for the portfolio and its CMS. Code identifiers use the English ter
 | Slug (per locale) | indirizzo per lingua | The last part of a project's or note's address in one locale, e.g. `/en/lavori/the-sdk`. It is written in the project's or note's own copy in that locale (`seoSlug`, the SEO area of its editor) and stored nowhere else; the site settings hold none. Without one the key (a project's key, a note's slug) is the address. Links use the key and answer a 301 to the slug. |
 | Redirect | indirizzo cambiato | An old path that sends visitors to a new one (301); the owner's list in Navigazione. |
 | Language switched off | lingua spenta | A locale the owner turned off: its pages answer 404 and it leaves the language menu, hreflang and the sitemap. Italian cannot be switched off. |
+| Noise floor | soglia di rumore | In the fidelity spec, how far two renderings of the same mockup differ; a card may differ from its mockup by no more than this. |
+| Retired slug | indirizzo ritirato | An address a project or note had in an earlier published version; it answers a 301 to the current one. |
