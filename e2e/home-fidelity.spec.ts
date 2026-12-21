@@ -26,13 +26,23 @@ const VIEWPORT = { width: 1440, height: 900 }
 
 /**
  * How far above the noise floor (the mockup against a second render of
- * itself) a chapter may sit, as a share of the frame. macOS measures at most
- * 0.004%, and square corners alone 0.011-0.027%, so its margin is tight.
- * Linux (CI) measures 0.10%: its text rasteriser sets the same glyphs a hair
- * differently in the logo, the counter and the 3D slab text. There the
- * corner radii are guarded by `home-computed.spec.ts` alone.
+ * itself) a chapter may sit, as a share of the frame. Chapters measure at
+ * most 0.004%, and square corners alone 0.011-0.027%.
  */
-const NOISE_MARGIN = process.platform === 'linux' ? 0.0015 : 0.00008
+const NOISE_MARGIN = 0.00008
+
+/**
+ * Linux only (CI): its rasteriser sets the logo and the header counter a
+ * hair differently from the mockup's (0.07% of the frame, nothing else).
+ * Their type and boxes are still checked by `home-elements.spec.ts`.
+ */
+const LINUX_TEXT_MASKS: MaskedArea[] =
+  process.platform === 'linux'
+    ? [
+        { left: 92, top: 30, width: 136, height: 30 },
+        { left: 1280, top: 32, width: 68, height: 24 },
+      ]
+    : []
 
 const HEADER_MASK: MaskedArea = { left: 590, top: 24, width: 260, height: 40 }
 const HEADER_END_MASK: MaskedArea = {
@@ -109,7 +119,12 @@ for (const chapter of CHAPTERS) {
       return mockupPage.screenshot()
     }
     const mockupShot = await shootMockup()
-    const masks = [HEADER_MASK, HEADER_END_MASK, ...navigationMasks]
+    const masks = [
+      HEADER_MASK,
+      HEADER_END_MASK,
+      ...LINUX_TEXT_MASKS,
+      ...navigationMasks,
+    ]
     if (chapter.hasDial) {
       // The mockup's hint is another sentence, so another width.
       const mockupPage = context.pages().at(-1) ?? page
@@ -145,10 +160,6 @@ for (const chapter of CHAPTERS) {
         contentType: 'image/png',
       })
     }
-    await writeFile(
-      test.info().outputPath('ratios.txt'),
-      `${chapter.name} floor ${String(floor.ratio * 100)} measured ${String(diff.ratio * 100)}`,
-    )
     test.info().annotations.push({
       type: 'differing share',
       description: `${chapter.name}: floor ${(floor.ratio * 100).toFixed(3)}%, measured ${(diff.ratio * 100).toFixed(3)}%`,
