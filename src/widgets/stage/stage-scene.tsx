@@ -4,6 +4,7 @@ import type { RefObject } from 'react'
 
 import { Block } from '../../features/block/block'
 import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
+import type { BlockArrangement } from '../../features/block/block-pose'
 import {
   type BlockSettings,
   PERSPECTIVE_CLASSES,
@@ -21,7 +22,26 @@ import { StageProgressBar } from './stage-progress-bar'
  * with its dial only where the dial shows).
  */
 const NAVIGATION_BESIDE_FLOW_CLASSES =
-  'immersive:absolute immersive:top-full immersive:left-1/2 immersive:mt-8 immersive:-translate-x-1/2'
+  'immersive:absolute immersive:top-full immersive:left-1/2 immersive:-translate-x-1/2'
+
+/**
+ * How far under the Block the navigation goes: the disassembled Block
+ * reaches well below its box, and the gallery on a short screen has the slab
+ * hint close under it.
+ */
+const NAVIGATION_GAP_CLASSES: Record<BlockArrangement, string> = {
+  block: 'immersive:mt-8',
+  disassemble: 'immersive:mt-32',
+  gallery: 'immersive:mt-8 immersive:short:mt-4',
+}
+
+/**
+ * A short screen has no room under the disassembled Block: the whole stage
+ * is drawn smaller and higher (CSS `scale` and `translate`, which leave the
+ * drive's `transform` alone).
+ */
+const SHORT_DISASSEMBLY_CLASSES =
+  'immersive:short:scale-80 immersive:short:-translate-y-12'
 
 /**
  * The scene of a Stage: in the immersive layout (CSS, `immersive:`) a layer
@@ -38,7 +58,7 @@ export function StageScene({
   slabs,
   blockSettings,
   activeChapterIndex,
-  isGallery,
+  arrangement = 'block',
   scene,
   stageElementRef,
   onGoToChapter,
@@ -49,8 +69,8 @@ export function StageScene({
   slabs: readonly BlockSlab[]
   blockSettings: BlockSettings
   activeChapterIndex: number
-  /** Whether the active chapter lays the Block out as the gallery. */
-  isGallery: boolean
+  /** How the active chapter lays the Block out. */
+  arrangement: BlockArrangement | undefined
   /** Given only once JS knows the layout is immersive: the Block moves. */
   scene: BlockScene | undefined
   stageElementRef: RefObject<HTMLElement | null>
@@ -67,7 +87,7 @@ export function StageScene({
         align="center"
         justify="center"
         gap={8}
-        className="immersive:absolute immersive:inset-0 immersive:transition-transform immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move)"
+        className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${arrangement === 'disassemble' ? SHORT_DISASSEMBLY_CLASSES : ''}`}
       >
         <Stack
           align="center"
@@ -84,13 +104,16 @@ export function StageScene({
           <Stack
             align="center"
             gap={2}
-            className={`hidden immersive:flex immersive:animate-fade ${hasHint ? '' : NAVIGATION_BESIDE_FLOW_CLASSES}`}
+            className={`hidden immersive:flex immersive:animate-fade ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
           >
-            <ChapterNavigation
-              chapters={chapters}
-              activeChapterIndex={activeChapterIndex}
-              onGoToAdjacentChapter={onGoToAdjacentChapter}
-            />
+            {/* Beside the hint, a step lower: the front face reaches past its box. */}
+            <Stack className={hasHint ? 'relative top-2' : ''}>
+              <ChapterNavigation
+                chapters={chapters}
+                activeChapterIndex={activeChapterIndex}
+                onGoToAdjacentChapter={onGoToAdjacentChapter}
+              />
+            </Stack>
             {hasHint && (
               <Text size="sm" color="secondary" className="whitespace-nowrap">
                 {immersive.stageHint}
@@ -107,7 +130,10 @@ export function StageScene({
         />
       </Stack>
       <Stack className="hidden immersive:contents">
-        <StageProgressBar hasHint={isOpening} hasSlabHint={isGallery} />
+        <StageProgressBar
+          hasHint={isOpening}
+          hasSlabHint={arrangement === 'gallery'}
+        />
       </Stack>
     </Stack>
   )

@@ -35,7 +35,8 @@ export function StageProgressBar({
           color="secondary"
           justify="center"
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-24 immersive:animate-fade"
+          className="absolute inset-x-0 bottom-24 immersive:animate-fade immersive:short:bottom-18"
+          data-slab-hint=""
         >
           {immersive.slabHint}
         </Text>
@@ -45,6 +46,7 @@ export function StageProgressBar({
         direction="horizontal"
         align="center"
         gap={4}
+        data-stage-bar=""
         className="absolute right-24 bottom-12 left-24"
       >
         <Stack className="flex-1">

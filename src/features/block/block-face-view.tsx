@@ -47,7 +47,7 @@ function FaceContent({
     <Stack
       justify="between"
       padding={6}
-      className={`size-full rounded-inner border border-border text-start ${color}`}
+      className={`size-full rounded-xs border border-border text-start ${color}`}
     >
       <Stack direction="horizontal" justify="between">
         {/* A bare ordinal, the same in every locale: no copy to translate. */}
@@ -160,7 +160,7 @@ export function GallerySlab({
         onPointerLeave={() => {
           onSlabHover(undefined)
         }}
-        className="absolute inset-0 rounded-inner focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute inset-0 rounded-xs focus-visible:outline-2 focus-visible:outline-primary"
       >
         <VisuallyHidden>{slab.title}</VisuallyHidden>
       </Link>

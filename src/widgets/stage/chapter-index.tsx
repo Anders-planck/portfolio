@@ -40,7 +40,7 @@ export function ChapterIndex({
             onClick={() => {
               onGoToChapter(chapterIndex)
             }}
-            className={`min-h-7.5 cursor-pointer rounded-inner focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${isActive ? 'text-primary' : 'text-secondary'}`}
+            className={`min-h-7.5 cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${isActive ? 'text-primary' : 'text-secondary'}`}
           >
             <Text size="sm" weight="semibold" color="inherit">
               {chapter.eyebrow}

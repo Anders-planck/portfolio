@@ -2,12 +2,14 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
 import { scrollToProgress } from './visual/home-frame'
+import { openMockupFrame } from './visual/mockup-page'
 
 /**
  * Computed values the mockup sets and a screenshot cannot tell apart:
  * the header nav's weight and colour (Lavori is the emphasised item on Home,
  * the current item elsewhere), the dial label's weight, and the year on the
- * Block's faces (opacity 0 outside the gallery chapter, 0.8 on a slab).
+ * Block's faces (opacity 0 outside the gallery chapter, 0.8 on a slab), and
+ * every corner radius: a square corner is too few pixels for the overlay.
  */
 const VIEWPORT = { width: 1440, height: 900 }
 const PRIMARY = 'rgb(0, 0, 0)'
@@ -112,5 +114,81 @@ test('the dial label is strong in every chapter, the year only on a slab', async
     expect(new Set(await readYearOpacities(page)), chapter.name).toEqual(
       new Set([expected]),
     )
+  }
+})
+
+/** The corner radii found under a selector (each once). */
+async function readRadii(page: Page, selector: string) {
+  const radii = await page.locator(selector).evaluateAll((elements) =>
+    elements
+      .filter((element) => {
+        const style = getComputedStyle(element)
+        return (
+          style.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+          element.getBoundingClientRect().width > 20
+        )
+      })
+      .map((element) => getComputedStyle(element).borderTopLeftRadius),
+  )
+  return [...new Set(radii)]
+}
+
+/** Live selector against mockup selector, per part that has a corner. */
+const ROUNDED_PARTS = {
+  'faces, caps and slabs': ['[aria-label="Blocco"] *', '.face'],
+  'language pill': [
+    'role=banner >> role=button[name=/IT/]',
+    'header a[aria-label^="Lingua"]',
+  ],
+  // The CV pill is in the header by resolution 1: shaped like the language one.
+  'CV pill': [
+    'role=banner >> role=link[name="CV · PDF"]',
+    'header a[aria-label^="Lingua"]',
+  ],
+}
+
+const HERO_ONLY_PARTS = {
+  dial: ['[aria-label="Capitolo"]', '[aria-label="Ruota il blocco"]'],
+  'dial buttons': ['[aria-label="Capitolo"] button', '.dial'],
+  'pill buttons': [
+    'section[data-active="true"] a',
+    'a:has-text("Tutti i lavori")',
+  ],
+}
+
+test('every corner radius is the mockup’s', async ({ page, browser }) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  const { baseURL } = test.info().project.use
+  for (const chapter of CHAPTER_PROGRESSES) {
+    await scrollToProgress(page, chapter.progress)
+    await expect(page.locator('section[data-active="true"]')).toBeVisible()
+    const context = await browser.newContext({
+      viewport: VIEWPORT,
+      ...(baseURL !== undefined && { baseURL }),
+    })
+    const mockupPage = await context.newPage()
+    await openMockupFrame(mockupPage, 'Home', chapter.progress)
+    const parts = {
+      ...ROUNDED_PARTS,
+      ...(chapter.name === 'hero' && HERO_ONLY_PARTS),
+      ...(chapter.name === 'contatti' && {
+        'mail button': [
+          'section[data-active="true"] a[href^="mailto:"]',
+          'a[href^="mailto:"]',
+        ],
+      }),
+    }
+    for (const [name, [live = '', mockup = '']] of Object.entries(parts)) {
+      const expected = await readRadii(mockupPage, mockup)
+      expect(expected, `${chapter.name}: ${name}`).not.toEqual([])
+      await expect
+        .poll(() => readRadii(page, live), {
+          message: `${chapter.name}: ${name}`,
+        })
+        .toEqual(expected)
+    }
+    await context.close()
   }
 })

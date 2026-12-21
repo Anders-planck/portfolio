@@ -188,7 +188,7 @@ export function BlockShape({
         className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d ${isDriven ? '' : 'rotate-x-90'} ${capMotion}`}
       >
         <Stack
-          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-inner bg-gray-subtle`}
+          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-xs bg-gray-subtle`}
         >
           {null}
         </Stack>
@@ -198,7 +198,7 @@ export function BlockShape({
         className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d ${isDriven ? '' : '-rotate-x-90'} ${capMotion}`}
       >
         <Stack
-          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-inner bg-accent-muted`}
+          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-xs bg-accent-muted`}
         >
           {null}
         </Stack>

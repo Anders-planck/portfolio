@@ -32,7 +32,7 @@ function renderScene(scene: BlockScene | undefined, activeChapterIndex = 0) {
       slabs={[]}
       blockSettings={DEFAULT_BLOCK_SETTINGS}
       activeChapterIndex={activeChapterIndex}
-      isGallery={false}
+      arrangement={undefined}
       scene={scene}
       stageElementRef={createRef<HTMLElement>()}
       onGoToChapter={() => undefined}

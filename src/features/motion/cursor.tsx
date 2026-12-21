@@ -44,7 +44,7 @@ function CursorShape({ ringInertia }: { ringInertia: number }) {
         ref={ringRef}
         aria-hidden="true"
         data-cursor-ring=""
-        className="group pointer-events-none fixed top-0 left-0 z-50 size-8 -translate-1/2 rounded-full border-1.5 border-accent opacity-0 outline-2 outline-surface data-active:opacity-100 data-label:size-21 data-label:bg-accent data-wide:size-23 data-link:size-14 in-has-data-dragging:size-6! in-has-data-dragging:bg-transparent!"
+        className="group pointer-events-none fixed top-0 left-0 z-50 size-8 -translate-1/2 rounded-full border border-accent opacity-0 outline-2 outline-surface data-active:opacity-100 data-label:size-21 data-label:bg-accent data-wide:size-23 data-link:size-14 in-has-data-dragging:size-6! in-has-data-dragging:bg-transparent!"
       >
         <Text
           ref={labelRef}

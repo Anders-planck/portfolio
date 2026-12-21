@@ -75,9 +75,7 @@ export function Stage({
         slabs={slabs}
         blockSettings={blockSettings}
         activeChapterIndex={activeChapterIndex}
-        isGallery={
-          chapters[activeChapterIndex]?.blockPose.arrangement === 'gallery'
-        }
+        arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
         scene={scene}
         stageElementRef={stageElementRef}
         onGoToChapter={goToChapter}
