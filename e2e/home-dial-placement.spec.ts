@@ -20,9 +20,20 @@ const VIEWPORTS = [
 const MOCKUP_DIAL_PROGRESSES = [0.07, 0.92, 1]
 
 /** The others, in their middle and near their end, where the Block is furthest apart. */
-const CLEAR_PROGRESSES = [0.15, 0.17, 0.24, 0.33, 0.43, 0.53, 0.61, 0.7, 0.77]
+const CLEAR_PROGRESSES = [
+  0.15, 0.17, 0.24, 0.33, 0.43, 0.53, 0.61, 0.7, 0.77, 0.85,
+]
 
 const TOLERANCE_PX = 2
+
+async function openHomeAt(
+  page: Page,
+  viewport: { width: number; height: number },
+) {
+  await page.setViewportSize(viewport)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+}
 
 /**
  * The mockup is drawn for 1440×900; on another screen its stage takes that
@@ -110,9 +121,7 @@ for (const viewport of VIEWPORTS) {
   const size = `${String(viewport.width)}×${String(viewport.height)}`
 
   test(`the dial covers nothing at ${size}`, async ({ page }) => {
-    await page.setViewportSize(viewport)
-    await page.goto('/')
-    await expect(findBlock(page)).toBeVisible()
+    await openHomeAt(page, viewport)
     for (const progress of CLEAR_PROGRESSES) {
       await scrollToProgress(page, progress)
       await waitForStillness(page)
@@ -126,9 +135,7 @@ for (const viewport of VIEWPORTS) {
     page,
     browser,
   }) => {
-    await page.setViewportSize(viewport)
-    await page.goto('/')
-    await expect(findBlock(page)).toBeVisible()
+    await openHomeAt(page, viewport)
     const { baseURL } = test.info().project.use
     const context = await browser.newContext({
       viewport,

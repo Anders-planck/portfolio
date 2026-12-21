@@ -18,7 +18,8 @@ import { diffScreenshots, type MaskedArea } from './visual/pixel-diff'
  *   written into the mockup before it is photographed (`syncCopy`).
  * - The control under the Block is the chapter navigation (PLAN resolution
  *   3, in every chapter), not the mockup's rotation dial (first and last
- *   chapter only): that area is masked.
+ *   chapter only). Where the mockup has its dial only the label and the hint
+ *   are masked; elsewhere the whole control.
  * - The header's "Lavori" emphasis (the mockup highlights it on Home), the
  *   language pill and the CV button (not in the mockup) are masked.
  */
