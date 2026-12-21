@@ -28,7 +28,7 @@ const VIEWPORT = { width: 1440, height: 900 }
 /**
  * How far above the noise floor (the mockup against a second render of
  * itself) a chapter may sit, as a share of the frame. Chapters measure at
- * most 0.004%, and square corners alone 0.011-0.027%.
+ * most 0.001% on macOS, and square corners alone 0.011-0.027%.
  */
 const NOISE_MARGIN = 0.00008
 

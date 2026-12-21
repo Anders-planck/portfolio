@@ -15,8 +15,13 @@ export interface PixelDiff {
   image: Buffer
 }
 
-/** How far apart two channels may be (0–255) before a pixel counts as different. */
-const CHANNEL_TOLERANCE = 24
+/**
+ * How far apart two channels may be (0–255) before a pixel counts as
+ * different. Measured on Home: at 0 text antialiasing alone differs on
+ * 0.014-0.017% of the frame, from 2 up on 0.001% at most. A surface must not
+ * pass: #f1f1f1 is 14 away from white.
+ */
+const CHANNEL_TOLERANCE = 4
 
 /**
  * Compares two screenshots of the same size pixel by pixel, in a scratch

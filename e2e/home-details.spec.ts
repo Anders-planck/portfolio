@@ -11,11 +11,20 @@ import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
 const VIEWPORT = { width: 1440, height: 900 }
 
 type Property =
-  'backgroundColor' | 'borderTop' | 'borderLeft' | 'color' | 'width' | 'height'
+  | 'backgroundColor'
+  | 'borderTop'
+  | 'borderLeft'
+  | 'color'
+  | 'width'
+  | 'height'
+  /** The painted box, whatever the box sizing. */
+  | 'boxHeight'
 
 interface Detail {
   name: string
   progress: number
+  /** Where the mockup draws it, when not in this chapter (its dial). */
+  mockupProgress?: number
   live: (page: Page) => Locator
   mockup: (page: Page) => Locator
   properties: Property[]
@@ -34,6 +43,9 @@ async function readValues(target: Locator, properties: Property[]) {
               return width === '0px'
                 ? 'none'
                 : `${width} ${style[`${property}Color`]}`
+            }
+            if (property === 'boxHeight') {
+              return `${String(Math.round(element.getBoundingClientRect().height))}px`
             }
             return style[property]
           })
@@ -75,6 +87,35 @@ const DETAILS: Detail[] = [
     mockup: (page) => page.locator('.dial svg'),
     properties: ['color', 'width', 'height'],
   },
+  {
+    name: 'language pill',
+    progress: 0.07,
+    live: (page) =>
+      page.getByRole('banner').getByRole('button', { name: /IT/ }),
+    mockup: (page) => page.getByRole('link', { name: 'Lingua: italiano' }),
+    properties: ['backgroundColor', 'height'],
+  },
+  // The dial is masked whole where the mockup has none: the same dial as in
+  // its first chapter.
+  ...[0.24, 0.43, 0.61, 0.77].flatMap((progress): Detail[] => [
+    {
+      name: 'dial fill, border and height',
+      progress,
+      mockupProgress: 0.07,
+      live: (page) => page.getByRole('group', { name: 'Capitolo' }),
+      mockup: (page) => page.getByRole('group', { name: 'Ruota il blocco' }),
+      properties: ['borderTop', 'backgroundColor', 'boxHeight'],
+    },
+    {
+      name: 'dial buttons',
+      progress,
+      mockupProgress: 0.07,
+      live: (page) =>
+        page.getByRole('group', { name: 'Capitolo' }).getByRole('button'),
+      mockup: (page) => page.locator('.dial'),
+      properties: ['backgroundColor', 'width', 'height'],
+    },
+  ]),
   {
     name: 'timeline line',
     progress: 0.77,
@@ -133,9 +174,17 @@ for (const progress of CHAPTERS) {
       viewport: VIEWPORT,
       ...(baseURL !== undefined && { baseURL }),
     })
-    const mockupPage = await context.newPage()
-    await openMockupFrame(mockupPage, 'Home', progress)
+    const mockups = new Map<number, Page>()
+    const openMockupAt = async (at: number) => {
+      const open = mockups.get(at) ?? (await context.newPage())
+      if (!mockups.has(at)) {
+        mockups.set(at, open)
+        await openMockupFrame(open, 'Home', at)
+      }
+      return open
+    }
     for (const detail of DETAILS.filter((each) => each.progress === progress)) {
+      const mockupPage = await openMockupAt(detail.mockupProgress ?? progress)
       const expected = await readValues(
         detail.mockup(mockupPage),
         detail.properties,

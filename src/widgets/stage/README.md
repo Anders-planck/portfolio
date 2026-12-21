@@ -36,7 +36,9 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   is on its way. `chapter-navigation.tsx` announces only after ‹ ›.
 - `keep-reading-position.ts` (`to-reading-position.ts`): when the layout flips
   (resize across 1024px, pointer or reduced-motion change), puts the same
-  point of the same chapter back under the middle line. Never uses the hash.
+  point of the same chapter back under the reading line: the viewport's top
+  when immersive (where a chapter takes the Block), its middle when linear.
+  Never uses the hash.
 
 The Block itself lives in `src/features/block/`: `toSceneFrame` (pure) turns
 the progress, the chapters' poses (yaw, turn and its easing, scale, stage
@@ -61,7 +63,7 @@ published scene's.
   the opening) and its eyebrow (the opening has its `preface` instead); the index, the navigation and the
   eyebrow share `toChapterNumber` (00 = opening; N = the last chapter's number).
 - The Block pose and the active chapter come from the same progress; the
-  reading position keeps the middle-of-viewport line.
+  immersive reading line sits where that progress is read, at the top.
 - `pt-header` / `scroll-mt-header` come from the `--spacing-header` token,
   which reads AppShell's measured header height.
 - React renders once per chapter crossed or face turned to the front, never
