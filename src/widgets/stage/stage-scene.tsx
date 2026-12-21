@@ -106,14 +106,11 @@ export function StageScene({
             gap={2}
             className={`hidden immersive:flex immersive:animate-fade ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
           >
-            {/* Beside the hint, a step lower: the front face reaches past its box. */}
-            <Stack className={hasHint ? 'relative top-2' : ''}>
-              <ChapterNavigation
-                chapters={chapters}
-                activeChapterIndex={activeChapterIndex}
-                onGoToAdjacentChapter={onGoToAdjacentChapter}
-              />
-            </Stack>
+            <ChapterNavigation
+              chapters={chapters}
+              activeChapterIndex={activeChapterIndex}
+              onGoToAdjacentChapter={onGoToAdjacentChapter}
+            />
             {hasHint && (
               <Text size="sm" color="secondary" className="whitespace-nowrap">
                 {immersive.stageHint}

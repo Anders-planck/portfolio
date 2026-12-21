@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises'
 
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
 import { readLiveCopy, scrollToProgress, syncCopy } from './visual/home-frame'
@@ -41,36 +41,44 @@ const HEADER_END_MASK: MaskedArea = {
   width: 160,
   height: 56,
 }
-const NAVIGATION_MASK: MaskedArea = {
-  left: 780,
-  top: 600,
-  width: 400,
-  height: 100,
-}
-
 const NAVIGATION_MARGIN = 6
 
+/** `hasDial`: the chapters where the mockup draws its own dial there. */
 const CHAPTERS = [
-  { name: 'hero', progress: 0.07, masks: [NAVIGATION_MASK] },
-  { name: 'discipline', progress: 0.24, masks: [] },
-  { name: 'lavori', progress: 0.43, masks: [] },
-  { name: 'ai', progress: 0.61, masks: [] },
-  { name: 'percorso', progress: 0.77, masks: [] },
-  { name: 'contatti', progress: 0.92, masks: [NAVIGATION_MASK] },
+  { name: 'hero', progress: 0.07, hasDial: true },
+  { name: 'discipline', progress: 0.24, hasDial: false },
+  { name: 'lavori', progress: 0.43, hasDial: false },
+  { name: 'ai', progress: 0.61, hasDial: false },
+  { name: 'percorso', progress: 0.77, hasDial: false },
+  { name: 'contatti', progress: 0.92, hasDial: true },
 ] as const
 
-/** Where the chapter navigation is, a little roomier: the mockup has no control there. */
-async function readNavigationMask(page: Page): Promise<MaskedArea> {
-  const box = await page.getByRole('group', { name: 'Capitolo' }).boundingBox()
+async function readMask(target: Locator, margin = 0): Promise<MaskedArea> {
+  const box = await target.boundingBox()
   if (box === null) {
-    throw new Error('the chapter navigation is not on screen')
+    throw new Error('the masked element is not on screen')
   }
   return {
-    left: box.x - NAVIGATION_MARGIN,
-    top: box.y - NAVIGATION_MARGIN,
-    width: box.width + NAVIGATION_MARGIN * 2,
-    height: box.height + NAVIGATION_MARGIN * 2,
+    left: box.x - margin,
+    top: box.y - margin,
+    width: box.width + margin * 2,
+    height: box.height + margin * 2,
   }
+}
+
+/**
+ * What the chapter navigation hides from the comparison. Where the mockup has
+ * no control there, its whole box. Where it has its dial, only the two texts
+ * that differ by resolution 3 (label and hint): the box itself is compared.
+ */
+function readNavigationMasks(page: Page, hasDial: boolean) {
+  const group = page.getByRole('group', { name: 'Capitolo' })
+  return hasDial
+    ? Promise.all([
+        readMask(group.getByText(/ \/ \d+ · /)),
+        readMask(page.getByText(/scorri per cambiare capitolo/)),
+      ])
+    : Promise.all([readMask(group, NAVIGATION_MARGIN)])
 }
 
 for (const chapter of CHAPTERS) {
@@ -86,7 +94,7 @@ for (const chapter of CHAPTERS) {
     await scrollToProgress(page, chapter.progress)
     await expect(page.locator('section[data-active="true"]')).toBeVisible()
     const copy = await readLiveCopy(page)
-    const navigationMask = await readNavigationMask(page)
+    const navigationMasks = await readNavigationMasks(page, chapter.hasDial)
     const liveShot = await page.screenshot()
 
     const { baseURL } = test.info().project.use
@@ -101,12 +109,16 @@ for (const chapter of CHAPTERS) {
       return mockupPage.screenshot()
     }
     const mockupShot = await shootMockup()
-    const masks = [
-      HEADER_MASK,
-      HEADER_END_MASK,
-      navigationMask,
-      ...chapter.masks,
-    ]
+    const masks = [HEADER_MASK, HEADER_END_MASK, ...navigationMasks]
+    if (chapter.hasDial) {
+      // The mockup's hint is another sentence, so another width.
+      const mockupPage = context.pages().at(-1) ?? page
+      masks.push(
+        await readMask(
+          mockupPage.locator('[aria-label="Ruota il blocco"] + *'),
+        ),
+      )
+    }
     const scratchPage = await context.newPage()
 
     // The noise floor: the mockup against a second render of itself.
