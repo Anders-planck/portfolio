@@ -2,9 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { StepControl } from './scene-step-control'
 
 afterEach(cleanup)
+runWithoutWebAnimations()
 
 test('the steps are offered under their label, and a choice comes back as its value', () => {
   const onChange = vi.fn()
