@@ -145,6 +145,10 @@ for (const chapter of CHAPTERS) {
         contentType: 'image/png',
       })
     }
+    await writeFile(
+      test.info().outputPath('ratios.txt'),
+      `${chapter.name} floor ${String(floor.ratio * 100)} measured ${String(diff.ratio * 100)}`,
+    )
     test.info().annotations.push({
       type: 'differing share',
       description: `${chapter.name}: floor ${(floor.ratio * 100).toFixed(3)}%, measured ${(diff.ratio * 100).toFixed(3)}%`,
