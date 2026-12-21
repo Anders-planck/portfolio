@@ -28,3 +28,20 @@ test('the index lists the chapters with their numbers and marks the active one',
   fireEvent.click(screen.getByRole('button', { name: 'Fine' }))
   expect(goToChapter).toHaveBeenCalledWith(2)
 })
+
+test('a chapter with a short name is listed by it, not by its eyebrow', async () => {
+  renderForReader(
+    <ChapterIndex
+      chapters={[
+        { id: 'a', eyebrow: 'Lavori selezionati', indexLabel: 'Lavori' },
+        { id: 'b', eyebrow: 'Percorso' },
+      ]}
+      activeChapterIndex={0}
+      onGoToChapter={vi.fn()}
+    />,
+    ANIMATED_FINE_POINTER,
+  )
+
+  expect(await screen.findByRole('button', { name: 'Lavori' })).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Percorso' })).toBeDefined()
+})

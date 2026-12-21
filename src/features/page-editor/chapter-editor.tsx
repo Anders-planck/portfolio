@@ -218,7 +218,12 @@ export function ChapterEditor({
   onCopyChange: (edit: Partial<ChapterCopy>) => void
   onMove: (step: -1 | 1) => void
 }) {
-  const heading = PAGES_COPY.chapterHeading(chapterNumber, copy.eyebrow)
+  // The chapter's short name where it has one (cms-pagine, column "Capitolo").
+  const shortName =
+    copy.indexLabel === undefined || copy.indexLabel === ''
+      ? copy.eyebrow
+      : copy.indexLabel
+  const heading = PAGES_COPY.chapterHeading(chapterNumber, shortName)
   const headingId = useId()
   return (
     <Section>

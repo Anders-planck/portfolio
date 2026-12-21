@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
+import { waitForStillness } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 
 /**
@@ -41,6 +42,7 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize(VIEWPORT)
   await page.goto('/')
   await expect(findBlock(page)).toBeVisible()
+  await waitForStillness(page)
 })
 
 test('the ring is 32 at rest and 56 over a link', async ({ page }) => {

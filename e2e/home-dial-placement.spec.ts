@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
+import { waitForStillness } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 import { openMockupFrame } from './visual/mockup-page'
 
@@ -88,33 +89,6 @@ function readCovered(page: Page) {
       )
       .map((box) => `${String(box.top)}-${String(box.bottom)}`)
   })
-}
-
-/** Waits until the Block, the dial and their transitions have stopped. */
-async function waitForStillness(page: Page) {
-  await page.waitForFunction(() => {
-    const isMoving = document
-      .getAnimations()
-      .some((animation) => animation.playState === 'running')
-    return !isMoving
-  })
-  let previous = ''
-  await expect
-    .poll(async () => {
-      const current = await page.evaluate(() =>
-        Array.from(
-          document.querySelectorAll(
-            '[aria-label="Capitolo"], [aria-label="Blocco"] *',
-          ),
-        )
-          .map((element) => JSON.stringify(element.getBoundingClientRect()))
-          .join(),
-      )
-      const isStill = current === previous
-      previous = current
-      return isStill
-    })
-    .toBe(true)
 }
 
 for (const viewport of VIEWPORTS) {

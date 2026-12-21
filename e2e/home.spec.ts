@@ -7,6 +7,7 @@ import {
   NARROW,
   WIDE,
 } from './immersive-stage.fixture'
+import { waitForEntrances } from './stillness.fixture'
 
 // The Convex webServer runs `seed:publishSeedContent`, which publishes the
 // seed Profile and Home once. The CMS specs edit the Percorso title and the
@@ -91,6 +92,7 @@ test('in the immersive layout the faces are buttons that turn the Block, with no
     .getByRole('button', { name: /Mobile nativo/ })
     .press('Enter')
   await expect(findFrontFace(page)).toContainText('Mobile nativo')
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -105,6 +107,7 @@ test('a narrow screen gets the linear Home, with no axe violations', async ({
   ).toBeVisible()
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5)
   await expect(findBlock(page)).toHaveCount(0)
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -141,6 +144,7 @@ test('Home shows the published Profile and has no axe violations', async ({
     page.getByRole('main').getByRole('link', { name: 'GitHub' }),
   ).toHaveAttribute('href', 'https://github.com/Anders-planck')
 
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })

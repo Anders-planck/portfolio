@@ -31,8 +31,8 @@ interface Detail {
 }
 
 /** The values of each element, in document order (each distinct one once). */
-async function readValues(target: Locator, properties: Property[]) {
-  const values = await target.evaluateAll(
+async function readComputedStyles(target: Locator, properties: Property[]) {
+  const computedStyles = await target.evaluateAll(
     (elements, names) =>
       elements.map((element) => {
         const style = getComputedStyle(element)
@@ -53,7 +53,7 @@ async function readValues(target: Locator, properties: Property[]) {
       }),
     properties,
   )
-  return [...new Set(values)]
+  return [...new Set(computedStyles)]
 }
 
 /** The Block's parts that paint something: faces, caps and slabs. */
@@ -185,7 +185,7 @@ for (const progress of CHAPTERS) {
     }
     for (const detail of DETAILS.filter((each) => each.progress === progress)) {
       const mockupPage = await openMockupAt(detail.mockupProgress ?? progress)
-      const expected = await readValues(
+      const expected = await readComputedStyles(
         detail.mockup(mockupPage),
         detail.properties,
       )
@@ -193,7 +193,7 @@ for (const progress of CHAPTERS) {
       await expect
         .soft(async () => {
           expect(
-            await readValues(detail.live(page), detail.properties),
+            await readComputedStyles(detail.live(page), detail.properties),
           ).toEqual(expected)
         }, detail.name)
         .toPass({ timeout: 3000 })

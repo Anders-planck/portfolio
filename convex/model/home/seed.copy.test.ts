@@ -24,7 +24,7 @@ const chapters = SEED_PAGE.localeEdit.content.chapters
 /** The mockup's text for a seeded one. */
 function toMockupText(text: string): string {
   return Object.entries(DIFFERENCES).reduce(
-    (result, [ours, theirs]) => result.replace(ours, theirs ?? ours),
+    (mockupText, [ours, theirs]) => mockupText.replace(ours, theirs ?? ours),
     text,
   )
 }

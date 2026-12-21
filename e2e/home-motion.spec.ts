@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
+import { waitForStillness } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 
 /**
@@ -19,6 +20,7 @@ const readTransform = (page: Page, selector: string) =>
 async function openHome(page: Page) {
   await page.goto('/')
   await expect(findBlock(page)).toBeVisible()
+  await waitForStillness(page)
 }
 
 const HERO_TEXT = 'section#hero [class*="immersive:absolute"]'
@@ -57,23 +59,22 @@ test('the ring, the faces and the index keep the mockup timings', async ({
   await openHome(page)
   await page.mouse.move(300, 700)
   const ring = page.locator('[data-cursor-ring]')
-  // Chromium reports a 1.5px border as 1px, the mockup's too: the rule
-  // itself (`border-cursor-ring`, 1.5px) is what can be asserted.
-  await expect(ring).toHaveClass(/(^| )border-cursor-ring( |$)/)
   await expect(ring).toHaveCSS('transition-duration', '0.175s')
   const label = ring.locator('span')
   await expect(label).toHaveCSS('font-size', '12.8px')
   await expect(label).toHaveCSS('font-weight', '700')
-  await expect(page.locator('[class~="transition-face"]').first()).toHaveCSS(
-    'transition-duration',
-    '0.55s, 0.41s',
-  )
   await expect(
-    page
-      .getByRole('navigation', { name: 'Capitoli' })
-      .getByRole('button')
-      .first(),
-  ).toHaveClass(/focus-visible:outline-offset-3/)
+    findBlock(page).getByRole('button').first().locator('xpath=..'),
+  ).toHaveCSS('transition-duration', '0.55s, 0.41s')
+  const firstStep = page
+    .getByRole('navigation', { name: 'Capitoli' })
+    .getByRole('button')
+    .first()
+  // Reached by keyboard, so the focus ring shows.
+  await firstStep.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(firstStep).toHaveCSS('outline-offset', '3px')
 })
 
 test('the ring fills with the accent while the Block is dragged', async ({

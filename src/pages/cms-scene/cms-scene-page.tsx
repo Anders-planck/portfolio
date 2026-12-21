@@ -35,11 +35,11 @@ import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
-/** The page's chapters named by their eyebrow in the locale on screen. */
+/** The page's chapters named by their short name in the locale on screen. */
 function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {
   return toChapterCopies(page.fields, page.content).map((copy) => ({
     key: copy.chapterKey,
-    name: copy.eyebrow === '' ? copy.chapterKey : copy.eyebrow,
+    name: [copy.indexLabel, copy.eyebrow, copy.chapterKey].find(Boolean) ?? '',
   }))
 }
 

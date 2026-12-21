@@ -47,9 +47,9 @@
   --leading-face-label: 1.1;
   /* How far the viewer is from the Block when it is `distant` (mockup Home). */
   --perspective-distant: 87.5rem;
-  /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */
   /* The word in the cursor ring (mockup Home). */
   --text-cursor-label: 0.8rem;
+  /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */
   --animate-rise: rise var(--duration-medium-max) var(--ease-entrance)
     var(--entrance-delay, 0ms) both;
   --animate-fade: fade var(--duration-medium) var(--ease-entrance)
