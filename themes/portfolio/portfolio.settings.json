@@ -208,6 +208,13 @@
       "value": "0.625rem",
       "source": "property",
       "on": "top-nav-item"
+    },
+    {
+      "thing": "background",
+      "value": "var(--color-success)",
+      "source": "property",
+      "on": "status-dot",
+      "when": "variant:success"
     }
   ],
   "lifted": []

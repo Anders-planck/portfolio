@@ -1,0 +1,154 @@
+import { expect, type Locator, type Page, test } from '@playwright/test'
+
+import { findBlock } from './immersive-stage.fixture'
+import { scrollToProgress } from './visual/home-frame'
+import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
+
+/**
+ * What a share-of-frame threshold cannot see (dots, hairlines, ticks, icons):
+ * its computed colour and size, against the mockup's in the same run.
+ */
+const VIEWPORT = { width: 1440, height: 900 }
+
+type Property =
+  'backgroundColor' | 'borderTop' | 'borderLeft' | 'color' | 'width' | 'height'
+
+interface Detail {
+  name: string
+  progress: number
+  live: (page: Page) => Locator
+  mockup: (page: Page) => Locator
+  properties: Property[]
+}
+
+/** The values of each element, in document order (each distinct one once). */
+async function readValues(target: Locator, properties: Property[]) {
+  const values = await target.evaluateAll(
+    (elements, names) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element)
+        return names
+          .map((property) => {
+            if (property === 'borderTop' || property === 'borderLeft') {
+              const width = style[`${property}Width`]
+              return width === '0px'
+                ? 'none'
+                : `${width} ${style[`${property}Color`]}`
+            }
+            return style[property]
+          })
+          .join(' ')
+      }),
+    properties,
+  )
+  return [...new Set(values)]
+}
+
+/** The Block's parts that paint something: faces, caps and slabs. */
+const LIVE_PARTS = '[aria-label="Blocco"] :is([class*="rounded-xs"])'
+
+const CHAPTERS = [0.07, 0.24, 0.43, 0.61, 0.77, 0.92]
+
+const toLiveBar = (page: Page) => page.locator('[data-stage-bar] > :last-child')
+const toMockupBar = (page: Page) => page.locator('span[style*="--color-track"]')
+
+const DETAILS: Detail[] = [
+  {
+    name: 'status dot',
+    progress: 0.07,
+    live: (page) => page.locator('.astryx-status-dot'),
+    mockup: (page) => page.locator('span[style*="width: 8px"]'),
+    properties: ['backgroundColor', 'width', 'height'],
+  },
+  {
+    name: 'dial border',
+    progress: 0.07,
+    live: (page) => page.getByRole('group', { name: 'Capitolo' }),
+    mockup: (page) => page.getByRole('group', { name: 'Ruota il blocco' }),
+    properties: ['borderTop', 'backgroundColor'],
+  },
+  {
+    name: 'dial chevrons',
+    progress: 0.07,
+    live: (page) =>
+      page.getByRole('group', { name: 'Capitolo' }).locator('svg'),
+    mockup: (page) => page.locator('.dial svg'),
+    properties: ['color', 'width', 'height'],
+  },
+  {
+    name: 'timeline line',
+    progress: 0.77,
+    live: (page) => page.locator('section[data-active="true"] ol'),
+    mockup: (page) => page.locator('ol[style*="border-left"]'),
+    properties: ['borderLeft'],
+  },
+  ...CHAPTERS.flatMap((progress): Detail[] => [
+    {
+      name: 'face and slab borders',
+      progress,
+      live: (page) => page.locator(LIVE_PARTS),
+      mockup: (page) => page.locator('.face'),
+      properties: ['borderTop'],
+    },
+    {
+      name: 'index ticks',
+      progress,
+      live: (page) =>
+        page
+          .getByRole('navigation', { name: 'Capitoli' })
+          .locator('button > :last-child'),
+      mockup: (page) => page.locator('.chap > span'),
+      properties: ['backgroundColor', 'width', 'height'],
+    },
+    {
+      name: 'progress track',
+      progress,
+      live: toLiveBar,
+      mockup: toMockupBar,
+      properties: ['backgroundColor', 'width', 'height'],
+    },
+    {
+      name: 'progress fill',
+      progress,
+      live: (page) => toLiveBar(page).locator('> *'),
+      mockup: (page) => toMockupBar(page).locator('> *'),
+      properties: ['backgroundColor', 'height'],
+    },
+  ]),
+]
+
+for (const progress of CHAPTERS) {
+  test(`the small marks at progress ${String(progress)} are the mockup's`, async ({
+    page,
+    browser,
+  }) => {
+    await page.setViewportSize(VIEWPORT)
+    await page.goto('/')
+    await expect(findBlock(page)).toBeVisible()
+    await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+    await scrollToProgress(page, progress)
+    await expect(page.locator('section[data-active="true"]')).toBeVisible()
+    const { baseURL } = test.info().project.use
+    const context = await browser.newContext({
+      viewport: VIEWPORT,
+      ...(baseURL !== undefined && { baseURL }),
+    })
+    const mockupPage = await context.newPage()
+    await openMockupFrame(mockupPage, 'Home', progress)
+    for (const detail of DETAILS.filter((each) => each.progress === progress)) {
+      const expected = await readValues(
+        detail.mockup(mockupPage),
+        detail.properties,
+      )
+      expect(expected, detail.name).not.toEqual([])
+      await expect
+        .soft(async () => {
+          expect(
+            await readValues(detail.live(page), detail.properties),
+          ).toEqual(expected)
+        }, detail.name)
+        .toPass({ timeout: 3000 })
+    }
+    await context.close()
+  })
+}

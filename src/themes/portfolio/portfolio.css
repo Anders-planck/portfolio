@@ -603,6 +603,10 @@
     font-weight: 600;
   }
 
+  .astryx-status-dot[data-variant="success"] {
+    background: var(--color-success);
+  }
+
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
 
   .astryx-heading[data-color="primary"] { color: var(--color-text-primary); }

@@ -494,6 +494,11 @@ export const portfolioTheme = {
       "selected": {
         "fontWeight": "600"
       }
+    },
+    "status-dot": {
+      "variant:success": {
+        "background": "var(--color-success)"
+      }
     }
   },
   __onDark: {
