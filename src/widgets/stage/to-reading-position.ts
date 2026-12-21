@@ -1,4 +1,4 @@
-/** Where the reader is: a chapter and how far into it the middle line is. */
+/** Where the reader is: a chapter and how far into it the reading line is. */
 export interface ReadingPosition {
   chapterIndex: number
   /** 0 at the chapter's top, 1 at its bottom. */
@@ -12,18 +12,16 @@ interface SectionPlacement {
 }
 
 /**
- * The reading position: the chapter under the middle of the viewport (the
- * line that makes a chapter active) and how far into it that line is.
- * Undefined above or below every chapter.
+ * The reading position: the chapter under the reading line (`linePx` down the
+ * viewport) and how far into it that line is. Undefined above or below every
+ * chapter.
  */
 export function toReadingPosition(
   sections: readonly SectionPlacement[],
-  viewportHeightPx: number,
+  linePx: number,
 ): ReadingPosition | undefined {
-  const middleLinePx = viewportHeightPx / 2
   const chapterIndex = sections.findIndex(
-    ({ topPx, heightPx }) =>
-      topPx <= middleLinePx && middleLinePx < topPx + heightPx,
+    ({ topPx, heightPx }) => topPx <= linePx && linePx < topPx + heightPx,
   )
   const section = sections[chapterIndex]
   if (section === undefined || section.heightPx <= 0) {
@@ -31,35 +29,27 @@ export function toReadingPosition(
   }
   return {
     chapterIndex,
-    shareWithin: (middleLinePx - section.topPx) / section.heightPx,
+    shareWithin: (linePx - section.topPx) / section.heightPx,
   }
 }
 
 /**
- * The least a reader is taken into a chapter on restoring: exactly on its
- * edge, a layout's rounding can tip the point into the chapter before.
- */
-const MIN_SHARE_WITHIN = 0.01
-
-/**
  * The window scroll that brings the same point of a chapter back under the
- * middle line, once a layout change has moved and resized the chapter.
+ * reading line, once a layout change has moved and resized the chapter.
  */
 export function toScrollYAtReadingPosition({
   shareWithin,
   sectionTopInDocumentPx,
   sectionHeightPx,
-  viewportHeightPx,
+  linePx,
 }: {
   shareWithin: number
   sectionTopInDocumentPx: number
   sectionHeightPx: number
-  viewportHeightPx: number
+  linePx: number
 }): number {
   return Math.max(
     0,
-    sectionTopInDocumentPx +
-      Math.max(shareWithin, MIN_SHARE_WITHIN) * sectionHeightPx -
-      viewportHeightPx / 2,
+    sectionTopInDocumentPx + shareWithin * sectionHeightPx - linePx,
   )
 }
