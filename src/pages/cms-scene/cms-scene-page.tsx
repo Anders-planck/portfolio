@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
   type HomeEditorLimits,
@@ -39,7 +40,10 @@ const SCENE_COPY = CMS_HOME_MESSAGES.scene
 function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {
   return toChapterCopies(page.fields, page.content).map((copy) => ({
     key: copy.chapterKey,
-    name: [copy.indexLabel, copy.eyebrow, copy.chapterKey].find(Boolean) ?? '',
+    name:
+      toChapterShortName(copy) === ''
+        ? copy.chapterKey
+        : toChapterShortName(copy),
   }))
 }
 

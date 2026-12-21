@@ -9,7 +9,7 @@ import { scrollToProgress } from './visual/home-frame'
  */
 test.use({ viewport: { width: 1440, height: 900 } })
 
-const delaysOf = (page: Page, selector: string) =>
+const readAnimationDelays = (page: Page, selector: string) =>
   page
     .locator(`section[data-active="true"] ${selector}`)
     .evaluateAll((elements) =>
@@ -24,9 +24,12 @@ test('heading lines, fading text and list entries are staggered', async ({
   await scrollToProgress(page, 0.61)
   await expect(page.locator('section#ai[data-active="true"]')).toBeAttached()
 
-  expect(await delaysOf(page, 'h2 .line-clip > span')).toEqual(['0s', '0.07s'])
-  expect(await delaysOf(page, 'p.my-4')).toEqual(['0.22s'])
-  expect(await delaysOf(page, 'ol > li')).toEqual([
+  expect(await readAnimationDelays(page, 'h2 .line-clip > span')).toEqual([
+    '0s',
+    '0.07s',
+  ])
+  expect(await readAnimationDelays(page, 'p.my-4')).toEqual(['0.22s'])
+  expect(await readAnimationDelays(page, 'ol > li')).toEqual([
     '0.18s',
     '0.27s',
     '0.36s',
@@ -38,7 +41,7 @@ test('heading lines, fading text and list entries are staggered', async ({
   await expect(
     page.locator('section#percorso[data-active="true"]'),
   ).toBeAttached()
-  expect((await delaysOf(page, 'ol > li')).slice(0, 4)).toEqual([
+  expect((await readAnimationDelays(page, 'ol > li')).slice(0, 4)).toEqual([
     '0.18s',
     '0.29s',
     '0.4s',

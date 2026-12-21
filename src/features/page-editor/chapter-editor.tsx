@@ -11,6 +11,7 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useId, useState } from 'react'
 
+import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import type {
   ChapterCopy,
   ChapterFields,
@@ -218,12 +219,10 @@ export function ChapterEditor({
   onCopyChange: (edit: Partial<ChapterCopy>) => void
   onMove: (step: -1 | 1) => void
 }) {
-  // The chapter's short name where it has one (cms-pagine, column "Capitolo").
-  const shortName =
-    copy.indexLabel === undefined || copy.indexLabel === ''
-      ? copy.eyebrow
-      : copy.indexLabel
-  const heading = PAGES_COPY.chapterHeading(chapterNumber, shortName)
+  const heading = PAGES_COPY.chapterHeading(
+    chapterNumber,
+    toChapterShortName(copy),
+  )
   const headingId = useId()
   return (
     <Section>
