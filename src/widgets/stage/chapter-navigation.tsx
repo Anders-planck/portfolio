@@ -24,7 +24,7 @@ export function ChapterNavigation({
   activeChapterIndex,
   onGoToAdjacentChapter,
 }: {
-  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow'>[]
+  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   activeChapterIndex: number
   /** Goes `step` chapters on or back; returns where to, if anywhere. */
   onGoToAdjacentChapter: (step: number) => number | undefined
@@ -36,7 +36,9 @@ export function ChapterNavigation({
     immersive.chapterPosition(
       toChapterNumber(chapterIndex),
       toChapterNumber(lastChapterIndex),
-      chapters[chapterIndex]?.eyebrow ?? '',
+      chapters[chapterIndex]?.indexLabel ??
+        chapters[chapterIndex]?.eyebrow ??
+        '',
     )
   const goBy = (step: number) => {
     const chapterIndex = onGoToAdjacentChapter(step)

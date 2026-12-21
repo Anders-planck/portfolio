@@ -7,8 +7,8 @@ import { HOME_PAGE, HOME_SCENE } from './read'
 
 /**
  * A `\n` in a title is a line break: the page sets each line on its own, as
- * the mockup does. A chapter's eyebrow is its short name (cms-pagine, column
- * "Capitolo"): it is the label of the chapter navigation too.
+ * the mockup does. A chapter's `indexLabel` is its short name (cms-pagine,
+ * column "Capitolo") where the eyebrow is longer.
  *
  * Seed Home, only from verified copy in the mockups (`Home`, `Lavori`,
  * `cms-pagine`, `cms-scena`; PLAN → Seed content). Left out on purpose:
@@ -31,7 +31,7 @@ const HOME_CHAPTERS = [
 
 const NO_COPY = { title: '', body: '', points: [], ctas: [] }
 
-const SEED_PAGE: DraftEdit = {
+export const SEED_PAGE = {
   ...HOME_PAGE,
   fields: {
     chapters: HOME_CHAPTERS.map((chapter) => ({ ...chapter, isVisible: true })),
@@ -59,14 +59,16 @@ const SEED_PAGE: DraftEdit = {
         {
           ...NO_COPY,
           chapterKey: 'lavori',
-          eyebrow: 'Lavori',
+          eyebrow: 'Lavori selezionati',
+          indexLabel: 'Lavori',
           title: 'Ogni lastra è un progetto.',
           ctas: [{ label: 'Tutti i lavori', href: '/lavori' }],
         },
         {
           ...NO_COPY,
           chapterKey: 'ai',
-          eyebrow: 'AI',
+          eyebrow: 'Come uso l’AI',
+          indexLabel: 'AI',
           title: 'Gli agenti propongono,\nio rivedo.',
           body: 'Leggo il diff prima del merge e cerco questi problemi:',
           points: [
@@ -94,9 +96,9 @@ const SEED_PAGE: DraftEdit = {
       ],
     },
   },
-}
+} satisfies DraftEdit
 
-const SEED_SCENE: DraftEdit = {
+export const SEED_SCENE = {
   ...HOME_SCENE,
   fields: {
     faces: [
@@ -180,7 +182,7 @@ const SEED_SCENE: DraftEdit = {
       ],
     },
   },
-}
+} satisfies DraftEdit
 
 /**
  * Saves and publishes the seed Home (page, scene, projects, milestones) in

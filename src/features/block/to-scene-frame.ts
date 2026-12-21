@@ -130,6 +130,9 @@ export function toChapterPhase(
   }
 }
 
+/** The mockup leans less in pitch than in yaw after a turn (4° to 6°). */
+const AFTER_TURN_PITCH_SHARE = 2 / 3
+
 /** How far the Block leans toward a pointer at the edge of the viewport. */
 function toPointerLean(
   { isEnabled, yawDeg, pitchDeg, afterTurnDeg }: BlockSettings['pointerFollow'],
@@ -141,7 +144,7 @@ function toPointerLean(
   return hasBeenTurned
     ? {
         yawDeg: Math.min(yawDeg, afterTurnDeg),
-        pitchDeg: Math.min(pitchDeg, afterTurnDeg),
+        pitchDeg: Math.min(pitchDeg, afterTurnDeg * AFTER_TURN_PITCH_SHARE),
       }
     : { yawDeg, pitchDeg }
 }

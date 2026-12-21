@@ -56,8 +56,7 @@ const TILT_CLASSES: Record<BlockSettings['tiltDeg'], string> = {
 /** The face slot only the gallery shows (the fifth slab). */
 const GALLERY_ONLY_SLOT_INDEX = 4
 
-const PART_MOTION_CLASSES =
-  'transition-[transform,opacity] duration-(--duration-medium-max) ease-(--ease-move)'
+const PART_MOTION_CLASSES = 'transition-face'
 
 /**
  * What a driven Block adds to its shape: the gallery's slabs, how the parts

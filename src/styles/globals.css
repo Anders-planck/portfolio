@@ -11,8 +11,6 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import '@astryxdesign/core/tailwind-theme.css';
-/* The mockups' display headings are Figtree 800; the theme ships 400–700. */
-@import '@fontsource/figtree/800.css';
 /* Scan only app code for utilities, not docs/ mockups. */
 @import 'tailwindcss/utilities.css' layer(utilities) source('../');
 
@@ -49,9 +47,15 @@
   --leading-face-label: 1.1;
   /* How far the viewer is from the Block when it is `distant` (mockup Home). */
   --perspective-distant: 87.5rem;
-  --animate-rise: rise var(--duration-medium-max) var(--ease-entrance) both;
-  --animate-fade: fade var(--duration-medium) var(--ease-entrance) both;
-  --animate-up: up var(--duration-medium-max) var(--ease-entrance) both;
+  /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */
+  /* The word in the cursor ring (mockup Home). */
+  --text-cursor-label: 0.8rem;
+  --animate-rise: rise var(--duration-medium-max) var(--ease-entrance)
+    var(--entrance-delay, 0ms) both;
+  --animate-fade: fade var(--duration-medium) var(--ease-entrance)
+    var(--entrance-delay, 220ms) both;
+  --animate-up: up var(--duration-medium-max) var(--ease-entrance)
+    var(--entrance-delay, 180ms) both;
 
   @keyframes rise {
     from {
@@ -79,6 +83,23 @@
       transform: none;
     }
   }
+}
+
+@utility entrance-delay-* {
+  --entrance-delay: calc(--value(integer) * 1ms);
+}
+
+/* The cursor ring's 1.5px edge (mockup Home). */
+@utility border-cursor-ring {
+  border-style: solid;
+  border-width: 0.09375rem;
+}
+
+/* A Block face moves slower than it fades (mockup `.face`). */
+@utility transition-face {
+  transition:
+    transform var(--duration-medium-max) var(--ease-move),
+    opacity var(--duration-medium) var(--ease-move);
 }
 
 /* A heading line clips its rising text; the padding keeps descenders. */

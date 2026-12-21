@@ -20,6 +20,7 @@ export const CMS_HOME_MESSAGES = {
         : `Più alto = capitolo più lento. Scroll ${range.start}–${range.end}%`,
     fields: {
       eyebrow: 'Occhiello',
+      indexLabel: 'Nome nell’indice (vuoto: l’occhiello)',
       title: 'Titolo',
       body: 'Testo',
       points: 'Punti, uno per riga',

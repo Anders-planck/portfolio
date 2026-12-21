@@ -104,10 +104,11 @@ function toChapterFieldsFromRow({
 }
 
 function toChapterContentFromRecord(
-  { eyebrow, title, body, points, ctas }: Doc<'chapterContent'>,
+  { eyebrow, indexLabel, title, body, points, ctas }: Doc<'chapterContent'>,
   chapterKey: string,
 ): ChapterContentFields {
-  return { chapterKey, eyebrow, title, body, points, ctas }
+  const copy = { chapterKey, eyebrow, title, body, points, ctas }
+  return indexLabel === undefined ? copy : { ...copy, indexLabel }
 }
 
 function readChapters(ctx: QueryCtx, pageId: Id<'pages'>) {

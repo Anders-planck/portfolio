@@ -67,6 +67,13 @@ function ChapterCopyFields({
           onCopyChange({ eyebrow })
         }}
       />
+      <TextInput
+        label={PAGES_COPY.fields.indexLabel}
+        value={copy.indexLabel ?? ''}
+        onChange={(indexLabel) => {
+          onCopyChange({ indexLabel })
+        }}
+      />
       {source === 'profile' ? (
         <Text type="supporting">{PAGES_COPY.profileSourceNote}</Text>
       ) : (

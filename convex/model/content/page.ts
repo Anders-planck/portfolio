@@ -48,6 +48,8 @@ export type Cta = Infer<typeof ctaValidator>
 export const chapterContentFieldsValidator = v.object({
   chapterKey: v.string(),
   eyebrow: v.string(),
+  /** The short name in the chapter index and navigation; the eyebrow when unwritten. */
+  indexLabel: v.optional(v.string()),
   title: v.string(),
   body: v.string(),
   /** A numbered list under the copy (the AI chapter's checks). */

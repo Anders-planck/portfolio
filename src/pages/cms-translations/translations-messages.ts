@@ -100,6 +100,7 @@ export const TRANSLATIONS_MESSAGES = {
     summary: 'Sommario',
     body: 'Testo',
     eyebrow: 'Soprattitolo',
+    indexLabel: 'Nome nell’indice',
     points: 'Punto',
     ctas: 'Pulsante',
     label: 'Etichetta',

@@ -75,3 +75,30 @@ test('the control measures its box once, not mid-pull, until a scroll moves it',
   expect(measure).toHaveBeenCalledTimes(2)
   stopAttracting()
 })
+
+test("the control's label follows a little further", () => {
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    callback(0)
+    return 0
+  })
+  const button = document.createElement('button')
+  const label = document.createElement('span')
+  label.dataset.magnetLabel = ''
+  button.append(label)
+  button.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100)
+  const stopAttracting = attractToPointer(button, {
+    radiusPx: 200,
+    strength: 0.35,
+  })
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      pointerType: 'mouse',
+      clientX: 150,
+      clientY: 50,
+    }),
+  )
+  expect(button.style.transform).toBe('translate(35px, 0px)')
+  expect(label.style.transform).toBe('translate(12px, 0px)')
+  stopAttracting()
+  expect(label.style.transform).toBe('')
+})

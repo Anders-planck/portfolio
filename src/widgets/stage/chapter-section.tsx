@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useId } from 'react'
 
 import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
+import { useParallax } from '../../features/motion/use-parallax'
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { StageChapter, StageHeadingSize } from './stage-chapter'
 
@@ -14,7 +15,11 @@ const HEADING_TYPES = {
 } as const satisfies Record<StageHeadingSize, string>
 
 /** The delay of a heading line after the one above it. */
-const LINE_DELAY_CLASSES = ['', 'delay-75', 'delay-150'] as const
+const LINE_DELAY_CLASSES = [
+  '',
+  'entrance-delay-70',
+  'entrance-delay-140',
+] as const
 
 function HeadingLines({ title }: { title: string }) {
   return title.split('\n').map((line, lineIndex) => (
@@ -51,6 +56,9 @@ export function ChapterSection({
 }) {
   const { immersive } = useMessages()
   const headingId = useId()
+  const textRef = useParallax<HTMLDivElement>(
+    isActive && chapter.hasParallax === true,
+  )
   const hasPreface = chapter.preface !== undefined
   return (
     <Stack
@@ -62,8 +70,9 @@ export function ChapterSection({
     >
       <Stack className="immersive:sticky immersive:top-0 immersive:h-0">
         <Stack
+          ref={textRef}
           gap={0}
-          className="immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:top-34 immersive:left-24 immersive:w-124"
+          className="transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:top-34 immersive:left-24 immersive:w-124"
         >
           {hasPreface ? (
             <Stack className="immersive:group-data-[active=true]:animate-fade">

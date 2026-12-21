@@ -64,7 +64,7 @@ export function StageScene({
   onGoToChapter,
   onGoToAdjacentChapter,
 }: {
-  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow'>[]
+  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   faces: BlockFaces
   slabs: readonly BlockSlab[]
   blockSettings: BlockSettings

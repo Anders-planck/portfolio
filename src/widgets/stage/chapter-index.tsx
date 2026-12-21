@@ -15,7 +15,7 @@ export function ChapterIndex({
   activeChapterIndex,
   onGoToChapter,
 }: {
-  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow'>[]
+  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   activeChapterIndex: number
   onGoToChapter: (chapterIndex: number) => void
 }) {
@@ -40,10 +40,10 @@ export function ChapterIndex({
             onClick={() => {
               onGoToChapter(chapterIndex)
             }}
-            className={`min-h-7.5 cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${isActive ? 'text-primary' : 'text-secondary'}`}
+            className={`min-h-7.5 cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${isActive ? 'text-primary' : 'text-secondary'}`}
           >
             <Text size="sm" weight="semibold" color="inherit">
-              {chapter.eyebrow}
+              {chapter.indexLabel ?? chapter.eyebrow}
             </Text>
             <Stack
               aria-hidden="true"

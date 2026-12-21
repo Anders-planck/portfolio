@@ -90,7 +90,7 @@ export function PointList({ section }: { section: SectionOf<'page'> }) {
           key={`${toText(point)}#${String(pointIndex)}`}
           direction="horizontal"
           gap={3}
-          className={`items-baseline ${ENTRY_UP_CLASSES} ${toEntryDelayClass(pointIndex)}`}
+          className={`items-baseline ${ENTRY_UP_CLASSES} ${toEntryDelayClass('points', pointIndex)}`}
         >
           {/* A bare ordinal, the same in every locale: no copy to translate. */}
           <Text type="code" size="sm" color="secondary">
@@ -122,7 +122,7 @@ export function Timeline({
         <Stack
           as="li"
           key={milestone.key}
-          className={`${ENTRY_UP_CLASSES} ${toEntryDelayClass(milestoneIndex)}`}
+          className={`${ENTRY_UP_CLASSES} ${toEntryDelayClass('milestones', milestoneIndex)}`}
         >
           <Text
             type="code"

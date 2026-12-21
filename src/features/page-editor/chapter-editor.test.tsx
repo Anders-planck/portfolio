@@ -94,3 +94,14 @@ test('only a chapter with its own copy has the points', () => {
 
   expect(screen.queryByLabelText('Punti, uno per riga')).toBeNull()
 })
+
+test('the short name in the chapter index is edited on its own', () => {
+  const { onCopyChange } = renderChapter()
+
+  fireEvent.change(
+    screen.getByLabelText('Nome nell’indice (vuoto: l’occhiello)'),
+    { target: { value: 'IA' } },
+  )
+
+  expect(onCopyChange).toHaveBeenLastCalledWith({ indexLabel: 'IA' })
+})

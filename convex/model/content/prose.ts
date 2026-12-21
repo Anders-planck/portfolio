@@ -109,10 +109,16 @@ function toProseFieldsFromNote(snapshot: SnapshotOf<'note'>): ProseField[] {
 
 function toProseFieldsFromPage(snapshot: SnapshotOf<'page'>): ProseField[] {
   return snapshot.content.flatMap(({ locale, chapters }) =>
-    chapters.flatMap(({ chapterKey, eyebrow, title, body, points, ctas }) => {
+    chapters.flatMap((chapter) => {
+      const { chapterKey, eyebrow, title, body, points, ctas } = chapter
       const prefix = `chapters.${chapterKey}`
       return [
         { field: `${prefix}.eyebrow`, locale, text: eyebrow },
+        {
+          field: `${prefix}.indexLabel`,
+          locale,
+          text: chapter.indexLabel ?? '',
+        },
         { field: `${prefix}.title`, locale, text: title },
         { field: `${prefix}.body`, locale, text: body },
         ...points.map((text, position) => ({

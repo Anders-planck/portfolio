@@ -96,6 +96,7 @@ export type HomeSection = Infer<typeof homeSectionValidator>
 export const homeChapterValidator = v.object({
   key: v.string(),
   eyebrow: renderedTextValidator,
+  indexLabel: renderedTextValidator,
   title: renderedTextValidator,
   body: renderedTextValidator,
   ctas: v.array(renderedLinkValidator),

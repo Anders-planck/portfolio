@@ -97,6 +97,7 @@ import type * as model_home_read from "../model/home/read.js";
 import type * as model_home_sections from "../model/home/sections.js";
 import type * as model_home_seed from "../model/home/seed.js";
 import type * as model_home_sources from "../model/home/sources.js";
+import type * as model_home_update from "../model/home/update.js";
 import type * as model_home_view from "../model/home/view.js";
 import type * as model_loopback from "../model/loopback.js";
 import type * as model_media_alts from "../model/media/alts.js";
@@ -316,6 +317,7 @@ declare const fullApi: ApiFromModules<{
   "model/home/sections": typeof model_home_sections;
   "model/home/seed": typeof model_home_seed;
   "model/home/sources": typeof model_home_sources;
+  "model/home/update": typeof model_home_update;
   "model/home/view": typeof model_home_view;
   "model/loopback": typeof model_loopback;
   "model/media/alts": typeof model_media_alts;

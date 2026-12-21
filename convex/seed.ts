@@ -3,6 +3,7 @@ import { v } from 'convex/values'
 import { internalMutation } from './_generated/server'
 import { publishSeedProfileOnce } from './model/content/seed'
 import { publishSeedHomeOnce } from './model/home/seed'
+import { homeUpdateValidator, updatePublishedHome } from './model/home/update'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { publishSeedNoteOnce } from './model/notes/seed'
 import { publishSeedProjectsOnce } from './model/projects/seed'
@@ -52,4 +53,15 @@ export const publishSeedNote = internalMutation({
     await publishSeedNoteOnce(ctx, Date.now())
     return null
   },
+})
+
+/**
+ * Brings an already published Home up to date with the seed, without touching
+ * what the owner wrote. Run with `bunx convex run seed:updateSeedHome`; a
+ * second run does nothing.
+ */
+export const updateSeedHome = internalMutation({
+  args: {},
+  returns: homeUpdateValidator,
+  handler: (ctx) => updatePublishedHome(ctx, Date.now()),
 })

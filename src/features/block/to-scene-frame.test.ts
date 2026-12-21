@@ -103,6 +103,14 @@ test('the pointer leans the Block less once it has been turned', () => {
   })
   expect(fresh.blockTransform).toContain('rotateY(50deg)')
   expect(turned.blockTransform).toContain('rotateY(26deg)')
+  // The mockup's `kX`: 10° before a turn, 4° after.
+  const lowered = { horizontal: 0, vertical: 1 }
+  const pitched = frameAt(0, [FRONT_BLOCK_POSE], {
+    ...REST,
+    pointer: lowered,
+    hasBeenTurned: true,
+  })
+  expect(pitched.blockTransform).toContain('rotateX(-18deg)')
 })
 
 test('the face at the front follows the turn', () => {

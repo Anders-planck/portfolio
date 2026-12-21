@@ -8,6 +8,7 @@ import type {
   HomeSection,
 } from '../../entities/home/home-query-options'
 import { usePlainText } from '../../entities/metric/use-plain-text'
+import { useMagnetic } from '../../features/motion/use-magnetic'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
 import { FADE_CLASSES } from './home-chapter-entrance'
@@ -19,6 +20,7 @@ type SectionOf<Kind extends HomeSection['kind']> = Extract<
 
 export function Contacts({ section }: { section: SectionOf<'contacts'> }) {
   const toText = usePlainText()
+  const contactRef = useMagnetic<HTMLButtonElement>()
   return (
     <Stack
       direction="horizontal"
@@ -28,12 +30,21 @@ export function Contacts({ section }: { section: SectionOf<'contacts'> }) {
     >
       {section.email !== '' && (
         <Button
+          ref={contactRef}
           href={`mailto:${section.email}`}
           label={toText(section.contactLabel)}
           variant="primary"
           size="lg"
-          className="h-auto min-h-14 rounded-full px-8 py-4 text-lg leading-7.5 font-bold"
-        />
+          className="h-auto min-h-14 rounded-full px-8 py-4 text-lg leading-7.5 font-bold transition-transform duration-(--duration-medium) ease-(--ease-move)"
+        >
+          <Stack
+            as="span"
+            data-magnet-label=""
+            className="inline-block transition-transform duration-(--duration-medium) ease-(--ease-move)"
+          >
+            {toText(section.contactLabel)}
+          </Stack>
+        </Button>
       )}
       {section.links.map((link, linkIndex) => (
         <Link

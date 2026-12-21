@@ -94,6 +94,7 @@ function toHomeChapter(
   return {
     key: chapter.key,
     eyebrow: render(copy.eyebrow),
+    indexLabel: render(copy.indexLabel ?? copy.eyebrow),
     title: render(hero === null ? copy.title : hero.title),
     body: render(hero === null ? copy.body : hero.subtitle),
     // An address the publish rules would refuse never reaches the page, even
@@ -132,6 +133,16 @@ function pickChapterCopy(
     eyebrow: read.pick(
       records,
       (record) => record.eyebrow,
+      isText,
+      empty.eyebrow,
+    ),
+    // Per locale: its index label, else its own eyebrow, before another language.
+    indexLabel: read.pick(
+      records,
+      (record) =>
+        record.indexLabel === undefined || record.indexLabel === ''
+          ? record.eyebrow
+          : record.indexLabel,
       isText,
       empty.eyebrow,
     ),

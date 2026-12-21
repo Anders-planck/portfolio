@@ -384,3 +384,30 @@ describe('Home lists fall back whole', () => {
     ])
   })
 })
+
+describe('Home chapter index labels', () => {
+  test('a locale without an index label uses its own eyebrow before another language’s label', () => {
+    const page = createPage([{ key: 'one', source: 'page' }])
+    const [italian] = page.content
+    const [copy] = italian?.chapters ?? []
+    if (copy === undefined) {
+      throw new Error('The fixture has one chapter')
+    }
+    copy.indexLabel = 'Lavori'
+    page.content.push({
+      locale: 'fr',
+      chapters: [{ ...copy, eyebrow: 'Travaux choisis', indexLabel: '' }],
+    })
+    const labelIn = (locales: typeof ITALIAN_RENDERING.locales) =>
+      textOf(
+        expectReady(
+          composeHomeView(createSources({ page }), {
+            ...ITALIAN_RENDERING,
+            locales,
+          }),
+        ).chapters[0]?.indexLabel,
+      )
+    expect(labelIn(['fr', 'it'])).toBe('Travaux choisis')
+    expect(labelIn(['it'])).toBe('Lavori')
+  })
+})

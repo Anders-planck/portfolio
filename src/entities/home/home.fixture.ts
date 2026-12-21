@@ -17,6 +17,7 @@ function createChapter(
   return {
     key,
     eyebrow: toRenderedText(`Capitolo ${key}`),
+    indexLabel: toRenderedText(`Capitolo ${key}`),
     title: toRenderedText(title),
     body: toRenderedText(''),
     ctas: [],

@@ -56,11 +56,13 @@ export function HomeStage({
         ? home.chapters.map((chapter) => ({
             id: chapter.key,
             eyebrow: toText(chapter.eyebrow),
+            indexLabel: toText(chapter.indexLabel),
             title: toText(chapter.title),
             scrollShare: chapter.scrollShare,
             blockPose: chapter.blockPose,
             headingSize: HEADING_SIZES[chapter.section.kind],
             ...(chapter.section.kind === 'profile' && {
+              hasParallax: true,
               preface: <HomeChapterPreface section={chapter.section} />,
             }),
             content: <HomeChapterContent chapter={chapter} locale={locale} />,

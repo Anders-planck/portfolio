@@ -12,8 +12,12 @@ export type StageHeadingSize = 'large' | 'medium' | 'small'
 export interface StageChapter {
   /** The anchor: `#id` links to the chapter. Unique on the page. */
   id: string
-  /** The short name in the eyebrow, the chapter index and the navigation. */
+  /** The name in the eyebrow. */
   eyebrow: string
+  /** Its text drifts against the pointer while active (the opening). */
+  hasParallax?: boolean
+  /** The short name in the chapter index and navigation; the eyebrow when missing. */
+  indexLabel?: string
   /**
    * The chapter heading (`h1` for the opening, `h2` after it). A line break
    * (`\n`) starts a new line, each of which rises in on its own.
