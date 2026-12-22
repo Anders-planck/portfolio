@@ -166,12 +166,9 @@ async function toSliderAreas(page: Page): Promise<MaskedArea[]> {
 }
 
 /** On the project's name: a row's centre is its selector. */
-const NAME_CELL = {
-  position: Object.fromEntries([
-    ['x', 20],
-    ['y', 20],
-  ]) as Record<'x' | 'y', number>,
-}
+// Playwright names its coordinates with one letter each.
+// eslint-disable-next-line id-length
+const NAME_CELL = { position: { x: 20, y: 20 } }
 
 const FRAMES = [
   { name: 'tema-whole', size: WHOLE, scrollTop: 0 },

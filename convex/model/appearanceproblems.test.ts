@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest'
 
-import {
-  type Appearance,
-  APPEARANCE_LIMITS,
-  DEFAULT_APPEARANCE,
-} from './appearance'
+import { type Appearance, DEFAULT_APPEARANCE } from './appearance'
 import {
   findAppearanceProblems,
   toServedAppearanceFromStored,
@@ -24,7 +20,7 @@ test('the defaults can be published', () => {
 test('the range limits are inclusive', () => {
   expect(
     findAppearanceProblems({
-      theme: { ...DEFAULT_APPEARANCE.theme, basePx: 20, radiusMultiplier: 0.5 },
+      theme: { ...DEFAULT_APPEARANCE.theme, basePx: 24, radiusMultiplier: 0 },
       motion: { ...DEFAULT_APPEARANCE.motion, tempo: 0.75, character: 'crisp' },
     }),
   ).toEqual([])
@@ -42,9 +38,9 @@ test('every number out of range is reported with its field', () => {
       motion: { ...DEFAULT_APPEARANCE.motion, tempo: 2 },
     }),
   ).toEqual([
-    { kind: 'out-of-range', field: 'theme.basePx', min: 12, max: 20 },
-    { kind: 'out-of-range', field: 'theme.ratio', min: 1.1, max: 1.5 },
-    { kind: 'out-of-range', field: 'theme.radiusMultiplier', min: 0.5, max: 2 },
+    { kind: 'out-of-range', field: 'theme.basePx', min: 12, max: 24 },
+    { kind: 'out-of-range', field: 'theme.ratio', min: 1.05, max: 1.6 },
+    { kind: 'out-of-range', field: 'theme.radiusMultiplier', min: 0, max: 3 },
     { kind: 'out-of-range', field: 'motion.tempo', min: 0.75, max: 1.5 },
   ])
 })
@@ -187,12 +183,4 @@ test('a cursor label longer than the ring can hold is reported by its path', () 
       max: 16,
     },
   ])
-})
-
-test('the text scale and radius ranges are the ones the CMS mockup offers', () => {
-  expect(APPEARANCE_LIMITS).toMatchObject({
-    basePx: { min: 12, max: 20 },
-    ratio: { min: 1.1, max: 1.5 },
-    radiusMultiplier: { min: 0.5, max: 2 },
-  })
 })

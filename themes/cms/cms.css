@@ -608,8 +608,8 @@
 
   .astryx-slider-track {
     height: 8px;
-    border: 1px solid #b2b2b2;
-    background-color: #efefef;
+    border: 1px solid light-dark(#b2b2b2, #858585);
+    background-color: light-dark(#efefef, #3b3b3b);
     box-sizing: border-box;
     inset-inline-start: 3px;
     inset-inline-end: 3px;
@@ -628,7 +628,7 @@
   .astryx-slider-track:where(*) + div > div > div {
     box-sizing: border-box;
     height: 8px;
-    border-block: 1px solid #484848;
+    border-block: 1px solid color-mix(in srgb, var(--color-accent) 80%, var(--color-background-surface));
   }
 
   .astryx-slider-control {
@@ -700,8 +700,8 @@
     padding-block-start: 7px;
     padding-block-end: 7px;
     line-height: normal;
-    padding-inline-end: 1px;
     padding-inline-start: 16px;
+    padding-inline-end: 1px;
   }
 
   .astryx-multi-selector {
@@ -793,7 +793,7 @@
   }
 
   .astryx-slider-thumb {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='7.5' fill='%231b1b1b'/%3E%3C/svg%3E");
+    background-image: radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px);
     background-origin: border-box;
     background-color: transparent;
   }
@@ -808,7 +808,8 @@
     margin-block-start: 1px;
     width: 10px;
     height: 7px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-color: var(--color-text-primary);
   }
 
   .astryx-selector-indicator-icon:where(*) > svg {

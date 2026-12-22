@@ -8,10 +8,7 @@ import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
-import type {
-  AppearanceLimits,
-  ThemeFields,
-} from '../../entities/appearance/appearance-draft'
+import type { ThemeFields } from '../../entities/appearance/appearance-draft'
 import { FONT_CHOICES } from '../../entities/appearance/to-fonts-href'
 import { toRadiusTokens } from '../../entities/appearance/to-theme-css-from-appearance'
 import { CmsCard } from '../../shared/cms-page/cms-card'
@@ -71,9 +68,25 @@ function ModeField({
   )
 }
 
+/** The ranges of the sliders in cms-tema. */
+const MOCKUP_RANGES = {
+  basePx: { min: 12, max: 20 },
+  ratio: { min: 1.1, max: 1.5 },
+  radiusMultiplier: { min: 0.5, max: 2 },
+}
+
+/**
+ * A slider's range: the mockup's, widened to a saved value beyond it, so what
+ * may be published is never moved by opening the editor.
+ */
+function toSliderRange(key: keyof typeof MOCKUP_RANGES, saved: number) {
+  const { min, max } = MOCKUP_RANGES[key]
+  return { min: Math.min(min, saved), max: Math.max(max, saved) }
+}
+
 interface CardProps {
   theme: ThemeFields
-  limits: AppearanceLimits
+  limits: Record<keyof typeof MOCKUP_RANGES, { min: number; max: number }>
   edit: (change: Partial<ThemeFields>) => void
 }
 
@@ -159,14 +172,20 @@ function FontsCard({
  */
 export function ThemeEditor({
   initialTheme,
-  limits,
   onChange,
 }: {
   initialTheme: ThemeFields
-  limits: AppearanceLimits
   onChange: (theme: ThemeFields) => void
 }) {
   const [theme, setTheme] = useState(initialTheme)
+  const limits = {
+    basePx: toSliderRange('basePx', initialTheme.basePx),
+    ratio: toSliderRange('ratio', initialTheme.ratio),
+    radiusMultiplier: toSliderRange(
+      'radiusMultiplier',
+      initialTheme.radiusMultiplier,
+    ),
+  }
   const edit = (change: Partial<ThemeFields>) => {
     const next = { ...theme, ...change }
     setTheme(next)

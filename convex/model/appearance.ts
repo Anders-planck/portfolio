@@ -184,9 +184,9 @@ export interface Range {
  * both sides use one rule.
  */
 export const APPEARANCE_LIMITS = {
-  basePx: { min: 12, max: 20 },
-  ratio: { min: 1.1, max: 1.5 },
-  radiusMultiplier: { min: 0.5, max: 2 },
+  basePx: { min: 12, max: 24 },
+  ratio: { min: 1.05, max: 1.6 },
+  radiusMultiplier: { min: 0, max: 3 },
   tempo: { min: 0.75, max: 1.5 },
   entryDistancePx: { min: 0, max: 120 },
   staggerDelayMs: { min: 0, max: 300 },

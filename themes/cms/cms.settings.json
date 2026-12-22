@@ -122,18 +122,6 @@
       "on": "slider-track"
     },
     {
-      "thing": "border",
-      "value": "1px solid #b2b2b2",
-      "source": "property",
-      "on": "slider-track"
-    },
-    {
-      "thing": "background-color",
-      "value": "#efefef",
-      "source": "property",
-      "on": "slider-track"
-    },
-    {
       "thing": "height",
       "value": "16px",
       "source": "property",
@@ -451,6 +439,18 @@
       "value": "12px",
       "source": "property",
       "on": "text-input"
+    },
+    {
+      "thing": "border",
+      "value": "1px solid light-dark(#b2b2b2, #858585)",
+      "source": "property",
+      "on": "slider-track"
+    },
+    {
+      "thing": "background-color",
+      "value": "light-dark(#efefef, #3b3b3b)",
+      "source": "property",
+      "on": "slider-track"
     }
   ],
   "lifted": [

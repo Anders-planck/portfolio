@@ -18,8 +18,13 @@ const CMS_TOKENS: Record<string, string> = {
   '--cms-sample-leading': '1.1',
 };
 
+/**
+ * The disc Chromium draws as the thumb of the mockups' ranges. A gradient: it
+ * takes the accent of either colour scheme, which an image cannot.
+ */
+const SLIDER_DISC =
+  'radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px)';
 /** Chromium's own arrow of a select, which the mockups' selects show. */
-const SLIDER_DISC = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='7.5' fill='%231b1b1b'/%3E%3C/svg%3E")`;
 const SELECT_ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")`;
 
 /**
@@ -43,7 +48,8 @@ const CMS_COMPONENTS = {
       ':where(*) + div > div > div': {
         boxSizing: 'border-box',
         height: '8px',
-        borderBlock: '1px solid #484848',
+        borderBlock:
+          '1px solid color-mix(in srgb, var(--color-accent) 80%, var(--color-background-surface))',
       },
     },
   },
@@ -76,7 +82,9 @@ const CMS_COMPONENTS = {
       marginBlockStart: '1px',
       width: '10px',
       height: '7px',
-      backgroundImage: SELECT_ARROW,
+      // A mask, so the arrow takes the text colour of either scheme.
+      maskImage: SELECT_ARROW,
+      backgroundColor: 'var(--color-text-primary)',
       ':where(*) > svg': {display: 'none'},
     },
   },

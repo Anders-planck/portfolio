@@ -501,8 +501,8 @@ export const cmsTheme = {
     "slider-track": {
       "base": {
         "height": "8px",
-        "border": "1px solid #b2b2b2",
-        "backgroundColor": "#efefef",
+        "border": "1px solid light-dark(#b2b2b2, #858585)",
+        "backgroundColor": "light-dark(#efefef, #3b3b3b)",
         "boxSizing": "border-box",
         "insetInlineStart": "3px",
         "insetInlineEnd": "3px",
@@ -517,7 +517,7 @@ export const cmsTheme = {
         ":where(*) + div > div > div": {
           "boxSizing": "border-box",
           "height": "8px",
-          "borderBlock": "1px solid #484848"
+          "borderBlock": "1px solid color-mix(in srgb, var(--color-accent) 80%, var(--color-background-surface))"
         }
       }
     },
@@ -599,8 +599,8 @@ export const cmsTheme = {
         "paddingBlockStart": "7px",
         "paddingBlockEnd": "7px",
         "lineHeight": "normal",
-        "paddingInlineEnd": "1px",
-        "paddingInlineStart": "16px"
+        "paddingInlineStart": "16px",
+        "paddingInlineEnd": "1px"
       }
     },
     "multi-selector": {
@@ -708,7 +708,7 @@ export const cmsTheme = {
     },
     "slider-thumb": {
       "base": {
-        "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='7.5' fill='%231b1b1b'/%3E%3C/svg%3E\")",
+        "backgroundImage": "radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px)",
         "backgroundOrigin": "border-box",
         "backgroundColor": "transparent"
       }
@@ -726,7 +726,8 @@ export const cmsTheme = {
         "marginBlockStart": "1px",
         "width": "10px",
         "height": "7px",
-        "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E\")",
+        "maskImage": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E\")",
+        "backgroundColor": "var(--color-text-primary)",
         ":where(*) > svg": {
           "display": "none"
         }

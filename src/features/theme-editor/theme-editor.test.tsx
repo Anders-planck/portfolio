@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
-import { APPEARANCE_LIMITS } from '../../entities/appearance/appearance-limits.fixture'
 import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { ThemeEditor } from './theme-editor'
@@ -16,17 +15,13 @@ runWithoutWebAnimations()
 
 const THEME = createAppearance().theme
 
-function renderEditor() {
+function renderEditor(theme = THEME) {
   const onChange = vi.fn()
   const queryClient = new QueryClient()
   queryClient.setQueryData(projectChoicesQueryOptions().queryKey, [])
   render(
     <QueryClientProvider client={queryClient}>
-      <ThemeEditor
-        initialTheme={THEME}
-        limits={APPEARANCE_LIMITS}
-        onChange={onChange}
-      />
+      <ThemeEditor initialTheme={theme} onChange={onChange} />
     </QueryClientProvider>,
   )
   return onChange
@@ -113,17 +108,22 @@ test('the base slider moves one step with the arrow key', () => {
   expect(onChange).toHaveBeenCalledWith({ ...THEME, basePx: 17 })
 })
 
-test('the base slider stops at the limit', () => {
+test('the base slider stops where the mockup’s does', () => {
   const onChange = renderEditor()
 
   fireEvent.keyDown(screen.getByRole('slider', { name: 'Base' }), {
     key: 'End',
   })
 
-  expect(onChange).toHaveBeenCalledWith({
-    ...THEME,
-    basePx: APPEARANCE_LIMITS.basePx.max,
-  })
+  expect(onChange).toHaveBeenCalledWith({ ...THEME, basePx: 20 })
+})
+
+test('a saved value beyond the mockup’s range stays reachable', () => {
+  renderEditor({ ...THEME, basePx: 22 })
+
+  const base = screen.getByRole('slider', { name: 'Base' })
+  expect(base.getAttribute('aria-valuenow')).toBe('22')
+  expect(base.getAttribute('aria-valuemax')).toBe('22')
 })
 
 test('the radius help says the radii the multiplier gives the site', () => {

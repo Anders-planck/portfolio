@@ -7,8 +7,6 @@ import { useQuery } from '@tanstack/react-query'
 import {
   APPEARANCE_DOCUMENT,
   appearanceDraftQueryOptions,
-  type AppearanceLimits,
-  appearanceLimitsQueryOptions,
   type EditableAppearanceDraft,
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
@@ -28,33 +26,25 @@ const COPY = CMS_THEME_MESSAGES
  */
 export function CmsThemePage() {
   const draft = useQuery(appearanceDraftQueryOptions())
-  const limits = useQuery(appearanceLimitsQueryOptions())
-  const isError = draft.isError || limits.isError
 
   return (
     <VStack gap={5}>
-      {draft.isSuccess && limits.isSuccess ? (
-        <ThemeWorkspace draft={draft.data} limits={limits.data} />
+      {draft.isSuccess ? (
+        <ThemeWorkspace draft={draft.data} />
       ) : (
         <CmsPageHeader title={COPY.title} description={COPY.description} />
       )}
-      {(draft.isPending || limits.isPending) && !isError && (
+      {draft.isPending && (
         <Text type="body" role="status">
           {COPY.loading}
         </Text>
       )}
-      {isError && <Banner status="error" title={COPY.errorTitle} />}
+      {draft.isError && <Banner status="error" title={COPY.errorTitle} />}
     </VStack>
   )
 }
 
-function ThemeWorkspace({
-  draft,
-  limits,
-}: {
-  draft: EditableAppearanceDraft
-  limits: AppearanceLimits
-}) {
+function ThemeWorkspace({ draft }: { draft: EditableAppearanceDraft }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
     DEFAULT_LOCALE,
     draft.savedAt,
@@ -74,7 +64,6 @@ function ThemeWorkspace({
       />
       <ThemeEditor
         initialTheme={draft.fields.theme}
-        limits={limits}
         onChange={(theme) => {
           queueEdit({ fields: { theme } })
         }}
