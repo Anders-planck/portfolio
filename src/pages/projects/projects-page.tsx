@@ -15,13 +15,25 @@ import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
-import { PROJECTS_PAGE_COPY } from './projects-page-copy'
+import { PROJECTS_PAGE_COPY, type ProjectsPageCopy } from './projects-page-copy'
 import { SlabGallery } from './slab-gallery'
 import {
   type FilterGroup,
   toGroupsPresent,
   toSlabGalleryItems,
 } from './to-slab-gallery-items'
+
+/** The count; how the slabs pass is said only where they do (immersive). */
+function CountLine({ copy, count }: { copy: ProjectsPageCopy; count: number }) {
+  return (
+    <>
+      {copy.toCountText(count)}
+      <Text type="inherit" color="inherit" className="hidden immersive:inline">
+        {` · ${copy.galleryHint}`}
+      </Text>
+    </>
+  )
+}
 
 /**
  * Under 1024px (mobile board) the filters scroll to the screen's edges.
@@ -77,14 +89,7 @@ export function ProjectsPage() {
           display="block"
           className="mt-3 motion-safe:animate-fade entrance-delay-200"
         >
-          {copy.toCountText(slabs.length)}
-          <Text
-            type="inherit"
-            color="inherit"
-            className="hidden immersive:inline"
-          >
-            {` · ${copy.galleryHint}`}
-          </Text>
+          <CountLine copy={copy} count={slabs.length} />
         </Text>
       </Stack>
       {groups.length > 1 && (

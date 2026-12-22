@@ -116,7 +116,6 @@ export async function writeNotaMobileDifferences(mockup: Page, page: Page) {
   )
   const paragraph = mockup.locator('#perche + p')
   await paragraph.evaluate((element) => {
-    element.textContent =
-      element.textContent?.replace('360', 'trecentosessanta') ?? ''
+    element.textContent = element.textContent.replace('360', 'trecentosessanta')
   })
 }
