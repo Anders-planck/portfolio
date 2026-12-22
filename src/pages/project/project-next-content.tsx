@@ -34,24 +34,20 @@ export function NextContent({
           {toText(next.subtitle)}
         </Text>
       )}
-      <Stack
-        direction="horizontal"
-        align="center"
-        gap={4}
-        className="mt-8 flex-wrap"
-      >
+      {/* In a line of text, as the mockup sets them: baseline and space. */}
+      <Stack gap={0} className="mt-8 block">
         {next !== null && (
           <ChapterCall
             href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
             label={copy.openNext(toText(next.title))}
             cursorLabel={copy.cursorOpen}
           />
-        )}
+        )}{' '}
         <Link
           href={toPathnameInLocale('/lavori', locale)}
           color="inherit"
           hasUnderline
-          className={CHAPTER_FADE_CLASSES}
+          className={`ml-4 ${CHAPTER_FADE_CLASSES}`}
         >
           <Text weight="semibold">{copy.allWork}</Text>
         </Link>

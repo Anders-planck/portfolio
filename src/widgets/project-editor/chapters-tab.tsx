@@ -10,6 +10,7 @@ import type { ProjectArchitectureStep } from '../../entities/project/project-dra
 import { MAX_PROJECT_LIST_ITEMS } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { ListEditor } from './list-editor'
+import { PageOpeningFields } from './page-opening-fields'
 import { CHAPTER_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
@@ -92,6 +93,7 @@ export function ChaptersTab(props: ProjectTabProps) {
         <Text type="supporting" color="secondary">
           {FIELD_COPY.chaptersNote}
         </Text>
+        <PageOpeningFields {...props} />
         <ProblemFields {...props} />
         <Heading level={2}>{FIELD_COPY.architectureTitle}</Heading>
         <ListEditor<ProjectArchitectureStep>

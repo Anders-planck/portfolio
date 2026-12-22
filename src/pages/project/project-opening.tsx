@@ -4,7 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 
 import { toVerifiedAtFromRenderedText } from '../../entities/metric/to-verified-at-from-rendered-text'
 import { usePlainText } from '../../entities/metric/use-plain-text'
-import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
+import { PROJECT_TINT_CLASSES } from '../../entities/project/project-color'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import type { Locale } from '../../shared/i18n/locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -24,22 +24,29 @@ export function ProjectTag({
   copy: ProjectPageCopy
 }) {
   const { projects } = useMessages()
+  const toText = usePlainText()
   const kind = [projects.kinds[project.kind], project.organization]
     .filter((part) => part !== '')
     .join(' · ')
+  // The accent slab's page wears teal, unless the tag has its own colour.
+  const slabTint = project.colorToken === 'accent' ? 'teal' : project.colorToken
+  const tint = project.tagColorToken === '' ? slabTint : project.tagColorToken
   return (
-    <Stack direction="horizontal" gap={2} className="w-fit items-baseline">
-      <Text
-        size="sm"
-        weight="semibold"
-        color="inherit"
-        className={`rounded-xs px-2 py-0.5 ${project.colorToken === 'accent' ? PROJECT_COLOR_CLASSES.teal : PROJECT_COLOR_CLASSES[project.colorToken]}`}
-      >
-        {kind}
-      </Text>
-      <Text size="sm" weight="semibold" color="secondary">
-        {toProjectWhenText(project, locale, copy.ongoing)}
-      </Text>
+    <Stack gap={0} className="block">
+      <Stack as="span" direction="horizontal" gap={2} className="inline-flex">
+        <Text
+          size="sm"
+          weight="semibold"
+          color="inherit"
+          className={`rounded-xs px-2 py-0.5 ${PROJECT_TINT_CLASSES[tint]}`}
+        >
+          {kind}
+        </Text>
+        <Text size="sm" weight="semibold" color="secondary">
+          {toText(project.whenText) ||
+            toProjectWhenText(project, locale, copy.ongoing)}
+        </Text>
+      </Stack>
     </Stack>
   )
 }
@@ -50,6 +57,22 @@ function toLatestVerifiedAt(stats: ReadyProject['stats']): number | null {
     (stat) => toVerifiedAtFromRenderedText(stat.value) ?? [],
   )
   return times.length === 0 ? null : Math.max(...times)
+}
+
+/** "Fonte: …, al 23 nov 2026.", or whichever half is known. */
+function toSourceLine({
+  source,
+  date,
+  copy,
+}: {
+  source: string
+  date: string
+  copy: ProjectPageCopy
+}) {
+  if (source === '') {
+    return copy.verifiedOn(date)
+  }
+  return date === '' ? `${source}.` : copy.sourceOn(source, date)
 }
 
 function ProjectFigures({
@@ -63,6 +86,14 @@ function ProjectFigures({
 }) {
   const toText = usePlainText()
   const verifiedAt = toLatestVerifiedAt(project.stats)
+  const source = toText(project.sourceText)
+  const date =
+    verifiedAt === null
+      ? ''
+      : new Intl.DateTimeFormat(locale, {
+          dateStyle: 'medium',
+          timeZone: 'UTC',
+        }).format(verifiedAt)
   if (project.stats.length === 0) {
     return null
   }
@@ -75,19 +106,14 @@ function ProjectFigures({
           value: toText(stat.value),
         }))}
       />
-      {verifiedAt !== null && (
+      {(source !== '' || date !== '') && (
         <Text
           size="sm"
           color="secondary"
           display="block"
           className={`mt-3 ${CHAPTER_FADE_CLASSES}`}
         >
-          {copy.verifiedOn(
-            new Intl.DateTimeFormat(locale, {
-              dateStyle: 'medium',
-              timeZone: 'UTC',
-            }).format(verifiedAt),
-          )}
+          {toSourceLine({ source, date, copy })}
         </Text>
       )}
     </>

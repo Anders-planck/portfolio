@@ -30,7 +30,8 @@ export function readPainted(page: Page) {
           opacityProperty: true,
           visibilityProperty: true,
         }) &&
-        !isIn3d(element)
+        !isIn3d(element) &&
+        element.closest('[data-added]') === null
       )
     }
     const elements = [...document.querySelectorAll('body *')]

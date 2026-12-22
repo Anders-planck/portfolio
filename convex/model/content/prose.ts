@@ -169,6 +169,8 @@ function toProseFieldsFromProject(
         'problemTitle',
         'problem',
         'architectureNote',
+        'whenText',
+        'sourceText',
         'aiProduct',
         'aiDev',
         'learned',

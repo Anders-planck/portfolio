@@ -97,6 +97,8 @@ export const TRANSLATIONS_MESSAGES = {
   fieldNames: {
     title: 'Titolo',
     subtitle: 'Sottotitolo',
+    whenText: 'Quando, in parole',
+    sourceText: 'Fonte dei numeri',
     summary: 'Sommario',
     body: 'Testo',
     eyebrow: 'Soprattitolo',

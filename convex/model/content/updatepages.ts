@@ -2,10 +2,10 @@ import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
 import { readPercorsoEdits } from '../percorso/update'
+import { readProjectEdits } from '../projects/update'
 import { toFieldChanges } from '../publishing/diff'
 import { type DraftEdit, readDraftSnapshot, saveDraftEdit } from './drafts'
 import { readPublishedSnapshot } from './pointers'
-import type { ProjectColorToken } from './project'
 import { publishSelection } from './releases'
 import { toDocumentPath } from './snapshot'
 
@@ -13,15 +13,9 @@ import { toDocumentPath } from './snapshot'
  * Brings the pages other than the Home, published by an earlier seed, up to
  * date with their mockups, through a draft and a release like any edit. Only
  * what is still as that seed left it changes: Percorso's copy
- * (`percorso/update.ts`), two projects still white. With unpublished changes to one of those
+ * (`percorso/update.ts`) and the projects (`projects/update.ts`). With unpublished changes to one of those
  * documents it stops, so it never publishes the owner's work in progress.
  */
-
-/** The colours the mockup Lavori gives the slabs the first seed left white. */
-const SLAB_COLORS: readonly { key: string; colorToken: ProjectColorToken }[] = [
-  { key: 'wortschatz', colorToken: 'purple' },
-  { key: 'bussola', colorToken: 'gray' },
-]
 
 export const pagesUpdateValidator = v.union(
   v.object({ status: v.literal('updated') }),
@@ -46,25 +40,13 @@ async function readPending(ctx: MutationCtx, edit: DraftEdit) {
   return { edit, draft, pendingPath: isPending ? toDocumentPath(draft) : null }
 }
 
-async function readColorEdit(
-  ctx: MutationCtx,
-  { key, colorToken }: (typeof SLAB_COLORS)[number],
-) {
-  const ref = { collection: 'project' as const, key }
-  const project = await readPublishedSnapshot(ctx, ref)
-  return project?.collection === 'project' &&
-    project.fields.colorToken === 'surface'
-    ? { ...ref, fields: { colorToken } }
-    : null
-}
-
 export async function updatePublishedPages(
   ctx: MutationCtx,
   now: number,
 ): Promise<PagesUpdate> {
   const needed = [
     ...(await readPercorsoEdits(ctx, now)),
-    ...(await Promise.all(SLAB_COLORS.map((slab) => readColorEdit(ctx, slab)))),
+    ...(await readProjectEdits(ctx, now)),
   ]
   const read = await Promise.all(
     needed.flatMap((edit) => (edit === null ? [] : [readPending(ctx, edit)])),

@@ -2,6 +2,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { usePlainText } from '../../entities/metric/use-plain-text'
+import { PROJECT_TINT_CLASSES } from '../../entities/project/project-color'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import {
   CHAPTER_FADE_CLASSES,
@@ -30,6 +31,17 @@ export function ProblemContent({ project }: { project: ReadyProject }) {
 /** The arrow before every step but the first: the flow runs down. */
 const STEP_ARROW = '↓'
 
+/** The box of one step: accent when emphasised, the last one may be tinted. */
+function toStepClasses(project: ReadyProject, stepIndex: number) {
+  if (project.architecture[stepIndex]?.isEmphasis === true) {
+    return PROJECT_TINT_CLASSES.accent
+  }
+  const isLast = stepIndex === project.architecture.length - 1
+  return isLast && project.lastStepColorToken !== ''
+    ? PROJECT_TINT_CLASSES[project.lastStepColorToken]
+    : PROJECT_TINT_CLASSES.surface
+}
+
 export function ArchitectureContent({ project }: { project: ReadyProject }) {
   const toText = usePlainText()
   const note = toText(project.architectureNote)
@@ -54,7 +66,7 @@ export function ArchitectureContent({ project }: { project: ReadyProject }) {
               {stepIndex === 0 ? '' : STEP_ARROW}
             </Text>
             <Stack
-              className={`block flex-1 rounded-md px-4 py-3 ${step.isEmphasis ? 'bg-accent-bg text-on-accent' : 'bg-surface text-primary'}`}
+              className={`block flex-1 rounded-md px-4 py-3 ${toStepClasses(project, stepIndex)}`}
             >
               <Text weight="bold" color="inherit">
                 {toText(step.title)}

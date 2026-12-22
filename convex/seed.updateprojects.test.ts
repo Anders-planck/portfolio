@@ -1,0 +1,117 @@
+/// <reference types="vite/client" />
+import { convexTest } from 'convex-test'
+import { expect, test } from 'vitest'
+
+import { internal } from './_generated/api'
+import type { MutationCtx } from './_generated/server'
+import { type DraftEdit, saveDraftEdit } from './model/content/drafts'
+import { readPublishedSnapshot } from './model/content/pointers'
+import { publishSelection } from './model/content/releases'
+import schema from './schema'
+
+const modules = import.meta.glob('./**/*.ts')
+
+const OLD_LECO_STATS = [
+  { label: 'File di test', value: '{{m:leco-test-files}}' },
+]
+const BLANK = { whenText: '', sourceText: '' }
+const CURLY_LIMITS = [
+  'Non ci sono ancora metriche d’uso pubbliche.',
+  'Costruito fuori orario: volume alto, una persona sola.',
+]
+
+/** Projects as the earlier seed published them. */
+const OLD_EDITS: DraftEdit[] = [
+  {
+    collection: 'project',
+    key: 'madisoft',
+    fields: { tagColorToken: '' },
+    localeEdit: { locale: 'it', content: { ...BLANK, stats: [] } },
+  },
+  {
+    collection: 'project',
+    key: 'leco',
+    fields: { tagColorToken: '', lastStepColorToken: '' },
+    localeEdit: {
+      locale: 'it',
+      content: { ...BLANK, stats: OLD_LECO_STATS, limits: CURLY_LIMITS },
+    },
+  },
+]
+
+async function publish(ctx: MutationCtx, edits: DraftEdit[], note: string) {
+  const selection = []
+  for (const edit of edits) {
+    const { revision } = await saveDraftEdit(ctx, edit, 1)
+    selection.push({ collection: edit.collection, key: edit.key, revision })
+  }
+  await publishSelection(ctx, { selection, note, requestId: note }, 1)
+}
+
+async function setUp(edits: DraftEdit[]) {
+  const convex = convexTest(schema, modules)
+  await convex.mutation(internal.seed.publishSeedContent, {})
+  await convex.run((ctx) => publish(ctx, edits, 'test:old-projects'))
+  return convex
+}
+
+async function readProject(ctx: MutationCtx, key: string) {
+  const snapshot = await readPublishedSnapshot(ctx, {
+    collection: 'project',
+    key,
+  })
+  if (snapshot?.collection !== 'project') {
+    throw new Error(`no published project ${key}`)
+  }
+  const italian = snapshot.content.find(({ locale }) => locale === 'it')
+  return { fields: snapshot.fields, italian }
+}
+
+test('gives earlier projects their page colours, texts and figures, once', async () => {
+  const convex = await setUp(OLD_EDITS)
+
+  const first = await convex.mutation(internal.seed.updateSeedPages, {})
+  const second = await convex.mutation(internal.seed.updateSeedPages, {})
+
+  expect([first.status, second.status]).toEqual(['updated', 'up-to-date'])
+  await convex.run(async (ctx) => {
+    expect(await readProject(ctx, 'madisoft')).toMatchObject({
+      fields: { tagColorToken: 'accent' },
+      italian: {
+        sourceText: 'Fonte: GitHub (repo privato)',
+        stats: [{ value: '{{m:madisoft-prs}}' }],
+      },
+    })
+    expect(await readProject(ctx, 'leco')).toMatchObject({
+      fields: { tagColorToken: 'neutral', lastStepColorToken: 'orange' },
+      italian: {
+        stats: [{ value: '{{m:leco-commits}}' }, OLD_LECO_STATS[0]],
+        limits: CURLY_LIMITS.map((limit) => limit.replace('’', "'")),
+      },
+    })
+  })
+})
+
+test('keeps what the owner chose', async () => {
+  const own = [{ label: 'Test', value: 'tanti' }]
+  const convex = await setUp([
+    {
+      collection: 'project',
+      key: 'leco',
+      fields: { tagColorToken: 'blue', lastStepColorToken: '' },
+      localeEdit: {
+        locale: 'it',
+        content: { whenText: 'Da sempre', sourceText: '', stats: own },
+      },
+    },
+  ])
+
+  await convex.mutation(internal.seed.updateSeedPages, {})
+
+  await convex.run(async (ctx) => {
+    expect(await readProject(ctx, 'leco')).toMatchObject({
+      fields: { tagColorToken: 'blue', lastStepColorToken: 'orange' },
+      italian: { whenText: 'Da sempre', stats: own },
+    })
+  })
+})

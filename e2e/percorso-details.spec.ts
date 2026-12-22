@@ -1,15 +1,12 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
-import {
-  findBlock,
-  findChapterIndex,
-  findFrontFace,
-} from './immersive-stage.fixture'
+import { findBlock, findChapterIndex } from './immersive-stage.fixture'
 import { waitForStillness } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 import { openMovingMockupFrame } from './visual/mockup-motion'
 import { openMockupFrame } from './visual/mockup-page'
-import { expectNoOverlap, readStyles } from './visual/page-checks'
+import { readStyles } from './visual/page-checks'
+import { expectStackedChapters, expectStageFits } from './visual/stage-fit'
 
 /**
  * Hover, focus and fit on Percorso: the ring, the pull of the way to the
@@ -151,47 +148,7 @@ for (const viewport of [VIEWPORT, { width: 1280, height: 720 }]) {
     page,
   }) => {
     await openPercorso(page, viewport)
-    const footer = await page.getByRole('contentinfo').boundingBox()
-    expect(footer?.y).toBeGreaterThanOrEqual(viewport.height)
-    for (let chapterIndex = 0; chapterIndex < 6; chapterIndex += 1) {
-      await scrollToProgress(page, toProgress(chapterIndex))
-      await waitForStillness(page)
-      const column = page
-        .locator(
-          'section[data-active="true"] h1, section[data-active="true"] h2',
-        )
-        .locator('xpath=../..')
-      const around = [
-        column,
-        page.getByRole('group', { name: 'Capitolo' }),
-        page.getByText(/scorri per cambiare capitolo/),
-        findChapterIndex(page),
-        page.locator('[data-stage-bar]'),
-      ]
-      await expectNoOverlap(page, around)
-      // The Block's faces, as far as they reach once turned.
-      const block = await findBlock(page)
-        .getByRole('button')
-        .evaluateAll((faces) =>
-          faces.map((face) => face.getBoundingClientRect().toJSON() as DOMRect),
-        )
-      for (const element of around) {
-        const box = await element.boundingBox()
-        const isCovered = block.some(
-          (face) =>
-            box !== null &&
-            face.left < box.x + box.width &&
-            face.right > box.x &&
-            face.top < box.y + box.height &&
-            face.bottom > box.y,
-        )
-        expect(
-          isCovered,
-          `chapter ${String(chapterIndex)}: ${JSON.stringify(box)} ${JSON.stringify(block)}`,
-        ).toBe(false)
-      }
-    }
-    await expect(findFrontFace(page)).toHaveCount(1)
+    await expectStageFits(page)
   })
 }
 
@@ -201,14 +158,6 @@ for (const width of [1023, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/percorso')
-    await expect(findBlock(page)).toHaveCount(0)
-    await expect(findChapterIndex(page)).toBeHidden()
-    const sections = page.locator('section[id][aria-labelledby]')
-    await expect(sections).toHaveCount(6)
-    await expectNoOverlap(page, await sections.all())
-    const tops = await sections.evaluateAll((elements) =>
-      elements.map((element) => element.getBoundingClientRect().top),
-    )
-    expect(tops).toEqual([...tops].sort((first, second) => first - second))
+    await expectStackedChapters(page)
   })
 }
