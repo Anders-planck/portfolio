@@ -17,6 +17,13 @@ function toTranslate(
  */
 const LABEL_SHARE = 0.12 / 0.35
 
+function readGapPx(element: HTMLElement): number {
+  const parent = element.parentElement
+  return parent === null
+    ? 0
+    : Number.parseFloat(getComputedStyle(parent).columnGap) || 0
+}
+
 /**
  * Magnetic: pulls `element` toward a mouse pointer near it. Measures its
  * untransformed box with `getBoundingClientRect` once, and again only after
@@ -46,6 +53,9 @@ export function attractToPointer(
     }
     restingRect ??= measureRestingRect()
     const shift = toMagneticShift(restingRect, pointer, options)
+    if (shift !== undefined && options.staysInItsGap === true) {
+      shift.translateXPx = Math.max(shift.translateXPx, -readGapPx(element))
+    }
     element.style.transform = toTranslate(shift, 1)
     const label = element.querySelector<HTMLElement>('[data-magnet-label]')
     if (label !== null) {

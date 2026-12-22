@@ -4,6 +4,11 @@ import type { ViewportPosition } from './viewport-position'
 export interface MagneticOptions {
   radiusPx: number
   strength: number
+  /**
+   * Never lean left by more than the parent's column gap, so the control
+   * stays clear of the one before it.
+   */
+  staysInItsGap?: boolean
 }
 
 /** How far the control moves, in px. */
