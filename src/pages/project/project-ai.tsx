@@ -1,6 +1,7 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
+import { toPlainTextFromRenderedText } from '../../entities/metric/to-plain-text-from-rendered-text'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import type { Locale } from '../../shared/i18n/locale'
@@ -51,13 +52,24 @@ function AiShare({
       >
         <Stack
           width={`${String(Math.round(share.ratio * 100))}%`}
-          className="h-full origin-left bg-accent-bg immersive:group-data-[active=true]:animate-grow"
+          className="h-full origin-left bg-accent-bg immersive:group-data-[active=true]:animate-grow max-lg:motion-safe:animate-grow"
         >
           {null}
         </Stack>
       </Stack>
     </>
   )
+}
+
+/** Stands where a figure is missing, to find the sentence that needed it. */
+const MISSING = '\u0000'
+
+/** The text without the sentences whose figure has no reading (DATA-03). */
+function toSayableText(text: ReadyProject['aiDev']): string {
+  return toPlainTextFromRenderedText(text, MISSING)
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !sentence.includes(MISSING))
+    .join(' ')
 }
 
 /** How AI was used to build it, then what it does in the product. */
@@ -73,7 +85,7 @@ export function AiContent({
   const toText = usePlainText()
   // A reserved project tells its method only: no product card.
   const product = project.aiProduct === null ? '' : toText(project.aiProduct)
-  const development = toText(project.aiDev)
+  const development = toSayableText(project.aiDev)
   return (
     <Stack gap={3} className="mt-6 max-lg:mt-5">
       {(development !== '' || project.aiShare !== null) && (

@@ -65,7 +65,7 @@ function FiguresCard({
     <Stack
       as="dl"
       aria-label={label}
-      className={`mt-8 grid grid-cols-3 gap-5 rounded-lg bg-surface p-6 max-lg:mt-6 max-lg:grid-cols-1 max-lg:gap-0 max-lg:px-5 max-lg:pt-5 max-lg:pb-2 ${toUpClasses('stats', 0)}`}
+      className={`mt-8 grid grid-cols-3 gap-5 rounded-lg bg-surface p-6 max-lg:mt-6 max-lg:grid-cols-1 max-lg:gap-0 max-lg:px-5 max-lg:pt-5 max-lg:pb-2 ${toUpClasses('stats', 0)} max-lg:entrance-delay-0`}
     >
       <Stack
         direction="horizontal"

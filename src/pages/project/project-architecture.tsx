@@ -40,7 +40,7 @@ export function ArchitectureContent({
         <>
           <Stack
             aria-hidden="true"
-            className="h-88 items-center justify-center overflow-hidden perspective-distant lg:hidden"
+            className="h-88 items-center justify-center overflow-hidden perspective-distant lg:hidden max-lg:motion-safe:animate-up entrance-delay-0"
           >
             <LayerStack layers={layers} isCompact />
           </Stack>

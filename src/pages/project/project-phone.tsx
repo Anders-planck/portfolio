@@ -11,7 +11,10 @@ import {
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
 import { WORK_PATH } from '../../widgets/site-shell/site-sections'
-import { toUpClasses } from '../../widgets/stage/chapter-entrance'
+import {
+  CHAPTER_FADE_CLASSES,
+  toUpClasses,
+} from '../../widgets/stage/chapter-entrance'
 import type { ProjectPageCopy } from './project-page-copy'
 
 /** A cover's first line: the place in the order and the year. */
@@ -90,7 +93,7 @@ export function PhoneNext({
         <Link
           href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
           color="inherit"
-          className={`block no-underline ${toUpClasses('cards', 0)}`}
+          className={`block no-underline ${toUpClasses('cards', 0)} max-lg:entrance-delay-0`}
         >
           <Stack
             as="span"
@@ -128,7 +131,7 @@ export function PhoneNext({
           </Stack>
         </Link>
       )}
-      <Stack className="mt-3 grid grid-cols-2 gap-2">
+      <Stack className={`mt-3 grid grid-cols-2 gap-2 ${CHAPTER_FADE_CLASSES}`}>
         {previous !== null && (
           <Link
             href={toPathnameInLocale(`/lavori/${previous.key}`, locale)}
