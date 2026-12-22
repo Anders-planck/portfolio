@@ -65,7 +65,18 @@ test('404 with the language menu open overlays its mockup', async ({
     page,
     browser,
     label: 'notfound-menu-open',
-    mockup: { name: 'NotFound', state: { open: true } },
+    mockup: {
+      name: 'NotFound',
+      state: { open: true },
+      // The live menu is a popover, painted in a layer of its own, where
+      // Linux smooths text in grey; in the page it would use coloured
+      // sub-pixels. Give the drawn menu a layer too.
+      prepare: async (mockup) => {
+        await mockup.getByRole('menu').evaluate((menu) => {
+          menu.style.willChange = 'transform'
+        })
+      },
+    },
     // The menu is compared, the page under it by the closed state.
     part: {
       live: page.getByRole('dialog'),
