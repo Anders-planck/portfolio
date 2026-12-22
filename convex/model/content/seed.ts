@@ -11,7 +11,7 @@ import { publishSelection } from './releases'
  * stats of Percorso are metrics that exist as seed metrics, so those are
  * seeded first (`seedMetricsOnce`).
  */
-const SEED_PROFILE: DraftEdit = {
+export const SEED_PROFILE = {
   collection: 'profile',
   key: 'main',
   fields: {
@@ -57,7 +57,7 @@ const SEED_PROFILE: DraftEdit = {
       ],
     },
   },
-}
+} satisfies DraftEdit
 
 /**
  * Saves and publishes the seed profile, unless a profile is already published

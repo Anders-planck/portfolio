@@ -3,6 +3,8 @@ import type { DraftEdit } from '../content/drafts'
 import { pickMilestoneContentFields } from '../content/milestone'
 import { readPublishedSnapshot } from '../content/pointers'
 import { pickProfileContentFields } from '../content/profile'
+import { SEED_PROFILE } from '../content/seed'
+import { SEED_MILESTONES } from './seed'
 
 /**
  * The edits that bring a Percorso published by an earlier seed up to date with
@@ -19,62 +21,30 @@ const OLD_STATS = [
   { label: 'Lauree', value: 'Università di Ferrara' },
   { label: 'Lingue', value: 'Francese, italiano, inglese' },
 ]
-const NEW_STATS = [
-  { label: 'Download/anno · SDK', value: '{{m:sdk-downloads}}' },
-  { label: 'Lauree', value: 'Unife' },
-  { label: 'Lingue', value: 'FR · IT · EN' },
-  {
-    label: 'Download/anno · expo-mutual-tls',
-    value: '{{m:expo-mtls-downloads}}',
-  },
-]
 const OLD_LANGUAGES = 'Francese madrelingua · italiano · inglese'
 const OLD_TITLE = 'Da Ferrara, un passo alla volta.'
 
-/** A step's new copy, and the list it replaces. */
+/** The fields a step lacked, and the list the earlier seed gave it. */
 const STEPS = [
-  {
-    key: 'unife',
-    title: 'Triennale e magistrale · Unife',
-    added: {
-      indexLabel: 'Studi',
-      percorsoTitle: 'Università di Ferrara',
-    },
-  },
+  { key: 'unife', added: ['indexLabel', 'percorsoTitle'] },
   {
     key: 'progetti-miei',
-    title: 'Fuori orario: progetti miei',
-    added: { percorsoTitle: 'Progetti miei, verso una startup' },
-    bullets: {
-      from: [
-        'LECO: piattaforma learning, Sentry in produzione',
-        'Bussola: finanza personale con chat che cita le fonti',
-        'Comanda: SaaS per ristoranti, design pronto',
-      ],
-      to: [
-        'LECO: piattaforma learning, {{m:leco-commits}} commit, Sentry in produzione',
-        'Bussola: finanza personale con chat che cita le fonti',
-        'Comanda: SaaS per ristoranti, design pronto',
-      ],
-    },
+    added: ['percorsoTitle'],
+    oldBullets: [
+      'LECO: piattaforma learning, Sentry in produzione',
+      'Bussola: finanza personale con chat che cita le fonti',
+      'Comanda: SaaS per ristoranti, design pronto',
+    ],
   },
   {
     key: 'madisoft',
-    title: 'Software Engineer · Madisoft',
-    added: {},
-    bullets: {
-      from: [
-        'Confini tra moduli e accessibilità bloccanti nel lint',
-        'Regole e skill per gli agenti AI del frontend',
-      ],
-      to: [
-        '{{m:madisoft-prs}} PR mergiati',
-        'Confini tra moduli e accessibilità bloccanti nel lint',
-        'Regole e skill per gli agenti AI del frontend',
-      ],
-    },
+    added: [],
+    oldBullets: [
+      'Confini tra moduli e accessibilità bloccanti nel lint',
+      'Regole e skill per gli agenti AI del frontend',
+    ],
   },
-]
+] as const
 
 const isSameList = (first: unknown, second: unknown) =>
   JSON.stringify(first) === JSON.stringify(second)
@@ -90,19 +60,20 @@ async function readProfileEdit(ctx: MutationCtx): Promise<DraftEdit | null> {
     return null
   }
   const copy = pickProfileContentFields(italian)
+  const seeded = SEED_PROFILE.localeEdit.content
   const content = {
     ...(copy.percorsoTitle === OLD_TITLE && {
-      percorsoTitle: 'Da Ferrara,\nun passo alla volta.',
+      percorsoTitle: seeded.percorsoTitle,
     }),
     ...(copy.languages === OLD_LANGUAGES && {
-      languages: `${OLD_LANGUAGES}.`,
+      languages: seeded.languages,
     }),
-    ...(isSameList(copy.stats, OLD_STATS) && { stats: NEW_STATS }),
+    ...(isSameList(copy.stats, OLD_STATS) && { stats: seeded.stats }),
     ...(copy.percorsoOpeningIndexLabel === '' && {
-      percorsoOpeningIndexLabel: 'Inizio',
+      percorsoOpeningIndexLabel: seeded.percorsoOpeningIndexLabel,
     }),
     ...(copy.percorsoClosingIndexLabel === '' && {
-      percorsoClosingIndexLabel: 'Competenze',
+      percorsoClosingIndexLabel: seeded.percorsoClosingIndexLabel,
     }),
   }
   return Object.keys(content).length === 0
@@ -115,24 +86,27 @@ async function readStepEdit(
   step: (typeof STEPS)[number],
 ): Promise<DraftEdit | null> {
   const ref = { collection: 'milestone' as const, key: step.key }
+  const seed = SEED_MILESTONES.find(({ key }) => key === step.key)
+  const seeded =
+    seed?.collection === 'milestone' ? seed.localeEdit?.content : undefined
   const milestone = await readPublishedSnapshot(ctx, ref)
   const italian =
     milestone?.collection === 'milestone'
       ? milestone.content.find(({ locale }) => locale === 'it')
       : undefined
-  if (italian?.title !== step.title) {
+  if (italian === undefined || italian.title !== seeded?.title) {
     return null
   }
   const copy = pickMilestoneContentFields(italian)
   const isOldList =
-    step.bullets !== undefined && isSameList(copy.bullets, step.bullets.from)
+    'oldBullets' in step && isSameList(copy.bullets, step.oldBullets)
   const content = {
     ...Object.fromEntries(
-      Object.entries(step.added).filter(
-        ([field]) => copy[field as keyof typeof step.added] === '',
-      ),
+      step.added
+        .filter((field) => copy[field] === '')
+        .map((field) => [field, seeded[field]]),
     ),
-    ...(isOldList && { bullets: step.bullets.to }),
+    ...(isOldList && { bullets: seeded.bullets }),
   }
   return Object.keys(content).length === 0
     ? null
