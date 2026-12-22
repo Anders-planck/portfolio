@@ -7,6 +7,8 @@ export interface NoteListCopy {
   topicOption: (label: string, count: string) => string
   emptyTitle: string
   emptyTopicTitle: string
+  /** The state beside each listed note (mockup Note). */
+  published: string
 }
 
 export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
@@ -16,6 +18,7 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     topicOption: (label: string, count: string) => `${label} · ${count}`,
     emptyTitle: 'Ancora nessuna nota pubblicata.',
     emptyTopicTitle: 'Nessuna nota su questo tema.',
+    published: 'Pubblicata',
   },
   en: {
     topicFilterLabel: 'Filter by topic',
@@ -23,6 +26,7 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     topicOption: (label: string, count: string) => `${label} · ${count}`,
     emptyTitle: 'No notes published yet.',
     emptyTopicTitle: 'No notes on this topic.',
+    published: 'Published',
   },
   fr: {
     topicFilterLabel: 'Filtrer par thème',
@@ -30,6 +34,7 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     topicOption: (label: string, count: string) => `${label} · ${count}`,
     emptyTitle: 'Aucune note publiée pour l’instant.',
     emptyTopicTitle: 'Aucune note sur ce thème.',
+    published: 'Publiée',
   },
   de: {
     topicFilterLabel: 'Nach Thema filtern',
@@ -37,5 +42,6 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     topicOption: (label: string, count: string) => `${label} · ${count}`,
     emptyTitle: 'Noch keine Notizen veröffentlicht.',
     emptyTopicTitle: 'Keine Notizen zu diesem Thema.',
+    published: 'Veröffentlicht',
   },
 }
