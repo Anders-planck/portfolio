@@ -8,6 +8,7 @@ import { markOnEntry } from '../../features/motion/mark-on-entry'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { useParallax } from '../../features/motion/use-parallax'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { FADE_CLASSES } from './chapter-entrance'
 import type { StageChapter, StageHeadingSize } from './stage-chapter'
 
 const HEADING_TYPES = {
@@ -17,9 +18,6 @@ const HEADING_TYPES = {
 } as const satisfies Record<StageHeadingSize, string>
 
 /** Each heading line waits the published line delay after the one above. */
-const FADE_ENTRANCE_CLASSES =
-  'immersive:group-data-[active=true]:animate-fade linear:motion-safe:animate-fade'
-
 const LINE_DELAY_CLASSES = ['', 'entrance-line-1', 'entrance-line-2'] as const
 
 function HeadingLines({
@@ -114,7 +112,7 @@ export function ChapterSection({
         >
           {hasPreface ? (
             <Stack
-              className={`${FADE_ENTRANCE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.preface}
             </Stack>
@@ -123,7 +121,7 @@ export function ChapterSection({
               type="code"
               size="sm"
               color="secondary"
-              className={`immersive:relative immersive:top-px immersive:leading-6 ${FADE_ENTRANCE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`immersive:relative immersive:top-px immersive:leading-6 ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.eyebrowText ??
                 immersive.chapterEyebrow(

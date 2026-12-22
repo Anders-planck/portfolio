@@ -13,7 +13,10 @@ import type { Locale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { Stage } from '../../widgets/stage/stage'
-import type { StageChapter } from '../../widgets/stage/stage-chapter'
+import {
+  PHONE_HEADING_CLASSES,
+  type StageChapter,
+} from '../../widgets/stage/stage-chapter'
 import {
   PercorsoClosingContent,
   PercorsoMilestoneContent,
@@ -32,15 +35,13 @@ const CLOSING_ID = 'competenze'
  * Where the layout is linear (mockup PercorsoMobile): no Block, and the steps
  * hang from one line.
  */
-const HEADING_CLASSES =
-  'max-lg:leading-section-title max-lg:tracking-section-title'
 const OPENING_LINEAR_CLASSES = {
   linearClassName: 'linear:px-4 linear:py-8 lg:linear:px-8',
-  linearHeadingClassName: `max-lg:text-3xl ${HEADING_CLASSES}`,
+  linearHeadingClassName: `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`,
 }
 const CLOSING_LINEAR_CLASSES = {
   linearClassName: 'linear:px-4 linear:pt-8 linear:pb-12 lg:linear:px-8',
-  linearHeadingClassName: `max-lg:text-3xl ${HEADING_CLASSES}`,
+  linearHeadingClassName: `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`,
 }
 
 function toStepLinearClasses(stepIndex: number, stepCount: number) {

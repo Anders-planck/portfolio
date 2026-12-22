@@ -217,6 +217,7 @@
     top: --spacing(4);
 
     /* Narrower screens already push the menu against the margin. */
+    /* 340px: the chip's offset (52px) plus the 256px menu and 2 margins. */
     @media (min-width: 340px) {
       left: --spacing(13);
     }

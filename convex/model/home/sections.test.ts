@@ -55,6 +55,7 @@ test("a face wears its project's colour, and the neutral one without a published
     { colorToken: 'blue', projectTitle: 'Project sdk' },
     { colorToken: 'surface', projectTitle: null },
   ])
+  expect(faces.map(({ projectKey }) => projectKey)).toEqual(['sdk', null])
 })
 
 test('the gallery shows the first five projects in project order', () => {

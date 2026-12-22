@@ -12,9 +12,10 @@ import type { Locale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { Stage } from '../../widgets/stage/stage'
-import type {
-  StageChapter,
-  StageHeadingSize,
+import {
+  PHONE_HEADING_CLASSES,
+  type StageChapter,
+  type StageHeadingSize,
 } from '../../widgets/stage/stage-chapter'
 import { HomeChapterContent } from './home-chapter-content'
 import { HomeChapterPreface } from './home-chapter-preface'
@@ -31,18 +32,10 @@ const HEADING_SIZES: Record<HomeSection['kind'], StageHeadingSize> = {
   projects: 'small',
 }
 
-/**
- * Home as the immersive engine shows it: its chapters and Block from
- * Convex, in a plain Stack (never inside `LayoutContent`, which scrolls and
- * would unpin the scene). Missing while the page or scene is not published;
- * a notice when the copy is a fallback translation (user story 19).
- */
 /** Each chapter's spacing and heading on phones (mockup HomeMobile). */
 const SECTION_CLASSES = 'linear:px-4 linear:py-8 lg:linear:px-8'
-const HEADING_CLASSES =
-  'max-lg:leading-section-title max-lg:tracking-section-title'
-const LARGE_HEADING_CLASSES = `max-lg:text-3xl ${HEADING_CLASSES}`
-const SMALL_HEADING_CLASSES = `max-lg:text-2xl ${HEADING_CLASSES}`
+const LARGE_HEADING_CLASSES = `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`
+const SMALL_HEADING_CLASSES = `max-lg:text-2xl ${PHONE_HEADING_CLASSES}`
 const LINEAR_CLASSES: Record<
   HomeSection['kind'],
   { linearClassName: string; linearHeadingClassName?: string }
@@ -72,6 +65,12 @@ const LINEAR_CLASSES: Record<
   },
 }
 
+/**
+ * Home as the immersive engine shows it: its chapters and Block from
+ * Convex, in a plain Stack (never inside `LayoutContent`, which scrolls and
+ * would unpin the scene). Missing while the page or scene is not published;
+ * a notice when the copy is a fallback translation (user story 19).
+ */
 export function HomeStage({
   home,
   locale,

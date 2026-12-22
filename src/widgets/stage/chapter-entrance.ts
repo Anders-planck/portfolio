@@ -3,8 +3,10 @@
  * mockups): a fade at 200 ms, and list entries that come up one after the
  * other. Only the active chapter of an immersive Stage plays them.
  */
-export const CHAPTER_FADE_CLASSES =
-  'immersive:group-data-[active=true]:animate-fade linear:motion-safe:animate-fade entrance-delay-200'
+export const FADE_CLASSES =
+  'immersive:group-data-[active=true]:animate-fade linear:motion-safe:animate-fade'
+
+export const CHAPTER_FADE_CLASSES = `${FADE_CLASSES} entrance-delay-200`
 
 const UP_DELAY_CLASSES = {
   stats: [

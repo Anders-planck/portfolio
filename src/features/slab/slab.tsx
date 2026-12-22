@@ -20,18 +20,6 @@ const REST_CLASSES =
   'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4 transform-3d lg:motion-safe:rotate-x-(--site-card-tilt-pitch) lg:motion-safe:-rotate-y-(--site-card-tilt-yaw) lg:motion-safe:transition-transform lg:motion-safe:duration-(--duration-medium) lg:motion-safe:ease-(--ease-move) lg:motion-safe:hover:rotate-x-0 lg:motion-safe:hover:rotate-y-0 lg:motion-safe:focus-visible:rotate-x-0 lg:motion-safe:focus-visible:rotate-y-0'
 
 /**
- * A Slab (GLOSSARY, "lastra"): one project as a card in CSS 3D (ADR 0007),
- * a link to the project. It wears the project's colour, turns a little
- * away at rest and faces the reader on hover or focus; with reduced motion
- * it does not move (resolution 9).
- *
- * With `details` (Lavori) the line and proof also go in a visually hidden
- * description of the link, so every slab has them for a screen reader; the
- * visible ones are hidden from it. A parent that marks itself `group` with
- * `data-centred="false"` dims the visible details while the slab is not at
- * the middle of the immersive gallery (resolution 5).
- */
-/**
  * A slab at rest. Under 1024px (mockup HomeMobile) the year joins the ordinal
  * and the line sits over the title.
  */
@@ -85,6 +73,18 @@ function RestSlab({
   )
 }
 
+/**
+ * A Slab (GLOSSARY, "lastra"): one project as a card in CSS 3D (ADR 0007),
+ * a link to the project. It wears the project's colour, turns a little
+ * away at rest and faces the reader on hover or focus; with reduced motion
+ * it does not move (resolution 9).
+ *
+ * With `details` (Lavori) the line and proof also go in a visually hidden
+ * description of the link, so every slab has them for a screen reader; the
+ * visible ones are hidden from it. A parent that marks itself `group` with
+ * `data-centred="false"` dims the visible details while the slab is not at
+ * the middle of the immersive gallery (resolution 5).
+ */
 export function Slab({
   href,
   ordinal,

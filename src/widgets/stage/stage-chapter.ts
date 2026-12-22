@@ -40,3 +40,7 @@ export interface StageChapter {
   /** The heading where the layout is linear (mobile boards). */
   linearHeadingClassName?: string
 }
+
+/** A chapter heading on phones (mobile boards). */
+export const PHONE_HEADING_CLASSES =
+  'max-lg:leading-section-title max-lg:tracking-section-title'
