@@ -41,8 +41,8 @@ function writeNoteDifferences(
   return (mockup: Page) =>
     mockup.evaluate(
       ({ date, meta, filtered }) => {
-        const one = <Found extends Element = HTMLElement>(selector: string) => {
-          const found = document.querySelector<Found>(selector)
+        const one = (selector: string) => {
+          const found = document.querySelector<HTMLElement>(selector)
           if (found === null) {
             throw new Error(`the mockup has no ${selector}`)
           }
