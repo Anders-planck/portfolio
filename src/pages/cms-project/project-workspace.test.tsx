@@ -11,6 +11,7 @@ import {
   vi,
 } from 'vitest'
 
+import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
 import {
   PROJECT_CONTENT,
   PROJECT_FIELDS,
@@ -59,6 +60,11 @@ function toDraft(title: string): EditableProjectDraft {
 function renderWorkspace(title: string, onLocaleChange = vi.fn()) {
   const queryClient = new QueryClient()
   queryClient.setQueryData(projectChecksQueryOptions('sdk').queryKey, [])
+  queryClient.setQueryData(METRICS_OVERVIEW_QUERY_OPTIONS.queryKey, {
+    isGithubTokenSet: false,
+    largeNumberStyle: 'exact',
+    metrics: [],
+  })
   renderAtPath(
     <ProjectWorkspace
       projectKey="sdk"

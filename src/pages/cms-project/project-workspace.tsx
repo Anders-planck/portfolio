@@ -5,8 +5,10 @@ import {
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { useQuery } from '@tanstack/react-query'
 
 import { SaveStatus } from '../../entities/draft/save-status'
+import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
 import type { EditableProjectDraft } from '../../entities/project/project-draft'
 import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { PublishDraftButton } from '../../features/publish-draft/publish-draft-button'
@@ -41,6 +43,7 @@ export function ProjectWorkspace({
     draft.savedAt,
   )
   const isEverythingSaved = saveState.kind === 'saved'
+  const metrics = useQuery(METRICS_OVERVIEW_QUERY_OPTIONS)
 
   return (
     <VStack gap={6}>
@@ -76,6 +79,7 @@ export function ProjectWorkspace({
             initialFields={draft.fields}
             initialContent={draft.content}
             onEdit={queueEdit}
+            metricChoices={metrics.data?.metrics ?? []}
             renderAssistant={({ field, modes, currentText, onApply }) => (
               <AiAssist
                 target={{

@@ -3,8 +3,8 @@ import { convexTest } from 'convex-test'
 import { expect, test } from 'vitest'
 
 import { api, internal } from './_generated/api'
-import { createOwnerBackend } from './owner.fixture'
 import { AI_SHARE_METRIC_KEYS } from './model/metrics/seed'
+import { createOwnerBackend } from './owner.fixture'
 import schema from './schema'
 const modules = import.meta.glob('./**/*.ts')
 

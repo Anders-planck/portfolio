@@ -47,7 +47,9 @@ export function ProjectEditor({
   initialContent,
   onEdit,
   renderAssistant,
+  metricChoices,
 }: {
+  metricChoices: ProjectTabProps['metricChoices']
   initialFields: ProjectFields
   initialContent: ProjectContent
   onEdit: (edit: ProjectEdit) => void
@@ -61,6 +63,7 @@ export function ProjectEditor({
   const tabProps: ProjectTabProps = {
     fields,
     content,
+    metricChoices,
     onFieldsChange: (edit) => {
       setFields((current) => ({ ...current, ...edit }))
       onEdit({ fields: edit })

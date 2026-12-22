@@ -28,6 +28,7 @@ function renderEditor() {
   const onEdit = vi.fn()
   render(
     <ProjectEditor
+      metricChoices={[]}
       initialFields={PROJECT_FIELDS}
       initialContent={PROJECT_CONTENT}
       onEdit={onEdit}
@@ -84,6 +85,7 @@ test('the assistant of a text sits under it and puts its text through the editor
   const onEdit = vi.fn()
   render(
     <ProjectEditor
+      metricChoices={[]}
       initialFields={PROJECT_FIELDS}
       initialContent={PROJECT_CONTENT}
       onEdit={onEdit}

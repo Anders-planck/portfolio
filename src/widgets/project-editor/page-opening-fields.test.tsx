@@ -15,6 +15,7 @@ function renderFields() {
   const onContentChange = vi.fn()
   render(
     <PageOpeningFields
+      metricChoices={[]}
       fields={{ ...PROJECT_FIELDS, tagColorToken: 'blue' }}
       content={PROJECT_CONTENT}
       onFieldsChange={onFieldsChange}

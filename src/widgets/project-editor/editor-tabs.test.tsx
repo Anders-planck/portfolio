@@ -22,6 +22,9 @@ function createProps() {
     content: PROJECT_CONTENT,
     onFieldsChange: vi.fn(),
     onContentChange: vi.fn(),
+    metricChoices: [
+      { key: 'sdk-commits', label: 'Commit dell’SDK', display: '157' },
+    ],
   }
   return props
 }
@@ -138,4 +141,27 @@ test('SEO edits the address of the project in the language', () => {
   })
 
   expect(props.onContentChange).toHaveBeenCalledWith({ seoSlug: 'compass' })
+})
+
+test('AI picks the two metrics of the share and names what they count', () => {
+  const props = createProps()
+  render(<AiTab {...props} />)
+
+  fireEvent.click(screen.getByRole('combobox', { name: /Totale/ }))
+  // Both selectors list the metrics; the total's comes second.
+  const option = screen.getAllByRole('option', { name: /Commit dell/ })[1]
+  if (option === undefined) {
+    throw new Error('the total offers no metric')
+  }
+  fireEvent.click(option)
+  fireEvent.change(screen.getByLabelText('Cosa conta la quota di AI'), {
+    target: { value: 'dei commit con un agente' },
+  })
+
+  expect(props.onFieldsChange).toHaveBeenCalledWith({
+    aiShare: { countMetricKey: '', totalMetricKey: 'sdk-commits' },
+  })
+  expect(props.onContentChange).toHaveBeenCalledWith({
+    aiShareLabel: 'dei commit con un agente',
+  })
 })

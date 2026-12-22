@@ -4,14 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useAction, useMutation } from 'convex/react'
 
 import { api } from '../../../convex/_generated/api'
-import { convexQueryOptions } from '../../shared/convex/convex-query-options'
+import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
 import { SOURCES_MESSAGES } from './sources-messages'
 import { SourcesPage } from './sources-page'
-
-const SOURCES_OVERVIEW_QUERY_OPTIONS = convexQueryOptions(
-  api.metrics.getSourcesOverview,
-  {},
-)
 
 /**
  * `/cms/fonti`: the Fonti screen on the owner's Convex functions (ADR 0004,
@@ -19,7 +14,7 @@ const SOURCES_OVERVIEW_QUERY_OPTIONS = convexQueryOptions(
  * and hands it the commands.
  */
 export function CmsSourcesPage() {
-  const overview = useQuery(SOURCES_OVERVIEW_QUERY_OPTIONS)
+  const overview = useQuery(METRICS_OVERVIEW_QUERY_OPTIONS)
   const refreshNow = useAction(api.metrics.refreshNow)
   const createMetric = useMutation(api.metrics.createMetric)
   const recordManualCount = useMutation(api.metrics.recordManualCount)
