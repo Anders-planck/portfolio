@@ -4,6 +4,7 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { useMemo } from 'react'
 
 import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
+import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
 import type { PercorsoView } from '../../entities/percorso/percorso-query-options'
@@ -60,6 +61,10 @@ export function PercorsoStage({
         id: OPENING_ID,
         eyebrow: copy.openingEyebrow,
         eyebrowText: copy.openingEyebrow,
+        indexLabel: toChapterShortName({
+          eyebrow: copy.openingEyebrow,
+          indexLabel: toText(percorso.openingIndexLabel),
+        }),
         title: toText(percorso.title),
         scrollShare: CHAPTER_SCROLL_SHARE,
         blockPose: poses.opening,
@@ -69,13 +74,17 @@ export function PercorsoStage({
       ...steps.map((step, stepIndex) => ({
         id: step.key,
         eyebrow: toText(step.faceLabel) || toText(step.title),
+        indexLabel: toChapterShortName({
+          eyebrow: toText(step.faceLabel) || toText(step.title),
+          indexLabel: toText(step.indexLabel),
+        }),
         eyebrowText: eyebrow(
           stepIndex + 1,
           toMilestonePeriodText(step, locale, copy.ongoing),
         ),
         kicker: <PercorsoYear year={step.startedOn.year} />,
         headingSize: 'small' as const,
-        title: toText(step.title),
+        title: toText(step.percorsoTitle) || toText(step.title),
         scrollShare: CHAPTER_SCROLL_SHARE,
         blockPose: poses.chapters[stepIndex] ?? poses.opening,
         content: <PercorsoMilestoneContent milestone={step} />,
@@ -84,6 +93,10 @@ export function PercorsoStage({
         id: CLOSING_ID,
         eyebrow: copy.closingEyebrow,
         eyebrowText: eyebrow(steps.length + 1, copy.closingEyebrow),
+        indexLabel: toChapterShortName({
+          eyebrow: copy.closingEyebrow,
+          indexLabel: toText(percorso.closingIndexLabel),
+        }),
         headingSize: 'small',
         title: copy.closingTitle,
         scrollShare: CHAPTER_SCROLL_SHARE,

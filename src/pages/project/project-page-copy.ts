@@ -37,6 +37,8 @@ export interface ProjectPageCopy {
   statsLabel: string
   /** Under the figures: when they were last checked. */
   verifiedOn: (date: string) => string
+  /** The source of the figures and when they were checked. */
+  sourceOn: (source: string, date: string) => string
   openNext: (title: string) => string
   allWork: string
   previousProject: (title: string) => string
@@ -82,6 +84,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     position: (index, total) => `${index} / ${total}`,
     statsLabel: 'In breve',
     verifiedOn: (date) => `verificato il ${date}`,
+    sourceOn: (source, date) => `${source}, al ${date}.`,
     openNext: (title) => `Apri ${title} →`,
     allWork: 'Tutti i lavori',
     previousProject: (title) => `Lavoro precedente: ${title}`,
@@ -125,6 +128,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     position: (index, total) => `${index} / ${total}`,
     statsLabel: 'At a glance',
     verifiedOn: (date) => `checked on ${date}`,
+    sourceOn: (source, date) => `${source}, as of ${date}.`,
     openNext: (title) => `Open ${title} →`,
     allWork: 'All work',
     previousProject: (title) => `Previous project: ${title}`,
@@ -168,6 +172,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     position: (index, total) => `${index} / ${total}`,
     statsLabel: 'En bref',
     verifiedOn: (date) => `vérifié le ${date}`,
+    sourceOn: (source, date) => `${source}, au ${date}.`,
     openNext: (title) => `Ouvrir ${title} →`,
     allWork: 'Tous les projets',
     previousProject: (title) => `Projet précédent : ${title}`,
@@ -211,6 +216,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     position: (index, total) => `${index} / ${total}`,
     statsLabel: 'Auf einen Blick',
     verifiedOn: (date) => `geprüft am ${date}`,
+    sourceOn: (source, date) => `${source}, Stand ${date}.`,
     openNext: (title) => `${title} öffnen →`,
     allWork: 'Alle Projekte',
     previousProject: (title) => `Voriges Projekt: ${title}`,

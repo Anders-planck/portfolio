@@ -38,6 +38,8 @@ const SAVED_DRAFT: EditableProfileDraft = {
     languages: '',
     percorsoTitle: 'Da Ferrara.',
     percorsoLead: 'Un passo alla volta.',
+    percorsoOpeningIndexLabel: '',
+    percorsoClosingIndexLabel: '',
     stats: [{ label: 'Lauree', value: 'Ferrara' }],
   },
 }

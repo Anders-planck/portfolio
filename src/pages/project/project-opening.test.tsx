@@ -2,7 +2,10 @@
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
-import { READY_PROJECT } from '../../entities/project/project.fixture'
+import {
+  READY_PROJECT,
+  toRenderedText,
+} from '../../entities/project/project.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { ProjectOpening, ProjectTag } from './project-opening'
 import { PROJECT_PAGE_COPY } from './project-page-copy'
@@ -73,4 +76,31 @@ test('the tag names the kind with the organisation, and when', async () => {
 
   expect(await screen.findByText(/^Open source/)).toBeDefined()
   expect(screen.getByText(/2025/)).toBeDefined()
+})
+
+test('the source and its date make one line, and "when" may be written', async () => {
+  renderOpening({
+    ...READY_PROJECT,
+    sourceText: toRenderedText('Fonti: npm'),
+  })
+
+  expect(await screen.findByText(/^Fonti: npm, al .+\.$/)).toBeDefined()
+})
+
+test('the tag wears its own colour and its own words when the project has them', async () => {
+  renderAtPath(
+    <ProjectTag
+      project={{
+        ...READY_PROJECT,
+        tagColorToken: 'neutral',
+        whenText: toRenderedText('da sempre'),
+      }}
+      locale="it"
+      copy={PROJECT_PAGE_COPY.it}
+    />,
+    '/lavori/expo',
+  )
+
+  expect(await screen.findByText('da sempre')).toBeDefined()
+  expect(screen.getByText(/open source/i).className).toContain('bg-neutral')
 })

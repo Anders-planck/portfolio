@@ -9,7 +9,8 @@ import { canFollowPointer, useMotionSettings } from './use-motion-settings'
  * Cursor: a dot on the pointer and a ring that follows with inertia, larger
  * over links, with a label over a `data-cursor` element, and small while a
  * Block is dragged (mockup Home: 32, 56 over a link, 84 over the Block, 24
- * dragging, 92 over a slab). Theme coloured;
+ * dragging, 92 over a slab; 88 over the Block of Percorso and a project
+ * page). Theme coloured;
  * a surface-coloured outline keeps the ring visible on dark slabs. Only with
  * a fine pointer and without reduced motion.
  */
@@ -44,7 +45,7 @@ function CursorShape({ ringInertia }: { ringInertia: number }) {
         ref={ringRef}
         aria-hidden="true"
         data-cursor-ring=""
-        className="group pointer-events-none fixed top-0 left-0 z-50 size-8 -translate-1/2 rounded-full border-cursor-ring border-accent opacity-0 outline-2 outline-surface transition-[width,height,background-color,opacity] duration-(--duration-fast) ease-(--ease-move) data-active:opacity-100 data-label:size-21 data-label:bg-accent data-wide:size-23 data-link:size-14 in-has-data-dragging:size-6! in-has-data-dragging:bg-accent!"
+        className="group pointer-events-none fixed top-0 left-0 z-50 size-8 -translate-1/2 rounded-full border-cursor-ring border-accent opacity-0 outline-2 outline-surface transition-[width,height,background-color,opacity] duration-(--duration-fast) ease-(--ease-move) data-active:opacity-100 data-label:size-21 data-label:data-page:size-22 data-label:bg-accent data-wide:size-23 data-link:size-14 in-has-data-dragging:size-6! in-has-data-dragging:bg-accent!"
       >
         <Text
           ref={labelRef}

@@ -1,4 +1,5 @@
 import { Link } from '@astryxdesign/core/Link'
+import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { useMagnetic } from '../../features/motion/use-magnetic'
@@ -22,11 +23,17 @@ export function ChapterCall({
       href={href}
       data-cursor={cursorLabel}
       color="inherit"
-      className={`inline-flex min-h-14 w-fit self-start items-center rounded-full bg-accent-bg px-8 py-4 text-on-accent no-underline transition-transform duration-(--duration-medium) ease-(--ease-move) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${CHAPTER_FADE_CLASSES}`}
+      className={`inline-flex min-h-14 w-fit items-center rounded-full bg-accent-bg px-8 py-4 text-on-accent no-underline transition-transform duration-(--duration-medium) ease-(--ease-move) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${CHAPTER_FADE_CLASSES}`}
     >
-      <Text size="lg" weight="bold" color="inherit">
-        {label}
-      </Text>
+      <Stack
+        as="span"
+        data-magnet-label=""
+        className="inline-block transition-transform duration-(--duration-medium) ease-(--ease-move)"
+      >
+        <Text size="lg" weight="bold" color="inherit">
+          {label}
+        </Text>
+      </Stack>
     </Link>
   )
 }

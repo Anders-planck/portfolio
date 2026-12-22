@@ -26,6 +26,12 @@
 @custom-variant short (@media (max-height: 800px));
 
 /*
+ * A screen too narrow for the last chapter of Percorso and a project page,
+ * whose Block stands further right than in the others (1280×720).
+ */
+@custom-variant narrow-stage (@media (max-width: 82rem));
+
+/*
  * The sticky header's height, which AppShell measures onto its element
  * (`--_app-shell-header-height`), as a spacing token: `pt-header`,
  * `scroll-mt-header`. Inline, so it resolves where it is used, under the

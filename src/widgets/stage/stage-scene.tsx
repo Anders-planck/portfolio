@@ -44,6 +44,23 @@ const SHORT_DISASSEMBLY_CLASSES =
   'immersive:short:scale-80 immersive:short:-translate-y-12'
 
 /**
+ * The last chapter of a page puts the Block further right: on a narrow screen
+ * it comes back, clear of the chapter index.
+ */
+const NARROW_CLOSING_CLASSES = 'immersive:narrow-stage:-translate-x-12'
+
+/** How the stage as a whole moves aside for what the active chapter shows. */
+function toStageShiftClasses(
+  arrangement: BlockArrangement,
+  isPageClosing: boolean,
+): string {
+  if (arrangement === 'disassemble') {
+    return SHORT_DISASSEMBLY_CLASSES
+  }
+  return isPageClosing ? NARROW_CLOSING_CLASSES : ''
+}
+
+/**
  * The scene of a Stage: in the immersive layout (CSS, `immersive:`) a layer
  * the height of the viewport that sticks to it, with the Block on a stage
  * the drive moves as a whole, the chapter navigation and hint under the
@@ -81,6 +98,7 @@ export function StageScene({
 }) {
   const { immersive } = useMessages()
   const isOpening = activeChapterIndex === 0
+  const isPageClosing = isPage && activeChapterIndex === chapters.length - 1
   const hasHint =
     isPage || isOpening || activeChapterIndex === chapters.length - 1
   return (
@@ -90,7 +108,7 @@ export function StageScene({
         align="center"
         justify="center"
         gap={8}
-        className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${arrangement === 'disassemble' ? SHORT_DISASSEMBLY_CLASSES : ''}`}
+        className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPageClosing)}`}
       >
         <Stack
           align="center"
@@ -108,9 +126,10 @@ export function StageScene({
           <Stack
             align="center"
             gap={2}
-            className={`hidden immersive:flex immersive:animate-fade ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
+            className={`hidden immersive:flex immersive:animate-fade ${isPage ? 'entrance-delay-200' : ''} ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
           >
             <ChapterNavigation
+              isPage={isPage}
               chapters={chapters}
               activeChapterIndex={activeChapterIndex}
               onGoToAdjacentChapter={onGoToAdjacentChapter}

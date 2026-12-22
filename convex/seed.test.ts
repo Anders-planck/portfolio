@@ -104,6 +104,8 @@ test('the seed creates the cms-fonti metrics once, with the manual count', async
     'sdk-commits',
     'expo-mtls-commits',
     'leco-test-files',
+    'madisoft-prs',
+    'leco-commits',
   ])
   expect(
     overview.metrics.find((metric) => metric.key === 'leco-test-files'),
@@ -115,7 +117,7 @@ test('the seed creates the cms-fonti metrics once, with the manual count', async
   const readings = await backend.run((ctx) =>
     ctx.db.query('metricReadings').take(10),
   )
-  expect(readings).toHaveLength(1)
+  expect(readings).toHaveLength(3)
 })
 
 test('the seed publishes the mockup note once, past every rule', async () => {

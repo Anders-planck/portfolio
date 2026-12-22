@@ -23,7 +23,11 @@ import { seedMetricsOnce } from '../metrics/seed'
 
 const NO_LINKS = { repo: '', npm: '', live: '' }
 
-type SeedFields = Omit<ProjectFields, 'order'>
+type SeedFields = Omit<
+  ProjectFields,
+  'order' | 'tagColorToken' | 'lastStepColorToken'
+> &
+  Partial<Pick<ProjectFields, 'tagColorToken' | 'lastStepColorToken'>>
 type SeedContent = Pick<
   ProjectContentFields,
   | 'title'
@@ -37,7 +41,15 @@ type SeedContent = Pick<
   | 'aiDev'
 > &
   Partial<
-    Pick<ProjectContentFields, 'stats' | 'architecture' | 'limits' | 'learned'>
+    Pick<
+      ProjectContentFields,
+      | 'stats'
+      | 'architecture'
+      | 'limits'
+      | 'learned'
+      | 'whenText'
+      | 'sourceText'
+    >
   >
 
 interface SeedProject {
@@ -52,7 +64,7 @@ const step = (title: string, detail: string, isEmphasis = false) => ({
   isEmphasis,
 })
 
-const SEED_PROJECTS: readonly SeedProject[] = [
+export const SEED_PROJECTS: readonly SeedProject[] = [
   {
     key: 'madisoft',
     fields: {
@@ -60,6 +72,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       stage: 'production',
       visibility: 'reserved',
       colorToken: 'surface',
+      tagColorToken: 'accent',
       isHidden: false,
       startedOn: { year: 2026, month: 3 },
       endedOn: null,
@@ -72,6 +85,8 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '',
       subtitle:
         'Responsabile del frontend: impianto, regole, test. Il prodotto resta riservato: racconto come lo costruisco, non cosa fa.',
+      whenText: 'mar 2026 — oggi · repo privato',
+      sourceText: 'Fonte: GitHub (repo privato)',
       problemTitle: 'Un frontend che regge un team e gli agenti',
       problem:
         'Il frontend doveva crescere in fretta senza perdere coerenza, con persone e agenti AI che ci lavorano insieme ogni giorno.',
@@ -83,6 +98,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       ],
       architectureNote:
         'Guardie al commit e al push con husky e lint-staged; CI in parallelo a blocchi; copertura su ogni PR.',
+      stats: [{ label: 'PR mergiati', value: '{{m:madisoft-prs}}' }],
       aiProduct: 'Non ne parlo: riguarda il prodotto, che è riservato.',
       aiDev:
         'Ho scritto AGENTS.md, un CODING_STANDARDS e una skill con i documenti del progetto; gli hook limitano cosa possono fare gli agenti.',
@@ -99,6 +115,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       stage: 'production',
       visibility: 'public',
       colorToken: 'blue',
+      lastStepColorToken: 'blue',
       isHidden: false,
       startedOn: { year: 2025, month: null },
       endedOn: { year: 2026, month: null },
@@ -111,6 +128,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '{{m:sdk-downloads}} download/anno',
       subtitle:
         'Una libreria TypeScript per Node e React Native: stessa logica, adapter per piattaforma, mTLS su mobile.',
+      sourceText: 'Fonti: npm e GitHub',
       stats: [
         { label: 'Download npm/anno', value: '{{m:sdk-downloads}}' },
         { label: 'Commit miei', value: '{{m:sdk-commits}}' },
@@ -140,6 +158,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       stage: 'production',
       visibility: 'public',
       colorToken: 'accent',
+      lastStepColorToken: 'teal',
       isHidden: false,
       startedOn: { year: 2025, month: 8 },
       endedOn: { year: 2025, month: 10 },
@@ -151,14 +170,15 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       line: 'Swift + Kotlin, un’API sola',
       proof: '{{m:expo-mtls-downloads}} download · {{m:expo-mtls-commits}}',
       subtitle:
-        'Un modulo Expo che autentica l’app con un certificato client, con un’unica API TypeScript per iOS e Android.',
+        "Un modulo Expo che autentica l'app con un certificato client, con un'unica API TypeScript per iOS e Android.",
+      sourceText: 'Fonti: npm e GitHub',
       stats: [
         { label: 'Download npm/anno', value: '{{m:expo-mtls-downloads}}' },
         { label: 'Commit miei', value: '{{m:expo-mtls-commits}}' },
       ],
       problemTitle: 'Un certificato client, anche da React Native',
       problem:
-        'L’SDK e-receipts doveva parlare con un server che chiede un certificato client. Non c’era un modulo Expo con la stessa API su iOS e Android.',
+        "L'SDK e-receipts doveva parlare con un server che chiede un certificato client. Non c'era un modulo Expo con la stessa API su iOS e Android.",
       architecture: [
         step('API TypeScript', 'ExpoMutualTlsModule.ts'),
         step('Expo Modules', 'ponte unico verso il nativo'),
@@ -195,6 +215,8 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '',
       subtitle:
         'Ordini dal tavolo con il QR, schermi della cucina aggiornati in tempo reale e approvazione degli orari.',
+      whenText: '2026 · in produzione',
+      sourceText: 'Fonte: GitHub (repo del cliente)',
       stats: [{ label: 'CI', value: 'su ogni PR' }],
       problemTitle: 'Dal tavolo alla cucina, senza passaggi a voce',
       problem: '',
@@ -210,7 +232,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       aiDev:
         'Lavoro con Claude dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.',
       limits: [
-        'Nessuna metrica d’uso pubblicata.',
+        "Nessuna metrica d'uso pubblicata.",
         'Il nome del cliente non è pubblico.',
       ],
     },
@@ -222,6 +244,8 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       stage: 'production',
       visibility: 'public',
       colorToken: 'yellow',
+      tagColorToken: 'neutral',
+      lastStepColorToken: 'orange',
       isHidden: false,
       startedOn: { year: 2026, month: 4 },
       endedOn: { year: 2026, month: 8 },
@@ -234,10 +258,15 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '{{m:leco-test-files}} file di test',
       subtitle:
         'Una piattaforma di apprendimento con feed, domande e risposte e corsi, costruita da solo: API, frontend, back-office e infrastruttura.',
-      stats: [{ label: 'File di test', value: '{{m:leco-test-files}}' }],
+      whenText: 'apr–ago 2026 · sere e weekend · leco.app',
+      sourceText: 'Fonte: GitHub (repo privati)',
+      stats: [
+        { label: 'Commit miei', value: '{{m:leco-commits}}' },
+        { label: 'File di test', value: '{{m:leco-test-files}}' },
+      ],
       problemTitle: 'Studiare senza saltare tra dieci strumenti',
       problem:
-        'Volevo una piattaforma in cui chi studia trova insieme feed, domande con risposte e corsi. È il primo dei miei progetti con l’obiettivo di diventare una startup.',
+        "Volevo una piattaforma in cui chi studia trova insieme feed, domande con risposte e corsi. È il primo dei miei progetti con l'obiettivo di diventare una startup.",
       architecture: [
         step('App e back-office', 'TanStack Start'),
         step(
@@ -254,7 +283,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
         'Embedding del feed con Gemini, Anthropic come riserva. Calcolati in background, mai durante la richiesta; se il provider cade, il ranking torna neutro.',
       aiDev: 'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria.',
       limits: [
-        'Non ci sono ancora metriche d’uso pubbliche.',
+        "Non ci sono ancora metriche d'uso pubbliche.",
         'Costruito fuori orario: volume alto, una persona sola.',
       ],
     },
@@ -278,6 +307,8 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: 'Online',
       subtitle:
         'Estrae dati strutturati da PDF e immagini con OpenAI e Claude, e chiede una revisione umana quando non è sicuro.',
+      whenText: 'ott 2025 · parseur.vercel.app',
+      sourceText: 'Fonte: GitHub pubblico',
       problemTitle: 'Documenti senza regole per ogni layout',
       problem:
         'Le pipeline OCR tradizionali sono fragili e chiedono regole manuali per ogni layout.',
@@ -320,10 +351,12 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: 'Repo pubblico',
       subtitle:
         'Tedesco per italiani: vocabolario, ripetizione dilazionata, conversazione e letture graduate.',
+      whenText: '2026 · repo pubblico',
+      sourceText: 'Fonte: GitHub pubblico',
       stats: [{ label: 'Ripetizione', value: 'FSRS' }],
       problemTitle: 'Parole con un contesto',
       problem:
-        'Le app di lingue sono generiche e usano poco l’AI per dare contesto alle parole.',
+        "Le app di lingue sono generiche e usano poco l'AI per dare contesto alle parole.",
       architecture: [
         step('Expo Router', 'schermate per funzione'),
         step('Moduli per feature', 'ripasso, chat, letture'),
@@ -335,7 +368,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
         'Gemini con output tipizzato Zod; ogni chiamata registra token e costo in una tabella dedicata.',
       aiDev: 'Specifiche e piani scritti in docs/ prima del codice.',
       limits: [
-        'La chiave API sta nell’app: va spostata su un backend.',
+        "La chiave API sta nell'app: va spostata su un backend.",
         'Nessun test né CI; nessuna sincronizzazione.',
       ],
     },
@@ -347,6 +380,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       stage: 'development',
       visibility: 'public',
       colorToken: 'gray',
+      tagColorToken: 'yellow',
       isHidden: false,
       startedOn: { year: 2026, month: 10 },
       endedOn: null,
@@ -359,17 +393,19 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '',
       subtitle:
         'Finanza personale con al centro la chat «Chiedi ai tuoi soldi…»: quanto puoi spendere, quanto ti resta, sempre con le fonti.',
+      whenText: 'da ott 2026 · repo privato',
+      sourceText: 'Fonte: GitHub (repo privato)',
       problemTitle: 'Risposte sui soldi che non inventano',
       problem:
         'Volevo gestire le mie finanze senza fogli di calcolo, con risposte che non inventano numeri.',
       architecture: [
         step('Expo', 'solo interfaccia'),
-        step('FastAPI', 'l’unico che calcola', true),
+        step('FastAPI', "l'unico che calcola", true),
         step('Postgres + Supabase', 'auth, storage, code'),
         step('Fly.io', 'deploy'),
       ],
       architectureNote:
-        'Ogni modifica proposta dall’assistente resta una bozza finché la persona non conferma.',
+        "Ogni modifica proposta dall'assistente resta una bozza finché la persona non conferma.",
       aiProduct:
         'Agente Anthropic con una regola fissa: ogni numero di una risposta deve venire da un tool o da un dato, altrimenti la frase si toglie.',
       aiDev:
@@ -387,6 +423,7 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       stage: 'design',
       visibility: 'public',
       colorToken: 'surface',
+      tagColorToken: 'neutral',
       isHidden: false,
       startedOn: { year: 2026, month: 11 },
       endedOn: null,
@@ -399,6 +436,8 @@ const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '',
       subtitle:
         'SaaS per ristoranti: vetrina con ordine diretto, cucina, sala, CRM e back-office. Abbonamento fisso, nessuna commissione nel piano base.',
+      whenText: 'nov 2026',
+      sourceText: 'Fonte: GitHub e canvas di design',
       stats: [{ label: 'UI', value: 'Astryx' }],
       problemTitle: 'Un sistema unico per locali di ogni tipo',
       problem:

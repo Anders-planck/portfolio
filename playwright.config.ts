@@ -1,9 +1,17 @@
+import { resolve } from 'node:path'
+
 import { defineConfig, devices } from '@playwright/test'
 
 // The e2e run needs a Convex backend. Locally and in CI it is the anonymous
 // local backend (`CONVEX_AGENT_MODE=anonymous convex dev`), so no login is needed.
 // E2E_CONVEX_PORT and E2E_APP_PORT move both servers, so runs from two
 // worktrees at once do not collide; the defaults are Convex's and Vite's.
+
+// On Linux, Chromium gives text on an opaque card coloured (subpixel) edges and
+// the same text in a mockup's layer grey ones, which no comparison survives:
+// this fontconfig file draws both grey. The browsers inherit it.
+process.env.FONTCONFIG_FILE = resolve('e2e/visual/grey-text.fonts.conf')
+
 const CONVEX_PORT = Number(process.env.E2E_CONVEX_PORT ?? '3210')
 const APP_PORT = process.env.E2E_APP_PORT ?? '4173'
 // The fake R2 server (scripts/fake-r2) sits after the backend's site port.

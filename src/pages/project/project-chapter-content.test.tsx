@@ -95,3 +95,17 @@ test('the last chapter opens the next project and goes back to Lavori', async ()
     screen.getByRole('link', { name: 'Tutti i lavori' }).getAttribute('href'),
   ).toBe('/lavori')
 })
+
+test('the last box wears the colour the project gives it', async () => {
+  renderAtPath(
+    <ArchitectureContent
+      project={{ ...READY_PROJECT, lastStepColorToken: 'orange' }}
+    />,
+    '/lavori/expo',
+  )
+
+  const steps = await screen.findAllByRole('listitem')
+
+  expect(steps.at(-1)?.innerHTML).toContain('bg-orange-subtle')
+  expect(steps[0]?.innerHTML).not.toContain('bg-orange-subtle')
+})

@@ -19,6 +19,8 @@ const FIELDS: MilestoneFields = {
 const CONTENT: MilestoneContent = {
   title: 'Sviluppatore · A-Cube',
   faceLabel: 'A-Cube',
+  indexLabel: '',
+  percorsoTitle: '',
   note: 'Una riga.',
   bullets: ['Primo', 'Secondo'],
   tags: ['TypeScript'],

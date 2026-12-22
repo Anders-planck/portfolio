@@ -3,11 +3,11 @@ import type { DraftEdit } from '../content/drafts'
 /**
  * The seed steps of the career path, only from verified copy in the
  * `Percorso` and `cms-profilo` mockups (PLAN → Seed content), in Italian.
- * Left out on purpose, for the owner to add in the CMS: every free number
- * (the PR count at the employer, the commit count of the learning platform,
- * "quasi 4 anni" and "9 progetti" wait for metrics in Fonti), the employer's
- * product and domain (its step carries the employer's name and the method
- * only) and the length of the first months at A-Cube (a number word).
+ * Left out on purpose, for the owner to add in the CMS: every figure the
+ * Fonti mockup does not list ("quasi 4 anni", "9 progetti", the first pull
+ * request's number), the employer's product and domain (its step carries the
+ * employer's name and the method only) and the length of the first months at
+ * A-Cube (a number word).
  * Figures that exist as metrics are references `{{m:key}}` (ADR 0004); they
  * need the seed metrics (`model/metrics/seed.ts`) to exist first.
  * The faces follow the mockup: Madisoft, A-Cube, Unife, then the owner's
@@ -27,6 +27,8 @@ export const SEED_MILESTONES: readonly DraftEdit[] = [
       content: {
         title: 'Triennale e magistrale · Unife',
         faceLabel: 'Unife',
+        indexLabel: 'Studi',
+        percorsoTitle: 'Università di Ferrara',
         note: 'Triennale in Informatica ed Elettronica, poi magistrale in Ingegneria Informatica e dell’Automazione.',
         bullets: [
           'Triennale 2020–2023',
@@ -74,6 +76,7 @@ export const SEED_MILESTONES: readonly DraftEdit[] = [
         faceLabel: 'Madisoft',
         note: 'Responsabile del frontend.',
         bullets: [
+          '{{m:madisoft-prs}} PR mergiati',
           'Confini tra moduli e accessibilità bloccanti nel lint',
           'Regole e skill per gli agenti AI del frontend',
         ],
@@ -94,9 +97,10 @@ export const SEED_MILESTONES: readonly DraftEdit[] = [
       content: {
         title: 'Fuori orario: progetti miei',
         faceLabel: 'Progetti miei',
+        percorsoTitle: 'Progetti miei, verso una startup',
         note: 'La sera e nel weekend, fuori dall’orario di lavoro.',
         bullets: [
-          'LECO: piattaforma learning, Sentry in produzione',
+          'LECO: piattaforma learning, {{m:leco-commits}} commit, Sentry in produzione',
           'Bussola: finanza personale con chat che cita le fonti',
           'Comanda: SaaS per ristoranti, design pronto',
         ],

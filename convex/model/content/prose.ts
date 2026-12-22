@@ -46,9 +46,20 @@ function toProseFieldsFromMilestone(
   snapshot: SnapshotOf<'milestone'>,
 ): ProseField[] {
   return snapshot.content.flatMap(
-    ({ locale, title, faceLabel, note, bullets, tags }) => [
+    ({
+      locale,
+      title,
+      faceLabel,
+      indexLabel,
+      percorsoTitle,
+      note,
+      bullets,
+      tags,
+    }) => [
       { field: 'title', locale, text: title },
       { field: 'faceLabel', locale, text: faceLabel ?? '' },
+      { field: 'indexLabel', locale, text: indexLabel ?? '' },
+      { field: 'percorsoTitle', locale, text: percorsoTitle ?? '' },
       { field: 'note', locale, text: note ?? '' },
       ...(bullets ?? []).map((text, position) => ({
         field: `bullets.${String(position)}`,
@@ -158,6 +169,8 @@ function toProseFieldsFromProject(
         'problemTitle',
         'problem',
         'architectureNote',
+        'whenText',
+        'sourceText',
         'aiProduct',
         'aiDev',
         'learned',

@@ -79,51 +79,84 @@ export function MilestoneEditor({
           />
         </FormLayout>
       </Section>
-      <Section>
-        <FormLayout>
-          <Heading level={3}>{EDITOR_COPY.copySection}</Heading>
-          <TextInput
-            label={EDITOR_COPY.fields.title}
-            value={content.title}
-            onChange={(title) => {
-              editContent({ title })
-            }}
-          />
-          <TextInput
-            label={EDITOR_COPY.fields.faceLabel}
-            value={content.faceLabel}
-            onChange={(faceLabel) => {
-              editContent({ faceLabel })
-            }}
-          />
-          <TextArea
-            label={EDITOR_COPY.fields.note}
-            value={content.note}
-            maxLength={limits.noteLength}
-            onChange={(note) => {
-              editContent({ note })
-            }}
-          />
-          <LinesInput
-            label={EDITOR_COPY.fields.bullets}
-            lines={content.bullets}
-            maxLines={limits.bullets}
-            maxLength={limits.itemLength}
-            onChange={(bullets) => {
-              editContent({ bullets })
-            }}
-          />
-          <LinesInput
-            label={EDITOR_COPY.fields.tags}
-            lines={content.tags}
-            maxLines={limits.tags}
-            maxLength={limits.itemLength}
-            onChange={(tags) => {
-              editContent({ tags })
-            }}
-          />
-        </FormLayout>
-      </Section>
+      <MilestoneCopyFields
+        content={content}
+        limits={limits}
+        onContentChange={editContent}
+      />
     </VStack>
+  )
+}
+
+/** The step's words in the locale being edited. */
+function MilestoneCopyFields({
+  content,
+  limits,
+  onContentChange,
+}: {
+  content: MilestoneContent
+  limits: PercorsoEditorLimits
+  onContentChange: (edit: Partial<MilestoneContent>) => void
+}) {
+  return (
+    <Section>
+      <FormLayout>
+        <Heading level={3}>{EDITOR_COPY.copySection}</Heading>
+        <TextInput
+          label={EDITOR_COPY.fields.title}
+          value={content.title}
+          onChange={(title) => {
+            onContentChange({ title })
+          }}
+        />
+        <TextInput
+          label={EDITOR_COPY.fields.faceLabel}
+          value={content.faceLabel}
+          onChange={(faceLabel) => {
+            onContentChange({ faceLabel })
+          }}
+        />
+        <TextInput
+          label={EDITOR_COPY.fields.indexLabel}
+          value={content.indexLabel}
+          onChange={(indexLabel) => {
+            onContentChange({ indexLabel })
+          }}
+        />
+        <TextInput
+          label={EDITOR_COPY.fields.percorsoTitle}
+          value={content.percorsoTitle}
+          onChange={(percorsoTitle) => {
+            onContentChange({ percorsoTitle })
+          }}
+        />
+        <TextArea
+          label={EDITOR_COPY.fields.note}
+          value={content.note}
+          maxLength={limits.noteLength}
+          onChange={(note) => {
+            onContentChange({ note })
+          }}
+        />
+        <LinesInput
+          label={EDITOR_COPY.fields.bullets}
+          lines={content.bullets}
+          maxLines={limits.bullets}
+          maxLength={limits.itemLength}
+          onChange={(bullets) => {
+            onContentChange({ bullets })
+          }}
+        />
+        <LinesInput
+          label={EDITOR_COPY.fields.tags}
+          lines={content.tags}
+          maxLines={limits.tags}
+          maxLength={limits.itemLength}
+          onChange={(tags) => {
+            onContentChange({ tags })
+          }}
+        />
+      </FormLayout>
+    </Section>
   )
 }

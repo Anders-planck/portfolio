@@ -11,6 +11,8 @@ export const CMS_PERCORSO_MESSAGES = {
     fields: {
       percorsoTitle: 'Titolo di Percorso',
       percorsoLead: 'Introduzione di Percorso',
+      openingIndexLabel: 'Nome dell’apertura nell’indice (vuoto: l’occhiello)',
+      closingIndexLabel: 'Nome della chiusura nell’indice (vuoto: l’occhiello)',
     },
     stats: {
       title: 'Numeri in evidenza',
@@ -74,6 +76,8 @@ export const CMS_PERCORSO_MESSAGES = {
       faceNumber: 'Faccia del blocco',
       title: 'Ruolo e azienda',
       faceLabel: 'Nome breve sulla faccia',
+      indexLabel: 'Nome nell’indice (vuoto: quello sulla faccia)',
+      percorsoTitle: 'Titolo su Percorso (vuoto: ruolo e azienda)',
       note: 'Una riga sotto il ruolo',
       bullets: 'Cosa ho fatto, uno per riga',
       tags: 'Tecnologie, una per riga',

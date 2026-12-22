@@ -23,7 +23,10 @@ export function ChapterNavigation({
   chapters,
   activeChapterIndex,
   onGoToAdjacentChapter,
+  isPage = false,
 }: {
+  /** Percorso and a project page: their mockups' narrower, bolder label. */
+  isPage?: boolean
   chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   activeChapterIndex: number
   /** Goes `step` chapters on or back; returns where to, if anywhere. */
@@ -70,10 +73,10 @@ export function ChapterNavigation({
       />
       <Text
         size="sm"
-        weight="semibold"
+        weight={isPage ? 'bold' : 'semibold'}
         display="block"
         justify="center"
-        className="min-w-64 whitespace-nowrap"
+        className={`whitespace-nowrap ${isPage ? 'min-w-52' : 'min-w-64'}`}
       >
         {toPosition(activeChapterIndex)}
       </Text>

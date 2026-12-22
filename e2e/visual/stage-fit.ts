@@ -1,0 +1,76 @@
+import { expect, type Page } from '@playwright/test'
+
+import {
+  findBlock,
+  findChapterIndex,
+  findFrontFace,
+} from '../immersive-stage.fixture'
+import { waitForStillness } from '../stillness.fixture'
+import { scrollToProgress } from './home-frame'
+import { expectNoOverlap } from './page-checks'
+
+/**
+ * A page's Stage fits its screen, chapter by chapter: the column, the control,
+ * the hint, the index and the bar never overlap, the Block's faces cover none
+ * of them, and the footer stays below the first screen.
+ */
+export async function expectStageFits(page: Page) {
+  const height = page.viewportSize()?.height ?? 0
+  const footer = await page.getByRole('contentinfo').boundingBox()
+  expect(footer?.y).toBeGreaterThanOrEqual(height)
+  for (let chapterIndex = 0; chapterIndex < 6; chapterIndex += 1) {
+    await scrollToProgress(page, (chapterIndex + 0.5) / 6)
+    await waitForStillness(page)
+    const around = [
+      page
+        .locator(
+          'section[data-active="true"] h1, section[data-active="true"] h2',
+        )
+        .locator('xpath=../..'),
+      page.getByRole('group', { name: 'Capitolo' }),
+      page.getByText(/scorri per cambiare capitolo/),
+      findChapterIndex(page),
+      page.locator('[data-stage-bar]'),
+    ]
+    await expectNoOverlap(page, around)
+    // The Block's faces, as far as they reach once turned.
+    const faces = await findBlock(page)
+      .getByRole('button')
+      .evaluateAll((elements) =>
+        elements.map(
+          (element) => element.getBoundingClientRect().toJSON() as DOMRect,
+        ),
+      )
+    for (const element of around) {
+      const box = await element.boundingBox()
+      const isCovered = faces.some(
+        (face) =>
+          box !== null &&
+          face.left < box.x + box.width &&
+          face.right > box.x &&
+          face.top < box.y + box.height &&
+          face.bottom > box.y,
+      )
+      expect(isCovered, `chapter ${String(chapterIndex)}`).toBe(false)
+    }
+  }
+  await expect(findFrontFace(page)).toHaveCount(1)
+}
+
+/** Under 1024px: no Block, no index, the chapters one under another. */
+export async function expectStackedChapters(page: Page) {
+  await expect(findBlock(page)).toHaveCount(0)
+  await expect(findChapterIndex(page)).toBeHidden()
+  const sections = page.locator('section[id][aria-labelledby]')
+  await expect(sections).toHaveCount(6)
+  await expectNoOverlap(page, await sections.all())
+  const tops = await sections.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().top),
+  )
+  expect(tops).toEqual([...tops].sort((first, second) => first - second))
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0)
+}

@@ -47,6 +47,9 @@ export const profileContentFieldsValidator = v.object({
   /** The heading and lead of Percorso's opening chapter. */
   percorsoTitle: v.string(),
   percorsoLead: v.string(),
+  /** The opening and closing chapters in Percorso's chapter index. */
+  percorsoOpeningIndexLabel: v.string(),
+  percorsoClosingIndexLabel: v.string(),
   /** The stats under Percorso's lead, in order. */
   stats: v.array(profileStatValidator),
 })
@@ -61,6 +64,8 @@ export const storedProfileContentFieldsValidator = v.object({
   ...profileContentFieldsValidator.fields,
   percorsoTitle: v.optional(v.string()),
   percorsoLead: v.optional(v.string()),
+  percorsoOpeningIndexLabel: v.optional(v.string()),
+  percorsoClosingIndexLabel: v.optional(v.string()),
   stats: v.optional(v.array(profileStatValidator)),
 })
 export type StoredProfileContentFields = Infer<
@@ -88,6 +93,8 @@ export function pickProfileContentFields(
     languages: record.languages,
     percorsoTitle: record.percorsoTitle ?? '',
     percorsoLead: record.percorsoLead ?? '',
+    percorsoOpeningIndexLabel: record.percorsoOpeningIndexLabel ?? '',
+    percorsoClosingIndexLabel: record.percorsoClosingIndexLabel ?? '',
     stats: record.stats ?? [],
   }
 }
@@ -112,5 +119,7 @@ export const EMPTY_PROFILE_CONTENT_FIELDS: ProfileContentFields = {
   languages: '',
   percorsoTitle: '',
   percorsoLead: '',
+  percorsoOpeningIndexLabel: '',
+  percorsoClosingIndexLabel: '',
   stats: [],
 }

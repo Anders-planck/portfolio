@@ -17,7 +17,14 @@ export function ProfilePercorsoSection({
   maxStats,
   onContentChange,
 }: {
-  content: Pick<ProfileContent, 'percorsoTitle' | 'percorsoLead' | 'stats'>
+  content: Pick<
+    ProfileContent,
+    | 'percorsoTitle'
+    | 'percorsoLead'
+    | 'percorsoOpeningIndexLabel'
+    | 'percorsoClosingIndexLabel'
+    | 'stats'
+  >
   maxStats: number
   onContentChange: (edit: Partial<ProfileContent>) => void
 }) {
@@ -38,6 +45,20 @@ export function ProfilePercorsoSection({
           value={content.percorsoLead}
           onChange={(percorsoLead) => {
             onContentChange({ percorsoLead })
+          }}
+        />
+        <TextInput
+          label={HEADER_COPY.fields.openingIndexLabel}
+          value={content.percorsoOpeningIndexLabel}
+          onChange={(percorsoOpeningIndexLabel) => {
+            onContentChange({ percorsoOpeningIndexLabel })
+          }}
+        />
+        <TextInput
+          label={HEADER_COPY.fields.closingIndexLabel}
+          value={content.percorsoClosingIndexLabel}
+          onChange={(percorsoClosingIndexLabel) => {
+            onContentChange({ percorsoClosingIndexLabel })
           }}
         />
         <ProfileStatsEditor
