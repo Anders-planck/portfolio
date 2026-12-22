@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import type { BlockFaces } from '../../features/block/block-face'
 import type { BlockPose } from '../../features/block/block-pose'
 
 /** How large a chapter's heading is: the mockup's 5xl, 4xl and 3xl. */
@@ -31,6 +32,10 @@ export interface StageChapter {
   /** The pacing weight the owner sets; an average one scrolls one viewport. */
   scrollShare: number
   blockPose: BlockPose
+  /** The faces while this chapter is read, when they are not the Stage's. */
+  faces?: BlockFaces
+  /** The words under the chapter navigation, when not the Stage's own. */
+  hint?: string
   /** What stands above the heading instead of the eyebrow (the opening's status). */
   preface?: ReactNode
   /** Everything under the heading. */

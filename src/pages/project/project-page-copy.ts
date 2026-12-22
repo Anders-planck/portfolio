@@ -34,14 +34,18 @@ export interface ProjectPageCopy {
   links: { label: string; repo: string; npm: string; live: string }
   /** "n / N": the project's place among the shown projects. */
   position: (index: string, total: string) => string
+  /** Under the Block while it is opened into layers. */
+  layersHint: string
   statsLabel: string
   /** Under the figures: when they were last checked. */
   verifiedOn: (date: string) => string
   /** The source of the figures and when they were checked. */
   sourceOn: (source: string, date: string) => string
-  openNext: (title: string) => string
+  /** The button to the next project, whose title stands above it. */
+  openNext: string
   allWork: string
-  previousProject: (title: string) => string
+  /** Before the previous project's title. */
+  previous: string
   nextProject: string
   /** What the cursor ring says over the way to the next project. */
   cursorOpen: string
@@ -85,9 +89,10 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     statsLabel: 'In breve',
     verifiedOn: (date) => `verificato il ${date}`,
     sourceOn: (source, date) => `${source}, al ${date}.`,
-    openNext: (title) => `Apri ${title} →`,
+    openNext: 'Apri il progetto →',
     allWork: 'Tutti i lavori',
-    previousProject: (title) => `Lavoro precedente: ${title}`,
+    previous: 'Precedente',
+    layersHint: 'Passa su uno strato per trovarlo nell’elenco',
     nextProject: 'Lavoro successivo',
     cursorOpen: 'Apri',
   },
@@ -129,9 +134,10 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     statsLabel: 'At a glance',
     verifiedOn: (date) => `checked on ${date}`,
     sourceOn: (source, date) => `${source}, as of ${date}.`,
-    openNext: (title) => `Open ${title} →`,
+    openNext: 'Open the project →',
     allWork: 'All work',
-    previousProject: (title) => `Previous project: ${title}`,
+    previous: 'Previous',
+    layersHint: 'Point at a layer to find it in the list',
     nextProject: 'Next project',
     cursorOpen: 'Open',
   },
@@ -173,9 +179,10 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     statsLabel: 'En bref',
     verifiedOn: (date) => `vérifié le ${date}`,
     sourceOn: (source, date) => `${source}, au ${date}.`,
-    openNext: (title) => `Ouvrir ${title} →`,
+    openNext: 'Ouvrir le projet →',
     allWork: 'Tous les projets',
-    previousProject: (title) => `Projet précédent : ${title}`,
+    previous: 'Précédent',
+    layersHint: 'Survolez une couche pour la trouver dans la liste',
     nextProject: 'Projet suivant',
     cursorOpen: 'Ouvrir',
   },
@@ -217,9 +224,10 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     statsLabel: 'Auf einen Blick',
     verifiedOn: (date) => `geprüft am ${date}`,
     sourceOn: (source, date) => `${source}, Stand ${date}.`,
-    openNext: (title) => `${title} öffnen →`,
+    openNext: 'Projekt öffnen →',
     allWork: 'Alle Projekte',
-    previousProject: (title) => `Voriges Projekt: ${title}`,
+    previous: 'Zurück',
+    layersHint: 'Zeigen Sie auf eine Schicht, um sie in der Liste zu finden',
     nextProject: 'Nächstes Projekt',
     cursorOpen: 'Öffnen',
   },

@@ -35,20 +35,19 @@ export function NextContent({
           {toText(next.subtitle)}
         </Text>
       )}
-      {/* In a line of text, as the mockup sets them: baseline and space. */}
-      <Stack gap={0} className="mt-8 block">
+      <Stack direction="horizontal" gap={5} className="mt-8 items-center">
         {next !== null && (
           <ChapterCall
             href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
-            label={copy.openNext(toText(next.title))}
+            label={copy.openNext}
             cursorLabel={copy.cursorOpen}
           />
-        )}{' '}
+        )}
         <Link
           href={toPathnameInLocale(WORK_PATH, locale)}
           color="inherit"
           hasUnderline
-          className={`ml-4 ${CHAPTER_FADE_CLASSES}`}
+          className={`inline-flex min-h-11 items-center ${CHAPTER_FADE_CLASSES}`}
         >
           <Text weight="semibold">{copy.allWork}</Text>
         </Link>
@@ -57,10 +56,16 @@ export function NextContent({
         <Link
           href={toPathnameInLocale(`/lavori/${previous.key}`, locale)}
           color="secondary"
-          className={`mt-4 ${CHAPTER_FADE_CLASSES}`}
+          className={`mt-8 inline-flex min-h-11 w-fit items-center gap-2 no-underline ${CHAPTER_FADE_CLASSES}`}
         >
+          <Text size="sm" color="inherit" aria-hidden="true">
+            ←
+          </Text>
           <Text size="sm" color="inherit">
-            {copy.previousProject(toText(previous.title))}
+            {copy.previous}
+          </Text>
+          <Text size="sm" weight="bold" color="primary">
+            {toText(previous.title)}
           </Text>
         </Link>
       )}

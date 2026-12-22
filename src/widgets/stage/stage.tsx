@@ -7,6 +7,7 @@ import {
   DEFAULT_BLOCK_SETTINGS,
   PAGE_BLOCK_SETTINGS,
 } from '../../features/block/block-settings'
+import type { BlockLayers } from '../../features/block/layer-stack'
 import { ChapterSection } from './chapter-section'
 import { keepReadingPosition } from './keep-reading-position'
 import type { StageChapter } from './stage-chapter'
@@ -47,6 +48,8 @@ export function Stage({
   faces,
   slabs = [],
   isPage = false,
+  hasCentredColumn = false,
+  layers,
   blockSettings = isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS,
   phoneBlock = 'first',
 }: {
@@ -61,6 +64,10 @@ export function Stage({
    * while read), the hint in every chapter, and their mockups' column.
    */
   isPage?: boolean
+  /** A project page: its mockup's wider column, centred on the height. */
+  hasCentredColumn?: boolean
+  /** What the Block opens into in a `layers` chapter. */
+  layers?: BlockLayers
   chapters: readonly StageChapter[]
   faces: BlockFaces
   /** The gallery's slabs, for a Stage with a `gallery` chapter. */
@@ -96,6 +103,7 @@ export function Stage({
       chapter={chapter}
       chapterIndex={chapterIndex}
       isPage={isPage}
+      hasCentredColumn={hasCentredColumn}
       isActive={chapterIndex === activeChapterIndex}
       lengthInViewports={
         (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +
@@ -109,7 +117,8 @@ export function Stage({
     <StageScene
       key="scene"
       chapters={chapters}
-      faces={faces}
+      faces={chapters[activeChapterIndex]?.faces ?? faces}
+      layers={layers}
       slabs={slabs}
       blockSettings={blockSettings}
       isPage={isPage}

@@ -93,6 +93,11 @@
   /* The wordmark in the phone's header (mobile boards). */
   --tracking-wordmark: -0.02em;
   --tracking-step-title: -0.02em;
+  /* A project's lead figure (mockup ProgettoView). */
+  --tracking-figure: -0.035em;
+  /* The AI share's bar grows from the left. */
+  --animate-grow: grow var(--duration-medium-max) var(--ease-entrance) 260ms
+    both;
   /* The AI assistant's buttons and hint (mockup AiAssist). */
   --text-assist: 0.8125rem;
   /* The word in the cursor ring (mockup Home). */
@@ -129,6 +134,12 @@
   @keyframes drift {
     50% {
       translate: 0 -0.625rem;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
 
@@ -178,6 +189,11 @@
 
 @utility entrance-step-* {
   --entrance-delay: calc(--value(integer) * var(--site-stagger-delay, 60ms));
+}
+
+/* A project page's column: the screen less its top and foot (ProgettoView). */
+@utility h-column {
+  height: calc(100svh - 13.5rem);
 }
 
 /* The cursor ring's 1.5px edge (mockup Home). */

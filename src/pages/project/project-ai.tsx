@@ -1,0 +1,97 @@
+import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+
+import { usePlainText } from '../../entities/metric/use-plain-text'
+import type { ReadyProject } from '../../entities/project/project-query-options'
+import type { Locale } from '../../shared/i18n/locale'
+import { toUpClasses } from '../../widgets/stage/chapter-entrance'
+import type { ProjectPageCopy } from './project-page-copy'
+
+const CARD_CLASSES = 'rounded-lg bg-surface p-6'
+
+/**
+ * The share of work made with an agent: the percentage, the two figures it
+ * comes from and a bar, which the figures already say (hidden from AT).
+ */
+function AiShare({
+  share,
+  locale,
+}: {
+  share: NonNullable<ReadyProject['aiShare']>
+  locale: Locale
+}) {
+  const toText = usePlainText()
+  const percent = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  }).format(share.ratio)
+  return (
+    <>
+      <Stack direction="horizontal" gap={3} className="mt-3 items-baseline">
+        <Text className="text-4xl leading-none font-extrabold tracking-note-title">
+          {percent}
+        </Text>
+        <Text color="secondary" className="flex-1">
+          {toText(share.label)}
+        </Text>
+        <Text type="code" size="sm" color="secondary">
+          {`${share.count} / ${share.total}`}
+        </Text>
+      </Stack>
+      <Stack
+        aria-hidden="true"
+        className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-subtle"
+      >
+        <Stack
+          width={`${String(share.ratio * 100)}%`}
+          className="h-full origin-left bg-accent-bg immersive:group-data-[active=true]:animate-grow"
+        >
+          {null}
+        </Stack>
+      </Stack>
+    </>
+  )
+}
+
+/** How AI was used to build it, then what it does in the product. */
+export function AiContent({
+  project,
+  locale,
+  copy,
+}: {
+  project: ReadyProject
+  locale: Locale
+  copy: ProjectPageCopy
+}) {
+  const toText = usePlainText()
+  // A reserved project tells its method only: no product card.
+  const product = project.aiProduct === null ? '' : toText(project.aiProduct)
+  const development = toText(project.aiDev)
+  return (
+    <Stack gap={3} className="mt-6">
+      {(development !== '' || project.aiShare !== null) && (
+        <Stack gap={0} className={`${CARD_CLASSES} ${toUpClasses('cards', 0)}`}>
+          <Text as="h3" size="lg" weight="bold" display="block">
+            {copy.aiInDevelopment}
+          </Text>
+          {project.aiShare !== null && (
+            <AiShare share={project.aiShare} locale={locale} />
+          )}
+          <Text as="p" color="secondary" display="block" className="mt-4">
+            {development}
+          </Text>
+        </Stack>
+      )}
+      {product !== '' && (
+        <Stack gap={1} className={`${CARD_CLASSES} ${toUpClasses('cards', 1)}`}>
+          <Text as="h3" size="lg" weight="bold" display="block">
+            {copy.aiInProduct}
+          </Text>
+          <Text as="p" color="secondary" display="block">
+            {product}
+          </Text>
+        </Stack>
+      )}
+    </Stack>
+  )
+}

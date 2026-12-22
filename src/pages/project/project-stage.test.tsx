@@ -48,6 +48,7 @@ test('the page is headed by "Lavori / title" in the breadcrumb', async () => {
   })
   expect(trail.textContent).toContain('Lavori')
   expect(trail.textContent).toContain('Expo Mutual TLS')
+  expect(screen.getByText('03 / 09')).toBeDefined()
 })
 
 test('a project shown in a fallback locale says so in the reader’s words', async () => {

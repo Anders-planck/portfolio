@@ -58,6 +58,16 @@ function toHeadingGapClass(chapter: StageChapter, isPage: boolean): string {
   return isPage ? 'mt-4' : 'mt-5'
 }
 
+/** Where a chapter's text stands in the immersive layout. */
+function toColumnClasses(isPage: boolean, hasCentredColumn: boolean): string {
+  if (hasCentredColumn) {
+    return 'immersive:top-32 immersive:flex immersive:w-140 immersive:justify-center-safe immersive:h-column'
+  }
+  return isPage
+    ? 'immersive:top-32 immersive:w-128'
+    : 'immersive:top-34 immersive:w-124'
+}
+
 /**
  * One chapter as a real section: its anchor, its eyebrow ("01 / Name",
  * the number the chapter navigation shows too; the opening has its
@@ -73,9 +83,12 @@ export function ChapterSection({
   lengthInViewports,
   isActive,
   isPage = false,
+  hasCentredColumn = false,
 }: {
   /** Percorso and a project page: their mockups' column and spacing. */
   isPage?: boolean
+  /** A project page's column: wider, centred between its top and foot. */
+  hasCentredColumn?: boolean
   chapter: StageChapter
   chapterIndex: number
   lengthInViewports: number
@@ -103,7 +116,7 @@ export function ChapterSection({
         <Stack
           ref={textRef}
           gap={0}
-          className={`transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:left-24 ${isPage ? 'immersive:top-32 immersive:w-128' : 'immersive:top-34 immersive:w-124'}`}
+          className={`transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:left-24 ${toColumnClasses(isPage, hasCentredColumn)}`}
         >
           {hasPreface ? (
             <Stack

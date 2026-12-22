@@ -4,12 +4,95 @@ import {
   type PosedChapter,
   type SceneFrame,
   type SceneMotion,
+  toChapterPhase,
   toSceneFrame,
   type ViewportPointer,
 } from './to-scene-frame'
 import { toTurnYawDegAtFace } from './to-turn-yaw-deg-at-face'
 import { trackBlockDrag } from './track-block-drag'
 import { watchOnScreen } from './watch-on-screen'
+import { writeLayerStack } from './write-layer-stack'
+
+/** What a drag over the Block does to the visitor's turn. */
+function toDragHandlers(
+  motion: SceneMotion,
+  {
+    readSettings,
+    scheduleDraw,
+    turnToFace,
+  }: {
+    readSettings: () => BlockSettings
+    scheduleDraw: () => void
+    turnToFace: (step: number) => void
+  },
+) {
+  return {
+    readTurnYawDeg: () => motion.turnYawDeg,
+    readDragSettings: () => readSettings().drag,
+    onDragMove: ({
+      turnYawDeg,
+      dragPitchDeg,
+    }: {
+      turnYawDeg: number
+      dragPitchDeg: number
+    }) => {
+      motion.turnYawDeg = turnYawDeg
+      motion.dragPitchDeg = dragPitchDeg
+      // The mockups lean less from the press on, not only after release.
+      motion.hasBeenTurned = true
+      scheduleDraw()
+    },
+    onDragEnd: () => {
+      turnToFace(0)
+    },
+  }
+}
+
+/** Points at a slab of the gallery or a layer of the opened Block. */
+function toHovers(motion: SceneMotion, scheduleDraw: () => void) {
+  return {
+    hoverSlab: (slabIndex: number | undefined) => {
+      motion.hoveredSlabIndex = slabIndex
+      scheduleDraw()
+    },
+    hoverLayer: (layerIndex: number | undefined) => {
+      motion.hoveredLayerIndex = layerIndex
+      scheduleDraw()
+    },
+  }
+}
+
+/** Watches what moves the Block besides a drag; returns how to stop. */
+function watchViewport(
+  dragArea: HTMLElement,
+  {
+    onVisibilityChange,
+    onChange,
+    onPointerMove,
+  }: {
+    onVisibilityChange: (isVisible: boolean) => void
+    onChange: () => void
+    onPointerMove: (event: PointerEvent) => void
+  },
+): () => void {
+  const stopWatchingScreen = watchOnScreen(dragArea, onVisibilityChange)
+  window.addEventListener('scroll', onChange, { passive: true })
+  window.addEventListener('resize', onChange, { passive: true })
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  return () => {
+    stopWatchingScreen()
+    window.removeEventListener('scroll', onChange)
+    window.removeEventListener('resize', onChange)
+    window.removeEventListener('pointermove', onPointerMove)
+  }
+}
+
+/** The visitor's turn and pointing, undone. */
+const RESTED_TURN = {
+  turnYawDeg: 0,
+  dragPitchDeg: 0,
+  hoveredLayerIndex: undefined,
+}
 
 /** The elements of a driven Block. */
 export interface BlockElements {
@@ -22,6 +105,9 @@ export interface BlockElements {
   /** The slots' elements now (a slot's element is swapped by its arrangement). */
   readFaces: () => readonly (HTMLElement | null)[]
   readCaps: () => readonly (HTMLElement | null)[]
+  /** The stack an opened Block shows, and its layers; none but on a project. */
+  readStack: () => HTMLElement | null
+  readLayers: () => readonly (HTMLElement | null)[]
 }
 
 export interface BlockDriveOptions {
@@ -44,6 +130,8 @@ export interface BlockDrive {
   turnByFaces: (step: number) => void
   /** Lifts the gallery slab under the pointer; undefined puts it back. */
   hoverSlab: (slabIndex: number | undefined) => void
+  /** Brings a layer of the opened Block forward; undefined puts it back. */
+  hoverLayer: (layerIndex: number | undefined) => void
   stop: () => void
 }
 
@@ -102,6 +190,18 @@ function clearPart(element: HTMLElement | null | undefined) {
   element?.style.removeProperty('opacity')
 }
 
+/** Takes back everything the drive wrote. */
+function clearParts(elements: BlockElements) {
+  ;[
+    elements.stage,
+    elements.block,
+    elements.readStack(),
+    ...elements.readFaces(),
+    ...elements.readCaps(),
+    ...elements.readLayers(),
+  ].forEach(clearPart)
+}
+
 function writeFrame(
   { block, stage, readFaces, readCaps }: BlockElements,
   frame: SceneFrame,
@@ -142,6 +242,7 @@ export function driveBlock(
     pointer: undefined,
     hasBeenTurned: false,
     hoveredSlabIndex: undefined,
+    hoveredLayerIndex: undefined,
   }
 
   const announced: Announced = {}
@@ -152,14 +253,22 @@ export function driveBlock(
       return
     }
     const progress = readProgress()
-    const frame = toSceneFrame({
-      progress,
-      chapters,
-      settings: readSettings(),
-      motion,
-    })
+    const settings = readSettings()
+    const { chapterIndex } = toChapterPhase(progress, chapters)
+    const isNewChapter =
+      announced.chapterIndex !== undefined &&
+      chapterIndex !== announced.chapterIndex
+    if (isNewChapter && settings.isTurnResetOnChapter === true) {
+      Object.assign(motion, RESTED_TURN)
+    }
+    const frame = toSceneFrame({ progress, chapters, settings, motion })
     scrollYawDeg = frame.scrollYawDeg
     writeFrame(elements, frame)
+    writeLayerStack(
+      { stack: elements.readStack(), layers: elements.readLayers() },
+      frame,
+      { motion, isFollowingPointer: settings.pointerFollow.isEnabled },
+    )
     announceChanges(announced, { progress, frame }, listeners)
   }
   const scheduleDraw = () => {
@@ -176,10 +285,6 @@ export function driveBlock(
     motion.hasBeenTurned = true
     scheduleDraw()
   }
-  const hoverSlab = (slabIndex: number | undefined) => {
-    motion.hoveredSlabIndex = slabIndex
-    scheduleDraw()
-  }
   const leanToPointer = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') {
       motion.pointer = toViewportPointerFromEvent(event)
@@ -188,45 +293,26 @@ export function driveBlock(
   }
   const stopDragTracking = trackBlockDrag(
     { dragArea, block },
-    {
-      readTurnYawDeg: () => motion.turnYawDeg,
-      readDragSettings: () => readSettings().drag,
-      onDragMove: ({ turnYawDeg, dragPitchDeg }) => {
-        motion.turnYawDeg = turnYawDeg
-        motion.dragPitchDeg = dragPitchDeg
-        // The mockups lean less from the press on, not only after release.
-        motion.hasBeenTurned = true
-        scheduleDraw()
-      },
-      onDragEnd: () => {
-        turnToFace(0)
-      },
-    },
+    toDragHandlers(motion, { readSettings, scheduleDraw, turnToFace }),
   )
-
-  const stopWatchingScreen = watchOnScreen(dragArea, (isVisible) => {
-    isOnScreen = isVisible
-    scheduleDraw()
+  const stopWatching = watchViewport(dragArea, {
+    onVisibilityChange: (isVisible) => {
+      isOnScreen = isVisible
+      scheduleDraw()
+    },
+    onChange: scheduleDraw,
+    onPointerMove: leanToPointer,
   })
-  window.addEventListener('scroll', scheduleDraw, { passive: true })
-  window.addEventListener('resize', scheduleDraw, { passive: true })
-  window.addEventListener('pointermove', leanToPointer, { passive: true })
   scheduleDraw()
 
   return {
     turnByFaces: turnToFace,
-    hoverSlab,
+    ...toHovers(motion, scheduleDraw),
     stop: () => {
       stopDragTracking()
-      stopWatchingScreen()
-      window.removeEventListener('scroll', scheduleDraw)
-      window.removeEventListener('resize', scheduleDraw)
-      window.removeEventListener('pointermove', leanToPointer)
+      stopWatching()
       cancelAnimationFrame(pendingFrameId)
-      clearPart(elements.stage)
-      clearPart(block)
-      elements.readFaces().forEach(clearPart)
-      elements.readCaps().forEach(clearPart)
+      clearParts(elements)
     },
   }
 }

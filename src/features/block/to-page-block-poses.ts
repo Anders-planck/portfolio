@@ -40,7 +40,11 @@ function toPose(
  * each chapter turns to its face by the shorter way and drifts past it, and
  * the close turns on at a smaller size.
  */
-export function toPageBlockPoses(faceIndices: readonly number[]): {
+export function toPageBlockPoses(
+  faceIndices: readonly number[],
+  /** Where the last chapter ends: smaller and further out unless given. */
+  closingRest = { scale: CLOSING_SCALE, xRem: CLOSING_STAGE_OFFSET_REM },
+): {
   opening: BlockPose
   chapters: BlockPose[]
   closing: BlockPose
@@ -65,8 +69,7 @@ export function toPageBlockPoses(faceIndices: readonly number[]): {
       }),
     ),
     closing: toPose(faceYaws.at(-1) ?? 0, -CLOSING_TURN_DEG, {
-      scale: CLOSING_SCALE,
-      xRem: CLOSING_STAGE_OFFSET_REM,
+      ...closingRest,
       turnEasing: 'out',
     }),
   }

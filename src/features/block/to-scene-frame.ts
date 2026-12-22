@@ -70,6 +70,8 @@ export interface SceneMotion {
   hasBeenTurned: boolean
   /** The gallery slab the pointer is over, if any. */
   hoveredSlabIndex: number | undefined
+  /** The layer of an opened Block pointed at, on it or in the list. */
+  hoveredLayerIndex: number | undefined
 }
 
 /** What one part of the Block is, in one frame. */
@@ -81,6 +83,8 @@ export interface PartFrame {
 export interface SceneFrame {
   chapterIndex: number
   arrangement: BlockArrangement
+  /** How far through its chapter the scroll is (0–1). */
+  share: number
   stageTransform: string
   blockTransform: string
   /** One per slot: the four faces, then the slab only the gallery shows. */
@@ -276,6 +280,7 @@ export function toSceneFrame({
   return {
     chapterIndex,
     arrangement,
+    share,
     stageTransform: `translate(${toRem(pose.stageOffset.xRem)}, ${toRem(pose.stageOffset.yRem)})`,
     blockTransform: toBlockTransform({ ...parts, pose }, settings, motion),
     faces: Array.from({ length: FACE_SLOT_COUNT }, (_slot, slotIndex) =>

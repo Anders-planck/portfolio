@@ -4,6 +4,8 @@ import type { ProjectColorToken } from '../../entities/project/project-color'
 export interface BlockFace {
   /** Stable across renders and locales. */
   key: string
+  /** The ordinal in the corner; the face's own place when not given. */
+  number?: string
   label: string
   /** The small line opposite the face number (a year, a code). */
   detail: string

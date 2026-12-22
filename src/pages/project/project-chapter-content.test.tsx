@@ -1,15 +1,13 @@
 // @vitest-environment happy-dom
-import { cleanup, screen } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
+import type { ComponentProps } from 'react'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { READY_PROJECT } from '../../entities/project/project.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
-import {
-  AiContent,
-  ArchitectureContent,
-  LimitsContent,
-  ProblemContent,
-} from './project-chapter-content'
+import { AiContent } from './project-ai'
+import { ArchitectureContent } from './project-architecture'
+import { LimitsContent, ProblemContent } from './project-chapter-content'
 import { NextContent } from './project-next-content'
 import { PROJECT_PAGE_COPY } from './project-page-copy'
 
@@ -27,34 +25,87 @@ test('the problem is its copy', async () => {
   ).toBeDefined()
 })
 
+function renderArchitecture(
+  props: Partial<ComponentProps<typeof ArchitectureContent>> = {},
+) {
+  return renderAtPath(
+    <ArchitectureContent
+      project={READY_PROJECT}
+      activeIndex={undefined}
+      onPoint={vi.fn()}
+      {...props}
+    />,
+    '/lavori/expo',
+  )
+}
+
 test('the architecture lists its steps in order, with the note after', async () => {
-  renderAtPath(<ArchitectureContent project={READY_PROJECT} />, '/lavori/expo')
+  renderArchitecture()
 
   const steps = await screen.findAllByRole('listitem')
   expect(steps.map((step) => step.textContent)).toEqual([
-    'Modulo nativo Un modulo per ogni sistema.',
-    '↓API TypeScript Una sola API.',
+    'Modulo nativoUn modulo per ogni sistema.',
+    'API TypeScriptUna sola API.',
   ])
   expect(screen.getByText('Nessun fallback in chiaro.')).toBeDefined()
 })
 
-test('the AI chapter tells the product and the development parts', async () => {
+test('focusing a row points at its layer, as hovering it does', async () => {
+  const onPoint = vi.fn()
+  renderArchitecture({ onPoint })
+  const [first, second] = await screen.findAllByRole('listitem')
+  if (first === undefined || second === undefined) {
+    throw new Error('the architecture lost its rows')
+  }
+
+  fireEvent.focus(second)
+  expect(onPoint).toHaveBeenLastCalledWith(1)
+  fireEvent.blur(second)
+  expect(onPoint).toHaveBeenLastCalledWith(undefined)
+  fireEvent.mouseEnter(first)
+  expect(onPoint).toHaveBeenLastCalledWith(0)
+  expect(first.getAttribute('tabindex')).toBe('0')
+})
+
+test('the AI chapter gives the share, its two figures, and both parts', async () => {
   renderAtPath(
-    <AiContent project={READY_PROJECT} copy={COPY} />,
+    <AiContent project={READY_PROJECT} locale="it" copy={COPY} />,
     '/lavori/expo',
   )
 
-  expect(await screen.findByText('Nessuna AI nel prodotto.')).toBeDefined()
+  expect(await screen.findByText('6%')).toBeDefined()
+  expect(screen.getByText('9 / 157')).toBeDefined()
+  expect(screen.getByText('dei commit con Claude Code')).toBeDefined()
+  expect(screen.getByText('Nessuna AI nel prodotto.')).toBeDefined()
   expect(screen.getByText('Revisione del codice nativo.')).toBeDefined()
 })
 
-test('a reserved project says the product part is not told', async () => {
+test('without both readings there is no percentage and no bar', async () => {
   renderAtPath(
-    <AiContent project={{ ...READY_PROJECT, aiProduct: null }} copy={COPY} />,
+    <AiContent
+      project={{ ...READY_PROJECT, aiShare: null }}
+      locale="it"
+      copy={COPY}
+    />,
     '/lavori/expo',
   )
 
-  expect(await screen.findByText(COPY.aiProductReserved)).toBeDefined()
+  expect(await screen.findByText(COPY.aiInDevelopment)).toBeDefined()
+  expect(screen.queryByText(/%/)).toBeNull()
+})
+
+test('a reserved project tells its method only', async () => {
+  renderAtPath(
+    <AiContent
+      project={{ ...READY_PROJECT, aiProduct: null }}
+      locale="it"
+      copy={COPY}
+    />,
+    '/lavori/expo',
+  )
+
+  expect(await screen.findByText(COPY.aiInDevelopment)).toBeDefined()
+  expect(screen.queryByText(COPY.aiInProduct)).toBeNull()
 })
 
 test('the limits come with what was learned, shown only when written', async () => {
@@ -84,25 +135,22 @@ test('the last chapter opens the next project and goes back to Lavori', async ()
   )
 
   expect(
-    (
-      await screen.findByRole('link', { name: 'Apri Ordini da QR →' })
-    ).getAttribute('href'),
+    (await screen.findByRole('link', { name: COPY.openNext })).getAttribute(
+      'href',
+    ),
   ).toBe('/lavori/pizzeria')
   expect(
-    screen.getByRole('link', { name: /Lavoro precedente: SDK e-receipts/ }),
+    screen.getByRole('link', { name: /Precedente SDK e-receipts/ }),
   ).toBeDefined()
   expect(
     screen.getByRole('link', { name: 'Tutti i lavori' }).getAttribute('href'),
   ).toBe('/lavori')
 })
 
-test('the last box wears the colour the project gives it', async () => {
-  renderAtPath(
-    <ArchitectureContent
-      project={{ ...READY_PROJECT, lastStepColorToken: 'orange' }}
-    />,
-    '/lavori/expo',
-  )
+test('the last row wears the colour the project gives it', async () => {
+  renderArchitecture({
+    project: { ...READY_PROJECT, lastStepColorToken: 'orange' },
+  })
 
   const steps = await screen.findAllByRole('listitem')
 

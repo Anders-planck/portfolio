@@ -9,6 +9,7 @@ import {
   type BlockSettings,
   PERSPECTIVE_CLASSES,
 } from '../../features/block/block-settings'
+import type { BlockLayers } from '../../features/block/layer-stack'
 import type { BlockScene } from '../../features/block/use-block-drive'
 import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -33,6 +34,7 @@ const NAVIGATION_BESIDE_FLOW_CLASSES =
 const NAVIGATION_GAP_CLASSES: Record<BlockArrangement, string> = {
   block: 'immersive:mt-8',
   disassemble: 'immersive:mt-32',
+  layers: 'immersive:mt-8',
   gallery: 'immersive:mt-8 immersive:short:mt-4',
 }
 
@@ -62,6 +64,32 @@ function toStageShiftClasses(
 }
 
 /**
+ * The column of the Block and its navigation. A Block that opens (a project
+ * page's) holds its own perspective and stands closer to its navigation.
+ */
+function toBlockColumnClasses(
+  settings: BlockSettings,
+  isOpenable: boolean,
+): { gapClass: 5 | 8; perspectiveClass: string } {
+  return isOpenable
+    ? { gapClass: 5, perspectiveClass: '' }
+    : {
+        gapClass: 8,
+        perspectiveClass: PERSPECTIVE_CLASSES[settings.perspective],
+      }
+}
+
+/** The words under the chapter navigation: the chapter's, or the Stage's. */
+function StageHint({ chapterHint }: { chapterHint: string | undefined }) {
+  const { immersive } = useMessages()
+  return (
+    <Text size="sm" color="secondary" className="whitespace-nowrap">
+      {chapterHint ?? immersive.stageHint}
+    </Text>
+  )
+}
+
+/**
  * The scene of a Stage: in the immersive layout (CSS, `immersive:`) a layer
  * the height of the viewport that sticks to it, with the Block on a stage
  * the drive moves as a whole, the chapter navigation and hint under the
@@ -83,11 +111,16 @@ export function StageScene({
   onGoToAdjacentChapter,
   isPage = false,
   phone,
+  layers,
 }: {
+  layers?: BlockLayers | undefined
   isPage?: boolean
   /** Where the Block goes, if anywhere, under 1024px. */
   phone: { scene: string; isBlockBare: boolean }
-  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
+  chapters: readonly Pick<
+    StageChapter,
+    'id' | 'eyebrow' | 'indexLabel' | 'hint'
+  >[]
   faces: BlockFaces
   slabs: readonly BlockSlab[]
   blockSettings: BlockSettings
@@ -107,6 +140,10 @@ export function StageScene({
   const isPageClosing = isPage && activeChapterIndex === chapters.length - 1
   const hasHint =
     isPage || isOpening || activeChapterIndex === chapters.length - 1
+  const { gapClass, perspectiveClass } = toBlockColumnClasses(
+    blockSettings,
+    layers !== undefined,
+  )
   return (
     // Out of the flow while immersive, so it can sit anywhere among the
     // chapters in the reading order, and behind them.
@@ -123,10 +160,11 @@ export function StageScene({
         >
           <Stack
             align="center"
-            gap={8}
-            className={`relative ${PERSPECTIVE_CLASSES[blockSettings.perspective]}`}
+            gap={gapClass}
+            className={`relative ${perspectiveClass}`}
           >
             <Block
+              layers={layers}
               cursorLabel={blockCursorLabel}
               openLabel={slabCursorLabel}
               faces={faces}
@@ -149,9 +187,7 @@ export function StageScene({
                 onGoToAdjacentChapter={onGoToAdjacentChapter}
               />
               {hasHint && (
-                <Text size="sm" color="secondary" className="whitespace-nowrap">
-                  {immersive.stageHint}
-                </Text>
+                <StageHint chapterHint={chapters[activeChapterIndex]?.hint} />
               )}
             </Stack>
           </Stack>

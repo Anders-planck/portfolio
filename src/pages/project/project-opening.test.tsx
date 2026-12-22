@@ -23,13 +23,12 @@ function renderOpening(project = READY_PROJECT) {
   )
 }
 
-test('the opening shows the subtitle and the place among the projects', async () => {
+test('the opening shows the subtitle', async () => {
   renderOpening()
 
   expect(
     await screen.findByText('Un modulo Expo con certificato client.'),
   ).toBeDefined()
-  expect(screen.getByText('3 / 9')).toBeDefined()
 })
 
 test('a figure shows its value and when it was checked', async () => {
@@ -58,7 +57,9 @@ test('a reserved project shows no links', async () => {
     links: { repo: null, npm: null, live: null },
   })
 
-  expect(await screen.findByText('3 / 9')).toBeDefined()
+  expect(
+    await screen.findByText('Un modulo Expo con certificato client.'),
+  ).toBeDefined()
   expect(
     screen.queryByRole('navigation', { name: 'Link del progetto' }),
   ).toBeNull()

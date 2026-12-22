@@ -12,8 +12,10 @@ type SceneBlockSettings = ReadyHome['block']
  * (`compact`, leaning back 12 degrees: mockups ProgettoView and Percorso).
  */
 export type BlockSettings = Omit<SceneBlockSettings, 'size' | 'tiltDeg'> & {
-  size: SceneBlockSettings['size'] | 'compact'
+  size: SceneBlockSettings['size'] | 'compact' | 'project'
   tiltDeg: SceneBlockSettings['tiltDeg'] | 12
+  /** A project page: entering another chapter undoes the visitor's turn. */
+  isTurnResetOnChapter?: boolean
 }
 
 /** The mockup's Block (Home, cms-scena), for pages without a scene. */
@@ -38,6 +40,13 @@ export const PAGE_BLOCK_SETTINGS: BlockSettings = {
  * with it (Tailwind's steps, which the theme's `--perspective-*` set): the
  * vanishing point is the middle of that element.
  */
+/** The Block of a project page (mockup ProgettoView). */
+export const PROJECT_BLOCK_SETTINGS: BlockSettings = {
+  ...PAGE_BLOCK_SETTINGS,
+  size: 'project',
+  isTurnResetOnChapter: true,
+}
+
 export const PERSPECTIVE_CLASSES: Record<BlockSettings['perspective'], string> =
   {
     normal: 'perspective-normal',

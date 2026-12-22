@@ -1,11 +1,14 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
-import { type KeyboardEvent, type RefObject, useId } from 'react'
+import { type RefObject, useId } from 'react'
 
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { BlockFaces, BlockSlab } from './block-face'
+import type { BlockFacePress } from './block-face-view'
 import { type BlockSettings, DEFAULT_BLOCK_SETTINGS } from './block-settings'
 import { BlockShape } from './block-shape'
+import type { BlockLayers } from './layer-stack'
+import { OpenableBlock } from './openable-block'
 import { toTurnStepFromKey } from './to-turn-step-from-key'
 import { toTurnStepToFace } from './to-turn-step-to-face'
 import { type BlockScene, useBlockDrive } from './use-block-drive'
@@ -34,14 +37,19 @@ function toCursorWords(
 
 /** The Block's group, which says what dragging it does while it can be. */
 function toGroupProps({
+  isDriven,
   label,
   hintId,
   dragLabel,
 }: {
+  isDriven: boolean
   label: string
   hintId: string
   dragLabel: string | undefined
 }) {
+  if (!isDriven) {
+    return { 'aria-hidden': true }
+  }
   return {
     role: 'group',
     'aria-label': label,
@@ -50,20 +58,59 @@ function toGroupProps({
   }
 }
 
+/** What makes the faces buttons that turn to the front. */
+function toFacePress({
+  frontFaceIndex,
+  turnByFaces,
+  chapterFaceIndex,
+  drag,
+}: {
+  frontFaceIndex: number
+  turnByFaces: (step: number) => void
+  chapterFaceIndex: number | undefined
+  drag: { isEnabled: boolean; label: string }
+}): BlockFacePress {
+  return {
+    frontFaceIndex,
+    cursorLabel: toDragCursorLabel(drag.isEnabled, drag.label),
+    onFaceKeyDown: (event) => {
+      const step = toTurnStepFromKey(event, frontFaceIndex)
+      if (step !== undefined) {
+        event.preventDefault()
+        turnByFaces(step)
+      }
+    },
+    onFacePress: (faceIndex) => {
+      turnByFaces(toTurnStepToFace(frontFaceIndex, faceIndex))
+    },
+    ringedFaceIndex: toRingedFaceIndex(chapterFaceIndex, frontFaceIndex),
+  }
+}
+
+/** The room around the Block: none for the gallery; a project page's is its
+ * mockup's box, which the opened layers fill. */
+function toFrameClasses(
+  isGallery: boolean,
+  isOpenable: boolean,
+  isBareOnPhones: boolean,
+) {
+  if (isGallery) {
+    return 'p-0'
+  }
+  if (isOpenable) {
+    return 'px-16 pt-12'
+  }
+  return isBareOnPhones ? 'lg:px-20 lg:pt-12' : 'px-20 pt-12'
+}
+
 /** The chapter's face is ringed only while it is the one at the front. */
 function toRingedFaceIndex(chapter: number | undefined, front: number) {
   return chapter === front ? chapter : undefined
 }
 
-/** The room around the Block that also takes a drag. */
-function toHitAreaClasses(isGallery: boolean, isBareOnPhones: boolean) {
-  if (isGallery) {
-    return 'p-0'
-  }
-  return isBareOnPhones ? 'lg:px-20 lg:pt-12' : 'px-20 pt-12'
-}
-
 interface BlockProps {
+  /** What a project page's Block opens into, while its chapter asks. */
+  layers?: BlockLayers | undefined
   /** The face that stands for the chapter being read, ringed at the front. */
   chapterFaceIndex?: number | undefined
   /** No room around the Block under 1024px (mockup HomeMobile). */
@@ -101,8 +148,10 @@ export function Block({
   isBareOnPhones = false,
   cursorLabel,
   openLabel,
+  layers,
 }: BlockProps) {
   const { immersive } = useMessages()
+  const isDriven = scene !== undefined
   const hintId = useId()
   const words = toCursorWords(immersive, { cursorLabel, openLabel })
   const {
@@ -112,70 +161,66 @@ export function Block({
     arrangement,
     turnByFaces,
     hoverSlab,
+    stackRef,
+    setLayerElement,
     setFaceElement,
     setCapElement,
-  } = useBlockDrive(scene, settings, stageRef)
-  const isDriven = scene !== undefined
+  } = useBlockDrive(scene, settings, {
+    stageRef,
+    activeLayerIndex: layers?.activeIndex,
+  })
   const isGallery = isDriven && arrangement === 'gallery'
-
-  const turnFromKeyboard = (event: KeyboardEvent) => {
-    const step = toTurnStepFromKey(event, frontFaceIndex)
-    if (step !== undefined) {
-      event.preventDefault()
-      turnByFaces(step)
-    }
-  }
   const groupProps = toGroupProps({
+    isDriven,
     label: immersive.blockLabel,
     hintId,
     dragLabel: settings.drag.isEnabled && !isGallery ? words.drag : undefined,
   })
-
   return (
     <>
       <Stack
         ref={dragAreaRef}
-        {...(isDriven ? groupProps : { 'aria-hidden': true })}
+        {...groupProps}
         align="center"
-        className={`touch-pan-y select-none transform-3d ${toHitAreaClasses(isGallery, isBareOnPhones)} data-cursor:cursor-grab`}
+        className={`touch-pan-y select-none transform-3d ${toFrameClasses(isGallery, layers !== undefined, isBareOnPhones)} data-cursor:cursor-grab`}
       >
-        <BlockShape
-          faces={faces}
-          size={settings.size}
-          tiltDeg={settings.tiltDeg}
-          blockRef={blockRef}
-          openLabel={words.open}
-          facePress={
-            isDriven && !isGallery
-              ? {
-                  frontFaceIndex,
-                  onFacePress: (faceIndex) => {
-                    turnByFaces(toTurnStepToFace(frontFaceIndex, faceIndex))
-                  },
-                  onFaceKeyDown: turnFromKeyboard,
-                  ringedFaceIndex: toRingedFaceIndex(
-                    chapterFaceIndex,
+        <OpenableBlock
+          layers={layers}
+          isOpen={arrangement === 'layers'}
+          driven={isDriven ? { stackRef, setLayerElement } : undefined}
+        >
+          <BlockShape
+            faces={faces}
+            size={settings.size}
+            tiltDeg={settings.tiltDeg}
+            blockRef={blockRef}
+            openLabel={words.open}
+            facePress={
+              isDriven && !isGallery
+                ? toFacePress({
                     frontFaceIndex,
-                  ),
-                  cursorLabel: toDragCursorLabel(
-                    settings.drag.isEnabled,
-                    words.drag,
-                  ),
-                }
-              : undefined
-          }
-          driven={
-            isDriven
-              ? {
-                  arrangement,
-                  slabs,
-                  setFaceElement,
-                  setCapElement,
-                  onSlabHover: hoverSlab,
-                }
-              : undefined
-          }
-        />
+                    turnByFaces,
+                    chapterFaceIndex,
+                    drag: {
+                      isEnabled: settings.drag.isEnabled,
+                      label: words.drag,
+                    },
+                  })
+                : undefined
+            }
+            driven={
+              isDriven
+                ? {
+                    arrangement,
+                    slabs,
+                    setFaceElement,
+                    setCapElement,
+                    onSlabHover: hoverSlab,
+                  }
+                : undefined
+            }
+          />
+        </OpenableBlock>
       </Stack>
       {isDriven && (
         <VisuallyHidden id={hintId}>

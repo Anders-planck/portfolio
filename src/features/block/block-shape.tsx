@@ -31,6 +31,12 @@ const SIZE_CLASSES: Record<
     cap: 'top-12 h-44',
     capDepth: 'translate-z-34',
   },
+  project: {
+    block: 'h-80 w-52',
+    face: 'translate-z-26',
+    cap: 'top-14 h-52',
+    capDepth: 'translate-z-40',
+  },
   small: {
     block: 'h-64 w-40',
     face: 'translate-z-20',

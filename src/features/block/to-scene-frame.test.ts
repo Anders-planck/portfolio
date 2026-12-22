@@ -15,6 +15,7 @@ const REST: SceneMotion = {
   pointer: undefined,
   hasBeenTurned: false,
   hoveredSlabIndex: undefined,
+  hoveredLayerIndex: undefined,
 }
 
 function createChapters(poses: PosedChapter['blockPose'][]): PosedChapter[] {

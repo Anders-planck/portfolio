@@ -5,9 +5,14 @@ import type { ReadyHome } from '../../entities/home/home-query-options'
  * its turn starts, how far it turns while the chapter scrolls, its size, where
  * the stage sits and how its parts are arranged.
  */
-export type BlockPose = ReadyHome['chapters'][number]['blockPose']
+type ScenePose = ReadyHome['chapters'][number]['blockPose']
 
-export type BlockArrangement = BlockPose['arrangement']
+/** The scene's arrangements, and the layers only a project page opens into. */
+export type BlockArrangement = ScenePose['arrangement'] | 'layers'
+
+export type BlockPose = Omit<ScenePose, 'arrangement'> & {
+  arrangement: BlockArrangement
+}
 
 /** The Block's rest turn: a little away from square, so its side shows. */
 export const BLOCK_REST_YAW_DEG = 20

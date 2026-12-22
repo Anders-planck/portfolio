@@ -57,6 +57,8 @@ function startDrive() {
       stage,
       readFaces: () => [face],
       readCaps: () => [],
+      readStack: () => null,
+      readLayers: () => [],
     },
     {
       readProgress: () => progress,

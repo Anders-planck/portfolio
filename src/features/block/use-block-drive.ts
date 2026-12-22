@@ -4,6 +4,7 @@ import type { BlockArrangement } from './block-pose'
 import type { BlockSettings } from './block-settings'
 import { type BlockDrive, driveBlock } from './drive-block'
 import type { PosedChapter } from './to-scene-frame'
+import { useBlockElements } from './use-block-elements'
 
 /** What drives a Block: the scroll, the chapters' poses and the scene's settings. */
 export interface BlockScene {
@@ -27,12 +28,23 @@ export interface BlockScene {
 export function useBlockDrive(
   scene: BlockScene | undefined,
   settings: BlockSettings,
-  stageRef: RefObject<HTMLElement | null>,
+  {
+    stageRef,
+    activeLayerIndex,
+  }: {
+    stageRef: RefObject<HTMLElement | null>
+    activeLayerIndex: number | undefined
+  },
 ) {
-  const dragAreaRef = useRef<HTMLElement>(null)
-  const blockRef = useRef<HTMLElement>(null)
-  const faceElementsRef = useRef<(HTMLElement | null)[]>([])
-  const capElementsRef = useRef<(HTMLElement | null)[]>([])
+  const {
+    dragAreaRef,
+    blockRef,
+    stackRef,
+    readers,
+    setFaceElement,
+    setCapElement,
+    setLayerElement,
+  } = useBlockElements()
   const driveRef = useRef<BlockDrive>(undefined)
   const settingsRef = useRef(settings)
   const chaptersRef = useRef(scene?.chapters ?? [])
@@ -62,13 +74,7 @@ export function useBlockDrive(
       return undefined
     }
     const drive = driveBlock(
-      {
-        dragArea,
-        block,
-        stage,
-        readFaces: () => faceElementsRef.current,
-        readCaps: () => capElementsRef.current,
-      },
+      { dragArea, block, stage, ...readers },
       {
         readProgress,
         readChapters: () => chaptersRef.current,
@@ -90,7 +96,7 @@ export function useBlockDrive(
       drive.stop()
       driveRef.current = undefined
     }
-  }, [readProgress, stageRef])
+  }, [readProgress, stageRef, dragAreaRef, blockRef, readers])
 
   const turnByFaces = useCallback((step: number) => {
     driveRef.current?.turnByFaces(step)
@@ -98,18 +104,10 @@ export function useBlockDrive(
   const hoverSlab = useCallback((slabIndex: number | undefined) => {
     driveRef.current?.hoverSlab(slabIndex)
   }, [])
-  const setFaceElement = useCallback(
-    (slotIndex: number) => (element: HTMLElement | null) => {
-      faceElementsRef.current[slotIndex] = element
-    },
-    [],
-  )
-  const setCapElement = useCallback(
-    (capIndex: number) => (element: HTMLElement | null) => {
-      capElementsRef.current[capIndex] = element
-    },
-    [],
-  )
+  // The layer pointed at in the list beside the Block, or on the Block.
+  useEffect(() => {
+    driveRef.current?.hoverLayer(activeLayerIndex)
+  }, [activeLayerIndex])
 
   return {
     dragAreaRef,
@@ -118,6 +116,8 @@ export function useBlockDrive(
     arrangement,
     turnByFaces,
     hoverSlab,
+    stackRef,
+    setLayerElement,
     setFaceElement,
     setCapElement,
   }

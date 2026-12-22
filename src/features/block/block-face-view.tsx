@@ -106,7 +106,7 @@ export function StillFace({
 }) {
   const content = (
     <FaceContent
-      number={toFaceNumber(faceIndex)}
+      number={face.number ?? toFaceNumber(faceIndex)}
       year={face.detail}
       detail=""
       title={face.label}
