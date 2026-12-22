@@ -4,6 +4,7 @@ import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
 import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame } from './visual/mockup-page'
+import { readLiveFacts, writeNoteDifferences } from './visual/note-differences'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
@@ -12,59 +13,17 @@ import {
 
 test.beforeAll(publishSeedNote)
 
-/** What the page reads from data rather than from the mockup. */
-async function readLiveFacts(page: Page) {
-  const row = page.getByRole('main').getByRole('listitem').first()
-  const date = await row.locator('> *').first().innerText()
-  const meta = await row.getByText(/ · \d+ min$/).innerText()
-  return { date, meta }
-}
-
-/**
- * The differences from mockup Note: only published notes and their counts
- * (resolution 12), one line height (resolution 11), no design footnote, and the
- * date and reading time of the note as published.
- */
-function writeNoteDifferences(
-  facts: { date: string; meta: string },
+function writeDesktopDifferences(
+  facts: Parameters<typeof writeNoteDifferences>[0],
   isFiltered: boolean,
 ) {
   return async (mockup: Page) => {
     await applyThemeLineHeight(mockup)
-    await mockup.evaluate(
-      ({ date, meta, filtered }) => {
-        const one = (selector: string) => {
-          const found = document.querySelector<HTMLElement>(selector)
-          if (found === null) {
-            throw new Error(`the mockup has no ${selector}`)
-          }
-          return found
-        }
-        document
-          .querySelectorAll(
-            'ol > li ~ li, ol + p, [role="group"] button:nth-child(n + 3)',
-          )
-          .forEach((extra) => {
-            extra.remove()
-          })
-        const all = one('[role="group"] button:nth-child(1)')
-        const ai = one('[role="group"] button:nth-child(2)')
-        all.textContent = 'Tutte · 1'
-        ai.textContent = 'AI · 1'
-        if (filtered) {
-          const selected = all.style.cssText
-          all.style.cssText = ai.style.cssText
-          ai.style.cssText = selected
-        }
-        one('ol > li > :first-child').textContent = date
-        one('ol > li > :last-child > :last-child').textContent = meta
-      },
-      { date: facts.date, meta: facts.meta, filtered: isFiltered },
-    )
+    await writeNoteDifferences(facts, isFiltered)(mockup)
   }
 }
 
-/** The site footer stays (decided); the mockup draws none. */
+/** What the page reads from data rather than from the mockup. */
 async function readFooterMask(page: Page) {
   const box = await page.getByRole('contentinfo').boundingBox()
   const top = Math.min(Math.floor(box?.y ?? VIEWPORT.height), VIEWPORT.height)
@@ -98,7 +57,7 @@ for (const state of [
       label: `note-${state.name}`,
       mockup: {
         name: 'Note',
-        prepare: writeNoteDifferences(
+        prepare: writeDesktopDifferences(
           await readLiveFacts(page),
           state.chip !== undefined,
         ),

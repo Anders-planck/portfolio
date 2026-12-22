@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
 import { applyCopyDifferences } from './mockup-differences'
+import { readLiveFacts, writeNoteDifferences } from './note-differences'
 
 /**
  * HomeMobile's words that differ from the live Home: the texts are the
@@ -83,4 +84,39 @@ export async function writePercorsoMobileDifferences(mockup: Page, page: Page) {
       ),
     ],
   ])
+}
+
+/** NoteMobile draws the same list as mockup Note, with the same differences. */
+export async function writeNoteMobileDifferences(mockup: Page, page: Page) {
+  await writeNoteDifferences(await readLiveFacts(page), false)(mockup)
+}
+
+/**
+ * NotaMobile's differences, as the desktop board's (`nota-fidelity.spec.ts`):
+ * "360" in words (ADR 0004); no link to an unpublished note (resolution 12);
+ * no translation published by the seed; the date and reading time of the note
+ * as published.
+ */
+export async function writeNotaMobileDifferences(mockup: Page, page: Page) {
+  const meta = page.getByRole('article').locator('> *').first()
+  const [date, , time] = await meta.locator('> *').allInnerTexts()
+  await mockup.evaluate(
+    ({ date, time }) => {
+      const meta = document.querySelector('article > span')
+      meta?.children[0]?.replaceChildren(date)
+      meta?.children[2]?.replaceChildren(time)
+      Array.from(meta?.children ?? [])
+        .slice(5)
+        .forEach((extra) => {
+          extra.remove()
+        })
+      document.querySelector('article footer')?.remove()
+    },
+    { date: date ?? '', time: time ?? '' },
+  )
+  const paragraph = mockup.locator('#perche + p')
+  await paragraph.evaluate((element) => {
+    element.textContent =
+      element.textContent?.replace('360', 'trecentosessanta') ?? ''
+  })
 }
