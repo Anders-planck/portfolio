@@ -8,9 +8,9 @@ import {
   AiContent,
   ArchitectureContent,
   LimitsContent,
-  NextContent,
   ProblemContent,
 } from './project-chapter-content'
+import { NextContent } from './project-next-content'
 import { PROJECT_PAGE_COPY } from './project-page-copy'
 
 afterEach(cleanup)
@@ -32,8 +32,8 @@ test('the architecture lists its steps in order, with the note after', async () 
 
   const steps = await screen.findAllByRole('listitem')
   expect(steps.map((step) => step.textContent)).toEqual([
-    'Modulo nativoUn modulo per ogni sistema.',
-    'API TypeScriptUna sola API.',
+    'Modulo nativo Un modulo per ogni sistema.',
+    '↓API TypeScript Una sola API.',
   ])
   expect(screen.getByText('Nessun fallback in chiaro.')).toBeDefined()
 })

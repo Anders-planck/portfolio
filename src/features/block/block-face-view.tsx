@@ -25,6 +25,8 @@ export interface BlockFacePress {
   onFaceKeyDown: (event: KeyboardEvent) => void
   /** What the cursor ring says over a face (the Block's drag label), if dragging works. */
   cursorLabel: string | undefined
+  /** The face whose chapter is being read (pages), ringed at the front. */
+  ringedFaceIndex?: number | undefined
 }
 
 function FaceContent({
@@ -34,6 +36,7 @@ function FaceContent({
   title,
   color,
   isShowingDetail,
+  look = 'scene',
 }: {
   number: string
   year: string
@@ -41,20 +44,26 @@ function FaceContent({
   title: string
   color: string
   isShowingDetail: boolean
+  look?: FaceLook
 }) {
   const detailOpacity = isShowingDetail ? 'opacity-80' : 'opacity-0'
   return (
     <Stack
       justify="between"
-      padding={6}
-      className={`size-full rounded-xs border border-border text-start ${color}`}
+      padding={look === 'scene' ? 6 : 5}
+      className={`size-full rounded-xs border border-border text-start transition-shadow duration-(--duration-medium) ease-(--ease-move) ${color} ${look === 'ringed' ? 'ring-3 ring-accent-bg' : ''}`}
     >
       <Stack direction="horizontal" justify="between">
         {/* A bare ordinal, the same in every locale: no copy to translate. */}
         <Text type="code" size="sm" color="inherit">
           {number}
         </Text>
-        <Text type="code" size="sm" color="inherit" className={detailOpacity}>
+        <Text
+          type="code"
+          size="sm"
+          color="inherit"
+          className={look === 'scene' ? detailOpacity : ''}
+        >
           {year}
         </Text>
       </Stack>
@@ -72,7 +81,7 @@ function FaceContent({
           size="xl"
           weight="bold"
           color="inherit"
-          className="leading-face-label"
+          className={`leading-face-label ${look === 'scene' ? '' : 'break-normal'}`}
         >
           {title}
         </Text>
@@ -80,6 +89,9 @@ function FaceContent({
     </Stack>
   )
 }
+
+/** A scene's face, a page's, or a page's ringed while its chapter is read. */
+type FaceLook = 'scene' | 'page' | 'ringed'
 
 export function StillFace({
   face,
@@ -100,6 +112,13 @@ export function StillFace({
       title={face.label}
       color={PROJECT_COLOR_CLASSES[face.colorToken]}
       isShowingDetail={false}
+      look={
+        face.isDetailShown !== true
+          ? 'scene'
+          : faceIndex === facePress?.ringedFaceIndex
+            ? 'ringed'
+            : 'page'
+      }
     />
   )
   if (facePress === undefined) {

@@ -64,6 +64,7 @@ export function readMockupParts(source: string): MockupParts {
 export function createMockupComponent(
   componentSource: string,
   state: Record<string, unknown>,
+  props: Record<string, unknown> = {},
 ): MockupComponent {
   class DCLogic {
     props: object
@@ -78,7 +79,7 @@ export function createMockupComponent(
   const build = runInNewContext(
     `(DCLogic) => {\n${componentSource}\nreturn Component\n}`,
   ) as (base: typeof DCLogic) => MockupComponentClass
-  const component = new (build(DCLogic))({})
+  const component = new (build(DCLogic))(props)
   Object.assign(component.state, state)
   return component
 }
@@ -192,8 +193,13 @@ export function expandTemplate(markup: string, scope: Scope): string {
 export function renderMockupFrame(
   source: string,
   state: Record<string, unknown>,
+  props?: Record<string, unknown>,
 ): { styles: string; body: string } {
   const { styles, template, componentSource } = readMockupParts(source)
-  const values = createMockupComponent(componentSource, state).renderVals()
+  const values = createMockupComponent(
+    componentSource,
+    state,
+    props,
+  ).renderVals()
   return { styles, body: expandTemplate(template.replace(HELMET, ''), values) }
 }

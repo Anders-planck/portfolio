@@ -4,12 +4,13 @@ import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { Stack } from '@astryxdesign/core/Stack'
 import { useMemo } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type {
   ProjectView,
   ReadyProject,
 } from '../../entities/project/project-query-options'
-import { toHeldBlockPose } from '../../features/block/block-pose'
+import { toPageBlockPoses } from '../../features/block/to-page-block-poses'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -19,29 +20,18 @@ import {
   AiContent,
   ArchitectureContent,
   LimitsContent,
-  NextContent,
   ProblemContent,
 } from './project-chapter-content'
-import { ProjectOpening } from './project-opening'
+import { NextContent } from './project-next-content'
+import { ProjectOpening, ProjectTag } from './project-opening'
 import { PROJECT_PAGE_COPY, type ProjectPageCopy } from './project-page-copy'
 import {
   toBlockFacesFromProject,
   toFaceCodeFromTitle,
 } from './to-block-faces-from-project'
 
-/**
- * How each chapter holds the Block: the face of the chapter turns to the
- * front (face n at -90n degrees), the opening shows the first face, the
- * closing chapter steps the Block back.
- */
-const CHAPTER_POSES = [
-  { yawDeg: 0, scale: 1 },
-  { yawDeg: 0, scale: 1 },
-  { yawDeg: -90, scale: 1 },
-  { yawDeg: -180, scale: 1 },
-  { yawDeg: -270, scale: 1 },
-  { yawDeg: -270, scale: 0.72 },
-] as const
+/** One face per chapter between the opening and the close. */
+const BLOCK_POSES = toPageBlockPoses([0, 1, 2, 3])
 
 function toChapters({
   project,
@@ -54,54 +44,71 @@ function toChapters({
   copy: ProjectPageCopy
   toText: ReturnType<typeof usePlainText>
 }): StageChapter[] {
-  const [opening, problem, architecture, ai, limits, next] = CHAPTER_POSES
+  const [problem, architecture, ai, limits] = BLOCK_POSES.chapters
+  if (!problem || !architecture || !ai || !limits) {
+    return []
+  }
+  const eyebrow = (chapterNumber: number, name: string) =>
+    `${toChapterNumber(chapterNumber)} · ${name}`
   return [
     {
       id: 'apertura',
       eyebrow: copy.chapters.opening,
+      preface: <ProjectTag project={project} locale={locale} copy={copy} />,
+      headingSize: 'large',
       title: toText(project.title),
       scrollShare: 1,
-      blockPose: toHeldBlockPose(opening),
+      blockPose: BLOCK_POSES.opening,
       content: <ProjectOpening project={project} locale={locale} copy={copy} />,
     },
     {
       id: 'problema',
       eyebrow: copy.chapters.problem,
+      eyebrowText: eyebrow(1, copy.eyebrows.problem),
+      headingSize: 'small',
       title: toText(project.problemTitle),
       scrollShare: 1,
-      blockPose: toHeldBlockPose(problem),
+      blockPose: problem,
       content: <ProblemContent project={project} />,
     },
     {
       id: 'architettura',
       eyebrow: copy.chapters.architecture,
+      eyebrowText: eyebrow(2, copy.eyebrows.architecture),
+      headingSize: 'small',
       title: copy.headings.architecture,
       scrollShare: 1,
-      blockPose: toHeldBlockPose(architecture),
+      blockPose: architecture,
       content: <ArchitectureContent project={project} />,
     },
     {
       id: 'ai',
       eyebrow: copy.chapters.ai,
+      eyebrowText: eyebrow(3, copy.eyebrows.ai),
+      headingSize: 'small',
       title: copy.headings.ai,
       scrollShare: 1,
-      blockPose: toHeldBlockPose(ai),
+      blockPose: ai,
       content: <AiContent project={project} copy={copy} />,
     },
     {
       id: 'limiti',
       eyebrow: copy.chapters.limits,
+      eyebrowText: eyebrow(4, copy.eyebrows.limits),
+      headingSize: 'small',
       title: copy.headings.limits,
       scrollShare: 1,
-      blockPose: toHeldBlockPose(limits),
+      blockPose: limits,
       content: <LimitsContent project={project} copy={copy} />,
     },
     {
       id: 'prossimo',
       eyebrow: copy.chapters.next,
+      eyebrowText: eyebrow(5, copy.eyebrows.next),
+      headingSize: 'large',
       title: project.next === null ? copy.allWork : toText(project.next.title),
       scrollShare: 1,
-      blockPose: toHeldBlockPose(next),
+      blockPose: BLOCK_POSES.closing,
       content: <NextContent project={project} locale={locale} copy={copy} />,
     },
   ]
@@ -151,17 +158,20 @@ export function ProjectStage({
     colorToken: project.colorToken,
   })
   return (
-    <Stack gap={4} paddingInline={8}>
-      <Breadcrumbs label={copy.breadcrumbLabel}>
-        <BreadcrumbItem href={toPathnameInLocale('/lavori', locale)}>
-          {projects.title}
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrent>{toText(project.title)}</BreadcrumbItem>
-      </Breadcrumbs>
+    <Stack gap={0} className="px-8 immersive:px-0">
+      {/* Under the header without pushing the Stage down (resolution 1). */}
+      <Stack className="z-10 py-2 immersive:sticky immersive:top-header immersive:h-0 immersive:py-0 immersive:pl-24">
+        <Breadcrumbs label={copy.breadcrumbLabel}>
+          <BreadcrumbItem href={toPathnameInLocale('/lavori', locale)}>
+            {projects.title}
+          </BreadcrumbItem>
+          <BreadcrumbItem isCurrent>{toText(project.title)}</BreadcrumbItem>
+        </Breadcrumbs>
+      </Stack>
       {project.fallbackLocale !== null && (
         <TranslationFallbackNotice shownLocale={project.fallbackLocale} />
       )}
-      <Stage chapters={chapters} faces={faces} />
+      <Stage chapters={chapters} faces={faces} isPage />
     </Stack>
   )
 }

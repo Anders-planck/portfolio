@@ -10,6 +10,7 @@ export const BLOCK_SIZES_REM: Record<
   BlockSettings['size'],
   { widthRem: number; heightRem: number }
 > = {
+  compact: { widthRem: 11, heightRem: 17 },
   small: { widthRem: 10, heightRem: 16 },
   medium: { widthRem: 12, heightRem: 20 },
   large: { widthRem: 14, heightRem: 24 },

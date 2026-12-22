@@ -48,10 +48,23 @@ export async function openMockupFrame(
   page: Page,
   name: string,
   scrollProgress: number,
+  frame: {
+    /** Other state keys of the mockup's component (filter, hover, lang…). */
+    state?: Record<string, unknown>
+    /** The props the mockup is imported with (`slug`). */
+    props?: Record<string, unknown>
+  } = {},
 ): Promise<void> {
   // The mockup component's own state key for the scroll progress is `p`.
-  const state = Object.fromEntries([['p', scrollProgress]])
-  const { styles, body } = renderMockupFrame(readMockupSource(name), state)
+  const state = {
+    ...Object.fromEntries([['p', scrollProgress]]),
+    ...frame.state,
+  }
+  const { styles, body } = renderMockupFrame(
+    readMockupSource(name),
+    state,
+    frame.props,
+  )
   const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONTS_PATH}">${styles}<style>${TEXT_SMOOTHING_CSS}${FREEZE_MOTION_CSS}</style></head><body>${body}</body></html>`
   await page.route(`**${FRAME_PATH}`, (route) =>
     route.fulfill({ contentType: 'text/html', body: html }),

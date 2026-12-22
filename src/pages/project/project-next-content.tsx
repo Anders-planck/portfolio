@@ -1,0 +1,72 @@
+import { Link } from '@astryxdesign/core/Link'
+import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+
+import { usePlainText } from '../../entities/metric/use-plain-text'
+import type { ReadyProject } from '../../entities/project/project-query-options'
+import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
+import { ChapterCall } from '../../widgets/stage/chapter-call'
+import { CHAPTER_FADE_CLASSES } from '../../widgets/stage/chapter-entrance'
+import type { ProjectPageCopy } from './project-page-copy'
+
+/** The closing chapter under the next project's title. */
+export function NextContent({
+  project,
+  locale,
+  copy,
+}: {
+  project: ReadyProject
+  locale: Locale
+  copy: ProjectPageCopy
+}) {
+  const toText = usePlainText()
+  const { previous, next } = project
+  return (
+    <>
+      {next !== null && (
+        <Text
+          as="p"
+          size="lg"
+          color="secondary"
+          display="block"
+          className={`mt-5 ${CHAPTER_FADE_CLASSES}`}
+        >
+          {toText(next.subtitle)}
+        </Text>
+      )}
+      <Stack
+        direction="horizontal"
+        align="center"
+        gap={4}
+        className="mt-8 flex-wrap"
+      >
+        {next !== null && (
+          <ChapterCall
+            href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
+            label={copy.openNext(toText(next.title))}
+            cursorLabel={copy.cursorOpen}
+          />
+        )}
+        <Link
+          href={toPathnameInLocale('/lavori', locale)}
+          color="inherit"
+          hasUnderline
+          className={CHAPTER_FADE_CLASSES}
+        >
+          <Text weight="semibold">{copy.allWork}</Text>
+        </Link>
+      </Stack>
+      {previous !== null && (
+        <Link
+          href={toPathnameInLocale(`/lavori/${previous.key}`, locale)}
+          color="secondary"
+          className={`mt-4 ${CHAPTER_FADE_CLASSES}`}
+        >
+          <Text size="sm" color="inherit">
+            {`${copy.previousProject}: ${toText(previous.title)}`}
+          </Text>
+        </Link>
+      )}
+    </>
+  )
+}

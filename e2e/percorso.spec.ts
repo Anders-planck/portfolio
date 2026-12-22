@@ -15,9 +15,9 @@ import { waitForEntrances } from './stillness.fixture'
 
 const TITLE = 'Da Ferrara, un passo alla volta.'
 const STEP_TITLES = [
-  'Triennale e magistrale · Unife',
-  'Full Stack Developer · A-Cube',
   'Software Engineer · Madisoft',
+  'Full Stack Developer · A-Cube',
+  'Triennale e magistrale · Unife',
   'Fuori orario: progetti miei',
 ]
 
@@ -53,7 +53,7 @@ test('the immersive layout turns the Block to a step’s face, with no axe viola
   expect(results.violations).toEqual([])
 })
 
-test('a narrow screen gets the linear timeline, oldest step first, with no axe violations', async ({
+test('a narrow screen gets the linear timeline, steps in face order, with no axe violations', async ({
   page,
 }) => {
   await page.setViewportSize(NARROW)
@@ -66,8 +66,8 @@ test('a narrow screen gets the linear timeline, oldest step first, with no axe v
   const headings = await page
     .getByRole('heading', { level: 2 })
     .allTextContents()
-  // The steps run from the oldest to the newest whatever face each sits on
-  // (Unife on face 3 comes before Madisoft on face 1), then the close.
+  // The steps run as their faces come round the Block (mockup Percorso),
+  // then the close.
   expect(headings.slice(0, 4)).toEqual([
     STEP_TITLES[0],
     STEP_TITLES[1],

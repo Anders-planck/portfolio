@@ -25,6 +25,12 @@ const SIZE_CLASSES: Record<
   BlockSettings['size'],
   { block: string; face: string; cap: string; capDepth: string }
 > = {
+  compact: {
+    block: 'h-68 w-44',
+    face: 'translate-z-22',
+    cap: 'top-12 h-44',
+    capDepth: 'translate-z-34',
+  },
   small: {
     block: 'h-64 w-40',
     face: 'translate-z-20',
@@ -48,6 +54,7 @@ const SIZE_CLASSES: Record<
 const TILT_CLASSES: Record<BlockSettings['tiltDeg'], string> = {
   0: 'rotate-x-0',
   7: '-rotate-x-7',
+  12: '-rotate-x-12',
   14: '-rotate-x-14',
   21: '-rotate-x-21',
   28: '-rotate-x-28',
@@ -121,7 +128,6 @@ export function BlockShape({
   blockRef?: Ref<HTMLElement>
   facePress?: BlockFacePress | undefined
   driven?: BlockDrivenParts | undefined
-  /** The cursor label over a gallery slab. */
   openLabel?: string
 }) {
   const sizeClasses = SIZE_CLASSES[size]

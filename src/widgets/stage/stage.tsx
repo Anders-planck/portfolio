@@ -5,6 +5,7 @@ import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
 import {
   type BlockSettings,
   DEFAULT_BLOCK_SETTINGS,
+  PAGE_BLOCK_SETTINGS,
 } from '../../features/block/block-settings'
 import { ChapterSection } from './chapter-section'
 import { keepReadingPosition } from './keep-reading-position'
@@ -32,8 +33,14 @@ export function Stage({
   chapters,
   faces,
   slabs = [],
-  blockSettings = DEFAULT_BLOCK_SETTINGS,
+  isPage = false,
+  blockSettings = isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS,
 }: {
+  /**
+   * Percorso and a project page: a face per chapter after the opening (ringed
+   * while read), the hint in every chapter, and their mockups' column.
+   */
+  isPage?: boolean
   chapters: readonly StageChapter[]
   faces: BlockFaces
   /** The gallery's slabs, for a Stage with a `gallery` chapter. */
@@ -74,6 +81,7 @@ export function Stage({
         faces={faces}
         slabs={slabs}
         blockSettings={blockSettings}
+        isPage={isPage}
         activeChapterIndex={activeChapterIndex}
         arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
         scene={scene}
@@ -91,6 +99,7 @@ export function Stage({
             key={chapter.id}
             chapter={chapter}
             chapterIndex={chapterIndex}
+            isPage={isPage}
             isActive={chapterIndex === activeChapterIndex}
             lengthInViewports={
               (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +

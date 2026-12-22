@@ -18,6 +18,11 @@ function toDragCursorLabel(
   return isDragEnabled ? label : undefined
 }
 
+/** The chapter's face is ringed only while it is the one at the front. */
+function toRingedFaceIndex(chapter: number | undefined, front: number) {
+  return chapter === front ? chapter : undefined
+}
+
 /**
  * The Block. Given a `scene` it moves (immersive layout): the scroll drives
  * it through the chapters' poses, it leans toward the pointer, a drag turns
@@ -36,7 +41,10 @@ export function Block({
   scene,
   stageRef,
   settings = DEFAULT_BLOCK_SETTINGS,
+  chapterFaceIndex,
 }: {
+  /** The face that stands for the chapter being read, ringed at the front. */
+  chapterFaceIndex?: number | undefined
   faces: BlockFaces
   slabs?: readonly BlockSlab[]
   scene?: BlockScene | undefined
@@ -97,6 +105,10 @@ export function Block({
                     turnByFaces(toTurnStepToFace(frontFaceIndex, faceIndex))
                   },
                   onFaceKeyDown: turnFromKeyboard,
+                  ringedFaceIndex: toRingedFaceIndex(
+                    chapterFaceIndex,
+                    frontFaceIndex,
+                  ),
                   cursorLabel: toDragCursorLabel(
                     settings.drag.isEnabled,
                     immersive.blockCursorLabel,

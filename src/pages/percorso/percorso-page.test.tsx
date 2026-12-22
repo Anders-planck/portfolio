@@ -33,7 +33,7 @@ test('Percorso reads the locale of its address', async () => {
   renderAtPath(<PercorsoPage />, '/en/percorso', queryClient)
 
   expect(
-    (await screen.findByRole('link', { name: 'See the work' })).getAttribute(
+    (await screen.findByRole('link', { name: 'See the work →' })).getAttribute(
       'href',
     ),
   ).toBe('/en/lavori')

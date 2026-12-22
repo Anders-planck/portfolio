@@ -29,9 +29,8 @@ export const FRONT_BLOCK_POSE: BlockPose = {
 export const HELD_STAGE_OFFSET_REM = 16
 
 /**
- * A pose a chapter holds while it is read, without turning during it: how
- * pages that give each chapter one turn and one size (Percorso, a project)
- * say it. The Block sits on the right, beside the chapter text.
+ * A pose a chapter holds while it is read, without turning during it (the
+ * engine demo). The Block sits on the right, beside the chapter text.
  */
 export function toHeldBlockPose({
   yawDeg,

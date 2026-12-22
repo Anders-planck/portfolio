@@ -7,6 +7,8 @@ export interface BlockFace {
   label: string
   /** The small line opposite the face number (a year, a code). */
   detail: string
+  /** The line shows on the still face (Percorso, a project), not only on a slab. */
+  isDetailShown?: boolean
   /** The colour the face wears: its project's (`projects.colorToken`). */
   colorToken: ProjectColorToken
 }

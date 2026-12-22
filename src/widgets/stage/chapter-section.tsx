@@ -21,17 +21,34 @@ const LINE_DELAY_CLASSES = [
   'entrance-delay-140',
 ] as const
 
-function HeadingLines({ title }: { title: string }) {
+function HeadingLines({
+  title,
+  delayedLines,
+}: {
+  title: string
+  /** Lines that rise before the first one (a step's year). */
+  delayedLines: number
+}) {
   return title.split('\n').map((line, lineIndex) => (
     <Stack key={line} as="span" className="line-clip">
       <Stack
         as="span"
-        className={`block immersive:group-data-[active=true]:animate-rise ${LINE_DELAY_CLASSES[Math.min(lineIndex, LINE_DELAY_CLASSES.length - 1)] ?? ''}`}
+        className={`block immersive:group-data-[active=true]:animate-rise ${LINE_DELAY_CLASSES[Math.min(lineIndex + delayedLines, LINE_DELAY_CLASSES.length - 1)] ?? ''}`}
       >
         {line}
       </Stack>
     </Stack>
   ))
+}
+
+function toHeadingGapClass(chapter: StageChapter, isPage: boolean): string {
+  if (chapter.kicker !== undefined) {
+    return 'mt-2'
+  }
+  if (chapter.preface === undefined) {
+    return 'mt-3'
+  }
+  return isPage ? 'mt-4' : 'mt-5'
 }
 
 /**
@@ -48,7 +65,10 @@ export function ChapterSection({
   chapterIndex,
   lengthInViewports,
   isActive,
+  isPage = false,
 }: {
+  /** Percorso and a project page: their mockups' column and spacing. */
+  isPage?: boolean
   chapter: StageChapter
   chapterIndex: number
   lengthInViewports: number
@@ -72,10 +92,12 @@ export function ChapterSection({
         <Stack
           ref={textRef}
           gap={0}
-          className="transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:top-34 immersive:left-24 immersive:w-124"
+          className={`transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:left-24 ${isPage ? 'immersive:top-32 immersive:w-128' : 'immersive:top-34 immersive:w-124'}`}
         >
           {hasPreface ? (
-            <Stack className="immersive:group-data-[active=true]:animate-fade">
+            <Stack
+              className={`immersive:group-data-[active=true]:animate-fade ${isPage ? 'entrance-delay-200' : ''}`}
+            >
               {chapter.preface}
             </Stack>
           ) : (
@@ -83,22 +105,27 @@ export function ChapterSection({
               type="code"
               size="sm"
               color="secondary"
-              className="relative top-px leading-6 immersive:group-data-[active=true]:animate-fade"
+              className={`relative top-px leading-6 immersive:group-data-[active=true]:animate-fade ${isPage ? 'entrance-delay-200' : ''}`}
             >
-              {immersive.chapterEyebrow(
-                toChapterNumber(chapterIndex),
-                chapter.eyebrow,
-              )}
+              {chapter.eyebrowText ??
+                immersive.chapterEyebrow(
+                  toChapterNumber(chapterIndex),
+                  chapter.eyebrow,
+                )}
             </Text>
           )}
-          <Stack className={hasPreface ? 'mt-5' : 'mt-3'}>
+          {chapter.kicker}
+          <Stack className={toHeadingGapClass(chapter, isPage)}>
             <Heading
               level={chapterIndex === 0 ? 1 : 2}
               type={HEADING_TYPES[chapter.headingSize ?? 'large']}
               id={headingId}
               className="font-extrabold"
             >
-              <HeadingLines title={chapter.title} />
+              <HeadingLines
+                title={chapter.title}
+                delayedLines={chapter.kicker === undefined ? 0 : 1}
+              />
             </Heading>
           </Stack>
           {chapter.content}

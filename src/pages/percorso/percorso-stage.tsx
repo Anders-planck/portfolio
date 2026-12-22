@@ -3,8 +3,11 @@ import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { Stack } from '@astryxdesign/core/Stack'
 import { useMemo } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { usePlainText } from '../../entities/metric/use-plain-text'
+import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
 import type { PercorsoView } from '../../entities/percorso/percorso-query-options'
+import { toPageBlockPoses } from '../../features/block/to-page-block-poses'
 import type { Locale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -14,10 +17,10 @@ import {
   PercorsoClosingContent,
   PercorsoMilestoneContent,
   PercorsoOpeningContent,
+  PercorsoYear,
 } from './percorso-chapter-content'
 import { PERCORSO_COPY } from './percorso-copy'
 import { toBlockFacesFromPercorso } from './to-block-faces-from-percorso'
-import { toBlockPosesFromFaceNumbers } from './to-block-poses-from-face-numbers'
 
 /** Every chapter weighs the same: a step is as long as the opening. */
 const CHAPTER_SCROLL_SHARE = 1
@@ -45,31 +48,43 @@ export function PercorsoStage({
       return []
     }
     const copy = PERCORSO_COPY[locale]
-    const poses = toBlockPosesFromFaceNumbers(
-      percorso.milestones.map((milestone) => milestone.faceNumber),
+    // The mockup's order: the steps as their faces come round the Block.
+    const steps = [...percorso.milestones].sort(
+      (first, second) => first.faceNumber - second.faceNumber,
     )
+    const poses = toPageBlockPoses(steps.map((step) => step.faceNumber - 1))
+    const eyebrow = (chapterNumber: number, name: string) =>
+      `${toChapterNumber(chapterNumber)} · ${name}`
     return [
       {
         id: OPENING_ID,
         eyebrow: copy.openingEyebrow,
+        eyebrowText: copy.openingEyebrow,
         title: toText(percorso.title),
         scrollShare: CHAPTER_SCROLL_SHARE,
         blockPose: poses.opening,
-        content: <PercorsoOpeningContent percorso={percorso} />,
+        hasParallax: true,
+        content: <PercorsoOpeningContent percorso={percorso} locale={locale} />,
       },
-      ...percorso.milestones.map((milestone, milestoneIndex) => ({
-        id: milestone.key,
-        eyebrow: toText(milestone.faceLabel) || toText(milestone.title),
-        title: toText(milestone.title),
-        scrollShare: CHAPTER_SCROLL_SHARE,
-        blockPose: poses.milestones[milestoneIndex] ?? poses.opening,
-        content: (
-          <PercorsoMilestoneContent milestone={milestone} locale={locale} />
+      ...steps.map((step, stepIndex) => ({
+        id: step.key,
+        eyebrow: toText(step.faceLabel) || toText(step.title),
+        eyebrowText: eyebrow(
+          stepIndex + 1,
+          toMilestonePeriodText(step, locale, copy.ongoing),
         ),
+        kicker: <PercorsoYear year={step.startedOn.year} />,
+        headingSize: 'small' as const,
+        title: toText(step.title),
+        scrollShare: CHAPTER_SCROLL_SHARE,
+        blockPose: poses.chapters[stepIndex] ?? poses.opening,
+        content: <PercorsoMilestoneContent milestone={step} />,
       })),
       {
         id: CLOSING_ID,
         eyebrow: copy.closingEyebrow,
+        eyebrowText: eyebrow(steps.length + 1, copy.closingEyebrow),
+        headingSize: 'small',
         title: copy.closingTitle,
         scrollShare: CHAPTER_SCROLL_SHARE,
         blockPose: poses.closing,
@@ -88,11 +103,12 @@ export function PercorsoStage({
     )
   }
   return (
-    <Stack gap={4} paddingInline={8}>
+    <Stack gap={4} className="px-8 immersive:px-0">
       {percorso.shownLocale !== locale && (
         <TranslationFallbackNotice shownLocale={percorso.shownLocale} />
       )}
       <Stage
+        isPage
         chapters={chapters}
         faces={toBlockFacesFromPercorso(
           percorso.milestones,

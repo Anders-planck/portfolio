@@ -18,22 +18,31 @@ export interface ProjectPageCopy {
     next: string
   }
   headings: { architecture: string; ai: string; limits: string }
+  /** The eyebrows after their number: "01 · Il problema". */
+  eyebrows: {
+    problem: string
+    architecture: string
+    ai: string
+    limits: string
+    next: string
+  }
   aiInProduct: string
   aiInDevelopment: string
   /** In place of the product part of the AI section of a reserved project. */
   aiProductReserved: string
   learned: string
-  reservedNotice: { title: string; description: string }
   links: { label: string; repo: string; npm: string; live: string }
   /** "n / N": the project's place among the shown projects. */
   position: (index: string, total: string) => string
   statsLabel: string
-  /** Under a figure: when it was last checked. */
+  /** Under the figures: when they were last checked. */
   verifiedOn: (date: string) => string
   openNext: (title: string) => string
   allWork: string
   previousProject: string
   nextProject: string
+  /** What the cursor ring says over the way to the next project. */
+  cursorOpen: string
 }
 
 export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
@@ -50,18 +59,20 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     headings: {
       architecture: 'Come è fatto',
-      ai: 'Dove c’è l’AI, e dove no',
+      ai: "Dove c'è l'AI, e dove no",
       limits: 'Detto chiaro',
+    },
+    eyebrows: {
+      problem: 'Il problema',
+      architecture: 'Architettura',
+      ai: 'AI',
+      limits: 'Limiti e lezioni',
+      next: 'Prossimo progetto',
     },
     aiInProduct: 'Nel prodotto',
     aiInDevelopment: 'Nello sviluppo',
     aiProductReserved: 'Non ne parlo: riguarda il prodotto, che è riservato.',
     learned: 'Cosa ho imparato',
-    reservedNotice: {
-      title: 'Progetto riservato',
-      description:
-        'Racconto come lo costruisco, non cosa fa: il prodotto resta riservato.',
-    },
     links: {
       label: 'Link del progetto',
       repo: 'Repository',
@@ -75,6 +86,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     allWork: 'Tutti i lavori',
     previousProject: 'Lavoro precedente',
     nextProject: 'Lavoro successivo',
+    cursorOpen: 'Apri',
   },
   en: {
     breadcrumbLabel: 'Breadcrumb',
@@ -92,16 +104,18 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
       ai: 'Where AI is, and where it is not',
       limits: 'Plainly said',
     },
+    eyebrows: {
+      problem: 'The problem',
+      architecture: 'Architecture',
+      ai: 'AI',
+      limits: 'Limits and lessons',
+      next: 'Next project',
+    },
     aiInProduct: 'In the product',
     aiInDevelopment: 'In development',
     aiProductReserved:
       'I do not talk about it: it concerns the product, which is reserved.',
     learned: 'What I learned',
-    reservedNotice: {
-      title: 'Reserved project',
-      description:
-        'I tell how I build it, not what it does: the product stays reserved.',
-    },
     links: {
       label: 'Project links',
       repo: 'Repository',
@@ -115,6 +129,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     allWork: 'All work',
     previousProject: 'Previous project',
     nextProject: 'Next project',
+    cursorOpen: 'Open',
   },
   fr: {
     breadcrumbLabel: 'Fil d’Ariane',
@@ -132,16 +147,18 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
       ai: 'Où il y a de l’IA, et où il n’y en a pas',
       limits: 'Dit clairement',
     },
+    eyebrows: {
+      problem: 'Le problème',
+      architecture: 'Architecture',
+      ai: 'IA',
+      limits: 'Limites et leçons',
+      next: 'Projet suivant',
+    },
     aiInProduct: 'Dans le produit',
     aiInDevelopment: 'Dans le développement',
     aiProductReserved:
       'Je n’en parle pas : cela concerne le produit, qui est réservé.',
     learned: 'Ce que j’ai appris',
-    reservedNotice: {
-      title: 'Projet réservé',
-      description:
-        'Je raconte comment je le construis, pas ce qu’il fait : le produit reste réservé.',
-    },
     links: {
       label: 'Liens du projet',
       repo: 'Dépôt',
@@ -155,6 +172,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     allWork: 'Tous les projets',
     previousProject: 'Projet précédent',
     nextProject: 'Projet suivant',
+    cursorOpen: 'Ouvrir',
   },
   de: {
     breadcrumbLabel: 'Brotkrumennavigation',
@@ -172,16 +190,18 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
       ai: 'Wo KI im Spiel ist, und wo nicht',
       limits: 'Klar gesagt',
     },
+    eyebrows: {
+      problem: 'Das Problem',
+      architecture: 'Architektur',
+      ai: 'KI',
+      limits: 'Grenzen und Lehren',
+      next: 'Nächstes Projekt',
+    },
     aiInProduct: 'Im Produkt',
     aiInDevelopment: 'In der Entwicklung',
     aiProductReserved:
       'Darüber spreche ich nicht: Es betrifft das Produkt, und das ist vertraulich.',
     learned: 'Was ich gelernt habe',
-    reservedNotice: {
-      title: 'Vertrauliches Projekt',
-      description:
-        'Ich erzähle, wie ich es baue, nicht was es tut: Das Produkt bleibt vertraulich.',
-    },
     links: {
       label: 'Projektlinks',
       repo: 'Repository',
@@ -195,5 +215,6 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     allWork: 'Alle Projekte',
     previousProject: 'Voriges Projekt',
     nextProject: 'Nächstes Projekt',
+    cursorOpen: 'Öffnen',
   },
 }

@@ -63,7 +63,9 @@ export function StageScene({
   stageElementRef,
   onGoToChapter,
   onGoToAdjacentChapter,
+  isPage = false,
 }: {
+  isPage?: boolean
   chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   faces: BlockFaces
   slabs: readonly BlockSlab[]
@@ -79,7 +81,8 @@ export function StageScene({
 }) {
   const { immersive } = useMessages()
   const isOpening = activeChapterIndex === 0
-  const hasHint = isOpening || activeChapterIndex === chapters.length - 1
+  const hasHint =
+    isPage || isOpening || activeChapterIndex === chapters.length - 1
   return (
     <Stack className="immersive:sticky immersive:top-0 immersive:col-start-1 immersive:row-start-1 immersive:h-svh immersive:self-start immersive:overflow-hidden">
       <Stack
@@ -100,6 +103,7 @@ export function StageScene({
             scene={scene}
             stageRef={stageElementRef}
             settings={blockSettings}
+            chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
           />
           <Stack
             align="center"
@@ -128,7 +132,7 @@ export function StageScene({
       </Stack>
       <Stack className="hidden immersive:contents">
         <StageProgressBar
-          hasHint={isOpening}
+          hasHint={isOpening && !isPage}
           hasSlabHint={arrangement === 'gallery'}
         />
       </Stack>

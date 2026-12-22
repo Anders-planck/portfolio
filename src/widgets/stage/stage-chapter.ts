@@ -14,6 +14,10 @@ export interface StageChapter {
   id: string
   /** The name in the eyebrow. */
   eyebrow: string
+  /** The whole eyebrow line, for a page that words it itself. */
+  eyebrowText?: string
+  /** What stands between the eyebrow and the heading (a step's year). */
+  kicker?: ReactNode
   /** Its text drifts against the pointer while active (the opening). */
   hasParallax?: boolean
   /** The short name in the chapter index and navigation; the eyebrow when missing. */

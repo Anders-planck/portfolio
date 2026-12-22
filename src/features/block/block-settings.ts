@@ -5,7 +5,16 @@ import type { ReadyHome } from '../../entities/home/home-query-options'
  * shape `home.getPublished` sends. Sizes and perspectives are steps of the
  * theme's scales, not free lengths.
  */
-export type BlockSettings = ReadyHome['block']
+type SceneBlockSettings = ReadyHome['block']
+
+/**
+ * A scene's settings, or the smaller Block of the pages without a scene
+ * (`compact`, leaning back 12 degrees: mockups ProgettoView and Percorso).
+ */
+export type BlockSettings = Omit<SceneBlockSettings, 'size' | 'tiltDeg'> & {
+  size: SceneBlockSettings['size'] | 'compact'
+  tiltDeg: SceneBlockSettings['tiltDeg'] | 12
+}
 
 /** The mockup's Block (Home, cms-scena), for pages without a scene. */
 export const DEFAULT_BLOCK_SETTINGS: BlockSettings = {
@@ -14,6 +23,14 @@ export const DEFAULT_BLOCK_SETTINGS: BlockSettings = {
   tiltDeg: 14,
   drag: { isEnabled: true, pitchLimitDeg: 20 },
   pointerFollow: { isEnabled: true, yawDeg: 30, pitchDeg: 10, afterTurnDeg: 6 },
+}
+
+/** The Block of Percorso and of a project page (their mockups). */
+export const PAGE_BLOCK_SETTINGS: BlockSettings = {
+  ...DEFAULT_BLOCK_SETTINGS,
+  size: 'compact',
+  tiltDeg: 12,
+  pointerFollow: { isEnabled: true, yawDeg: 24, pitchDeg: 8, afterTurnDeg: 6 },
 }
 
 /**

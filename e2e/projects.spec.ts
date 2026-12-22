@@ -173,7 +173,6 @@ test('a reserved project tells the method and not the product', async ({
   await page.setViewportSize(NARROW)
   await page.goto('/lavori/madisoft')
 
-  await expect(page.getByText('Progetto riservato')).toBeVisible()
   await expect(
     page.getByText('Non ne parlo: riguarda il prodotto, che è riservato.'),
   ).toBeVisible()

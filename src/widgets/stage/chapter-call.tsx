@@ -1,0 +1,32 @@
+import { Link } from '@astryxdesign/core/Link'
+import { Text } from '@astryxdesign/core/Text'
+
+import { useMagnetic } from '../../features/motion/use-magnetic'
+import { CHAPTER_FADE_CLASSES } from './chapter-entrance'
+
+/** The large pill that leaves a closing chapter (mockups ProgettoView, Percorso). */
+export function ChapterCall({
+  href,
+  label,
+  cursorLabel,
+}: {
+  href: string
+  label: string
+  /** What the cursor ring says over it. */
+  cursorLabel: string
+}) {
+  const magneticRef = useMagnetic<HTMLAnchorElement>()
+  return (
+    <Link
+      ref={magneticRef}
+      href={href}
+      data-cursor={cursorLabel}
+      color="inherit"
+      className={`inline-flex min-h-14 w-fit self-start items-center rounded-full bg-accent-bg px-8 py-4 text-on-accent no-underline transition-transform duration-(--duration-medium) ease-(--ease-move) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${CHAPTER_FADE_CLASSES}`}
+    >
+      <Text size="lg" weight="bold" color="inherit">
+        {label}
+      </Text>
+    </Link>
+  )
+}
