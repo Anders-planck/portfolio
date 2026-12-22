@@ -22,6 +22,7 @@ import {
   storedProjectFieldsValidator,
 } from './model/content/project'
 import { releaseValidator } from './model/content/releases'
+import { retiredAddressValidator } from './model/content/retiredaddresses'
 import {
   sceneContentFieldsValidator,
   sceneFieldsValidator,
@@ -163,6 +164,13 @@ export default defineSchema({
     versionId: v.id('versions'),
     releaseId: v.id('releases'),
   }).index('by_collection_and_key', ['collection', 'key']),
+
+  /** Addresses a project or note stopped answering at (301 to the current one). */
+  retiredAddresses: defineTable(retiredAddressValidator).index('by_address', [
+    'collection',
+    'locale',
+    'slug',
+  ]),
 
   // CMS users (ADR 0005). Their sessions live in the Convex Auth component.
   users: defineTable(userFieldsValidator).index('by_github_id', ['githubId']),

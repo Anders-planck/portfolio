@@ -1,5 +1,6 @@
 import { v } from 'convex/values'
 
+import { internal } from './_generated/api'
 import { internalMutation, query, type QueryCtx } from './_generated/server'
 import { localeValidator } from './model/content/locales'
 import { readPublishedSnapshot } from './model/content/pointers'
@@ -7,10 +8,9 @@ import {
   SEO_ADVISED_LENGTH,
   SITE_SETTINGS_KEY,
   SITE_SETTINGS_LIMITS,
-  siteLabelsValidator,
-  siteSectionValidator,
 } from './model/content/sitesettings'
 import { requireOwner } from './model/owner'
+import { backfillReleasePage } from './model/sitesettings/backfillretired'
 import { moveLocalizedSlugs } from './model/sitesettings/moveslugs'
 import {
   publicSeoValidator,
@@ -23,6 +23,7 @@ import {
 } from './model/sitesettings/readslugs'
 import {
   servedRedirectsValidator,
+  servedSiteSettingsValidator,
   servedSlugsValidator,
   toServedRedirects,
   toServedSiteSettings,
@@ -48,13 +49,7 @@ async function readPublishedSiteSettings(ctx: QueryCtx) {
 export const getPublished = query({
   args: { locales: v.array(localeValidator) },
   returns: v.object({
-    menu: v.array(siteSectionValidator),
-    isCvButtonVisible: v.boolean(),
-    keepsPageOnLanguageSwitch: v.boolean(),
-    isSitemapEnabled: v.boolean(),
-    isPersonDataEnabled: v.boolean(),
-    labels: siteLabelsValidator,
-    enabledLocales: v.array(localeValidator),
+    ...servedSiteSettingsValidator.fields,
     seo: publicSeoValidator,
     /** Where a project or note has another address in a language, from its own copy. */
     slugs: servedSlugsValidator,
@@ -78,7 +73,7 @@ export const getPublished = query({
   },
 })
 
-/** The redirects the site applies to an address no page claims. */
+/** The owner's redirects, applied before any page is matched. */
 export const getRedirects = query({
   args: {},
   returns: servedRedirectsValidator,
@@ -132,4 +127,37 @@ export const moveSlugsIntoDocuments = internalMutation({
   args: {},
   returns: v.object({ moved: v.number() }),
   handler: (ctx) => moveLocalizedSlugs(ctx),
+})
+
+/**
+ * Records the addresses retired by releases published before they were
+ * recorded as they happen: `bunx convex run siteSettings:backfillRetiredAddresses`.
+ * It goes on page by page on its own, and can be run again.
+ */
+export const backfillRetiredAddresses = internalMutation({
+  args: {
+    pageSize: v.optional(v.number()),
+    cursor: v.optional(v.string()),
+    previousId: v.optional(v.id('releases')),
+  },
+  returns: v.null(),
+  handler: async (ctx, { pageSize = 20, cursor, previousId }) => {
+    const page = await backfillReleasePage(
+      ctx,
+      { numItems: pageSize, cursor: cursor ?? null },
+      previousId ?? null,
+    )
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.siteSettings.backfillRetiredAddresses,
+        {
+          pageSize,
+          cursor: page.cursor,
+          ...(page.previousId === null ? {} : { previousId: page.previousId }),
+        },
+      )
+    }
+    return null
+  },
 })

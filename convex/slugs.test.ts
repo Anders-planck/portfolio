@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { api, internal } from './_generated/api'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
@@ -116,6 +116,98 @@ describe('addresses a document had before', () => {
     expect(served.retiredSlugs).toEqual([
       { kind: 'project', key: 'bussola', locale: 'en', slug: 'compass' },
     ])
+  })
+})
+
+async function publishNote(
+  backend: SignedInBackend,
+  revision: number,
+  scheduledAt?: number,
+) {
+  return backend.mutation(api.content.publish, {
+    selection: [{ collection: 'note', key: 'note-one-key', revision }],
+    note: '',
+    requestId: crypto.randomUUID(),
+    ...(scheduledAt === undefined ? {} : { scheduledAt }),
+  })
+}
+
+function renameNote(backend: SignedInBackend, slug: string) {
+  return backend.mutation(api.notes.saveDraft, {
+    key: 'note-one-key',
+    fields: { slug, topic: 'ai' },
+  })
+}
+
+async function readRetired(backend: SignedInBackend) {
+  const served = await backend.query(api.siteSettings.getPublished, {
+    locales: ['it'],
+  })
+  return served.retiredSlugs.filter(({ locale }) => locale === 'it')
+}
+
+async function createPublishedNote() {
+  const backend = await createOwnerBackend()
+  const { revision } = await writeNote(backend, {
+    key: 'note-one-key',
+    slug: 'primo',
+    seoSlug: 'first',
+  })
+  await publishNote(backend, revision)
+  return backend
+}
+
+const RENAMED = [{ kind: 'note', key: 'secondo', locale: 'it', slug: 'primo' }]
+
+describe('addresses retired when a release goes live', () => {
+  test('a renamed Italian address of a note is retired', async () => {
+    const backend = await createPublishedNote()
+    await publishNote(backend, (await renameNote(backend, 'secondo')).revision)
+
+    expect(await readRetired(backend)).toEqual(RENAMED)
+  })
+
+  test('an address of a release that never went live stays private', async () => {
+    const backend = await createPublishedNote()
+    const planned = await renameNote(backend, 'segreto')
+    await publishNote(backend, planned.revision, Date.now() + 3_600_000)
+    await publishNote(backend, (await renameNote(backend, 'secondo')).revision)
+
+    expect(await readRetired(backend)).toEqual(RENAMED)
+  })
+
+  test('a retired address a live page uses again does not redirect', async () => {
+    const backend = await createPublishedNote()
+    await publishNote(backend, (await renameNote(backend, 'secondo')).revision)
+    await publishNote(backend, (await renameNote(backend, 'primo')).revision)
+
+    expect(await readRetired(backend)).toEqual([
+      { kind: 'note', key: 'primo', locale: 'it', slug: 'secondo' },
+    ])
+  })
+
+  test('the backfill records the addresses that were live, once', async () => {
+    const backend = await createPublishedNote()
+    const planned = await renameNote(backend, 'segreto')
+    await publishNote(backend, planned.revision, Date.now() + 3_600_000)
+    await publishNote(backend, (await renameNote(backend, 'secondo')).revision)
+    await backend.run(async (ctx) => {
+      for (const row of await ctx.db.query('retiredAddresses').collect()) {
+        await ctx.db.delete(row._id)
+      }
+    })
+
+    // One release a page, so the run goes on from page to page.
+    vi.useFakeTimers()
+    for (let run = 0; run < 2; run += 1) {
+      await backend.mutation(internal.siteSettings.backfillRetiredAddresses, {
+        pageSize: 1,
+      })
+      await backend.finishAllScheduledFunctions(vi.runAllTimers)
+    }
+    vi.useRealTimers()
+
+    expect(await readRetired(backend)).toEqual(RENAMED)
   })
 })
 

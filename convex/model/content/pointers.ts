@@ -3,6 +3,7 @@ import { v } from 'convex/values'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import type { Locale } from './locales'
+import { recordRetiredAddresses } from './retiredaddresses'
 import {
   type Collection,
   collectionValidator,
@@ -123,7 +124,8 @@ export async function movePublishedPointers(
   releaseId: Id<'releases'>,
   versions: Doc<'versions'>[],
 ) {
-  for (const { _id: versionId, collection, key } of versions) {
+  for (const version of versions) {
+    const { _id: versionId, collection, key } = version
     const pointer = await findPublishedPointer(ctx, { collection, key })
     if (pointer === null) {
       await ctx.db.insert('publishedPointers', {
@@ -133,6 +135,7 @@ export async function movePublishedPointers(
         releaseId,
       })
     } else {
+      await retireAddressesOf(ctx, pointer, version)
       await ctx.db.patch(pointer._id, { versionId, releaseId })
     }
   }
@@ -153,9 +156,21 @@ export async function replaceLiveSite(
     (pointer) => !hasVersionOf(versions, pointer),
   )
   for (const pointer of unpublished) {
+    await retireAddressesOf(ctx, pointer, null)
     await ctx.db.delete(pointer._id)
   }
   await movePublishedPointers(ctx, releaseId, versions)
+}
+
+async function retireAddressesOf(
+  ctx: MutationCtx,
+  { versionId }: Doc<'publishedPointers'>,
+  after: Doc<'versions'> | null,
+) {
+  const before = await ctx.db.get(versionId)
+  if (before !== null) {
+    await recordRetiredAddresses(ctx, before, after)
+  }
 }
 
 function hasVersionOf(versions: Doc<'versions'>[], ref: DocumentRef) {

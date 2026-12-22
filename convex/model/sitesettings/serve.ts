@@ -9,6 +9,7 @@ import {
   toUsableLocalizedSlugs,
 } from '../content/localizedslug'
 import { findRedirectProblems } from '../content/redirectrule'
+import type { RetiredAddress } from '../content/retiredaddresses'
 import {
   EMPTY_SITE_LABELS,
   EMPTY_SITE_SETTINGS_FIELDS,
@@ -210,33 +211,17 @@ function toTakenAddresses(
   ]
 }
 
-/** What an older version of a live document held, under the live document's key. */
-function toPastEntries(
-  snapshot: ProjectSnapshot | NoteSnapshot,
-  liveKeys: ReadonlyMap<string, string>,
-): LocalizedSlug[] {
-  const liveKey = liveKeys.get(`${snapshot.collection}:${snapshot.key}`)
-  return liveKey === undefined
-    ? []
-    : toLocalizedSlugsOfSnapshot(snapshot).map((entry) => ({
-        ...entry,
-        key: liveKey,
-      }))
-}
-
 /**
- * The addresses that live projects and notes had in earlier versions and no
- * longer have (pure): each is served as a 301 to the document's current
- * address, so a link that was shared never turns into a 404 when the owner
- * renames a slug. An address is left out when it is malformed, when a live
- * document holds it now (or it is a live document's own key), and when the
- * document is no longer live. `history` holds the earlier versions of any
- * documents, live ones among them.
+ * The retired addresses to serve (pure): each is a 301 to the document's
+ * current address, so a link that was shared never turns into a 404 when the
+ * owner renames a slug. An address is left out when it is malformed, when a
+ * live document holds it now (or it is a live document's own key), and when
+ * the document is no longer live.
  */
 export function toRetiredSlugs(
   projects: readonly ProjectSnapshot[],
   notes: readonly NoteSnapshot[],
-  history: readonly (ProjectSnapshot | NoteSnapshot)[],
+  retired: readonly RetiredAddress[],
 ): LocalizedSlug[] {
   const taken = toTakenAddresses(projects, notes)
   const liveKeys = new Map<string, string>([
@@ -248,19 +233,13 @@ export function toRetiredSlugs(
       fields.slug,
     ]),
   ])
-  const seen = new Set<string>()
-  return history
-    .flatMap((snapshot) => toPastEntries(snapshot, liveKeys))
-    .filter((entry) => {
-      const id = `${entry.kind}:${entry.key}:${entry.locale}:${entry.slug}`
-      const isNew = !seen.has(id)
-      seen.add(id)
-      return (
-        isNew &&
-        isSlug(entry.slug) &&
-        !taken.some(
-          ({ kind, address }) => kind === entry.kind && address === entry.slug,
-        )
-      )
-    })
+  return retired.flatMap(({ collection, key, locale, slug }) => {
+    const liveKey = liveKeys.get(`${collection}:${key}`)
+    const isTaken = taken.some(
+      ({ kind, address }) => kind === collection && address === slug,
+    )
+    return liveKey === undefined || isTaken || !isSlug(slug)
+      ? []
+      : [{ kind: collection, key: liveKey, locale, slug }]
+  })
 }

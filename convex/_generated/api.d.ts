@@ -86,6 +86,7 @@ import type * as model_content_referencerule from "../model/content/referencerul
 import type * as model_content_releases from "../model/content/releases.js";
 import type * as model_content_requests from "../model/content/requests.js";
 import type * as model_content_reservedrule from "../model/content/reservedrule.js";
+import type * as model_content_retiredaddresses from "../model/content/retiredaddresses.js";
 import type * as model_content_rollback from "../model/content/rollback.js";
 import type * as model_content_rulecontext from "../model/content/rulecontext.js";
 import type * as model_content_rules from "../model/content/rules.js";
@@ -209,6 +210,7 @@ import type * as model_rules_overview from "../model/rules/overview.js";
 import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
 import type * as model_sessions from "../model/sessions.js";
+import type * as model_sitesettings_backfillretired from "../model/sitesettings/backfillretired.js";
 import type * as model_sitesettings_moveslugs from "../model/sitesettings/moveslugs.js";
 import type * as model_sitesettings_ogimage from "../model/sitesettings/ogimage.js";
 import type * as model_sitesettings_readslugs from "../model/sitesettings/readslugs.js";
@@ -330,6 +332,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/releases": typeof model_content_releases;
   "model/content/requests": typeof model_content_requests;
   "model/content/reservedrule": typeof model_content_reservedrule;
+  "model/content/retiredaddresses": typeof model_content_retiredaddresses;
   "model/content/rollback": typeof model_content_rollback;
   "model/content/rulecontext": typeof model_content_rulecontext;
   "model/content/rules": typeof model_content_rules;
@@ -453,6 +456,7 @@ declare const fullApi: ApiFromModules<{
   "model/rules/settings": typeof model_rules_settings;
   "model/secret": typeof model_secret;
   "model/sessions": typeof model_sessions;
+  "model/sitesettings/backfillretired": typeof model_sitesettings_backfillretired;
   "model/sitesettings/moveslugs": typeof model_sitesettings_moveslugs;
   "model/sitesettings/ogimage": typeof model_sitesettings_ogimage;
   "model/sitesettings/readslugs": typeof model_sitesettings_readslugs;
