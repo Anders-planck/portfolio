@@ -61,6 +61,20 @@ function toStraightEdits(
   )
 }
 
+/** The figures of `seeded` where the project still has an earlier seed's. */
+function toFigureEdits(
+  { key, content: seeded }: (typeof SEED_PROJECTS)[number],
+  copy: ProjectContentFields,
+): Partial<ProjectContentFields> {
+  const old = OLD_FIGURES[key]
+  return {
+    ...(toStableJson(copy.stats) === toStableJson(old?.stats) && {
+      stats: seeded.stats,
+    }),
+    ...(copy.proof === old?.proof && { proof: seeded.proof }),
+  }
+}
+
 function toFieldEdits(
   { key, fields: seeded }: (typeof SEED_PROJECTS)[number],
   live: ProjectFields,
@@ -95,16 +109,13 @@ async function readProjectEdit(
     return null
   }
   const copy = pickProjectContentFields(italian)
-  const old = OLD_FIGURES[key]
-  const hasOldStats = toStableJson(copy.stats) === toStableJson(old?.stats)
   const content = {
     ...toStraightEdits(seeded, copy),
     ...(copy.whenText === '' &&
       seeded.whenText !== undefined && { whenText: seeded.whenText }),
     ...(copy.sourceText === '' &&
       seeded.sourceText !== undefined && { sourceText: seeded.sourceText }),
-    ...(hasOldStats && { stats: seeded.stats }),
-    ...(copy.proof === old?.proof && { proof: seeded.proof }),
+    ...toFigureEdits(project, copy),
   }
   const fields = toFieldEdits(project, snapshot.fields)
   if (Object.keys(content).length + Object.keys(fields).length === 0) {
