@@ -28,6 +28,7 @@ export function toAppearanceKey({ theme, motion }: Appearance): string {
     ...toCursorValues(motion.cursor),
     motion.magnetic.radiusPx,
     motion.magnetic.strength,
+    motion.magnetic.textStrength,
     motion.cardTilt.pitchDeg,
     motion.cardTilt.yawDeg,
     motion.entries.titleLines,

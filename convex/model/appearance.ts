@@ -60,6 +60,8 @@ export const motionParamsValidator = v.object({
     radiusPx: v.number(),
     /** Share of the pointer offset the control follows. */
     strength: v.number(),
+    /** Share of the pointer offset the control's label adds on top. */
+    textStrength: v.number(),
   }),
   /** How far a project card leans toward the pointer, per axis. */
   cardTilt: v.object({ pitchDeg: v.number(), yawDeg: v.number() }),
@@ -100,7 +102,13 @@ export const storedMotionParamsValidator = v.object({
   staggerDelayMs: v.optional(v.number()),
   lineDelayMs: v.optional(v.number()),
   cursor: v.optional(motionParamsValidator.fields.cursor),
-  magnetic: v.optional(motionParamsValidator.fields.magnetic),
+  // `textStrength` came after the magnet itself, so it is optional too.
+  magnetic: v.optional(
+    v.object({
+      ...motionParamsValidator.fields.magnetic.fields,
+      textStrength: v.optional(v.number()),
+    }),
+  ),
   cardTilt: v.optional(motionParamsValidator.fields.cardTilt),
   entries: v.optional(motionParamsValidator.fields.entries),
   cursorLabels: v.optional(motionParamsValidator.fields.cursorLabels),
@@ -138,7 +146,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
       linkDiameterPx: 56,
       labelDiameterPx: 84,
     },
-    magnetic: { radiusPx: 200, strength: 0.35 },
+    magnetic: { radiusPx: 200, strength: 0.35, textStrength: 0.12 },
     cardTilt: { pitchDeg: 0, yawDeg: 6 },
     entries: {
       titleLines: true,
@@ -152,21 +160,60 @@ export const DEFAULT_APPEARANCE: Appearance = {
 
 export type StoredAppearance = Infer<typeof storedAppearanceValidator>
 
+/**
+ * A magnet saved before the label had a strength of its own: the label
+ * followed 12/35 of the button's, so it keeps doing that.
+ */
+function toMagnetic(
+  stored: StoredAppearance['motion']['magnetic'],
+): Appearance['motion']['magnetic'] {
+  if (stored === undefined) {
+    return DEFAULT_APPEARANCE.motion.magnetic
+  }
+  const { radiusPx, strength, textStrength = (strength * 12) / 35 } = stored
+  return {
+    radiusPx: clamp(radiusPx, APPEARANCE_LIMITS.magneticRadiusPx),
+    strength: clamp(strength, APPEARANCE_LIMITS.magneticStrength),
+    textStrength: clamp(textStrength, APPEARANCE_LIMITS.magneticTextStrength),
+  }
+}
+
+/**
+ * A stored number brought inside its range: the ranges got narrower, and a
+ * value saved before must not cost the site its whole appearance.
+ */
+function clamp(value: number, { min, max }: Range): number {
+  return Math.min(Math.max(value, min), max)
+}
+
 /** The appearance a stored one stands for: later params default. */
 export function toAppearance(stored: StoredAppearance): Appearance {
   const defaults = DEFAULT_APPEARANCE.motion
+  const {
+    entryDistancePx = defaults.entryDistancePx,
+    staggerDelayMs = defaults.staggerDelayMs,
+    lineDelayMs = defaults.lineDelayMs,
+    cursor = defaults.cursor,
+    cardTilt = defaults.cardTilt,
+  } = stored.motion
+  const limits = APPEARANCE_LIMITS
   return {
     theme: stored.theme,
     motion: {
       tempo: stored.motion.tempo,
       character: stored.motion.character,
-      entryDistancePx:
-        stored.motion.entryDistancePx ?? defaults.entryDistancePx,
-      staggerDelayMs: stored.motion.staggerDelayMs ?? defaults.staggerDelayMs,
-      lineDelayMs: stored.motion.lineDelayMs ?? defaults.lineDelayMs,
-      cursor: stored.motion.cursor ?? defaults.cursor,
-      magnetic: stored.motion.magnetic ?? defaults.magnetic,
-      cardTilt: stored.motion.cardTilt ?? defaults.cardTilt,
+      entryDistancePx: clamp(entryDistancePx, limits.entryDistancePx),
+      staggerDelayMs: clamp(staggerDelayMs, limits.staggerDelayMs),
+      lineDelayMs: clamp(lineDelayMs, limits.lineDelayMs),
+      cursor: {
+        ...cursor,
+        ringInertia: clamp(cursor.ringInertia, limits.ringInertia),
+      },
+      magnetic: toMagnetic(stored.motion.magnetic),
+      cardTilt: {
+        pitchDeg: clamp(cardTilt.pitchDeg, limits.cardTiltPitchDeg),
+        yawDeg: clamp(cardTilt.yawDeg, limits.cardTiltYawDeg),
+      },
       entries: stored.motion.entries ?? defaults.entries,
       cursorLabels: stored.motion.cursorLabels ?? defaults.cursorLabels,
     },
@@ -188,17 +235,18 @@ export const APPEARANCE_LIMITS = {
   ratio: { min: 1.05, max: 1.6 },
   radiusMultiplier: { min: 0, max: 3 },
   tempo: { min: 0.75, max: 1.5 },
-  entryDistancePx: { min: 0, max: 120 },
-  staggerDelayMs: { min: 0, max: 300 },
-  lineDelayMs: { min: 0, max: 300 },
-  ringInertia: { min: 0.05, max: 1 },
+  entryDistancePx: { min: 0, max: 60 },
+  staggerDelayMs: { min: 0, max: 200 },
+  lineDelayMs: { min: 0, max: 200 },
+  ringInertia: { min: 0.05, max: 0.5 },
   ringDiameterPx: { min: 16, max: 96 },
   linkDiameterPx: { min: 16, max: 128 },
   labelDiameterPx: { min: 48, max: 160 },
-  magneticRadiusPx: { min: 0, max: 400 },
-  magneticStrength: { min: 0, max: 1 },
-  cardTiltPitchDeg: { min: 0, max: 20 },
-  cardTiltYawDeg: { min: 0, max: 20 },
+  magneticRadiusPx: { min: 60, max: 320 },
+  magneticStrength: { min: 0, max: 0.6 },
+  magneticTextStrength: { min: 0, max: 0.4 },
+  cardTiltPitchDeg: { min: 0, max: 15 },
+  cardTiltYawDeg: { min: 0, max: 15 },
   /** Characters of a cursor label: the ring is a few dozen pixels wide. */
   cursorLabelLength: { min: 0, max: 16 },
 } as const satisfies Record<string, Range>
@@ -217,6 +265,7 @@ export const appearanceLimitsValidator = v.object({
   labelDiameterPx: v.object({ min: v.number(), max: v.number() }),
   magneticRadiusPx: v.object({ min: v.number(), max: v.number() }),
   magneticStrength: v.object({ min: v.number(), max: v.number() }),
+  magneticTextStrength: v.object({ min: v.number(), max: v.number() }),
   cardTiltPitchDeg: v.object({ min: v.number(), max: v.number() }),
   cardTiltYawDeg: v.object({ min: v.number(), max: v.number() }),
   cursorLabelLength: v.object({ min: v.number(), max: v.number() }),

@@ -219,7 +219,9 @@ export const cmsTheme = {
     "--size-element-md": "36px",
     "--cms-split-columns": "minmax(0, 1.6fr) minmax(0, 1fr)",
     "--cms-scale-columns": "4rem 6rem minmax(0, 1fr)",
-    "--cms-sample-leading": "1.1"
+    "--cms-sample-leading": "1.1",
+    "--cms-cursor-word-width": "7.91796875rem",
+    "--cms-magnet-columns": "repeat(auto-fit, minmax(6.5rem, 1fr))"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -405,7 +407,8 @@ export const cmsTheme = {
       "base": {
         "padding": "2px",
         "borderRadius": "12px",
-        "gap": "0px"
+        "gap": "0px",
+        "overflow": "visible"
       }
     },
     "segmented-control-item": {
@@ -662,7 +665,8 @@ export const cmsTheme = {
         "padding": "8px 12px",
         "fontSize": "12px",
         "lineHeight": "18px",
-        "borderBottom": "1px solid var(--color-border)"
+        "borderBottom": "1px solid var(--color-border)",
+        "whiteSpace": "normal"
       }
     },
     "table-scroll-wrapper": {
@@ -703,6 +707,20 @@ export const cmsTheme = {
         "paddingBlock": "6px",
         "lineHeight": "1.5",
         "paddingInline": "0px"
+      }
+    },
+    "switch-field": {
+      "base": {
+        "display": "flex",
+        "flexDirection": "column",
+        "justifyContent": "center",
+        "minHeight": "36px",
+        "--spacing-2": "12px"
+      }
+    },
+    "switch-label": {
+      "base": {
+        "fontWeight": "700"
       }
     },
     "slider-thumb": {

@@ -1,5 +1,5 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 
@@ -13,6 +13,7 @@ import {
 } from '../../entities/appearance/appearance-draft'
 import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import { useHomePreviewLink } from '../../features/home-preview/home-preview-link'
 import { MotionEditor } from '../../features/motion-editor/motion-editor'
 import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
@@ -56,13 +57,33 @@ function MotionWorkspace({
     draft.savedAt,
     toDraftEditFromAppearanceEdit,
   )
+  const preview = useHomePreviewLink({
+    document: APPEARANCE_DOCUMENT,
+    locale: DEFAULT_LOCALE,
+    isDisabled: saveState.kind !== 'saved',
+    label: COPY.tryOnSite,
+  })
   return (
     <VStack gap={5}>
-      <CmsPageHeader
-        title={COPY.title}
-        description={COPY.description}
-        actions={<SaveStatus saveState={saveState} onRetry={retry} />}
-      />
+      <VStack gap={3}>
+        <CmsPageHeader
+          title={COPY.title}
+          description={COPY.description}
+          actions={
+            <HStack gap={2} align="center">
+              {preview.button}
+              <SaveStatus saveState={saveState} onRetry={retry} />
+            </HStack>
+          }
+        />
+        {/* A row of its own, so the header's actions never move. */}
+        {preview.notice === null ? null : (
+          <HStack gap={3} align="center" wrap="wrap" className="xl:justify-end">
+            {preview.link}
+            {preview.notice}
+          </HStack>
+        )}
+      </VStack>
       <MotionEditor
         initialMotion={draft.fields.motion}
         limits={limits}

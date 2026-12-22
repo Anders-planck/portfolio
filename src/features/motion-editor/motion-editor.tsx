@@ -35,7 +35,7 @@ interface SectionProps {
 function ThemeKnobsCard({ motion, limits, edit }: SectionProps) {
   return (
     <CmsCard title={COPY.themeSection}>
-      <Grid columns={2} gap={4}>
+      <Grid columns={1} gap={4} className="cms-split:grid-cols-2">
         <Knob
           label={COPY.tempo}
           description={COPY.tempoHint}
@@ -47,27 +47,33 @@ function ThemeKnobsCard({ motion, limits, edit }: SectionProps) {
             edit({ tempo })
           }}
         />
-        <SegmentedControl
-          label={COPY.character}
-          value={motion.character}
-          onChange={(value) => {
-            if (isCharacter(value)) {
-              edit({ character: value })
-            }
-          }}
-        >
-          {CHARACTERS.map((character) => (
-            <SegmentedControlItem
-              key={character}
-              value={character}
-              label={COPY.characters[character]}
-            />
-          ))}
-        </SegmentedControl>
+        <VStack gap={1}>
+          <Text weight="semibold" aria-hidden>
+            {COPY.character}
+          </Text>
+          <SegmentedControl
+            label={COPY.character}
+            className="w-full"
+            value={motion.character}
+            onChange={(value) => {
+              if (isCharacter(value)) {
+                edit({ character: value })
+              }
+            }}
+          >
+            {CHARACTERS.map((character) => (
+              <SegmentedControlItem
+                key={character}
+                value={character}
+                label={COPY.characters[character]}
+              />
+            ))}
+          </SegmentedControl>
+          <Text type="supporting" as="p">
+            {COPY.characterHint}
+          </Text>
+        </VStack>
       </Grid>
-      <Text type="supporting" as="p">
-        {COPY.characterHint}
-      </Text>
       <MotionTokensTable motion={motion} />
     </CmsCard>
   )
@@ -83,7 +89,7 @@ const ENTRY_SWITCHES = [
 function EntryCard({ motion, limits, edit }: SectionProps) {
   return (
     <CmsCard title={COPY.entrySection}>
-      <Grid columns={3} gap={4}>
+      <Grid columns={1} gap={4} className="cms-split:grid-cols-3">
         <Knob
           label={COPY.entryDistance}
           value={motion.entryDistancePx}
@@ -98,7 +104,7 @@ function EntryCard({ motion, limits, edit }: SectionProps) {
           label={COPY.stagger}
           value={motion.staggerDelayMs}
           range={limits.staggerDelayMs}
-          step={5}
+          step={1}
           format={COPY.msValue}
           onChange={(staggerDelayMs) => {
             edit({ staggerDelayMs })
@@ -108,7 +114,7 @@ function EntryCard({ motion, limits, edit }: SectionProps) {
           label={COPY.lineDelay}
           value={motion.lineDelayMs}
           range={limits.lineDelayMs}
-          step={5}
+          step={1}
           format={COPY.msValue}
           onChange={(lineDelayMs) => {
             edit({ lineDelayMs })
@@ -133,12 +139,16 @@ function MagnetCard({ motion, limits, edit }: SectionProps) {
   const { magnetic, cardTilt } = motion
   return (
     <CmsCard title={COPY.magneticSection}>
-      <Grid columns={2} gap={4}>
+      <Grid
+        columns={1}
+        gap={4}
+        className="cms-split:grid-cols-(--cms-magnet-columns)"
+      >
         <Knob
           label={COPY.magneticRadius}
           value={magnetic.radiusPx}
           range={limits.magneticRadiusPx}
-          step={5}
+          step={1}
           format={COPY.pxValue}
           onChange={(radiusPx) => {
             edit({ magnetic: { ...magnetic, radiusPx } })
@@ -148,12 +158,24 @@ function MagnetCard({ motion, limits, edit }: SectionProps) {
           label={COPY.magneticStrength}
           value={magnetic.strength}
           range={limits.magneticStrength}
-          step={0.05}
+          step={0.01}
           format={COPY.strengthValue}
           onChange={(strength) => {
             edit({ magnetic: { ...magnetic, strength } })
           }}
         />
+        <Knob
+          label={COPY.magneticTextStrength}
+          value={magnetic.textStrength}
+          range={limits.magneticTextStrength}
+          step={0.01}
+          format={COPY.strengthValue}
+          onChange={(textStrength) => {
+            edit({ magnetic: { ...magnetic, textStrength } })
+          }}
+        />
+      </Grid>
+      <Grid columns={1} gap={4} className="cms-split:grid-cols-2">
         <Knob
           label={COPY.tiltPitch}
           value={cardTilt.pitchDeg}

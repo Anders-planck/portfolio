@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
@@ -13,7 +13,10 @@ import { APPEARANCE_LIMITS } from '../../entities/appearance/appearance-limits.f
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsMotionPage } from './cms-motion-page'
 
-vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+const { createPreviewToken } = vi.hoisted(() => ({
+  createPreviewToken: vi.fn(),
+}))
+vi.mock('convex/react', () => ({ useMutation: () => createPreviewToken }))
 
 afterEach(cleanup)
 runWithoutWebAnimations()
@@ -74,4 +77,19 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
 
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
   expect(screen.queryByRole('slider', { name: 'Tempo' })).toBeNull()
+})
+
+test('“Prova sul sito” offers a signed preview of the draft’s motion', async () => {
+  createPreviewToken.mockResolvedValue({ token: 'signed.token', expiresAt: 0 })
+  renderPage(seedLoaded)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Prova sul sito' }))
+
+  const link = await screen.findByRole('link', { name: /anteprima/i })
+  expect(link.getAttribute('href')).toBe('/anteprima?token=signed.token')
+  expect(createPreviewToken).toHaveBeenCalledWith({
+    collection: 'appearance',
+    key: 'site',
+    locale: 'it',
+  })
 })

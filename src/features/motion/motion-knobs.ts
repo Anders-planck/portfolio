@@ -25,6 +25,8 @@ export interface MotionKnobs {
   magneticRadiusPx: number
   /** Share of the pointer offset a magnetic control follows (0–1). */
   magneticStrength: number
+  /** Share of the pointer offset a magnetic control's label adds on top. */
+  magneticTextStrength: number
   /** How far a project card leans toward the pointer, per axis. */
   cardTiltPitchDeg: number
   cardTiltYawDeg: number
@@ -53,6 +55,7 @@ export const DEFAULT_MOTION_KNOBS: MotionKnobs = {
   labelDiameterPx: 84,
   magneticRadiusPx: 200,
   magneticStrength: 0.35,
+  magneticTextStrength: 0.12,
   cardTiltPitchDeg: 0,
   cardTiltYawDeg: 6,
   isTitleLinesOn: true,
@@ -81,6 +84,7 @@ export function toMotionKnobsFromMotion(
     labelDiameterPx: cursor.labelDiameterPx,
     magneticRadiusPx: magnetic.radiusPx,
     magneticStrength: magnetic.strength,
+    magneticTextStrength: magnetic.textStrength,
     cardTiltPitchDeg: cardTilt.pitchDeg,
     cardTiltYawDeg: cardTilt.yawDeg,
     isTitleLinesOn: entries.titleLines,

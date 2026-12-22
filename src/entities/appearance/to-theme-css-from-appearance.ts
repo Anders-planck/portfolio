@@ -5,6 +5,7 @@ import {
 } from '@astryxdesign/core/theme'
 
 import type { Appearance } from './appearance'
+import { toWideCursorDiameterPx } from './to-wide-cursor-diameter-px'
 
 /**
  * The CSS that restyles `base` with the published params (ADR 0010), through
@@ -40,7 +41,7 @@ function toSiteVariablesCss({ motion }: Appearance): string {
     // Over a label, Percorso and a project page draw the ring a little larger,
     // and a slab wider still (mockups).
     `--site-cursor-page: ${String(cursor.labelDiameterPx + 4)}px`,
-    `--site-cursor-wide: ${String(cursor.labelDiameterPx + 8)}px`,
+    `--site-cursor-wide: ${String(toWideCursorDiameterPx(cursor.labelDiameterPx))}px`,
     `--site-line-delay: ${String(lineDelayMs * tempo)}ms`,
     `--site-stagger-delay: ${String(staggerDelayMs * tempo)}ms`,
     `--site-card-tilt-pitch: ${String(cardTilt.pitchDeg)}deg`,

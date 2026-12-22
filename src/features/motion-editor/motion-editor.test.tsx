@@ -110,17 +110,6 @@ test('switching the cursor off keeps the rest of the cursor', () => {
   })
 })
 
-test('the ring diameter changes only that part of the cursor', () => {
-  const onChange = renderEditor()
-
-  pressKey('Diametro: testo e spazio vuoto', 'ArrowRight')
-
-  expect(onChange).toHaveBeenCalledWith({
-    ...MOTION,
-    cursor: { ...MOTION.cursor, ringDiameterPx: 33 },
-  })
-})
-
 test('the magnet radius changes only that part of the magnet', () => {
   const onChange = renderEditor()
 
@@ -128,7 +117,18 @@ test('the magnet radius changes only that part of the magnet', () => {
 
   expect(onChange).toHaveBeenCalledWith({
     ...MOTION,
-    magnetic: { ...MOTION.magnetic, radiusPx: 205 },
+    magnetic: { ...MOTION.magnetic, radiusPx: 201 },
+  })
+})
+
+test('the strength on text changes only that part of the magnet', () => {
+  const onChange = renderEditor()
+
+  pressKey('Forza sul testo', 'ArrowRight')
+
+  expect(onChange).toHaveBeenCalledWith({
+    ...MOTION,
+    magnetic: { ...MOTION.magnetic, textStrength: 0.13 },
   })
 })
 
@@ -161,11 +161,11 @@ test('a cursor label typed for the notes goes into the motion', () => {
 
   fireEvent.change(
     screen.getByRole('textbox', { name: 'Etichetta · Righe delle note' }),
-    { target: { value: 'Apri' } },
+    { target: { value: 'Guarda' } },
   )
 
   expect(onChange).toHaveBeenCalledWith({
     ...MOTION,
-    cursorLabels: { ...MOTION.cursorLabels, note: 'Apri' },
+    cursorLabels: { ...MOTION.cursorLabels, note: 'Guarda' },
   })
 })

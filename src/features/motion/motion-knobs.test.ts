@@ -28,7 +28,7 @@ test('the cursor, magnetic and tilt params reach the knobs', () => {
         linkDiameterPx: 60,
         labelDiameterPx: 90,
       },
-      magnetic: { radiusPx: 100, strength: 0.6 },
+      magnetic: { radiusPx: 100, strength: 0.6, textStrength: 0.2 },
       cardTilt: { pitchDeg: 3, yawDeg: 4 },
     },
   })
@@ -38,6 +38,7 @@ test('the cursor, magnetic and tilt params reach the knobs', () => {
     ringDiameterPx: 40,
     magneticRadiusPx: 100,
     magneticStrength: 0.6,
+    magneticTextStrength: 0.2,
     cardTiltPitchDeg: 3,
     cardTiltYawDeg: 4,
   })

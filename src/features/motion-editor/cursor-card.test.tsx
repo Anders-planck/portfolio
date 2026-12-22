@@ -23,11 +23,11 @@ test('the cursor card switches the cursor off and hands the change on', () => {
   })
 })
 
-test('the card holds the labels table and the three diameters', () => {
+test('the card holds the labels table and only the inertia slider', () => {
   render(
     <CursorCard motion={MOTION} limits={APPEARANCE_LIMITS} edit={vi.fn()} />,
   )
 
   expect(screen.getAllByRole('textbox')).toHaveLength(3)
-  expect(screen.getAllByRole('slider')).toHaveLength(4)
+  expect(screen.getAllByRole('slider')).toHaveLength(1)
 })

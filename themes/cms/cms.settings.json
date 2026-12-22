@@ -439,6 +439,54 @@
       "value": "light-dark(#efefef, #3b3b3b)",
       "source": "property",
       "on": "slider-track"
+    },
+    {
+      "thing": "display",
+      "value": "flex",
+      "source": "property",
+      "on": "switch-field"
+    },
+    {
+      "thing": "flex-direction",
+      "value": "column",
+      "source": "property",
+      "on": "switch-field"
+    },
+    {
+      "thing": "justify-content",
+      "value": "center",
+      "source": "property",
+      "on": "switch-field"
+    },
+    {
+      "thing": "min-height",
+      "value": "36px",
+      "source": "property",
+      "on": "switch-field"
+    },
+    {
+      "thing": "--spacing-2",
+      "value": "12px",
+      "source": "token",
+      "on": "switch-field"
+    },
+    {
+      "thing": "font-weight",
+      "value": "700",
+      "source": "property",
+      "on": "switch-label"
+    },
+    {
+      "thing": "white-space",
+      "value": "normal",
+      "source": "property",
+      "on": "table-header-cell"
+    },
+    {
+      "thing": "overflow",
+      "value": "visible",
+      "source": "property",
+      "on": "segmented-control"
     }
   ],
   "lifted": [

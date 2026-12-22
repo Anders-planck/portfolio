@@ -171,6 +171,39 @@ test('a draft saved before the motion params of ticket 16 reads with their defau
   })
 })
 
+test('a magnet stored without a text strength keeps the label where it moved', async () => {
+  const backend = await createOwnerBackend()
+  await backend.run((ctx) =>
+    ctx.db.insert('appearance', {
+      key: KEY,
+      theme: OLD_THEME,
+      motion: {
+        tempo: 1,
+        character: 'standard',
+        magnetic: { radiusPx: 120, strength: 0.5 },
+      },
+      revision: 1,
+      updatedAt: 1,
+    }),
+  )
+  const { revision } = await saveAppearance(backend, {})
+  await backend.mutation(api.content.publish, {
+    selection: [{ collection: 'appearance', key: KEY, revision }],
+    note: '',
+    requestId: crypto.randomUUID(),
+  })
+
+  const published = await backend.query(api.appearance.getPublished, {})
+
+  expect(published.theme).toEqual(OLD_THEME)
+  expect(published.motion.magnetic).toMatchObject({
+    radiusPx: 120,
+    strength: 0.5,
+  })
+  // The share the label followed before it had its own: 0.5 × 12 / 35.
+  expect(published.motion.magnetic.textStrength).toBeCloseTo(0.1714, 4)
+})
+
 test('a version stored before the motion params of ticket 16 is served with their defaults', async () => {
   const backend = await createOwnerBackend()
   await publishAppearance(backend, DARK_APPEARANCE)
@@ -283,5 +316,38 @@ describe('preview of the draft', () => {
     })
 
     expect(await readPreview(backend, token)).toEqual(DEFAULT_APPEARANCE)
+  })
+})
+
+test('values the older, wider limits allowed move to the new edges, theme kept', async () => {
+  const backend = await createOwnerBackend()
+  await backend.run((ctx) =>
+    ctx.db.insert('appearance', {
+      key: KEY,
+      theme: OLD_THEME,
+      motion: {
+        tempo: 1,
+        character: 'standard',
+        entryDistancePx: 100,
+        magnetic: { radiusPx: 30, strength: 0.8 },
+      },
+      revision: 1,
+      updatedAt: 1,
+    }),
+  )
+  const { revision } = await saveAppearance(backend, {})
+  await backend.mutation(api.content.publish, {
+    selection: [{ collection: 'appearance', key: KEY, revision }],
+    note: '',
+    requestId: crypto.randomUUID(),
+  })
+
+  const published = await backend.query(api.appearance.getPublished, {})
+
+  expect(published.theme).toEqual(OLD_THEME)
+  expect(published.motion.entryDistancePx).toBe(60)
+  expect(published.motion.magnetic).toMatchObject({
+    radiusPx: 60,
+    strength: 0.6,
   })
 })

@@ -14,7 +14,8 @@ export function useMagnetic<Target extends HTMLElement>({
 }: Pick<MagneticOptions, 'shouldStayInItsGap'> = {}): RefCallback<Target> {
   const motion = useMotionSettings()
   const isMagnetic = canFollowPointer(motion)
-  const { magneticRadiusPx, magneticStrength } = motion.knobs
+  const { magneticRadiusPx, magneticStrength, magneticTextStrength } =
+    motion.knobs
   return useCallback(
     (element: Target | null) => {
       if (element === null || !isMagnetic) {
@@ -23,9 +24,16 @@ export function useMagnetic<Target extends HTMLElement>({
       return attractToPointer(element, {
         radiusPx: magneticRadiusPx,
         strength: magneticStrength,
+        textStrength: magneticTextStrength,
         shouldStayInItsGap,
       })
     },
-    [isMagnetic, magneticRadiusPx, magneticStrength, shouldStayInItsGap],
+    [
+      isMagnetic,
+      magneticRadiusPx,
+      magneticStrength,
+      magneticTextStrength,
+      shouldStayInItsGap,
+    ],
   )
 }

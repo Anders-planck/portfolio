@@ -1,6 +1,9 @@
-import { expect, type Page } from '@playwright/test'
+import { type Browser, expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { findBlock } from './immersive-stage.fixture'
+import { waitForStillness } from './stillness.fixture'
+import { scrollToProgress } from './visual/home-frame'
 
 // Publishing an appearance changes global state, so these tests run one
 // after another and the last one puts the defaults back.
@@ -66,7 +69,12 @@ async function publishTheme(
 
 async function publishMotion(
   page: Page,
-  motion: { tempo: number; character: string; ring: number; yaw: number },
+  motion: {
+    tempo: number
+    character: string
+    textStrength: number
+    yaw: number
+  },
 ) {
   await page.goto('/cms/animazioni')
   await expect(
@@ -74,7 +82,7 @@ async function publishMotion(
   ).toBeVisible()
   await setSlider(page, 'Tempo', motion.tempo, 0.05)
   await page.getByRole('radio', { name: motion.character }).click()
-  await setSlider(page, 'Diametro: testo e spazio vuoto', motion.ring, 1)
+  await setSlider(page, 'Forza sul testo', motion.textStrength, 0.01)
   await setSlider(page, 'Inclinazione schede · Y', motion.yaw, 1)
   await publish(page)
 }
@@ -139,13 +147,56 @@ test('the motion the owner publishes reaches the HTML and the site variables', a
   await publishMotion(ownerPage, {
     tempo: 1.5,
     character: 'expressive',
-    ring: 40,
+    textStrength: 0.2,
     yaw: 5,
   })
   const html = await (await request.get('/')).text()
   expect(html).toContain('--_astryx-motion-tempo: 1.5;')
-  expect(html).toContain('--site-cursor-ring: 40px')
   expect(html).toContain('--site-card-tilt-yaw: 5deg')
+})
+
+/** How far "Scrivimi" and its label lean toward a pointer beside it. */
+async function measureLean(browser: Browser) {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  })
+  const page = await context.newPage()
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  await waitForStillness(page)
+  await scrollToProgress(page, 0.92)
+  const button = page.getByRole('link', { name: 'Scrivimi' })
+  await expect(button).toBeInViewport()
+  const box = await button.boundingBox()
+  await page.mouse.move(
+    (box?.x ?? 0) + (box?.width ?? 0) + 40,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  )
+  const readShiftPx = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) =>
+        Number.parseFloat(
+          (element as HTMLElement).style.transform.replace('translate(', ''),
+        ),
+      )
+  const link = 'a[href^="mailto:"]:has-text("Scrivimi")'
+  await expect.poll(() => readShiftPx(link)).toBeGreaterThan(0)
+  const lean = {
+    button: await readShiftPx(link),
+    label: await readShiftPx(`${link} [data-magnet-label]`),
+  }
+  await context.close()
+  return lean
+}
+
+test('the published strength on text moves the label on the site', async ({
+  browser,
+}) => {
+  const lean = await measureLean(browser)
+  // Published above: 20% on the text, beside the button's 35%.
+  expect(lean.label / lean.button).toBeCloseTo(0.2 / 0.35, 2)
 })
 
 test('the first paint already has the params, and hydration keeps them', async ({
@@ -201,7 +252,7 @@ test('a publish restyles an open page without a reload, and the defaults come ba
   await publishMotion(ownerPage, {
     tempo: 1,
     character: 'standard',
-    ring: 32,
+    textStrength: 0.12,
     yaw: 6,
   })
   await expect

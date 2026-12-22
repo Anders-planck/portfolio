@@ -119,27 +119,31 @@ test('stored params that break a rule serve the defaults', () => {
 })
 
 test('every motion knob has its own range, edges included', () => {
-  const edges = (key: 'min' | 'max'): Appearance['motion'] => ({
-    ...DEFAULT_APPEARANCE.motion,
-    entryDistancePx: key === 'min' ? 0 : 120,
-    staggerDelayMs: key === 'min' ? 0 : 300,
-    lineDelayMs: key === 'min' ? 0 : 300,
-    cursor: {
-      isEnabled: true,
-      ringInertia: key === 'min' ? 0.05 : 1,
-      ringDiameterPx: key === 'min' ? 16 : 96,
-      linkDiameterPx: key === 'min' ? 16 : 128,
-      labelDiameterPx: key === 'min' ? 48 : 160,
-    },
-    magnetic: {
-      radiusPx: key === 'min' ? 0 : 400,
-      strength: key === 'min' ? 0 : 1,
-    },
-    cardTilt: {
-      pitchDeg: key === 'min' ? 0 : 20,
-      yawDeg: key === 'min' ? 0 : 20,
-    },
-  })
+  const edges = (key: 'min' | 'max'): Appearance['motion'] => {
+    const at = (min: number, max: number) => (key === 'min' ? min : max)
+    return {
+      ...DEFAULT_APPEARANCE.motion,
+      entryDistancePx: at(0, 60),
+      staggerDelayMs: at(0, 200),
+      lineDelayMs: at(0, 200),
+      cursor: {
+        isEnabled: true,
+        ringInertia: at(0.05, 0.5),
+        ringDiameterPx: at(16, 96),
+        linkDiameterPx: at(16, 128),
+        labelDiameterPx: at(48, 160),
+      },
+      magnetic: {
+        radiusPx: at(60, 320),
+        strength: at(0, 0.6),
+        textStrength: at(0, 0.4),
+      },
+      cardTilt: {
+        pitchDeg: at(0, 15),
+        yawDeg: at(0, 15),
+      },
+    }
+  }
   for (const key of ['min', 'max'] as const) {
     expect(
       findAppearanceProblems({ ...DEFAULT_APPEARANCE, motion: edges(key) }),
@@ -154,7 +158,7 @@ test('a motion knob out of range or not a number is reported by its path', () =>
       ...DEFAULT_APPEARANCE.motion,
       entryDistancePx: 500,
       cursor: { ...DEFAULT_APPEARANCE.motion.cursor, ringInertia: Number.NaN },
-      magnetic: { radiusPx: -1, strength: 2 },
+      magnetic: { radiusPx: -1, strength: 2, textStrength: 0.5 },
       cardTilt: { pitchDeg: 30, yawDeg: 0 },
     },
   })
@@ -163,6 +167,7 @@ test('a motion knob out of range or not a number is reported by its path', () =>
     'motion.cursor.ringInertia',
     'motion.magnetic.radiusPx',
     'motion.magnetic.strength',
+    'motion.magnetic.textStrength',
     'motion.cardTilt.pitchDeg',
   ])
 })

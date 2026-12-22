@@ -51,17 +51,6 @@ interface Card {
 
 const SCREENS: { name: string; file: string; path: string; cards: Card[] }[] = [
   {
-    name: 'animazioni',
-    file: 'cms-animazioni.dc.html',
-    path: '/cms/animazioni',
-    cards: [
-      { title: 'Manopole del tema (Astryx)' },
-      { title: 'Ingressi' },
-      { title: 'Cursore' },
-      { title: 'Magnetico e inclinazione' },
-    ],
-  },
-  {
     name: 'navigazione',
     file: 'cms-navigazione.dc.html',
     path: '/cms/navigazione',

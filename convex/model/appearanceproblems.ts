@@ -112,6 +112,11 @@ function listNumberParams({ theme, motion }: Appearance): NumberParam[] {
       range: APPEARANCE_LIMITS.magneticStrength,
     },
     {
+      field: 'motion.magnetic.textStrength',
+      value: magnetic.textStrength,
+      range: APPEARANCE_LIMITS.magneticTextStrength,
+    },
+    {
       field: 'motion.cardTilt.pitchDeg',
       value: cardTilt.pitchDeg,
       range: APPEARANCE_LIMITS.cardTiltPitchDeg,

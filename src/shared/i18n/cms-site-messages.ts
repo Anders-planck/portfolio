@@ -105,9 +105,7 @@ export const CMS_MOTION_MESSAGES = {
   cursorHint: 'Punto di 6px + anello che lo insegue',
   ringInertia: 'Inerzia dell’anello',
   ringInertiaHint: 'Più bassa = più lento a raggiungere il punto.',
-  ringDiameter: 'Diametro: testo e spazio vuoto',
-  linkDiameter: 'Diametro: link e bottoni',
-  labelDiameter: 'Diametro: con etichetta',
+  tryOnSite: 'Prova sul sito',
   magneticSection: 'Magnetico e inclinazione',
   accessibilitySection: 'Accessibilità',
   accessibilityRules: [
@@ -122,6 +120,7 @@ export const CMS_MOTION_MESSAGES = {
   ],
   magneticRadius: 'Raggio magnetico',
   magneticStrength: 'Forza sul bottone',
+  magneticTextStrength: 'Forza sul testo',
   tiltPitch: 'Inclinazione schede · X',
   tiltYaw: 'Inclinazione schede · Y',
   limitsErrorTitle: 'Non riesco a leggere i limiti delle animazioni',

@@ -4,6 +4,8 @@ import type { ViewportPosition } from './viewport-position'
 export interface MagneticOptions {
   radiusPx: number
   strength: number
+  /** The share the control's `data-magnet-label` adds on top. */
+  textStrength: number
   /**
    * Never lean left by more than the parent's column gap, so the control
    * stays clear of the one before it.
@@ -24,7 +26,7 @@ interface MagneticShift {
 export function toMagneticShift(
   rect: Rect,
   pointer: ViewportPosition,
-  { radiusPx, strength }: MagneticOptions,
+  { radiusPx, strength }: Pick<MagneticOptions, 'radiusPx' | 'strength'>,
 ): MagneticShift | undefined {
   const offsetX = pointer.left - (rect.left + rect.width / 2)
   const offsetY = pointer.top - (rect.top + rect.height / 2)

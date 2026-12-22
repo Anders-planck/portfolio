@@ -11,7 +11,7 @@ import { Knob } from './knob'
 
 const COPY = CMS_MOTION_MESSAGES
 
-/** The cursor: whether it is drawn, how the ring follows, what it says where and how big it is. */
+/** The cursor: whether it is drawn, how the ring follows, what it says where, with the size of the ring there. */
 export function CursorCard({
   motion,
   limits,
@@ -51,36 +51,6 @@ export function CursorCard({
         limits={limits}
         onChange={(cursorLabels) => {
           edit({ cursorLabels })
-        }}
-      />
-      <Knob
-        label={COPY.ringDiameter}
-        value={cursor.ringDiameterPx}
-        range={limits.ringDiameterPx}
-        step={1}
-        format={COPY.pxValue}
-        onChange={(ringDiameterPx) => {
-          editCursor({ ringDiameterPx })
-        }}
-      />
-      <Knob
-        label={COPY.linkDiameter}
-        value={cursor.linkDiameterPx}
-        range={limits.linkDiameterPx}
-        step={1}
-        format={COPY.pxValue}
-        onChange={(linkDiameterPx) => {
-          editCursor({ linkDiameterPx })
-        }}
-      />
-      <Knob
-        label={COPY.labelDiameter}
-        value={cursor.labelDiameterPx}
-        range={limits.labelDiameterPx}
-        step={1}
-        format={COPY.pxValue}
-        onChange={(labelDiameterPx) => {
-          editCursor({ labelDiameterPx })
         }}
       />
     </CmsCard>

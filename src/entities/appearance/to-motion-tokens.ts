@@ -12,7 +12,6 @@ const ANY_THEME: Appearance['theme'] = {
 }
 
 /** One motion token the site's theme would carry, with where it is used. */
-// A type, not an interface: the CMS Table takes rows shaped as Record<string, unknown>.
 export interface MotionTokenRow {
   token: string
   value: string
@@ -24,7 +23,12 @@ const TOKENS = [
   ['--duration-medium', 'dissolvenze, magnetico'],
   ['--duration-medium-max', 'capitoli, titoli, blocco 3D'],
   ['--duration-slow', 'titoli della pagina, linea del percorso'],
-  ['--ease-entrance', 'tutto ciò che entra o si sposta'],
+  // The theme gives both curves the same value: one row, under both names.
+  [
+    '--ease-entrance',
+    'tutto ciò che entra o si sposta',
+    '--ease-entrance / --ease-move',
+  ],
 ] as const
 
 /** The value `css` gives `token`. */
@@ -43,8 +47,8 @@ export function toMotionTokens(motion: Appearance['motion']): MotionTokenRow[] {
     theme: ANY_THEME,
     motion,
   })
-  return TOKENS.map(([token, use]) => ({
-    token,
+  return TOKENS.map(([token, use, name = token]) => ({
+    token: name,
     value: readToken(css, token),
     use,
   }))

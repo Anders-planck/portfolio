@@ -2,20 +2,11 @@ import { type MagneticOptions, toMagneticShift } from './to-magnetic-shift'
 import { type Rect, toUntransformedRect } from './to-untransformed-rect'
 import type { ViewportPosition } from './viewport-position'
 
-function toTranslate(
-  shift: ReturnType<typeof toMagneticShift>,
-  share: number,
-): string {
+function toTranslate(shift: ReturnType<typeof toMagneticShift>): string {
   return shift === undefined
     ? ''
-    : `translate(${String(shift.translateXPx * share)}px, ${String(shift.translateYPx * share)}px)`
+    : `translate(${String(shift.translateXPx)}px, ${String(shift.translateYPx)}px)`
 }
-
-/**
- * How much of the control's own shift its `data-magnet-label` adds on top
- * (mockup Home: the button follows 0.35 of the offset, its label 0.12).
- */
-const LABEL_SHARE = 0.12 / 0.35
 
 function readGapPx(element: HTMLElement): number {
   const parent = element.parentElement
@@ -56,10 +47,15 @@ export function attractToPointer(
     if (shift !== undefined && options.shouldStayInItsGap === true) {
       shift.translateXPx = Math.max(shift.translateXPx, -readGapPx(element))
     }
-    element.style.transform = toTranslate(shift, 1)
+    element.style.transform = toTranslate(shift)
     const label = element.querySelector<HTMLElement>('[data-magnet-label]')
     if (label !== null) {
-      label.style.transform = toTranslate(shift, LABEL_SHARE)
+      label.style.transform = toTranslate(
+        toMagneticShift(restingRect, pointer, {
+          radiusPx: options.radiusPx,
+          strength: options.textStrength,
+        }),
+      )
     }
   }
   const trackPointer = (event: PointerEvent) => {

@@ -13,7 +13,7 @@ test('lists the duration and easing tokens the site would use', () => {
     '--duration-medium',
     '--duration-medium-max',
     '--duration-slow',
-    '--ease-entrance',
+    '--ease-entrance / --ease-move',
   ])
 })
 

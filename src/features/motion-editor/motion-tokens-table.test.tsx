@@ -14,7 +14,7 @@ test('lists each motion token with where the site uses it', () => {
 
   expect(screen.getByText('--duration-fast')).toBeDefined()
   expect(screen.getByText('cursore, hover')).toBeDefined()
-  expect(screen.getByText('--ease-entrance')).toBeDefined()
+  expect(screen.getByText('--ease-entrance / --ease-move')).toBeDefined()
 })
 
 test('the value column names the tempo and follows it', () => {

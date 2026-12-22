@@ -32,7 +32,7 @@ export function createAppearance(
         linkDiameterPx: 56,
         labelDiameterPx: 84,
       },
-      magnetic: { radiusPx: 200, strength: 0.35 },
+      magnetic: { radiusPx: 200, strength: 0.35, textStrength: 0.12 },
       cardTilt: { pitchDeg: 0, yawDeg: 6 },
       entries: {
         titleLines: true,

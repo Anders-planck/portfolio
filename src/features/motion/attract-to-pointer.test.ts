@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { attractToPointer } from './attract-to-pointer'
 
-const OPTIONS = { radiusPx: 200, strength: 0.35 }
+const OPTIONS = { radiusPx: 200, strength: 0.35, textStrength: 0.12 }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -76,7 +76,7 @@ test('the control measures its box once, not mid-pull, until a scroll moves it',
   stopAttracting()
 })
 
-test("the control's label follows a little further", () => {
+test("the control's label follows by the strength on text", () => {
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
     callback(0)
     return 0
@@ -87,8 +87,8 @@ test("the control's label follows a little further", () => {
   button.append(label)
   button.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100)
   const stopAttracting = attractToPointer(button, {
-    radiusPx: 200,
-    strength: 0.35,
+    ...OPTIONS,
+    textStrength: 0.2,
   })
   window.dispatchEvent(
     new PointerEvent('pointermove', {
@@ -98,7 +98,7 @@ test("the control's label follows a little further", () => {
     }),
   )
   expect(button.style.transform).toBe('translate(35px, 0px)')
-  expect(label.style.transform).toBe('translate(12px, 0px)')
+  expect(label.style.transform).toBe('translate(20px, 0px)')
   stopAttracting()
   expect(label.style.transform).toBe('')
 })
