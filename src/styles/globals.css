@@ -47,6 +47,8 @@
   --leading-face-label: 1.1;
   /* How far the viewer is from the Block when it is `distant` (mockup Home). */
   --perspective-distant: 87.5rem;
+  /* A note's paragraphs (mockup Nota). */
+  --text-prose: 1.0625rem;
   /* A step's year above its heading (mockup Percorso). */
   --text-year: 7rem;
   --leading-year: 0.9;

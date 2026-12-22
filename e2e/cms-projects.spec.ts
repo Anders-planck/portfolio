@@ -2,7 +2,6 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
-import { waitForEntrances } from './stillness.fixture'
 
 // These tests create, move, hide and delete project drafts and put them
 // back, never publishing a project, so what the site shows does not change.
@@ -32,8 +31,6 @@ test('Progetti lists the nine seeded projects in order, with no axe violations',
     ownerPage.getByRole('link', { name: 'SDK e-receipts' }),
   ).toBeVisible()
   await expect(ownerPage.getByText('Riservato').first()).toBeVisible()
-  // A button still fading to its colour would be measured half way.
-  await waitForEntrances(ownerPage)
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])

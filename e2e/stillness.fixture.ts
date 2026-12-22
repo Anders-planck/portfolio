@@ -9,7 +9,12 @@ export async function waitForEntrances(page: Page) {
     () =>
       !document
         .getAnimations()
-        .some((animation) => animation.playState === 'running'),
+        // An endless drift (the 404 pieces) is not an entrance: it never ends.
+        .some(
+          (animation) =>
+            animation.playState === 'running' &&
+            animation.effect?.getTiming().iterations !== Infinity,
+        ),
   )
 }
 

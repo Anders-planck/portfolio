@@ -46,7 +46,11 @@ function NoteBlockView({
   switch (block.kind) {
     case 'heading':
       return (
-        <Heading level={block.level} id={block.id} className="scroll-mt-header">
+        <Heading
+          level={block.level}
+          id={block.id}
+          className="mt-4 scroll-mt-header"
+        >
           <NoteRuns runs={block.inlines} />
         </Heading>
       )
@@ -111,7 +115,7 @@ function SimpleBlockView({ block }: { block: CaseBlock }) {
 
 function Paragraph({ runs }: { runs: NoteInlineRun[] }) {
   return (
-    <Text as="p" display="block">
+    <Text as="p" display="block" className="text-prose">
       <NoteRuns runs={runs} />
     </Text>
   )
