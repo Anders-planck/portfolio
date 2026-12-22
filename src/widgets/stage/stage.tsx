@@ -80,10 +80,13 @@ export function Stage({
   blockSettings?: BlockSettings
 }) {
   const isImmersive = useImmersiveLayout()
-  const { stageRef, scrollRanges, activeChapterIndex, scene } = useStageScene(
-    chapters,
-    isImmersive,
-  )
+  const {
+    stageRef,
+    scrollRanges,
+    activeChapterIndex,
+    scene,
+    readChapterScrollTop,
+  } = useStageScene(chapters, isImmersive)
   const stageElementRef = useRef<HTMLElement>(null)
   const chaptersRef = useRef<HTMLElement>(null)
   const chapterIds = useMemo(
@@ -93,6 +96,7 @@ export function Stage({
   const { goToChapter, goToAdjacentChapter } = useChapterNavigation(
     chapterIds,
     activeChapterIndex,
+    readChapterScrollTop,
   )
   useEffect(() => {
     const chapterSections = chaptersRef.current

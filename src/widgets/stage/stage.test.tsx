@@ -86,11 +86,18 @@ test('the chapter the scroll is in is the active one', async () => {
 
 test('next scrolls to the following chapter and puts it in the address', async () => {
   stubScreenWidth({ isWide: true })
+  const scrollTo = vi
+    .spyOn(window, 'scrollTo')
+    .mockImplementation(() => undefined)
   const { router } = renderStage()
   fireEvent.click(
     await screen.findByRole('button', { name: 'Capitolo successivo' }),
   )
-  expect(scrollIntoView).toHaveBeenCalledOnce()
+  expect(scrollTo).toHaveBeenLastCalledWith({
+    top: expect.any(Number),
+    behavior: expect.any(String),
+  })
+  scrollTo.mockRestore()
   await vi.waitFor(() => {
     expect(router.state.location.hash).toBe('mezzo')
   })

@@ -27,3 +27,24 @@ test('a chapter is announced after ‹ ›, not while scrolling', async ({
     .click()
   await expect(announcement).toHaveCount(1)
 })
+
+test('‹ › and the index land in the middle of the chapter', async ({
+  page,
+}) => {
+  await openImmersiveDemo(page)
+  await page
+    .getByRole('group', { name: 'Capitolo' })
+    .getByRole('button', { name: 'Capitolo successivo' })
+    .click()
+  const section = page.locator('section').nth(1)
+  await expect(findActiveStep(page)).toContainText('Scorrimento')
+  await expect
+    .poll(() =>
+      section.evaluate((element) => {
+        const { top, height } = element.getBoundingClientRect()
+        return Math.abs(-top - height / 2)
+      }),
+    )
+    .toBeLessThan(2)
+  await expect(page).toHaveURL(/#scorrimento$/)
+})

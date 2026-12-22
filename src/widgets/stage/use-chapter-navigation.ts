@@ -15,7 +15,8 @@ function isScrolledToEnd() {
 
 /**
  * Going to a chapter from the chapter index or the ‹ › navigation: scrolls
- * its section to the top (smoothly unless motion is reduced, resolution 9)
+ * to where `readChapterScrollTop` says it is read (the middle of the chapter,
+ * in the immersive layout), else its section to the top (smoothly unless motion is reduced, resolution 9)
  * and puts its anchor in the address, replacing the entry, so the link can
  * be shared and Back still leaves the page.
  *
@@ -30,6 +31,7 @@ function isScrolledToEnd() {
 export function useChapterNavigation(
   chapterIds: readonly string[],
   activeChapterIndex: number,
+  readChapterScrollTop?: (chapterIndex: number) => number | undefined,
 ) {
   const navigate = useNavigate()
   const { mode } = useMotionSettings()
@@ -63,10 +65,15 @@ export function useChapterNavigation(
         },
         { once: true },
       )
-      document.getElementById(chapterId)?.scrollIntoView({
-        behavior: mode === 'reduced' ? 'instant' : 'smooth',
-        block: 'start',
-      })
+      const behavior = mode === 'reduced' ? 'instant' : 'smooth'
+      const top = readChapterScrollTop?.(chapterIndex)
+      if (top === undefined) {
+        document
+          .getElementById(chapterId)
+          ?.scrollIntoView({ behavior, block: 'start' })
+      } else {
+        window.scrollTo({ top, behavior })
+      }
       void navigate({
         to: '.',
         hash: chapterId,
@@ -75,7 +82,7 @@ export function useChapterNavigation(
         hashScrollIntoView: false,
       })
     },
-    [chapterIds, navigate, mode],
+    [chapterIds, navigate, mode, readChapterScrollTop],
   )
 
   /** Goes `step` chapters on (or back); returns where to, if anywhere. */

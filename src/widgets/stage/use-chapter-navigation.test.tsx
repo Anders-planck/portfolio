@@ -78,3 +78,19 @@ test('a scroll that ended at the foot of the page drops the request', () => {
   // The last chapter never became active: back goes from the active one.
   expect(result.current.goToAdjacentChapter(-1)).toBe(1)
 })
+
+test('where the Stage says where a chapter is read, the scroll goes there', () => {
+  const scrollTo = vi
+    .spyOn(window, 'scrollTo')
+    .mockImplementation(() => undefined)
+  const { result } = renderHook(() =>
+    useChapterNavigation(IDS, 0, (chapterIndex) => chapterIndex * 900 + 450),
+  )
+
+  act(() => {
+    result.current.goToChapter(2)
+  })
+
+  expect(scrollTo).toHaveBeenCalledWith({ top: 2250, behavior: 'smooth' })
+  scrollTo.mockRestore()
+})

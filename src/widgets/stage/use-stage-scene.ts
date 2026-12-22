@@ -45,6 +45,21 @@ export function useStageScene(
       viewportHeightPx: window.innerHeight,
     })
   }, [])
+  // The inverse of the progress, at the middle of the chapter's range (the
+  // mockups'). The linear layout has no middle: its chapters are not pinned.
+  const readChapterScrollTop = useCallback(
+    (chapterIndex: number) => {
+      const stage = stageRef.current
+      const range = scrollRanges[chapterIndex]
+      if (!isImmersive || stage === null || range === undefined) {
+        return undefined
+      }
+      const { top, height } = stage.getBoundingClientRect()
+      const middle = (range.scrollRangeStart + range.scrollRangeEnd) / 2
+      return window.scrollY + top + middle * (height - window.innerHeight)
+    },
+    [isImmersive, scrollRanges],
+  )
   const scene = useMemo(
     (): BlockScene | undefined =>
       isImmersive
@@ -66,5 +81,11 @@ export function useStageScene(
     }
   }, [isImmersive])
 
-  return { stageRef, scrollRanges, activeChapterIndex, scene }
+  return {
+    stageRef,
+    scrollRanges,
+    activeChapterIndex,
+    scene,
+    readChapterScrollTop,
+  }
 }
