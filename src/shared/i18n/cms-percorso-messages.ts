@@ -29,7 +29,7 @@ export const CMS_PERCORSO_MESSAGES = {
   milestones: {
     section: 'Percorso · tappe',
     description:
-      'Ogni tappa sta su una faccia del blocco. I pulsanti scambiano la faccia con la tappa vicina e non cambiano l’ordine cronologico: sul sito le tappe vanno dalla più vecchia alla più recente.',
+      'Ogni tappa sta su una faccia del blocco. I pulsanti la scambiano con la tappa vicina: sul sito le tappe seguono l’ordine delle facce.',
     loading: 'Caricamento delle tappe…',
     errorTitle: 'Non riesco a leggere le tappe',
     limitsLoading: 'Caricamento dei limiti…',
