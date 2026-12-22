@@ -41,6 +41,12 @@ test('404 with the language menu open overlays its mockup', async ({
   await expect(page.getByRole('menuitemradio').first()).toBeVisible()
   await page.mouse.move(0, 899)
   await waitForEntrances(page)
+  // What the corner masks hide, and what lies outside the compared box.
+  await expect(page.getByRole('dialog')).toHaveCSS('border-radius', '16px')
+  await expect(page.getByRole('dialog')).toHaveCSS(
+    'box-shadow',
+    /rgba\(0, 0, 0, 0\.12\) 0px 12px 32px/,
+  )
   // Where the menu opens follows the shared header's buttons, on a fraction
   // of a pixel that depends on the platform's text widths, and glyphs are
   // drawn there. Move the button the menu hangs from until the menu's own
