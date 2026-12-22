@@ -63,7 +63,7 @@ export function NextContent({
           className={`mt-4 ${CHAPTER_FADE_CLASSES}`}
         >
           <Text size="sm" color="inherit">
-            {`${copy.previousProject}: ${toText(previous.title)}`}
+            {copy.previousProject(toText(previous.title))}
           </Text>
         </Link>
       )}

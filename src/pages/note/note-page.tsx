@@ -26,7 +26,7 @@ const BACK_ARROW = '← '
 
 /**
  * Nota: one published note in the reader's language or its fallback (with
- * the notice), an Outline that follows the reading, a reading ProgressBar
+ * the notice), an Outline that follows the reading, a reading line
  * and the next older published note. The route loader fills the query; a
  * note unpublished while open shows the empty state.
  */

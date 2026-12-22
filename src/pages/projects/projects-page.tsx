@@ -10,6 +10,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
 import { projectCardsQueryOptions } from '../../entities/project/project-query-options'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -28,6 +29,7 @@ import {
  */
 export function ProjectsPage() {
   const locale = useLocale()
+  const motion = useMotionSettings()
   const { projects, metric } = useMessages()
   const copy = PROJECTS_PAGE_COPY[locale]
   const { data: cards } = useSuspenseQuery(projectCardsQueryOptions(locale))
@@ -63,7 +65,10 @@ export function ProjectsPage() {
           value={activeGroup}
           onChange={(value) => {
             setGroup(groups.find((entry) => entry === value) ?? 'all')
-            window.scrollTo({ top: 0, behavior: 'smooth' })
+            window.scrollTo({
+              top: 0,
+              behavior: motion.mode === 'reduced' ? 'auto' : 'smooth',
+            })
           }}
         >
           <SegmentedControlItem value="all" label={copy.allKinds} />

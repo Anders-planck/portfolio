@@ -39,7 +39,7 @@ export interface ProjectPageCopy {
   verifiedOn: (date: string) => string
   openNext: (title: string) => string
   allWork: string
-  previousProject: string
+  previousProject: (title: string) => string
   nextProject: string
   /** What the cursor ring says over the way to the next project. */
   cursorOpen: string
@@ -84,7 +84,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     verifiedOn: (date) => `verificato il ${date}`,
     openNext: (title) => `Apri ${title} →`,
     allWork: 'Tutti i lavori',
-    previousProject: 'Lavoro precedente',
+    previousProject: (title) => `Lavoro precedente: ${title}`,
     nextProject: 'Lavoro successivo',
     cursorOpen: 'Apri',
   },
@@ -127,7 +127,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     verifiedOn: (date) => `checked on ${date}`,
     openNext: (title) => `Open ${title} →`,
     allWork: 'All work',
-    previousProject: 'Previous project',
+    previousProject: (title) => `Previous project: ${title}`,
     nextProject: 'Next project',
     cursorOpen: 'Open',
   },
@@ -170,7 +170,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     verifiedOn: (date) => `vérifié le ${date}`,
     openNext: (title) => `Ouvrir ${title} →`,
     allWork: 'Tous les projets',
-    previousProject: 'Projet précédent',
+    previousProject: (title) => `Projet précédent : ${title}`,
     nextProject: 'Projet suivant',
     cursorOpen: 'Ouvrir',
   },
@@ -213,7 +213,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     verifiedOn: (date) => `geprüft am ${date}`,
     openNext: (title) => `${title} öffnen →`,
     allWork: 'Alle Projekte',
-    previousProject: 'Voriges Projekt',
+    previousProject: (title) => `Voriges Projekt: ${title}`,
     nextProject: 'Nächstes Projekt',
     cursorOpen: 'Öffnen',
   },
