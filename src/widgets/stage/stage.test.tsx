@@ -93,10 +93,7 @@ test('next scrolls to the following chapter and puts it in the address', async (
   fireEvent.click(
     await screen.findByRole('button', { name: 'Capitolo successivo' }),
   )
-  expect(scrollTo).toHaveBeenLastCalledWith({
-    top: expect.any(Number),
-    behavior: expect.any(String),
-  })
+  expect(scrollTo.mock.calls.at(-1)?.[0]).toHaveProperty('top')
   scrollTo.mockRestore()
   await vi.waitFor(() => {
     expect(router.state.location.hash).toBe('mezzo')

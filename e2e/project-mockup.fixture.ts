@@ -186,20 +186,26 @@ export async function applyProjectDifferences(mockup: Page) {
   await removeUnwritten(mockup)
 }
 
+/** A figure alone has nothing under it for a divider to part it from. */
+async function removeLoneDivider(mockup: Page) {
+  await mockup.evaluate(() => {
+    const figures = document.querySelectorAll('dl dd')
+    const lead = figures.length === 1 ? figures[0]?.parentElement : null
+    // A desktop board's: a phone board draws no divider under it.
+    if (lead?.style.alignItems === 'baseline') {
+      lead.style.borderBottom = 'none'
+      lead.style.paddingBottom = '0'
+    }
+  })
+}
+
 /** What has nothing to show is left out (a phone board's line-height is set). */
 export async function removeUnwritten(mockup: Page) {
+  await removeLoneDivider(mockup)
   await mockup.evaluate(() => {
     document.querySelector('ul.up + div')?.remove()
-    // With no figure left there is no card and no source line; with one
-    // alone, nothing for a divider to part it from.
+    // With no figure left there is no card and no source line.
     const figures = document.querySelector('dl')
-    const lead = figures?.querySelector('dd')?.parentElement
-    if (lead && figures?.querySelectorAll('dd').length === 1) {
-      lead.style.borderBottom = 'none'
-      if (lead.style.alignItems === 'baseline') {
-        lead.style.paddingBottom = '0'
-      }
-    }
     if (figures?.textContent.trim() === '') {
       figures.nextElementSibling?.remove()
       figures.remove()
