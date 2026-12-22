@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
 import { createUniqueWord } from './unique-word.fixture'
 
 const SEED_TITLE = 'Cosa cerco quando rivedo il codice di un agente'
@@ -23,6 +24,8 @@ test.beforeAll(() => {
 })
 
 async function expectNoAxeViolations(page: Page) {
+  // A row or a title still fading in would read as low contrast.
+  await waitForEntrances(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 }
 

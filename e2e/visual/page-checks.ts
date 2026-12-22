@@ -14,22 +14,41 @@ export function readStyles(element: Locator, properties: string[]) {
   )
 }
 
+interface Edges {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+/** Whether two boxes share a pixel. */
+export function overlaps(first: Edges, second: Edges): boolean {
+  return (
+    first.left < second.right &&
+    second.left < first.right &&
+    first.top < second.bottom &&
+    second.top < first.bottom
+  )
+}
+
+async function readEdges(element: Locator): Promise<Edges> {
+  const box = await element.boundingBox()
+  if (box === null) {
+    throw new Error('the element is not on screen')
+  }
+  const { x: left, y: top, width, height } = box
+  return { left, top, right: left + width, bottom: top + height }
+}
+
 /** No two of these boxes share a pixel, and the page does not scroll sideways. */
 export async function expectNoOverlap(page: Page, elements: Locator[]) {
-  const boxes = await Promise.all(
-    elements.map((element) => element.boundingBox()),
-  )
+  const boxes = await Promise.all(elements.map(readEdges))
   boxes.forEach((first, index) => {
     boxes.slice(index + 1).forEach((second, offset) => {
       expect(
-        first !== null &&
-          second !== null &&
-          (first.x + first.width <= second.x ||
-            second.x + second.width <= first.x ||
-            first.y + first.height <= second.y ||
-            second.y + second.height <= first.y),
+        overlaps(first, second),
         `boxes ${String(index)} and ${String(index + offset + 1)} overlap`,
-      ).toBe(true)
+      ).toBe(false)
     })
   })
   const overflow = await page.evaluate(

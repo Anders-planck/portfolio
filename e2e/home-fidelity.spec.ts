@@ -1,11 +1,10 @@
-import { writeFile } from 'node:fs/promises'
-
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
 import { readLiveCopy, scrollToProgress, syncCopy } from './visual/home-frame'
 import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
-import { diffScreenshots, type MaskedArea } from './visual/pixel-diff'
+import { expectFramesToOverlay } from './visual/page-fidelity'
+import type { MaskedArea } from './visual/pixel-diff'
 
 /**
  * Home against its mockup (`docs/redesign/design/Home.dc.html`), chapter by
@@ -24,13 +23,6 @@ import { diffScreenshots, type MaskedArea } from './visual/pixel-diff'
  *   language pill and the CV button (not in the mockup) are masked.
  */
 const VIEWPORT = { width: 1440, height: 900 }
-
-/**
- * How far above the noise floor (the mockup against a second render of
- * itself) a chapter may sit, as a share of the frame. Chapters measure at
- * most 0.001% on macOS, and square corners alone 0.011-0.027%.
- */
-const NOISE_MARGIN = 0.00008
 
 /**
  * Linux only (CI): its rasteriser sets the logo and the header counter a
@@ -135,36 +127,14 @@ for (const chapter of CHAPTERS) {
         ),
       )
     }
-    const scratchPage = await context.newPage()
 
-    // The noise floor: the mockup against a second render of itself.
-    const floor = await diffScreenshots(
-      scratchPage,
+    await expectFramesToOverlay({
+      context,
+      label: chapter.name,
+      liveShot,
       mockupShot,
-      await shootMockup(),
+      shootMockup,
       masks,
-    )
-    const diff = await diffScreenshots(scratchPage, mockupShot, liveShot, masks)
-    await context.close()
-
-    // The mockup, the live frame and the diff sit in the test's output, for
-    // whoever reads the report.
-    for (const [suffix, body] of [
-      ['mockup', mockupShot],
-      ['live', liveShot],
-      ['diff', diff.image],
-    ] as const) {
-      const path = test.info().outputPath(`${chapter.name}-${suffix}.png`)
-      await writeFile(path, body)
-      await test.info().attach(`${chapter.name}-${suffix}`, {
-        path,
-        contentType: 'image/png',
-      })
-    }
-    test.info().annotations.push({
-      type: 'differing share',
-      description: `${chapter.name}: floor ${(floor.ratio * 100).toFixed(3)}%, measured ${(diff.ratio * 100).toFixed(3)}%`,
     })
-    expect(diff.ratio).toBeLessThanOrEqual(floor.ratio + NOISE_MARGIN)
   })
 }

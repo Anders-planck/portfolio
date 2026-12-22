@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises'
 
 import {
   type Browser,
+  type BrowserContext,
   expect,
   type Locator,
   type Page,
@@ -13,9 +14,10 @@ import { FREEZE_MOTION_CSS, openMockupFrame } from './mockup-page'
 import { diffScreenshots, type MaskedArea } from './pixel-diff'
 
 /**
- * A page against its mockup, pixel by pixel, with the Home's rules: the
- * noise floor is the mockup against a second render of itself, and the page
- * may sit this far above it (the Home's margin, `home-fidelity.spec.ts`).
+ * A page against its mockup, pixel by pixel: the noise floor is the mockup
+ * against a second render of itself, and the page may sit this far above it.
+ * The Home's chapters measure at most 0.001% on macOS, and square corners
+ * alone 0.011-0.027%.
  */
 const NOISE_MARGIN = 0.00008
 
@@ -100,6 +102,37 @@ export async function expectToOverlayMockup({
   const mockupShot = await shootMockup()
   // The pixel diff walks both frames row by row: they must be the same size.
   expect(toSize(liveShot), label).toEqual(toSize(mockupShot))
+  await expectFramesToOverlay({
+    context,
+    label,
+    liveShot,
+    mockupShot,
+    shootMockup,
+    masks,
+  })
+}
+
+/**
+ * Judges two frames already taken, keeps the mockup, the live frame and the
+ * diff in the test's output for whoever reads the report, and closes
+ * `context`, the mockup's.
+ */
+export async function expectFramesToOverlay({
+  context,
+  label,
+  liveShot,
+  mockupShot,
+  shootMockup,
+  masks,
+}: {
+  context: BrowserContext
+  label: string
+  liveShot: Buffer
+  mockupShot: Buffer
+  /** A second render of the mockup, for the noise floor. */
+  shootMockup: () => Promise<Buffer>
+  masks: MaskedArea[]
+}) {
   const scratchPage = await context.newPage()
   const floor = await diffScreenshots(
     scratchPage,
@@ -116,6 +149,10 @@ export async function expectToOverlayMockup({
   ] as const) {
     const path = test.info().outputPath(`${label}-${suffix}.png`)
     await writeFile(path, body)
+    await test.info().attach(`${label}-${suffix}`, {
+      path,
+      contentType: 'image/png',
+    })
   }
   const measured = `${label}: floor ${(floor.ratio * 100).toFixed(3)}%, measured ${(diff.ratio * 100).toFixed(3)}%`
   test

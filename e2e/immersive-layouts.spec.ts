@@ -10,6 +10,7 @@ import {
   WIDE,
 } from './immersive-stage.fixture'
 import { waitForEntrances } from './stillness.fixture'
+import { overlaps } from './visual/page-checks'
 
 const CHAPTER_IDS = [
   'apertura',
@@ -98,15 +99,6 @@ function readSceneBoxes(page: Page, chapterId: string): Promise<Box[]> {
         : []),
     ]
   }, chapterId)
-}
-
-function overlaps(first: Box, second: Box): boolean {
-  return (
-    first.left < second.right &&
-    second.left < first.right &&
-    first.top < second.bottom &&
-    second.top < first.bottom
-  )
 }
 
 test('at 1280×720 nothing overlaps and the scene stays on screen', async ({

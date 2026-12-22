@@ -69,7 +69,7 @@ export function LanguageMenu() {
         variant: 'secondary',
         className: HEADER_CHIP_CLASSES,
       }}
-      menuWidth="16rem"
+      menuWidth="var(--width-language-menu)"
       footer={
         <Text
           type="supporting"

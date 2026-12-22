@@ -37,6 +37,15 @@
 }
 
 /*
+ * Sizes and timings read by `var()` rather than by a utility of their own, so
+ * they are written out even when nothing else asks for them.
+ */
+@theme static {
+  --duration-hero-rise: 975ms;
+  --width-language-menu: 16rem;
+}
+
+/*
  * How a chapter's text arrives (mockup Home): a heading line rises from under
  * its clip, the rest fades or comes up. Only the active chapter of an
  * immersive Stage plays them (`immersive:` and `group-data-[active=true]`),
@@ -71,7 +80,7 @@
     var(--entrance-delay, 180ms) both;
 
   /* The 404 title block rises in three steps (mockup NotFound, `.hero-rise`). */
-  --animate-hero-rise: hero-rise 975ms var(--ease-entrance)
+  --animate-hero-rise: hero-rise var(--duration-hero-rise) var(--ease-entrance)
     var(--entrance-delay, 0ms) both;
 
   /* The pieces on the 404 page drift (mockup NotFound). */
