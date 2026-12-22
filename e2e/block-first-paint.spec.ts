@@ -337,7 +337,10 @@ test('a reload with a left-behind hash shows the chapter being read', async ({
   expect(toCentre(after).top).toBeCloseTo(toCentre(before).top, -1)
 })
 
-/** Records an element's computed `property` as each frame is painted. */
+/**
+ * Records an element's computed `property` as each frame is painted, from the
+ * moment the page has landed: before that it may be painted at its top.
+ */
 async function recordStyle(page: Page, selector: string, property: string) {
   await page.addInitScript(
     ([target, name]) => {
@@ -350,7 +353,8 @@ async function recordStyle(page: Page, selector: string, property: string) {
       }
       channel.port1.onmessage = () => {
         const element = document.querySelector(target ?? '')
-        if (element !== null) {
+        const hasLanded = document.querySelector('[data-here]') !== null
+        if (hasLanded && element !== null) {
           const value = getComputedStyle(element).getPropertyValue(name ?? '')
           if (window.blockFrames.at(-1) !== value) {
             window.blockFrames.push(value)
