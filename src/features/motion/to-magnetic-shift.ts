@@ -8,7 +8,7 @@ export interface MagneticOptions {
    * Never lean left by more than the parent's column gap, so the control
    * stays clear of the one before it.
    */
-  staysInItsGap?: boolean
+  shouldStayInItsGap?: boolean
 }
 
 /** How far the control moves, in px. */

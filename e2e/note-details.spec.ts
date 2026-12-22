@@ -1,21 +1,18 @@
 import { execFileSync } from 'node:child_process'
 
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { waitForEntrances } from './stillness.fixture'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
-import { expectNoOverlap, readStyles } from './visual/page-checks'
+import {
+  expectNoOverlap,
+  expectSameStyles,
+  readStyles,
+  TYPE_PROPERTIES,
+} from './visual/page-checks'
 
 const VIEWPORT = { width: 1440, height: 900 }
 
-const TYPE = [
-  'font-size',
-  'font-weight',
-  'line-height',
-  'letter-spacing',
-  'color',
-  'font-family',
-]
 const ENTRANCE = [
   'animation-duration',
   'animation-delay',
@@ -44,17 +41,6 @@ async function openBoth(page: Page) {
     }
   })
   return mockup
-}
-
-async function expectSameStyles(
-  pairs: [name: string, live: Locator, drawn: Locator][],
-  properties: string[],
-) {
-  for (const [name, live, drawn] of pairs) {
-    expect(await readStyles(live, properties), name).toEqual(
-      await readStyles(drawn, properties),
-    )
-  }
 }
 
 const firstRow = (page: Page) =>
@@ -89,7 +75,7 @@ test('Note computes the mockup’s type, fills, rules and small marks', async ({
         drawnRow.getByText('AI · 7 min'),
       ],
     ],
-    TYPE,
+    TYPE_PROPERTIES,
   )
   await expectSameStyles(
     [['row', row, drawnRow]],
@@ -115,7 +101,7 @@ test('Note computes the mockup’s type, fills, rules and small marks', async ({
         mockup.getByRole('button', { name: /^AI/ }),
       ],
     ],
-    [...TYPE, 'background-color', 'padding-left'],
+    [...TYPE_PROPERTIES, 'background-color', 'padding-left'],
   )
   // The mockup rounds only the chip it fills.
   await expectSameStyles(

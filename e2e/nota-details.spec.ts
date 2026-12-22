@@ -1,21 +1,18 @@
 import { execFileSync } from 'node:child_process'
 
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { waitForEntrances } from './stillness.fixture'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
-import { expectNoOverlap, readStyles } from './visual/page-checks'
+import {
+  expectNoOverlap,
+  expectSameStyles,
+  readStyles,
+  TYPE_PROPERTIES,
+} from './visual/page-checks'
 
 const VIEWPORT = { width: 1440, height: 900 }
 
-const TYPE = [
-  'font-size',
-  'font-weight',
-  'line-height',
-  'letter-spacing',
-  'color',
-  'font-family',
-]
 const ENTRY = [
   'padding-top',
   'padding-left',
@@ -56,17 +53,6 @@ async function openBoth(page: Page) {
   return mockup
 }
 
-async function expectSameStyles(
-  pairs: [name: string, live: Locator, drawn: Locator][],
-  properties: string[],
-) {
-  for (const [name, live, drawn] of pairs) {
-    expect(await readStyles(live, properties), name).toEqual(
-      await readStyles(drawn, properties),
-    )
-  }
-}
-
 const entry = (page: Page, index: number) =>
   page.locator('.astryx-outline-item').nth(index)
 
@@ -102,7 +88,7 @@ test('Nota computes the mockup’s type, boxes and small marks', async ({
       ],
       ['case text', aside.locator('p'), mockup.locator('article aside p')],
     ],
-    TYPE,
+    TYPE_PROPERTIES,
   )
   await expectSameStyles(
     [['case', aside, mockup.locator('article aside')]],

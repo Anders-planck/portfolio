@@ -5,7 +5,8 @@ const READING_LINE = 0.3
 
 /**
  * The Outline entry being read (mockup Nota): the last one whose heading has
- * passed the reading line, else the first.
+ * passed the reading line, else the first. The Outline's own spy marks a
+ * heading only once it reaches the top, later than the mockup does.
  */
 export function useActiveEntry(ids: readonly string[]): string | undefined {
   const [active, setActive] = useState(ids[0])

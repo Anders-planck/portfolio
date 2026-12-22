@@ -102,3 +102,32 @@ test("the control's label follows a little further", () => {
   stopAttracting()
   expect(label.style.transform).toBe('')
 })
+
+test('a control told to stay in its gap never leans further left', () => {
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    callback(0)
+    return 1
+  })
+  const row = document.createElement('div')
+  row.style.columnGap = '8px'
+  const button = document.createElement('button')
+  row.append(button)
+  document.body.append(row)
+  button.getBoundingClientRect = () => new DOMRect(100, 100, 80, 40)
+  const stopAttracting = attractToPointer(button, {
+    ...OPTIONS,
+    shouldStayInItsGap: true,
+  })
+
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      pointerType: 'mouse',
+      clientX: 60,
+      clientY: 120,
+    }),
+  )
+  expect(button.style.transform).toBe('translate(-8px, 0px)')
+
+  stopAttracting()
+  row.remove()
+})

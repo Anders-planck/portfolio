@@ -53,7 +53,7 @@ export function attractToPointer(
     }
     restingRect ??= measureRestingRect()
     const shift = toMagneticShift(restingRect, pointer, options)
-    if (shift !== undefined && options.staysInItsGap === true) {
+    if (shift !== undefined && options.shouldStayInItsGap === true) {
       shift.translateXPx = Math.max(shift.translateXPx, -readGapPx(element))
     }
     element.style.transform = toTranslate(shift, 1)

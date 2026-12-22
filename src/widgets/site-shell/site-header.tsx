@@ -34,7 +34,9 @@ export function SiteHeader() {
   // On Home the first section is the emphasised item, without claiming to be
   // the page (resolution 1).
   const isHome = unprefixedPathname === '/'
-  const cvButtonRef = useMagnetic<HTMLButtonElement>({ staysInItsGap: true })
+  const cvButtonRef = useMagnetic<HTMLButtonElement>({
+    shouldStayInItsGap: true,
+  })
   const { data: cv } = useQuery(publishedCvQueryOptions())
 
   return (

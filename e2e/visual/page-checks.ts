@@ -40,6 +40,28 @@ async function readEdges(element: Locator): Promise<Edges> {
   return { left, top, right: left + width, bottom: top + height }
 }
 
+/** The text properties the details specs compare. */
+export const TYPE_PROPERTIES = [
+  'font-size',
+  'font-weight',
+  'line-height',
+  'letter-spacing',
+  'color',
+  'font-family',
+]
+
+/** Every pair, live against mockup, is read in the same run. */
+export async function expectSameStyles(
+  pairs: [name: string, live: Locator, drawn: Locator][],
+  properties: string[],
+) {
+  for (const [name, live, drawn] of pairs) {
+    expect(await readStyles(live, properties), name).toEqual(
+      await readStyles(drawn, properties),
+    )
+  }
+}
+
 /** No two of these boxes share a pixel, and the page does not scroll sideways. */
 export async function expectNoOverlap(page: Page, elements: Locator[]) {
   const boxes = await Promise.all(elements.map(readEdges))

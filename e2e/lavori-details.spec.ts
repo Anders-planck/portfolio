@@ -3,20 +3,17 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 import { waitForEntrances } from './stillness.fixture'
 import { openLavori, scrollGalleryTo } from './visual/lavori-page'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
-import { expectNoOverlap, readStyles } from './visual/page-checks'
+import {
+  expectNoOverlap,
+  expectSameStyles,
+  readStyles,
+  TYPE_PROPERTIES,
+} from './visual/page-checks'
 
 const VIEWPORT = { width: 1440, height: 900 }
 
-const TYPE = [
-  'font-size',
-  'font-weight',
-  'line-height',
-  'letter-spacing',
-  'color',
-  'font-family',
-]
 const FILL = [
-  ...TYPE,
+  ...TYPE_PROPERTIES,
   'background-color',
   'border-radius',
   'height',
@@ -45,18 +42,6 @@ const slab = (page: Page, index: number) =>
 const chip = (page: Page, name: string) =>
   page.getByRole('radio', { name, exact: true })
 
-/** Every pair is compared in the same run. */
-async function expectSameStyles(
-  pairs: [name: string, live: Locator, drawn: Locator][],
-  properties: string[],
-) {
-  for (const [name, live, drawn] of pairs) {
-    expect(await readStyles(live, properties), name).toEqual(
-      await readStyles(drawn, properties),
-    )
-  }
-}
-
 test('Lavori computes the mockup’s type, fills, radii and small marks', async ({
   page,
 }) => {
@@ -83,7 +68,7 @@ test('Lavori computes the mockup’s type, fills, radii and small marks', async 
         mockup.getByText('05 / 09', { exact: true }),
       ],
     ],
-    TYPE,
+    TYPE_PROPERTIES,
   )
   await expectSameStyles(
     [['title', main.getByRole('heading', { level: 1 }), mockup.locator('h1')]],

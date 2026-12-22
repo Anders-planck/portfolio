@@ -5,7 +5,10 @@ import { Text } from '@astryxdesign/core/Text'
 import { NoteRuns } from '../../entities/note/note-runs'
 import type { NoteListEntry } from './to-note-list-entries'
 
-/** The rows come in one after another, the eighth and on together (mockup). */
+/**
+ * The rows come in one after another, the eighth and on together (mockup), as
+ * the page opens: `useStagger` waits for a block that scrolls into view.
+ */
 const ENTRANCE_DELAYS = [
   'entrance-delay-0',
   'entrance-delay-60',

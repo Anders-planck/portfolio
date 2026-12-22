@@ -10,8 +10,8 @@ import { canFollowPointer, useMotionSettings } from './use-motion-settings'
  * transform transition (theme duration and move curve) so it eases.
  */
 export function useMagnetic<Target extends HTMLElement>({
-  staysInItsGap = false,
-}: Pick<MagneticOptions, 'staysInItsGap'> = {}): RefCallback<Target> {
+  shouldStayInItsGap = false,
+}: Pick<MagneticOptions, 'shouldStayInItsGap'> = {}): RefCallback<Target> {
   const motion = useMotionSettings()
   const isMagnetic = canFollowPointer(motion)
   const { magneticRadiusPx, magneticStrength } = motion.knobs
@@ -23,9 +23,9 @@ export function useMagnetic<Target extends HTMLElement>({
       return attractToPointer(element, {
         radiusPx: magneticRadiusPx,
         strength: magneticStrength,
-        staysInItsGap,
+        shouldStayInItsGap,
       })
     },
-    [isMagnetic, magneticRadiusPx, magneticStrength, staysInItsGap],
+    [isMagnetic, magneticRadiusPx, magneticStrength, shouldStayInItsGap],
   )
 }
