@@ -6,6 +6,7 @@ import {
   isDirectiveLine,
   parseDirectiveLine,
 } from './directive'
+import { readHeading, toOutlineName } from './heading'
 import { type ParsedInline, parseInline } from './inline'
 import {
   BLANK,
@@ -35,11 +36,21 @@ export type { ParsedSimpleBlock }
 
 export type ParsedBlock =
   | ParsedSimpleBlock
-  | { kind: 'heading'; level: 2 | 3; id: string; inlines: ParsedInline[] }
+  | {
+      kind: 'heading'
+      level: 2 | 3
+      id: string
+      inlines: ParsedInline[]
+      /** A shorter name for the Outline, when the writer gave one. */
+      toc?: ParsedInline[]
+      /** The site counts it: the Nth numbered heading is shown as `N · …`. */
+      isNumbered?: boolean
+    }
   | {
       kind: 'case'
       id: string
       title: ParsedInline[]
+      toc?: ParsedInline[]
       blocks: ParsedSimpleBlock[]
     }
   | { kind: 'metric'; key: string; label: ParsedInline[] }
@@ -120,7 +131,7 @@ function readBlockAt(reader: Reader, index: number, to: number): Read {
   if (heading !== null) {
     return reader.isNested
       ? skipNested(reader, index, 'heading')
-      : readHeading(reader, index, heading)
+      : readHeading(reader.issueAnchor, index, heading)
   }
   if (toListItemText(line) !== null) {
     return readList(reader.lines, index, to)
@@ -166,22 +177,6 @@ function readDirectiveLine(reader: Reader, index: number, to: number): Read {
 function skipNested(reader: Reader, index: number, name: string): Read {
   reader.problems.push({ kind: 'nested-block', name, line: index + 1 })
   return { block: null, next: index + 1 }
-}
-
-function readHeading(
-  reader: Reader,
-  index: number,
-  [, hashes = '', text = '']: RegExpExecArray,
-): Read {
-  return {
-    block: {
-      kind: 'heading',
-      level: hashes.length <= 2 ? 2 : 3,
-      id: reader.issueAnchor(text),
-      inlines: parseInline(text),
-    },
-    next: index + 1,
-  }
 }
 
 function readDirective(
@@ -236,6 +231,7 @@ function readContainer(
       kind: 'case',
       id: reader.issueAnchor(title),
       title: parseInline(title),
+      ...toOutlineName(directive.attributes?.get('toc')),
       blocks: caseBlocks,
     },
     next,

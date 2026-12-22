@@ -129,12 +129,13 @@ test('the seed publishes the mockup note once, past every rule', async () => {
     slug: 'review-agenti',
   })
   expect(page?.translations[0]?.outline.map((entry) => entry.label)).toEqual([
-    'Errori di architettura',
-    'Codice morto e modifiche parallele',
-    'Regole perse a contesto pieno',
-    'Decisioni prese da solo',
-    'Merge tra worktree che si sovrascrivono',
-    'Il metodo: review in loop con agenti a contesto vuoto',
+    'Perché leggere il diff',
+    '1 · Architettura',
+    '2 · Codice morto',
+    '3 · Regole perse',
+    '4 · Decisioni da solo',
+    '5 · Merge tra worktree',
+    'Il metodo',
     'Nessuna review è perfetta',
   ])
 })

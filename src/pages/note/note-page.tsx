@@ -1,9 +1,6 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Link } from '@astryxdesign/core/Link'
-import { Outline } from '@astryxdesign/core/Outline'
 import { Stack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 
@@ -11,18 +8,15 @@ import { NoteBody } from '../../entities/note/note-body'
 import { publishedNoteQueryOptions } from '../../entities/note/note-query-options'
 import { NoteRuns } from '../../entities/note/note-runs'
 import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
-import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { NextNoteCard } from './next-note-card'
+import { NoteContents } from './note-contents'
 import { NoteMeta } from './note-meta'
 import { NOTE_PAGE_COPY } from './note-page-copy'
 import { ReadingBar } from './reading-bar'
 import { useReadingProgress } from './use-reading-progress'
-
-/** Before the way back to the list (mockup Nota). */
-const BACK_ARROW = '← '
 
 /**
  * Nota: one published note in the reader's language or its fallback (with
@@ -53,34 +47,9 @@ export function NotePage({ slug }: { slug: string }) {
     .filter((entryLocale) => entryLocale !== translation.locale)
 
   return (
-    <Stack className="mx-auto grid w-full max-w-336 grid-cols-1 gap-12 px-8 pt-8 pb-12 lg:grid-cols-[15rem_minmax(0,44rem)] lg:justify-center">
+    <Stack className="mx-auto grid w-full max-w-320 grid-cols-1 gap-12 px-8 pt-7 pb-12 lg:grid-cols-[15rem_minmax(0,44rem)] lg:justify-center">
       <ReadingBar label={notePageCopy.progressLabel} percent={percentRead} />
-      <Stack gap={1} className="lg:sticky lg:top-header lg:self-start lg:pt-6">
-        <Link
-          href={toPathnameInLocale('/note', locale)}
-          color="secondary"
-          className="mb-4"
-        >
-          <Text size="sm" color="inherit" aria-hidden="true">
-            {BACK_ARROW}
-          </Text>
-          <Text size="sm" color="inherit">
-            {notePageCopy.backToNotes}
-          </Text>
-        </Link>
-        {translation.outline.length > 0 && (
-          <Text size="sm" weight="bold" className="mb-1">
-            {notePageCopy.outlineLabel}
-          </Text>
-        )}
-        {translation.outline.length > 0 && (
-          <Outline
-            label={notePageCopy.outlineLabel}
-            items={translation.outline}
-            density="compact"
-          />
-        )}
-      </Stack>
+      <NoteContents outline={translation.outline} />
       <Stack as="article" ref={articleRef} gap={5}>
         {picked.kind === 'fallback' && (
           <TranslationFallbackNotice shownLocale={picked.locale} />
@@ -92,12 +61,13 @@ export function NotePage({ slug }: { slug: string }) {
           readingMinutes={translation.readingMinutes}
           otherLocales={otherLocales}
         />
-        <Heading level={1} type="display-3" className="font-extrabold">
+        <Heading
+          level={1}
+          type="display-3"
+          className="font-extrabold tracking-note-title motion-safe:animate-hero-rise"
+        >
           <NoteRuns runs={translation.title} />
         </Heading>
-        <Text as="p" size="lg" color="secondary" display="block">
-          <NoteRuns runs={translation.summary} />
-        </Text>
         <NoteBody
           blocks={translation.blocks}
           locale={picked.toGroupLocale('body') ?? picked.locale}

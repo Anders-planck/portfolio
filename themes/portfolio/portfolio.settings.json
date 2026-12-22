@@ -414,6 +414,81 @@
       "source": "property",
       "on": "segmented-control-item",
       "when": "size:sm"
+    },
+    {
+      "thing": "white-space",
+      "value": "normal",
+      "source": "property",
+      "on": "outline-item"
+    },
+    {
+      "thing": "padding",
+      "value": "0.25rem 0.75rem",
+      "source": "property",
+      "on": "outline-item"
+    },
+    {
+      "thing": "border-radius",
+      "value": "0px",
+      "source": "property",
+      "on": "outline-item"
+    },
+    {
+      "thing": "border-inline-start",
+      "value": "2px solid var(--color-accent)",
+      "source": "property",
+      "on": "outline-item",
+      "state": "active"
+    },
+    {
+      "thing": "font-weight",
+      "value": "600",
+      "source": "property",
+      "on": "outline-item",
+      "state": "active"
+    },
+    {
+      "thing": "color",
+      "value": "var(--color-text-primary)",
+      "source": "property",
+      "on": "outline-item",
+      "state": "active"
+    },
+    {
+      "thing": "display",
+      "value": "none",
+      "source": "property",
+      "on": "outline-indicator"
+    },
+    {
+      "thing": "font-size",
+      "value": "var(--font-size-sm)",
+      "source": "property",
+      "on": "outline-item"
+    },
+    {
+      "thing": "margin-block-end",
+      "value": "0.125rem",
+      "source": "property",
+      "on": "outline-item"
+    },
+    {
+      "thing": "margin-inline-start",
+      "value": "-0.25rem",
+      "source": "property",
+      "on": "outline-item"
+    },
+    {
+      "thing": "--color-border",
+      "value": "transparent",
+      "source": "token",
+      "on": "outline"
+    },
+    {
+      "thing": "border-inline-start",
+      "value": "2px solid light-dark(#00000014, #ffffff1A)",
+      "source": "property",
+      "on": "outline-item"
     }
   ],
   "lifted": []

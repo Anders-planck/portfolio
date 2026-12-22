@@ -25,14 +25,17 @@ export function NextNoteCard({
     return null
   }
   return (
-    <Card padding={5}>
-      <Stack gap={1}>
+    <Card padding={5} className="mt-1 border-transparent">
+      <Stack>
         <Text type="supporting" color="secondary">
           {notePageCopy.nextNote}
         </Text>
         <Link
           href={toPathnameInLocale(`/note/${next.slug}`, locale)}
           data-cursor={notes.readCursor}
+          color="inherit"
+          weight="bold"
+          display="block"
         >
           <NoteRuns runs={picked.content.title} />
         </Link>

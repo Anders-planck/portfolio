@@ -179,11 +179,15 @@ test('one field translated and published shows English for it and Italian for th
   await expect(
     ownerPage.getByRole('heading', { level: 1, name: english }),
   ).toBeVisible()
-  await expect(ownerPage.getByText(summary).first()).toBeVisible()
   await expect(ownerPage.getByText('Il testo italiano.')).toBeVisible()
   await expect(
     ownerPage.getByText(
       'This page is not translated yet: you are reading it in Italiano.',
     ),
   ).toBeVisible()
+  // The summary reads in the list; a note's own page opens on its text.
+  await ownerPage.goto('/en/note')
+  await expect(
+    ownerPage.getByRole('listitem').filter({ hasText: english }),
+  ).toContainText(summary)
 })

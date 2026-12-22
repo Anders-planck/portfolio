@@ -669,6 +669,30 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
   }
 
+  .astryx-outline-item {
+    white-space: normal;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0px;
+    font-size: var(--font-size-sm);
+    margin-block-end: 0.125rem;
+    margin-inline-start: -0.25rem;
+    border-inline-start: 2px solid light-dark(#00000014, #ffffff1A);
+  }
+
+  .astryx-outline-item[data-active="active"] {
+    border-inline-start: 2px solid var(--color-accent);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .astryx-outline-indicator {
+    display: none;
+  }
+
+  .astryx-outline {
+    --color-border: transparent;
+  }
+
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
 
   .astryx-heading[data-color="primary"] { color: var(--color-text-primary); }

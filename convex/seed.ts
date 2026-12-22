@@ -10,6 +10,7 @@ import { publishSeedHomeOnce } from './model/home/seed'
 import { homeUpdateValidator, updatePublishedHome } from './model/home/update'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { publishSeedNoteOnce } from './model/notes/seed'
+import { updateSeedNoteWith } from './model/notes/updateseed'
 import { publishSeedProjectsOnce } from './model/projects/seed'
 import { seedGlossaryOnce } from './model/translations/seed'
 
@@ -71,12 +72,16 @@ export const updateSeedHome = internalMutation({
 })
 
 /**
- * The same for the other public pages: the Percorso title on two lines and
- * the two slab colours of the Lavori mockup. Run with
+ * The same for the other public pages: the Percorso title on two lines, the
+ * two slab colours of the Lavori mockup and the text of the seed note. Run with
  * `bunx convex run seed:updateSeedPages`.
  */
 export const updateSeedPages = internalMutation({
   args: {},
   returns: pagesUpdateValidator,
-  handler: (ctx) => updatePublishedPages(ctx, Date.now()),
+  handler: async (ctx) => {
+    const now = Date.now()
+    const pages = await updatePublishedPages(ctx, now)
+    return updateSeedNoteWith(ctx, pages, now)
+  },
 })

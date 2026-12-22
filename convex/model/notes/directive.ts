@@ -45,7 +45,9 @@ export function parseDirectiveLine(line: string): DirectiveLine | null {
   }
 }
 
-function parseAttributes(source: string): ReadonlyMap<string, string> | null {
+export function parseAttributes(
+  source: string,
+): ReadonlyMap<string, string> | null {
   const pairs = [...source.matchAll(ATTRIBUTE)]
   const leftover = source.replace(ATTRIBUTE, '')
   if (!ATTRIBUTE_SEPARATOR.test(leftover)) {

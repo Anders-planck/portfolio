@@ -54,7 +54,7 @@ for (const { name, viewport } of LAYOUTS) {
     ).toBeVisible()
     const outline = page.getByRole('navigation', { name: 'In questa nota' })
     await expect(
-      outline.getByRole('link', { name: 'Errori di architettura' }),
+      outline.getByRole('link', { name: '1 · Architettura' }),
     ).toBeVisible()
     const progress = page.getByRole('progressbar', {
       name: 'Avanzamento della lettura',

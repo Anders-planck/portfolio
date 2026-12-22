@@ -554,6 +554,32 @@ export const portfolioTheme = {
       "base": {
         "boxShadow": "0 12px 32px rgba(0, 0, 0, 0.12)"
       }
+    },
+    "outline-item": {
+      "base": {
+        "whiteSpace": "normal",
+        "padding": "0.25rem 0.75rem",
+        "borderRadius": "0px",
+        "fontSize": "var(--font-size-sm)",
+        "marginBlockEnd": "0.125rem",
+        "marginInlineStart": "-0.25rem",
+        "borderInlineStart": "2px solid light-dark(#00000014, #ffffff1A)"
+      },
+      "active": {
+        "borderInlineStart": "2px solid var(--color-accent)",
+        "fontWeight": "600",
+        "color": "var(--color-text-primary)"
+      }
+    },
+    "outline-indicator": {
+      "base": {
+        "display": "none"
+      }
+    },
+    "outline": {
+      "base": {
+        "--color-border": "transparent"
+      }
     }
   },
   __onDark: {

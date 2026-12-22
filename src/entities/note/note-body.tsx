@@ -1,4 +1,3 @@
-import { Blockquote } from '@astryxdesign/core/Blockquote'
 import { Card } from '@astryxdesign/core/Card'
 import { CodeBlock } from '@astryxdesign/core/CodeBlock'
 import { Heading } from '@astryxdesign/core/Heading'
@@ -30,7 +29,12 @@ export function NoteBody({
     <Stack gap={5}>
       {blocks.map((block, position) => (
         // Blocks never move, so their position is a stable key.
-        <NoteBlockView key={position} block={block} locale={locale} />
+        <NoteBlockView
+          key={position}
+          block={block}
+          locale={locale}
+          isLede={position === 0}
+        />
       ))}
     </Stack>
   )
@@ -39,9 +43,11 @@ export function NoteBody({
 function NoteBlockView({
   block,
   locale,
+  isLede,
 }: {
   block: NoteBlock
   locale: Locale
+  isLede: boolean
 }) {
   switch (block.kind) {
     case 'heading':
@@ -49,20 +55,27 @@ function NoteBlockView({
         <Heading
           level={block.level}
           id={block.id}
-          className="mt-4 scroll-mt-header"
+          className="mt-4 scroll-mt-header font-bold leading-normal tracking-normal"
         >
           <NoteRuns runs={block.inlines} />
         </Heading>
       )
     case 'case':
       return (
-        <Card id={block.id} padding={6} className="scroll-mt-header">
+        <Card
+          id={block.id}
+          padding={6}
+          className="scroll-mt-header border-transparent"
+        >
           <Stack gap={3}>
-            <Heading level={2}>
+            <Heading
+              level={2}
+              className="text-lg font-bold leading-normal tracking-normal"
+            >
               <NoteRuns runs={block.title} />
             </Heading>
             {block.blocks.map((inner, position) => (
-              <SimpleBlockView key={position} block={inner} />
+              <SimpleBlockView key={position} block={inner} tone="secondary" />
             ))}
           </Stack>
         </Card>
@@ -71,15 +84,38 @@ function NoteBlockView({
       return <MetricBlockView block={block} locale={locale} />
     case 'figure':
       return <NoteFigure image={block.image} caption={block.caption} />
+    case 'paragraph':
+      // The mockup opens a note on a larger, quieter paragraph.
+      return isLede ? (
+        <Text as="p" display="block" size="lg" color="secondary">
+          <NoteRuns runs={block.inlines} />
+        </Text>
+      ) : (
+        <SimpleBlockView block={block} />
+      )
     default:
       return <SimpleBlockView block={block} />
   }
 }
 
-function SimpleBlockView({ block }: { block: CaseBlock }) {
+/** A case's text is secondary, a quote's takes its box's colour (mockup Nota). */
+type ParagraphTone = 'secondary' | 'inherit'
+
+function SimpleBlockView({
+  block,
+  tone,
+}: {
+  block: CaseBlock
+  tone?: ParagraphTone
+}) {
   switch (block.kind) {
     case 'paragraph':
-      return <Paragraph runs={block.inlines} />
+      return (
+        <Paragraph
+          runs={block.inlines}
+          {...(tone === undefined ? {} : { tone })}
+        />
+      )
     case 'list':
       return (
         <List
@@ -93,13 +129,13 @@ function SimpleBlockView({ block }: { block: CaseBlock }) {
       )
     case 'quote':
       return (
-        <Blockquote>
-          <Stack gap={3}>
+        <Card variant="yellow" padding={5} className="text-yellow-vivid">
+          <Stack gap={3} as="blockquote">
             {block.paragraphs.map((paragraph, position) => (
-              <Paragraph key={position} runs={paragraph} />
+              <Paragraph key={position} runs={paragraph} tone="inherit" />
             ))}
           </Stack>
-        </Blockquote>
+        </Card>
       )
     case 'code':
       return (
@@ -113,9 +149,20 @@ function SimpleBlockView({ block }: { block: CaseBlock }) {
   }
 }
 
-function Paragraph({ runs }: { runs: NoteInlineRun[] }) {
+function Paragraph({
+  runs,
+  tone,
+}: {
+  runs: NoteInlineRun[]
+  tone?: ParagraphTone
+}) {
   return (
-    <Text as="p" display="block" className="text-prose">
+    <Text
+      as="p"
+      display="block"
+      {...(tone === undefined ? {} : { color: tone })}
+      className="text-prose"
+    >
       <NoteRuns runs={runs} />
     </Text>
   )

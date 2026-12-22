@@ -58,6 +58,8 @@
   --text-year: 7rem;
   --leading-year: 0.9;
   --tracking-year: -0.05em;
+  /* A note's own title (mockup Nota). */
+  --tracking-note-title: -0.03em;
   /* The word in the cursor ring (mockup Home). */
   --text-cursor-label: 0.8rem;
   /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */
