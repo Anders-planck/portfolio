@@ -6,9 +6,10 @@ import { renderedTextValidator } from '../home/view'
 
 /**
  * What Percorso shows, ready to render: the opening (heading, lead, stats),
- * every step in chronological order and the skills and languages that close
- * the page. Prose arrives as rendered text, so a metric reference is already
- * its figure (ADR 0004).
+ * every step and the skills and languages that close the page. Steps are sent
+ * oldest first; the page shows them in face order, as the mockup does. Prose
+ * arrives as rendered text, so a metric reference is already its figure
+ * (ADR 0004).
  */
 
 const percorsoMilestoneValidator = v.object({
