@@ -43,6 +43,8 @@ export const overviewValidator = v.object({
         key: v.string(),
         title: v.string(),
         isNew: v.boolean(),
+        /** The first rule that stops it from being published, if any. */
+        blockingRule: v.union(v.string(), v.null()),
       }),
     ),
   }),

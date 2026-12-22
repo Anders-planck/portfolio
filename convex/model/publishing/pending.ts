@@ -49,8 +49,10 @@ interface PendingDraft {
 }
 
 /** The drafts that differ from what is live, with how (never published, or what changed). */
-async function readPendingDrafts(ctx: QueryCtx): Promise<PendingDraft[]> {
-  const drafts = await readAllDraftSnapshots(ctx)
+async function readPendingDrafts(
+  ctx: QueryCtx,
+  drafts: readonly Snapshot[],
+): Promise<PendingDraft[]> {
   const live = await readLiveSnapshots(ctx)
   const liveByPath = new Map(
     live.map((snapshot) => [toDocumentPath(snapshot), snapshot]),
@@ -76,7 +78,7 @@ async function runRulesOn(ctx: QueryCtx, pending: readonly PendingDraft[]) {
 export async function readPendingChanges(
   ctx: QueryCtx,
 ): Promise<PendingChanges> {
-  const pending = await readPendingDrafts(ctx)
+  const pending = await readPendingDrafts(ctx, await readAllDraftSnapshots(ctx))
   const listed = await Promise.all(
     pending.map(({ draft, isNew, changes }) =>
       toPendingDocument(ctx, draft, { isNew, changes }),
@@ -93,12 +95,14 @@ const SUMMARY_LISTED = 8
 
 /**
  * What Panoramica needs of the pending drafts: how many, how many are new,
- * the first few by name and what the rules say. No field changes and no
- * revisions travel to the client, so an autosave does not resend a diff.
+ * the first few by name, whether a rule blocks each one, and what the rules
+ * say. No field changes and no revisions travel to the client, so an autosave
+ * does not resend a diff.
  */
 export async function readPendingSummary(ctx: QueryCtx) {
-  const pending = await readPendingDrafts(ctx)
+  const pending = await readPendingDrafts(ctx, await readAllDraftSnapshots(ctx))
   const findings = await runRulesOn(ctx, pending)
+  const blocks = findings.filter(({ severity }) => severity === 'block')
   return {
     total: pending.length,
     newCount: pending.filter(({ isNew }) => isNew).length,
@@ -107,9 +111,27 @@ export async function readPendingSummary(ctx: QueryCtx) {
       key: draft.key,
       title: toDocumentTitle(draft),
       isNew,
+      blockingRule:
+        blocks.find(
+          ({ collection, key }) =>
+            collection === draft.collection && key === draft.key,
+        )?.rule ?? null,
     })),
-    blockCount: findings.filter(({ severity }) => severity === 'block').length,
+    blockCount: blocks.length,
     warnCount: findings.filter(({ severity }) => severity === 'warn').length,
+  }
+}
+
+/** The numbers beside Progetti, Note and Pubblica in the CMS menu. */
+export async function readMenuCounts(ctx: QueryCtx) {
+  const drafts = await readAllDraftSnapshots(ctx)
+  const pending = await readPendingDrafts(ctx, drafts)
+  const countOf = (name: Snapshot['collection']) =>
+    drafts.filter(({ collection }) => collection === name).length
+  return {
+    projectCount: countOf('project'),
+    noteCount: countOf('note'),
+    pendingCount: pending.length,
   }
 }
 

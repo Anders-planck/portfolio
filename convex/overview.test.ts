@@ -75,3 +75,36 @@ describe('overview', () => {
     ])
   })
 })
+
+describe('menu counts', () => {
+  test('the menu counts projects, notes and the drafts waiting', async () => {
+    const backend = await createOwnerBackend()
+    expect(await backend.query(api.overview.getMenuCounts, {})).toEqual({
+      projectCount: 0,
+      noteCount: 0,
+      pendingCount: 0,
+    })
+
+    await saveSubtitle(backend, 'Un sottotitolo')
+
+    expect(await backend.query(api.overview.getMenuCounts, {})).toEqual({
+      projectCount: 0,
+      noteCount: 0,
+      pendingCount: 1,
+    })
+  })
+
+  test('each listed draft says whether a rule blocks it', async () => {
+    const backend = await createOwnerBackend()
+    await saveSubtitle(backend, 'Ho fatto 300 cose')
+
+    const overview = await backend.query(api.overview.getOverview, {})
+
+    expect(overview.drafts.listed).toEqual([
+      expect.objectContaining({
+        collection: 'profile',
+        blockingRule: expect.any(String),
+      }),
+    ])
+  })
+})
