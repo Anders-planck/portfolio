@@ -20,6 +20,7 @@ body{margin:0;background:#f1f1f1}
 --color-background-teal:light-dark(#a9e2d6,#28413c);--color-text-teal:light-dark(#00463d,#90d7c8);
 --color-background-orange:light-dark(#ffc7a1,#503424);--color-text-orange:light-dark(#622700,#ffb37e);
 --color-background-yellow:light-dark(#fae19e,#453a1c);--color-text-yellow:light-dark(#4b3900,#eec448);
+--color-background-purple:light-dark(#f7d5ff,#4a2f51);--color-text-purple:light-dark(#5c0e6c,#eaacf8);
 --color-background-blue:light-dark(#b9d7ff,#253c5a);--color-text-blue:light-dark(#003978,#a1caff);
 --spacing-1:0.25rem;--spacing-2:0.5rem;--spacing-3:0.75rem;--spacing-4:1rem;--spacing-5:1.25rem;--spacing-6:1.5rem;--spacing-8:2rem;--spacing-12:3rem;
 --radius-inner:8px;--radius-element:12px;--radius-container:16px;--radius-full:9999px;
@@ -37,10 +38,12 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
 .fade{animation:fade var(--duration-medium) var(--ease-entrance) both;animation-delay:200ms}
 .up{animation:up var(--duration-medium-max) var(--ease-entrance) both}
 .face,.stage{transition:transform var(--duration-medium-max) var(--ease-move),opacity var(--duration-medium) var(--ease-move),box-shadow var(--duration-medium) var(--ease-move)}
+.layer{transition:background var(--duration-fast) var(--ease-move)}.meter{transform-origin:left;animation:grow var(--duration-medium-max) var(--ease-entrance) 260ms both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
 .chap{all:unset;cursor:none;display:flex;align-items:center;gap:var(--spacing-3);min-height:30px;font-size:var(--font-size-sm);font-weight:600}
 .dial{all:unset;cursor:none;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--radius-full);background:var(--color-neutral)}
 .chap:focus-visible,.dial:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.line>span,.fade,.up{animation:none}.face,.stage{transition:opacity var(--duration-fast)}}
+@media (prefers-reduced-motion:reduce){.line>span,.fade,.up,.meter{animation:none}.face,.stage{transition:opacity var(--duration-fast)}}
 </style>
 </helmet>
 <div onMouseMove="{{onMove}}" onMouseLeave="{{onOut}}" style="color-scheme: light; position: relative; width: 1440px; height: 900px; overflow: hidden; cursor: none; background: var(--color-background-body); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.55">
@@ -49,84 +52,113 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
       <div style="position: sticky; top: 0; height: 900px; overflow: hidden">
 
         <div class="stage" style="position: absolute; inset: 0; display: grid; place-items: center; transform: {{stageT}}">
-          <div onPointerDown="{{pDown}}" onPointerMove="{{pMove}}" onPointerUp="{{pUp}}" onPointerCancel="{{pUp}}" onMouseEnter="{{cubeIn}}" onMouseLeave="{{cubeOut}}" style="padding: 3rem 4rem 0; perspective: 1400px; touch-action: pan-y; user-select: none; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-8)">
-            <div style="position: relative; width: 11rem; height: 17rem; transform-style: preserve-3d; transform: {{cubeT}}; transition: {{cubeTr}}">
-              <sc-for list="{{faces}}" as="f" hint-placeholder-count="4">
-                <div class="face" style="position: absolute; inset: 0; box-sizing: border-box; padding: var(--spacing-5); border-radius: var(--radius-inner); display: flex; flex-direction: column; justify-content: space-between; background: {{f.bg}}; color: {{f.fg}}; border: 1px solid var(--color-border); box-shadow: {{f.glow}}; transform: {{f.t}}">
-                  <span style="display: flex; justify-content: space-between; font-family: var(--font-family-code); font-size: var(--font-size-sm)"><span>{{f.num}}</span><span>{{f.code}}</span></span>
-                  <strong style="font-size: var(--font-size-xl); line-height: 1.1">{{f.label}}</strong>
+          <div onPointerDown="{{pDown}}" onPointerMove="{{pMove}}" onPointerUp="{{pUp}}" onPointerCancel="{{pUp}}" onMouseEnter="{{cubeIn}}" onMouseLeave="{{cubeOut}}" style="padding: 3rem 4rem 0; touch-action: pan-y; user-select: none; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-5)">
+            <div style="position: relative; width: 22rem; height: 24rem">
+              <div class="stage" aria-hidden="{{open}}" style="position: absolute; inset: 0; display: grid; place-items: center; perspective: 1400px; opacity: {{cubeOp}}">
+                <div style="position: relative; width: 13rem; height: 20rem; transform-style: preserve-3d; transform: {{cubeT}}; transition: {{cubeTr}}">
+                  <sc-for list="{{faces}}" as="f" hint-placeholder-count="4">
+                    <div class="face" style="position: absolute; inset: 0; box-sizing: border-box; padding: var(--spacing-5); border-radius: var(--radius-inner); display: flex; flex-direction: column; justify-content: space-between; background: {{f.bg}}; color: {{f.fg}}; border: 1px solid var(--color-border); box-shadow: {{f.glow}}; transform: {{f.t}}">
+                      <span style="display: flex; justify-content: space-between; font-family: var(--font-family-code); font-size: var(--font-size-sm)"><span>{{f.num}}</span><span>{{f.code}}</span></span>
+                      <strong style="font-size: var(--font-size-xl); line-height: 1.1; letter-spacing: -0.01em">{{f.label}}</strong>
+                    </div>
+                  </sc-for>
+                  <div class="face" style="position: absolute; left: 0; top: 3.5rem; width: 13rem; height: 13rem; border-radius: var(--radius-inner); background: var(--color-background-gray); transform: rotateX(90deg) translateZ(10rem)"></div>
+                  <div class="face" style="position: absolute; left: 0; top: 3.5rem; width: 13rem; height: 13rem; border-radius: var(--radius-inner); background: var(--color-accent-muted); transform: rotateX(-90deg) translateZ(10rem)"></div>
                 </div>
-              </sc-for>
-              <div class="face" style="position: absolute; left: 0; top: 3rem; width: 11rem; height: 11rem; border-radius: var(--radius-inner); background: var(--color-background-gray); transform: rotateX(90deg) translateZ(8.5rem)"></div>
-              <div class="face" style="position: absolute; left: 0; top: 3rem; width: 11rem; height: 11rem; border-radius: var(--radius-inner); background: var(--color-accent-muted); transform: rotateX(-90deg) translateZ(8.5rem)"></div>
+              </div>
+              <div class="stage" aria-hidden="true" style="position: absolute; inset: 0; display: grid; place-items: center; perspective: 1400px; opacity: {{stackOp}}; pointer-events: {{stackPe}}">
+                <div style="position: relative; width: 13.5rem; height: 3rem; transform-style: preserve-3d; transform: {{stackT}}; transition: {{cubeTr}}">
+                  <sc-for list="{{layers}}" as="l" hint-placeholder-count="4">
+                    <div class="face" onMouseEnter="{{l.over}}" onMouseLeave="{{l.out}}" style="position: absolute; inset: 0; transform-style: preserve-3d; transform: {{l.t}}">
+                      <div style="position: absolute; left: 0; top: -5.25rem; width: 13.5rem; height: 13.5rem; box-sizing: border-box; border-radius: 4px; border: 1px solid var(--color-border-emphasized); background: {{l.bg}}; transform: rotateX(90deg) translateZ(1.5rem)"></div>
+                      <div style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 4px; border: 1px solid var(--color-border-emphasized); background: {{l.bg}}; filter: brightness(0.93); transform: rotateY(-90deg) translateZ(6.75rem)"></div>
+                      <div style="position: absolute; inset: 0; box-sizing: border-box; padding: 0 var(--spacing-3); display: flex; align-items: center; gap: var(--spacing-3); border-radius: 4px; border: 1px solid var(--color-border-emphasized); background: {{l.bg}}; color: {{l.fg}}; transform: translateZ(6.75rem)"><span style="font-family: var(--font-family-code); font-size: var(--font-size-sm)">{{l.num}}</span><strong style="line-height: 1.15">{{l.title}}</strong></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
             </div>
             <div class="fade" style="display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2)">
               <div role="group" aria-label="Capitolo" style="display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-1); border-radius: var(--radius-full); background: var(--color-background-surface); border: 1px solid var(--color-border); font-size: var(--font-size-sm)">
                 <button type="button" class="dial" onPointerDown="{{stop}}" onClick="{{prev}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{cubeIn}}" aria-label="Capitolo precedente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
-                <span aria-live="polite" style="min-width: 13rem; text-align: center"><strong>{{chapNum}} / 06 · {{chapName}}</strong></span>
+                <span aria-live="polite" style="min-width: 13rem; text-align: center"><strong>{{chapNum}} / 05 · {{chapName}}</strong></span>
                 <button type="button" class="dial" onPointerDown="{{stop}}" onClick="{{next}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{cubeIn}}" aria-label="Capitolo successivo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
               </div>
-              <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">Trascina il blocco per girarlo · scorri per cambiare capitolo</span>
+              <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{hint}}</span>
             </div>
           </div>
         </div>
 
-        <header style="position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--spacing-6); padding: var(--spacing-6) 6rem">
-          <a href="Home.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="font-size: var(--font-size-lg); font-weight: 800; letter-spacing: -0.02em; text-decoration: none; cursor: none">anders/planck</a>
-          <nav aria-label="Percorso di navigazione" style="flex-grow: 1; display: flex; gap: var(--spacing-2); font-size: var(--font-size-sm); color: var(--color-text-secondary)"><a href="Lavori.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="color: var(--color-text-secondary); cursor: none">Lavori</a><span>/</span><span style="color: var(--color-text-primary)">{{p.title}}</span></nav>
-          <a href="Note.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="font-size: var(--font-size-sm); color: var(--color-text-secondary); cursor: none">Note</a><a href="Percorso.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="font-size: var(--font-size-sm); color: var(--color-text-secondary); cursor: none">Percorso</a><a href="NotFound.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="font-size: var(--font-size-sm); font-weight: 700; cursor: none">IT</a>
-          <span style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{pct}} / 100</span>
+        <header style="position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: var(--spacing-5) 6rem">
+          <a href="Home.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="justify-self: start; font-size: var(--font-size-lg); font-weight: 800; letter-spacing: -0.02em; text-decoration: none; cursor: none">anders/planck</a>
+          <nav aria-label="Principale" style="display: flex; gap: var(--spacing-6)"><a href="Lavori.dc.html" aria-current="page" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="font-weight: 600; text-decoration: none; cursor: none">Lavori</a><a href="Note.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="color: var(--color-text-secondary); text-decoration: none; cursor: none">Note</a><a href="Percorso.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="color: var(--color-text-secondary); text-decoration: none; cursor: none">Percorso</a></nav>
+          <span style="justify-self: end; display: flex; align-items: center; gap: var(--spacing-5)"><a href="NotFound.dc.html" aria-label="Lingua: italiano" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="min-width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--color-neutral); font-size: var(--font-size-sm); font-weight: 700; text-decoration: none; cursor: none">IT</a><span style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{pct}} / 100</span></span>
         </header>
+        <nav aria-label="Percorso di navigazione" style="position: absolute; left: 6rem; top: 5.75rem; display: flex; gap: var(--spacing-2); font-size: var(--font-size-sm); color: var(--color-text-secondary)"><a href="Lavori.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="color: var(--color-text-secondary); cursor: none">Lavori</a><span>/</span><span aria-current="page" style="color: var(--color-text-primary); font-weight: 600">{{p.title}}</span><span style="margin-left: var(--spacing-2); font-family: var(--font-family-code)">{{pos}} / {{total}}</span></nav>
 
-        <div style="position: absolute; left: 6rem; top: 8rem; width: 32rem; transform: {{textT}}; transition: transform var(--duration-medium-max) var(--ease-move)">
+        <div data-col="" style="position: absolute; left: 6rem; top: 8rem; bottom: 5.5rem; width: 35rem; display: flex; flex-direction: column; justify-content: center; transform: {{textT}}; transition: transform var(--duration-medium-max) var(--ease-move)">
           <sc-if value="{{c0}}" hint-placeholder-val="{{ true }}">
-            <span class="fade" style="display: inline-flex; gap: var(--spacing-2); font-size: var(--font-size-sm); font-weight: 600"><span style="padding: 2px var(--spacing-2); border-radius: var(--radius-inner); background: {{p.tagBg}}; color: {{p.tagFg}}">{{p.kind}}</span><span style="color: var(--color-text-secondary)">{{p.when}}</span></span>
-            <h1 style="margin: var(--spacing-4) 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em"><span class="line"><span>{{p.title}}</span></span></h1>
-            <p class="fade" style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{p.sub}}</p>
-            <dl style="margin: var(--spacing-6) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-4)">
-              <sc-for list="{{p.stats}}" as="s" hint-placeholder-count="4">
-                <div class="up" style="animation-delay: {{s.delay}}; padding: var(--spacing-4); border-radius: var(--radius-container); background: var(--color-background-surface)"><dt style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{s.label}}</dt><dd style="margin: 0; font-size: var(--font-size-xl); font-weight: 700">{{s.value}}</dd></div>
+            <span class="fade" style="display: flex; gap: var(--spacing-3); align-items: center; font-size: var(--font-size-sm); font-weight: 600"><span style="padding: 2px var(--spacing-2); border-radius: var(--radius-inner); background: {{p.tagBg}}; color: {{p.tagFg}}">{{p.kind}}</span><span style="color: var(--color-text-secondary)">{{p.when}}</span></span>
+            <h1 style="margin: var(--spacing-4) 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance"><span class="line"><span>{{p.title}}</span></span></h1>
+            <p class="fade" style="margin: var(--spacing-4) 0 0; font-size: var(--font-size-lg); line-height: 1.5; color: var(--color-text-secondary)">{{p.sub}}</p>
+            <sc-if value="{{hasLinks}}" hint-placeholder-val="{{ true }}">
+              <nav class="fade" aria-label="Link del progetto" style="margin-top: var(--spacing-5); display: flex; gap: var(--spacing-2)"><sc-for list="{{links}}" as="k" hint-placeholder-count="2"><a href="{{k.href}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="min-height: 44px; box-sizing: border-box; padding: 0 var(--spacing-5); display: inline-flex; align-items: center; gap: var(--spacing-2); border-radius: var(--radius-full); background: {{k.bg}}; color: {{k.fg}}; font-weight: 600; text-decoration: none; cursor: none">{{k.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></sc-for></nav>
+            </sc-if>
+            <dl class="up" style="animation-delay: 200ms; margin: var(--spacing-8) 0 0; padding: var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-surface); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-5); row-gap: var(--spacing-5)">
+              <div style="grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--spacing-4); padding-bottom: var(--spacing-5); border-bottom: 1px solid var(--color-border)"><dd style="margin: 0; font-size: var(--font-size-5xl); line-height: 1; font-weight: 800; letter-spacing: -0.035em">{{lead.value}}</dd><dt style="color: var(--color-text-secondary)">{{lead.label}}</dt></div>
+              <sc-for list="{{rest}}" as="s" hint-placeholder-count="3">
+                <div style="display: flex; flex-direction: column-reverse; justify-content: flex-end"><dt style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{s.label}}</dt><dd style="margin: 0; font-size: var(--font-size-xl); line-height: 1.3; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums">{{s.value}}</dd></div>
               </sc-for>
             </dl>
-            <span class="fade" style="display: block; margin-top: var(--spacing-3); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{p.source}}</span>
+            <span class="fade" style="margin-top: var(--spacing-3); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{p.source}}</span>
           </sc-if>
           <sc-if value="{{c1}}" hint-placeholder-val="{{ false }}">
             <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">01 · Il problema</span>
-            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line"><span>{{p.problemTitle}}</span></span></h2>
-            <p class="fade" style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{p.problem}}</p>
+            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-5xl); line-height: 1; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance"><span class="line"><span>{{p.problemTitle}}</span></span></h2>
+            <p class="fade" style="margin: var(--spacing-6) 0 0; font-size: var(--font-size-xl); line-height: 1.45; color: var(--color-text-secondary)">{{p.problem}}</p>
           </sc-if>
           <sc-if value="{{c2}}" hint-placeholder-val="{{ false }}">
             <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">02 · Architettura</span>
-            <h2 style="margin: var(--spacing-3) 0 var(--spacing-5); font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line"><span>Come è fatto</span></span></h2>
-            <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
-              <sc-for list="{{p.arch}}" as="a" hint-placeholder-count="4">
-                <li class="up" style="animation-delay: {{a.delay}}; display: flex; align-items: center; gap: var(--spacing-3)">
-                  <span aria-hidden="true" style="width: 1.5rem; text-align: center; color: var(--color-text-secondary)">{{a.arrow}}</span>
-                  <div style="flex-grow: 1; padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-element); background: {{a.bg}}; color: {{a.fg}}"><strong>{{a.t}}</strong> <span style="font-size: var(--font-size-sm)">{{a.d}}</span></div>
+            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-4xl); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance"><span class="line"><span>Come è fatto</span></span></h2>
+            <ol class="up" style="animation-delay: 120ms; list-style: none; margin: var(--spacing-6) 0 0; padding: var(--spacing-2); border-radius: var(--radius-container); background: var(--color-background-surface)">
+              <sc-for list="{{layers}}" as="a" hint-placeholder-count="4">
+                <li class="layer" onMouseEnter="{{a.over}}" onMouseLeave="{{a.out}}" style="display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: var(--spacing-4); align-items: center; padding: var(--spacing-4); border-radius: var(--radius-element); background: {{a.rowBg}}">
+                  <span aria-hidden="true" style="width: 1.25rem; height: 1.25rem; box-sizing: border-box; border-radius: 4px; border: 1px solid var(--color-border-emphasized); background: {{a.bg}}"></span>
+                  <span style="display: flex; flex-direction: column"><strong style="font-size: var(--font-size-lg); line-height: 1.35">{{a.title}}</strong><span style="color: var(--color-text-secondary)">{{a.d}}</span></span>
                 </li>
               </sc-for>
             </ol>
-            <p class="fade" style="margin: var(--spacing-4) 0 0; font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{p.archNote}}</p>
+            <p class="fade" style="margin: var(--spacing-5) 0 0; color: var(--color-text-secondary)">{{p.archNote}}</p>
           </sc-if>
           <sc-if value="{{c3}}" hint-placeholder-val="{{ false }}">
             <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">03 · AI</span>
-            <h2 style="margin: var(--spacing-3) 0 var(--spacing-5); font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line"><span>Dove c'è l'AI, e dove no</span></span></h2>
-            <div class="up" style="animation-delay: 120ms; padding: var(--spacing-5); border-radius: var(--radius-container); background: var(--color-background-surface); margin-bottom: var(--spacing-3)"><strong style="display: block">Nel prodotto</strong><span style="color: var(--color-text-secondary)">{{p.aiProduct}}</span></div>
-            <div class="up" style="animation-delay: 220ms; padding: var(--spacing-5); border-radius: var(--radius-container); background: var(--color-background-surface)"><strong style="display: block">Nello sviluppo</strong><span style="color: var(--color-text-secondary)">{{p.aiDev}}</span></div>
+            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-4xl); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance"><span class="line"><span>Dove c'è l'AI, e dove no</span></span></h2>
+            <div class="up" style="animation-delay: 120ms; margin-top: var(--spacing-6); padding: var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-surface)">
+              <h3 style="margin: 0; font-size: var(--font-size-lg); line-height: 1.35">Nello sviluppo</h3>
+              <sc-if value="{{hasShare}}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top: var(--spacing-3); display: flex; align-items: baseline; gap: var(--spacing-3)"><strong style="font-size: var(--font-size-4xl); line-height: 1; font-weight: 800; letter-spacing: -0.03em">{{share.pct}}</strong><span style="flex-grow: 1; color: var(--color-text-secondary)">{{share.label}}</span><span style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{share.of}}</span></div>
+                <div aria-hidden="true" style="margin-top: var(--spacing-4); height: 10px; border-radius: var(--radius-full); background: var(--color-background-gray); overflow: hidden"><div class="meter" style="height: 100%; width: {{share.w}}; background: var(--color-accent)"></div></div>
+              </sc-if>
+              <p style="margin: var(--spacing-4) 0 0; color: var(--color-text-secondary)">{{p.aiDev}}</p>
+            </div>
+            <sc-if value="{{hasProduct}}" hint-placeholder-val="{{ true }}">
+              <div class="up" style="animation-delay: 220ms; margin-top: var(--spacing-3); padding: var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-surface)"><h3 style="margin: 0; font-size: var(--font-size-lg); line-height: 1.35">Nel prodotto</h3><p style="margin: var(--spacing-1) 0 0; color: var(--color-text-secondary)">{{p.aiProduct}}</p></div>
+            </sc-if>
           </sc-if>
           <sc-if value="{{c4}}" hint-placeholder-val="{{ false }}">
             <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">04 · Limiti e lezioni</span>
-            <h2 style="margin: var(--spacing-3) 0 var(--spacing-5); font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line"><span>Detto chiaro</span></span></h2>
-            <ul class="up" style="animation-delay: 120ms; margin: 0; padding: var(--spacing-5) var(--spacing-5) var(--spacing-5) var(--spacing-8); border-radius: var(--radius-container); background: var(--color-background-yellow); color: var(--color-text-yellow); display: flex; flex-direction: column; gap: var(--spacing-2)">
-              <sc-for list="{{p.limits}}" as="l" hint-placeholder-count="2"><li>{{l.t}}</li></sc-for>
+            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-4xl); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance"><span class="line"><span>Detto chiaro</span></span></h2>
+            <ul class="up" style="animation-delay: 120ms; list-style: none; margin: var(--spacing-6) 0 0; padding: var(--spacing-2) var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-yellow); color: var(--color-text-yellow)">
+              <sc-for list="{{limits}}" as="l" hint-placeholder-count="2"><li style="padding: var(--spacing-4) 0; border-top: {{l.rule}}; font-size: var(--font-size-lg); line-height: 1.45">{{l.t}}</li></sc-for>
             </ul>
-            <div class="up" style="animation-delay: 220ms; margin-top: var(--spacing-4)"><strong style="display: block">Cosa ho imparato</strong><span style="color: var(--color-text-secondary)">{{p.learned}}</span></div>
+            <div class="up" style="animation-delay: 220ms; margin-top: var(--spacing-3); padding: var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-surface)"><h3 style="margin: 0; font-size: var(--font-size-lg); line-height: 1.35">Cosa ho imparato</h3><p style="margin: var(--spacing-1) 0 0; font-size: var(--font-size-lg); line-height: 1.45; color: var(--color-text-secondary)">{{p.learned}}</p></div>
           </sc-if>
           <sc-if value="{{c5}}" hint-placeholder-val="{{ false }}">
             <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">05 · Prossimo progetto</span>
-            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em"><span class="line"><span>{{n.title}}</span></span></h2>
-            <p class="fade" style="margin: var(--spacing-5) 0 var(--spacing-8); font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{n.sub}}</p>
-            <a href="{{n.href}}" ref="{{btnRef}}" onMouseEnter="{{nextIn}}" onMouseLeave="{{clearHover}}" class="fade" style="cursor: none; min-height: 56px; box-sizing: border-box; padding: var(--spacing-4) var(--spacing-8); display: inline-flex; align-items: center; gap: var(--spacing-3); border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg); transform: {{magT}}; transition: transform var(--duration-medium) var(--ease-move)"><span style="display: inline-block; transform: {{magInnerT}}; transition: transform var(--duration-medium) var(--ease-move)">Apri {{n.title}} →</span></a> <a href="Lavori.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" class="fade" style="cursor: none; margin-left: var(--spacing-4); font-weight: 600">Tutti i lavori</a>
+            <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance"><span class="line"><span>{{n.title}}</span></span></h2>
+            <p class="fade" style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); line-height: 1.5; color: var(--color-text-secondary)">{{n.sub}}</p>
+            <div class="fade" style="margin-top: var(--spacing-8); display: flex; align-items: center; gap: var(--spacing-5)"><a href="{{n.href}}" ref="{{btnRef}}" onMouseEnter="{{nextIn}}" onMouseLeave="{{clearHover}}" style="cursor: none; min-height: 56px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-8); display: inline-flex; align-items: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg); transform: {{magT}}; transition: transform var(--duration-medium) var(--ease-move)"><span style="display: inline-block; transform: {{magInnerT}}; transition: transform var(--duration-medium) var(--ease-move)">Apri il progetto →</span></a><a href="Lavori.dc.html" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="cursor: none; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600">Tutti i lavori</a></div>
+            <a href="{{before.href}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" class="fade" style="cursor: none; margin-top: var(--spacing-8); min-height: 44px; display: inline-flex; align-items: center; gap: var(--spacing-2); font-size: var(--font-size-sm); color: var(--color-text-secondary); text-decoration: none"><span aria-hidden="true">←</span>Precedente<strong style="color: var(--color-text-primary)">{{before.title}}</strong></a>
           </sc-if>
         </div>
 
@@ -151,7 +183,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: 0, hk: '', inside: false, yaw: 0, pitch: 0, drag: false, used: false };
+    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: 0, hk: '', layer: -1, inside: false, yaw: 0, pitch: 0, drag: false, used: false };
     this.next = null; this.raf = null; this.loop = null; this.sc = null; this.btn = null;
     this.scale = 1; this.dragStart = null; this.baseNow = 30; this.chapNow = 0;
   }
@@ -173,7 +205,7 @@ class Component extends DCLogic {
     const L = (arr) => arr.map((x) => ({ t: x }));
     const mk = (o) => o;
     return {
-      madisoft: mk({ title: 'Gestionale per le scuole', kind: 'Lavoro · Madisoft', when: 'mar–nov 2026 · repo privato', tagBg: A, tagFg: OA, next: 'sdk',
+      madisoft: mk({ title: 'Madisoft', kind: 'Lavoro · Madisoft', when: 'mar–nov 2026 · repo privato', tagBg: A, tagFg: OA, next: 'sdk',
         sub: 'Responsabile del frontend: impianto, regole, test. Il prodotto resta riservato: racconto come lo costruisco, non cosa fa.',
         stats: st([['PR mergiati', '270'], ['PR con test', '218'], ['Copertura righe', '95,6%'], ['Review su PR backend', '25']]), source: 'Fonte: GitHub (repo privato), al 23 nov 2026.',
         problemTitle: 'Un frontend che regge un team e gli agenti', problem: 'Il frontend doveva crescere in fretta senza perdere coerenza, con persone e agenti AI che ci lavorano insieme ogni giorno.',
@@ -200,7 +232,7 @@ class Component extends DCLogic {
         aiProduct: 'Nessuna: è un modulo di rete e sicurezza.', aiDev: 'Nessun commit co-firmato da agenti: Swift e Kotlin scritti senza agenti.',
         limits: L(['La biometria (o il PIN) è richiesta solo su Android; su iOS non ancora.', 'Il repo non ha test automatici né CI.']),
         learned: '[Due o tre righe tue.]', faces: [A, OA, 'var(--color-background-teal)', 'var(--color-text-teal)'] }),
-      pizzeria: mk({ title: 'Ordini da QR', kind: 'Cliente reale · pizzeria', when: '2026 · in produzione', tagBg: 'var(--color-background-orange)', tagFg: 'var(--color-text-orange)', next: 'leco',
+      pizzeria: mk({ title: 'Ordini da QR per una pizzeria', kind: 'Cliente reale · pizzeria', when: '2026 · in produzione', tagBg: 'var(--color-background-orange)', tagFg: 'var(--color-text-orange)', next: 'leco',
         sub: 'Ordini dal tavolo con il QR, schermi della cucina aggiornati in tempo reale e approvazione degli orari.',
         stats: st([['Commit miei', '241'], ['File di test', '148'], ['Co-firmati con Claude', '183'], ['CI', 'su ogni PR']]), source: 'Fonte: GitHub (repo del cliente), al 23 nov 2026.',
         problemTitle: 'Dal tavolo alla cucina, senza passaggi a voce', problem: '[Una riga tua sul bisogno del cliente.]',
@@ -209,7 +241,7 @@ class Component extends DCLogic {
         aiProduct: 'Nessuna.', aiDev: '183 commit su 259 co-firmati con Claude, dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione (commit b496ec2).',
         limits: L(["Nessuna metrica d'uso pubblicata.", 'Il nome del cliente non è pubblico.']),
         learned: '[Due o tre righe tue.]', faces: ['var(--color-background-orange)', 'var(--color-text-orange)', A, OA] }),
-      leco: mk({ title: 'LECO', kind: 'Progetto mio', when: 'apr–ago 2026 · sere e weekend · leco.app', tagBg: 'var(--color-neutral)', tagFg: T, next: 'parseur',
+      leco: mk({ title: 'LECO', kind: 'Progetto mio', when: 'apr–ago 2026 · sere e weekend', tagBg: 'var(--color-neutral)', tagFg: T, next: 'parseur',
         sub: 'Una piattaforma di apprendimento con feed, domande e risposte e corsi, costruita da solo: API, frontend, back-office e infrastruttura.',
         stats: st([['Commit miei', '1.072'], ['PR', '572'], ['File di test', '750+'], ['ADR', '13']]), source: 'Fonte: GitHub (repo privati), al 23 nov 2026. Utenti: [da dichiarare].',
         problemTitle: 'Studiare senza saltare tra dieci strumenti', problem: "Volevo una piattaforma in cui chi studia trova insieme feed, domande con risposte e corsi. È il primo dei miei progetti con l'obiettivo di diventare una startup.",
@@ -218,7 +250,7 @@ class Component extends DCLogic {
         aiProduct: 'Embedding del feed con Gemini, Anthropic come riserva. Calcolati in background, mai durante la richiesta; se il provider cade, il ranking torna neutro.', aiDev: 'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria; 213 commit su 1.198 co-firmati con Claude.',
         limits: L(["Non ci sono ancora metriche d'uso pubbliche.", 'Costruito in cinque mesi fuori orario: volume alto, una persona sola.']),
         learned: '[Due o tre righe tue.]', faces: ['var(--color-background-yellow)', 'var(--color-text-yellow)', A, OA] }),
-      parseur: mk({ title: 'Parseur', kind: 'Prototipo personale', when: 'ott 2025 · 4 giorni · parseur.vercel.app', tagBg: 'var(--color-background-teal)', tagFg: 'var(--color-text-teal)', next: 'wortschatz',
+      parseur: mk({ title: 'Parseur', kind: 'Prototipo personale', when: 'ott 2025 · 4 giorni', tagBg: 'var(--color-background-teal)', tagFg: 'var(--color-text-teal)', next: 'wortschatz',
         sub: 'Estrae dati strutturati da PDF e immagini con OpenAI e Claude, e chiede una revisione umana quando non è sicuro.',
         stats: st([['Giorni di lavoro', '4'], ['Commit', '8'], ['Provider LLM', '2'], ['File di test', '3']]), source: 'Fonte: GitHub pubblico, al 23 nov 2026.',
         problemTitle: 'Documenti senza regole per ogni layout', problem: 'Le pipeline OCR tradizionali sono fragili e chiedono regole manuali per ogni layout.',
@@ -256,8 +288,21 @@ class Component extends DCLogic {
         learned: '[Due o tre righe tue.]', faces: ['var(--color-background-surface)', T, A, OA] })
     };
   }
+  extra(slug) {
+    const repo = ['Repository', '#repo'], npm = ['Pacchetto npm', '#npm'];
+    const links = { sdk: [npm, repo], expo: [npm, repo], leco: [['Sito online', 'https://leco.app']], parseur: [['Sito online', 'https://parseur.vercel.app'], repo], wortschatz: [repo] }[slug] || [];
+    const share = { madisoft: [6, 270, 'delle PR co-firmate da Copilot'], sdk: [9, 157, 'dei commit con Claude Code'], expo: [0, 31, 'dei commit con un agente'], pizzeria: [183, 259, 'dei commit co-firmati con Claude'], leco: [213, 1198, 'dei commit co-firmati con Claude'], parseur: [0, 8, 'dei commit con un agente'], bussola: [541, 650, 'dei commit co-firmati con Claude'], comanda: [33, 33, 'dei commit co-firmati con Claude'] }[slug];
+    const n = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '.');
+    const pct = share ? `${Math.round((share[0] / share[1]) * 100)}%` : '';
+    return {
+      links: links.map((x, i) => ({ label: x[0], href: x[1], bg: i === 0 ? 'var(--color-accent)' : 'var(--color-neutral)', fg: i === 0 ? 'var(--color-on-accent)' : 'var(--color-text-primary)' })), hasLinks: links.length > 0,
+      hasShare: !!share, share: share ? { pct, w: pct, label: share[2], of: `${n(share[0])} / ${n(share[1])}` } : {}, hasProduct: slug !== 'madisoft'
+    };
+  }
   renderVals() {
-    const s = this.state; const all = this.data(); const p = all[this.props.slug] || all.expo; const nx = all[p.next];
+    const s = this.state; const all = this.data(); const slug = all[this.props.slug] ? this.props.slug : 'expo'; const p = all[slug]; const nx = all[p.next];
+    const keys = Object.keys(all), at = keys.indexOf(slug), before = keys[(at + keys.length - 1) % keys.length]; const two = (x) => String(x).padStart(2, '0');
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     const chap = Math.min(5, Math.floor(s.p * 6)); const t = clamp(s.p * 6 - chap);
@@ -267,17 +312,21 @@ class Component extends DCLogic {
     else baseY = -270 - ease(t) * 70;
     this.baseNow = baseY; this.chapNow = chap;
     const kY = s.used ? 6 : 24, kX = s.used ? 4 : 8;
-    const scale = chap === 5 ? 0.72 : 1;
+    const scale = 1; const open = chap === 2; const gap = still ? 1 : open ? ease(clamp(Math.min(t * 4, (1 - t) * 6))) : 0;
     const cubeT = `rotateX(${-12 - s.my * kX + s.pitch}deg) rotateY(${baseY + s.mx * kY + s.yaw}deg) scale(${scale})`;
-    const stageT = chap === 5 ? 'translateX(20rem)' : 'translateX(17rem)';
+    const stageT = 'translateX(17rem)';
     const front = ((Math.round(-(baseY + s.yaw) / 90) % 4) + 4) % 4;
-    const names = ['Problema', 'Architettura', 'AI', 'Limiti'];
-    const faceStyles = [[p.faces[0], p.faces[1]], ['var(--color-background-surface)', 'var(--color-text-primary)'], [p.faces[2], p.faces[3]], ['var(--color-background-yellow)', 'var(--color-text-yellow)']];
+    const names = ['Problema', 'Architettura', 'AI', 'Limiti']; const own = chap === 5 ? nx : p;
+    const faceStyles = [[own.faces[0], own.faces[1]], ['var(--color-background-surface)', 'var(--color-text-primary)'], [own.faces[2], own.faces[3]], ['var(--color-background-yellow)', 'var(--color-text-yellow)']];
     const faces = names.map((n, i) => ({
-      num: `0${i + 1}`, code: p.title.split(' ')[0].toUpperCase(), label: n, bg: faceStyles[i][0], fg: faceStyles[i][1],
-      t: `rotateY(${i * 90}deg) translateZ(5.5rem)`,
+      num: chap === 5 && i === 0 ? `${two(keys.indexOf(p.next) + 1)} / ${two(keys.length)}` : `0${i + 1}`, code: chap === 5 && i === 0 ? '' : own.title.split(' ')[0].toUpperCase(), label: chap === 5 && i === 0 ? own.title : n, bg: faceStyles[i][0], fg: faceStyles[i][1],
+      t: `rotateY(${i * 90}deg) translateZ(6.5rem)`,
       glow: chap === i + 1 && front === i ? '0 0 0 3px var(--color-accent)' : 'none'
     }));
+    const layers = p.arch.map((a, i) => {
+      const on = s.layer === i, y = (i - (p.arch.length - 1) / 2) * (3 + gap * 1.9) - 1.25;
+      return { num: two(i + 1), title: a.t, d: a.d, bg: a.bg, fg: a.fg, rowBg: on ? 'var(--color-neutral)' : 'transparent', t: `translateY(${y}rem) translateZ(${on ? 2 : 0}rem)`, over: () => this.setState({ layer: i }), out: () => this.setState({ layer: -1 }) };
+    });
     let magT = 'translate(0px, 0px)', magInnerT = 'translate(0px, 0px)';
     if (chap === 5 && this.btn) {
       const bx = 96 + this.btn.offsetLeft + this.btn.offsetWidth / 2, by = 128 + this.btn.offsetTop + this.btn.offsetHeight / 2;
@@ -287,7 +336,10 @@ class Component extends DCLogic {
     const labels = ['Apertura', 'Problema', 'Architettura', 'AI', 'Limiti', 'Prossimo'];
     const onCube = s.hk === 'cube' || s.drag; const big = s.hk === 'next' || onCube; const link = s.hk === 'link';
     return {
-      p, n: { title: nx.title, sub: nx.sub, href: `p-${p.next}.dc.html` },
+      p, n: { title: nx.title, sub: nx.sub, href: `p-${p.next}.dc.html` }, before: { title: all[before].title, href: `p-${before}.dc.html` }, pos: two(at + 1), total: two(keys.length), ...this.extra(slug), lead: p.stats[0], rest: p.stats.slice(1), layers,
+      limits: p.limits.map((l, i) => ({ t: l.t, rule: i === 0 ? 'none' : '1px solid color-mix(in srgb, currentColor 22%, transparent)' })),
+      open: open ? 'true' : 'false', cubeOp: open ? 0 : 1, stackOp: open ? 1 : 0, stackPe: open ? 'auto' : 'none', stackT: `rotateX(${-24 - s.my * 3 + s.pitch}deg) rotateY(${32 + s.mx * 6 + clamp(s.yaw, -20, 20)}deg)`,
+      hint: open ? 'Passa su uno strato per trovarlo nell’elenco' : 'Trascina il blocco per girarlo · scorri per cambiare capitolo',
       scRef: (el) => { this.sc = el; }, btnRef: (el) => { this.btn = el; },
       onMove: (e) => {
         const r = e.currentTarget.getBoundingClientRect(); this.scale = r.width / 1440 || 1;
@@ -296,7 +348,7 @@ class Component extends DCLogic {
         if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = null; this.setState(this.next); this.follow(); });
       },
       onOut: () => this.setState({ inside: false, hk: '' }),
-      onScroll: (e) => { const el = e.currentTarget; this.setState({ p: el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight) }); },
+      onScroll: (e) => { const el = e.currentTarget, at = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight); this.setState(Math.min(5, Math.floor(at * 6)) === this.chapNow ? { p: at } : { p: at, yaw: 0, pitch: 0, layer: -1 }); },
       pDown: (e) => { if (e.button > 0) return; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); this.dragStart = { x: e.clientX, y: e.clientY, yaw: this.state.yaw, pitch: this.state.pitch }; this.setState({ drag: true, used: true }); },
       pMove: (e) => { const d = this.dragStart; if (!d) return; const dx = (e.clientX - d.x) / this.scale, dy = (e.clientY - d.y) / this.scale; this.setState({ yaw: d.yaw + dx * 0.45, pitch: clamp(d.pitch - dy * 0.25, -20, 20) }); },
       pUp: () => { if (!this.dragStart) return; this.dragStart = null; const total = this.baseNow + this.state.yaw; this.setState({ drag: false, yaw: Math.round(total / 90) * 90 - this.baseNow, pitch: 0 }); },
@@ -308,7 +360,7 @@ class Component extends DCLogic {
       cubeTr: s.drag ? 'none' : 'transform var(--duration-medium-max) var(--ease-move)', cubeT, stageT, faces, magT, magInnerT,
       textT: chap === 0 ? `translate(${s.mx * -8}px, ${s.my * -5}px)` : 'translate(0px, 0px)',
       c0: chap === 0, c1: chap === 1, c2: chap === 2, c3: chap === 3, c4: chap === 4, c5: chap === 5,
-      chapNum: `0${chap + 1}`, chapName: labels[chap],
+      chapNum: two(chap), chapName: labels[chap],
       pct: String(Math.round(s.p * 100)).padStart(3, '0'), barW: `${Math.round(s.p * 100)}%`,
       chapters: labels.map((l, i) => ({ label: l, current: i === chap ? 'step' : 'false', color: i === chap ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', w: i === chap ? '48px' : '16px', go: () => this.goTo(i) })),
       cx: s.cx, cy: s.cy, rx: s.rx, ry: s.ry,
