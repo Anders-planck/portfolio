@@ -405,8 +405,6 @@ export const cmsTheme = {
       "base": {
         "padding": "2px",
         "borderRadius": "12px",
-        "width": "auto",
-        "alignSelf": "stretch",
         "gap": "0px"
       }
     },
@@ -495,7 +493,8 @@ export const cmsTheme = {
     },
     "section": {
       "base": {
-        "padding": "var(--spacing-3)"
+        "padding": "var(--spacing-3)",
+        "backgroundColor": "transparent"
       }
     },
     "slider-track": {

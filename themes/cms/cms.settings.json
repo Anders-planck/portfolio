@@ -291,18 +291,6 @@
       "on": "field"
     },
     {
-      "thing": "width",
-      "value": "auto",
-      "source": "property",
-      "on": "segmented-control"
-    },
-    {
-      "thing": "align-self",
-      "value": "stretch",
-      "source": "property",
-      "on": "segmented-control"
-    },
-    {
       "thing": "padding-block",
       "value": "7px",
       "source": "property",

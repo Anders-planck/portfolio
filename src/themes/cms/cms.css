@@ -507,8 +507,6 @@
   .astryx-segmented-control {
     padding: 2px;
     border-radius: 12px;
-    width: auto;
-    align-self: stretch;
     gap: 0px;
     --_segmented-control-padding: 2px;
     --_segmented-control-radius: 12px;
@@ -603,6 +601,7 @@
   }
 
   .astryx-section {
+    background-color: transparent;
     --astryx-section-padding: var(--spacing-3);
   }
 

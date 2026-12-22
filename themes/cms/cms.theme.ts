@@ -77,6 +77,8 @@ const CMS_COMPONENTS = {
       },
     },
   },
+  // On the wash a section of a form is no white block: only cards are.
+  section: { base: { backgroundColor: 'transparent' } },
   'selector-indicator-icon': {
     base: {
       marginBlockStart: '1px',

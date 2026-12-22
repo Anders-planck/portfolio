@@ -49,6 +49,8 @@ function ModeField({
       </Text>
       <SegmentedControl
         label={COPY.mode}
+        // The track spans the card; the items keep their own width.
+        className="w-full"
         value={mode}
         onChange={(value) => {
           if (isMode(value)) {
