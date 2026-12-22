@@ -31,3 +31,13 @@ test('the easing follows the character', () => {
 
   expect(crisp.at(-1)?.value).not.toBe(expressive.at(-1)?.value)
 })
+
+test('page titles take the mockups’ slow duration, scaled by the tempo', () => {
+  const slowAt = (tempo: number) =>
+    toMotionTokens({ ...MOTION, tempo }).find(
+      (row) => row.token === '--duration-slow',
+    )?.value
+
+  expect(slowAt(1)).toBe('975ms')
+  expect(slowAt(2)).toBe('1950ms')
+})

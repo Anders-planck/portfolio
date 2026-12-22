@@ -489,6 +489,21 @@
       "value": "2px solid light-dark(#00000014, #ffffff1A)",
       "source": "property",
       "on": "outline-item"
+    },
+    {
+      "thing": "--duration-slow",
+      "value": "975ms",
+      "source": "token"
+    },
+    {
+      "thing": "--duration-slow-min",
+      "value": "730ms",
+      "source": "token"
+    },
+    {
+      "thing": "--duration-slow-max",
+      "value": "1300ms",
+      "source": "token"
     }
   ],
   "lifted": []

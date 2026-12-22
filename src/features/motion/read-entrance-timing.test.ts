@@ -21,8 +21,8 @@ test.each([
   expect(toMillisecondsFromCssTime(cssTime)).toBe(milliseconds)
 })
 
-test('an entrance reads the slow duration and entrance curve where it sits', () => {
-  document.body.style.setProperty('--duration-slow', '1050ms')
+test('an entrance reads the reveal duration and entrance curve where it sits', () => {
+  document.body.style.setProperty('--duration-medium-max', '1050ms')
   document.body.style.setProperty(
     '--ease-entrance',
     'cubic-bezier(0.3, 1.2, 0.5, 1)',

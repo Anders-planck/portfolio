@@ -74,8 +74,6 @@ function readLiveData(page: Page) {
  * - shell: no top bar, the sidebar as wide as the live one;
  * - resolution 14: the autosave indicator where "Salva in bozza" stands;
  * - resolution 18: the accessibility rules are text, not switches;
- * - open with the owner: the public theme's `--duration-slow` is Astryx's
- *   700ms where the mockup writes 975ms; the table shows the real one;
  * - data: the stored card tilt.
  */
 function writeDifferences(
@@ -117,22 +115,15 @@ function writeDifferences(
             ranges += 1
           }
         }
-        const slow = [...document.querySelectorAll('td .mono')].filter(
-          (value) => value.textContent === '975ms',
-        )
-        for (const value of slow) {
-          value.textContent = '700ms'
-        }
         return {
           save: save.length,
           toggles: toggles.length,
           ranges,
-          slow: slow.length,
         }
       },
       { saveStatus: data.saveStatus, tilts: STORED_TILT },
     )
-    expect(written).toEqual({ save: 1, toggles: 2, ranges: 2, slow: 1 })
+    expect(written).toEqual({ save: 1, toggles: 2, ranges: 2 })
     await mockup.evaluate((top) => {
       window.scrollTo({ top })
     }, scrollTop)

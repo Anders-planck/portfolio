@@ -54,7 +54,6 @@
  * they are written out even when nothing else asks for them.
  */
 @theme static {
-  --duration-hero-rise: 975ms;
   --width-language-menu: 16rem;
 }
 
@@ -93,7 +92,7 @@
     var(--entrance-delay, 180ms) both;
 
   /* The 404 title block rises in three steps (mockup NotFound, `.hero-rise`). */
-  --animate-hero-rise: hero-rise var(--duration-hero-rise) var(--ease-entrance)
+  --animate-hero-rise: hero-rise var(--duration-slow) var(--ease-entrance)
     var(--entrance-delay, 0ms) both;
 
   /* The pieces on the 404 page drift (mockup NotFound). */

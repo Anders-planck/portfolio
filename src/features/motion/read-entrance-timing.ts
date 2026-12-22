@@ -1,4 +1,4 @@
-/** How an entrance plays: the theme's slow duration and entrance curve. */
+/** How a reveal plays: the duration and curve of the mockups' `data-reveal`. */
 export interface EntranceTiming {
   durationMs: number
   easing: string
@@ -27,7 +27,7 @@ export function readEntranceTiming(element: Element): EntranceTiming {
   const easing = style.getPropertyValue('--ease-entrance').trim()
   return {
     durationMs: toMillisecondsFromCssTime(
-      style.getPropertyValue('--duration-slow'),
+      style.getPropertyValue('--duration-medium-max'),
     ),
     // Before the theme CSS applies there is no token; the browser curve is
     // the closest stand-in.
