@@ -16,19 +16,6 @@ const CORNER_MASKS = [0, 240].flatMap((left) =>
   [0, 231].map((top) => ({ left, top, width: 17, height: 17 })),
 )
 
-/**
- * The live menu is painted 0.28px short of its right edge (its anchor sits on
- * a fraction of a pixel). Measured, what that moves: the menu's last column,
- * the chosen row's last column and the two ends of the footer's rule. The
- * widths are asserted below.
- */
-const SUBPIXEL_MASKS = [
-  { left: 255, top: 0, width: 1, height: 248 },
-  { left: 247, top: 8, width: 1, height: 44 },
-  { left: 7, top: 188, width: 1, height: 1 },
-  { left: 247, top: 188, width: 1, height: 1 },
-]
-
 /** The header is the shared one, not this mockup's (resolution 1). */
 const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
 
@@ -54,12 +41,26 @@ test('404 with the language menu open overlays its mockup', async ({
   await expect(page.getByRole('menuitemradio').first()).toBeVisible()
   await page.mouse.move(0, 899)
   await waitForEntrances(page)
-  // Where the menu opens follows the shared header's buttons, often half a
-  // pixel off the grid: put it back on whole pixels before the comparison.
-  await page.getByRole('dialog').evaluate((menu) => {
-    const { left, top } = menu.getBoundingClientRect()
-    menu.style.translate = `${String(Math.round(left) - left)}px ${String(Math.round(top) - top)}px`
-  })
+  // Where the menu opens follows the shared header's buttons, on a fraction
+  // of a pixel that depends on the platform's text widths, and glyphs are
+  // drawn there. Move the button the menu hangs from until the menu's own
+  // layout sits on whole pixels.
+  const fraction = await page
+    .getByRole('dialog')
+    .evaluate((menu) => menu.getBoundingClientRect().left % 1)
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: /IT/ })
+    .evaluate((button, shift) => {
+      button.style.marginInlineEnd = `${String(shift)}px`
+    }, fraction)
+  await expect
+    .poll(() =>
+      page
+        .getByRole('dialog')
+        .evaluate((menu) => menu.getBoundingClientRect().left % 1),
+    )
+    .toBe(0)
   await expectToOverlayMockup({
     page,
     browser,
@@ -70,7 +71,7 @@ test('404 with the language menu open overlays its mockup', async ({
       live: page.getByRole('dialog'),
       mockup: (mockup) => mockup.getByRole('menu'),
     },
-    masks: [...CORNER_MASKS, ...SUBPIXEL_MASKS],
+    masks: CORNER_MASKS,
   })
 })
 
