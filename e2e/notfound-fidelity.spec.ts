@@ -8,7 +8,6 @@ import { expectToOverlayMockup } from './visual/page-fidelity'
 const VIEWPORT = { width: 1440, height: 900 }
 const PATH = '/questa-pagina-non-esiste'
 
-/** The header is the shared one, not this mockup's (resolution 1). */
 /**
  * Outside the menu's 16px corners shows the page under it, which the two
  * frames have in different places; the radius is asserted below.
@@ -30,6 +29,7 @@ const SUBPIXEL_MASKS = [
   { left: 247, top: 188, width: 1, height: 1 },
 ]
 
+/** The header is the shared one, not this mockup's (resolution 1). */
 const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
 
 test('404 overlays its mockup', async ({ page, browser }) => {
