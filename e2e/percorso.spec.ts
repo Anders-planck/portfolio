@@ -17,8 +17,8 @@ const TITLE = 'Da Ferrara, un passo alla volta.'
 const STEP_TITLES = [
   'Software Engineer · Madisoft',
   'Full Stack Developer · A-Cube',
-  'Triennale e magistrale · Unife',
-  'Fuori orario: progetti miei',
+  'Università di Ferrara',
+  'Progetti miei, verso una startup',
 ]
 
 test('Percorso is server-rendered from the published Profile and steps', async ({

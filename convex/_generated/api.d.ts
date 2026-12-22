@@ -161,6 +161,7 @@ import type * as model_percorso_list from "../model/percorso/list.js";
 import type * as model_percorso_read from "../model/percorso/read.js";
 import type * as model_percorso_seed from "../model/percorso/seed.js";
 import type * as model_percorso_swap from "../model/percorso/swap.js";
+import type * as model_percorso_update from "../model/percorso/update.js";
 import type * as model_percorso_view from "../model/percorso/view.js";
 import type * as model_projects_cms from "../model/projects/cms.js";
 import type * as model_projects_compose from "../model/projects/compose.js";
@@ -382,6 +383,7 @@ declare const fullApi: ApiFromModules<{
   "model/percorso/read": typeof model_percorso_read;
   "model/percorso/seed": typeof model_percorso_seed;
   "model/percorso/swap": typeof model_percorso_swap;
+  "model/percorso/update": typeof model_percorso_update;
   "model/percorso/view": typeof model_percorso_view;
   "model/projects/cms": typeof model_projects_cms;
   "model/projects/compose": typeof model_projects_compose;

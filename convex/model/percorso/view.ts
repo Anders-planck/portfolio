@@ -19,6 +19,8 @@ const percorsoMilestoneValidator = v.object({
   faceNumber: faceNumberValidator,
   title: renderedTextValidator,
   faceLabel: renderedTextValidator,
+  indexLabel: renderedTextValidator,
+  percorsoTitle: renderedTextValidator,
   note: renderedTextValidator,
   bullets: v.array(renderedTextValidator),
   tags: v.array(renderedTextValidator),
@@ -34,6 +36,8 @@ export const percorsoViewValidator = v.union(
     shownLocale: localeValidator,
     title: renderedTextValidator,
     lead: renderedTextValidator,
+    openingIndexLabel: renderedTextValidator,
+    closingIndexLabel: renderedTextValidator,
     stats: v.array(
       v.object({ label: renderedTextValidator, value: renderedTextValidator }),
     ),

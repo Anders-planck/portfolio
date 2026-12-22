@@ -74,6 +74,7 @@ export function Stage({
     <Stack
       ref={stageRef}
       gap={10}
+      {...(isPage && { 'data-cursor-page': true })}
       className="immersive:-mt-header immersive:grid immersive:gap-0"
     >
       <StageScene

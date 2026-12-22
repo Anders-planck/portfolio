@@ -40,18 +40,20 @@ const SEED_PROFILE: DraftEdit = {
       titleLine2: 'Engineer.',
       subtitle: 'Frontend e full-stack in TypeScript.',
       contactLabel: 'Scrivimi',
-      languages: 'Francese madrelingua · italiano · inglese',
+      languages: 'Francese madrelingua · italiano · inglese.',
       percorsoTitle: 'Da Ferrara,\nun passo alla volta.',
       percorsoLead:
         'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.',
+      percorsoOpeningIndexLabel: 'Inizio',
+      percorsoClosingIndexLabel: 'Competenze',
       stats: [
         { label: 'Download/anno · SDK', value: '{{m:sdk-downloads}}' },
+        { label: 'Lauree', value: 'Unife' },
+        { label: 'Lingue', value: 'FR · IT · EN' },
         {
           label: 'Download/anno · expo-mutual-tls',
           value: '{{m:expo-mtls-downloads}}',
         },
-        { label: 'Lauree', value: 'Università di Ferrara' },
-        { label: 'Lingue', value: 'Francese, italiano, inglese' },
       ],
     },
   },

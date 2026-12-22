@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
+import { readPercorsoEdits } from '../percorso/update'
 import { toFieldChanges } from '../publishing/diff'
 import { type DraftEdit, readDraftSnapshot, saveDraftEdit } from './drafts'
 import { readPublishedSnapshot } from './pointers'
@@ -11,14 +12,10 @@ import { toDocumentPath } from './snapshot'
 /**
  * Brings the pages other than the Home, published by an earlier seed, up to
  * date with their mockups, through a draft and a release like any edit. Only
- * what is still as that seed left it changes: the Percorso title on one line,
- * two projects still white. With unpublished changes to one of those
+ * what is still as that seed left it changes: Percorso's copy
+ * (`percorso/update.ts`), two projects still white. With unpublished changes to one of those
  * documents it stops, so it never publishes the owner's work in progress.
  */
-
-const PROFILE = { collection: 'profile', key: 'main' } as const
-const ONE_LINE_TITLE = 'Da Ferrara, un passo alla volta.'
-const TWO_LINE_TITLE = 'Da Ferrara,\nun passo alla volta.'
 
 /** The colours the mockup Lavori gives the slabs the first seed left white. */
 const SLAB_COLORS: readonly { key: string; colorToken: ProjectColorToken }[] = [
@@ -49,23 +46,6 @@ async function readPending(ctx: MutationCtx, edit: DraftEdit) {
   return { edit, draft, pendingPath: isPending ? toDocumentPath(draft) : null }
 }
 
-async function readProfileEdit(ctx: MutationCtx) {
-  const profile = await readPublishedSnapshot(ctx, PROFILE)
-  const title =
-    profile?.collection === 'profile'
-      ? profile.content.find(({ locale }) => locale === 'it')?.percorsoTitle
-      : undefined
-  return title === ONE_LINE_TITLE
-    ? {
-        ...PROFILE,
-        localeEdit: {
-          locale: 'it' as const,
-          content: { percorsoTitle: TWO_LINE_TITLE },
-        },
-      }
-    : null
-}
-
 async function readColorEdit(
   ctx: MutationCtx,
   { key, colorToken }: (typeof SLAB_COLORS)[number],
@@ -82,10 +62,10 @@ export async function updatePublishedPages(
   ctx: MutationCtx,
   now: number,
 ): Promise<PagesUpdate> {
-  const needed = await Promise.all([
-    readProfileEdit(ctx),
-    ...SLAB_COLORS.map((slab) => readColorEdit(ctx, slab)),
-  ])
+  const needed = [
+    ...(await readPercorsoEdits(ctx, now)),
+    ...(await Promise.all(SLAB_COLORS.map((slab) => readColorEdit(ctx, slab)))),
+  ]
   const read = await Promise.all(
     needed.flatMap((edit) => (edit === null ? [] : [readPending(ctx, edit)])),
   )

@@ -194,6 +194,8 @@ export function driveBlock(
       onDragMove: ({ turnYawDeg, dragPitchDeg }) => {
         motion.turnYawDeg = turnYawDeg
         motion.dragPitchDeg = dragPitchDeg
+        // The mockups lean less from the press on, not only after release.
+        motion.hasBeenTurned = true
         scheduleDraw()
       },
       onDragEnd: () => {

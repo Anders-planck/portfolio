@@ -24,6 +24,13 @@ function pickMilestoneCopy(
   return {
     title: read.pick(records, (record) => record.title, isText, ''),
     faceLabel: read.pick(records, (record) => record.faceLabel, isText, ''),
+    indexLabel: read.pick(records, (record) => record.indexLabel, isText, ''),
+    percorsoTitle: read.pick(
+      records,
+      (record) => record.percorsoTitle,
+      isText,
+      '',
+    ),
     note: read.pick(records, (record) => record.note, isText, ''),
     bullets: read.pick(records, (record) => record.bullets, isList, []),
     tags: read.pick(records, (record) => record.tags, isList, []),
@@ -43,6 +50,8 @@ function toPercorsoMilestone(
     endedOn,
     faceNumber,
     title: render(copy.title),
+    indexLabel: render(copy.indexLabel),
+    percorsoTitle: render(copy.percorsoTitle),
     faceLabel: render(copy.faceLabel),
     note: render(copy.note),
     bullets: copy.bullets.map(render),
@@ -98,6 +107,22 @@ export function composePercorsoView(
     title: render(title),
     lead: render(
       read.pick(records, (record) => record.percorsoLead, isText, ''),
+    ),
+    openingIndexLabel: render(
+      read.pick(
+        records,
+        (record) => record.percorsoOpeningIndexLabel,
+        isText,
+        '',
+      ),
+    ),
+    closingIndexLabel: render(
+      read.pick(
+        records,
+        (record) => record.percorsoClosingIndexLabel,
+        isText,
+        '',
+      ),
     ),
     stats: read
       .pick(records, (record) => record.stats, isList, [])
