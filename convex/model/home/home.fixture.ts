@@ -149,6 +149,7 @@ export function createSources(overrides: Partial<HomeSources>): HomeSources {
     profile: createProfile(),
     projects: [],
     milestones: [],
+    cvUrl: null,
     ...overrides,
   }
 }

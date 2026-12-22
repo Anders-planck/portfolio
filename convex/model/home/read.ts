@@ -9,6 +9,7 @@ import {
   type SnapshotOf,
   toDocumentPath,
 } from '../content/snapshot'
+import { readPublishedCv } from '../media/cv'
 import { readLargeNumberStyle } from '../metrics/readings'
 import { listReferencedMetricKeys } from '../metrics/references'
 import { readRenderableMetrics } from '../metrics/renderable'
@@ -36,12 +37,13 @@ async function readHomeSources(
   ctx: QueryCtx,
   draft: Snapshot | null,
 ): Promise<HomeSources> {
-  const [page, scene, profile, projects, milestones] = await Promise.all([
+  const [page, scene, profile, projects, milestones, cv] = await Promise.all([
     readPublishedSnapshot(ctx, HOME_PAGE),
     readPublishedSnapshot(ctx, HOME_SCENE),
     readPublishedSnapshot(ctx, PROFILE),
     readPublishedSnapshotsOf(ctx, 'project'),
     readPublishedSnapshotsOf(ctx, 'milestone'),
+    readPublishedCv(ctx),
   ])
   const live = [page, scene, profile, ...projects, ...milestones].filter(
     (snapshot) =>
@@ -55,6 +57,7 @@ async function readHomeSources(
     profile: documents.find(isOf('profile')) ?? null,
     projects: documents.filter(isOf('project')),
     milestones: documents.filter(isOf('milestone')),
+    cvUrl: cv?.url ?? null,
   }
 }
 

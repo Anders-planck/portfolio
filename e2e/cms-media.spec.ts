@@ -132,6 +132,10 @@ test('a CV uploaded in Media and chosen in Profilo is the site’s CV button', a
     .getByRole('banner')
     .getByRole('link', { name: 'CV · PDF' })
   await expect(cvButton).toHaveAttribute('href', cvHref ?? '')
+  // The opening chapter's button leads to the same file.
+  await expect(
+    ownerPage.getByRole('main').getByRole('link', { name: 'CV · PDF' }),
+  ).toHaveAttribute('href', cvHref ?? '')
   const cv = await ownerPage.request.get(cvHref ?? '')
   expect(cv.headers()['content-type']).toBe('application/pdf')
 

@@ -285,6 +285,27 @@ describe('Home addresses', () => {
     expect(chapter?.ctas.map((cta) => cta.href)).toEqual(['/lavori'])
   })
 
+  test.each([
+    {
+      cvUrl: 'https://media.example.com/cv.pdf',
+      hrefs: ['https://media.example.com/cv.pdf'],
+    },
+    { cvUrl: null, hrefs: [] },
+  ])(
+    'a call to action to /cv follows the published CV ($cvUrl)',
+    ({ cvUrl, hrefs }) => {
+      const page = createPage([{ key: 'one', source: 'page' }])
+      const [copy] = page.content
+      if (copy?.chapters[0] !== undefined) {
+        copy.chapters[0].ctas = [{ label: 'CV · PDF', href: '/cv' }]
+      }
+      const [chapter] = expectReady(
+        composeHomeView(createSources({ page, cvUrl }), ITALIAN_RENDERING),
+      ).chapters
+      expect(chapter?.ctas.map((cta) => cta.href)).toEqual(hrefs)
+    },
+  )
+
   test('a Profile link with an address that cannot be followed is left out of the contacts', () => {
     const page = createPage([{ key: 'contacts', source: 'contacts' }])
     const profile = createSources({}).profile

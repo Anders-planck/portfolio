@@ -99,9 +99,13 @@ function toHomeChapter(
     body: render(hero === null ? copy.body : hero.subtitle),
     // An address the publish rules would refuse never reaches the page, even
     // from a draft in preview or a version published before the rule.
-    ctas: copy.ctas
-      .filter((cta) => isSafeHref(cta.href))
-      .map((cta) => ({ label: render(cta.label), href: cta.href })),
+    // `/cv` stands for the published CV: without one, its link is left out.
+    ctas: copy.ctas.flatMap((cta) => {
+      const href = cta.href === '/cv' ? inputs.sources.cvUrl : cta.href
+      return href !== null && isSafeHref(href)
+        ? [{ label: render(cta.label), href }]
+        : []
+    }),
     scrollShare: chapter.scrollShare,
     blockPose,
     section: toHomeSection(

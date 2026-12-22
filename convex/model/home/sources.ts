@@ -14,6 +14,8 @@ export interface HomeSources {
   profile: SnapshotOf<'profile'> | null
   projects: readonly SnapshotOf<'project'>[]
   milestones: readonly SnapshotOf<'milestone'>[]
+  /** The published CV's file; null while there is none. */
+  cvUrl: string | null
 }
 
 /** How Home's prose is rendered: the locales asked for, first one wins. */
