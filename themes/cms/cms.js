@@ -25,7 +25,7 @@ export const cmsTheme = {
     "--font-size-xs": "12px",
     "--font-size-sm": "13px",
     "--font-size-base": "14px",
-    "--font-size-lg": "1.0625rem",
+    "--font-size-lg": "16px",
     "--font-size-xl": "1.25rem",
     "--font-size-2xl": "1.5rem",
     "--font-size-3xl": "1.8125rem",
@@ -70,9 +70,9 @@ export const cmsTheme = {
     "--text-display-2-size": "var(--font-size-4xl)",
     "--text-display-2-weight": "var(--font-weight-normal)",
     "--text-display-2-leading": "1.2571",
-    "--text-display-3-size": "var(--font-size-3xl)",
+    "--text-display-3-size": "34px",
     "--text-display-3-weight": "var(--font-weight-normal)",
-    "--text-display-3-leading": "1.3793",
+    "--text-display-3-leading": "1.2",
     "--duration-fast-min": "95ms",
     "--duration-fast": "125ms",
     "--duration-fast-max": "165ms",
@@ -135,27 +135,27 @@ export const cmsTheme = {
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
-    "--color-info": "light-dark(#0074e2, #6d9cfe)",
-    "--color-info-muted": "light-dark(#b9d7ff, #88bcff3D)",
+    "--color-info": "#0074e2",
+    "--color-info-muted": "#e6efff",
     "--color-on-info": "light-dark(#ffffff, #111111)",
-    "--color-text-info": "light-dark(#0067ce, #a1caff)",
-    "--color-text-success": "light-dark(#2f7d33, #90ca90)",
-    "--color-text-warning": "light-dark(#836700, #eec448)",
-    "--color-text-error": "light-dark(#c0262c, #ffaea7)",
-    "--color-on-info-muted": "light-dark(#003978, #a1caff)",
-    "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
-    "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
-    "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
+    "--color-text-info": "#00316f",
+    "--color-text-success": "#0b4a00",
+    "--color-text-warning": "#7a5200",
+    "--color-text-error": "#76000c",
+    "--color-on-info-muted": "#00316f",
+    "--color-on-success-muted": "#0b4a00",
+    "--color-on-warning-muted": "#5a3d00",
+    "--color-on-error-muted": "#76000c",
     "--color-icon-accent": "light-dark(#1b1b1b, #f1f1f1)",
     "--color-icon-primary": "#000000",
     "--color-icon-secondary": "#474747",
     "--color-icon-disabled": "light-dark(#919191, #525252)",
-    "--color-success": "light-dark(#198100, #64af4c)",
-    "--color-warning": "#ffce2f",
-    "--color-error": "light-dark(#c9303a, #ff705d)",
-    "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
-    "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
-    "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
+    "--color-success": "#198100",
+    "--color-warning": "#d99a00",
+    "--color-error": "#c9303a",
+    "--color-success-muted": "#dff3d6",
+    "--color-error-muted": "#ffd8d4",
+    "--color-warning-muted": "#fff3c4",
     "--color-border": "#e2e2e2",
     "--color-border-emphasized": "#d4d4d4",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
@@ -217,9 +217,14 @@ export const cmsTheme = {
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--size-element-md": "36px",
+    "--color-track": "#d4d4d4",
     "--focus-outline-color": "#0171e3",
     "--size-element-sm": "30px",
     "--size-element-lg": "44px",
+    "--cms-faint-color": "#6a6a6a",
+    "--cms-tight-leading": "1.2",
+    "--cms-figure-tracking": "-0.01em",
+    "--cms-overview-columns": "minmax(0, 1.65fr) minmax(0, 1fr)",
     "--cms-split-columns": "minmax(0, 1.6fr) minmax(0, 1fr)",
     "--cms-scale-columns": "4rem 6rem minmax(0, 1fr)",
     "--cms-sample-leading": "1.1",
@@ -356,9 +361,10 @@ export const cmsTheme = {
       },
       "base": {
         "fontWeight": "600",
-        "lineHeight": "normal",
         "paddingInline": "14px",
+        "lineHeight": "1.4",
         "gap": "8px",
+        "minWidth": "var(--size-element-sm)",
         "borderRadius": "var(--radius-element)"
       },
       "size:sm": {
@@ -463,6 +469,9 @@ export const cmsTheme = {
       },
       "variant:disabled": {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
+      },
+      "base": {
+        "borderRadius": "0"
       }
     },
     "card": {
@@ -470,12 +479,12 @@ export const cmsTheme = {
         "padding": "var(--spacing-3)",
         "border": "1px solid var(--color-border)",
         "--border-width": "1px",
-        "borderRadius": "var(--radius-container)",
-        "boxShadow": "none",
         "paddingBlockStart": "16px",
         "paddingBlockEnd": "16px",
         "paddingInlineStart": "16px",
-        "paddingInlineEnd": "16px"
+        "paddingInlineEnd": "16px",
+        "borderRadius": "var(--radius-container)",
+        "boxShadow": "none"
       },
       "variant:blue": {
         "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
@@ -624,8 +633,7 @@ export const cmsTheme = {
       "base": {
         "minHeight": "36px",
         "border": "1px solid var(--color-border-emphasized)",
-        "paddingBlockStart": "7px",
-        "paddingBlockEnd": "7px",
+        "paddingBlock": "7px",
         "lineHeight": "normal",
         "paddingInlineStart": "16px",
         "paddingInlineEnd": "1px"
@@ -703,6 +711,7 @@ export const cmsTheme = {
     },
     "token": {
       "base": {
+        "padding": "1px 8px",
         "height": "auto",
         "borderRadius": "var(--radius-full)",
         "fontSize": "12px",
@@ -806,6 +815,11 @@ export const cmsTheme = {
         }
       }
     },
+    "progress-bar-track": {
+      "base": {
+        "height": "6px"
+      }
+    },
     "status-dot": {
       "base": {
         "width": "8px",
@@ -886,7 +900,7 @@ export const cmsTheme = {
   __adaptations: {
     "widthBreakpoints": {
       "sm": 640,
-      "md": 768,
+      "md": 821,
       "lg": 1024,
       "xl": 1280,
       "2xl": 1536
@@ -920,6 +934,30 @@ export const cmsTheme = {
             "--font-family-code": "\"SF Mono\", ui-monospace, monospace",
             "--font-family-body": "Figtree, system-ui, sans-serif",
             "--font-family-heading": "Figtree, system-ui, sans-serif"
+          }
+        }
+      },
+      {
+        "when": {
+          "width": {
+            "below": "md"
+          }
+        },
+        "value": {
+          "tokens": {
+            "--size-element-sm": "44px",
+            "--size-element-md": "44px"
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse"
+        },
+        "value": {
+          "tokens": {
+            "--size-element-sm": "44px",
+            "--size-element-md": "44px"
           }
         }
       }

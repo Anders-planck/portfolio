@@ -3,7 +3,7 @@
 // change them with `astryx experimental theme editor set cms ...`. Add your own changes below: they win over the settings.
 import {defineTheme} from '@astryxdesign/core/theme';
 import {cmsSettings} from './cms.settings';
-import {LOOK_COMPONENTS, LOOK_TOKENS} from './cms.look';
+import {LOOK_ADAPTATIONS, LOOK_COMPONENTS, LOOK_TOKENS} from './cms.look';
 
 /**
  * Tokens of the CMS that Astryx has no name for: the two columns of an editor
@@ -13,6 +13,13 @@ import {LOOK_COMPONENTS, LOOK_TOKENS} from './cms.look';
  * to its CSS; its type only lists Astryx's own names, hence the separate object.
  */
 const CMS_TOKENS: Record<string, string> = {
+  // A row's chevron, fainter than secondary text.
+  '--cms-faint-color': '#6a6a6a',
+  // The brand's and the tile figures' own line and tracking.
+  '--cms-tight-leading': '1.2',
+  '--cms-figure-tracking': '-0.01em',
+  // Panoramica's two columns.
+  '--cms-overview-columns': 'minmax(0, 1.65fr) minmax(0, 1fr)',
   '--cms-split-columns': 'minmax(0, 1.6fr) minmax(0, 1fr)',
   // A row of the text scale (cms-tema): step, size, sample.
   '--cms-scale-columns': '4rem 6rem minmax(0, 1fr)',
@@ -109,4 +116,5 @@ export const cmsTheme = defineTheme({
   name: 'cms',
   tokens: {...LOOK_TOKENS, ...CMS_TOKENS},
   components: {...CMS_COMPONENTS, ...LOOK_COMPONENTS},
+  adaptations: LOOK_ADAPTATIONS,
 });

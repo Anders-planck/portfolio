@@ -22,6 +22,23 @@ export const LOOK_TOKENS = {
   '--color-overlay': 'rgb(0 0 0 / 0.36)',
   '--color-overlay-hover': 'rgb(0 0 0 / 0.05)',
   '--color-overlay-pressed': 'rgb(0 0 0 / 0.08)',
+  '--color-success': '#198100',
+  '--color-warning': '#d99a00',
+  '--color-error': '#c9303a',
+  '--color-info': '#0074e2',
+  '--color-success-muted': '#dff3d6',
+  '--color-warning-muted': '#fff3c4',
+  '--color-error-muted': '#ffd8d4',
+  '--color-info-muted': '#e6efff',
+  '--color-on-success-muted': '#0b4a00',
+  '--color-on-warning-muted': '#5a3d00',
+  '--color-on-error-muted': '#76000c',
+  '--color-on-info-muted': '#00316f',
+  '--color-text-success': '#0b4a00',
+  '--color-text-warning': '#7a5200',
+  '--color-text-error': '#76000c',
+  '--color-text-info': '#00316f',
+  '--color-track': '#d4d4d4',
   '--focus-outline-color': '#0171e3',
   '--radius-inner': '8px',
   '--radius-element': '10px',
@@ -34,6 +51,7 @@ export const LOOK_TOKENS = {
   '--font-size-xs': '12px',
   '--font-size-sm': '13px',
   '--font-size-base': '14px',
+  '--font-size-lg': '16px',
   '--text-body-size': '14px',
   '--text-label-size': '14px',
   '--text-supporting-size': '12.5px',
@@ -43,6 +61,9 @@ export const LOOK_TOKENS = {
   '--text-supporting-leading': '1.4',
   '--text-large-leading': '1.4',
   '--text-code-size': '12.5px',
+  // The figure of a Panoramica tile.
+  '--text-display-3-size': '34px',
+  '--text-display-3-leading': '1.2',
 };
 
 const heading = (fontSize: string, lineHeight: string) => ({
@@ -70,6 +91,8 @@ const FIELD = {
 };
 
 export const LOOK_COMPONENTS = {
+  'progress-bar-track': {base: {height: '6px'}},
+  'progress-bar-fill': {base: {borderRadius: '0'}},
   heading: {
     'level:1': heading('24px', '1.2'),
     'level:2': heading('20px', '1.25'),
@@ -78,9 +101,10 @@ export const LOOK_COMPONENTS = {
   button: {
     base: {
       fontWeight: '600',
-      lineHeight: 'normal',
+      lineHeight: '1.4',
       paddingInline: '14px',
       gap: '8px',
+      minWidth: 'var(--size-element-sm)',
       borderRadius: 'var(--radius-element)',
     },
     'size:sm': {paddingInline: '10px', fontSize: '13px'},
@@ -145,4 +169,17 @@ export const LOOK_COMPONENTS = {
       boxShadow: '0 2px 12px rgb(0 0 0 / 0.1)',
     },
   },
+};
+
+const TOUCH = {
+  tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
+};
+
+/** At and under 820px, and under a finger, every control is 44px. */
+export const LOOK_ADAPTATIONS = {
+  widthBreakpoints: {md: 821},
+  rules: [
+    {when: {width: {below: 'md' as const}}, value: TOUCH},
+    {when: {pointer: 'coarse' as const}, value: TOUCH},
+  ],
 };
