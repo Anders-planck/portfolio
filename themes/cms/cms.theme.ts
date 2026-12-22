@@ -13,6 +13,73 @@ import {cmsSettings} from './cms.settings';
  */
 const CMS_TOKENS: Record<string, string> = {
   '--cms-split-columns': 'minmax(0, 1.6fr) minmax(0, 1fr)',
+  // A row of the text scale (cms-tema): step, size, sample.
+  '--cms-scale-columns': '4rem 6rem minmax(0, 1fr)',
+  '--cms-sample-leading': '1.1',
+};
+
+/** Chromium's own arrow of a select, which the mockups' selects show. */
+const SLIDER_DISC = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='7.5' fill='%231b1b1b'/%3E%3C/svg%3E")`;
+const SELECT_ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")`;
+
+/**
+ * The parts of the mockups' native controls that the editor has no name for:
+ * each is reached from a themed part with a selector. The values are the ones
+ * Chromium draws `input[type=range]` and `select` with.
+ */
+const CMS_COMPONENTS = {
+  'slider-track': {
+    base: {
+      boxSizing: 'border-box',
+      insetInlineStart: '3px',
+      insetInlineEnd: '3px',
+      // The filled part: the box beside the track, clipped to the same ends.
+      ':where(*) + div': {
+        insetInlineStart: '3px',
+        insetInlineEnd: '3px',
+        height: '8px',
+      },
+      ':where(*) + div > div': {height: '8px'},
+      ':where(*) + div > div > div': {
+        boxSizing: 'border-box',
+        height: '8px',
+        borderBlock: '1px solid #484848',
+      },
+    },
+  },
+  // Chromium's thumb is about 15px across: the themed part keeps the 20px
+  // Astryx places it with and paints a smaller disc inside it. An image, because
+  // padding and borders snap to whole pixels.
+  'slider-thumb': {
+    base: {
+      backgroundImage: SLIDER_DISC,
+      backgroundOrigin: 'border-box',
+      backgroundColor: 'transparent',
+    },
+  },
+  // The editor sets the selector and the text fields as one group, with the
+  // mockups' `.input` padding; a select keeps its own inset and arrow room.
+  selector: {base: {paddingInlineStart: '16px', paddingInlineEnd: '1px'}},
+  // The mockups tint a hovered row's cells, under their borders, not the row.
+  // Their rule under it is tinted too: the border and the overlay together.
+  'table-row': {
+    base: {
+      ':hover > td': {
+        backgroundColor: 'var(--color-overlay-hover)',
+        borderBottomColor:
+          'color-mix(in srgb, var(--color-text-primary) 12%, transparent)',
+      },
+    },
+  },
+  'selector-indicator-icon': {
+    base: {
+      marginBlockStart: '1px',
+      width: '10px',
+      height: '7px',
+      backgroundImage: SELECT_ARROW,
+      ':where(*) > svg': {display: 'none'},
+    },
+  },
 };
 
 /**
@@ -25,4 +92,5 @@ export const cmsTheme = defineTheme({
   extends: cmsSettings,
   name: 'cms',
   tokens: {...CMS_TOKENS},
+  components: CMS_COMPONENTS,
 });

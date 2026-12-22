@@ -36,7 +36,8 @@ import {
  *     resolution that makes it so; a new difference fails.
  *
  * The shell (sidebar, top bar) is #28's and the palette is ticket 18's. Masks
- * cover only what the owner's data fills.
+ * cover only what the owner's data fills. Tema has its own pixel spec,
+ * `tema-fidelity.spec.ts`.
  */
 
 /** A pixel is off when a channel differs by more than this (of 255). */
@@ -49,18 +50,6 @@ interface Card {
 }
 
 const SCREENS: { name: string; file: string; path: string; cards: Card[] }[] = [
-  {
-    name: 'tema',
-    file: 'cms-tema.dc.html',
-    path: '/cms/tema',
-    cards: [
-      { title: 'Scala del testo' },
-      { title: 'Font' },
-      // The projects and their colours are the owner's data.
-      { title: 'Colori dei progetti', masks: ['h2 ~ *'] },
-      { title: 'Forma e modalità' },
-    ],
-  },
   {
     name: 'animazioni',
     file: 'cms-animazioni.dc.html',

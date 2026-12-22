@@ -1,5 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { VStack } from '@astryxdesign/core/Stack'
+import { Button } from '@astryxdesign/core/Button'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 
@@ -64,7 +65,12 @@ function ThemeWorkspace({
       <CmsPageHeader
         title={COPY.title}
         description={COPY.description}
-        actions={<SaveStatus saveState={saveState} onRetry={retry} />}
+        actions={
+          <HStack gap={2} align="center">
+            <Button label={COPY.preview} href="/" target="_blank" />
+            <SaveStatus saveState={saveState} onRetry={retry} />
+          </HStack>
+        }
       />
       <ThemeEditor
         initialTheme={draft.fields.theme}

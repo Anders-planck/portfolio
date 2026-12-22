@@ -16,6 +16,7 @@ export const CMS_THEME_MESSAGES = {
   radiusValue: (value: number) => `${value.toFixed(1)}×`,
   ...SHARED,
   title: 'Tema e tipografia',
+  preview: 'Anteprima',
   description:
     'Il tema del sito è un’estensione del tema neutral di Astryx. Si cambia qui, non nei componenti: tutto il sito usa solo token.',
   scaleSection: 'Scala del testo',
@@ -29,12 +30,13 @@ export const CMS_THEME_MESSAGES = {
   fontLabels: { text: 'Titoli e testo', code: 'Codice' },
   shapeSection: 'Forma e modalità',
   radius: 'Moltiplicatore dei raggi',
-  radiusHint: '0 = angoli netti, 1 = quelli del tema, 3 = molto arrotondati.',
+  radiusHint: (inner: string, element: string, container: string) =>
+    `inner ${inner} · element ${element} · container ${container}`,
   mode: 'Modalità',
   modes: { light: 'Chiaro', dark: 'Scuro', system: 'Automatica' },
   projectColorsSection: 'Colori dei progetti',
   projectColorsHint:
-    'Lastre, facce del blocco ed etichette usano questo colore in chiaro e in scuro. Il colore è parte del progetto: si pubblica con lui da Pubblica.',
+    'Lastre, facce del blocco ed etichette usano questo colore in chiaro e in scuro.',
   projectColumn: 'Progetto',
   tokenColumn: 'Token',
   tokenLabel: (project: string) => `Colore di ${project}`,

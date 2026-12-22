@@ -4,6 +4,7 @@ import {
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
 import { Selector } from '@astryxdesign/core/Selector'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
@@ -12,10 +13,12 @@ import type {
   ThemeFields,
 } from '../../entities/appearance/appearance-draft'
 import { FONT_CHOICES } from '../../entities/appearance/to-fonts-href'
+import { toRadiusTokens } from '../../entities/appearance/to-theme-css-from-appearance'
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { RangeField } from '../../shared/cms-page/range-field'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { portfolioTheme } from '../../themes/portfolio/portfolioTheme'
 import { ProjectColorsEditor } from './project-colors-editor'
 import { ScalePreview } from './scale-preview'
 
@@ -24,6 +27,48 @@ const MODES = ['light', 'dark', 'system'] as const
 
 function isMode(value: string): value is ThemeFields['mode'] {
   return MODES.some((mode) => mode === value)
+}
+
+function toRadiusHint(multiplier: number) {
+  const radii = toRadiusTokens(portfolioTheme, multiplier)
+  return COPY.radiusHint(
+    radii['--radius-inner'] ?? '',
+    radii['--radius-element'] ?? '',
+    radii['--radius-container'] ?? '',
+  )
+}
+
+function ModeField({
+  mode,
+  onChange,
+}: {
+  mode: ThemeFields['mode']
+  onChange: (mode: ThemeFields['mode']) => void
+}) {
+  return (
+    <VStack gap={1}>
+      <Text weight="semibold" aria-hidden>
+        {COPY.mode}
+      </Text>
+      <SegmentedControl
+        label={COPY.mode}
+        value={mode}
+        onChange={(value) => {
+          if (isMode(value)) {
+            onChange(value)
+          }
+        }}
+      >
+        {MODES.map((entry) => (
+          <SegmentedControlItem
+            key={entry}
+            value={entry}
+            label={COPY.modes[entry]}
+          />
+        ))}
+      </SegmentedControl>
+    </VStack>
+  )
 }
 
 interface CardProps {
@@ -35,7 +80,7 @@ interface CardProps {
 function ScaleCard({ theme, limits, edit }: CardProps) {
   return (
     <CmsCard title={COPY.scaleSection}>
-      <Grid columns={2} gap={4}>
+      <Grid columns={1} gap={4} className="cms-split:grid-cols-2">
         <RangeField
           label={COPY.base}
           value={theme.basePx}
@@ -81,7 +126,7 @@ function FontsCard({
 }) {
   return (
     <CmsCard title={COPY.fontsSection}>
-      <Grid columns={2} gap={4}>
+      <Grid columns={1} gap={4} className="cms-split:grid-cols-2">
         <Selector
           label={COPY.fontLabels.text}
           value={fonts.heading}
@@ -145,7 +190,7 @@ export function ThemeEditor({
           <CmsCard title={COPY.shapeSection}>
             <RangeField
               label={COPY.radius}
-              description={COPY.radiusHint}
+              description={toRadiusHint(theme.radiusMultiplier)}
               value={theme.radiusMultiplier}
               min={limits.radiusMultiplier.min}
               max={limits.radiusMultiplier.max}
@@ -155,23 +200,12 @@ export function ThemeEditor({
                 edit({ radiusMultiplier })
               }}
             />
-            <SegmentedControl
-              label={COPY.mode}
-              value={theme.mode}
-              onChange={(value) => {
-                if (isMode(value)) {
-                  edit({ mode: value })
-                }
+            <ModeField
+              mode={theme.mode}
+              onChange={(mode) => {
+                edit({ mode })
               }}
-            >
-              {MODES.map((mode) => (
-                <SegmentedControlItem
-                  key={mode}
-                  value={mode}
-                  label={COPY.modes[mode]}
-                />
-              ))}
-            </SegmentedControl>
+            />
           </CmsCard>
         </>
       }

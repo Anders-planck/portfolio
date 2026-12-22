@@ -34,7 +34,8 @@ const e2eEnv = {
   E2E_AI_PROVIDER: 'fake',
 }
 
-const SEED_CONTENT_SPECS = /(lavori|note|nota)-(fidelity|details)\.spec\.ts/
+const SEED_CONTENT_SPECS =
+  /((lavori|note|nota)-(fidelity|details)|tema-fidelity)\.spec\.ts/
 
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).
 export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({

@@ -125,3 +125,20 @@ test('the base slider stops at the limit', () => {
     basePx: APPEARANCE_LIMITS.basePx.max,
   })
 })
+
+test('the radius help says the radii the multiplier gives the site', () => {
+  renderEditor()
+
+  expect(
+    screen.getByText('inner 8px · element 12px · container 16px'),
+  ).toBeDefined()
+
+  fireEvent.keyDown(
+    screen.getByRole('slider', { name: 'Moltiplicatore dei raggi' }),
+    { key: 'End' },
+  )
+
+  expect(
+    screen.getByText('inner 16px · element 24px · container 32px'),
+  ).toBeDefined()
+})

@@ -29,6 +29,16 @@ export const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
  */
 const NOISE_MARGIN = 0.00008
 
+/**
+ * Controls the mockup draws with a native element Chromium rasterizes its own
+ * way: their edges cannot land on the same pixels. Outside `areas` the frame
+ * answers to `NOISE_MARGIN`; with them counted, to `margin`.
+ */
+export interface Rasterized {
+  areas: MaskedArea[]
+  margin: number
+}
+
 /** A PNG's width and height, from its header. */
 function toSize(png: Buffer) {
   return [png.readUInt32BE(16), png.readUInt32BE(20)]
@@ -76,6 +86,7 @@ export async function expectToOverlayMockup({
   mockup,
   masks = [],
   part,
+  rasterized,
 }: {
   page: Page
   browser: Browser
@@ -84,6 +95,7 @@ export async function expectToOverlayMockup({
   masks?: MaskedArea[]
   /** Compare one element of each instead of the two frames. */
   part?: { live: Locator; mockup: (mockup: Page) => Locator }
+  rasterized?: Rasterized
 }) {
   const viewport = page.viewportSize()
   if (viewport === null) {
@@ -117,6 +129,7 @@ export async function expectToOverlayMockup({
     mockupShot,
     shootMockup,
     masks,
+    ...(rasterized && { rasterized }),
   })
 }
 
@@ -132,6 +145,7 @@ export async function expectFramesToOverlay({
   mockupShot,
   shootMockup,
   masks,
+  rasterized,
 }: {
   context: BrowserContext
   label: string
@@ -140,6 +154,7 @@ export async function expectFramesToOverlay({
   /** A second render of the mockup, for the noise floor. */
   shootMockup: () => Promise<Buffer>
   masks: MaskedArea[]
+  rasterized?: Rasterized
 }) {
   const scratchPage = await context.newPage()
   const floor = await diffScreenshots(
@@ -149,6 +164,12 @@ export async function expectFramesToOverlay({
     masks,
   )
   const diff = await diffScreenshots(scratchPage, mockupShot, liveShot, masks)
+  const outside =
+    rasterized &&
+    (await diffScreenshots(scratchPage, mockupShot, liveShot, [
+      ...masks,
+      ...rasterized.areas,
+    ]))
   await context.close()
   for (const [suffix, body] of [
     ['mockup', mockupShot],
@@ -167,5 +188,13 @@ export async function expectFramesToOverlay({
     .info()
     .annotations.push({ type: 'differing share', description: measured })
   process.stdout.write(`FIDELITY ${measured}\n`)
-  expect(diff.ratio).toBeLessThanOrEqual(floor.ratio + NOISE_MARGIN)
+  if (outside) {
+    expect(
+      outside.ratio,
+      `${label} outside the native controls`,
+    ).toBeLessThanOrEqual(floor.ratio + NOISE_MARGIN)
+  }
+  expect(diff.ratio, label).toBeLessThanOrEqual(
+    floor.ratio + (rasterized?.margin ?? NOISE_MARGIN),
+  )
 }

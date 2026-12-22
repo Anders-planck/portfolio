@@ -79,3 +79,11 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
   expect(screen.queryByRole('combobox', { name: 'Titoli e testo' })).toBeNull()
 })
+
+test('Anteprima opens the site in another tab', () => {
+  renderPage(seedLoaded)
+
+  const preview = screen.getByRole('link', { name: 'Anteprima' })
+  expect(preview.getAttribute('href')).toBe('/')
+  expect(preview.getAttribute('target')).toBe('_blank')
+})

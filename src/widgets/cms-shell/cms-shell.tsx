@@ -63,6 +63,8 @@ export function CmsShell({ children }: { children: ReactNode }) {
   return (
     <AppShell
       contentPadding={6}
+      // The mockups' page under white cards.
+      variant="wash"
       sideNav={
         <SideNav
           header={<SideNavHeading heading={CMS_MESSAGES.brand} />}

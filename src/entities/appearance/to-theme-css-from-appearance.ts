@@ -87,7 +87,7 @@ function toThemeFromAppearance(
       // The base theme sets its own durations and radii, which beat Astryx's
       // tempo knob and radius scale; so scale the theme's own values instead.
       ...scaleLengthTokens(base, DURATION_TOKEN, motion.tempo),
-      ...scaleLengthTokens(base, RADIUS_TOKEN, theme.radiusMultiplier),
+      ...toRadiusTokens(base, theme.radiusMultiplier),
       // The params own the type sizes; the base theme's weights and line
       // heights (a display heading is 800 and tight) stay as it set them.
       ...pickTokens(base, TEXT_WEIGHT_OR_LEADING_TOKEN),
@@ -116,7 +116,7 @@ const FONT_SIZE_PRECISION = 1000
  * The scale as it is (a size is the base times the ratio to its step), not
  * Astryx's, which rounds each size to a whole pixel: 12.8px is not 13px.
  */
-function toExactFontSizeTokens(
+export function toExactFontSizeTokens(
   basePx: number,
   ratio: number,
 ): Record<string, string> {
@@ -138,6 +138,14 @@ const REM_PRECISION = 10_000
 interface Length {
   amount: number
   unit: string
+}
+
+/** The corner radii of `base` under the multiplier, as the site gets them. */
+export function toRadiusTokens(
+  base: DefinedTheme,
+  multiplier: number,
+): Record<string, string> {
+  return scaleLengthTokens(base, RADIUS_TOKEN, multiplier)
 }
 
 /** `value` as a plain length (`125ms`, `0.75rem`, `28px`), or undefined. */
