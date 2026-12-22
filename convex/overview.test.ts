@@ -103,7 +103,7 @@ describe('menu counts', () => {
     expect(overview.drafts.listed).toEqual([
       expect.objectContaining({
         collection: 'profile',
-        blockingRule: expect.any(String),
+        blockingRule: expect.any(String) as string,
       }),
     ])
   })
