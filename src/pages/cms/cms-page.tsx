@@ -3,16 +3,24 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { LinkProvider } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
 import { Theme } from '@astryxdesign/core/theme'
+import { useQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 
+import { api } from '../../../convex/_generated/api'
 import { themes } from '../../astryx-themes'
 import { OwnerAuthProvider } from '../../features/owner-auth/owner-auth-provider'
 import { useViewer } from '../../features/owner-auth/use-viewer'
+import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { AstryxLocaleProvider } from '../../shared/i18n/astryx-locale-provider'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { RouterLink } from '../../shared/router/router-link'
 import { CmsAccessScreen } from '../../widgets/cms-access/cms-access-screen'
 import { CmsShell } from '../../widgets/cms-shell/cms-shell'
+
+const MENU_COUNTS_QUERY_OPTIONS = convexQueryOptions(
+  api.overview.getMenuCounts,
+  {},
+)
 
 /**
  * `/cms`: signs the CMS in (ADR 0005) and lets only the owner past Accesso.
@@ -21,9 +29,9 @@ import { CmsShell } from '../../widgets/cms-shell/cms-shell'
  */
 export function CmsPage() {
   return (
-    // The CMS has its own look, the cms theme (neutral at the mockups' scale,
-    // corners and colours), whatever the owner publishes for the site.
-    <Theme theme={themes.cms}>
+    // The CMS has its own look, the cms theme (the CMS boards', light only),
+    // whatever the owner publishes for the site.
+    <Theme theme={themes.cms} mode="light">
       <LinkProvider component={RouterLink}>
         <AstryxLocaleProvider>
           <OwnerAuthProvider>
@@ -61,10 +69,16 @@ function CmsGate() {
     case 'not-owner':
       return <CmsAccessScreen isSignedInAsOther />
     case 'owner':
-      return (
-        <CmsShell>
-          <Outlet />
-        </CmsShell>
-      )
+      return <OwnerCms ownerName={viewer.login} />
   }
+}
+
+/** The shell with the menu's counts; it works without them while they load. */
+function OwnerCms({ ownerName }: { ownerName: string }) {
+  const counts = useQuery(MENU_COUNTS_QUERY_OPTIONS)
+  return (
+    <CmsShell counts={counts.data} ownerName={ownerName}>
+      <Outlet />
+    </CmsShell>
+  )
 }

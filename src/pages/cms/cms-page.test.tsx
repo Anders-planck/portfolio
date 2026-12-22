@@ -26,6 +26,12 @@ vi.mock('../../widgets/cms-shell/cms-shell', () => ({
 vi.mock('@tanstack/react-router', () => ({
   Outlet: () => <p>Schermata del CMS</p>,
 }))
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ data: undefined }),
+}))
+vi.mock('../../shared/convex/convex-query-options', () => ({
+  convexQueryOptions: () => ({}),
+}))
 vi.mock('../../shared/i18n/astryx-locale-provider', () => ({
   AstryxLocaleProvider: ({ children }: { children: ReactNode }) => children,
 }))

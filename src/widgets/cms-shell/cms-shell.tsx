@@ -1,128 +1,133 @@
-import { AppShell } from '@astryxdesign/core/AppShell'
-import {
-  SideNav,
-  SideNavHeading,
-  SideNavItem,
-  SideNavSection,
-} from '@astryxdesign/core/SideNav'
-import { useLocation } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { Button } from '@astryxdesign/core/Button'
+import { Dialog } from '@astryxdesign/core/Dialog'
+import { Link } from '@astryxdesign/core/Link'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { type ReactNode, useState } from 'react'
 
-import { SignOutButton } from '../../features/owner-auth/sign-out-button'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsPanelSlot } from '../../shared/ui/cms/cms-panel-slot'
+import {
+  useIsNarrowCms,
+  useIsPhoneCms,
+} from '../../shared/ui/cms/use-cms-viewport'
+import { CmsBrand, CmsMenu, type CmsMenuProps } from './cms-menu'
+import { DraftsNotice } from './drafts-notice'
 
-const NAVIGATION_COPY = CMS_MESSAGES.navigation
-
-interface CmsScreen {
-  href: string
-  label: string
-}
-
-/** CMS screens of the Contenuti group, in menu order. */
-const CONTENT_SCREENS: readonly CmsScreen[] = [
-  { href: CMS_PATHNAME, label: NAVIGATION_COPY.overview },
-  { href: `${CMS_PATHNAME}/profilo`, label: NAVIGATION_COPY.profile },
-  { href: `${CMS_PATHNAME}/progetti`, label: NAVIGATION_COPY.projects },
-  { href: `${CMS_PATHNAME}/note`, label: NAVIGATION_COPY.notes },
-]
-
-/** CMS screens of the Sito group (mockups `cms-pagine`, `cms-scena`). */
-const SITE_SCREENS: readonly CmsScreen[] = [
-  { href: `${CMS_PATHNAME}/pagine`, label: NAVIGATION_COPY.pages },
-  { href: `${CMS_PATHNAME}/scena`, label: NAVIGATION_COPY.scene },
-  { href: `${CMS_PATHNAME}/animazioni`, label: NAVIGATION_COPY.motion },
-  { href: `${CMS_PATHNAME}/tema`, label: NAVIGATION_COPY.theme },
-  { href: `${CMS_PATHNAME}/navigazione`, label: NAVIGATION_COPY.navigation },
-]
-
-/** CMS screens of the Qualità group, in the mockups' order. */
-const QUALITY_SCREENS: readonly CmsScreen[] = [
-  { href: `${CMS_PATHNAME}/media`, label: NAVIGATION_COPY.media },
-  { href: `${CMS_PATHNAME}/fonti`, label: NAVIGATION_COPY.sources },
-  { href: `${CMS_PATHNAME}/traduzioni`, label: NAVIGATION_COPY.translations },
-  { href: `${CMS_PATHNAME}/regole`, label: NAVIGATION_COPY.rules },
-]
-
-/** CMS screens of the Pubblicazione group: what goes live and its audit trail. */
-const PUBLISHING_SCREENS: readonly CmsScreen[] = [
-  { href: `${CMS_PATHNAME}/pubblica`, label: NAVIGATION_COPY.publish },
-  { href: `${CMS_PATHNAME}/cronologia`, label: NAVIGATION_COPY.history },
-  { href: `${CMS_PATHNAME}/cestino`, label: NAVIGATION_COPY.trash },
-  { href: `${CMS_PATHNAME}/attivita`, label: NAVIGATION_COPY.activity },
-  { href: `${CMS_PATHNAME}/sessioni`, label: NAVIGATION_COPY.sessions },
-]
+const COPY = CMS_MESSAGES.shellFrame
+const CONTENT_ID = 'cms-content'
 
 /**
- * The frame of every CMS screen after sign-in: AppShell with a SideNav in
- * four groups, "Contenuti", "Sito", "Qualità" and "Pubblicazione" (PLAN, CMS
- * app). Groups list only screens that exist.
+ * The frame of every CMS screen after sign-in: the menu on the grey page, the
+ * drafts notice, one white surface for the screen and, beside it, the place
+ * where an open panel goes (`CmsPanel`).
  */
-export function CmsShell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
+export function CmsShell({
+  counts,
+  ownerName,
+  children,
+}: {
+  counts: CmsMenuProps['counts']
+  ownerName: string
+  children: ReactNode
+}) {
+  const isPhone = useIsPhoneCms()
+  const isNarrow = useIsNarrowCms()
+  const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null)
+  const pendingCount = counts?.pendingCount ?? 0
+
   return (
-    <AppShell
-      contentPadding={6}
-      // The mockups' page under white cards.
-      variant="wash"
-      sideNav={
-        <SideNav
-          header={<SideNavHeading heading={CMS_MESSAGES.brand} />}
-          footer={<SignOutButton />}
+    <CmsPanelSlot value={panelSlot}>
+      <Link href={`#${CONTENT_ID}`} className="sr-only focus:not-sr-only">
+        {COPY.skipToContent}
+      </Link>
+      <HStack
+        align="stretch"
+        {...(isNarrow ? { wrap: 'wrap' as const } : {})}
+        className={`bg-body min-h-dvh tabular-nums ${isPhone ? 'flex-col' : ''}`}
+      >
+        {isPhone ? (
+          <PhoneHeader counts={counts} ownerName={ownerName} />
+        ) : (
+          <VStack
+            as="nav"
+            aria-label={CMS_MESSAGES.brand}
+            className="sticky top-0 h-dvh w-62 shrink-0 self-start overflow-y-auto p-3"
+          >
+            <CmsMenu counts={counts} ownerName={ownerName} />
+          </VStack>
+        )}
+        <VStack
+          as="main"
+          id={CONTENT_ID}
+          gap={2}
+          className={`min-w-0 flex-1 ${isPhone ? 'p-2' : 'basis-140 py-2 pr-2'}`}
         >
-          <SideNavSection title={NAVIGATION_COPY.content}>
-            {CONTENT_SCREENS.map((screen) => (
-              <SideNavItem
-                key={screen.href}
-                label={screen.label}
-                href={screen.href}
-                isSelected={isOnScreen(pathname, screen.href)}
-              />
-            ))}
-          </SideNavSection>
-          <SideNavSection title={NAVIGATION_COPY.site}>
-            {SITE_SCREENS.map((screen) => (
-              <SideNavItem
-                key={screen.href}
-                label={screen.label}
-                href={screen.href}
-                isSelected={pathname === screen.href}
-              />
-            ))}
-            <SideNavItem label={NAVIGATION_COPY.viewSite} href="/" />
-          </SideNavSection>
-          <SideNavSection title={NAVIGATION_COPY.quality}>
-            {QUALITY_SCREENS.map((screen) => (
-              <SideNavItem
-                key={screen.href}
-                label={screen.label}
-                href={screen.href}
-                isSelected={isOnScreen(pathname, screen.href)}
-              />
-            ))}
-          </SideNavSection>
-          <SideNavSection title={NAVIGATION_COPY.publishing}>
-            {PUBLISHING_SCREENS.map((screen) => (
-              <SideNavItem
-                key={screen.href}
-                label={screen.label}
-                href={screen.href}
-                isSelected={isOnScreen(pathname, screen.href)}
-              />
-            ))}
-          </SideNavSection>
-        </SideNav>
-      }
-    >
-      {children}
-    </AppShell>
+          {pendingCount > 0 && <DraftsNotice count={pendingCount} />}
+          <VStack
+            className={`gap-4.5 bg-surface min-w-0 flex-1 shadow-md ${isPhone ? 'rounded-3xl px-4 py-5' : 'rounded-xl px-7 pt-6 pb-7'}`}
+          >
+            {children}
+          </VStack>
+        </VStack>
+        <HStack ref={setPanelSlot} className="contents" />
+      </HStack>
+    </CmsPanelSlot>
   )
 }
 
-/** Whether the page shows the screen or one of its pages (`/cms/note/…`). */
-function isOnScreen(pathname: string, screenHref: string) {
+/** The brand and the button that opens the menu as a page of its own. */
+function PhoneHeader({
+  counts,
+  ownerName,
+}: Pick<CmsMenuProps, 'counts' | 'ownerName'>) {
+  const [isOpen, setIsOpen] = useState(false)
+  const close = () => {
+    setIsOpen(false)
+  }
   return (
-    pathname === screenHref ||
-    (screenHref !== CMS_PATHNAME && pathname.startsWith(`${screenHref}/`))
+    <HStack align="center" justify="between" className="px-3 pt-2">
+      <CmsBrand />
+      <Button
+        isIconOnly
+        size="lg"
+        icon={<CmsIcon name="menu" size="md" />}
+        label={COPY.openMenu}
+        onClick={() => {
+          setIsOpen(true)
+        }}
+      />
+      <Dialog
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        variant="fullscreen"
+        width="100%"
+        maxHeight="100dvh"
+        className="m-0 max-w-full rounded-none"
+        padding={0}
+        aria-label={CMS_MESSAGES.brand}
+      >
+        <VStack
+          as="nav"
+          aria-label={CMS_MESSAGES.brand}
+          className="bg-body min-h-full px-3 pt-2 pb-5"
+        >
+          <CmsMenu
+            counts={counts}
+            ownerName={ownerName}
+            onNavigate={close}
+            closeButton={
+              <Button
+                isIconOnly
+                size="lg"
+                icon={<CmsIcon name="close" size="md" />}
+                label={COPY.closeMenu}
+                onClick={close}
+              />
+            }
+          />
+        </VStack>
+      </Dialog>
+    </HStack>
   )
 }

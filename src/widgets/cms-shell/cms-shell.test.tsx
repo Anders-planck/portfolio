@@ -11,11 +11,13 @@ vi.mock('@convex-dev/auth/react', () => ({
   useAuthActions: () => ({ signOut: vi.fn() }),
 }))
 
+const COUNTS = { projectCount: 3, noteCount: 0, pendingCount: 2 }
+
 afterEach(cleanup)
 
 test('the shell groups the CMS in Contenuti, Sito and Qualità around the screen', () => {
   render(
-    <CmsShell>
+    <CmsShell counts={COUNTS} ownerName="Anders-planck">
       <p>Schermata</p>
     </CmsShell>,
   )
@@ -29,7 +31,7 @@ test('the shell groups the CMS in Contenuti, Sito and Qualità around the screen
 
 test('the current screen is the selected item', () => {
   render(
-    <CmsShell>
+    <CmsShell counts={COUNTS} ownerName="Anders-planck">
       <p>Schermata</p>
     </CmsShell>,
   )
@@ -46,7 +48,7 @@ test('the current screen is the selected item', () => {
 
 test('the Sito group holds Pagine e capitoli and Scena 3D', () => {
   render(
-    <CmsShell>
+    <CmsShell counts={COUNTS} ownerName="Anders-planck">
       <p>Schermata</p>
     </CmsShell>,
   )
@@ -59,4 +61,31 @@ test('the Sito group holds Pagine e capitoli and Scena 3D', () => {
   expect(
     screen.getByRole('link', { name: 'Scena 3D' }).getAttribute('href'),
   ).toBe('/cms/scena')
+})
+
+test('the drafts notice says how many wait and leads to Pubblica', () => {
+  render(
+    <CmsShell counts={COUNTS} ownerName="Anders-planck">
+      <p>Schermata</p>
+    </CmsShell>,
+  )
+
+  expect(screen.getByText('2 modifiche in bozza.')).toBeDefined()
+  expect(
+    screen
+      .getByRole('link', { name: 'Rivedi e pubblica' })
+      .getAttribute('href'),
+  ).toBe('/cms/pubblica')
+})
+
+test('a menu item carries its count as a description, not in its name', () => {
+  render(
+    <CmsShell counts={COUNTS} ownerName="Anders-planck">
+      <p>Schermata</p>
+    </CmsShell>,
+  )
+
+  const projects = screen.getByRole('link', { name: 'Progetti' })
+  const countId = projects.getAttribute('aria-describedby') ?? ''
+  expect(document.getElementById(countId)?.textContent).toBe('3')
 })
