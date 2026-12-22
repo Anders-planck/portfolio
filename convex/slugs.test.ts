@@ -176,6 +176,28 @@ describe('addresses retired when a release goes live', () => {
     expect(await readRetired(backend)).toEqual(RENAMED)
   })
 
+  test('a language address that was only scheduled is never served', async () => {
+    const backend = await createPublishedNote()
+    const planned = await backend.mutation(api.notes.saveDraft, {
+      key: 'note-one-key',
+      localeEdit: {
+        locale: 'en',
+        content: {
+          title: 'Title',
+          summary: 's',
+          body: 'Text.',
+          seoSlug: 'secret-plan',
+        },
+      },
+    })
+    await publishNote(backend, planned.revision, Date.now() + 3_600_000)
+
+    const served = await backend.query(api.siteSettings.getPublished, {
+      locales: ['en'],
+    })
+    expect(served.retiredSlugs).toEqual([])
+  })
+
   test('a retired address a live page uses again does not redirect', async () => {
     const backend = await createPublishedNote()
     await publishNote(backend, (await renameNote(backend, 'secondo')).revision)
