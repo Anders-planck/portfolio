@@ -209,42 +209,31 @@ function clearPart(element: HTMLElement | null | undefined) {
   element?.style.removeProperty('opacity')
 }
 
-/** Everything the drive writes to. */
-function readParts(elements: BlockElements) {
-  return [
+/** Takes back everything the drive wrote. */
+function clearParts(elements: BlockElements) {
+  delete elements.block.dataset.driven
+  delete elements.stage.dataset.still
+  ;[
     elements.stage,
     elements.block,
     elements.readStack(),
     ...elements.readFaces(),
     ...elements.readCaps(),
     ...elements.readLayers(),
-  ]
-}
-
-/** Takes back everything the drive wrote. */
-function clearParts(elements: BlockElements) {
-  delete elements.block.dataset.driven
-  readParts(elements).forEach((element) => {
-    clearPart(element)
-    element?.style.removeProperty('transition')
-  })
+  ].forEach(clearPart)
 }
 
 /**
  * The first frame is where the Block already is, or where the scroll has it:
- * no easing into it. The parts ease again once that frame has been painted
- * (two frames on, past what React renders for it). Returns how to cancel.
+ * no easing into it. `data-still` (`globals.css`) holds every transition on
+ * the stage until that frame has been painted: two frames on, past what React
+ * renders for it. Returns how to cancel.
  */
-function holdStill(elements: BlockElements): () => void {
-  const parts = readParts(elements)
-  parts.forEach((element) => {
-    element?.style.setProperty('transition', 'none')
-  })
+function holdStill(stage: HTMLElement): () => void {
+  stage.dataset.still = ''
   let frameId = requestAnimationFrame(() => {
     frameId = requestAnimationFrame(() => {
-      parts.forEach((element) => {
-        element?.style.removeProperty('transition')
-      })
+      delete stage.dataset.still
     })
   })
   return () => {
@@ -306,7 +295,7 @@ export function driveBlock(
     }
     const frame = toSceneFrame({ progress, chapters, settings, motion })
     scrollYawDeg = frame.scrollYawDeg
-    cancelHold ??= holdStill(elements)
+    cancelHold ??= holdStill(elements.stage)
     writeFrame(elements, frame)
     block.dataset.driven = ''
     writeLayerStack(

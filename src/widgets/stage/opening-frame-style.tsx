@@ -10,8 +10,8 @@ import type { StageChapter } from './stage-chapter'
 /**
  * Where the drive will first put the stage and the Block, as CSS, so the
  * server's page shows them there before any script (ADR 0012): the opening's,
- * or those of the chapter the address names, which the browser scrolls to on
- * its own. The drive writes the same to the elements' `style`, which wins.
+ * or those of the chapter the page lands on (`arrival-script.tsx`, or the
+ * anchor without scripts). The drive writes the same to the elements' `style`, which wins.
  */
 export function OpeningFrameStyle({
   sceneId,
@@ -31,9 +31,9 @@ export function OpeningFrameStyle({
       settings,
       motion: RESTING_MOTION,
     })
-    const scene = `${
-      chapterIndex === 0 ? '' : `body:has([id=${JSON.stringify(id)}]:target) `
-    }[data-scene="${sceneId}"]`
+    const section = `[id=${JSON.stringify(id)}]`
+    const arriving = `body:is(:has(${section}[data-here]),:not(:has([data-here])):has(${section}:target)) `
+    const scene = `${chapterIndex === 0 ? '' : arriving}[data-scene="${sceneId}"]`
     return `${scene}{transform:${stageTransform}}${scene} [data-block]{transform:${blockTransform}}`
   })
   // Nothing eases until the drive has placed the Block: an anchor is found

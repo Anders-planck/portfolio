@@ -3,11 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
-import {
-  reportStageProgress,
-  useIsStageMoving,
-  useOnStageProgress,
-} from './stage-progress-store'
+import { reportStageProgress, useOnStageProgress } from './stage-progress-store'
 
 afterEach(() => {
   cleanup()
@@ -18,22 +14,21 @@ let renderCount = 0
 
 function Reader() {
   renderCount += 1
-  const isMoving = useIsStageMoving()
   const outputRef = useRef<HTMLOutputElement>(null)
   useOnStageProgress((next) => {
     if (outputRef.current !== null) {
       outputRef.current.textContent = String(next)
     }
   })
-  return <output ref={outputRef}>{isMoving ? 'moving' : 'none'}</output>
+  return <output ref={outputRef} />
 }
 
-test('a reader shows no progress until a Stage reports one', () => {
+test('a reader writes zero until a Stage reports its progress', () => {
   render(<Reader />)
-  expect(screen.getByRole('status').textContent).toBe('none')
+  expect(screen.getByRole('status').textContent).toBe('0')
 })
 
-test('readers hear a Stage start and stop, and write each percent themselves', () => {
+test('readers write each percent themselves, and zero once the Stage stops', () => {
   render(<Reader />)
   act(() => {
     reportStageProgress(42)
@@ -42,7 +37,7 @@ test('readers hear a Stage start and stop, and write each percent themselves', (
   act(() => {
     reportStageProgress(undefined)
   })
-  expect(screen.getByRole('status').textContent).toBe('none')
+  expect(screen.getByRole('status').textContent).toBe('0')
 })
 
 test('a new percent renders nothing', () => {

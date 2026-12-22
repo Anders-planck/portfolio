@@ -15,6 +15,11 @@ import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { ChapterIndex } from './chapter-index'
 import { ChapterNavigation } from './chapter-navigation'
+import {
+  hasChapterHint,
+  STAGE_SHIFT_CLASSES,
+  toStageShift,
+} from './stage-arrival'
 import type { StageChapter } from './stage-chapter'
 import { StageProgressBar } from './stage-progress-bar'
 
@@ -36,37 +41,6 @@ const NAVIGATION_GAP_CLASSES: Record<BlockArrangement, string> = {
   disassemble: 'immersive:mt-32',
   layers: 'immersive:mt-8',
   gallery: 'immersive:mt-8 immersive:short:mt-4',
-}
-
-/**
- * A short screen has no room under the disassembled Block: the whole stage
- * is drawn smaller and higher (CSS `scale` and `translate`, which leave the
- * drive's `transform` alone).
- */
-const SHORT_DISASSEMBLY_CLASSES =
-  'immersive:short:scale-80 immersive:short:-translate-y-12'
-
-/**
- * The last chapter of a page puts the Block further right: on a narrow screen
- * it comes back, clear of the chapter index.
- */
-const NARROW_CLOSING_CLASSES = 'immersive:narrow-stage:-translate-x-12'
-
-/** The opened layers reach wider than the Block: the same, a step less. */
-const NARROW_LAYERS_CLASSES = 'immersive:narrow-stage:-translate-x-8'
-
-/** How the stage as a whole moves aside for what the active chapter shows. */
-function toStageShiftClasses(
-  arrangement: BlockArrangement,
-  isPageClosing: boolean,
-): string {
-  if (arrangement === 'disassemble') {
-    return SHORT_DISASSEMBLY_CLASSES
-  }
-  if (arrangement === 'layers') {
-    return NARROW_LAYERS_CLASSES
-  }
-  return isPageClosing ? NARROW_CLOSING_CLASSES : ''
 }
 
 /**
@@ -98,6 +72,43 @@ function StageHint({ chapterHint }: { chapterHint: string | undefined }) {
     <Text size="sm" color="secondary" className="whitespace-nowrap">
       {chapterHint ?? immersive.stageHint}
     </Text>
+  )
+}
+
+/**
+ * The chapter navigation and the hint, in the column under the Block; without
+ * a hint they leave the column, so the Block stays centred.
+ */
+function UnderBlock({
+  isPage,
+  chapters,
+  activeChapterIndex,
+  arrangement,
+  onGoToAdjacentChapter,
+}: {
+  isPage: boolean
+  arrangement: BlockArrangement
+  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'hint'>[]
+  activeChapterIndex: number
+  onGoToAdjacentChapter: (step: number) => number | undefined
+}) {
+  const hasHint = hasChapterHint(activeChapterIndex, chapters.length, isPage)
+  return (
+    <Stack
+      align="center"
+      gap={2}
+      className={`hidden immersive:flex immersive:animate-fade immersive:arriving-beside:invisible immersive:arriving-beside:absolute ${isPage ? 'entrance-delay-200' : ''} ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
+    >
+      <ChapterNavigation
+        isPage={isPage}
+        chapters={chapters}
+        activeChapterIndex={activeChapterIndex}
+        onGoToAdjacentChapter={onGoToAdjacentChapter}
+      />
+      {hasHint && (
+        <StageHint chapterHint={chapters[activeChapterIndex]?.hint} />
+      )}
+    </Stack>
   )
 }
 
@@ -181,8 +192,6 @@ export function StageScene({
   const blockCursorLabel = useCursorLabel('block', immersive.blockCursorLabel)
   const slabCursorLabel = useCursorLabel('slab', immersive.slabCursorLabel)
   const isOpening = activeChapterIndex === 0
-  const isClosing = activeChapterIndex === chapters.length - 1
-  const hasHint = isPage || isOpening || isClosing
   const column = toBlockColumnClasses(blockSettings, layers)
   return (
     // Out of the flow while immersive, so it can sit anywhere among the
@@ -194,10 +203,14 @@ export function StageScene({
         <Stack
           ref={stageElementRef}
           data-scene={sceneId}
+          data-shift={toStageShift(
+            arrangement,
+            isPage && activeChapterIndex === chapters.length - 1,
+          )}
           align="center"
           justify="center"
           gap={8}
-          className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPage && isClosing)}`}
+          className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${STAGE_SHIFT_CLASSES}`}
         >
           <Stack
             align="center"
@@ -216,21 +229,13 @@ export function StageScene({
               isBareOnPhones={phone.isBlockBare}
               chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
             />
-            <Stack
-              align="center"
-              gap={2}
-              className={`hidden immersive:flex immersive:animate-fade ${isPage ? 'entrance-delay-200' : ''} ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
-            >
-              <ChapterNavigation
-                isPage={isPage}
-                chapters={chapters}
-                activeChapterIndex={activeChapterIndex}
-                onGoToAdjacentChapter={onGoToAdjacentChapter}
-              />
-              {hasHint && (
-                <StageHint chapterHint={chapters[activeChapterIndex]?.hint} />
-              )}
-            </Stack>
+            <UnderBlock
+              isPage={isPage}
+              chapters={chapters}
+              activeChapterIndex={activeChapterIndex}
+              arrangement={arrangement}
+              onGoToAdjacentChapter={onGoToAdjacentChapter}
+            />
           </Stack>
         </Stack>
         <StageFrame

@@ -67,6 +67,65 @@
   }
 }
 
+/*
+ * A Stage's chapter, as its scene lays out for it: the one being read
+ * (`data-shift`, React) and, until the drive has the Block, the one the
+ * server's page lands on. That one is marked by `arrival-script.tsx`
+ * (`data-here`); without scripts it is the anchor's.
+ */
+@custom-variant shift-disassemble (
+  &:is(
+    [data-shift='disassemble'],
+    body:is(
+    :has(section[data-arrival~='disassemble'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='disassemble']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  )
+);
+@custom-variant shift-layers (
+  &:is(
+    [data-shift='layers'],
+    body:is(
+    :has(section[data-arrival~='layers'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='layers']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  )
+);
+@custom-variant shift-closing (
+  &:is(
+    [data-shift='closing'],
+    body:is(
+    :has(section[data-arrival~='closing'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='closing']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  )
+);
+@custom-variant arriving-gallery (
+  body:is(
+    :has(section[data-arrival~='gallery'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='gallery']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  &
+);
+@custom-variant arriving-beside (
+  body:is(
+    :has(section[data-arrival~='beside'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='beside']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  &
+);
+
+/* A Block's stage while the drive places it for the first time. */
+[data-still],
+[data-still] * {
+  transition: none;
+}
+
 /* A page with a Stage (`data-stage`): what the header shows only there. */
 @custom-variant with-stage (body:has([data-stage]) &);
 

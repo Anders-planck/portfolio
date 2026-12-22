@@ -11,6 +11,7 @@ import type { BlockLayers } from '../../features/block/layer-stack'
 import { ChapterSection } from './chapter-section'
 import { useKeptReadingPosition } from './keep-reading-position'
 import { OpeningFrameStyle } from './opening-frame-style'
+import { toArrival } from './stage-arrival'
 import type { StageChapter } from './stage-chapter'
 import { StageScene } from './stage-scene'
 import { useChapterNavigation } from './use-chapter-navigation'
@@ -111,6 +112,7 @@ export function Stage({
       isPage={isPage}
       hasCentredColumn={hasCentredColumn}
       isActive={chapterIndex === activeChapterIndex}
+      arrival={toArrival(chapters, chapterIndex, isPage)}
       lengthInViewports={
         (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +
         (chapterIndex === chapters.length - 1 ? TRAILING_VIEWPORTS : 0)

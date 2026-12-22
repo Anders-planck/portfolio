@@ -19,7 +19,7 @@ const SIZES = [
   { width: 1440, height: 900 },
 ]
 /** The Block's own element, the one that turns. */
-const BLOCK = '[class*="rotate-y-20"]'
+const BLOCK = '[data-block]'
 /** Time enough for a painted frame before the scripts arrive. */
 const LATE_SCRIPTS_MS = 500
 /**
@@ -99,28 +99,176 @@ for (const path of PAGES) {
   }
 }
 
+/** The Block's box on screen: where it is and how big it is drawn. */
+async function readBlockBox(page: Page) {
+  const box = await page.locator(BLOCK).boundingBox()
+  if (box === null) {
+    throw new Error('the Block is not on screen')
+  }
+  return box
+}
+
+function toCentre(box: {
+  x: number
+  y: number
+  width: number
+  height: number
+}) {
+  return { left: box.x + box.width / 2, top: box.y + box.height / 2 }
+}
+
+/** The Block before any script, and once the drive has settled. */
+async function readBeforeAndDriven(page: Page) {
+  const before = await readBlockBox(page)
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.waitForTimeout(SETTLE_MS)
+  return { before, after: await readBlockBox(page) }
+}
+
+/** Loads a chapter link and waits, without the scripts, for the landing. */
+async function openChapterLink(
+  page: Page,
+  path: string,
+  size: { width: number; height: number },
+) {
+  await page.setViewportSize(size)
+  await delayScripts(page)
+  await page.goto(path, { waitUntil: 'commit' })
+  await expect(page.locator('section[data-here]')).toBeAttached()
+}
+
 // A chapter link: the browser scrolls to it before any script, and the server
-// has the Block's place there. Only across: under Home's other chapters the
-// hint leaves the column, which shortens it, and no server knows the anchor.
-for (const path of ['/#ai', '/percorso#madisoft', '/lavori/sdk#limiti']) {
-  test(`${path}: the Block is not shown in the opening's place first`, async ({
+// has the Block's place and size there. `discipline`, `competenze`,
+// `architettura` and `prossimo` also move the whole stage, the first on a short
+// screen only.
+for (const size of [
+  { width: 1280, height: 720 },
+  { width: 1024, height: 600 },
+]) {
+  for (const path of [
+    '/#discipline',
+    '/#lavori',
+    '/#ai',
+    '/#contatti',
+    '/percorso#madisoft',
+    '/percorso#competenze',
+    '/lavori/sdk#architettura',
+    '/lavori/sdk#limiti',
+    '/lavori/sdk#prossimo',
+  ]) {
+    test(`${path} at ${String(size.width)}: the Block is not shown elsewhere first`, async ({
+      page,
+    }) => {
+      await openChapterLink(page, path, size)
+      const { before, after } = await readBeforeAndDriven(page)
+      for (const side of ['x', 'y', 'width', 'height'] as const) {
+        expect(before[side], side).toBeCloseTo(after[side], -1)
+      }
+    })
+  }
+}
+
+// Not met: before the scripts the Block is closed where the chapter shows the
+// gallery's slabs or the opened layers, which only the drive renders.
+for (const path of ['/#lavori', '/lavori/sdk#architettura']) {
+  test.fixme(`${path}: the first paint already shows the chapter's arrangement`, async ({
+    page,
+  }) => {
+    await openChapterLink(page, path, { width: 1280, height: 720 })
+    const readShown = () =>
+      page.locator(BLOCK).evaluate((block) => {
+        const faces = block.firstElementChild?.getBoundingClientRect()
+        const layers = block.closest('.group')?.lastElementChild
+        return [
+          Math.round(faces?.x ?? 0),
+          layers === undefined || layers === null
+            ? ''
+            : getComputedStyle(layers).opacity,
+        ]
+      })
+    const before = await readShown()
+    await expect(page.locator(DRIVEN)).toBeAttached()
+    await page.waitForTimeout(SETTLE_MS)
+    expect(await readShown()).toEqual(before)
+  })
+}
+
+/** Scrolls to the middle of the chapter `id` once the drive runs. */
+async function readChapter(page: Page, id: string) {
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.locator(`#${id}`).evaluate((section) => {
+    const { top, height } = section.getBoundingClientRect()
+    window.scrollTo(0, window.scrollY + top + height / 4)
+  })
+  await page.waitForTimeout(SETTLE_MS)
+}
+
+// Where the scroll is restored but the address names no chapter.
+for (const [path, id] of [
+  ['/', 'discipline'],
+  ['/', 'ai'],
+  ['/percorso', 'competenze'],
+] as const) {
+  test(`${path} reloaded in "${id}": the Block is at that chapter's place`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(path)
+    await readChapter(page, id)
     await delayScripts(page)
-    await page.goto(path, { waitUntil: 'commit' })
-    const block = page.locator(BLOCK)
-    const readCentre = async () => {
-      const box = await block.boundingBox()
-      return box === null ? Number.NaN : box.x + box.width / 2
+    await page.reload({ waitUntil: 'commit' })
+    await expect(page.locator('section[data-here]')).toBeAttached()
+    const { before, after } = await readBeforeAndDriven(page)
+    // The turn differs within a chapter, and the box with it: its middle.
+    expect(toCentre(after).left).toBeCloseTo(toCentre(before).left, -1)
+    expect(toCentre(after).top).toBeCloseTo(toCentre(before).top, -1)
+  })
+}
+
+/** Records the Block's middle as each frame leaves it on screen. */
+async function recordPainted(page: Page) {
+  await page.evaluate((selector) => {
+    window.blockFrames = []
+    const channel = new MessageChannel()
+    const record = () => {
+      requestAnimationFrame(() => {
+        channel.port2.postMessage(null)
+      })
     }
-    // The browser has found the anchor.
-    await page.waitForFunction(() => document.querySelector(':target') !== null)
-    await expect(block).toBeVisible()
-    const before = await readCentre()
+    // A task posted from a frame callback runs once that frame is painted.
+    channel.port1.onmessage = () => {
+      const box = document.querySelector(selector)?.getBoundingClientRect()
+      if (box !== undefined) {
+        window.blockFrames.push(
+          [box.x + box.width / 2, box.y + box.height / 2]
+            .map(Math.round)
+            .join(','),
+        )
+      }
+      record()
+    }
+    record()
+  }, BLOCK)
+}
+
+for (const id of ['discipline', 'ai']) {
+  test(`Back to Home in "${id}": the first painted frame is in place`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/')
+    await readChapter(page, id)
+    const settled = toCentre(await readBlockBox(page))
+    await page.getByRole('link', { name: 'Note', exact: true }).first().click()
+    await expect(page.locator(BLOCK)).toHaveCount(0)
+    await recordPainted(page)
+    await page.goBack()
     await expect(page.locator(DRIVEN)).toBeAttached()
     await page.waitForTimeout(SETTLE_MS)
-    expect(Math.abs((await readCentre()) - before)).toBeLessThan(8)
+    const frames = await page.evaluate(() => window.blockFrames)
+    expect([...new Set(frames)]).toEqual([
+      [settled.left, settled.top].map(Math.round).join(','),
+    ])
   })
 }
 
@@ -172,4 +320,90 @@ test('the header counter shows only on a page with a Stage', async ({
   await expect(page.getByText('000 / 100')).toBeVisible()
   await page.goto('/lavori')
   await expect(page.getByText('000 / 100')).toBeHidden()
+})
+
+// A click on the index sets the hash, which stays while the reader scrolls on.
+test('a reload with a left-behind hash shows the chapter being read', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/#ai')
+  await readChapter(page, 'discipline')
+  await delayScripts(page)
+  await page.reload({ waitUntil: 'commit' })
+  await expect(page.locator('#discipline[data-here]')).toBeAttached()
+  const { before, after } = await readBeforeAndDriven(page)
+  expect(toCentre(after).left).toBeCloseTo(toCentre(before).left, -1)
+  expect(toCentre(after).top).toBeCloseTo(toCentre(before).top, -1)
+})
+
+/** Records an element's computed `property` as each frame is painted. */
+async function recordStyle(page: Page, selector: string, property: string) {
+  await page.addInitScript(
+    ([target, name]) => {
+      window.blockFrames = []
+      const channel = new MessageChannel()
+      const record = () => {
+        requestAnimationFrame(() => {
+          channel.port2.postMessage(null)
+        })
+      }
+      channel.port1.onmessage = () => {
+        const element = document.querySelector(target ?? '')
+        if (element !== null) {
+          const value = getComputedStyle(element).getPropertyValue(name ?? '')
+          if (window.blockFrames.at(-1) !== value) {
+            window.blockFrames.push(value)
+          }
+        }
+        record()
+      }
+      record()
+    },
+    [selector, property],
+  )
+}
+
+/** The distinct values painted, the server's and then the drive's. */
+async function readPainted(page: Page) {
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.waitForTimeout(SETTLE_MS)
+  return page.evaluate(() => window.blockFrames)
+}
+
+// Within a chapter the drive's first turn differs from the server's (its
+// chapter's start): it goes there at once.
+test('a reload within a chapter turns the Block at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await readChapter(page, 'ai')
+  await recordStyle(page, BLOCK, 'transform')
+  await delayScripts(page)
+  await page.reload()
+  expect(await readPainted(page)).toHaveLength(2)
+})
+
+test('the layers of a chapter link appear at once, without a fade', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  // The faces' layer of the Block that opens.
+  await recordStyle(page, '.group > :first-child', 'opacity')
+  await delayScripts(page)
+  await page.goto('/lavori/sdk#architettura')
+  expect(await readPainted(page)).toEqual(['1', '0'])
+})
+
+test('the language button does not move as the page comes alive', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await delayScripts(page)
+  await page.goto('/', { waitUntil: 'commit' })
+  const button = page.locator('button:visible', { hasText: /^IT$/ })
+  await expect(page.locator(BLOCK)).toBeVisible()
+  const before = await button.boundingBox()
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.waitForTimeout(SETTLE_MS)
+  expect(await button.boundingBox()).toEqual(before)
 })

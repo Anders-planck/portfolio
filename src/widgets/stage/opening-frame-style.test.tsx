@@ -47,13 +47,13 @@ test('places the stage and the Block for the opening, in the immersive layout on
   )
 })
 
-test('places them for the chapter the address names', () => {
+test('places them for the chapter the page lands on', () => {
   const css = readCss()
   expect(css).toContain(
-    'body:has([id="second"]:target) [data-scene="scene"]{transform:translate(22rem, 2.5rem)}',
+    'body:is(:has([id="second"][data-here]),:not(:has([data-here])):has([id="second"]:target)) [data-scene="scene"]{transform:translate(22rem, 2.5rem)}',
   )
   expect(css).toContain(
-    'body:has([id="second"]:target) [data-scene="scene"] [data-block]{transform:rotateX(-14deg) rotateY(110deg) scale(0.5)}',
+    'body:is(:has([id="second"][data-here]),:not(:has([data-here])):has([id="second"]:target)) [data-scene="scene"] [data-block]{transform:rotateX(-14deg) rotateY(110deg) scale(0.5)}',
   )
 })
 
