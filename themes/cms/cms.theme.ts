@@ -3,6 +3,7 @@
 // change them with `astryx experimental theme editor set cms ...`. Add your own changes below: they win over the settings.
 import {defineTheme} from '@astryxdesign/core/theme';
 import {cmsSettings} from './cms.settings';
+import {LOOK_COMPONENTS, LOOK_TOKENS} from './cms.look';
 
 /**
  * Tokens of the CMS that Astryx has no name for: the two columns of an editor
@@ -83,7 +84,7 @@ const CMS_COMPONENTS = {
       },
     },
   },
-  // On the wash a section of a form is no white block: only cards are.
+  // A section of a form is no block of its own: only cards are.
   section: { base: { backgroundColor: 'transparent' } },
   'selector-indicator-icon': {
     base: {
@@ -99,14 +100,13 @@ const CMS_COMPONENTS = {
 };
 
 /**
- * The look of the CMS: Astryx's neutral theme with the corner radii, card and
- * heading sizes of the CMS mockups (docs/redesign/design/cms-*.dc.html). The
- * CMS is wrapped in it, so what the owner publishes for the site never
- * restyles the editor.
+ * The look of the CMS: Astryx's neutral theme with the boards' colours, radii,
+ * type and density (cms.look.ts). The CMS is wrapped in it, so what the owner
+ * publishes for the site never restyles the editor.
  */
 export const cmsTheme = defineTheme({
   extends: cmsSettings,
   name: 'cms',
-  tokens: {...CMS_TOKENS},
-  components: CMS_COMPONENTS,
+  tokens: {...LOOK_TOKENS, ...CMS_TOKENS},
+  components: {...CMS_COMPONENTS, ...LOOK_COMPONENTS},
 });

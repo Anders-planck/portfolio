@@ -1,7 +1,7 @@
 {
   "name": "cms",
   "like": "neutral",
-  "mode": "both",
+  "mode": "light-only",
   "settings": [
     {
       "thing": "--radius-inner",
@@ -500,6 +500,7 @@
     }
   ],
   "lifted": [
+    "card variant:muted border",
     "segmented-control-item size:sm height",
     "segmented-control-item size:md height",
     "segmented-control-item size:lg height"
