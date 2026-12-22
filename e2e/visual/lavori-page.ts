@@ -69,14 +69,17 @@ export async function writeLavoriDifferences(mockup: Page) {
       }
     }
     for (const [slug, words] of Object.entries(differences)) {
-      const slab = document.querySelector(`a[href="p-${slug}.dc.html"]`)
+      // The mobile board links `p-<slug>-mobile.dc.html`.
+      const slab = document.querySelector(
+        `a[href="p-${slug}.dc.html"], a[href="p-${slug}-mobile.dc.html"]`,
+      )
       if (slab !== null) {
         replaceIn(slab, words)
       }
     }
     // Madisoft's title names the employer's domain: replaced by its place,
     // on the slab and on the foot, which names the middle slab.
-    const title = document.querySelector('a[href="p-madisoft.dc.html"] strong')
+    const title = document.querySelector('a[href^="p-madisoft"] strong')
     const foot = document.querySelector('[aria-live="polite"] strong')
     if (title !== null) {
       if (foot?.textContent === title.textContent) {

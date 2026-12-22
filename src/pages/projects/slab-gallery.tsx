@@ -155,8 +155,8 @@ export function SlabGallery({
         </Stack>
         <Stack
           role="list"
-          gap={4}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 immersive:relative immersive:block immersive:h-84 immersive:w-56 immersive:transform-3d"
+          gap={3}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:gap-4 lg:grid-cols-3 immersive:relative immersive:block immersive:h-84 immersive:w-56 immersive:transform-3d"
         >
           {slabs.map((slab, slabIndex) => (
             <Stack

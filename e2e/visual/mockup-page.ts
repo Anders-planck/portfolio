@@ -77,7 +77,7 @@ export async function openMockupFrame(
     state,
     frame.props,
   )
-  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONTS_PATH}">${styles}<style>${TEXT_SMOOTHING_CSS}${FREEZE_MOTION_CSS}</style></head><body>${body}</body></html>`
+  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${FONTS_PATH}">${styles}<style>${TEXT_SMOOTHING_CSS}${FREEZE_MOTION_CSS}</style></head><body>${body}</body></html>`
   await page.route(`**${FRAME_PATH}`, (route) =>
     route.fulfill({ contentType: 'text/html', body: html }),
   )

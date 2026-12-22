@@ -34,7 +34,7 @@ const e2eEnv = {
 }
 
 const SEED_CONTENT_SPECS =
-  /((lavori|note|nota)-(fidelity|details)|(tema|animazioni)-fidelity)\.spec\.ts/
+  /((lavori|note|nota)-(fidelity|details)|(tema|animazioni|mobile)-fidelity)\.spec\.ts/
 
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).
 export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({

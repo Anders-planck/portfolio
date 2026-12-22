@@ -24,6 +24,8 @@ import {
 } from './to-slab-gallery-items'
 
 /**
+ * Under 1024px (mobile board) the filters scroll to the screen's edges.
+ *
  * Lavori: the shown projects as slabs, filtered by kind. The route loader
  * fills the query, so the page never renders pending, and a publish
  * reaches the open page live. The shell gives `<main>`.
@@ -53,7 +55,7 @@ export function ProjectsPage() {
   )
 
   const header = (
-    <Stack gap={4} className="md:flex-row md:items-end md:justify-between">
+    <Stack gap={5} className="md:flex-row md:items-end md:justify-between">
       <Stack gap={0}>
         <Heading level={1} type="display-1" className="font-extrabold">
           <Text type="inherit" className="line-clip">
@@ -73,14 +75,21 @@ export function ProjectsPage() {
           className="mt-3 motion-safe:animate-fade entrance-delay-200"
         >
           {copy.toCountText(slabs.length)}
+          <Text
+            type="inherit"
+            color="inherit"
+            className="hidden immersive:inline"
+          >
+            {` · ${copy.galleryHint}`}
+          </Text>
         </Text>
       </Stack>
       {groups.length > 1 && (
-        <Stack className="max-w-full overflow-x-auto">
+        <Stack className="max-w-full overflow-x-auto max-lg:-mx-4 max-lg:max-w-none max-lg:px-4">
           <SegmentedControl
             label={copy.filterLabel}
             size="lg"
-            className="w-max max-w-none motion-safe:animate-fade entrance-delay-200"
+            className="w-max max-w-none gap-1 p-0.75 motion-safe:animate-fade entrance-delay-200 max-lg:*:min-h-11 immersive:gap-0.5 immersive:p-0.5"
             value={activeGroup}
             onChange={(value) => {
               setGroup(groups.find((entry) => entry === value) ?? 'all')
@@ -106,14 +115,14 @@ export function ProjectsPage() {
 
   if (slabs.length === 0) {
     return (
-      <Stack gap={6} paddingInline={8} paddingBlockStart={8}>
+      <Stack gap={6} className="px-4 pt-8 lg:px-8">
         {header}
         <EmptyState title={copy.empty} headingLevel={2} />
       </Stack>
     )
   }
   return (
-    <Stack className="px-8 pt-8 immersive:p-0">
+    <Stack className="px-4 pt-8 pb-12 lg:px-8 lg:pb-0 immersive:p-0">
       <SlabGallery
         header={header}
         slabs={slabs}

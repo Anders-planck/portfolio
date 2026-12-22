@@ -1,0 +1,96 @@
+import { writeFile } from 'node:fs/promises'
+
+import { type Browser, expect, type Page, test } from '@playwright/test'
+
+import { waitForEntrances } from '../stillness.fixture'
+import { FREEZE_MOTION_CSS, openMockupFrame } from './mockup-page'
+import { expectFramesToOverlay } from './page-fidelity'
+
+/** The boards' phone: 390px wide, touch, so `(pointer: coarse)` holds. */
+export const PHONE = {
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+}
+
+/** Where the page ends: the footer, which the boards do not draw (decided). */
+async function readFooterTop(page: Page) {
+  const box = await page.getByRole('contentinfo').boundingBox()
+  return Math.round((box?.y ?? 0) + (await page.evaluate(() => window.scrollY)))
+}
+
+/**
+ * A page against its mobile board, the whole length of it (or the first
+ * screen, for an open menu), with the desktop's margin. The live page is cut
+ * where its footer starts, so the two must also be equally long.
+ */
+export async function expectToOverlayBoard({
+  page,
+  browser,
+  label,
+  board,
+  props,
+  prepare,
+  isFirstScreen = false,
+}: {
+  page: Page
+  browser: Browser
+  label: string
+  board: string
+  props?: Record<string, unknown>
+  /** Writes into the board what the page says differently, and why. */
+  prepare?: ((mockup: Page) => Promise<void>) | undefined
+  isFirstScreen?: boolean
+}) {
+  await waitForEntrances(page)
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => document.fonts.ready)
+  const { width } = PHONE.viewport
+  const liveShot = isFirstScreen
+    ? await page.screenshot()
+    : await page.screenshot({
+        fullPage: true,
+        clip: {
+          width,
+          height: await readFooterTop(page),
+          ...(Object.fromEntries([
+            ['x', 0],
+            ['y', 0],
+          ]) as Record<'x' | 'y', number>),
+        },
+      })
+  const { baseURL } = test.info().project.use
+  const context = await browser.newContext({
+    ...PHONE,
+    ...(baseURL !== undefined && { baseURL }),
+  })
+  const shootMockup = async () => {
+    const mockupPage = await context.newPage()
+    await openMockupFrame(mockupPage, board, 0, {
+      ...(props && { props }),
+    })
+    // PLAN resolution 11: one line height, the theme's, on the board's root.
+    await mockupPage.locator('body > div').evaluate((root) => {
+      root.style.lineHeight = '1.5'
+    })
+    await prepare?.(mockupPage)
+    return mockupPage.screenshot({ fullPage: !isFirstScreen })
+  }
+  const mockupShot = await shootMockup()
+  const toSize = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)]
+  if (String(toSize(liveShot)) !== String(toSize(mockupShot))) {
+    await writeFile(test.info().outputPath(`${label}-mockup.png`), mockupShot)
+    await writeFile(test.info().outputPath(`${label}-live.png`), liveShot)
+  }
+  expect(toSize(liveShot), `${label}: page and board size`).toEqual(
+    toSize(mockupShot),
+  )
+  await expectFramesToOverlay({
+    context,
+    label,
+    liveShot,
+    mockupShot,
+    shootMockup,
+    masks: [],
+  })
+}

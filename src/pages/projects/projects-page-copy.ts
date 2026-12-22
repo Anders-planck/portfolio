@@ -10,8 +10,10 @@ export interface ProjectsPageCopy {
   allKinds: string
   /** The filter chips after "Tutti" (mockup Lavori). */
   groups: Record<FilterGroup, string>
-  /** "9 progetti · scorri per far passare le lastre, clicca per aprire". */
+  /** "9 progetti". */
   toCountText: (count: number) => string
+  /** After the count where the slabs pass with the scroll (immersive). */
+  galleryHint: string
   galleryLabel: string
   position: (index: string, total: string) => string
   empty: string
@@ -28,7 +30,8 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       'in-development': 'In sviluppo',
     },
     toCountText: (count) =>
-      `${String(count)} ${count === 1 ? 'progetto' : 'progetti'} · scorri per far passare le lastre, clicca per aprire`,
+      `${String(count)} ${count === 1 ? 'progetto' : 'progetti'}`,
+    galleryHint: 'scorri per far passare le lastre, clicca per aprire',
     galleryLabel: 'Lastre dei lavori',
     position: (index, total) => `${index} / ${total}`,
     empty: 'Nessun lavoro di questo tipo.',
@@ -43,7 +46,8 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       'in-development': 'In progress',
     },
     toCountText: (count) =>
-      `${String(count)} ${count === 1 ? 'project' : 'projects'} · scroll to pass the slabs, click to open`,
+      `${String(count)} ${count === 1 ? 'project' : 'projects'}`,
+    galleryHint: 'scroll to pass the slabs, click to open',
     galleryLabel: 'Project slabs',
     position: (index, total) => `${index} / ${total}`,
     empty: 'No project of this kind.',
@@ -58,7 +62,8 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       'in-development': 'En cours',
     },
     toCountText: (count) =>
-      `${String(count)} ${count === 1 ? 'projet' : 'projets'} · faites défiler les plaques, cliquez pour ouvrir`,
+      `${String(count)} ${count === 1 ? 'projet' : 'projets'}`,
+    galleryHint: 'faites défiler les plaques, cliquez pour ouvrir',
     galleryLabel: 'Plaques des projets',
     position: (index, total) => `${index} / ${total}`,
     empty: 'Aucun projet de ce type.',
@@ -73,7 +78,8 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       'in-development': 'In Arbeit',
     },
     toCountText: (count) =>
-      `${String(count)} ${count === 1 ? 'Projekt' : 'Projekte'} · scrollen, um die Platten vorbeizuziehen, klicken zum Öffnen`,
+      `${String(count)} ${count === 1 ? 'Projekt' : 'Projekte'}`,
+    galleryHint: 'scrollen, um die Platten vorbeizuziehen, klicken zum Öffnen',
     galleryLabel: 'Projektplatten',
     position: (index, total) => `${index} / ${total}`,
     empty: 'Kein Projekt dieser Art.',
