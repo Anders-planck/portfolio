@@ -55,10 +55,17 @@ export function ProjectLinks({
           color="inherit"
           className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${linkIndex === 0 ? 'bg-accent-bg text-on-accent' : 'bg-neutral text-primary'}`}
         >
-          <Text weight="semibold" color="inherit">
-            {copy.links[name]}
-          </Text>
-          <Icon icon={ArrowUpRightIcon} className="size-3.5" />
+          <Stack
+            as="span"
+            direction="horizontal"
+            gap={2}
+            className="items-center"
+          >
+            <Text weight="semibold" color="inherit">
+              {copy.links[name]}
+            </Text>
+            <Icon icon={ArrowUpRightIcon} className="size-3.5" />
+          </Stack>
         </Link>
       ))}
     </Stack>

@@ -71,7 +71,13 @@ export function AiContent({
     <Stack gap={3} className="mt-6">
       {(development !== '' || project.aiShare !== null) && (
         <Stack gap={0} className={`${CARD_CLASSES} ${toUpClasses('cards', 0)}`}>
-          <Text as="h3" size="lg" weight="bold" display="block">
+          <Text
+            as="h3"
+            size="lg"
+            weight="bold"
+            display="block"
+            className="leading-row-title"
+          >
             {copy.aiInDevelopment}
           </Text>
           {project.aiShare !== null && (
@@ -84,7 +90,13 @@ export function AiContent({
       )}
       {product !== '' && (
         <Stack gap={1} className={`${CARD_CLASSES} ${toUpClasses('cards', 1)}`}>
-          <Text as="h3" size="lg" weight="bold" display="block">
+          <Text
+            as="h3"
+            size="lg"
+            weight="bold"
+            display="block"
+            className="leading-row-title"
+          >
             {copy.aiInProduct}
           </Text>
           <Text as="p" color="secondary" display="block">

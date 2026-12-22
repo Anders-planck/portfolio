@@ -34,6 +34,7 @@ function FaceContent({
   year,
   detail,
   title,
+  isTitleTight = false,
   color,
   isShowingDetail,
   look = 'scene',
@@ -42,6 +43,7 @@ function FaceContent({
   year: string
   detail: string
   title: string
+  isTitleTight?: boolean
   color: string
   isShowingDetail: boolean
   look?: FaceLook
@@ -81,7 +83,7 @@ function FaceContent({
           size="xl"
           weight="bold"
           color="inherit"
-          className={`leading-face-label ${look === 'scene' ? '' : 'break-normal'}`}
+          className={`leading-face-label ${look === 'scene' ? '' : 'break-normal'} ${isTitleTight ? 'tracking-face-label' : ''}`}
         >
           {title}
         </Text>
@@ -110,6 +112,7 @@ export function StillFace({
       year={face.detail}
       detail=""
       title={face.label}
+      isTitleTight={face.isLabelTight === true}
       color={PROJECT_COLOR_CLASSES[face.colorToken]}
       isShowingDetail={false}
       look={

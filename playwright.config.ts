@@ -58,12 +58,26 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       testMatch: SEED_CONTENT_SPECS,
     },
     {
+      // The project pages against their mockups, with the mockups' figures
+      // recorded for the automated sources.
+      name: 'project-fidelity',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /(project-fidelity|zz-measure)\.spec\.ts/,
+      dependencies: ['seed-content'],
+    },
+    {
+      // Takes those figures back before anything else reads them.
+      name: 'project-fidelity-cleanup',
+      testMatch: 'test-readings-removal.spec.ts',
+      dependencies: ['project-fidelity'],
+    },
+    {
       // Uploads a CV and publishes the Profile with it, so the header's CV
       // button (magnetic in motion.spec.ts) exists for the other specs.
       name: 'media',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-media.spec.ts',
-      dependencies: ['seed-content'],
+      dependencies: ['project-fidelity-cleanup'],
     },
     {
       // The phone boards that show the CV: after its upload, before the specs
@@ -81,6 +95,8 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'appearance.spec.ts',
         'site-settings.spec.ts',
         'cms-media.spec.ts',
+        'project-fidelity.spec.ts',
+        'test-readings-removal.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
         'cms-projects.spec.ts',

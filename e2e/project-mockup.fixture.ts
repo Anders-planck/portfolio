@@ -1,22 +1,24 @@
 import type { Page } from '@playwright/test'
 
 import {
-  applyCopyDifferences,
   applyThemeLineHeight,
   type CopyDifference,
-  toDialDifference,
 } from './visual/mockup-differences'
 
 /**
  * Where the project pages say something else than ProgettoView, and why. The
  * list is the whole of it: any other difference shows in the comparisons.
+ * The differences are written into the mockup's data, so the mockup lays
+ * them out itself.
  *
- * - resolution 3: the dial counts from 00, the opening.
- * - resolution 12: one title and one kind per project (`title`, `tag`, `next`).
- * - ADR 0004: a figure Fonti does not list is left out (`tiles`, `copy`).
- * - a figure with no reading yet shows "n/d", with no date (`copy`).
+ * - ADR 0004: a figure Fonti does not list is left out (`tiles` and the
+ *   counts in a sentence), and a source with no metric has no date.
+ * - resolution 12: one title and one kind per project.
  * - no placeholder ships: "Cosa ho imparato" waits for the owner.
  * - no invented period: madisoft goes on, as Percorso says.
+ * - madisoft is reserved and its Copilot count has no source: no sentence, no
+ *   percentage, no bar.
+ * - LECO's commits counted on every branch are 1.203, not 1.198.
  */
 export const CHAPTER_IDS = [
   'apertura',
@@ -27,308 +29,171 @@ export const CHAPTER_IDS = [
   'prossimo',
 ] as const
 
-const CHAPTER_NAMES = [
-  'Apertura',
-  'Problema',
-  'Architettura',
-  'AI',
-  'Limiti',
-  'Prossimo',
-]
-
 interface ProjectDifferences {
   slug: string
-  /** Our title, where the mockup's is another. */
-  title?: string
-  /** The next project's title, where the mockup's is another. */
-  next?: string
   /** The labels of the stat tiles with no source. */
   tiles: readonly string[]
-  /** Other strings, by chapter. */
-  copy: Partial<Record<number, readonly CopyDifference[]>>
+  /** Other strings of the project's data, each there once. */
+  edits: readonly CopyDifference[]
 }
-
-// The mockup's own titles are read from it: one names the employer's domain.
-const MADISOFT_TITLE = 'Madisoft'
-const QR_TITLE = 'Ordini da QR per una pizzeria'
 
 export const PROJECTS: readonly ProjectDifferences[] = [
   {
     slug: 'madisoft',
-    title: MADISOFT_TITLE,
     tiles: ['PR con test', 'Copertura righe', 'Review su PR backend'],
-    copy: {
-      0: [
-        ['mar–nov 2026 · repo privato', 'mar 2026 — oggi · repo privato'],
-        ['270', '282'],
+    edits: [
+      ['mar–nov 2026 · repo privato', 'mar 2026 — oggi · repo privato'],
+      ["'270'", "'282'"],
+      ['React 19 + Vite', 'React + Vite'],
+      [
+        'un CODING_STANDARDS di 89 regole e una skill con 13 documenti',
+        'un CODING_STANDARDS e una skill con i documenti del progetto',
       ],
-      2: [['React 19 + Vite', 'React + Vite']],
-      3: [
-        [
-          'Ho scritto AGENTS.md, un CODING_STANDARDS di 89 regole e una skill con 13 documenti; gli hook limitano cosa possono fare gli agenti. Copilot co-firma 6 dei miei 270 PR.',
-          'Ho scritto AGENTS.md, un CODING_STANDARDS e una skill con i documenti del progetto; gli hook limitano cosa possono fare gli agenti.',
-        ],
-      ],
-    },
+      [' Copilot co-firma 6 dei miei 270 PR.', ''],
+    ],
   },
   {
     slug: 'sdk',
     tiles: ['File di test', 'Versioni mie su npm'],
-    copy: {
-      0: [
-        ['8.489', 'n/d'],
-        ['157/157', 'n/d'],
-        ['Fonti: npm e GitHub, al 23 nov 2026.', 'Fonti: npm e GitHub.'],
+    edits: [
+      ['Zod 4, RxJS', 'Zod, RxJS'],
+      [
+        'Le versioni npm dopo la 2.1.1 sono uscite dopo la mia uscita da A-Cube: non sono mie.',
+        'Le versioni npm uscite dopo la mia uscita da A-Cube non sono mie.',
       ],
-      2: [
-        [
-          'Architettura esagonale; Zod 4, RxJS, axios, idb.',
-          'Architettura esagonale; Zod, RxJS, axios, idb.',
-        ],
-      ],
-      3: [
-        [
-          '9 commit su 157 fatti con Claude Code; il resto senza agenti.',
-          'Claude Code in una parte dei commit; il resto senza agenti.',
-        ],
-      ],
-      4: [
-        [
-          'Le versioni npm dopo la 2.1.1 sono uscite dopo la mia uscita da A-Cube: non sono mie.',
-          'Le versioni npm uscite dopo la mia uscita da A-Cube non sono mie.',
-        ],
-      ],
-    },
+    ],
   },
   {
     slug: 'expo',
-    next: QR_TITLE,
     tiles: ['Ultima versione', 'Stelle GitHub'],
-    copy: {
-      0: [
-        ['2.150', 'n/d'],
-        ['31/31', 'n/d'],
-        ['Fonti: npm e GitHub, al 23 nov 2026.', 'Fonti: npm e GitHub.'],
-      ],
-    },
+    edits: [],
   },
   {
     slug: 'pizzeria',
-    title: QR_TITLE,
     tiles: ['Commit miei', 'File di test', 'Co-firmati con Claude'],
-    copy: {
-      0: [
-        ['Cliente reale · pizzeria', 'Cliente reale'],
-        [
-          'Fonte: GitHub (repo del cliente), al 23 nov 2026.',
-          'Fonte: GitHub (repo del cliente).',
-        ],
-      ],
-      1: [['[Una riga tua sul bisogno del cliente.]', '']],
-      2: [
-        ['Next 16', 'Next'],
-        ['next-auth v5', 'next-auth'],
-      ],
-      3: [
-        [
-          '183 commit su 259 co-firmati con Claude, dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione (commit b496ec2).',
-          'Lavoro con Claude dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.',
-        ],
-      ],
-    },
+    edits: [
+      ['Cliente reale · pizzeria', 'Cliente reale'],
+      [', al 23 nov 2026.', '.'],
+      ['[Una riga tua sul bisogno del cliente.]', ''],
+      ["'Next 16'", "'Next'"],
+      ['next-auth v5', 'next-auth'],
+      [' (commit b496ec2)', ''],
+    ],
   },
   {
     slug: 'leco',
     tiles: ['PR', 'ADR'],
-    copy: {
-      0: [
-        [
-          'Fonte: GitHub (repo privati), al 23 nov 2026. Utenti: [da dichiarare].',
-          'Fonte: GitHub (repo privati), al 23 nov 2026.',
-        ],
-      ],
-      2: [
-        ['API Laravel 13', 'API Laravel'],
-        ['Terraform, 13 ADR, Sentry', 'Terraform, ADR, Sentry'],
-      ],
-      3: [
-        [
-          'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria; 213 commit su 1.198 co-firmati con Claude.',
-          'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria.',
-        ],
-      ],
-      4: [
-        [
-          'Costruito in cinque mesi fuori orario: volume alto, una persona sola.',
-          'Costruito fuori orario: volume alto, una persona sola.',
-        ],
-      ],
-    },
+    edits: [
+      [' Utenti: [da dichiarare].', ''],
+      ['API Laravel 13', 'API Laravel'],
+      ['Terraform, 13 ADR, Sentry', 'Terraform, ADR, Sentry'],
+      ['su 1.198 co-firmati', 'su 1.203 co-firmati'],
+      ['Costruito in cinque mesi fuori orario', 'Costruito fuori orario'],
+    ],
   },
   {
     slug: 'parseur',
     tiles: ['Giorni di lavoro', 'Commit', 'Provider LLM', 'File di test'],
-    copy: {
-      0: [
-        ['Prototipo personale', 'Prototipo'],
-        [
-          'ott 2025 · 4 giorni · parseur.vercel.app',
-          'ott 2025 · parseur.vercel.app',
-        ],
-      ],
-      2: [
-        ['Next 16', 'Next'],
-        [
-          'Tre retry su ogni passo della pipeline.',
-          'Retry su ogni passo della pipeline.',
-        ],
-      ],
-      4: [['Prototipo di 4 giorni.', 'Prototipo di pochi giorni.']],
-    },
+    edits: [
+      ['Prototipo personale', 'Prototipo'],
+      // The four days are a count with no metric.
+      ['ott 2025 · 4 giorni', 'ott 2025'],
+      ["'Next 16'", "'Next'"],
+      ['Tre retry', 'Retry'],
+      ['Prototipo di 4 giorni.', 'Prototipo di pochi giorni.'],
+    ],
   },
   {
     slug: 'wortschatz',
     tiles: ['Commit', 'Giorni', 'Test'],
-    copy: {
-      0: [
-        ['App personale', 'Progetto mio'],
-        ['Fonte: GitHub pubblico, al 23 nov 2026.', 'Fonte: GitHub pubblico.'],
-      ],
-    },
+    edits: [
+      ['App personale', 'Progetto mio'],
+      [', al 23 nov 2026.', '.'],
+    ],
   },
   {
     slug: 'bussola',
     tiles: ['Commit', 'File di test', 'ADR', 'Skill per agenti'],
-    copy: {
-      0: [
-        ['In sviluppo · progetto mio', 'Progetto mio'],
-        ['dal 31 ott 2026 · repo privato', 'da ott 2026 · repo privato'],
+    edits: [
+      ['In sviluppo · progetto mio', 'Progetto mio'],
+      ['dal 31 ott 2026 · repo privato', 'da ott 2026 · repo privato'],
+      [
+        'Caso: PR #104, tre buchi trovati dopo il merge e chiusi con 112 righe di test.',
+        'Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.',
       ],
-      3: [
-        [
-          '541 commit su 650 co-firmati con Claude: un agente a contesto vuoto per ticket, review su due assi. Caso: PR #104, tre buchi trovati dopo il merge e chiusi con 112 righe di test.',
-          'Un agente a contesto vuoto per ticket, review su due assi. Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.',
-        ],
-      ],
-    },
+    ],
   },
   {
     slug: 'comanda',
-    next: MADISOFT_TITLE,
     tiles: ['Schermate disegnate', 'Codice di prodotto', 'Commit'],
-    copy: {
-      0: [
-        ['Specifica e design', 'Progetto mio'],
-        [
-          'Fonte: GitHub e canvas di design, al 23 nov 2026.',
-          'Fonte: GitHub e canvas di design.',
-        ],
-      ],
-      3: [
-        [
-          'Specifica, user story, flussi e oltre 300 schermate fatte con Claude; 33 commit su 33 co-firmati.',
-          'Specifica, user story, flussi e schermate di design fatte con Claude.',
-        ],
-      ],
-    },
+    edits: [
+      ['Specifica e design', 'Progetto mio'],
+      [', al 23 nov 2026.', '.'],
+      ['oltre 300 schermate', 'schermate di design'],
+    ],
   },
 ]
 
+/** The share of work with an agent the pages have no reading for. */
+const MISSING_SHARE = /madisoft: \[6, 270, [^\]]*\], /
+/** LECO's total, as counted. */
+const LECO_SHARE: CopyDifference = ['leco: [213, 1198,', 'leco: [213, 1203,']
+
+function replaceOnce(text: string, [from, to]: CopyDifference): string {
+  if (text.split(from).length !== 2) {
+    throw new Error(`not once in the mockup: ${from}`)
+  }
+  return text.replace(from, () => to)
+}
+
+/** A stat tile of the mockup's data, `['label', 'value']`, taken out. */
+function removeTile(block: string, label: string): string {
+  const tile = new RegExp(`\\['${label}', '[^']*'\\](, )?`)
+  if (!tile.test(block)) {
+    throw new Error(`no tile ${label} in the mockup`)
+  }
+  return block.replace(tile, '').replace(', ]), source', ']), source')
+}
+
+/** The mockup's source with one project's differences in its data. */
+function applyToProject(source: string, project: ProjectDifferences): string {
+  const start = source.indexOf(`      ${project.slug}: mk({`)
+  const next = source.indexOf(': mk({', start + project.slug.length + 12)
+  const end = next === -1 ? source.indexOf('  extra(slug)', start) : next
+  if (start === -1 || end === -1) {
+    throw new Error(`no data for ${project.slug} in the mockup`)
+  }
+  const block = project.edits.reduce(
+    replaceOnce,
+    project.tiles.reduce(removeTile, source.slice(start, end)),
+  )
+  return source.slice(0, start) + block + source.slice(end)
+}
+
 /**
- * What the page adds to this mockup: the breadcrumb (resolution 1), the place
- * and the links, and the previous project (resolution 6).
- * `project-details.spec.ts` asserts each.
+ * Every project's differences: a page also shows its neighbours' titles and
+ * faces.
  */
-export function findAddedParts(page: Page) {
-  return [
-    page.getByRole('navigation', { name: 'Percorso di navigazione' }),
-    page
-      .locator('#apertura')
-      .getByText(/^\d \/ 9$/)
-      .locator('..'),
-    page.locator('#prossimo').getByRole('link', { name: /^Lavoro precedente/ }),
-  ]
+export function rewriteMockupSource(source: string): string {
+  const shares = replaceOnce(source.replace(MISSING_SHARE, ''), LECO_SHARE)
+  return PROJECTS.reduce(applyToProject, shares)
 }
 
-/** The parts of the mockup that hold figures Fonti does not list. */
-async function removeParts(
-  mockup: Page,
-  tiles: readonly string[],
-  isLimits: boolean,
-) {
-  await mockup.evaluate(
-    ({ labels, dropLearned }) => {
-      for (const term of document.querySelectorAll('dt')) {
-        if (labels.includes(term.textContent)) {
-          term.parentElement?.remove()
-        }
-      }
-      const list = document.querySelector('dl')
-      if (list !== null && list.children.length === 0) {
-        list.nextElementSibling?.remove()
-        list.remove()
-      }
-      if (dropLearned) {
-        document.querySelector('ul.up + div')?.remove()
-      }
-    },
-    { labels: [...tiles], dropLearned: isLimits },
-  )
-}
-
-/** A string the mockup repeats (a face's code, the next title). */
-async function replaceEvery(mockup: Page, [from, to]: CopyDifference) {
-  await mockup.evaluate(
-    ([before, after]) => {
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT,
-      )
-      while (walker.nextNode() !== null) {
-        const node = walker.currentNode
-        node.textContent =
-          node.textContent?.replaceAll(before, after) ?? node.textContent
-      }
-    },
-    [from, to] as const,
-  )
-}
-
-export async function applyProjectDifferences(
-  mockup: Page,
-  project: ProjectDifferences,
-  chapterIndex: number,
-) {
+/** What the data cannot say: the theme's line-height and the unwritten card. */
+export async function applyProjectDifferences(mockup: Page) {
   await applyThemeLineHeight(mockup)
-  // ProgettoView names the purple pair and never defines it, so wortschatz's
-  // faces and tag would be see-through: the values are Lavori.dc.html's.
-  await mockup.addStyleTag({
-    content:
-      ':root{--color-background-purple:light-dark(#f7d5ff,#4a2f51);--color-text-purple:light-dark(#5c0e6c,#eaacf8)}',
+  await mockup.evaluate(() => {
+    document.querySelector('ul.up + div')?.remove()
+    // With no figure left there is no card and no source line.
+    const figures = document.querySelector('dl')
+    if (figures?.textContent.trim() === '') {
+      figures.nextElementSibling?.remove()
+      figures.remove()
+    }
+    for (const paragraph of document.querySelectorAll('p')) {
+      if (paragraph.textContent.trim() === '') {
+        paragraph.remove()
+      }
+    }
   })
-  if (chapterIndex === 0) {
-    await removeParts(mockup, project.tiles, false)
-  }
-  if (chapterIndex === 4) {
-    await removeParts(mockup, [], true)
-  }
-  const code = (title: string) => (title.split(' ')[0] ?? '').toUpperCase()
-  if (project.title !== undefined) {
-    // The breadcrumb names the project in every chapter.
-    const drawn = await mockup
-      .getByRole('navigation', { name: 'Percorso di navigazione' })
-      .locator('span')
-      .last()
-      .innerText()
-    await replaceEvery(mockup, [drawn, project.title])
-    await replaceEvery(mockup, [code(drawn), code(project.title)])
-  }
-  if (chapterIndex === 5 && project.next !== undefined) {
-    const drawn = await mockup.locator('h2').last().innerText()
-    await replaceEvery(mockup, [drawn, project.next])
-  }
-  await applyCopyDifferences(mockup, [
-    ...(project.copy[chapterIndex] ?? []),
-    toDialDifference(chapterIndex, CHAPTER_NAMES[chapterIndex] ?? ''),
-  ])
 }

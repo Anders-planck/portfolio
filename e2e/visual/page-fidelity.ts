@@ -74,6 +74,8 @@ export interface MockupShot {
   name: string
   state?: Record<string, unknown>
   props?: Record<string, unknown>
+  /** Changes the mockup's source before it renders. */
+  rewrite?: (source: string) => string
   progress?: number
   /** Changes the mockup before it is photographed: a resolution's difference. */
   prepare?: (mockup: Page) => Promise<void>
@@ -115,6 +117,7 @@ export async function expectToOverlayMockup({
     await openMockupFrame(mockupPage, mockup.name, mockup.progress ?? 0, {
       ...(mockup.state && { state: mockup.state }),
       ...(mockup.props && { props: mockup.props }),
+      ...(mockup.rewrite && { rewrite: mockup.rewrite }),
     })
     await mockup.prepare?.(mockupPage)
     return shoot(mockupPage, part?.mockup(mockupPage))

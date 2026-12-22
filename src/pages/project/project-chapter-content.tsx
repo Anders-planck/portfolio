@@ -20,7 +20,7 @@ export function ProblemContent({ project }: { project: ReadyProject }) {
       size="xl"
       color="secondary"
       display="block"
-      className={`mt-6 ${CHAPTER_FADE_CLASSES}`}
+      className={`leading-lead mt-6 ${CHAPTER_FADE_CLASSES}`}
     >
       {problem}
     </Text>
@@ -49,7 +49,12 @@ export function LimitsContent({
             key={`${toText(limit)}#${String(limitIndex)}`}
             className="border-current/22 py-4 not-first:border-t"
           >
-            <Text size="lg" color="inherit">
+            <Text
+              size="lg"
+              color="inherit"
+              display="block"
+              className="leading-lead"
+            >
               {toText(limit)}
             </Text>
           </Stack>
@@ -60,10 +65,22 @@ export function LimitsContent({
           gap={1}
           className={`rounded-lg bg-surface p-6 ${toUpClasses('cards', 1)}`}
         >
-          <Text as="h3" size="lg" weight="bold" display="block">
+          <Text
+            as="h3"
+            size="lg"
+            weight="bold"
+            display="block"
+            className="leading-row-title"
+          >
             {copy.learned}
           </Text>
-          <Text as="p" size="lg" color="secondary" display="block">
+          <Text
+            as="p"
+            size="lg"
+            color="secondary"
+            display="block"
+            className="leading-lead"
+          >
             {learned}
           </Text>
         </Stack>

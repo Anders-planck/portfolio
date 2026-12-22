@@ -56,7 +56,7 @@ function FiguresCard({
       <Stack
         direction="horizontal"
         gap={4}
-        className={`col-span-3 flex-row-reverse items-baseline justify-end ${rest.length === 0 ? '' : 'border-b border-border pb-5'}`}
+        className="col-span-3 flex-row-reverse items-baseline justify-end border-b border-border pb-5"
       >
         <Stack as="dt">
           <Text color="secondary">{lead.label}</Text>
@@ -83,7 +83,7 @@ function FiguresCard({
               size="xl"
               weight="bold"
               hasTabularNumbers
-              className="whitespace-nowrap"
+              className="leading-figure whitespace-nowrap"
             >
               {figure.value}
             </Text>

@@ -130,6 +130,7 @@ test('gives earlier projects the links and the AI share, once', async () => {
         content: {
           aiShareLabel: '',
           aiDev: 'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria.',
+          whenText: 'apr–ago 2026 · sere e weekend · leco.app',
         },
       },
     },
@@ -156,6 +157,7 @@ test('gives earlier projects the links and the AI share, once', async () => {
         },
       },
       italian: {
+        whenText: 'apr–ago 2026 · sere e weekend',
         aiShareLabel: 'dei commit co-firmati con Claude',
         aiDev:
           'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria; {{m:leco-agent-commits}} commit su {{m:leco-all-commits}} co-firmati con Claude.',

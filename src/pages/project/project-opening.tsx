@@ -33,21 +33,19 @@ export function ProjectTag({
   const slabTint = project.colorToken === 'accent' ? 'teal' : project.colorToken
   const tint = project.tagColorToken === '' ? slabTint : project.tagColorToken
   return (
-    <Stack gap={0} className="block">
-      <Stack as="span" direction="horizontal" gap={3} className="inline-flex">
-        <Text
-          size="sm"
-          weight="semibold"
-          color="inherit"
-          className={`rounded-xs px-2 py-0.5 ${PROJECT_TINT_CLASSES[tint]}`}
-        >
-          {kind}
-        </Text>
-        <Text size="sm" weight="semibold" color="secondary">
-          {toText(project.whenText) ||
-            toProjectWhenText(project, locale, copy.ongoing)}
-        </Text>
-      </Stack>
+    <Stack direction="horizontal" gap={3} className="items-center">
+      <Text
+        size="sm"
+        weight="semibold"
+        color="inherit"
+        className={`rounded-xs px-2 py-0.5 ${PROJECT_TINT_CLASSES[tint]}`}
+      >
+        {kind}
+      </Text>
+      <Text size="sm" weight="semibold" color="secondary">
+        {toText(project.whenText) ||
+          toProjectWhenText(project, locale, copy.ongoing)}
+      </Text>
     </Stack>
   )
 }

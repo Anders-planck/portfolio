@@ -1,12 +1,14 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
+import { test } from './cms-test'
 import { findBlock } from './immersive-stage.fixture'
 import {
   applyProjectDifferences,
   CHAPTER_IDS,
-  findAddedParts,
   PROJECTS,
+  rewriteMockupSource,
 } from './project-mockup.fixture'
+import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 
@@ -15,11 +17,14 @@ import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
  * (`project-mockup.fixture.ts` lists the differences).
  */
 /**
- * The header is the site's one header, not this mockup's (resolution 1), with
- * the breadcrumb under it; `site-shell.spec.ts` covers the header and
- * `project-details.spec.ts` the breadcrumb.
+ * The header is the site's one header, not this mockup's (resolution 1);
+ * `site-shell.spec.ts` covers it.
  */
-const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 112 }
+const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 84 }
+
+test.beforeAll(({ testSignInSecret }) => {
+  setTestReadings(testSignInSecret, true)
+})
 
 for (const project of PROJECTS) {
   for (const [chapterIndex, chapterId] of CHAPTER_IDS.entries()) {
@@ -37,18 +42,6 @@ for (const project of PROJECTS) {
         'data-active',
         'true',
       )
-      const masks = [HEADER_MASK]
-      for (const part of findAddedParts(page).slice(1)) {
-        const box = (await part.isVisible()) ? await part.boundingBox() : null
-        if (box !== null) {
-          masks.push({
-            left: box.x,
-            top: box.y,
-            width: box.width,
-            height: box.height,
-          })
-        }
-      }
       await expectToOverlayMockup({
         page,
         browser,
@@ -57,10 +50,10 @@ for (const project of PROJECTS) {
           name: 'ProgettoView',
           progress,
           props: { slug: project.slug },
-          prepare: (mockup) =>
-            applyProjectDifferences(mockup, project, chapterIndex),
+          rewrite: rewriteMockupSource,
+          prepare: applyProjectDifferences,
         },
-        masks,
+        masks: [HEADER_MASK],
       })
     })
   }

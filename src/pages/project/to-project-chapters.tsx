@@ -12,6 +12,15 @@ import { NextContent } from './project-next-content'
 import { ProjectOpening, ProjectTag } from './project-opening'
 import type { ProjectPageCopy } from './project-page-copy'
 
+/** The mockup's headings: the titles, the problem's and the medium ones. */
+const TITLE_CLASSES =
+  'leading-project-title tracking-figure text-balance text-5xl'
+const NEXT_CLASSES =
+  'leading-project-title tracking-note-title text-balance text-5xl'
+const LARGE_CLASSES = 'leading-none tracking-note-title text-balance text-5xl'
+const MEDIUM_CLASSES =
+  'leading-project-heading tracking-note-title text-balance text-4xl'
+
 /** One face per chapter between the opening and the close, which stays put. */
 const BLOCK_POSES = toPageBlockPoses([0, 1, 2, 3], { scale: 1, xRem: 17 })
 
@@ -49,6 +58,7 @@ export function toProjectChapters({
       eyebrow: copy.chapters.opening,
       preface: <ProjectTag project={project} locale={locale} copy={copy} />,
       headingSize: 'large',
+      headingClassName: TITLE_CLASSES,
       title: toText(project.title),
       hasParallax: true,
       scrollShare: 1,
@@ -60,6 +70,7 @@ export function toProjectChapters({
       eyebrow: copy.chapters.problem,
       eyebrowText: eyebrow(1, copy.eyebrows.problem),
       headingSize: 'large',
+      headingClassName: LARGE_CLASSES,
       title: toText(project.problemTitle),
       scrollShare: 1,
       blockPose: problem,
@@ -70,6 +81,7 @@ export function toProjectChapters({
       eyebrow: copy.chapters.architecture,
       eyebrowText: eyebrow(2, copy.eyebrows.architecture),
       headingSize: 'medium',
+      headingClassName: MEDIUM_CLASSES,
       title: copy.headings.architecture,
       scrollShare: 1,
       blockPose: { ...architecture, arrangement: 'layers' },
@@ -87,6 +99,7 @@ export function toProjectChapters({
       eyebrow: copy.chapters.ai,
       eyebrowText: eyebrow(3, copy.eyebrows.ai),
       headingSize: 'medium',
+      headingClassName: MEDIUM_CLASSES,
       title: copy.headings.ai,
       scrollShare: 1,
       blockPose: ai,
@@ -97,6 +110,7 @@ export function toProjectChapters({
       eyebrow: copy.chapters.limits,
       eyebrowText: eyebrow(4, copy.eyebrows.limits),
       headingSize: 'medium',
+      headingClassName: MEDIUM_CLASSES,
       title: copy.headings.limits,
       scrollShare: 1,
       blockPose: limits,
@@ -107,6 +121,7 @@ export function toProjectChapters({
       eyebrow: copy.chapters.next,
       eyebrowText: eyebrow(5, copy.eyebrows.next),
       headingSize: 'large',
+      headingClassName: NEXT_CLASSES,
       title: project.next === null ? copy.allWork : toText(project.next.title),
       scrollShare: 1,
       blockPose: BLOCK_POSES.closing,

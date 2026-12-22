@@ -129,7 +129,7 @@ export function ChapterSection({
               type="code"
               size="sm"
               color="secondary"
-              className={`lg:relative lg:top-px lg:leading-6 ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`${hasCentredColumn ? 'block' : 'lg:relative lg:top-px lg:leading-6'} ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.eyebrowText ??
                 immersive.chapterEyebrow(
@@ -146,6 +146,7 @@ export function ChapterSection({
               id={headingId}
               className={toClassName(
                 'font-extrabold',
+                chapter.headingClassName,
                 chapter.phoneHeadingClassName,
               )}
             >

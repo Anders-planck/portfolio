@@ -1,4 +1,4 @@
-import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs'
+import { Link } from '@astryxdesign/core/Link'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
@@ -26,17 +26,28 @@ export function ProjectBreadcrumb({
   const { projects } = useMessages()
   return (
     <Stack
+      as="nav"
+      aria-label={copy.breadcrumbLabel}
       direction="horizontal"
-      gap={4}
-      className="z-10 items-center py-2 immersive:sticky immersive:top-23 immersive:h-0 immersive:py-0 immersive:pl-24"
+      gap={2}
+      className="z-10 items-center py-2 immersive:sticky immersive:top-23 immersive:h-0 immersive:items-start immersive:py-0 immersive:pl-24"
     >
-      <Breadcrumbs label={copy.breadcrumbLabel} variant="supporting">
-        <BreadcrumbItem href={toPathnameInLocale(WORK_PATH, locale)}>
+      <Link
+        href={toPathnameInLocale(WORK_PATH, locale)}
+        color="secondary"
+        hasUnderline
+      >
+        <Text size="sm" color="inherit" display="block">
           {projects.title}
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrent>{title}</BreadcrumbItem>
-      </Breadcrumbs>
-      <Text type="code" size="sm" color="secondary">
+        </Text>
+      </Link>
+      <Text size="sm" color="secondary" aria-hidden="true">
+        /
+      </Text>
+      <Text size="sm" weight="semibold" aria-current="page">
+        {title}
+      </Text>
+      <Text type="code" size="sm" color="secondary" className="ml-2">
         {position}
       </Text>
     </Stack>

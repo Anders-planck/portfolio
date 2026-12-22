@@ -4,6 +4,8 @@ import type { ProjectColorToken } from '../../entities/project/project-color'
 export interface BlockFace {
   /** Stable across renders and locales. */
   key: string
+  /** A project page's faces set their label a little closer. */
+  isLabelTight?: boolean
   /** The ordinal in the corner; the face's own place when not given. */
   number?: string
   label: string

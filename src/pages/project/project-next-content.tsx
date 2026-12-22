@@ -41,6 +41,7 @@ export function NextContent({
             href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
             label={copy.openNext}
             cursorLabel={copy.cursorOpen}
+            isSnug
           />
         )}
         <Link
@@ -56,17 +57,24 @@ export function NextContent({
         <Link
           href={toPathnameInLocale(`/lavori/${previous.key}`, locale)}
           color="secondary"
-          className={`mt-8 inline-flex min-h-11 w-fit items-center gap-2 no-underline ${CHAPTER_FADE_CLASSES}`}
+          className={`mt-8 inline-flex min-h-11 w-fit items-center no-underline ${CHAPTER_FADE_CLASSES}`}
         >
-          <Text size="sm" color="inherit" aria-hidden="true">
-            ←
-          </Text>
-          <Text size="sm" color="inherit">
-            {copy.previous}
-          </Text>
-          <Text size="sm" weight="bold" color="primary">
-            {toText(previous.title)}
-          </Text>
+          <Stack
+            as="span"
+            direction="horizontal"
+            gap={2}
+            className="items-center"
+          >
+            <Text size="sm" color="inherit" aria-hidden="true">
+              ←
+            </Text>
+            <Text size="sm" color="inherit">
+              {copy.previous}
+            </Text>
+            <Text size="sm" weight="bold" color="primary">
+              {toText(previous.title)}
+            </Text>
+          </Stack>
         </Link>
       )}
     </>

@@ -28,6 +28,7 @@ export function toBlockFacesFromProject({
     label,
     detail: code,
     isDetailShown: true,
+    isLabelTight: true,
     colorToken: color,
   })
   const first = face('problema', problem, colorToken)

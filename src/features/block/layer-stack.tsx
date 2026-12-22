@@ -49,7 +49,7 @@ function LayerSlab({ layer }: { layer: BlockLayer }) {
         <Text type="code" size="sm" color="inherit">
           {layer.number}
         </Text>
-        <Text weight="bold" color="inherit" className="leading-tight">
+        <Text weight="bold" color="inherit" className="leading-layer">
           {layer.title}
         </Text>
       </Stack>

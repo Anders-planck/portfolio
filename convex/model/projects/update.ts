@@ -47,7 +47,13 @@ const OLD_AI_DEV: Partial<Record<string, string>> = {
     'Specifica, user story, flussi e schermate di design fatte con Claude.',
 }
 
-/** The share's label and the paragraph's counts, where still the seed's. */
+/** The "when" that named the site, which is now a link under the title. */
+const OLD_WHEN_TEXT: Partial<Record<string, string>> = {
+  leco: 'apr–ago 2026 · sere e weekend · leco.app',
+  parseur: 'ott 2025 · parseur.vercel.app',
+}
+
+/** The share's label, the paragraph and the "when", where still the seed's. */
 function toAiEdits(
   { key, content: seeded }: (typeof SEED_PROJECTS)[number],
   copy: ProjectContentFields,
@@ -58,6 +64,7 @@ function toAiEdits(
         aiShareLabel: seeded.aiShareLabel,
       }),
     ...(copy.aiDev === OLD_AI_DEV[key] && { aiDev: seeded.aiDev }),
+    ...(copy.whenText === OLD_WHEN_TEXT[key] && { whenText: seeded.whenText }),
   }
 }
 

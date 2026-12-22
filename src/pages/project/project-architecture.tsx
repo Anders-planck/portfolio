@@ -63,7 +63,12 @@ export function ArchitectureContent({
               {null}
             </Stack>
             <Stack gap={0} className="min-w-0 flex-1">
-              <Text size="lg" weight="bold" display="block">
+              <Text
+                size="lg"
+                weight="bold"
+                display="block"
+                className="leading-row-title"
+              >
                 {toText(step.title)}
               </Text>
               <Text color="secondary" display="block">

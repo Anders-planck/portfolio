@@ -65,6 +65,8 @@ export async function openMockupFrame(
     state?: Record<string, unknown>
     /** The props the mockup is imported with (`slug`). */
     props?: Record<string, unknown>
+    /** Changes the mockup's source before it renders (its data). */
+    rewrite?: (source: string) => string
   } = {},
 ): Promise<void> {
   // The mockup component's own state key for the scroll progress is `p`.
@@ -72,8 +74,9 @@ export async function openMockupFrame(
     ...Object.fromEntries([['p', scrollProgress]]),
     ...frame.state,
   }
+  const source = readMockupSource(name)
   const { styles, body } = renderMockupFrame(
-    readMockupSource(name),
+    frame.rewrite?.(source) ?? source,
     state,
     frame.props,
   )

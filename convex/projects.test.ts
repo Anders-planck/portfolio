@@ -106,6 +106,18 @@ describe('seed projects', () => {
     expect(page.previous?.key).toBe('bussola')
   })
 
+  test('the AI share counts metrics that no sentence names', async () => {
+    const backend = await createSeededBackend()
+    await saveAndPublish(backend, 'comanda', {
+      content: { aiDev: 'Scritto con un agente.' },
+    })
+
+    expect((await readPage(backend, 'comanda')).aiShare).toMatchObject({
+      count: '33',
+      total: '33',
+    })
+  })
+
   test('an unknown project is missing', async () => {
     const backend = await createSeededBackend()
 

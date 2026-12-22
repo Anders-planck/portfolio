@@ -34,6 +34,8 @@ export interface StageChapter {
   blockPose: BlockPose
   /** The faces while this chapter is read, when they are not the Stage's. */
   faces?: BlockFaces
+  /** Sets the heading's measure where a page's mockup has its own. */
+  headingClassName?: string
   /** The words under the chapter navigation, when not the Stage's own. */
   hint?: string
   /** What stands above the heading instead of the eyebrow (the opening's status). */

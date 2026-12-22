@@ -19,16 +19,22 @@ export async function readPublishedProjects(
 
 /**
  * The rendering of the published projects in the asked locales: every metric
- * their prose references is read once (ADR 0004).
+ * their prose references, or their AI share counts, is read once (ADR 0004).
  */
 async function readProjectRendering(
   ctx: QueryCtx,
   projects: readonly SnapshotOf<'project'>[],
   locales: HomeRendering['locales'],
 ): Promise<HomeRendering> {
-  const metricKeys = projects
-    .flatMap(toProseFieldsFromSnapshot)
-    .flatMap(({ text }) => listReferencedMetricKeys(text))
+  const metricKeys = [
+    ...projects
+      .flatMap(toProseFieldsFromSnapshot)
+      .flatMap(({ text }) => listReferencedMetricKeys(text)),
+    ...projects.flatMap(({ fields: { aiShare } }) => [
+      aiShare.countMetricKey,
+      aiShare.totalMetricKey,
+    ]),
+  ]
   const [metrics, largeNumberStyle] = await Promise.all([
     readRenderableMetrics(ctx, metricKeys),
     readLargeNumberStyle(ctx),

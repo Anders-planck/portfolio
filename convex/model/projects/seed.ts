@@ -282,7 +282,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       proof: '{{m:leco-commits}} commit · Sentry',
       subtitle:
         'Una piattaforma di apprendimento con feed, domande e risposte e corsi, costruita da solo: API, frontend, back-office e infrastruttura.',
-      whenText: 'apr–ago 2026 · sere e weekend · leco.app',
+      whenText: 'apr–ago 2026 · sere e weekend',
       sourceText: 'Fonte: GitHub (repo privati)',
       stats: [
         { label: 'Commit miei', value: '{{m:leco-commits}}' },
@@ -338,7 +338,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       proof: 'Online',
       subtitle:
         'Estrae dati strutturati da PDF e immagini con OpenAI e Claude, e chiede una revisione umana quando non è sicuro.',
-      whenText: 'ott 2025 · parseur.vercel.app',
+      whenText: 'ott 2025',
       sourceText: 'Fonte: GitHub pubblico',
       problemTitle: 'Documenti senza regole per ogni layout',
       problem:
