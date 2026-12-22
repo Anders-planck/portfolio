@@ -215,7 +215,11 @@
 @layer utilities {
   .astryx-popover:has(.phone-language-menu) {
     top: --spacing(4);
-    left: --spacing(13);
+
+    /* Narrower screens already push the menu against the margin. */
+    @media (min-width: 340px) {
+      left: --spacing(13);
+    }
   }
 }
 
@@ -225,6 +229,7 @@
  */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   @media not all and (min-width: 1024px) and (pointer: fine) {
+    [data-revealed='false'],
     [data-revealed='false'] * {
       animation-play-state: paused !important;
     }

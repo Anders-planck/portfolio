@@ -25,7 +25,8 @@ const TRAILING_VIEWPORTS = 1
 const LINEAR_BLOCK_CLASSES = {
   first: { scene: '', chapters: '', rest: '', isBlockBare: false },
   'after-opening': {
-    scene: 'linear:order-1 linear:my-8 linear:h-92 linear:justify-center',
+    scene:
+      'linear:order-1 linear:my-8 linear:h-92 linear:justify-center linear:motion-safe:animate-fade',
     chapters: 'linear:contents',
     rest: 'linear:order-2',
     isBlockBare: true,

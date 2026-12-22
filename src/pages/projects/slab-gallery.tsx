@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 
 import type { ProjectColorToken } from '../../entities/project/project-color'
+import { markOnEntry } from '../../features/motion/mark-on-entry'
 import { Slab } from '../../features/slab/slab'
 import { useImmersiveLayout } from '../../widgets/stage/use-immersive-layout'
 import { driveSlabGallery, type SlabGalleryDrive } from './drive-slab-gallery'
@@ -168,19 +169,26 @@ export function SlabGallery({
               onFocus={() => driveRef.current?.centreSlab(slabIndex)}
               className="group immersive:absolute immersive:inset-0 data-posed:immersive:transition-slab"
             >
-              <Slab
-                href={slab.href}
-                ordinal={slab.ordinal}
-                title={slab.title}
-                line={slab.line}
-                colorToken={slab.colorToken}
-                cursorLabel={cursorLabel}
-                details={{
-                  kindLabel: slab.kindLabel,
-                  year: slab.year,
-                  proof: slab.proof,
-                }}
-              />
+              {/* Phones: each slab enters as it comes into view. */}
+              <Stack
+                ref={markOnEntry}
+                data-revealed="false"
+                className="h-full linear:motion-safe:animate-up"
+              >
+                <Slab
+                  href={slab.href}
+                  ordinal={slab.ordinal}
+                  title={slab.title}
+                  line={slab.line}
+                  colorToken={slab.colorToken}
+                  cursorLabel={cursorLabel}
+                  details={{
+                    kindLabel: slab.kindLabel,
+                    year: slab.year,
+                    proof: slab.proof,
+                  }}
+                />
+              </Stack>
             </Stack>
           ))}
         </Stack>

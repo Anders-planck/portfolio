@@ -17,7 +17,7 @@ export interface SlabDetails {
 
 /** Away from the gallery a slab is turned a little, and faces on hover. */
 const REST_CLASSES =
-  'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4 transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0'
+  'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4 transform-3d lg:motion-safe:rotate-x-(--site-card-tilt-pitch) lg:motion-safe:-rotate-y-(--site-card-tilt-yaw) lg:motion-safe:transition-transform lg:motion-safe:duration-(--duration-medium) lg:motion-safe:ease-(--ease-move) lg:motion-safe:hover:rotate-x-0 lg:motion-safe:hover:rotate-y-0 lg:motion-safe:focus-visible:rotate-x-0 lg:motion-safe:focus-visible:rotate-y-0'
 
 /**
  * A Slab (GLOSSARY, "lastra"): one project as a card in CSS 3D (ADR 0007),

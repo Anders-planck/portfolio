@@ -15,6 +15,9 @@ import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { toSectionLabel, toVisibleSections } from './site-sections'
 
+/** Under 1024px every link is a finger high (issue 29). */
+const LINK_CLASSES = 'max-lg:inline-flex max-lg:min-h-11 max-lg:items-center'
+
 /**
  * The footer of every page: the wordmark home, the same sections as the
  * header, the published CV, and the contacts and social links of the published Profile (none
@@ -39,7 +42,11 @@ export function SiteFooter() {
         justify="between"
         wrap="wrap"
       >
-        <Link href={toPathnameInLocale('/', locale)} color="primary">
+        <Link
+          href={toPathnameInLocale('/', locale)}
+          color="primary"
+          className={LINK_CLASSES}
+        >
           {site.wordmark}
         </Link>
         <Stack direction="horizontal" gap={4} wrap="wrap">
@@ -48,23 +55,33 @@ export function SiteFooter() {
               key={section.path}
               href={toPathnameInLocale(section.path, locale)}
               color="secondary"
+              className={LINK_CLASSES}
             >
               {toSectionLabel(section, labels, navigation)}
             </Link>
           ))}
           {!isCvButtonVisible || cv === undefined || cv === null ? null : (
-            <Link href={cv.url} color="secondary">
+            <Link href={cv.url} color="secondary" className={LINK_CLASSES}>
               {labels.cv.trim() || navigation.cv}
             </Link>
           )}
         </Stack>
         {profile === null ? null : (
           <Stack direction="horizontal" gap={4} wrap="wrap">
-            <Link href={`mailto:${profile.fields.email}`} color="secondary">
+            <Link
+              href={`mailto:${profile.fields.email}`}
+              color="secondary"
+              className={LINK_CLASSES}
+            >
               {profile.fields.email}
             </Link>
             {profile.fields.links.map((link) => (
-              <Link key={link.href} href={link.href} color="secondary">
+              <Link
+                key={link.href}
+                href={link.href}
+                color="secondary"
+                className={LINK_CLASSES}
+              >
                 {link.label}
               </Link>
             ))}
