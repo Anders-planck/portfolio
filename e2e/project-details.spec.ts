@@ -153,6 +153,22 @@ test('a row and its layer point at each other, by mouse and by keyboard', async 
   await expect.poll(readDepth).toBe(0)
   await layer.dispatchEvent('mouseover')
   await expect(row).toHaveAttribute('data-active', 'true')
+
+  // Another chapter puts both at rest, as in the mockup.
+  await row.focus()
+  await scrollToProgress(page, 3.5 / 6)
+  await scrollToProgress(page, 2.5 / 6)
+  await expect(row).toHaveAttribute('data-active', 'false')
+  await expect(row).toBeFocused()
+  await expect.poll(readDepth).toBe(0)
+
+  // A row focused on the way to the chapter stays pointed at on arrival.
+  await row.blur()
+  await scrollToProgress(page, 1.5 / 6)
+  await row.focus()
+  await scrollToProgress(page, 2.5 / 6)
+  await expect.poll(readDepth).toBeGreaterThan(0)
+  await expect(row).toHaveAttribute('data-active', 'true')
 })
 
 test('with reduced motion the layers stand apart, and nothing moves', async ({

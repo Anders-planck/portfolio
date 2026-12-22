@@ -8,7 +8,8 @@ import type { Locale } from '../../shared/i18n/locale'
 import { toUpClasses } from '../../widgets/stage/chapter-entrance'
 import type { ProjectPageCopy } from './project-page-copy'
 
-const CARD_CLASSES = 'rounded-lg bg-surface p-6 max-lg:p-5'
+const CARD_CLASSES =
+  'rounded-lg bg-surface p-6 max-lg:p-5 immersive:tight-stage:p-4'
 
 /**
  * The share of work made with an agent: the percentage, the two figures it
@@ -87,7 +88,7 @@ export function AiContent({
   const product = project.aiProduct === null ? '' : toText(project.aiProduct)
   const development = toSayableText(project.aiDev)
   return (
-    <Stack gap={3} className="mt-6 max-lg:mt-5">
+    <Stack gap={3} className="mt-6 max-lg:mt-5 immersive:tight-stage:mt-4">
       {(development !== '' || project.aiShare !== null) && (
         <Stack gap={0} className={`${CARD_CLASSES} ${toUpClasses('cards', 0)}`}>
           <Text

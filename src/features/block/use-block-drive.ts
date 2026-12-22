@@ -52,6 +52,7 @@ export function useBlockDrive(
   const chaptersRef = useRef(scene?.chapters ?? [])
   const onChapterChangeRef = useRef(scene?.onChapterChange)
   const onProgressPercentRef = useRef(scene?.onProgressPercent)
+  const onPointRef = useRef(layers?.onPoint)
   const [frontFaceIndex, setFrontFaceIndex] = useState(0)
   const [arrangement, setArrangement] = useState<BlockArrangement>('block')
   const readProgress = scene?.readProgress
@@ -61,7 +62,8 @@ export function useBlockDrive(
     chaptersRef.current = scene?.chapters ?? []
     onChapterChangeRef.current = scene?.onChapterChange
     onProgressPercentRef.current = scene?.onProgressPercent
-  }, [settings, scene])
+    onPointRef.current = layers?.onPoint
+  }, [settings, scene, layers])
 
   useEffect(() => {
     const dragArea = dragAreaRef.current
@@ -84,6 +86,9 @@ export function useBlockDrive(
         onFrontFaceChange: setFrontFaceIndex,
         onProgressPercent: (percent) => {
           onProgressPercentRef.current?.(percent)
+        },
+        onLayerRest: () => {
+          onPointRef.current?.(undefined)
         },
         onChapterChange: (chapterIndex) => {
           setArrangement(

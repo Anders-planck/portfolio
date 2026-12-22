@@ -26,6 +26,10 @@ export async function expectStageFits(page: Page) {
   for (let chapterIndex = 0; chapterIndex < 6; chapterIndex += 1) {
     await scrollToProgress(page, (chapterIndex + 0.5) / 6)
     await waitForStillness(page)
+    // The chapter asked for is the one measured.
+    await expect(
+      page.locator('section[id][aria-labelledby]').nth(chapterIndex),
+    ).toHaveAttribute('data-active', 'true')
     // The column's content, not its box: text can spill out of a fixed height.
     const column = await readContentEdges(
       page
@@ -34,6 +38,23 @@ export async function expectStageFits(page: Page) {
         )
         .locator('xpath=../..'),
     )
+    // A project page's breadcrumb, stuck over the top of the column.
+    const breadcrumb = page.getByRole('navigation', {
+      name: 'Percorso di navigazione',
+    })
+    if ((await breadcrumb.count()) > 0) {
+      const trail = await readContentEdges(breadcrumb)
+      expect(
+        overlaps(column, trail),
+        `chapter ${String(chapterIndex)}: text from ${String(column.top)}, breadcrumb to ${String(trail.bottom)}`,
+      ).toBe(false)
+    }
+    // And the column ends above the bottom bar.
+    const bar = await readEdges(page.locator('[data-stage-bar]'))
+    expect(
+      column.bottom,
+      `chapter ${String(chapterIndex)}: text above the bar`,
+    ).toBeLessThanOrEqual(bar.top)
     const around = [
       page.getByRole('group', { name: 'Capitolo' }),
       page.getByText(/scorri per cambiare capitolo|Passa su uno strato/),

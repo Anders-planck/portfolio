@@ -87,10 +87,27 @@ function watchViewport(
   }
 }
 
-/** The visitor's turn, undone. What is pointed at stays: its row stays lit. */
+/** The visitor's turn, undone. */
 const RESTED_TURN = {
   turnYawDeg: 0,
   dragPitchDeg: 0,
+}
+
+/**
+ * A new chapter starts at rest. The layer pointed at rests when the opened
+ * Block is left, not when it is reached: a row can be focused by Tab before
+ * its chapter arrives.
+ */
+function restOnNewChapter(
+  motion: SceneMotion,
+  leftChapter: PosedChapter | undefined,
+  onLayerRest: (() => void) | undefined,
+) {
+  Object.assign(motion, RESTED_TURN)
+  if (leftChapter?.blockPose.arrangement === 'layers') {
+    motion.hoveredLayerIndex = undefined
+    onLayerRest?.()
+  }
 }
 
 /** The elements of a driven Block. */
@@ -122,6 +139,8 @@ export interface BlockDriveOptions {
   onChapterChange: (chapterIndex: number) => void
   /** Called when the scroll progress rounds to another whole percent. */
   onProgressPercent?: (percent: number) => void
+  /** Called when leaving the opened Block puts its pointed layer back. */
+  onLayerRest?: () => void
 }
 
 export interface BlockDrive {
@@ -254,11 +273,10 @@ export function driveBlock(
     const progress = readProgress()
     const settings = readSettings()
     const { chapterIndex } = toChapterPhase(progress, chapters)
-    const isNewChapter =
-      announced.chapterIndex !== undefined &&
-      chapterIndex !== announced.chapterIndex
+    const leftIndex = announced.chapterIndex
+    const isNewChapter = leftIndex !== undefined && chapterIndex !== leftIndex
     if (isNewChapter && settings.isTurnResetOnChapter === true) {
-      Object.assign(motion, RESTED_TURN)
+      restOnNewChapter(motion, chapters[leftIndex], listeners.onLayerRest)
     }
     const frame = toSceneFrame({ progress, chapters, settings, motion })
     scrollYawDeg = frame.scrollYawDeg

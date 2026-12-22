@@ -145,9 +145,11 @@ test('a new chapter undoes the turn only where the settings say so', async () =>
   expect(await turnThenChangeChapter(false)).not.toContain('rotateY(120deg)')
 })
 
-test('a layer pointed at stays forward through a new chapter', async () => {
+/** Points at a layer, then scrolls from the first chapter to the second. */
+async function pointThenChangeChapter(arrangement: 'block' | 'layers') {
   const stack = document.createElement('div')
   const layer = document.createElement('div')
+  const onLayerRest = vi.fn()
   const drive = driveBlock(
     {
       dragArea,
@@ -160,23 +162,43 @@ test('a layer pointed at stays forward through a new chapter', async () => {
     },
     {
       readProgress: () => progress,
-      readChapters: () => CHAPTERS,
+      readChapters: () =>
+        CHAPTERS.map((chapter, chapterIndex) => ({
+          ...chapter,
+          blockPose: {
+            ...chapter.blockPose,
+            arrangement: chapterIndex === 0 ? arrangement : 'layers',
+          },
+        })),
       readSettings: () => ({
         ...DEFAULT_BLOCK_SETTINGS,
         isTurnResetOnChapter: true,
       }),
       onFrontFaceChange: vi.fn(),
       onChapterChange: vi.fn(),
-      onProgressPercent: vi.fn(),
+      onLayerRest,
     },
   )
+  progress = 0
   await waitForFrames()
   drive.hoverLayer(0)
   await waitForFrames()
   progress = 0.75
   window.dispatchEvent(new Event('scroll'))
   await waitForFrames()
-
-  expect(layer.style.transform).toContain('translateZ(2rem)')
+  const { transform } = layer.style
   drive.stop()
+  return { transform, onLayerRest }
+}
+
+test('leaving the opened Block puts its pointed layer back', async () => {
+  const { transform, onLayerRest } = await pointThenChangeChapter('layers')
+  expect(transform).toContain('translateZ(0rem)')
+  expect(onLayerRest).toHaveBeenCalledOnce()
+})
+
+test('a layer pointed at on the way to the opened Block stays forward', async () => {
+  const { transform, onLayerRest } = await pointThenChangeChapter('block')
+  expect(transform).toContain('translateZ(2rem)')
+  expect(onLayerRest).not.toHaveBeenCalled()
 })
