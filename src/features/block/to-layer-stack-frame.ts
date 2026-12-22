@@ -25,7 +25,7 @@ function toOpenShare(share: number): number {
 }
 
 /** Where a layer sits: `openShare` 0 closed, 1 apart; lifted while pointed at. */
-export function toLayerTransform({
+function toLayerTransform({
   layerIndex,
   layerCount,
   openShare,

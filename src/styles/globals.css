@@ -213,6 +213,28 @@
 }
 
 /* A project page's column: the screen less its top and foot (ProgettoView). */
+/*
+ * A still stack's layers (features/block/layer-stack): placed by CSS, so the
+ * server's page shows them apart. `--layer-step` is how far apart they stand,
+ * as far as the drive opens them.
+ */
+@utility layer-index-* {
+  --layer-index: --value(integer);
+}
+@utility layer-count-* {
+  --layer-count: --value(integer);
+}
+@utility layer-still-full {
+  transform: translateY(
+    calc((var(--layer-index) - (var(--layer-count) - 1) / 2) * 4.9rem - 1.25rem)
+  );
+}
+@utility layer-still-compact {
+  transform: translateY(
+    calc((var(--layer-index) - (var(--layer-count) - 1) / 2) * 4.1rem)
+  );
+}
+
 @utility h-column {
   height: calc(100svh - 13.5rem);
 }

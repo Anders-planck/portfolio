@@ -20,8 +20,11 @@ test('a still stack stands apart, each layer numbered and named', () => {
 
   const [first, second] = screen.getAllByTestId('block-layer')
   expect(first?.textContent).toBe('01App')
-  expect(first?.style.transform).toContain('translateY(')
-  expect(first?.style.transform).not.toBe(second?.style.transform)
+  // Placed by classes, so the server's page already shows them apart.
+  expect(first?.classList).toContain('layer-still-full')
+  expect(first?.classList).toContain('layer-index-0')
+  expect(second?.classList).toContain('layer-index-1')
+  expect(first?.parentElement?.classList).toContain('layer-count-2')
 })
 
 test('the compact stack shows the numbers alone', () => {
@@ -34,7 +37,7 @@ test('the compact stack shows the numbers alone', () => {
 
   const [first] = screen.getAllByTestId('block-layer')
   expect(first?.textContent).toBe('01')
-  expect(first?.style.transform).toBe('translateY(-2.05rem)')
+  expect(first?.classList).toContain('layer-still-compact')
 })
 
 test('pointing at a layer says which, and leaving says none', () => {

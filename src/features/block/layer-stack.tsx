@@ -2,8 +2,6 @@ import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { Ref } from 'react'
 
-import { toLayerTransform } from './to-layer-stack-frame'
-
 /** One layer of an opened Block: an item of a project's architecture. */
 export interface BlockLayer {
   key: string
@@ -37,26 +35,33 @@ const SIZES = {
     depth: 'translate-z-23',
   },
 }
-/** How far apart the phone's layers stand. */
-const COMPACT_STEP_REM = 4.1
+/** A layer's place and the stack's height, for a still stack's CSS. */
+const INDEX_CLASSES = [
+  'layer-index-0',
+  'layer-index-1',
+  'layer-index-2',
+  'layer-index-3',
+  'layer-index-4',
+  'layer-index-5',
+  'layer-index-6',
+  'layer-index-7',
+]
+const COUNT_CLASSES = [
+  'layer-count-0',
+  'layer-count-1',
+  'layer-count-2',
+  'layer-count-3',
+  'layer-count-4',
+  'layer-count-5',
+  'layer-count-6',
+  'layer-count-7',
+  'layer-count-8',
+]
 
-/** Puts a layer of a still stack where it rests: the drive moves the others. */
-function toStillRef(
-  layerIndex: number,
-  layerCount: number,
-  isCompact: boolean,
-) {
-  const transform = isCompact
-    ? `translateY(${String((layerIndex - (layerCount - 1) / 2) * COMPACT_STEP_REM)}rem)`
-    : toLayerTransform({
-        layerIndex,
-        layerCount,
-        openShare: 1,
-        isHovered: false,
-      })
-  return (element: HTMLElement | null) => {
-    element?.style.setProperty('transform', transform)
-  }
+/** Where a still layer rests; a driven one is placed by the drive. */
+function toStillClasses(layerIndex: number, isCompact: boolean): string {
+  const size = isCompact ? 'layer-still-compact' : 'layer-still-full'
+  return `${size} ${INDEX_CLASSES[layerIndex] ?? ''}`
 }
 
 /**
@@ -132,23 +137,22 @@ export function LayerStack({
       // A new stack when the drive takes over or leaves: nothing it wrote stays.
       key={stackRef === undefined ? 'still' : 'driven'}
       {...(stackRef !== undefined && { ref: stackRef })}
-      className={`relative -rotate-x-24 rotate-y-32 transition-transform duration-(--duration-medium-max) ease-(--ease-move) transform-3d group-has-data-dragging:transition-none ${(isCompact ? SIZES.compact : SIZES.full).stack}`}
+      className={`relative -rotate-x-24 rotate-y-32 transition-transform duration-(--duration-medium-max) ease-(--ease-move) transform-3d group-has-data-dragging:transition-none ${COUNT_CLASSES[layers.items.length] ?? ''} ${(isCompact ? SIZES.compact : SIZES.full).stack}`}
     >
       {layers.items.map((layer, layerIndex) => (
         <Stack
           key={layer.key}
           data-testid="block-layer"
-          ref={
-            setLayerElement?.(layerIndex) ??
-            toStillRef(layerIndex, layers.items.length, isCompact)
-          }
+          {...(setLayerElement !== undefined && {
+            ref: setLayerElement(layerIndex),
+          })}
           onMouseEnter={() => {
             layers.onPoint(layerIndex)
           }}
           onMouseLeave={() => {
             layers.onPoint(undefined)
           }}
-          className="absolute inset-0 transition-face transform-3d"
+          className={`absolute inset-0 transition-face transform-3d ${setLayerElement === undefined ? toStillClasses(layerIndex, isCompact) : ''}`}
         >
           <LayerSlab layer={layer} isCompact={isCompact} />
         </Stack>
