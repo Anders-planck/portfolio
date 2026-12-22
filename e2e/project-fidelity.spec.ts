@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
@@ -17,8 +19,17 @@ import { expectToOverlayMockup } from './visual/page-fidelity'
 const VIEWPORT = { width: 1440, height: 900 }
 
 // On Linux, Chromium gives text on an opaque card coloured (subpixel) edges and
-// the same text in the mockup's layer grey ones: both are drawn grey.
-test.use({ launchOptions: { args: ['--disable-lcd-antialiasing'] } })
+// the same text in the mockup's layer grey ones: fontconfig draws both grey.
+test.use({
+  launchOptions: {
+    env: {
+      ...(process.env as Record<string, string>),
+      FONTCONFIG_FILE: fileURLToPath(
+        new URL('./visual/grey-text.fonts.conf', import.meta.url),
+      ),
+    },
+  },
+})
 
 /**
  * The header is the site's one header, not this mockup's (resolution 1), with
