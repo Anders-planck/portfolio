@@ -1,5 +1,7 @@
 import { ScriptOnce } from '@tanstack/react-router'
 
+import { ARRIVAL_END_ID } from './stage-arrival-link'
+
 /**
  * Where TanStack's scroll restoration keeps each history entry's position (the
  * router's `storageKey`, which `react-router` does not export); the reload test
@@ -33,5 +35,11 @@ if(here)here.setAttribute('data-here','')})()`
  * inline restoration.
  */
 export function ArrivalScript() {
-  return <ScriptOnce>{LAND}</ScriptOnce>
+  return (
+    <>
+      <ScriptOnce>{LAND}</ScriptOnce>
+      {/* What `stage-arrival-link.ts` waits for before the first paint. */}
+      <template id={ARRIVAL_END_ID} />
+    </>
+  )
 }

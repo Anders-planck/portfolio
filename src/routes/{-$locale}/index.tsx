@@ -8,6 +8,7 @@ import {
 import { HomePage } from '../../pages/home/home-page'
 import { toLocaleFromPathname } from '../../shared/i18n/locale'
 import { toHomeHead } from '../../widgets/site-shell/to-home-head'
+import { withStageArrival } from '../../widgets/stage/stage-arrival-link'
 
 export const Route = createFileRoute('/{-$locale}/')({
   // Awaiting in the loader renders the published Home on the server.
@@ -21,6 +22,8 @@ export const Route = createFileRoute('/{-$locale}/')({
     return { profile: toPublishedProfile(profile)?.fields ?? null }
   },
   head: ({ match, matches, loaderData }) =>
-    toHomeHead(match.pathname, matches, loaderData?.profile ?? null),
+    withStageArrival(
+      toHomeHead(match.pathname, matches, loaderData?.profile ?? null),
+    ),
   component: HomePage,
 })

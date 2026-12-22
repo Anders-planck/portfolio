@@ -45,7 +45,9 @@ Before any script the server's page already holds the first frame
 lands on. The server cannot know which, so an inline script
 (`arrival-script.tsx`) goes there while the page is parsed (the anchor, or the
 position saved for a reload) and marks the chapter `data-here`; without
-scripts the anchor alone decides. What React lays out for a chapter (the
+scripts the anchor alone decides. Where the Stage is immersive the head of
+its pages (`stage-arrival-link.ts`) holds the first paint until that script
+has been parsed. What React lays out for a chapter (the
 column, the stage's shift) is said by the chapter's `data-arrival`
 (`stage-arrival.ts`) and held by the `shift-*` and `arriving-*` variants. The
 drive writes its first frame without easing and marks the Block `data-driven`,

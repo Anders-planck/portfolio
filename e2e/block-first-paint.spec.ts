@@ -23,11 +23,11 @@ const BLOCK = '[data-block]'
 /** Time enough for a painted frame before the scripts arrive. */
 const LATE_SCRIPTS_MS = 500
 /**
- * A paint that falls while the scene's own HTML is half arrived can shift it by
- * up to 0.02 (the navigation under the Block comes after it). The header and
- * the offsets this spec guards against shifted 0.06 and more.
+ * The page is not painted before its scene has arrived, so only late fonts
+ * move anything (0.002 measured). A half-arrived scene shifted up to 0.02, the
+ * header and the offsets this spec also guards against 0.06 and more.
  */
-const MAX_LAYOUT_SHIFT = 0.03
+const MAX_LAYOUT_SHIFT = 0.005
 /** Longer than the Block's longest transition. */
 const SETTLE_MS = 800
 /** The Block once the drive has it: its drag area becomes a group then. */
