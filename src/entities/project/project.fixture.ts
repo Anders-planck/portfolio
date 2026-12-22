@@ -78,6 +78,7 @@ export const PROJECT_CARDS: ProjectCard[] = [
     stage: 'production',
     colorToken: 'blue',
     year: 2025,
+    organization: '',
   },
   {
     key: 'pizzeria',
@@ -88,6 +89,7 @@ export const PROJECT_CARDS: ProjectCard[] = [
     stage: 'production',
     colorToken: 'orange',
     year: 2024,
+    organization: '',
   },
 ]
 

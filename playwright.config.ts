@@ -25,6 +25,8 @@ const e2eEnv = {
   E2E_AI_PROVIDER: 'fake',
 }
 
+const SEED_CONTENT_SPECS = /(lavori|note|nota)-(fidelity|details)\.spec\.ts/
+
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).
 export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   testDir: './e2e',
@@ -40,16 +42,25 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   },
   projects: [
     {
+      // Pages compared with their mockups on the seeded content alone: they
+      // run before any spec that writes content.
+      name: 'seed-content',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: SEED_CONTENT_SPECS,
+    },
+    {
       // Uploads a CV and publishes the Profile with it, so the header's CV
       // button (magnetic in motion.spec.ts) exists for the other specs.
       name: 'media',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-media.spec.ts',
+      dependencies: ['seed-content'],
     },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testIgnore: [
+        SEED_CONTENT_SPECS,
         'appearance.spec.ts',
         'cms-media.spec.ts',
         'immersive-performance.spec.ts',

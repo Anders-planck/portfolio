@@ -17,6 +17,7 @@ function createCard(key: string, kind: ProjectCard['kind']): ProjectCard {
     stage: 'production',
     colorToken: 'teal',
     year: 2026,
+    organization: '',
   }
 }
 
@@ -56,6 +57,7 @@ test('all shows every project in project order, with its address and copy', () =
   ])
   expect(items[0]).toEqual({
     key: 'sdk',
+    ordinal: '01',
     href: '/lavori/sdk',
     title: 'Titolo sdk',
     line: 'Riga sdk',
@@ -72,6 +74,11 @@ test('a filter shows only its projects, still in project order', () => {
     'comanda',
   ])
   expect(toItems('dev')).toEqual([])
+  // Each keeps its place among all the projects.
+  expect(toItems('open-source').map((item) => item.ordinal)).toEqual([
+    '01',
+    '04',
+  ])
 })
 
 test('the filter lists the groups the projects have, in its own order', () => {
@@ -82,4 +89,16 @@ test('the filter lists the groups the projects have, in its own order', () => {
       createCard('pizzeria', 'client'),
     ]),
   ).toEqual(['work', 'dev'])
+})
+
+test('a slab names who the project was for beside its kind', () => {
+  const [item] = toSlabGalleryItems({
+    cards: [{ ...createCard('sdk', 'open-source'), organization: 'A-Cube' }],
+    group: 'all',
+    kindLabels: KIND_LABELS,
+    toHref: (key) => `/lavori/${key}`,
+    unavailableLabel: 'dato non disponibile',
+  })
+
+  expect(item?.kindLabel).toBe('Open source · A-Cube')
 })

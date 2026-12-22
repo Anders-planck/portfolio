@@ -10,6 +10,7 @@ afterEach(cleanup)
 const SLABS: SlabGalleryItem[] = [
   {
     key: 'sdk',
+    ordinal: '01',
     href: '/lavori/sdk',
     title: 'SDK e-receipts',
     line: 'TypeScript per Node',
@@ -20,6 +21,7 @@ const SLABS: SlabGalleryItem[] = [
   },
   {
     key: 'pizzeria',
+    ordinal: '02',
     href: '/lavori/pizzeria',
     title: 'Ordini da QR',
     line: 'Ordini al tavolo',
@@ -36,6 +38,7 @@ function renderGallery(slabs = SLABS) {
       header={null}
       slabs={slabs}
       label="Lastre dei lavori"
+      cursorLabel="Apri"
       toPositionText={(index, total) => `${index} / ${total}`}
     />,
     '/lavori',

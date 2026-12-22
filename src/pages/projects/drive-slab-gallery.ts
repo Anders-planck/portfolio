@@ -111,6 +111,11 @@ export function driveSlabGallery(
   window.addEventListener('scroll', scheduleDraw, { passive: true })
   window.addEventListener('resize', scheduleDraw)
   draw()
+  // Poses ease from here on; the first ones are where the slabs start.
+  section.getBoundingClientRect()
+  slabs.forEach((slab) => {
+    slab.dataset.posed = 'true'
+  })
   const row = slabs[0]?.parentElement
   const stopTilt = row ? followPointer(row) : undefined
 
@@ -140,6 +145,7 @@ export function driveSlabGallery(
         slab.style.removeProperty('filter')
         slab.style.removeProperty('pointer-events')
         slab.removeAttribute('data-centred')
+        slab.removeAttribute('data-posed')
       })
     },
   }

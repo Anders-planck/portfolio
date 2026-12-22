@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { waitForEntrances } from './stillness.fixture'
-import { openMockupFrame } from './visual/mockup-page'
+import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
 import { expectNoOverlap, readStyles } from './visual/page-checks'
 import { expectToOverlayMockup } from './visual/page-fidelity'
 
@@ -131,14 +131,7 @@ test('404 computes the mockup’s type, fills, motion and entrances', async ({
   await mockup.setViewportSize(VIEWPORT)
   await openMockupFrame(mockup, 'NotFound', 0, { state: { open: false } })
   // The frame is opened still; its motion is what is read here.
-  await mockup.emulateMedia({ reducedMotion: 'no-preference' })
-  await mockup.evaluate(() => {
-    for (const style of document.querySelectorAll('style')) {
-      if (style.textContent.includes('animation: none !important')) {
-        style.remove()
-      }
-    }
-  })
+  await unfreezeMockup(mockup)
   const main = page.getByRole('main')
   for (const [name, toElement] of [
     ['eyebrow', (frame: Locator) => frame.getByText('Errore 404')],

@@ -47,6 +47,9 @@
   --leading-face-label: 1.1;
   /* How far the viewer is from the Block when it is `distant` (mockup Home). */
   --perspective-distant: 87.5rem;
+  /* The same for the row of slabs, and a slab's title (mockup Lavori). */
+  --perspective-gallery: 93.75rem;
+  --leading-slab-title: 1.1;
   /* A note's paragraphs (mockup Nota). */
   --text-prose: 1.0625rem;
   /* A step's year above its heading (mockup Percorso). */
@@ -127,6 +130,14 @@
   transition:
     transform var(--duration-medium-max) var(--ease-move),
     opacity var(--duration-medium) var(--ease-move);
+}
+
+/* A Lavori slab also regains its colour as it comes forward (mockup `.slab`). */
+@utility transition-slab {
+  transition:
+    transform var(--duration-medium-max) var(--ease-move),
+    opacity var(--duration-medium) var(--ease-move),
+    filter var(--duration-medium) var(--ease-move);
 }
 
 /* A heading line clips its rising text; the padding keeps descenders. */

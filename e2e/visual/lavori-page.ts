@@ -1,0 +1,86 @@
+import { expect, type Page } from '@playwright/test'
+
+import { waitForEntrances } from '../stillness.fixture'
+
+/** Opens Lavori and waits for the gallery to have posed its slabs. */
+export async function openLavori(page: Page, path = '/lavori') {
+  await page.goto(path)
+  await expect(
+    page.getByRole('main').getByRole('listitem').first(),
+  ).toHaveAttribute('data-posed', 'true')
+  await waitForEntrances(page)
+}
+
+/** Scrolls the gallery to a progress (0 to 1), as the mockup's `p`. */
+export async function scrollGalleryTo(page: Page, progress: number) {
+  await page
+    .getByRole('main')
+    .getByRole('region')
+    .evaluate((gallery, share) => {
+      window.scrollTo(
+        0,
+        share * (gallery.getBoundingClientRect().height - window.innerHeight),
+      )
+    }, progress)
+  // The pose is written on the frame after the scroll.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  )
+}
+
+/**
+ * Lavori's words that differ from mockup Lavori, by slab. Titles: the
+ * Madisoft project is told by method only (PLAN "Seed content"). Figures:
+ * the seed writes only figures a Metric reads (ADR 0004), and no source has
+ * been read on the local backend. Kinds: one per project (resolution 12).
+ */
+export const LAVORI_DIFFERENCES: Record<string, Record<string, string>> = {
+  madisoft: {
+    'Gestionale per le scuole': 'Madisoft',
+    '270 PR · copertura 95,6%': '',
+  },
+  sdk: { '8.489 download/anno': 'n/d download/anno' },
+  expo: { '2.150 download · 31/31': 'n/d download · n/d' },
+  pizzeria: {
+    'Next 16 · cucina in tempo reale': 'Cucina in tempo reale',
+    '241 commit · 148 test': '',
+  },
+  leco: { '1.072 commit · Sentry': '750+ file di test' },
+  parseur: { '4 giorni · live': 'Online' },
+  wortschatz: {
+    'App personale': 'Progetto mio',
+    '167 commit · repo pubblico': 'Repo pubblico',
+  },
+  bussola: { 'In sviluppo': 'Progetto mio', '650 commit · 678 test': '' },
+  comanda: { 'Specifica e design': 'Progetto mio', '300+ schermate': '' },
+}
+
+/** Writes the differences above into the mockup, slab by slab. */
+export async function writeLavoriDifferences(mockup: Page) {
+  await mockup.evaluate((differences) => {
+    const replaceIn = (root: Node, words: Record<string, string>) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const text = walker.currentNode
+        const replacement = words[text.textContent ?? '']
+        if (replacement !== undefined) {
+          text.textContent = replacement
+        }
+      }
+    }
+    for (const [slug, words] of Object.entries(differences)) {
+      const slab = document.querySelector(`a[href="p-${slug}.dc.html"]`)
+      if (slab !== null) {
+        replaceIn(slab, words)
+      }
+    }
+    // The foot names the middle slab.
+    const foot = document.querySelector('[aria-live="polite"] strong')
+    if (foot !== null) {
+      replaceIn(foot, differences.madisoft ?? {})
+    }
+  }, LAVORI_DIFFERENCES)
+}

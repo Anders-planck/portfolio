@@ -6,11 +6,14 @@ import type { ProjectColorToken } from '../../entities/project/project-color'
 import { Slab } from '../../features/slab/slab'
 import { useImmersiveLayout } from '../../widgets/stage/use-immersive-layout'
 import { driveSlabGallery, type SlabGalleryDrive } from './drive-slab-gallery'
+import { toOrdinal } from './to-slab-gallery-items'
 import { toGalleryScrollLengthInViewports } from './to-slab-gallery-scroll'
 
 /** One slab of the gallery, its copy already in the reader's language. */
 export interface SlabGalleryItem {
   key: string
+  /** Its place among all the projects, e.g. "05". */
+  ordinal: string
   href: string
   title: string
   line: string
@@ -18,11 +21,6 @@ export interface SlabGalleryItem {
   kindLabel: string
   year: string
   colorToken: ProjectColorToken
-}
-
-/** "01", "02": a bare ordinal for a slab's place. */
-function toOrdinal(slabIndex: number): string {
-  return String(slabIndex + 1).padStart(2, '0')
 }
 
 /** The place and name of the middle slab, and how far the gallery has gone. */
@@ -77,33 +75,16 @@ function GalleryScroll({ lengthInViewports }: { lengthInViewports: number }) {
 }
 
 /**
- * The Lavori slabs: in the immersive layout (CSS, `immersive:`) a row of
- * slabs in a sticky stage that scrolling passes by, the page as long as
- * the number of slabs asks (resolution 5); focusing a slab scrolls it to the
- * middle. Otherwise a plain list of slabs with their details visible. Every
- * slab is a link in the DOM either way, with a visually hidden description.
+ * Drives the slabs while the layout is immersive, and tells which one is at
+ * the middle. `slabKeys` names the slabs shown, in order.
  */
-export function SlabGallery({
-  slabs,
-  label,
-  toPositionText,
-  header,
-}: {
-  /** What stands above the slabs: title and filters. */
-  header: ReactNode
-  slabs: readonly SlabGalleryItem[]
-  /** Names the list of slabs. */
-  label: string
-  /** "3 / 9": the slab at the middle among those shown. */
-  toPositionText: (index: string, total: string) => string
-}) {
+function useSlabGalleryDrive(slabKeys: string) {
   const isImmersive = useImmersiveLayout()
   const sectionRef = useRef<HTMLElement>(null)
   const slabElementsRef = useRef<(HTMLElement | null)[]>([])
   const driveRef = useRef<SlabGalleryDrive | null>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const [centredIndex, setCentredIndex] = useState(0)
-  const slabKeys = slabs.map((slab) => slab.key).join(' ')
 
   useEffect(() => {
     const section = sectionRef.current
@@ -125,6 +106,37 @@ export function SlabGallery({
     }
   }, [isImmersive, slabKeys])
 
+  return { sectionRef, slabElementsRef, barRef, driveRef, centredIndex }
+}
+
+/**
+ * The Lavori slabs: in the immersive layout (CSS, `immersive:`) a row of
+ * slabs in a sticky stage that scrolling passes by, the page as long as
+ * the number of slabs asks (resolution 5); focusing a slab scrolls it to the
+ * middle. Otherwise a plain list of slabs with their details visible. Every
+ * slab is a link in the DOM either way, with a visually hidden description.
+ */
+export function SlabGallery({
+  slabs,
+  label,
+  toPositionText,
+  header,
+  cursorLabel,
+}: {
+  /** What stands above the slabs: title and filters. */
+  header: ReactNode
+  slabs: readonly SlabGalleryItem[]
+  /** Names the list of slabs. */
+  label: string
+  /** "3 / 9": the slab at the middle among those shown. */
+  toPositionText: (index: string, total: string) => string
+  /** The word in the cursor ring over a slab (mockup Lavori). */
+  cursorLabel: string
+}) {
+  const slabKeys = slabs.map((slab) => slab.key).join(' ')
+  const { sectionRef, slabElementsRef, barRef, driveRef, centredIndex } =
+    useSlabGalleryDrive(slabKeys)
+
   const centred = slabs[centredIndex]
   const scrollLength = toGalleryScrollLengthInViewports(slabs.length)
   return (
@@ -134,7 +146,10 @@ export function SlabGallery({
       ref={sectionRef}
       className="immersive:-mt-header"
     >
-      <Stack className="immersive:sticky immersive:top-0 immersive:h-svh immersive:items-center immersive:justify-center immersive:overflow-hidden immersive:pt-24 immersive:perspective-distant">
+      <Stack
+        gap={6}
+        className="immersive:sticky immersive:top-0 immersive:h-svh immersive:items-center immersive:justify-center immersive:overflow-hidden immersive:pt-24 immersive:perspective-gallery"
+      >
         <Stack className="z-10 w-full immersive:absolute immersive:inset-x-24 immersive:top-30 immersive:w-auto">
           {header}
         </Stack>
@@ -151,14 +166,15 @@ export function SlabGallery({
                 slabElementsRef.current[slabIndex] = element
               }}
               onFocus={() => driveRef.current?.centreSlab(slabIndex)}
-              className="group immersive:absolute immersive:inset-0"
+              className="group immersive:absolute immersive:inset-0 data-posed:immersive:transition-slab"
             >
               <Slab
                 href={slab.href}
-                ordinal={toOrdinal(slabIndex)}
+                ordinal={slab.ordinal}
                 title={slab.title}
                 line={slab.line}
                 colorToken={slab.colorToken}
+                cursorLabel={cursorLabel}
                 details={{
                   kindLabel: slab.kindLabel,
                   year: slab.year,

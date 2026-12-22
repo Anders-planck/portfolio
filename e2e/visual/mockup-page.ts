@@ -34,6 +34,18 @@ export const FREEZE_MOTION_CSS = `*, *::before, *::after {
  */
 const TEXT_SMOOTHING_CSS = 'body { -webkit-font-smoothing: antialiased; }'
 
+/** Lets an opened mockup frame move again, so its motion can be read. */
+export async function unfreezeMockup(mockup: Page): Promise<void> {
+  await mockup.emulateMedia({ reducedMotion: 'no-preference' })
+  await mockup.evaluate(() => {
+    for (const style of document.querySelectorAll('style')) {
+      if (style.textContent.includes('animation: none !important')) {
+        style.remove()
+      }
+    }
+  })
+}
+
 /** The mockup file as text (a `docs/redesign/design/<name>.dc.html`). */
 export function readMockupSource(name: string): string {
   return readFileSync(join(MOCKUP_DIRECTORY, `${name}.dc.html`), 'utf8')

@@ -398,6 +398,16 @@ export const portfolioTheme = {
     "segmented-control": {
       "base": {
         "padding": "var(--spacing-1)"
+      },
+      "size:lg": {
+        "padding": "0.1875rem",
+        "gap": "var(--spacing-1)",
+        "borderRadius": "var(--radius-full)"
+      },
+      "size:sm": {
+        "padding": "0.125rem",
+        "gap": "0px",
+        "borderRadius": "var(--radius-full)"
       }
     },
     "segmented-control-item": {
@@ -405,16 +415,36 @@ export const portfolioTheme = {
         "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
       },
       "size:sm": {
-        "height": "calc(var(--size-element-sm) - 8px)"
+        "height": "2.24rem",
+        "fontSize": "var(--font-size-sm)",
+        "fontWeight": "600",
+        "paddingInline": "var(--spacing-4)",
+        "borderRadius": "var(--radius-full)",
+        ":hover": {
+          "backgroundColor": "transparent"
+        }
       },
       "size:md": {
         "height": "calc(var(--size-element-md) - 8px)"
       },
       "size:lg": {
-        "height": "calc(var(--size-element-lg) - 8px)"
+        "height": "2.25rem",
+        "fontSize": "var(--font-size-sm)",
+        "fontWeight": "600",
+        "paddingInline": "var(--spacing-4)",
+        "borderRadius": "var(--radius-full)",
+        ":hover": {
+          "backgroundColor": "transparent"
+        }
       },
       "selected": {
         "boxShadow": "none"
+      },
+      "size:lg+selected": {
+        "backgroundColor": "var(--color-background-surface)"
+      },
+      "size:sm+selected": {
+        "backgroundColor": "var(--color-background-surface)"
       }
     },
     "switch": {

@@ -30,3 +30,9 @@ test('the progress of a slab is where that slab is centred', () => {
   expect(toCentredSlabPosition(toProgressOfSlab(3, 5), 5)).toBe(3)
   expect(toProgressOfSlab(0, 1)).toBe(0)
 })
+
+test('a scroll within a pixel or two of a slab rests on it', () => {
+  // Slab 1 of 9 sits at 462.5px of 3700; the page scrolls to 462.
+  expect(toCentredSlabPosition(462 / 3700, 9)).toBe(1)
+  expect(toCentredSlabPosition(470 / 3700, 9)).not.toBe(1)
+})

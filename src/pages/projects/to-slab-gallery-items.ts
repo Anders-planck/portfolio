@@ -5,6 +5,11 @@ import type {
 } from '../../entities/project/project-query-options'
 import type { SlabGalleryItem } from './slab-gallery'
 
+/** "01", "02": a bare ordinal for a slab's place. */
+export function toOrdinal(slabIndex: number): string {
+  return String(slabIndex + 1).padStart(2, '0')
+}
+
 /** The filters of mockup Lavori, in their order. */
 export const FILTER_GROUPS = ['work', 'open-source', 'personal', 'dev'] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
@@ -29,7 +34,8 @@ export function toGroupsPresent(cards: readonly ProjectCard[]): FilterGroup[] {
 
 /**
  * The slabs of the gallery for a filter (`'all'` shows every project):
- * the cards keep their project order, their copy as the reader's text.
+ * the cards keep their project order, their copy as the reader's text, and
+ * each its place among all of them ("05"), whatever the filter.
  */
 export function toSlabGalleryItems({
   cards,
@@ -45,14 +51,19 @@ export function toSlabGalleryItems({
   unavailableLabel: string
 }): SlabGalleryItem[] {
   return cards
-    .filter((card) => group === 'all' || toFilterGroup(card) === group)
-    .map((card) => ({
+    .map((card, cardIndex) => ({ card, placeInAll: cardIndex }))
+    .filter(({ card }) => group === 'all' || toFilterGroup(card) === group)
+    .map(({ card, placeInAll }) => ({
       key: card.key,
+      ordinal: toOrdinal(placeInAll),
       href: toHref(card.key),
       title: toPlainTextFromRenderedText(card.title, unavailableLabel),
       line: toPlainTextFromRenderedText(card.line, unavailableLabel),
       proof: toPlainTextFromRenderedText(card.proof, unavailableLabel),
-      kindLabel: kindLabels[card.kind],
+      // "Open source · A-Cube", as mockup Lavori.
+      kindLabel: [kindLabels[card.kind], card.organization]
+        .filter(Boolean)
+        .join(' · '),
       year: String(card.year),
       colorToken: card.colorToken,
     }))

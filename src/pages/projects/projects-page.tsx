@@ -30,7 +30,7 @@ import {
 export function ProjectsPage() {
   const locale = useLocale()
   const motion = useMotionSettings()
-  const { projects, metric } = useMessages()
+  const { projects, metric, immersive } = useMessages()
   const copy = PROJECTS_PAGE_COPY[locale]
   const { data: cards } = useSuspenseQuery(projectCardsQueryOptions(locale))
   const [group, setGroup] = useState<FilterGroup | 'all'>('all')
@@ -53,33 +53,50 @@ export function ProjectsPage() {
     <Stack gap={4} className="md:flex-row md:items-end md:justify-between">
       <Stack gap={0}>
         <Heading level={1} type="display-1" className="font-extrabold">
-          {projects.title}
+          <Text type="inherit" className="line-clip">
+            <Text
+              type="inherit"
+              display="block"
+              className="motion-safe:animate-rise"
+            >
+              {projects.title}
+            </Text>
+          </Text>
         </Heading>
-        <Text as="p" color="secondary" display="block" className="mt-3">
+        <Text
+          as="p"
+          color="secondary"
+          display="block"
+          className="mt-3 motion-safe:animate-fade entrance-delay-200"
+        >
           {copy.toCountText(slabs.length)}
         </Text>
       </Stack>
       {groups.length > 1 && (
-        <SegmentedControl
-          label={copy.filterLabel}
-          value={activeGroup}
-          onChange={(value) => {
-            setGroup(groups.find((entry) => entry === value) ?? 'all')
-            window.scrollTo({
-              top: 0,
-              behavior: motion.mode === 'reduced' ? 'auto' : 'smooth',
-            })
-          }}
-        >
-          <SegmentedControlItem value="all" label={copy.allKinds} />
-          {groups.map((entry) => (
-            <SegmentedControlItem
-              key={entry}
-              value={entry}
-              label={copy.groups[entry]}
-            />
-          ))}
-        </SegmentedControl>
+        <Stack className="max-w-full overflow-x-auto">
+          <SegmentedControl
+            label={copy.filterLabel}
+            size="lg"
+            className="w-max max-w-none motion-safe:animate-fade entrance-delay-200"
+            value={activeGroup}
+            onChange={(value) => {
+              setGroup(groups.find((entry) => entry === value) ?? 'all')
+              window.scrollTo({
+                top: 0,
+                behavior: motion.mode === 'reduced' ? 'auto' : 'smooth',
+              })
+            }}
+          >
+            <SegmentedControlItem value="all" label={copy.allKinds} />
+            {groups.map((entry) => (
+              <SegmentedControlItem
+                key={entry}
+                value={entry}
+                label={copy.groups[entry]}
+              />
+            ))}
+          </SegmentedControl>
+        </Stack>
       )}
     </Stack>
   )
@@ -99,6 +116,7 @@ export function ProjectsPage() {
         slabs={slabs}
         label={copy.galleryLabel}
         toPositionText={copy.position}
+        cursorLabel={immersive.slabCursorLabel}
       />
     </Stack>
   )

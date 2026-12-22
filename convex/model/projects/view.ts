@@ -27,6 +27,8 @@ export const projectCardValidator = v.object({
   colorToken: projectColorTokenValidator,
   /** The year the project started: the number on its slab. */
   year: v.number(),
+  /** Who it was for, shown beside the kind; empty when nobody. */
+  organization: v.string(),
 })
 export type ProjectCard = Infer<typeof projectCardValidator>
 

@@ -38,6 +38,7 @@ export function Slab({
   line,
   colorToken,
   details,
+  cursorLabel,
 }: {
   href: string
   /** The slab's place in its gallery, e.g. "01": a bare ordinal. */
@@ -46,6 +47,7 @@ export function Slab({
   line: string
   colorToken: ProjectColorToken
   details?: SlabDetails
+  cursorLabel?: string
 }) {
   const descriptionId = useId()
   return (
@@ -54,7 +56,10 @@ export function Slab({
       display="block"
       color="inherit"
       aria-describedby={details === undefined ? undefined : descriptionId}
-      className={`block h-full border border-border no-underline ${PROJECT_COLOR_CLASSES[colorToken]} ${details === undefined ? REST_CLASSES : 'rounded-lg'} focus-visible:outline-2 focus-visible:outline-primary`}
+      data-cursor={cursorLabel}
+      // A slab takes the wider ring (mockup Lavori).
+      data-cursor-wide={cursorLabel === undefined ? undefined : ''}
+      className={`block h-full border border-border no-underline ${PROJECT_COLOR_CLASSES[colorToken]} ${details === undefined ? REST_CLASSES : 'relative rounded-lg'} focus-visible:outline-2 focus-visible:outline-primary`}
     >
       {details === undefined ? (
         <Stack gap={2}>
@@ -69,7 +74,11 @@ export function Slab({
           </Text>
         </Stack>
       ) : (
-        <Stack justify="between" className="absolute inset-6">
+        <Stack
+          gap={6}
+          justify="between"
+          className="p-6 immersive:absolute immersive:inset-6 immersive:p-0"
+        >
           <Stack direction="horizontal" justify="between">
             <Text type="code" size="sm" color="inherit">
               {ordinal}
@@ -86,7 +95,7 @@ export function Slab({
               size="xl"
               weight="bold"
               color="inherit"
-              className="leading-tight"
+              className="leading-slab-title"
             >
               {title}
             </Text>

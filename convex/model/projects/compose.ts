@@ -44,6 +44,7 @@ export function toProjectCards(
       stage: project.fields.stage,
       colorToken: project.fields.colorToken,
       year: project.fields.startedOn.year,
+      organization: project.fields.organization,
     }
   })
 }
