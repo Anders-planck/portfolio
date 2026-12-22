@@ -191,6 +191,7 @@ describe('site settings that must not go live', () => {
       seoDescription: 400,
       advisedTitle: 70,
       advisedDescription: 155,
+      menuLabel: 40,
     })
   })
 })

@@ -16,6 +16,8 @@ export interface AiAssistProps {
   currentText: string
   /** Puts a text into the field being edited; that editor saves it. */
   onApply: (text: string) => void
+  hint?: string
+  modeLabels?: Partial<Record<AiMode, string>>
 }
 
 /**
@@ -59,6 +61,7 @@ export function AiAssist({
   modes,
   currentText,
   onApply,
+  ...panel
 }: AiAssistProps) {
   const status = useQuery(STATUS_QUERY_OPTIONS)
   const suggestions = useQuery(
@@ -67,6 +70,7 @@ export function AiAssist({
   const commands = useAiCommands(target)
   return (
     <AiAssistPanel
+      {...panel}
       modes={modes}
       // The panel waits for both reads: its mode buttons need to know what is open.
       status={suggestions.isPending ? undefined : status.data}

@@ -54,6 +54,10 @@ export const siteSettingsFieldsValidator = v.object({
    * default) or takes them to the home page of the language.
    */
   keepsPageOnLanguageSwitch: v.boolean(),
+  /** Whether `/sitemap.xml` answers and robots.txt names it (default on). */
+  isSitemapEnabled: v.boolean(),
+  /** Whether Home carries the Person structured data (default on). */
+  isPersonDataEnabled: v.boolean(),
 })
 export type SiteSettingsFields = Infer<typeof siteSettingsFieldsValidator>
 
@@ -68,6 +72,9 @@ export const storedSiteSettingsFieldsValidator = v.object({
   ...siteSettingsFieldsValidator.fields,
   /** Absent on rows saved before the setting: it reads as on. */
   keepsPageOnLanguageSwitch: v.optional(v.boolean()),
+  /** Absent on rows saved before the switches: they read as on. */
+  isSitemapEnabled: v.optional(v.boolean()),
+  isPersonDataEnabled: v.optional(v.boolean()),
   localizedSlugs: v.optional(v.array(localizedSlugValidator)),
 })
 export type StoredSiteSettingsFields = Infer<
@@ -85,6 +92,8 @@ export function toSiteSettingsFields(
     locales,
     redirects,
     keepsPageOnLanguageSwitch: stored.keepsPageOnLanguageSwitch ?? true,
+    isSitemapEnabled: stored.isSitemapEnabled ?? true,
+    isPersonDataEnabled: stored.isPersonDataEnabled ?? true,
   }
 }
 
@@ -120,7 +129,28 @@ export const seoEntryValidator = v.object({
 })
 export type SeoEntry = Infer<typeof seoEntryValidator>
 
+/**
+ * The owner's words for the menu sections and the CV button, in one locale.
+ * Blank: the site's built-in word of that locale.
+ */
+export const siteLabelsValidator = v.object({
+  projects: v.string(),
+  notes: v.string(),
+  careerPath: v.string(),
+  cv: v.string(),
+})
+export type SiteLabels = Infer<typeof siteLabelsValidator>
+
+export const EMPTY_SITE_LABELS: SiteLabels = {
+  projects: '',
+  notes: '',
+  careerPath: '',
+  cv: '',
+}
+
 export const siteSettingsContentFieldsValidator = v.object({
+  /** Absent on rows saved before the labels could be written. */
+  labels: v.optional(siteLabelsValidator),
   seo: v.object({
     home: seoEntryValidator,
     projects: seoEntryValidator,
@@ -142,6 +172,7 @@ export const SITE_SETTINGS_LIMITS = {
   seoTitle: 160,
   seoDescription: 400,
   mediaId: 64,
+  menuLabel: 40,
 } as const
 
 /** What a title and description should not pass to read well in results. */
@@ -157,11 +188,14 @@ export const EMPTY_SITE_SETTINGS_FIELDS: SiteSettingsFields = {
   menu: SITE_SECTIONS.map((section) => ({ section, isVisible: true })),
   isCvButtonVisible: true,
   keepsPageOnLanguageSwitch: true,
+  isSitemapEnabled: true,
+  isPersonDataEnabled: true,
   locales: { en: true, fr: true, de: true },
   redirects: [],
 }
 
 export const EMPTY_SITE_SETTINGS_CONTENT_FIELDS: SiteSettingsContentFields = {
+  labels: EMPTY_SITE_LABELS,
   seo: {
     home: EMPTY_SEO_ENTRY,
     projects: EMPTY_SEO_ENTRY,
@@ -177,7 +211,7 @@ export const EMPTY_SITE_SETTINGS_CONTENT_FIELDS: SiteSettingsContentFields = {
 export function pickSiteSettingsContentFields(
   record: SiteSettingsContentFields,
 ): SiteSettingsContentFields {
-  return { seo: record.seo }
+  return { labels: record.labels ?? EMPTY_SITE_LABELS, seo: record.seo }
 }
 
 /**
@@ -205,14 +239,18 @@ export function areSiteSettingsFieldsInLimits(
   ].every(Boolean)
 }
 
-/** Whether every SEO text of a locale is within its cap (pure). */
+/** Whether every label and SEO text of a locale is within its cap (pure). */
 export function isSiteSettingsContentInLimits(
   content: Partial<SiteSettingsContentFields>,
 ): boolean {
-  return Object.values(content.seo ?? {}).every(
+  const areLabelsInLimits = Object.values(content.labels ?? {}).every(
+    (label) => label.length <= SITE_SETTINGS_LIMITS.menuLabel,
+  )
+  const isSeoInLimits = Object.values(content.seo ?? {}).every(
     ({ title, description, ogMediaId }) =>
       title.length <= SITE_SETTINGS_LIMITS.seoTitle &&
       description.length <= SITE_SETTINGS_LIMITS.seoDescription &&
       (ogMediaId ?? '').length <= SITE_SETTINGS_LIMITS.mediaId,
   )
+  return areLabelsInLimits && isSeoInLimits
 }

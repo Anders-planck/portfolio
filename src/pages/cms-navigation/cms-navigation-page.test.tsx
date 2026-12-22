@@ -17,6 +17,7 @@ import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-
 import { CmsNavigationPage } from './cms-navigation-page'
 
 vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+vi.mock('../../features/ai-assist/ai-assist', () => ({ AiAssist: () => null }))
 
 afterEach(cleanup)
 runWithoutWebAnimations()
@@ -59,7 +60,7 @@ test('Navigazione opens on the saved settings, with when they were saved', () =>
     screen.getByRole('heading', { level: 1, name: 'Navigazione e SEO' }),
   ).toBeDefined()
   expect(screen.getByText('Salvato · 09:05')).toBeDefined()
-  expect(screen.getByRole('switch', { name: 'English attiva' })).toBeDefined()
+  expect(screen.getByRole('button', { name: 'EN' })).toBeDefined()
 })
 
 test('the header offers the language of the SEO texts', () => {
@@ -84,6 +85,8 @@ test('choosing another language asks for the draft of that language', () => {
 
   fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
 
+  expect(screen.getByText('Welcome')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'SEO · Home' }))
   expect(screen.getByLabelText<HTMLInputElement>('Titolo · Home').value).toBe(
     'Welcome',
   )
@@ -106,5 +109,5 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
   })
 
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
-  expect(screen.queryByLabelText('Titolo · Home')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'SEO · Home' })).toBeNull()
 })

@@ -43,7 +43,7 @@ async function publish(page: Page) {
 async function publishPercorsoTitle(page: Page, title: string) {
   await openPagesEditor(page)
   await findChapterSection(page, '04 · Percorso')
-    .getByLabel('Titolo')
+    .getByLabel('Titolo', { exact: true })
     .fill(title)
   await expectSaved(page)
   await publish(page)
@@ -70,7 +70,7 @@ test('a chapter edit shows in preview, stays off Home, and publishing puts it th
   const title = `Da Ferrara ${createUniqueWord()}.`
   await openPagesEditor(ownerPage)
   await findChapterSection(ownerPage, '04 · Percorso')
-    .getByLabel('Titolo')
+    .getByLabel('Titolo', { exact: true })
     .fill(title)
   await expectSaved(ownerPage)
 

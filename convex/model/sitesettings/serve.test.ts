@@ -237,3 +237,35 @@ describe('retired addresses', () => {
     ).toEqual([])
   })
 })
+
+describe('indexing switches and menu labels', () => {
+  test('before anything is published the sitemap and Person data are on', () => {
+    const served = toServedSiteSettings(null, ['it'])
+    expect(served.isSitemapEnabled).toBe(true)
+    expect(served.isPersonDataEnabled).toBe(true)
+    expect(served.labels).toEqual({
+      projects: '',
+      notes: '',
+      careerPath: '',
+      cv: '',
+    })
+  })
+
+  test('menu labels are served for the page’s own language only', () => {
+    const snapshot = toSiteSettingsSnapshot(
+      {},
+      {
+        it: {
+          labels: { projects: 'Progetti', notes: '', careerPath: '', cv: 'CV' },
+        },
+      },
+    )
+    expect(toServedSiteSettings(snapshot, ['it']).labels.projects).toBe(
+      'Progetti',
+    )
+    // English has its own built-in word: the Italian rename never covers it.
+    expect(toServedSiteSettings(snapshot, ['en', 'it']).labels.projects).toBe(
+      '',
+    )
+  })
+})

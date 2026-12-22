@@ -1,8 +1,8 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
+import { Card } from '@astryxdesign/core/Card'
 import { useAnnounce } from '@astryxdesign/core/hooks'
-import { Section } from '@astryxdesign/core/Section'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { type Ref, useRef, useState } from 'react'
@@ -34,32 +34,44 @@ export interface AiAssistPanelProps {
   commands: AiCommands
   /** Puts a text into the field being edited (the editor saves it). */
   onApply: (text: string) => void
+  /** What the assistant does here, said while nothing has been asked. */
+  hint?: string
+  /** The words of the buttons, where the screen has its own. */
+  modeLabels?: Partial<Record<AiMode, string>>
 }
 
 function ModeButtons({
   modes,
+  labels,
   isBusy,
   onAsk,
   firstButtonRef,
 }: {
   modes: readonly AiMode[]
+  labels: Partial<Record<AiMode, string>> | undefined
   isBusy: boolean
   onAsk: (mode: AiMode) => Promise<void>
   /** The button focus returns to when the place of a decision is gone. */
   firstButtonRef: Ref<HTMLButtonElement>
 }) {
   return (
-    <HStack gap={2} wrap="wrap" role="group" aria-label={COPY.modeGroup}>
-      {modes.map((mode, position) => (
-        <Button
-          key={mode}
-          {...(position === 0 ? { ref: firstButtonRef } : {})}
-          size="sm"
-          label={COPY.modes[mode]}
-          isDisabled={isBusy}
-          clickAction={() => onAsk(mode)}
-        />
-      ))}
+    <HStack gap={1.5} wrap="wrap" role="group" aria-label={COPY.modeGroup}>
+      {modes.map((mode, position) => {
+        const label = labels?.[mode] ?? COPY.modes[mode]
+        return (
+          <Button
+            key={mode}
+            {...(position === 0 ? { ref: firstButtonRef } : {})}
+            size="sm"
+            className="h-8 px-3 text-assist"
+            label={label}
+            isDisabled={isBusy}
+            clickAction={() => onAsk(mode)}
+          >
+            ✦ {label}
+          </Button>
+        )
+      })}
     </HStack>
   )
 }
@@ -78,6 +90,8 @@ export function AiAssistPanel({
   currentText,
   commands,
   onApply,
+  hint,
+  modeLabels,
 }: AiAssistPanelProps) {
   const [notice, setNotice] = useState('')
   const announce = useAnnounce()
@@ -103,19 +117,32 @@ export function AiAssistPanel({
       notify(toStartNotice(await commands.start(mode)))
     })
   return (
-    <Section variant="muted">
+    <Card className="border border-border">
       <VStack gap={3}>
         <HStack gap={2} align="center" wrap="wrap">
-          <Text weight="semibold">{COPY.title}</Text>
+          <StackItem
+            aria-hidden
+            className="size-3.5 rounded-full bg-(image:--cms-assist-orb)"
+          />
+          <StackItem size="fill">
+            <Text weight="bold">{COPY.title}</Text>
+          </StackItem>
           <Token label={COPY.badge} />
         </HStack>
         <ModeButtons
           modes={modes}
+          labels={modeLabels}
           isBusy={suggestion?.status === 'running'}
           onAsk={ask}
           firstButtonRef={firstModeButton}
         />
-        {suggestion === undefined ? null : (
+        {suggestion === undefined ? (
+          hint === undefined ? null : (
+            <Text as="p" color="secondary" className="text-assist">
+              {hint}
+            </Text>
+          )
+        ) : (
           <AiSuggestionView
             suggestion={suggestion}
             currentText={currentText}
@@ -128,16 +155,20 @@ export function AiAssistPanel({
           />
         )}
         {notice === '' ? null : <Text color="secondary">{notice}</Text>}
-        <Text type="supporting" color="secondary">
-          {COPY.footnote}
-        </Text>
-        <Text type="supporting" color="secondary">
-          {COPY.monthLine(
-            toCostLabel(status.spentUsd),
-            toCostLabel(status.budgetUsd),
+        <VStack gap={1} className="border-t border-border pt-2.5">
+          <Text type="supporting" color="secondary">
+            {COPY.footnote}
+          </Text>
+          {suggestion === undefined ? null : (
+            <Text type="supporting" color="secondary">
+              {COPY.monthLine(
+                toCostLabel(status.spentUsd),
+                toCostLabel(status.budgetUsd),
+              )}
+            </Text>
           )}
-        </Text>
+        </VStack>
       </VStack>
-    </Section>
+    </Card>
   )
 }

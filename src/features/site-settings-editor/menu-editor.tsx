@@ -1,86 +1,196 @@
-import { createReorderable } from '@astryxdesign/core'
-import { List, ListItem } from '@astryxdesign/core/List'
-import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
+import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
+import { useState } from 'react'
 
-import type { SiteSettingsFields } from '../../entities/site-settings/site-settings-draft'
+import type {
+  SiteLabels,
+  SiteSettingsFields,
+} from '../../entities/site-settings/site-settings-draft'
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { LabelField } from './label-field'
+import { ReorderHandle } from './reorder-handle'
+import { toMenuMovedTo } from './to-menu-moved-to'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 
-type MenuItem = SiteSettingsFields['menu'][number]
+type Menu = SiteSettingsFields['menu']
 
-/** The menu with `section` moved to index `to`, the others keeping their order. */
-export function toMenuMovedTo(
-  menu: readonly MenuItem[],
-  section: string,
-  to: number,
-): MenuItem[] {
-  const moved = menu.find((item) => item.section === section)
-  if (moved === undefined) {
-    return [...menu]
-  }
-  const rest = menu.filter((item) => item.section !== section)
-  return [...rest.slice(0, to), moved, ...rest.slice(to)]
+function MenuRow({
+  section,
+  isVisible,
+  index,
+  menu,
+  stored,
+  builtIn,
+  maxLabelLength,
+  onMenuChange,
+  onLabelChange,
+  onDragStart,
+  onDragEnd,
+  onDropHere,
+}: Menu[number] & {
+  index: number
+  menu: Menu
+  stored: string
+  builtIn: string
+  maxLabelLength: number
+  onMenuChange: (menu: Menu) => void
+  onLabelChange: (name: keyof SiteLabels, label: string) => void
+  onDragStart: () => void
+  onDragEnd: () => void
+  onDropHere: () => void
+}) {
+  const item = COPY.menuItem[section]
+  return (
+    <TableRow
+      onDragEnd={onDragEnd}
+      onDragOver={(event) => {
+        event.preventDefault()
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        onDropHere()
+      }}
+    >
+      <TableCell>
+        <ReorderHandle
+          label={COPY.menuMove(item, index + 1, menu.length)}
+          index={index}
+          total={menu.length}
+          movedMessage={(position) => COPY.menuMoved(item, position)}
+          onMove={(to) => {
+            onMenuChange(toMenuMovedTo(menu, section, to))
+          }}
+          onDragStart={onDragStart}
+        />
+      </TableCell>
+      <TableCell>
+        <LabelField
+          label={COPY.menuName(item)}
+          isLabelHidden
+          stored={stored}
+          builtIn={builtIn}
+          maxLength={maxLabelLength}
+          onChange={(label) => {
+            onLabelChange(section, label)
+          }}
+        />
+      </TableCell>
+      <TableCell>
+        <Text type="code">{COPY.menuPath[section]}</Text>
+      </TableCell>
+      <TableCell>
+        <Switch
+          label={COPY.menuVisible(item)}
+          isLabelHidden
+          value={isVisible}
+          onChange={(next) => {
+            onMenuChange(
+              menu.map((entry) =>
+                entry.section === section
+                  ? { ...entry, isVisible: next }
+                  : entry,
+              ),
+            )
+          }}
+        />
+      </TableCell>
+    </TableRow>
+  )
 }
 
 /**
  * The main menu (cms-navigazione): the order of Lavori, Note and Percorso,
- * which of them show, and the CV button. Every reorder has a drag handle and
- * a keyboard move up and down (resolution 18): Astryx's reorderable list
- * gives both, with the moves announced.
+ * the word each shows in the language being edited, which of them show, and
+ * the CV button.
  */
 export function MenuEditor({
   menu,
+  labels,
+  builtIn,
+  maxLabelLength,
   isCvButtonVisible,
   onMenuChange,
+  onLabelChange,
   onCvButtonChange,
 }: {
-  menu: readonly MenuItem[]
+  menu: SiteSettingsFields['menu']
+  labels: SiteLabels
+  /** The site's own words, shown where the owner wrote none. */
+  builtIn: SiteLabels
+  maxLabelLength: number
   isCvButtonVisible: boolean
-  onMenuChange: (menu: MenuItem[]) => void
+  onMenuChange: (menu: SiteSettingsFields['menu']) => void
+  onLabelChange: (name: keyof SiteLabels, label: string) => void
   onCvButtonChange: (isVisible: boolean) => void
 }) {
-  const reorderable = createReorderable({
-    onReorder: ({ key, to }) => {
-      onMenuChange(toMenuMovedTo(menu, String(key), to))
-    },
-  })
+  const [dragged, setDragged] = useState<string | null>(null)
   return (
     <CmsCard title={COPY.menuSection}>
-      <List hasDividers reorderable={reorderable}>
-        {menu.map((item) => (
-          <ListItem
-            key={item.section}
-            itemKey={item.section}
-            label={<Text weight="bold">{COPY.menuItem[item.section]}</Text>}
-            endContent={
-              <HStack gap={4} align="center">
-                <Text type="code">{COPY.menuPath[item.section]}</Text>
-                <Switch
-                  label={COPY.menuVisible(COPY.menuItem[item.section])}
-                  isLabelHidden
-                  value={item.isVisible}
-                  onChange={(isVisible) => {
-                    onMenuChange(
-                      menu.map((entry) =>
-                        entry.section === item.section
-                          ? { ...entry, isVisible }
-                          : entry,
-                      ),
-                    )
-                  }}
-                />
-              </HStack>
-            }
-          />
-        ))}
-      </List>
+      <Table dividers="none">
+        <TableHeader>
+          <TableRow isHeaderRow>
+            <TableHeaderCell scope="col">
+              <VisuallyHidden>{COPY.menuHandleColumn}</VisuallyHidden>
+            </TableHeaderCell>
+            <TableHeaderCell scope="col">{COPY.menuNameColumn}</TableHeaderCell>
+            <TableHeaderCell scope="col">{COPY.menuPathColumn}</TableHeaderCell>
+            <TableHeaderCell scope="col">
+              {COPY.menuVisibleColumn}
+            </TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {menu.map(({ section, isVisible }, index) => (
+            <MenuRow
+              key={section}
+              section={section}
+              isVisible={isVisible}
+              index={index}
+              menu={menu}
+              stored={labels[section]}
+              builtIn={builtIn[section]}
+              maxLabelLength={maxLabelLength}
+              onMenuChange={onMenuChange}
+              onLabelChange={onLabelChange}
+              onDragStart={() => {
+                setDragged(section)
+              }}
+              onDragEnd={() => {
+                setDragged(null)
+              }}
+              onDropHere={() => {
+                if (dragged !== null) {
+                  onMenuChange(toMenuMovedTo(menu, dragged, index))
+                  setDragged(null)
+                }
+              }}
+            />
+          ))}
+        </TableBody>
+      </Table>
+      <LabelField
+        label={COPY.cvLabel}
+        help={COPY.cvButtonHint}
+        stored={labels.cv}
+        builtIn={builtIn.cv}
+        maxLength={maxLabelLength}
+        onChange={(label) => {
+          onLabelChange('cv', label)
+        }}
+      />
       <Switch
         label={COPY.cvButton}
-        description={COPY.cvButtonHint}
         value={isCvButtonVisible}
         onChange={onCvButtonChange}
       />

@@ -81,6 +81,8 @@
   --tracking-year: -0.05em;
   /* A note's own title (mockup Nota). */
   --tracking-note-title: -0.03em;
+  /* The AI assistant's buttons and hint (mockup AiAssist). */
+  --text-assist: 0.8125rem;
   /* The word in the cursor ring (mockup Home). */
   --text-cursor-label: 0.8rem;
   /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */

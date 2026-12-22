@@ -1,12 +1,16 @@
 import type { QueryCtx } from '../../_generated/server'
 import { readDraftSnapshot } from '../content/drafts'
+import type { Locale } from '../content/locales'
+import { readPublishedSnapshotsOf } from '../content/pointers'
+import { SEO_PAGES } from '../content/sitesettings'
 import { readMediaStorageSettings } from '../env'
 import { readAltRecords } from '../media/alts'
 import { toMediaKindFromMime } from '../media/files'
 import { SOURCE_LOCALE, toTranslationFields } from '../translations/fields'
 import type { AiMode } from './modes'
 import type { StartRefusalReason } from './refusals'
-import { isModeAllowedAt, toSourceText } from './source'
+import { PAGE_SOURCES, toSitePageCopy } from './sitepagecopy'
+import { isModeAllowedAt, toSiteSeoField, toSourceText } from './source'
 import type { SuggestionTarget } from './tables'
 
 /**
@@ -26,12 +30,37 @@ function toTextMap(fields: readonly { field: string; text: string }[]) {
   return new Map(fields.map(({ field, text }) => [field, text]))
 }
 
+/** The published words of the page whose SEO text a target names. */
+async function readSitePageSource(
+  ctx: QueryCtx,
+  { field, locale }: { field: string; locale: Locale },
+): Promise<string> {
+  const page = SEO_PAGES.find((name) => name === toSiteSeoField(field)?.page)
+  const source = page === undefined ? undefined : PAGE_SOURCES[page]
+  if (page === undefined || source === undefined) {
+    return ''
+  }
+  const published = await readPublishedSnapshotsOf(ctx, source.collection)
+  return toSitePageCopy(page, published, locale)
+}
+
 async function readFieldTarget(
   ctx: QueryCtx,
   target: Extract<SuggestionTarget, { kind: 'field' }>,
   mode: AiMode,
 ): Promise<TargetReading> {
   const snapshot = await readDraftSnapshot(ctx, target)
+  // A page's SEO is written from the published site, and the settings have no
+  // document until the owner saves one.
+  if (target.collection === 'siteSettings') {
+    const texts =
+      snapshot === null ? [] : toTranslationFields(snapshot, target.locale)
+    return {
+      kind: 'ready',
+      before: toTextMap(texts).get(target.field) ?? '',
+      source: await readSitePageSource(ctx, target),
+    }
+  }
   if (snapshot === null) {
     return { kind: 'refused', reason: 'no-document' }
   }

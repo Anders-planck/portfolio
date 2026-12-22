@@ -14,3 +14,9 @@ export interface RedirectRule {
 export const FIXED_REDIRECT_RULES: readonly RedirectRule[] = [
   { from: '/projects/:slug', to: '/lavori/:slug', statusCode: 301 },
 ]
+
+/**
+ * The v2 site's "Projects" anchor. A fragment never reaches the server, so
+ * Home takes it to Lavori in the browser.
+ */
+export const OLD_PROJECTS_ANCHOR = { from: '/#projects', to: '/lavori' }

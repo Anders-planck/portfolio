@@ -10,9 +10,11 @@ import {
 } from '../content/localizedslug'
 import { findRedirectProblems } from '../content/redirectrule'
 import {
+  EMPTY_SITE_LABELS,
   EMPTY_SITE_SETTINGS_FIELDS,
   type SeoPage,
   SITE_SETTINGS_LIMITS,
+  siteLabelsValidator,
   siteRedirectValidator,
   siteSectionValidator,
   type SiteSettingsFields,
@@ -44,6 +46,10 @@ export const servedSiteSettingsValidator = v.object({
   isCvButtonVisible: v.boolean(),
   /** Whether the language menu keeps the reader on the same page. */
   keepsPageOnLanguageSwitch: v.boolean(),
+  isSitemapEnabled: v.boolean(),
+  isPersonDataEnabled: v.boolean(),
+  /** The owner's menu words in the page's own locale; '' where built in. */
+  labels: siteLabelsValidator,
   /** The locales served; Italian is always one. */
   enabledLocales: v.array(localeValidator),
   seo: v.object({
@@ -116,6 +122,12 @@ export function toServedSiteSettings(
       .map(({ section }) => section),
     isCvButtonVisible: fields.isCvButtonVisible,
     keepsPageOnLanguageSwitch: fields.keepsPageOnLanguageSwitch,
+    isSitemapEnabled: fields.isSitemapEnabled,
+    isPersonDataEnabled: fields.isPersonDataEnabled,
+    // No fallback: every locale has its own built-in words.
+    labels:
+      snapshot?.content.find(({ locale }) => locale === locales[0])?.labels ??
+      EMPTY_SITE_LABELS,
     enabledLocales: toEnabledLocales(fields.locales),
     seo: {
       home: toEntry('home'),

@@ -42,12 +42,17 @@ export function toProseFieldsFromSnapshot(snapshot: Snapshot): ProseField[] {
     case 'appearance':
       return []
     case 'siteSettings':
-      return snapshot.content.flatMap(({ locale, seo }) =>
-        Object.entries(seo).flatMap(([page, { title, description }]) => [
+      return snapshot.content.flatMap(({ locale, labels, seo }) => [
+        ...Object.entries(labels ?? {}).map(([name, label]) => ({
+          field: `labels.${name}`,
+          locale,
+          text: label,
+        })),
+        ...Object.entries(seo).flatMap(([page, { title, description }]) => [
           { field: `seo.${page}.title`, locale, text: title },
           { field: `seo.${page}.description`, locale, text: description },
         ]),
-      )
+      ])
   }
 }
 

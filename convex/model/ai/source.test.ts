@@ -102,3 +102,17 @@ describe('the text the assistant works from', () => {
     ).toBe('')
   })
 })
+
+test.each([
+  ['seo-title', 'seo.notes.title', true],
+  ['seo-description', 'seo.notes.description', true],
+  ['seo-description', 'seo.notes.title', false],
+  ['seo-title', 'labels.cv', false],
+] as const)(
+  '%s at the site settings field %s: %s',
+  (mode, field, isAllowed) => {
+    expect(isModeAllowedAt(mode, { kind: 'field', field, locale: 'it' })).toBe(
+      isAllowed,
+    )
+  },
+)

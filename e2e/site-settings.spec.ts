@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
-// Menu, languages, SEO and redirects are global state: these tests run one
+// Menu, languages, SEO, indexing and redirects are global state: these tests run one
 // after another, and the last one puts everything back.
 test.describe.configure({ mode: 'serial' })
 
@@ -12,7 +12,29 @@ async function openNavigation(page: Page) {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Navigazione e SEO' }),
   ).toBeVisible()
-  await expect(page.getByLabel('Titolo · Home')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'SEO · Home' })).toBeVisible()
+}
+
+async function closeDialog(page: Page) {
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Chiudi', exact: true })
+    .click()
+}
+
+async function writeHomeSeo(page: Page, title: string, description: string) {
+  await page.getByRole('button', { name: 'SEO · Home' }).click()
+  await setText(page, 'Titolo · Home', title)
+  await setText(page, 'Descrizione · Home', description)
+  await closeDialog(page)
+}
+
+async function setLocale(page: Page, code: string, isOn: boolean) {
+  const token = page.getByRole('button', { name: code, exact: true })
+  if ((await token.getAttribute('aria-pressed')) !== String(isOn)) {
+    await token.click()
+  }
+  await expect(token).toHaveAttribute('aria-pressed', String(isOn))
 }
 
 async function publish(page: Page) {
@@ -50,10 +72,9 @@ test('the SEO, the menu and the languages the owner publishes reach the site', a
   request,
 }) => {
   await openNavigation(ownerPage)
-  await setText(ownerPage, 'Titolo · Home', HOME_TITLE)
-  await setText(ownerPage, 'Descrizione · Home', HOME_DESCRIPTION)
+  await writeHomeSeo(ownerPage, HOME_TITLE, HOME_DESCRIPTION)
   await setSwitch(ownerPage, 'Note visibile nel menu', false)
-  await setSwitch(ownerPage, 'Français attiva', false)
+  await setLocale(ownerPage, 'FR', false)
   await publish(ownerPage)
 
   const home = await (await request.get('/')).text()
@@ -85,6 +106,38 @@ test('the sitemap and robots stay closed off the production host', async ({
   expect(await sitemap.text()).not.toContain('<url>')
 })
 
+test('the sitemap and the Person data the owner switches off are gone', async ({
+  ownerPage,
+  request,
+}) => {
+  const readHome = async () => (await request.get('/')).text()
+  expect(await readHome()).toContain('"@type":"Person"')
+  await openNavigation(ownerPage)
+  await setSwitch(ownerPage, 'Sitemap automatica', false)
+  await setSwitch(ownerPage, 'Dati strutturati «Person» nella home', false)
+  await publish(ownerPage)
+
+  expect((await request.get('/sitemap.xml')).status()).toBe(404)
+  expect(await (await request.get('/robots.txt')).text()).not.toContain(
+    'Sitemap',
+  )
+  expect(await readHome()).not.toContain('application/ld+json')
+
+  await setSwitch(ownerPage, 'Sitemap automatica', true)
+  await setSwitch(ownerPage, 'Dati strutturati «Person» nella home', true)
+  // The first publish's words are still on the page: wait for the site.
+  await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
+  await expect
+    .poll(async () => (await request.get('/sitemap.xml')).status())
+    .toBe(200)
+  expect(await readHome()).toContain('"@type":"Person"')
+})
+
+test('the old projects anchor lands on Lavori', async ({ page }) => {
+  await page.goto('/#projects')
+  await expect(page).toHaveURL(/\/lavori$/)
+})
+
 test('a redirect the owner publishes answers with its status', async ({
   ownerPage,
   request,
@@ -95,6 +148,7 @@ test('a redirect the owner publishes answers with its status', async ({
     .click()
   await setText(ownerPage, 'Vecchio indirizzo', '/vecchio/:slug')
   await setText(ownerPage, 'Nuovo indirizzo', '/lavori/:slug')
+  await closeDialog(ownerPage)
   await publish(ownerPage)
 
   const moved = await request.get('/vecchio/bussola', { maxRedirects: 0 })
@@ -106,7 +160,9 @@ test('a redirect to another site saves but blocks the publish', async ({
   ownerPage,
 }) => {
   await openNavigation(ownerPage)
+  await ownerPage.getByRole('button', { name: '/vecchio/:slug' }).click()
   await setText(ownerPage, 'Nuovo indirizzo', 'https://other.test/x')
+  await closeDialog(ownerPage)
   await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
   await expect(
     ownerPage.getByText('Pubblicazione bloccata dai controlli'),
@@ -124,13 +180,17 @@ test('a note the owner names in a language answers there and moves from its slug
   const englishSlug = `addresses-${word}`
   await ownerPage.goto('/cms/note')
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
-  await ownerPage.getByLabel('Titolo').fill(`Indirizzi ${word}`)
+  await ownerPage
+    .getByLabel('Titolo', { exact: true })
+    .fill(`Indirizzi ${word}`)
   await ownerPage.getByLabel('Testo in Markdown').fill('Una prova.')
   await ownerPage.getByLabel('Slug', { exact: true }).fill(italianSlug)
   await expectSaved(ownerPage)
 
   await ownerPage.getByRole('radio', { name: 'EN', exact: true }).click()
-  await ownerPage.getByLabel('Titolo').fill(`Addresses ${word}`)
+  await ownerPage
+    .getByLabel('Titolo', { exact: true })
+    .fill(`Addresses ${word}`)
   await ownerPage.getByLabel('Testo in Markdown').fill('A test.')
   await ownerPage
     .getByLabel('Indirizzo in questa lingua', { exact: true })
@@ -155,10 +215,10 @@ test('a note the owner names in a language answers there and moves from its slug
 
 test('everything goes back as it was', async ({ ownerPage, request }) => {
   await openNavigation(ownerPage)
-  await setText(ownerPage, 'Titolo · Home', '')
-  await setText(ownerPage, 'Descrizione · Home', '')
+  await writeHomeSeo(ownerPage, '', '')
   await setSwitch(ownerPage, 'Note visibile nel menu', true)
-  await setSwitch(ownerPage, 'Français attiva', true)
+  await setLocale(ownerPage, 'FR', true)
+  await ownerPage.getByRole('button', { name: '/vecchio/:slug' }).click()
   await ownerPage
     .getByRole('button', { name: /^Togli il reindirizzamento/ })
     .click()

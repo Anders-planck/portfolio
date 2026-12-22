@@ -104,7 +104,7 @@ test('the owner writes a note, it saves itself, and publishing puts it on Note',
   await ownerPage.goto('/cms/note')
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
 
-  await ownerPage.getByLabel('Titolo').fill(title)
+  await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await ownerPage.getByLabel('Sintesi').fill('Una prova dal browser.')
   await ownerPage
     .getByLabel('Testo in Markdown')
@@ -143,7 +143,9 @@ test('a free number in a note blocks the publish and the editor says why', async
   await ownerPage.goto('/cms/note')
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
 
-  await ownerPage.getByLabel('Titolo').fill(`Numeri ${createUniqueWord()}`)
+  await ownerPage
+    .getByLabel('Titolo', { exact: true })
+    .fill(`Numeri ${createUniqueWord()}`)
   await ownerPage.getByLabel('Testo in Markdown').fill('Ho trovato 3 buchi.')
   await ownerPage
     .getByLabel('Slug', { exact: true })

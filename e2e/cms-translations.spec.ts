@@ -151,7 +151,7 @@ test('one field translated and published shows English for it and Italian for th
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
   await expect(ownerPage).toHaveURL(/\/cms\/note\/.+/)
   const editorUrl = ownerPage.url()
-  await ownerPage.getByLabel('Titolo').fill(title)
+  await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await ownerPage.getByLabel('Sintesi').fill(summary)
   await ownerPage.getByLabel('Testo in Markdown').fill('Il testo italiano.')
   await ownerPage.getByLabel('Slug', { exact: true }).fill(`parziale-${word}`)

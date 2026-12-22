@@ -1,6 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import {
+  toControlAreas,
+  toShellMasks,
+  writeShellDifferences,
+} from './visual/cms-shell'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 import type { MaskedArea } from './visual/pixel-diff'
 
@@ -81,73 +86,37 @@ function writeDifferences(
   scrollTop: number,
 ) {
   return async (mockup: Page) => {
-    await mockup.addStyleTag({
-      content: `.top{display:none}.side{flex:0 0 ${String(data.navWidth)}px}`,
-    })
-    const written = await mockup.evaluate(
-      ({ saveStatus, tilts }) => {
-        const save = [...document.querySelectorAll('.head a')].filter(
-          (link) => link.textContent === 'Salva in bozza',
-        )
-        const indicator = document.createElement('span')
-        indicator.textContent = saveStatus
-        indicator.setAttribute(
-          'style',
-          'display:inline-flex;align-items:center;font-weight:500',
-        )
-        save[0]?.replaceWith(indicator)
-        const rules = [...document.querySelectorAll('.card')].filter(
-          (card) => card.querySelector('h2')?.textContent === 'Accessibilità',
-        )
-        const toggles = rules[0]?.querySelectorAll('input') ?? []
-        for (const toggle of toggles) {
-          toggle.remove()
+    await writeShellDifferences(mockup, data)
+    const written = await mockup.evaluate((tilts) => {
+      const rules = [...document.querySelectorAll('.card')].filter(
+        (card) => card.querySelector('h2')?.textContent === 'Accessibilità',
+      )
+      const toggles = rules[0]?.querySelectorAll('input') ?? []
+      for (const toggle of toggles) {
+        toggle.remove()
+      }
+      let ranges = 0
+      for (const field of document.querySelectorAll('label.range')) {
+        const name = field.querySelector('.row span')?.textContent
+        const tilt = tilts.find(({ label }) => label === name)
+        const value = field.querySelector('.mono')
+        const input = field.querySelector('input')
+        if (tilt && value && input) {
+          value.textContent = `${String(tilt.degrees)}°`
+          input.value = String(tilt.degrees)
+          ranges += 1
         }
-        let ranges = 0
-        for (const field of document.querySelectorAll('label.range')) {
-          const name = field.querySelector('.row span')?.textContent
-          const tilt = tilts.find(({ label }) => label === name)
-          const value = field.querySelector('.mono')
-          const input = field.querySelector('input')
-          if (tilt && value && input) {
-            value.textContent = `${String(tilt.degrees)}°`
-            input.value = String(tilt.degrees)
-            ranges += 1
-          }
-        }
-        return {
-          save: save.length,
-          toggles: toggles.length,
-          ranges,
-        }
-      },
-      { saveStatus: data.saveStatus, tilts: STORED_TILT },
-    )
-    expect(written).toEqual({ save: 1, toggles: 2, ranges: 2 })
+      }
+      return {
+        toggles: toggles.length,
+        ranges,
+      }
+    }, STORED_TILT)
+    expect(written).toEqual({ toggles: 2, ranges: 2 })
     await mockup.evaluate((top) => {
       window.scrollTo({ top })
     }, scrollTop)
   }
-}
-
-/**
- * The shell's sidebar, and "Pubblica", which stands under the last card until
- * the shell has its top bar (mockup "Pubblica · 3").
- */
-async function toMasks(page: Page, navWidth: number): Promise<MaskedArea[]> {
-  const height = page.viewportSize()?.height ?? 0
-  const publish = await page
-    .getByRole('button', { name: 'Pubblica', exact: true })
-    .boundingBox()
-  const sidebar = { left: 0, top: 0, width: navWidth, height }
-  if (publish === null || publish.y >= height) {
-    return [sidebar]
-  }
-  // Whole pixels around the button: a mask edge off the grid lets it through.
-  const left = Math.floor(publish.x) - 1
-  const top = Math.floor(publish.y) - 1
-  const width = Math.ceil(publish.width) + 3
-  return [sidebar, { left, top, width, height: Math.ceil(publish.height) + 3 }]
 }
 
 /** The margin of a frame holding these ranges. */
@@ -162,23 +131,6 @@ function toNativeMargin(
   return (
     NOISE_MARGIN +
     (shown.length * PIXELS_PER_RANGE) / (size.width * size.height)
-  )
-}
-
-/** The box of each range, on whole pixels. */
-async function toNativeAreas(page: Page): Promise<MaskedArea[]> {
-  const controls = await page.locator('.astryx-slider').all()
-  return Promise.all(
-    controls.map(async (control) => {
-      const box = await control.boundingBox()
-      if (box === null) {
-        throw new Error('a control is not on the page')
-      }
-      const left = Math.floor(box.x)
-      const top = Math.floor(box.y)
-      const width = Math.ceil(box.width) + 6
-      return { left, top, width, height: Math.ceil(box.height) + 1 }
-    }),
   )
 }
 
@@ -203,7 +155,7 @@ for (const frame of FRAMES) {
       await ownerPage.locator('tbody tr').nth(hoveredRow).hover()
     }
     const data = await readLiveData(ownerPage)
-    const areas = await toNativeAreas(ownerPage)
+    const areas = await toControlAreas(ownerPage.locator('.astryx-slider'))
 
     await expectToOverlayMockup({
       page: ownerPage,
@@ -218,7 +170,7 @@ for (const frame of FRAMES) {
           }
         },
       },
-      masks: await toMasks(ownerPage, data.navWidth),
+      masks: await toShellMasks(ownerPage, data.navWidth),
       rasterized: { areas, margin: toNativeMargin(areas, frame.size) },
     })
   })

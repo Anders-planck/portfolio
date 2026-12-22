@@ -19,6 +19,9 @@ const CMS_TOKENS: Record<string, string> = {
   // The three magnet sliders (cms-animazioni): three abreast where each has
   // room for its longest word and value, fewer in a narrower card.
   '--cms-magnet-columns': 'repeat(auto-fit, minmax(6.5rem, 1fr))',
+  // The disc beside the assistant's name (AiAssist), the same in both schemes.
+  '--cms-assist-orb':
+    'radial-gradient(circle at 35% 30%, #b9d7ff 0%, #6d9cfe 45%, #1b1b1b 100%)',
 };
 
 /**

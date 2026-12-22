@@ -172,7 +172,9 @@ test('a note with a figure shows the image from Media with its alt and caption',
 
   await ownerPage.goto('/cms/note')
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
-  await ownerPage.getByLabel('Titolo').fill(`Nota con figura ${word}`)
+  await ownerPage
+    .getByLabel('Titolo', { exact: true })
+    .fill(`Nota con figura ${word}`)
   await ownerPage.getByLabel('Sintesi').fill('Una nota con una figura.')
   await ownerPage
     .getByLabel('Testo in Markdown')

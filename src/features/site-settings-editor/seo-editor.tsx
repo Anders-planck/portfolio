@@ -1,7 +1,15 @@
-import { Selector } from '@astryxdesign/core/Selector'
-import { Table } from '@astryxdesign/core/Table'
+import { Link } from '@astryxdesign/core/Link'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
-import { TextInput } from '@astryxdesign/core/TextInput'
+import { Token } from '@astryxdesign/core/Token'
+import { type ReactNode, useState } from 'react'
 
 import type {
   SeoPageKey,
@@ -10,157 +18,146 @@ import type {
 } from '../../entities/site-settings/site-settings-draft'
 import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { SeoDialog } from './seo-dialog'
+import {
+  type BuiltInSeo,
+  type ImageChoices,
+  SEO_PAGES,
+  type SeoAssistRequest,
+} from './seo-types'
+import { toDescriptionBadge } from './to-description-badge'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 
-/** The pages of the SEO table, in the order of the mockup. */
-const SEO_PAGES: readonly SeoPageKey[] = [
-  'home',
-  'projects',
-  'project',
-  'careerPath',
-  'notes',
-  'note',
-  'notFound',
-]
-
-/** The Media images an Open Graph image can be, as the Media read stands. */
-export type ImageChoices =
-  | { kind: 'loading' }
-  | { kind: 'failed' }
-  | {
-      kind: 'ready'
-      choices: readonly { mediaId: string; fileName: string }[]
-    }
-
 type SeoContent = SiteSettingsContent['seo']
 
-function ImageSelector({
+function toImageName(mediaId: string | null, imageChoices: ImageChoices) {
+  const image =
+    imageChoices.kind === 'ready'
+      ? imageChoices.choices.find((choice) => choice.mediaId === mediaId)
+      : undefined
+  return image?.fileName
+}
+
+function SeoRow({
   page,
   entry,
-  imageChoices,
-  onChange,
+  builtInTitle,
+  advised,
+  imageName,
+  onEdit,
 }: {
   page: SeoPageKey
   entry: SeoContent[SeoPageKey]
-  imageChoices: ImageChoices
-  onChange: (ogMediaId: string | null) => void
+  builtInTitle: string
+  advised: number
+  imageName: string | undefined
+  onEdit: () => void
 }) {
-  const choices = imageChoices.kind === 'ready' ? imageChoices.choices : []
+  const badge = toDescriptionBadge(page, entry.description, advised)
   return (
-    <Selector
-      label={COPY.seoImage(COPY.pages[page])}
-      isLabelHidden
-      placeholder={
-        imageChoices.kind === 'loading'
-          ? COPY.seoImageLoading
-          : COPY.seoImagePlaceholder
-      }
-      emptyText={COPY.seoImageEmpty}
-      options={choices.map(({ mediaId, fileName }) => ({
-        value: mediaId,
-        label: fileName,
-      }))}
-      value={entry.ogMediaId}
-      hasClear
-      isDisabled={imageChoices.kind !== 'ready'}
-      {...(imageChoices.kind === 'failed'
-        ? { disabledMessage: COPY.seoImageFailed }
-        : {})}
-      onChange={onChange}
-    />
+    <TableRow onClick={onEdit}>
+      <TableCell>
+        <Link
+          color="primary"
+          label={COPY.seoEdit(COPY.pages[page])}
+          onClick={onEdit}
+        >
+          <Text weight="bold">{COPY.pages[page]}</Text>
+        </Link>
+      </TableCell>
+      <TableCell>
+        <Text>
+          {(entry.title || builtInTitle).replaceAll(
+            '{title}',
+            COPY.seoTitlePlaceholder,
+          )}
+        </Text>
+      </TableCell>
+      <TableCell>
+        <Token color={badge.color} label={badge.label} />
+      </TableCell>
+      <TableCell>
+        {imageName === undefined ? (
+          <Text>{COPY.seoNoImage}</Text>
+        ) : (
+          <Text type="code">{imageName}</Text>
+        )}
+      </TableCell>
+    </TableRow>
   )
 }
 
 /**
- * SEO per page and language (cms-navigazione): title, description and Open
- * Graph image of Home, Lavori, Percorso, Note, the Progetto and Nota
- * templates, and the 404. A blank text leaves the page its own; the counters
- * show the length advised for search results.
+ * SEO per page and language (cms-navigazione): the title each page has, the
+ * length of its stored description and its Open Graph image, for Home,
+ * Lavori, Percorso, Note, the Progetto and Nota templates and the 404. A row
+ * opens to be written.
  */
 export function SeoEditor({
   seo,
+  builtIn,
+  localeName,
   limits,
   imageChoices,
+  renderAssistant,
   onChange,
 }: {
   seo: SeoContent
+  builtIn: BuiltInSeo
+  /** The language being edited, as the dialog names it. */
+  localeName: string
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
+  renderAssistant?: ((request: SeoAssistRequest) => ReactNode) | undefined
   onChange: (seo: SeoContent) => void
 }) {
-  const change = (page: SeoPageKey, edit: Partial<SeoContent[SeoPageKey]>) => {
-    onChange({ ...seo, [page]: { ...seo[page], ...edit } })
-  }
-  const rows = SEO_PAGES.map((page) => ({ page }))
+  const [editing, setEditing] = useState<SeoPageKey | null>(null)
   return (
     <CmsCard title={COPY.seoSection}>
-      <Text type="supporting" as="p">
-        {COPY.seoHint}
-      </Text>
-      <Table
-        data={rows}
-        idKey="page"
-        columns={[
-          {
-            key: 'name',
-            header: COPY.seoPageColumn,
-            renderCell: ({ page }) => (
-              <Text weight="bold">{COPY.pages[page]}</Text>
-            ),
-          },
-          {
-            key: 'title',
-            header: COPY.seoTitleColumn,
-            renderCell: ({ page }) => (
-              <TextInput
-                label={COPY.seoTitle(COPY.pages[page])}
-                isLabelHidden
-                description={COPY.titleCount(
-                  seo[page].title.length,
-                  limits.advisedTitle,
-                )}
-                value={seo[page].title}
-                onChange={(title) => {
-                  change(page, { title })
-                }}
-              />
-            ),
-          },
-          {
-            key: 'description',
-            header: COPY.seoDescriptionColumn,
-            renderCell: ({ page }) => (
-              <TextInput
-                label={COPY.seoDescription(COPY.pages[page])}
-                isLabelHidden
-                description={COPY.titleCount(
-                  seo[page].description.length,
-                  limits.advisedDescription,
-                )}
-                value={seo[page].description}
-                onChange={(description) => {
-                  change(page, { description })
-                }}
-              />
-            ),
-          },
-          {
-            key: 'image',
-            header: COPY.seoImageColumn,
-            renderCell: ({ page }) => (
-              <ImageSelector
-                page={page}
-                entry={seo[page]}
-                imageChoices={imageChoices}
-                onChange={(ogMediaId) => {
-                  change(page, { ogMediaId })
-                }}
-              />
-            ),
-          },
-        ]}
-      />
+      <Table dividers="none">
+        <TableHeader>
+          <TableRow isHeaderRow>
+            <TableHeaderCell scope="col">{COPY.seoPageColumn}</TableHeaderCell>
+            <TableHeaderCell scope="col">{COPY.seoTitleColumn}</TableHeaderCell>
+            <TableHeaderCell scope="col">
+              {COPY.seoDescriptionColumn}
+            </TableHeaderCell>
+            <TableHeaderCell scope="col">{COPY.seoImageColumn}</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {SEO_PAGES.map((page) => (
+            <SeoRow
+              key={page}
+              page={page}
+              entry={seo[page]}
+              builtInTitle={builtIn[page].title}
+              advised={limits.advisedDescription}
+              imageName={toImageName(seo[page].ogMediaId, imageChoices)}
+              onEdit={() => {
+                setEditing(page)
+              }}
+            />
+          ))}
+        </TableBody>
+      </Table>
+      {editing === null ? null : (
+        <SeoDialog
+          page={editing}
+          localeName={localeName}
+          entry={seo[editing]}
+          limits={limits}
+          imageChoices={imageChoices}
+          renderAssistant={renderAssistant}
+          onChange={(edit) => {
+            onChange({ ...seo, [editing]: { ...seo[editing], ...edit } })
+          }}
+          onClose={() => {
+            setEditing(null)
+          }}
+        />
+      )}
     </CmsCard>
   )
 }

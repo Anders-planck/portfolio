@@ -108,9 +108,15 @@ export function toSitemapXml(
  * The robots file: crawlers may read the site on the production host and
  * are kept out of the CMS; anywhere else nothing is indexed.
  */
-export function toRobotsTxt(siteOrigin: SiteOrigin): string {
+export function toRobotsTxt(
+  siteOrigin: SiteOrigin,
+  { hasSitemap }: { hasSitemap: boolean },
+): string {
   if (!siteOrigin.isIndexable) {
     return 'User-agent: *\nDisallow: /\n'
   }
-  return `User-agent: *\nDisallow: /cms\nAllow: /\n\nSitemap: ${siteOrigin.canonicalOrigin}/sitemap.xml\n`
+  const sitemap = hasSitemap
+    ? `\nSitemap: ${siteOrigin.canonicalOrigin}/sitemap.xml\n`
+    : ''
+  return `User-agent: *\nDisallow: /cms\nAllow: /\n${sitemap}`
 }

@@ -22,31 +22,27 @@ function renderLanguages() {
   return onChange
 }
 
-const languageSwitch = (name: string) => screen.getByRole('switch', { name })
+const languageToken = (name: string) =>
+  screen.getByRole('button', { name: new RegExp(`^${name.toUpperCase()}$`) })
 
-function isOn(name: string) {
-  const control = languageSwitch(name)
-  return control instanceof HTMLInputElement && control.checked
-}
-
-test('Italian is the main language and has no switch', () => {
+test('Italian is the main language and cannot be switched off', () => {
   renderLanguages()
 
   expect(screen.getByText('IT · principale')).toBeDefined()
-  expect(screen.getAllByRole('switch')).toHaveLength(4)
+  expect(screen.queryByRole('button', { name: /IT/ })).toBeNull()
 })
 
-test('each optional language shows whether it is on', () => {
+test('each optional language says whether it is on', () => {
   renderLanguages()
 
-  expect(isOn('English attiva')).toBe(true)
-  expect(isOn('Français attiva')).toBe(false)
+  expect(languageToken('en').getAttribute('aria-pressed')).toBe('true')
+  expect(languageToken('fr').getAttribute('aria-pressed')).toBe('false')
 })
 
 test('turning a language on hands over every language with it on', () => {
   const onChange = renderLanguages()
 
-  fireEvent.click(languageSwitch('Français attiva'))
+  fireEvent.click(languageToken('fr'))
 
   expect(onChange).toHaveBeenCalledWith({ en: true, fr: true, de: false })
 })
@@ -54,7 +50,7 @@ test('turning a language on hands over every language with it on', () => {
 test('turning a language off leaves the others as they are', () => {
   const onChange = renderLanguages()
 
-  fireEvent.click(languageSwitch('English attiva'))
+  fireEvent.click(languageToken('en'))
 
   expect(onChange).toHaveBeenCalledWith({ en: false, fr: false, de: false })
 })
@@ -70,7 +66,11 @@ test('the page-keeping switch hands its new value over', () => {
     />,
   )
 
-  fireEvent.click(languageSwitch('Cambiando lingua resta sulla stessa pagina'))
+  fireEvent.click(
+    screen.getByRole('switch', {
+      name: 'Cambiando lingua resta sulla stessa pagina',
+    }),
+  )
 
-  expect(onKeepsPageChange).toHaveBeenCalledWith(false)
+  expect(onKeepsPageChange).toHaveBeenCalledWith(false, expect.anything())
 })

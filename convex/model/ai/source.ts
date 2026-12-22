@@ -22,6 +22,26 @@ const SEO_FIELD_OF_MODE: Partial<Record<AiMode, string>> = {
   'seo-description': 'seoDescription',
 }
 
+/** A page's SEO text in the site settings: `seo.notes.description`. */
+const SITE_SEO_FIELD = /^seo\.(\w+)\.(title|description)$/
+
+/** The page and text a site settings field names, or null. */
+export function toSiteSeoField(field: string) {
+  const [, page, part] = SITE_SEO_FIELD.exec(field) ?? []
+  return page === undefined || part === undefined ? null : { page, part }
+}
+
+/** A document's own SEO field, or a page's in the site settings. */
+function isSeoFieldOf(
+  mode: 'seo-title' | 'seo-description',
+  field: string,
+): boolean {
+  return (
+    field === SEO_FIELD_OF_MODE[mode] ||
+    mode === `seo-${toSiteSeoField(field)?.part ?? ''}`
+  )
+}
+
 export function isModeAllowedAt(mode: AiMode, target: ModeTarget): boolean {
   if (target.kind === 'media-alt') {
     return mode === 'alt-text'
@@ -33,7 +53,7 @@ export function isModeAllowedAt(mode: AiMode, target: ModeTarget): boolean {
       return target.locale !== 'it'
     case 'seo-title':
     case 'seo-description':
-      return target.field === SEO_FIELD_OF_MODE[mode]
+      return isSeoFieldOf(mode, target.field)
     case 'title':
       return target.field === 'title'
     case 'rewrite':

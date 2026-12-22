@@ -2,6 +2,7 @@ import { ConvexHttpClient } from 'convex/browser'
 
 import { api } from '../../../convex/_generated/api'
 import { readConvexUrl, readSiteOriginSetting } from '../../shared/config/env'
+import { DEFAULT_LOCALE } from '../../shared/i18n/locale'
 import { toSiteOrigin } from './site-origin'
 import { toRobotsTxt, toSitemapXml } from './to-sitemap-xml'
 
@@ -13,12 +14,21 @@ export function readOrigin(request: Request) {
   })
 }
 
+/** Whether the owner keeps the sitemap on (Navigazione e SEO, published). */
+async function readHasSitemap(client: ConvexHttpClient): Promise<boolean> {
+  const settings = await client.query(api.siteSettings.getPublished, {
+    locales: [DEFAULT_LOCALE],
+  })
+  return settings.isSitemapEnabled
+}
+
 /** The response of `/sitemap.xml`: read from Convex on every request, cached briefly. */
 export async function serveSitemap(request: Request): Promise<Response> {
-  const entries = await new ConvexHttpClient(readConvexUrl()).query(
-    api.sitemap.getEntries,
-    {},
-  )
+  const client = new ConvexHttpClient(readConvexUrl())
+  if (!(await readHasSitemap(client))) {
+    return new Response('Not found', { status: 404 })
+  }
+  const entries = await client.query(api.sitemap.getEntries, {})
   return new Response(toSitemapXml(entries, readOrigin(request)), {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
@@ -28,8 +38,13 @@ export async function serveSitemap(request: Request): Promise<Response> {
 }
 
 /** The response of `/robots.txt`. */
-export function serveRobots(request: Request): Response {
-  return new Response(toRobotsTxt(readOrigin(request)), {
+export async function serveRobots(request: Request): Promise<Response> {
+  const origin = readOrigin(request)
+  // A host that is not indexed closes everything: no need to ask Convex.
+  const hasSitemap =
+    origin.isIndexable &&
+    (await readHasSitemap(new ConvexHttpClient(readConvexUrl())))
+  return new Response(toRobotsTxt(origin, { hasSitemap }), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   })
 }

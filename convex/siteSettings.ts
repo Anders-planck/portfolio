@@ -7,6 +7,7 @@ import {
   SEO_ADVISED_LENGTH,
   SITE_SETTINGS_KEY,
   SITE_SETTINGS_LIMITS,
+  siteLabelsValidator,
   siteSectionValidator,
 } from './model/content/sitesettings'
 import { requireOwner } from './model/owner'
@@ -50,6 +51,9 @@ export const getPublished = query({
     menu: v.array(siteSectionValidator),
     isCvButtonVisible: v.boolean(),
     keepsPageOnLanguageSwitch: v.boolean(),
+    isSitemapEnabled: v.boolean(),
+    isPersonDataEnabled: v.boolean(),
+    labels: siteLabelsValidator,
     enabledLocales: v.array(localeValidator),
     seo: publicSeoValidator,
     /** Where a project or note has another address in a language, from its own copy. */
@@ -102,6 +106,7 @@ export const getEditorLimits = query({
     seoDescription: v.number(),
     advisedTitle: v.number(),
     advisedDescription: v.number(),
+    menuLabel: v.number(),
   }),
   handler: async (ctx) => {
     await requireOwner(ctx)
@@ -112,6 +117,7 @@ export const getEditorLimits = query({
       seoDescription: SITE_SETTINGS_LIMITS.seoDescription,
       advisedTitle: SEO_ADVISED_LENGTH.title,
       advisedDescription: SEO_ADVISED_LENGTH.description,
+      menuLabel: SITE_SETTINGS_LIMITS.menuLabel,
     }
   },
 })

@@ -1,0 +1,53 @@
+import { useAnnounce } from '@astryxdesign/core/hooks'
+import { Text } from '@astryxdesign/core/Text'
+import type { KeyboardEvent } from 'react'
+
+/** The arrows that move a row, and by how many places. */
+const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1 }
+
+/**
+ * The mockup's ⋮⋮ handle: the mouse drags it, the keyboard moves the row
+ * with the arrows (resolution 18), and each move is said aloud.
+ */
+export function ReorderHandle({
+  label,
+  index,
+  total,
+  movedMessage,
+  onMove,
+  onDragStart,
+}: {
+  label: string
+  index: number
+  total: number
+  movedMessage: (position: number) => string
+  onMove: (to: number) => void
+  onDragStart: () => void
+}) {
+  const announce = useAnnounce()
+  const move = (event: KeyboardEvent) => {
+    const to = index + (STEPS[event.key] ?? 0)
+    if (to === index) {
+      return
+    }
+    event.preventDefault()
+    if (to >= 0 && to < total) {
+      onMove(to)
+      announce(movedMessage(to + 1), 'polite')
+    }
+  }
+  return (
+    <Text
+      role="button"
+      tabIndex={0}
+      draggable
+      aria-label={label}
+      color="secondary"
+      className="cursor-grab text-lg leading-none focus-visible:outline-2 focus-visible:outline-accent"
+      onKeyDown={move}
+      onDragStart={onDragStart}
+    >
+      ⋮⋮
+    </Text>
+  )
+}

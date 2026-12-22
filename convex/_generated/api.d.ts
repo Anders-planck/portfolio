@@ -38,6 +38,7 @@ import type * as model_ai_rows from "../model/ai/rows.js";
 import type * as model_ai_runinputs from "../model/ai/runinputs.js";
 import type * as model_ai_runner from "../model/ai/runner.js";
 import type * as model_ai_settle from "../model/ai/settle.js";
+import type * as model_ai_sitepagecopy from "../model/ai/sitepagecopy.js";
 import type * as model_ai_source from "../model/ai/source.js";
 import type * as model_ai_start from "../model/ai/start.js";
 import type * as model_ai_suggestionstate from "../model/ai/suggestionstate.js";
@@ -281,6 +282,7 @@ declare const fullApi: ApiFromModules<{
   "model/ai/runinputs": typeof model_ai_runinputs;
   "model/ai/runner": typeof model_ai_runner;
   "model/ai/settle": typeof model_ai_settle;
+  "model/ai/sitepagecopy": typeof model_ai_sitepagecopy;
   "model/ai/source": typeof model_ai_source;
   "model/ai/start": typeof model_ai_start;
   "model/ai/suggestionstate": typeof model_ai_suggestionstate;

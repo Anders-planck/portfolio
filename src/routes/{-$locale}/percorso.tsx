@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { percorsoQueryOptions } from '../../entities/percorso/percorso-query-options'
 import { PercorsoPage } from '../../pages/percorso/percorso-page'
 import { toLocaleFromPathname } from '../../shared/i18n/locale'
+import { BUILT_IN_SEO } from '../../shared/i18n/to-built-in-seo'
 import { readSeo } from '../../widgets/site-shell/read-seo'
 import { toPageHead } from '../../widgets/site-shell/to-page-head'
 
@@ -14,13 +15,8 @@ export const Route = createFileRoute('/{-$locale}/percorso')({
     )
   },
   head: ({ match, matches }) =>
-    toPageHead(
-      match.pathname,
-      ({ site, percorso }) => ({
-        title: `${percorso.title} · ${site.name}`,
-        description: percorso.description,
-      }),
-      { seo: readSeo(matches, 'careerPath') },
-    ),
+    toPageHead(match.pathname, BUILT_IN_SEO.careerPath, {
+      seo: readSeo(matches, 'careerPath'),
+    }),
   component: PercorsoPage,
 })

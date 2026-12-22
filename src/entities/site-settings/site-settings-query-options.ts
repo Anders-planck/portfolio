@@ -20,6 +20,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   menu: ['projects', 'notes', 'careerPath'],
   isCvButtonVisible: true,
   keepsPageOnLanguageSwitch: true,
+  isSitemapEnabled: true,
+  isPersonDataEnabled: true,
+  labels: { projects: '', notes: '', careerPath: '', cv: '' },
   enabledLocales: ['it', 'en', 'fr', 'de'],
   seo: {
     home: EMPTY_SEO_ENTRY,

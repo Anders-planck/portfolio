@@ -13,7 +13,7 @@ import { useReveal } from '../../features/motion/use-reveal'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
-import { toVisibleSections } from './site-sections'
+import { toSectionLabel, toVisibleSections } from './site-sections'
 
 /**
  * The footer of every page: the wordmark home, the same sections as the
@@ -27,7 +27,7 @@ export function SiteFooter() {
   const revealRef = useReveal<HTMLDivElement>()
   const profile = toPublishedProfile(useQuery(profileQueryOptions(locale)).data)
   const { data: cv } = useQuery(publishedCvQueryOptions())
-  const { menu, isCvButtonVisible } = useSiteSettings()
+  const { menu, labels, isCvButtonVisible } = useSiteSettings()
 
   return (
     <LayoutFooter role="contentinfo" label={navigation.footerLabel} hasDivider>
@@ -49,12 +49,12 @@ export function SiteFooter() {
               href={toPathnameInLocale(section.path, locale)}
               color="secondary"
             >
-              {navigation[section.labelKey]}
+              {toSectionLabel(section, labels, navigation)}
             </Link>
           ))}
           {!isCvButtonVisible || cv === undefined || cv === null ? null : (
             <Link href={cv.url} color="secondary">
-              {navigation.cv}
+              {labels.cv.trim() || navigation.cv}
             </Link>
           )}
         </Stack>

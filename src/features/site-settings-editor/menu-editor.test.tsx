@@ -3,48 +3,39 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { SITE_SETTINGS_FIELDS } from '../../entities/site-settings/site-settings.fixture'
-import { MenuEditor, toMenuMovedTo } from './menu-editor'
+import { MenuEditor } from './menu-editor'
 
 afterEach(cleanup)
 
 const MENU = SITE_SETTINGS_FIELDS.menu
+const WORDS = {
+  projects: 'Lavori',
+  notes: 'Note',
+  careerPath: 'Percorso',
+  cv: 'CV · PDF',
+}
 
-function renderMenu(isCvButtonVisible = true) {
-  const onMenuChange = vi.fn()
-  const onCvButtonChange = vi.fn()
+function renderMenu() {
+  const props = {
+    onMenuChange: vi.fn(),
+    onLabelChange: vi.fn(),
+    onCvButtonChange: vi.fn(),
+  }
   render(
     <MenuEditor
       menu={MENU}
-      isCvButtonVisible={isCvButtonVisible}
-      onMenuChange={onMenuChange}
-      onCvButtonChange={onCvButtonChange}
+      labels={{ projects: '', notes: '', careerPath: '', cv: '' }}
+      builtIn={WORDS}
+      maxLabelLength={40}
+      isCvButtonVisible
+      {...props}
     />,
   )
-  return { onMenuChange, onCvButtonChange }
+  return props
 }
 
-test('moving an item to a place keeps the others in order', () => {
-  expect(
-    toMenuMovedTo(MENU, 'projects', 1).map((item) => item.section),
-  ).toEqual(['notes', 'projects', 'careerPath'])
-  expect(
-    toMenuMovedTo(MENU, 'careerPath', 0).map((item) => item.section),
-  ).toEqual(['careerPath', 'projects', 'notes'])
-})
-
-test('moving an item that is not in the menu leaves it as it is', () => {
-  expect(toMenuMovedTo(MENU, 'nowhere', 0)).toEqual(MENU)
-})
-
-test('the menu lists its items in order, each with a handle to reorder it', () => {
-  renderMenu()
-
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
-    'Menu principale',
-  )
-  expect(screen.getAllByRole('listitem')).toHaveLength(3)
-  expect(screen.getAllByRole('button', { name: /^Reorder / })).toHaveLength(3)
-})
+const rowOf = (item: string) =>
+  screen.getByLabelText(`Nome nel menu · ${item}`).closest('tr') as Element
 
 test('hiding an item keeps the rest of the menu', () => {
   const { onMenuChange } = renderMenu()
@@ -54,27 +45,42 @@ test('hiding an item keeps the rest of the menu', () => {
   )
 
   expect(onMenuChange).toHaveBeenCalledWith([
-    { section: 'projects', isVisible: false },
+    { ...MENU[0], isVisible: false },
     MENU[1],
     MENU[2],
   ])
 })
 
-test('the CV button switch reports the new state', () => {
-  const { onCvButtonChange } = renderMenu(true)
+test('the CV button switch and word are handed over', () => {
+  const { onCvButtonChange, onLabelChange } = renderMenu()
 
-  fireEvent.click(screen.getByRole('switch', { name: 'Bottone CV a destra' }))
+  fireEvent.click(
+    screen.getByRole('switch', { name: 'Mostra il bottone a destra' }),
+  )
+  fireEvent.change(screen.getByLabelText('Bottone a destra'), {
+    target: { value: 'Curriculum' },
+  })
 
-  // The switch also passes its event along: only the value counts.
-  expect(onCvButtonChange.mock.calls[0]?.[0]).toBe(false)
+  expect(onCvButtonChange).toHaveBeenCalledWith(false, expect.anything())
+  expect(onLabelChange).toHaveBeenCalledWith('cv', 'Curriculum')
 })
 
-test('a handle opens reorder mode and the arrow keys move the item', () => {
+test('an item dragged onto another row takes its place', () => {
   const { onMenuChange } = renderMenu()
-  const handle = screen.getByRole('button', { name: 'Reorder Lavori' })
 
-  fireEvent.click(handle)
-  fireEvent.keyDown(handle, { key: 'ArrowDown' })
+  fireEvent.dragStart(screen.getByRole('button', { name: /^Sposta Lavori:/ }))
+  fireEvent.drop(rowOf('Percorso'))
 
-  expect(onMenuChange).toHaveBeenCalledWith([MENU[1], MENU[0], MENU[2]])
+  expect(onMenuChange).toHaveBeenCalledWith([MENU[1], MENU[2], MENU[0]])
+})
+
+test('a drag given up moves nothing at the next drop', () => {
+  const { onMenuChange } = renderMenu()
+  const handle = screen.getByRole('button', { name: /^Sposta Lavori:/ })
+
+  fireEvent.dragStart(handle)
+  fireEvent.dragEnd(handle)
+  fireEvent.drop(rowOf('Percorso'))
+
+  expect(onMenuChange).not.toHaveBeenCalled()
 })

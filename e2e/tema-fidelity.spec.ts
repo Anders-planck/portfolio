@@ -1,8 +1,12 @@
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import {
+  toControlAreas,
+  toShellMasks,
+  writeShellDifferences,
+} from './visual/cms-shell'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
-import type { MaskedArea } from './visual/pixel-diff'
 
 /**
  * Tema e tipografia against cms-tema.dc.html, rendered in the same run and
@@ -86,89 +90,36 @@ type LiveData = Awaited<ReturnType<typeof readLiveData>>
  */
 function writeTemaDifferences(data: LiveData, scrollTop: number) {
   return async (mockup: Page) => {
-    await mockup.addStyleTag({
-      content: `.top{display:none}.side{flex:0 0 ${String(data.navWidth)}px}`,
-    })
-    const written = await mockup.evaluate(
-      ({ saveStatus, rows, badgeColor }) => {
-        const save = [...document.querySelectorAll('.head a')].filter(
-          (link) => link.textContent === 'Salva in bozza',
-        )
-        const indicator = document.createElement('span')
-        indicator.textContent = saveStatus
-        indicator.setAttribute(
-          'style',
-          'display:inline-flex;align-items:center;font-weight:500',
-        )
-        save[0]?.replaceWith(indicator)
-        const code = [...document.querySelectorAll('.card')].filter(
-          (card) => card.querySelector('h2')?.textContent === 'Codice generato',
-        )
-        code[0]?.remove()
-        const lines = [...document.querySelectorAll('.tbl tbody tr')]
-        lines.forEach((line, index) => {
-          const [title, token] = rows[index] ?? ['', '']
-          const name = line.querySelector('b')
-          const option = line.querySelector('option')
-          const swatch = line.querySelector<HTMLElement>('.sw-c')
-          const badge = line.querySelector<HTMLElement>('.badge')
-          if (name && option && swatch && badge) {
-            name.textContent = title ?? ''
-            option.textContent = token ?? ''
-            swatch.style.background =
-              token === 'accent'
-                ? 'var(--color-accent)'
-                : `var(--color-background-${token ?? ''})`
-            badge.style.color = badgeColor
-          }
-        })
-        return { save: save.length, code: code.length, rows: lines.length }
-      },
-      data,
-    )
-    expect(written).toEqual({ save: 1, code: 1, rows: data.rows.length })
+    await writeShellDifferences(mockup, data)
+    const written = await mockup.evaluate(({ rows, badgeColor }) => {
+      const code = [...document.querySelectorAll('.card')].filter(
+        (card) => card.querySelector('h2')?.textContent === 'Codice generato',
+      )
+      code[0]?.remove()
+      const lines = [...document.querySelectorAll('.tbl tbody tr')]
+      lines.forEach((line, index) => {
+        const [title, token] = rows[index] ?? ['', '']
+        const name = line.querySelector('b')
+        const option = line.querySelector('option')
+        const swatch = line.querySelector<HTMLElement>('.sw-c')
+        const badge = line.querySelector<HTMLElement>('.badge')
+        if (name && option && swatch && badge) {
+          name.textContent = title ?? ''
+          option.textContent = token ?? ''
+          swatch.style.background =
+            token === 'accent'
+              ? 'var(--color-accent)'
+              : `var(--color-background-${token ?? ''})`
+          badge.style.color = badgeColor
+        }
+      })
+      return { code: code.length, rows: lines.length }
+    }, data)
+    expect(written).toEqual({ code: 1, rows: data.rows.length })
     await mockup.evaluate((top) => {
       window.scrollTo({ top })
     }, scrollTop)
   }
-}
-
-/**
- * The shell's sidebar, and "Pubblica", which stands under the last card until
- * the shell has its top bar (mockup "Pubblica · 3"); appearance.spec.ts
- * publishes with it.
- */
-async function toMasks(page: Page, navWidth: number): Promise<MaskedArea[]> {
-  const height = page.viewportSize()?.height ?? 0
-  const publish = await page
-    .getByRole('button', { name: 'Pubblica', exact: true })
-    .boundingBox()
-  const sidebar = { left: 0, top: 0, width: navWidth, height }
-  if (publish === null || publish.y >= height) {
-    return [sidebar]
-  }
-  // Whole pixels around the button: a mask edge off the grid lets it through.
-  const left = Math.floor(publish.x) - 1
-  const top = Math.floor(publish.y) - 1
-  const width = Math.ceil(publish.width) + 3
-  return [sidebar, { left, top, width, height: Math.ceil(publish.height) + 3 }]
-}
-
-/** The box of each native control of the mockup, on whole pixels. */
-async function toNativeAreas(page: Page): Promise<MaskedArea[]> {
-  const controls = await page.locator(NATIVE_CONTROLS).all()
-  return Promise.all(
-    controls.map(async (control) => {
-      const box = await control.boundingBox()
-      if (box === null) {
-        throw new Error('a control is not on the page')
-      }
-      const left = Math.floor(box.x)
-      const top = Math.floor(box.y)
-      const width = Math.ceil(box.width) + 6
-      return { left, top, width, height: Math.ceil(box.height) + 1 }
-    }),
-  )
 }
 
 /** On the project's name: a row's centre is its selector. */
@@ -215,9 +166,9 @@ for (const frame of FRAMES) {
           }
         },
       },
-      masks: await toMasks(ownerPage, data.navWidth),
+      masks: await toShellMasks(ownerPage, data.navWidth),
       rasterized: {
-        areas: await toNativeAreas(ownerPage),
+        areas: await toControlAreas(ownerPage.locator(NATIVE_CONTROLS)),
         margin: NATIVE_MARGIN,
       },
     })

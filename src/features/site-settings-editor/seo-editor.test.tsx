@@ -1,95 +1,72 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
-  createSeoContent,
   SITE_SETTINGS_CONTENT,
   SITE_SETTINGS_LIMITS,
 } from '../../entities/site-settings/site-settings.fixture'
-import { type ImageChoices, SeoEditor } from './seo-editor'
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { SeoEditor } from './seo-editor'
+import type { BuiltInSeo } from './seo-types'
 
 afterEach(cleanup)
+runWithoutWebAnimations()
 
-const READY: ImageChoices = {
-  kind: 'ready',
-  choices: [{ mediaId: 'media-1', fileName: 'cover.png' }],
+const page = (title: string) => ({ title, description: '' })
+const BUILT_IN: BuiltInSeo = {
+  home: page('Anders Planck'),
+  projects: page('Lavori · Anders Planck'),
+  careerPath: page('Percorso · Anders Planck'),
+  notes: page('Note · Anders Planck'),
+  project: page('{title} · Anders Planck'),
+  note: page('{title} · Anders Planck'),
+  notFound: page('Pagina non trovata'),
 }
 
-function renderSeo(
-  seo = SITE_SETTINGS_CONTENT.seo,
-  imageChoices: ImageChoices = READY,
-) {
+function renderSeo() {
   const onChange = vi.fn()
   render(
     <SeoEditor
-      seo={seo}
+      seo={SITE_SETTINGS_CONTENT.seo}
+      builtIn={BUILT_IN}
+      localeName="IT"
       limits={SITE_SETTINGS_LIMITS}
-      imageChoices={imageChoices}
+      imageChoices={{ kind: 'ready', choices: [] }}
       onChange={onChange}
     />,
   )
   return onChange
 }
 
-test('every page has its own title and description inputs', () => {
+const open = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name: `SEO · ${name}` }))
+}
+
+test('a page with no title of its own shows the built-in one', () => {
   renderSeo()
 
-  expect(screen.getByLabelText('Titolo · Home')).toBeDefined()
-  expect(screen.getByLabelText('Descrizione · Nota (modello)')).toBeDefined()
-  expect(screen.getByLabelText('Titolo · 404')).toBeDefined()
+  expect(screen.getByText('Percorso · Anders Planck')).toBeDefined()
+  expect(screen.getAllByText('{titolo} · Anders Planck')).toHaveLength(2)
 })
 
-test('the counters show the length against the advised one', () => {
-  renderSeo(
-    createSeoContent({
-      home: { title: 'Ciao', description: '', ogMediaId: null },
-    }).seo,
-  )
-
-  expect(screen.getByText('4/70')).toBeDefined()
-  expect(screen.getAllByText('0/155').length).toBeGreaterThan(0)
-})
-
-test('typing a title hands over the whole SEO with only that page changed', () => {
+test('typing in a row hands the whole SEO with only that page changed', () => {
   const onChange = renderSeo()
 
-  fireEvent.change(screen.getByLabelText('Titolo · Lavori'), {
-    target: { value: 'I miei lavori' },
-  })
+  open('Home')
+  fireEvent.change(
+    within(screen.getByRole('dialog')).getByLabelText('Titolo · Home'),
+    { target: { value: 'Ciao' } },
+  )
 
   expect(onChange).toHaveBeenCalledWith({
     ...SITE_SETTINGS_CONTENT.seo,
-    projects: { title: 'I miei lavori', description: '', ogMediaId: null },
+    home: { ...SITE_SETTINGS_CONTENT.seo.home, title: 'Ciao' },
   })
-})
-
-test('typing a description keeps the title of the page', () => {
-  const onChange = renderSeo(
-    createSeoContent({
-      home: { title: 'Ciao', description: '', ogMediaId: null },
-    }).seo,
-  )
-
-  fireEvent.change(screen.getByLabelText('Descrizione · Home'), {
-    target: { value: 'Portfolio' },
-  })
-
-  expect(onChange).toHaveBeenCalledWith(
-    expect.objectContaining({
-      home: { title: 'Ciao', description: 'Portfolio', ogMediaId: null },
-    }),
-  )
-})
-
-test('while Media loads the image choices wait', () => {
-  renderSeo(SITE_SETTINGS_CONTENT.seo, { kind: 'loading' })
-
-  expect(screen.getAllByText('Caricamento di Media…').length).toBeGreaterThan(0)
-})
-
-test('with Media ready the images can be chosen', () => {
-  renderSeo()
-
-  expect(screen.getAllByText('Nessuna immagine').length).toBeGreaterThan(0)
 })

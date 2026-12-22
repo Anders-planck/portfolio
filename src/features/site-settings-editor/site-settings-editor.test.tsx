@@ -1,11 +1,5 @@
 // @vitest-environment happy-dom
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -13,9 +7,31 @@ import {
   SITE_SETTINGS_FIELDS,
   SITE_SETTINGS_LIMITS,
 } from '../../entities/site-settings/site-settings.fixture'
+import type { SiteSettingsEdit } from '../../entities/site-settings/site-settings-draft'
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { SiteSettingsEditor } from './site-settings-editor'
 
 afterEach(cleanup)
+runWithoutWebAnimations()
+
+const page = { title: 'Anders Planck', description: '' }
+const BUILT_IN = {
+  labels: {
+    projects: 'Lavori',
+    notes: 'Note',
+    careerPath: 'Percorso',
+    cv: 'CV · PDF',
+  },
+  seo: {
+    home: page,
+    projects: page,
+    careerPath: page,
+    notes: page,
+    project: page,
+    note: page,
+    notFound: page,
+  },
+}
 
 function renderEditor() {
   const onEdit = vi.fn()
@@ -23,6 +39,8 @@ function renderEditor() {
     <SiteSettingsEditor
       initialFields={SITE_SETTINGS_FIELDS}
       initialContent={SITE_SETTINGS_CONTENT}
+      builtIn={BUILT_IN}
+      localeName="IT"
       limits={SITE_SETTINGS_LIMITS}
       imageChoices={{ kind: 'ready', choices: [] }}
       onEdit={onEdit}
@@ -31,7 +49,7 @@ function renderEditor() {
   return onEdit
 }
 
-test('the editor shows its four sections', () => {
+test('the editor shows its five sections', () => {
   renderEditor()
 
   const titles = screen
@@ -42,18 +60,21 @@ test('the editor shows its four sections', () => {
     'SEO per pagina',
     'Lingue',
     'Indirizzi cambiati',
+    'Indicizzazione',
   ])
 })
 
-function moveDown(handle: HTMLElement) {
-  fireEvent.click(handle)
-  fireEvent.keyDown(handle, { key: 'ArrowDown' })
+const handle = (item: string) =>
+  screen.getByRole('button', { name: new RegExp(`^Sposta ${item}:`) })
+
+function moveDown(element: HTMLElement) {
+  fireEvent.keyDown(element, { key: 'ArrowDown' })
 }
 
 test('moving a menu item hands only the menu to the autosave', () => {
   const onEdit = renderEditor()
 
-  moveDown(screen.getByRole('button', { name: 'Reorder Lavori' }))
+  moveDown(handle('Lavori'))
 
   expect(onEdit).toHaveBeenCalledWith({
     fields: {
@@ -66,22 +87,32 @@ test('moving a menu item hands only the menu to the autosave', () => {
   })
 })
 
-test('the menu shows the new order after a move', async () => {
+test('the menu shows the new order after a move', () => {
   renderEditor()
 
-  moveDown(screen.getByRole('button', { name: 'Reorder Lavori' }))
+  moveDown(handle('Lavori'))
 
-  await waitFor(() => {
-    const handles = screen.getAllByRole('button', { name: /^Reorder / })
-    expect(handles[1]).toBe(
-      screen.getByRole('button', { name: 'Reorder Lavori' }),
-    )
-  })
+  expect(handle('Lavori').getAttribute('aria-label')).toContain('2 di 3')
+})
+
+test('a renamed menu item is saved for the language, the built-in is not', () => {
+  const onEdit = renderEditor()
+  const input = screen.getByLabelText('Nome nel menu · Lavori')
+
+  fireEvent.change(input, { target: { value: 'Progetti' } })
+  fireEvent.change(input, { target: { value: 'Lavori' } })
+
+  expect(
+    onEdit.mock.calls.map(
+      ([edit]) => (edit as SiteSettingsEdit).content?.labels?.projects,
+    ),
+  ).toEqual(['Progetti', ''])
 })
 
 test('typing a SEO title hands the SEO content to the autosave', () => {
   const onEdit = renderEditor()
 
+  fireEvent.click(screen.getByRole('button', { name: 'SEO · Home' }))
   fireEvent.change(screen.getByLabelText('Titolo · Home'), {
     target: { value: 'Ciao' },
   })
@@ -90,19 +121,10 @@ test('typing a SEO title hands the SEO content to the autosave', () => {
     content: {
       seo: {
         ...SITE_SETTINGS_CONTENT.seo,
-        home: { title: 'Ciao', description: '', ogMediaId: null },
+        home: { ...SITE_SETTINGS_CONTENT.seo.home, title: 'Ciao' },
       },
     },
   })
-})
-
-test('the SEO input keeps what was typed', () => {
-  renderEditor()
-
-  fireEvent.change(screen.getByLabelText('Titolo · Home'), {
-    target: { value: 'Ciao' },
-  })
-
   expect(screen.getByLabelText<HTMLInputElement>('Titolo · Home').value).toBe(
     'Ciao',
   )
@@ -111,11 +133,22 @@ test('the SEO input keeps what was typed', () => {
 test('turning on a language hands the whole locales to the autosave', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('switch', { name: 'Français attiva' }))
+  fireEvent.click(screen.getByRole('button', { name: 'FR' }))
 
   expect(onEdit).toHaveBeenCalledWith({
     fields: { locales: { en: true, fr: true, de: false } },
   })
+})
+
+test.each([
+  ['Sitemap automatica', { isSitemapEnabled: false }],
+  ['Dati strutturati «Person» nella home', { isPersonDataEnabled: false }],
+])('switching off “%s” hands it to the autosave', (name, fields) => {
+  const onEdit = renderEditor()
+
+  fireEvent.click(screen.getByRole('switch', { name }))
+
+  expect(onEdit).toHaveBeenCalledWith({ fields })
 })
 
 test('adding a redirect hands it to the autosave', () => {

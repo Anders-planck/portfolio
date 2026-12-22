@@ -9,17 +9,21 @@ import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
 import {
   type EditableSiteSettingsDraft,
+  type SeoPageKey,
   SITE_SETTINGS_DOCUMENT,
   siteSettingsDraftQueryOptions,
   type SiteSettingsLimits,
   siteSettingsLimitsQueryOptions,
   toDraftEditFromSiteSettingsEdit,
 } from '../../entities/site-settings/site-settings-draft'
-import type { ImageChoices } from '../../features/site-settings-editor/seo-editor'
+import { AiAssist } from '../../features/ai-assist/ai-assist'
+import type { ImageChoices } from '../../features/site-settings-editor/seo-types'
 import { SiteSettingsEditor } from '../../features/site-settings-editor/site-settings-editor'
 import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
+import { BUILT_IN_SEO } from '../../shared/i18n/to-built-in-seo'
+import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
@@ -38,6 +42,25 @@ function useImageChoices(): ImageChoices {
     choices: library.data.media
       .filter((entry) => entry.kind === 'image')
       .map(({ mediaId, fileName }) => ({ mediaId, fileName })),
+  }
+}
+
+/** What the site says in `locale` where the owner writes nothing. */
+function toBuiltInCopy(locale: Locale) {
+  const messages = toMessagesFromLocale(locale)
+  const { work, notes, careerPath, cv } = messages.navigation
+  const toSeo = (page: SeoPageKey) => BUILT_IN_SEO[page](messages)
+  return {
+    labels: { projects: work, notes, careerPath, cv },
+    seo: {
+      home: toSeo('home'),
+      projects: toSeo('projects'),
+      careerPath: toSeo('careerPath'),
+      notes: toSeo('notes'),
+      project: toSeo('project'),
+      note: toSeo('note'),
+      notFound: toSeo('notFound'),
+    },
   }
 }
 
@@ -105,8 +128,25 @@ function SiteSettingsWorkspace({
       <SiteSettingsEditor
         initialFields={draft.fields}
         initialContent={draft.content}
+        builtIn={toBuiltInCopy(locale)}
+        localeName={locale.toUpperCase()}
         limits={limits}
         imageChoices={imageChoices}
+        renderAssistant={({ page, part, currentText, onApply }) => (
+          <AiAssist
+            target={{
+              kind: 'field',
+              ...SITE_SETTINGS_DOCUMENT,
+              field: `seo.${page}.${part}`,
+              locale,
+            }}
+            modes={[`seo-${part}`]}
+            currentText={currentText}
+            onApply={onApply}
+            hint={COPY.aiHint}
+            modeLabels={COPY.aiModes}
+          />
+        )}
         onEdit={queueEdit}
       />
       <DraftToolbar

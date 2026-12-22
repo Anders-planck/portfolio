@@ -220,7 +220,8 @@ export const cmsTheme = {
     "--cms-split-columns": "minmax(0, 1.6fr) minmax(0, 1fr)",
     "--cms-scale-columns": "4rem 6rem minmax(0, 1fr)",
     "--cms-sample-leading": "1.1",
-    "--cms-magnet-columns": "repeat(auto-fit, minmax(6.5rem, 1fr))"
+    "--cms-magnet-columns": "repeat(auto-fit, minmax(6.5rem, 1fr))",
+    "--cms-assist-orb": "radial-gradient(circle at 35% 30%, #b9d7ff 0%, #6d9cfe 45%, #1b1b1b 100%)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"

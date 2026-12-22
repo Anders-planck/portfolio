@@ -3,16 +3,20 @@ import {
   EMPTY_SITE_SETTINGS_FIELDS,
   type SeoEntry,
   type SeoPage,
+  type SiteSettingsContentFields,
   type SiteSettingsFields,
 } from './sitesettings'
 import type { SnapshotOf } from './snapshot'
 
-type SeoOfLocale = Partial<Record<SeoPage, Partial<SeoEntry>>>
+type SeoOfLocale = Partial<Record<SeoPage, Partial<SeoEntry>>> & {
+  labels?: SiteSettingsContentFields['labels']
+}
 type SeoByLocale = Partial<Record<'it' | 'en' | 'fr' | 'de', SeoOfLocale>>
 
 function toRecord(locale: 'it' | 'en' | 'fr' | 'de', entries: SeoOfLocale) {
   return {
     locale,
+    ...(entries.labels && { labels: entries.labels }),
     seo: {
       home: { ...EMPTY_SEO_ENTRY, ...entries.home },
       projects: { ...EMPTY_SEO_ENTRY, ...entries.projects },

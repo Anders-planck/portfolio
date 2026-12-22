@@ -16,7 +16,7 @@ async function expectNoAxeViolations(page: Page) {
 async function writeNote(page: Page, title: string, slug: string) {
   await page.goto('/cms/note')
   await page.getByRole('button', { name: 'Nuova nota' }).click()
-  await page.getByLabel('Titolo').fill(title)
+  await page.getByLabel('Titolo', { exact: true }).fill(title)
   await page
     .getByLabel('Testo in Markdown')
     .fill('Una prova della pubblicazione.')
@@ -39,7 +39,7 @@ test('the owner edits, previews, publishes, reads the history and takes the site
   await ownerPage.goto('/cms/pagine')
   await ownerPage
     .getByRole('region', { name: '04 · Percorso' })
-    .getByLabel('Titolo')
+    .getByLabel('Titolo', { exact: true })
     .fill(chapterTitle)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),

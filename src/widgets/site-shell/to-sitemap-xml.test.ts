@@ -56,12 +56,20 @@ describe('sitemap', () => {
 
 describe('robots', () => {
   test('production lets crawlers in, except the CMS, and names the sitemap', () => {
-    expect(toRobotsTxt(PRODUCTION)).toBe(
+    expect(toRobotsTxt(PRODUCTION, { hasSitemap: true })).toBe(
       'User-agent: *\nDisallow: /cms\nAllow: /\n\nSitemap: https://example.test/sitemap.xml\n',
     )
   })
 
   test('anywhere else nothing is indexed', () => {
-    expect(toRobotsTxt(PREVIEW)).toBe('User-agent: *\nDisallow: /\n')
+    expect(toRobotsTxt(PREVIEW, { hasSitemap: true })).toBe(
+      'User-agent: *\nDisallow: /\n',
+    )
+  })
+
+  test('with the sitemap switched off robots does not name it', () => {
+    expect(toRobotsTxt(PRODUCTION, { hasSitemap: false })).toBe(
+      'User-agent: *\nDisallow: /cms\nAllow: /\n',
+    )
   })
 })

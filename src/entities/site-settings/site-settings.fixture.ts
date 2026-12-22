@@ -15,6 +15,8 @@ export const SITE_SETTINGS_FIELDS: SiteSettingsFields = {
   ],
   isCvButtonVisible: true,
   keepsPageOnLanguageSwitch: true,
+  isSitemapEnabled: true,
+  isPersonDataEnabled: true,
   locales: { en: true, fr: false, de: false },
   redirects: [],
 }
@@ -24,6 +26,7 @@ export function createSeoContent(
   change: Partial<SiteSettingsContent['seo']> = {},
 ): SiteSettingsContent {
   return {
+    labels: { projects: '', notes: '', careerPath: '', cv: '' },
     seo: {
       home: EMPTY_SEO,
       projects: EMPTY_SEO,
@@ -46,4 +49,5 @@ export const SITE_SETTINGS_LIMITS: SiteSettingsLimits = {
   seoDescription: 400,
   advisedTitle: 70,
   advisedDescription: 155,
+  menuLabel: 40,
 }
