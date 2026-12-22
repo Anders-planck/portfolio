@@ -1,6 +1,6 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { RefObject } from 'react'
+import type { ComponentProps, RefObject } from 'react'
 
 import { Block } from '../../features/block/block'
 import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
@@ -92,6 +92,31 @@ function StageHint({ chapterHint }: { chapterHint: string | undefined }) {
     <Text size="sm" color="secondary" className="whitespace-nowrap">
       {chapterHint ?? immersive.stageHint}
     </Text>
+  )
+}
+
+/** What frames the scene where it is immersive: the index and the bar. */
+function StageFrame({
+  chapters,
+  activeChapterIndex,
+  onGoToChapter,
+  hasHint,
+  hasSlabHint,
+}: ComponentProps<typeof ChapterIndex> &
+  ComponentProps<typeof StageProgressBar>) {
+  return (
+    <>
+      <Stack className="hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2">
+        <ChapterIndex
+          chapters={chapters}
+          activeChapterIndex={activeChapterIndex}
+          onGoToChapter={onGoToChapter}
+        />
+      </Stack>
+      <Stack className="hidden immersive:contents">
+        <StageProgressBar hasHint={hasHint} hasSlabHint={hasSlabHint} />
+      </Stack>
+    </>
   )
 }
 
@@ -198,19 +223,13 @@ export function StageScene({
             </Stack>
           </Stack>
         </Stack>
-        <Stack className="hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2">
-          <ChapterIndex
-            chapters={chapters}
-            activeChapterIndex={activeChapterIndex}
-            onGoToChapter={onGoToChapter}
-          />
-        </Stack>
-        <Stack className="hidden immersive:contents">
-          <StageProgressBar
-            hasHint={isOpening && !isPage}
-            hasSlabHint={arrangement === 'gallery'}
-          />
-        </Stack>
+        <StageFrame
+          chapters={chapters}
+          activeChapterIndex={activeChapterIndex}
+          onGoToChapter={onGoToChapter}
+          hasHint={isOpening && !isPage}
+          hasSlabHint={arrangement === 'gallery'}
+        />
       </Stack>
     </Stack>
   )

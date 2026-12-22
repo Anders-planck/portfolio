@@ -165,10 +165,7 @@ export function Block({
     setLayerElement,
     setFaceElement,
     setCapElement,
-  } = useBlockDrive(scene, settings, {
-    stageRef,
-    activeLayerIndex: layers?.activeIndex,
-  })
+  } = useBlockDrive(scene, settings, { stageRef, layers })
   const isGallery = isDriven && arrangement === 'gallery'
   const groupProps = toGroupProps({
     isDriven,

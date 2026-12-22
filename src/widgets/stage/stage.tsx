@@ -32,6 +32,10 @@ const PHONE_BLOCK_CLASSES = {
   none: { scene: 'max-lg:hidden', gap: 'max-lg:gap-0', isBlockBare: false },
 } as const
 
+function toDefaultSettings(isPage: boolean): BlockSettings {
+  return isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS
+}
+
 /**
  * The Stage of an immersive page: its chapters (all in the DOM, with
  * anchors and headings) and the Block. Window scroll, never an inner
@@ -50,7 +54,7 @@ export function Stage({
   isPage = false,
   hasCentredColumn = false,
   layers,
-  blockSettings = isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS,
+  blockSettings = toDefaultSettings(isPage),
   phoneBlock = 'first',
 }: {
   /**

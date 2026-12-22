@@ -3,6 +3,7 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import type { BlockArrangement } from './block-pose'
 import type { BlockSettings } from './block-settings'
 import { type BlockDrive, driveBlock } from './drive-block'
+import type { BlockLayers } from './layer-stack'
 import type { PosedChapter } from './to-scene-frame'
 import { useBlockElements } from './use-block-elements'
 
@@ -30,12 +31,13 @@ export function useBlockDrive(
   settings: BlockSettings,
   {
     stageRef,
-    activeLayerIndex,
+    layers,
   }: {
     stageRef: RefObject<HTMLElement | null>
-    activeLayerIndex: number | undefined
+    layers: BlockLayers | undefined
   },
 ) {
+  const activeLayerIndex = layers?.activeIndex
   const {
     dragAreaRef,
     blockRef,
