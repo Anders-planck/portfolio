@@ -77,6 +77,7 @@ export const PROJECTS: readonly ProjectDifferences[] = [
       ['[Una riga tua sul bisogno del cliente.]', ''],
       ["'Next 16'", "'Next'"],
       ['next-auth v5', 'next-auth'],
+      // The commit hash has no source (ADR 0004).
       [' (commit b496ec2)', ''],
     ],
   },
@@ -117,6 +118,7 @@ export const PROJECTS: readonly ProjectDifferences[] = [
     edits: [
       ['In sviluppo · progetto mio', 'Progetto mio'],
       ['dal 31 ott 2026 · repo privato', 'da ott 2026 · repo privato'],
+      // PR #104 and its 112 lines have no source (ADR 0004).
       [
         'Caso: PR #104, tre buchi trovati dopo il merge e chiusi con 112 righe di test.',
         'Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.',
@@ -129,6 +131,7 @@ export const PROJECTS: readonly ProjectDifferences[] = [
     edits: [
       ['Specifica e design', 'Progetto mio'],
       [', al 23 nov 2026.', '.'],
+      // The count of screens has no source (ADR 0004).
       ['oltre 300 schermate', 'schermate di design'],
     ],
   },
