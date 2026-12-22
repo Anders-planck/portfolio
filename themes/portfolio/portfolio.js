@@ -415,7 +415,7 @@ export const portfolioTheme = {
         "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
       },
       "size:sm": {
-        "height": "2.24rem",
+        "height": "2.2rem",
         "fontSize": "var(--font-size-sm)",
         "fontWeight": "600",
         "paddingInline": "var(--spacing-4)",

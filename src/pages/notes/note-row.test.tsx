@@ -23,6 +23,7 @@ test('a row links the note by its title and shows date, state and topic', async 
       meta="AI · 7 min"
       status="Pubblicata"
       cursorLabel="Leggi"
+      entranceIndex={0}
     />,
     '/note',
   )

@@ -328,13 +328,6 @@
       "when": "size:lg"
     },
     {
-      "thing": "height",
-      "value": "2.24rem",
-      "source": "property",
-      "on": "segmented-control-item",
-      "when": "size:sm"
-    },
-    {
       "thing": "font-size",
       "value": "var(--font-size-sm)",
       "source": "property",
@@ -414,6 +407,13 @@
       "on": "segmented-control-item",
       "when": "size:sm",
       "state": "selected"
+    },
+    {
+      "thing": "height",
+      "value": "2.2rem",
+      "source": "property",
+      "on": "segmented-control-item",
+      "when": "size:sm"
     }
   ],
   "lifted": []

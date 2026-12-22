@@ -523,7 +523,7 @@
   }
 
   .astryx-segmented-control-item[data-size="sm"] {
-    height: 2.24rem;
+    height: 2.2rem;
     font-size: var(--font-size-sm);
     font-weight: 600;
     padding-inline: var(--spacing-4);

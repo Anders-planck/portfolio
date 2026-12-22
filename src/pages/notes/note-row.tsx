@@ -5,6 +5,18 @@ import { Text } from '@astryxdesign/core/Text'
 import { NoteRuns } from '../../entities/note/note-runs'
 import type { NoteListEntry } from './to-note-list-entries'
 
+/** The rows come in one after another, the eighth and on together (mockup). */
+const ENTRANCE_DELAYS = [
+  'entrance-delay-0',
+  'entrance-delay-60',
+  'entrance-delay-120',
+  'entrance-delay-180',
+  'entrance-delay-240',
+  'entrance-delay-300',
+  'entrance-delay-360',
+  'entrance-delay-420',
+]
+
 /**
  * One published note as a ruled row (mockup Note): its date, its title and
  * summary as the link, then its state, topic and reading time.
@@ -16,6 +28,7 @@ export function NoteRow({
   meta,
   status,
   cursorLabel,
+  entranceIndex,
 }: {
   entry: NoteListEntry
   href: string
@@ -23,11 +36,14 @@ export function NoteRow({
   meta: string
   status: string
   cursorLabel: string
+  /** Its place in the list: when it comes in. */
+  entranceIndex: number
 }) {
+  const delay = ENTRANCE_DELAYS[entranceIndex] ?? ENTRANCE_DELAYS.at(-1)
   return (
     <Stack
       as="li"
-      className="grid grid-cols-1 items-baseline gap-6 border-b border-border px-3 py-6 transition-colors hover:bg-overlay-hover lg:grid-cols-[9rem_minmax(0,1fr)_7rem]"
+      className={`grid grid-cols-1 items-baseline gap-6 border-b border-border px-3 py-6 transition-colors hover:bg-overlay-hover motion-safe:animate-stagger lg:grid-cols-[9rem_minmax(0,1fr)_7rem] ${delay ?? ''}`}
     >
       <Text type="code" size="sm" color="secondary">
         {date}
@@ -36,10 +52,10 @@ export function NoteRow({
         href={href}
         color="inherit"
         data-cursor={cursorLabel}
-        className="no-underline"
+        className="no-underline hover:text-secondary"
       >
         <Stack gap={1}>
-          <Text size="xl" weight="bold" className="leading-tight">
+          <Text size="xl" weight="bold" className="leading-row-title">
             <NoteRuns runs={entry.title} />
           </Text>
           <Text color="secondary">

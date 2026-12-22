@@ -46,9 +46,13 @@ export function NotesPage() {
   const formatCount = (count: number) => formatNoteCount(count, locale)
 
   return (
-    <Stack gap={8} className="mx-auto w-full max-w-272 px-8 pt-10 pb-12">
+    <Stack gap={8} className="mx-auto w-full max-w-272 px-8 pt-9 pb-12">
       <Stack gap={3}>
-        <Heading level={1} type="display-2" className="font-extrabold">
+        <Heading
+          level={1}
+          type="display-2"
+          className="font-extrabold motion-safe:animate-hero-rise"
+        >
           {notes.title}
         </Heading>
         <Text
@@ -64,8 +68,10 @@ export function NotesPage() {
       {entries.length === 0 ? (
         <EmptyState title={noteListCopy.emptyTitle} headingLevel={2} />
       ) : (
-        <Stack gap={6}>
+        <Stack gap={8}>
           <SegmentedControl
+            size="sm"
+            className="self-start"
             label={noteListCopy.topicFilterLabel}
             value={topic}
             onChange={(value) => {
@@ -98,8 +104,9 @@ export function NotesPage() {
               gap={0}
               className="list-none border-t border-border p-0"
             >
-              {shown.map((entry) => (
+              {shown.map((entry, entryIndex) => (
                 <NoteRow
+                  entranceIndex={entryIndex}
                   key={entry.slug}
                   entry={entry}
                   href={toPathnameInLocale(`/note/${entry.slug}`, locale)}
