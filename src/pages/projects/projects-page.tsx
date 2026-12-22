@@ -55,7 +55,10 @@ export function ProjectsPage() {
   )
 
   const header = (
-    <Stack gap={5} className="md:flex-row md:items-end md:justify-between">
+    <Stack
+      gap={4}
+      className="max-lg:gap-5 md:flex-row md:items-end md:justify-between"
+    >
       <Stack gap={0}>
         <Heading level={1} type="display-1" className="font-extrabold">
           <Text type="inherit" className="line-clip">
@@ -89,7 +92,7 @@ export function ProjectsPage() {
           <SegmentedControl
             label={copy.filterLabel}
             size="lg"
-            className="w-max max-w-none gap-1 p-0.75 motion-safe:animate-fade entrance-delay-200 max-lg:*:min-h-11 immersive:gap-0.5 immersive:p-0.5"
+            className="w-max max-w-none motion-safe:animate-fade entrance-delay-200 max-lg:gap-1 max-lg:p-0.75 max-lg:*:min-h-11"
             value={activeGroup}
             onChange={(value) => {
               setGroup(groups.find((entry) => entry === value) ?? 'all')

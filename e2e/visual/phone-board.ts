@@ -97,3 +97,12 @@ export async function expectToOverlayBoard({
     masks: [],
   })
 }
+
+/** Opens a header menu by touch, once the page has hydrated. */
+export async function openFromHeader(page: Page, name: string) {
+  const trigger = page.getByRole('banner').getByRole('button', { name })
+  await expect(async () => {
+    await trigger.click({ timeout: 500 })
+    await expect(page.getByRole('menu')).toBeVisible({ timeout: 500 })
+  }).toPass()
+}

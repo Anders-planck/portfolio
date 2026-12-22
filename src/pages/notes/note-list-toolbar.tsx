@@ -39,32 +39,36 @@ export function NoteListToolbar({
       align="center"
       wrap="wrap"
     >
-      <SegmentedControl
-        size="sm"
-        label={noteListCopy.topicFilterLabel}
-        value={topic}
-        onChange={(value) => {
-          onTopicChange(toTopicFilter(value, counts))
-        }}
-      >
-        <SegmentedControlItem
-          value={ALL_TOPICS}
-          label={noteListCopy.topicOption(
-            noteListCopy.allTopics,
-            formatCount(noteCount),
-          )}
-        />
-        {[...counts].map(([noteTopic, count]) => (
+      {/* Under 1024px (mobile board) the topics scroll to the screen's edges. */}
+      <Stack className="max-w-full overflow-x-auto max-lg:-mx-4 max-lg:max-w-none max-lg:px-4">
+        <SegmentedControl
+          className="w-max max-w-none max-lg:p-0.5 max-lg:*:min-h-11 max-lg:*:px-4"
+          size="sm"
+          label={noteListCopy.topicFilterLabel}
+          value={topic}
+          onChange={(value) => {
+            onTopicChange(toTopicFilter(value, counts))
+          }}
+        >
           <SegmentedControlItem
-            key={noteTopic}
-            value={noteTopic}
+            value={ALL_TOPICS}
             label={noteListCopy.topicOption(
-              notes.topics[noteTopic],
-              formatCount(count),
+              noteListCopy.allTopics,
+              formatCount(noteCount),
             )}
           />
-        ))}
-      </SegmentedControl>
+          {[...counts].map(([noteTopic, count]) => (
+            <SegmentedControlItem
+              key={noteTopic}
+              value={noteTopic}
+              label={noteListCopy.topicOption(
+                notes.topics[noteTopic],
+                formatCount(count),
+              )}
+            />
+          ))}
+        </SegmentedControl>
+      </Stack>
       {/* A plain anchor: the feed is a file, not a page of the router. */}
       <Link
         as="a"
@@ -72,6 +76,7 @@ export function NoteListToolbar({
         type="supporting"
         color="secondary"
         hasUnderline
+        className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center"
       >
         {noteListCopy.feedLink}
       </Link>

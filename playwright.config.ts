@@ -66,6 +66,14 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       dependencies: ['seed-content'],
     },
     {
+      // The phone boards that show the CV: after its upload, before the specs
+      // that rewrite Home.
+      name: 'phones-with-cv',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'mobile-cv-fidelity.spec.ts',
+      dependencies: ['media'],
+    },
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testIgnore: [
@@ -78,8 +86,9 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'cms-projects.spec.ts',
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
+        'mobile-cv-fidelity.spec.ts',
       ],
-      dependencies: ['media'],
+      dependencies: ['phones-with-cv'],
     },
     {
       // Counts React commits of a page, so no other spec may publish (a

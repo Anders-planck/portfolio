@@ -203,15 +203,19 @@ for (const size of [VIEWPORT, { width: 1280, height: 720 }]) {
   })
 }
 
-test('under 1024px a note is one column, the contents above it', async ({
+test('under 1024px a note is one column, the way back above it', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/note/review-agenti')
   await waitForEntrances(page)
+  // The mobile board has no contents list.
+  await expect(
+    page.getByRole('navigation', { name: 'In questa nota' }),
+  ).toBeHidden()
   await expectNoOverlap(page, [
     page.getByRole('banner'),
-    page.getByRole('navigation', { name: 'In questa nota' }),
+    page.getByRole('link', { name: 'Tutte le note' }),
     page.getByRole('article'),
   ])
 })

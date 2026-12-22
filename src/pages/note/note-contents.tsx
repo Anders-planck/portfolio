@@ -35,12 +35,13 @@ export function NoteContents({
         display="block"
         label={notePageCopy.backToNotes}
         hasUnderline
-        className="mb-4 hover:text-secondary"
+        className="mb-4 hover:text-secondary max-lg:mb-2 max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:self-start"
       >
         {`${BACK_ARROW}${notePageCopy.backToNotes}`}
       </Link>
+      {/* The mobile board has no contents list: only the way back. */}
       {outline.length > 0 && (
-        <>
+        <Stack gap={1} className="max-lg:hidden">
           <Text size="sm" weight="bold" className="mb-1">
             {notePageCopy.outlineLabel}
           </Text>
@@ -50,7 +51,7 @@ export function NoteContents({
             density="compact"
             {...(activeId === undefined ? {} : { activeId })}
           />
-        </>
+        </Stack>
       )}
     </Stack>
   )

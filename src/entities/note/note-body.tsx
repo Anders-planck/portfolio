@@ -55,7 +55,7 @@ function NoteBlockView({
         <Heading
           level={block.level}
           id={block.id}
-          className="mt-4 scroll-mt-header font-bold leading-normal tracking-normal"
+          className="mt-4 scroll-mt-header font-bold leading-normal tracking-normal max-lg:leading-row-title"
         >
           <NoteRuns runs={block.inlines} />
         </Heading>
@@ -70,7 +70,7 @@ function NoteBlockView({
           <Stack gap={3}>
             <Heading
               level={2}
-              className="text-lg font-bold leading-normal tracking-normal"
+              className="text-lg font-bold leading-normal tracking-normal max-lg:leading-row-title"
             >
               <NoteRuns runs={block.title} />
             </Heading>

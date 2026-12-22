@@ -41,12 +41,15 @@ export function NotesPage() {
   )
 
   return (
-    <Stack gap={8} className="mx-auto w-full max-w-272 px-8 pt-9 pb-12">
+    <Stack
+      gap={8}
+      className="mx-auto w-full max-w-272 px-4 pt-8 pb-12 lg:px-8 lg:pt-9"
+    >
       <Stack gap={3}>
         <Heading
           level={1}
           type="display-2"
-          className="font-extrabold motion-safe:animate-hero-rise"
+          className="font-extrabold motion-safe:animate-hero-rise max-lg:text-4xl max-lg:leading-none max-lg:tracking-section-title"
         >
           {notes.title}
         </Heading>

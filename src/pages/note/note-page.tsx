@@ -49,7 +49,7 @@ export function NotePage({ slug }: { slug: string }) {
     .filter((entryLocale) => entryLocale !== translation.locale)
 
   return (
-    <Stack className="mx-auto grid w-full max-w-320 grid-cols-1 gap-12 px-8 pt-7 pb-12 lg:grid-cols-[15rem_minmax(0,44rem)] lg:justify-center">
+    <Stack className="mx-auto grid w-full max-w-320 grid-cols-1 gap-12 px-8 pt-7 pb-12 max-lg:gap-0 max-lg:px-4 max-lg:pt-3 lg:grid-cols-[15rem_minmax(0,44rem)] lg:justify-center">
       {knobs.isReadingBarOn && (
         <ReadingBar label={notePageCopy.progressLabel} percent={percentRead} />
       )}
@@ -68,7 +68,7 @@ export function NotePage({ slug }: { slug: string }) {
         <Heading
           level={1}
           type="display-3"
-          className="font-extrabold tracking-note-title motion-safe:animate-hero-rise"
+          className="font-extrabold tracking-note-title motion-safe:animate-hero-rise max-lg:text-3xl max-lg:leading-section-title"
         >
           <NoteRuns runs={translation.title} />
         </Heading>
