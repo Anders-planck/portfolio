@@ -1,3 +1,5 @@
+import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
+
 /** One step of the text scale: its name, size and what it is used for. */
 export interface ScaleStep {
   step: string
@@ -7,13 +9,13 @@ export interface ScaleStep {
 
 /** The steps shown, from the largest, with the power of the ratio each one sits at. */
 const STEPS = [
-  { step: '5xl', power: 6, role: 'Titoli dei capitoli' },
-  { step: '4xl', power: 5, role: 'Titoli di sezione' },
-  { step: '3xl', power: 4, role: 'Titoli in pagina' },
-  { step: 'xl', power: 2, role: 'Titoli delle lastre' },
-  { step: 'lg', power: 1, role: 'Sottotitoli' },
-  { step: 'base', power: 0, role: 'Testo' },
-  { step: 'sm', power: -1, role: 'Etichette' },
+  { step: '5xl', power: 6 },
+  { step: '4xl', power: 5 },
+  { step: '3xl', power: 4 },
+  { step: 'xl', power: 2 },
+  { step: 'lg', power: 1 },
+  { step: 'base', power: 0 },
+  { step: 'sm', power: -1 },
 ] as const
 
 const REM_PX = 16
@@ -25,9 +27,9 @@ function toRem(value: number): string {
 
 /** The text scale a base size and a ratio produce, as the site's theme reads them. */
 export function typeScale(basePx: number, ratio: number): ScaleStep[] {
-  return STEPS.map(({ step, power, role }) => ({
+  return STEPS.map(({ step, power }) => ({
     step,
-    role,
+    role: CMS_THEME_MESSAGES.scaleRoles[step],
     rem: toRem((basePx / REM_PX) * ratio ** power),
   }))
 }

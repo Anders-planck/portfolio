@@ -61,6 +61,7 @@ export function ProjectColorsEditor() {
   const rows = projects.isSuccess ? projects.data : []
   return (
     <CmsCard title={COPY.projectColorsSection}>
+      {projects.isPending && <Text role="status">{COPY.colorsLoading}</Text>}
       {projects.isError && <Banner status="error" title={COPY.colorsFailed} />}
       {failedKey !== null && (
         <Banner status="error" title={COPY.colorSaveFailed} />

@@ -106,3 +106,13 @@ test('a colour that could not be saved says so', async () => {
 
   expect(await screen.findByText('Colore non salvato: riprova.')).toBeDefined()
 })
+
+test('while the projects are read the card says so', () => {
+  renderEditor((queryClient) => {
+    queryClient.setQueryDefaults(projectChoicesQueryOptions().queryKey, {
+      queryFn: () => new Promise(() => undefined),
+    })
+  })
+
+  expect(screen.getByRole('status').textContent).toBe('Caricamento…')
+})

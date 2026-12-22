@@ -145,7 +145,7 @@ export function SiteSettingsEditor({
           />
           <RedirectsEditor
             redirects={fields.redirects}
-            maxRedirects={limits.redirects}
+            limits={limits}
             onChange={(redirects) => {
               editFields({ redirects })
             }}

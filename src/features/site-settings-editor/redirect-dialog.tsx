@@ -26,11 +26,13 @@ function toStatus(value: string): SiteRedirect['status'] {
  */
 export function RedirectDialog({
   redirect,
+  maxAddressLength,
   onChange,
   onRemove,
   onClose,
 }: {
   redirect: SiteRedirect
+  maxAddressLength: number
   onChange: (edit: Partial<SiteRedirect>) => void
   onRemove: () => void
   onClose: () => void
@@ -62,14 +64,14 @@ export function RedirectDialog({
                 label={COPY.redirectFrom}
                 value={redirect.from}
                 onChange={(from) => {
-                  onChange({ from })
+                  onChange({ from: from.slice(0, maxAddressLength) })
                 }}
               />
               <TextInput
                 label={COPY.redirectTo}
                 value={redirect.to}
                 onChange={(to) => {
-                  onChange({ to })
+                  onChange({ to: to.slice(0, maxAddressLength) })
                 }}
               />
               <Selector

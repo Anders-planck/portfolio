@@ -16,7 +16,7 @@ function renderRedirects(redirects: SiteRedirect[], maxRedirects = 3) {
   render(
     <RedirectsEditor
       redirects={redirects}
-      maxRedirects={maxRedirects}
+      limits={{ redirects: maxRedirects, redirectAddress: 300 }}
       onChange={onChange}
     />,
   )

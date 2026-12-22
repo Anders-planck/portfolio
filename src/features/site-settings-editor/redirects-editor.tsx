@@ -53,16 +53,16 @@ function OwnerRow({
  */
 export function RedirectsEditor({
   redirects,
-  maxRedirects,
+  limits,
   onChange,
 }: {
   redirects: readonly SiteRedirect[]
-  maxRedirects: number
+  limits: { redirects: number; redirectAddress: number }
   onChange: (redirects: SiteRedirect[]) => void
 }) {
   const [editing, setEditing] = useState<number | null>(null)
   const edited = editing === null ? undefined : redirects[editing]
-  const isFull = redirects.length >= maxRedirects
+  const isFull = redirects.length >= limits.redirects
   return (
     <CmsCard
       title={COPY.redirectsSection}
@@ -117,11 +117,12 @@ export function RedirectsEditor({
         {COPY.redirectsNote}
       </Text>
       {isFull && (
-        <Text type="supporting">{COPY.redirectsFull(maxRedirects)}</Text>
+        <Text type="supporting">{COPY.redirectsFull(limits.redirects)}</Text>
       )}
       {editing === null || edited === undefined ? null : (
         <RedirectDialog
           redirect={edited}
+          maxAddressLength={limits.redirectAddress}
           onChange={(edit) => {
             onChange(
               redirects.map((redirect, position) =>

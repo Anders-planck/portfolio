@@ -19,6 +19,15 @@ export const CMS_THEME_MESSAGES = {
   description:
     'Il tema del sito è un’estensione del tema neutral di Astryx. Si cambia qui, non nei componenti: tutto il sito usa solo token.',
   scaleSection: 'Scala del testo',
+  scaleRoles: {
+    '5xl': 'Titoli dei capitoli',
+    '4xl': 'Titoli di sezione',
+    '3xl': 'Titoli in pagina',
+    xl: 'Titoli delle lastre',
+    lg: 'Sottotitoli',
+    base: 'Testo',
+    sm: 'Etichette',
+  },
   base: 'Base',
   ratio: 'Rapporto',
   scaleNote:
@@ -51,6 +60,7 @@ export const CMS_THEME_MESSAGES = {
   },
   contrastOk: 'contrasto ok',
   contrastLow: 'contrasto basso',
+  colorsLoading: 'Caricamento…',
   colorsFailed: 'Non riesco a leggere i progetti.',
   colorSaveFailed: 'Colore non salvato: riprova.',
   noProjects: 'Nessun progetto.',
