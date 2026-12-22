@@ -140,3 +140,17 @@ test('the phone menu matches TMenu', async ({ ownerPage, browser }) => {
 
   await expectToOverlayCmsBoard({ page: ownerPage, browser, board: 'TMenu' })
 })
+
+for (const board of ['Stati', 'TStati']) {
+  test(`the shared states match ${board}`, async ({ ownerPage, browser }) => {
+    await stubConvexQueries(ownerPage, BOARD_DATA)
+    await openForBoard(ownerPage, board, '/cms/stati')
+    await ownerPage
+      .getByRole('heading', { level: 1, name: 'Stati comuni' })
+      .waitFor()
+    // The drafts notice comes with the menu's counts, after the page.
+    await ownerPage.getByText('modifiche in bozza').waitFor()
+
+    await expectToOverlayCmsBoard({ page: ownerPage, browser, board })
+  })
+}

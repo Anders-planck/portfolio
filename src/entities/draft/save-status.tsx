@@ -24,14 +24,17 @@ const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
 export function SaveStatus({
   saveState,
   onRetry,
+  isRow = false,
 }: {
   saveState: SaveState
   onRetry: () => void
+  /** On a line of its own: the retry goes to the end of it. */
+  isRow?: boolean
 }) {
   return (
-    <HStack gap={2} align="center">
-      <CmsIcon name={STATE_ICONS[saveState.kind]} />
-      <Text type="body" size="sm" role="status">
+    <HStack align="center" className={isRow ? 'flex-1 gap-4.5' : 'gap-2'}>
+      <CmsIcon name={toSaveIcon(saveState)} />
+      <Text type="body" role="status" className={isRow ? 'flex-1' : ''}>
         {toSaveStatusText(saveState)}
       </Text>
       {saveState.kind === 'failed' && (
@@ -39,6 +42,11 @@ export function SaveStatus({
       )}
     </HStack>
   )
+}
+
+function toSaveIcon(saveState: SaveState) {
+  const hasNeverSaved = saveState.kind === 'saved' && saveState.savedAt === null
+  return hasNeverSaved ? 'info' : STATE_ICONS[saveState.kind]
 }
 
 function toSaveStatusText(saveState: SaveState) {

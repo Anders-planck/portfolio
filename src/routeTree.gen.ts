@@ -27,6 +27,7 @@ import { Route as CmsPubblicaRouteImport } from './routes/cms/pubblica'
 import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
 import { Route as CmsScenaRouteImport } from './routes/cms/scena'
 import { Route as CmsSessioniRouteImport } from './routes/cms/sessioni'
+import { Route as CmsStatiRouteImport } from './routes/cms/stati'
 import { Route as CmsTemaRouteImport } from './routes/cms/tema'
 import { Route as CmsTraduzioniRouteImport } from './routes/cms/traduzioni'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
@@ -133,6 +134,11 @@ const CmsScenaRoute = CmsScenaRouteImport.update({
 const CmsSessioniRoute = CmsSessioniRouteImport.update({
   id: '/sessioni',
   path: '/sessioni',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsStatiRoute = CmsStatiRouteImport.update({
+  id: '/stati',
+  path: '/stati',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const CmsTemaRoute = CmsTemaRouteImport.update({
@@ -244,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/stati': typeof CmsStatiRoute
   '/cms/tema': typeof CmsTemaRoute
   '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
@@ -278,6 +285,7 @@ export interface FileRoutesByTo {
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/stati': typeof CmsStatiRoute
   '/cms/tema': typeof CmsTemaRoute
   '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
@@ -315,6 +323,7 @@ export interface FileRoutesById {
   '/cms/regole': typeof CmsRegoleRoute
   '/cms/scena': typeof CmsScenaRoute
   '/cms/sessioni': typeof CmsSessioniRoute
+  '/cms/stati': typeof CmsStatiRoute
   '/cms/tema': typeof CmsTemaRoute
   '/cms/traduzioni': typeof CmsTraduzioniRoute
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
@@ -353,6 +362,7 @@ export interface FileRouteTypes {
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/stati'
     | '/cms/tema'
     | '/cms/traduzioni'
     | '/{-$locale}/$'
@@ -387,6 +397,7 @@ export interface FileRouteTypes {
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/stati'
     | '/cms/tema'
     | '/cms/traduzioni'
     | '/{-$locale}/$'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/cms/regole'
     | '/cms/scena'
     | '/cms/sessioni'
+    | '/cms/stati'
     | '/cms/tema'
     | '/cms/traduzioni'
     | '/{-$locale}/$'
@@ -577,6 +589,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsSessioniRouteImport
       parentRoute: typeof CmsRouteRoute
     }
+    '/cms/stati': {
+      id: '/cms/stati'
+      path: '/stati'
+      fullPath: '/cms/stati'
+      preLoaderRoute: typeof CmsStatiRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
     '/cms/tema': {
       id: '/cms/tema'
       path: '/tema'
@@ -706,6 +725,7 @@ interface CmsRouteRouteChildren {
   CmsRegoleRoute: typeof CmsRegoleRoute
   CmsScenaRoute: typeof CmsScenaRoute
   CmsSessioniRoute: typeof CmsSessioniRoute
+  CmsStatiRoute: typeof CmsStatiRoute
   CmsTemaRoute: typeof CmsTemaRoute
   CmsTraduzioniRoute: typeof CmsTraduzioniRoute
   CmsIndexRoute: typeof CmsIndexRoute
@@ -729,6 +749,7 @@ const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsRegoleRoute: CmsRegoleRoute,
   CmsScenaRoute: CmsScenaRoute,
   CmsSessioniRoute: CmsSessioniRoute,
+  CmsStatiRoute: CmsStatiRoute,
   CmsTemaRoute: CmsTemaRoute,
   CmsTraduzioniRoute: CmsTraduzioniRoute,
   CmsIndexRoute: CmsIndexRoute,

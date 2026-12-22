@@ -72,7 +72,7 @@ export function CmsMenu({
         className={`gap-2.5 border-border-strong border-t px-2 pt-2.5 ${isPhone ? 'mt-4' : 'mt-auto'}`}
       >
         <Center className="bg-border-strong size-8 shrink-0 rounded-full">
-          <Text type="body" size="xsm" weight="bold">
+          <Text type="body" size="xsm" weight="bold" display="block">
             {toInitials(ownerName)}
           </Text>
         </Center>

@@ -75,6 +75,9 @@ export async function writeBoardTexts(
   expect(missing, 'texts the board no longer has').toEqual([])
 }
 
+const STICKY_MENU_CSS =
+  '.root > .nav { position: sticky; top: 0; align-self: flex-start; height: 100vh }'
+
 export async function expectToOverlayCmsBoard({
   page,
   browser,
@@ -112,6 +115,10 @@ export async function expectToOverlayCmsBoard({
     await openMockupFrame(mockup, `cms/${board}`, 0, {
       ...(state && { state }),
     })
+    // The boards' menu stretches with the page; ours stays in the window.
+    if (!isPhoneBoard(board)) {
+      await mockup.addStyleTag({ content: STICKY_MENU_CSS })
+    }
     await prepare?.(mockup)
     return mockup.screenshot({ fullPage: true })
   }

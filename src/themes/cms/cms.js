@@ -573,7 +573,7 @@ export const cmsTheme = {
         "border": "1px solid var(--color-border-emphasized)",
         "lineHeight": "normal",
         "paddingInlineStart": "12px",
-        "paddingInlineEnd": "12px",
+        "paddingInlineEnd": "0px",
         "borderRadius": "var(--radius-element)",
         "backgroundColor": "var(--color-background-surface)"
       }
@@ -753,12 +753,14 @@ export const cmsTheme = {
     "field-label": {
       "base": {
         "--color-text-secondary": "var(--color-text-primary)",
-        "color": "var(--color-text-primary)"
+        "color": "var(--color-text-primary)",
+        "fontSize": "13px",
+        "fontWeight": "600"
       }
     },
     "field": {
       "base": {
-        "gap": "4px"
+        "gap": "6px"
       }
     },
     "switch-thumb": {
@@ -769,7 +771,7 @@ export const cmsTheme = {
     },
     "text-area-control": {
       "base": {
-        "paddingBlock": "6px",
+        "paddingBlock": "8px",
         "lineHeight": "1.5",
         "paddingInline": "0px"
       }
@@ -813,6 +815,12 @@ export const cmsTheme = {
         ":where(*) > svg": {
           "display": "none"
         }
+      }
+    },
+    "skeleton": {
+      "base": {
+        "backgroundColor": "var(--color-border)",
+        "opacity": "1"
       }
     },
     "progress-bar-track": {

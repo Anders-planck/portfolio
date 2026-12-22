@@ -91,6 +91,9 @@ const FIELD = {
 };
 
 export const LOOK_COMPONENTS = {
+  skeleton: {
+    base: {backgroundColor: 'var(--color-border)', opacity: '1'},
+  },
   'progress-bar-track': {base: {height: '6px'}},
   'progress-bar-fill': {base: {borderRadius: '0'}},
   heading: {
@@ -131,7 +134,10 @@ export const LOOK_COMPONENTS = {
   'number-input': FIELD,
   'date-input': FIELD,
   'time-input': FIELD,
-  'text-area': FIELD,
+  'text-area': {base: {...FIELD.base, paddingInlineEnd: '0px'}},
+  'text-area-control': {base: {lineHeight: '1.5', paddingBlock: '8px'}},
+  field: {base: {gap: '6px'}},
+  'field-label': {base: {fontSize: '13px', fontWeight: '600'}},
   token: {
     base: {
       borderRadius: 'var(--radius-full)',
