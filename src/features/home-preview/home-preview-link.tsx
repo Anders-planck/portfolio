@@ -26,59 +26,78 @@ export function toHomePreviewHref(token: string, locale: Locale) {
   return `${toPathnameInLocale('/anteprima', locale)}?token=${encodeURIComponent(token)}`
 }
 
-/**
- * "Anteprima": signs a preview link for a document previewed on Home, in the
- * locale being edited (an hour, ADR 0003), then offers it, opening in a new tab so
- * the editor stays where it is. Disabled while edits are unsaved, since
- * preview shows the saved draft.
- */
-export function HomePreviewLink({
-  document,
-  locale,
-  isDisabled,
-}: {
+interface HomePreviewTarget {
   document: DocumentRef
   locale: Locale
   isDisabled: boolean
-}) {
+}
+
+/**
+ * "Anteprima": signs a preview link for a document previewed on Home, in the
+ * locale being edited (an hour, ADR 0003), then offers it, opening in a new
+ * tab so the editor stays where it is. Disabled while edits are unsaved,
+ * since preview shows the saved draft. In parts, for a screen that lays them
+ * out itself; `link` and `notice` are null until there is something to show.
+ */
+export function useHomePreviewLink({
+  document,
+  locale,
+  isDisabled,
+}: HomePreviewTarget) {
   const createPreviewToken = useMutation(api.content.createPreviewToken)
   const [previewState, setPreviewState] = useState<PreviewState>({
     kind: 'idle',
   })
 
-  return (
-    <VStack gap={2}>
-      <HStack gap={3} align="center">
-        <Button
-          label={PREVIEW_COPY.create}
-          isDisabled={isDisabled}
-          clickAction={async () => {
-            try {
-              const { token } = await createPreviewToken({
-                ...document,
-                locale,
-              })
-              setPreviewState({
-                kind: 'ready',
-                href: toHomePreviewHref(token, locale),
-              })
-            } catch {
-              setPreviewState({ kind: 'failed' })
-            }
-          }}
-        />
-        {previewState.kind === 'ready' && (
+  const button = (
+    <Button
+      label={PREVIEW_COPY.create}
+      isDisabled={isDisabled}
+      clickAction={async () => {
+        try {
+          const { token } = await createPreviewToken({ ...document, locale })
+          setPreviewState({
+            kind: 'ready',
+            href: toHomePreviewHref(token, locale),
+          })
+        } catch {
+          setPreviewState({ kind: 'failed' })
+        }
+      }}
+    />
+  )
+  switch (previewState.kind) {
+    case 'idle':
+      return { button, link: null, notice: null }
+    case 'ready':
+      return {
+        button,
+        link: (
           <Link href={previewState.href} target="_blank" isExternalLink>
             {PREVIEW_COPY.open}
           </Link>
-        )}
+        ),
+        notice: <Text type="supporting">{PREVIEW_COPY.hint}</Text>,
+      }
+    case 'failed':
+      return {
+        button,
+        link: null,
+        notice: <Banner status="error" title={PREVIEW_COPY.failed} />,
+      }
+  }
+}
+
+/** The preview button with its link and notice beneath the editor's bar. */
+export function HomePreviewLink(target: HomePreviewTarget) {
+  const { button, link, notice } = useHomePreviewLink(target)
+  return (
+    <VStack gap={2}>
+      <HStack gap={3} align="center">
+        {button}
+        {link}
       </HStack>
-      {previewState.kind === 'ready' && (
-        <Text type="supporting">{PREVIEW_COPY.hint}</Text>
-      )}
-      {previewState.kind === 'failed' && (
-        <Banner status="error" title={PREVIEW_COPY.failed} />
-      )}
+      {notice}
     </VStack>
   )
 }

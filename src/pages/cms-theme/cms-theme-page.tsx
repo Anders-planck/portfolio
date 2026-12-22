@@ -11,7 +11,7 @@ import {
 } from '../../entities/appearance/appearance-draft'
 import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import { HomePreviewLink } from '../../features/home-preview/home-preview-link'
+import { useHomePreviewLink } from '../../features/home-preview/home-preview-link'
 import { ThemeEditor } from '../../features/theme-editor/theme-editor'
 import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
@@ -50,22 +50,32 @@ function ThemeWorkspace({ draft }: { draft: EditableAppearanceDraft }) {
     draft.savedAt,
     toDraftEditFromAppearanceEdit,
   )
+  const preview = useHomePreviewLink({
+    document: APPEARANCE_DOCUMENT,
+    locale: DEFAULT_LOCALE,
+    isDisabled: saveState.kind !== 'saved',
+  })
   return (
     <VStack gap={5}>
-      <CmsPageHeader
-        title={COPY.title}
-        description={COPY.description}
-        actions={
-          <HStack gap={2} align="center">
-            <HomePreviewLink
-              document={APPEARANCE_DOCUMENT}
-              locale={DEFAULT_LOCALE}
-              isDisabled={saveState.kind !== 'saved'}
-            />
-            <SaveStatus saveState={saveState} onRetry={retry} />
+      <VStack gap={3}>
+        <CmsPageHeader
+          title={COPY.title}
+          description={COPY.description}
+          actions={
+            <HStack gap={2} align="center">
+              {preview.button}
+              <SaveStatus saveState={saveState} onRetry={retry} />
+            </HStack>
+          }
+        />
+        {/* A row of its own, so the header's actions never move. */}
+        {preview.notice === null ? null : (
+          <HStack gap={3} align="center" wrap="wrap" className="xl:justify-end">
+            {preview.link}
+            {preview.notice}
           </HStack>
-        }
-      />
+        )}
+      </VStack>
       <ThemeEditor
         initialTheme={draft.fields.theme}
         onChange={(theme) => {

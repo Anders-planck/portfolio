@@ -5,7 +5,10 @@ import { action, internalQuery, query } from './_generated/server'
 import { readDraftSnapshot } from './model/content/drafts'
 import { localeValidator } from './model/content/locales'
 import { openPreviewToken } from './model/content/preview'
-import { documentRefValidator } from './model/content/snapshot'
+import {
+  collectionValidator,
+  documentRefValidator,
+} from './model/content/snapshot'
 import { readPreviewTokenSecret } from './model/env'
 import { editorLimitsValidator, HOME_EDITOR_LIMITS } from './model/home/limits'
 import { readHomeView } from './model/home/read'
@@ -31,7 +34,12 @@ export const getPublished = query({
 const homePreviewValidator = v.union(
   v.object({ status: v.literal('expired') }),
   v.object({ status: v.literal('no-draft') }),
-  v.object({ status: v.literal('shown'), home: homeViewValidator }),
+  v.object({
+    status: v.literal('shown'),
+    // Which draft it is: the appearance one is read and applied apart.
+    collection: collectionValidator,
+    home: homeViewValidator,
+  }),
 )
 type HomePreview = Infer<typeof homePreviewValidator>
 
@@ -69,7 +77,7 @@ export const readPreview = internalQuery({
       return { status: 'no-draft' }
     }
     const home = await readHomeView(ctx, toRenderingLocales(locales), draft)
-    return { status: 'shown', home }
+    return { status: 'shown', collection: document.collection, home }
   },
 })
 

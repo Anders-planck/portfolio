@@ -385,6 +385,7 @@ describe('Home preview', () => {
     if (preview.status !== 'shown') {
       throw new Error('Expected a shown preview')
     }
+    expect(preview.collection).toBe('appearance')
     expect(preview.home).toEqual(
       await backend.query(api.home.getPublished, { locales: ['it'] }),
     )

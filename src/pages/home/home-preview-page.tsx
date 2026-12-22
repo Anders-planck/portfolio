@@ -5,7 +5,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useAction } from 'convex/react'
 
 import { api } from '../../../convex/_generated/api'
-import { homePreviewQueryOptions } from '../../entities/home/home-query-options'
+import { appearancePreviewQueryOptions } from '../../entities/appearance/appearance-query-options'
+import {
+  type HomePreview,
+  homePreviewQueryOptions,
+} from '../../entities/home/home-query-options'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { HOME_COPY } from './home-copy'
 import { HomeStage } from './home-stage'
@@ -23,7 +27,9 @@ export function HomePreviewPage({ token }: { token: string }) {
     homePreviewQueryOptions(getPreview, { token, locale }),
   )
 
-  if (preview.isPending) {
+  const theme = useThemeDraftStatus(token, preview.data)
+
+  if (preview.isPending || theme === 'pending') {
     return (
       <Stack paddingInline={8} paddingBlockStart={8}>
         <Text type="body" role="status">
@@ -32,7 +38,7 @@ export function HomePreviewPage({ token }: { token: string }) {
       </Stack>
     )
   }
-  if (preview.isError) {
+  if (preview.isError || theme === 'failed') {
     return (
       <Stack paddingInline={8} paddingBlockStart={8}>
         <Banner status="error" title={copy.failed} />
@@ -62,4 +68,24 @@ export function HomePreviewPage({ token }: { token: string }) {
         </Stack>
       )
   }
+}
+
+/**
+ * A theme draft is on the page only once its CSS is read (`useAppearance`):
+ * until then, or if it cannot be, the page must not call the published look
+ * a draft. Any other draft has nothing to wait for.
+ */
+function useThemeDraftStatus(
+  token: string,
+  preview: HomePreview | undefined,
+): 'ready' | 'pending' | 'failed' {
+  const isThemeDraft =
+    preview?.status === 'shown' && preview.collection === 'appearance'
+  const theme = useQuery(
+    appearancePreviewQueryOptions(isThemeDraft ? token : undefined),
+  )
+  if (!isThemeDraft || theme.data) {
+    return 'ready'
+  }
+  return theme.isPending ? 'pending' : 'failed'
 }
