@@ -12,7 +12,7 @@ import { SiteHeader } from './site-header'
 /**
  * The frame of every public page, the 404 included: header, the page in
  * `<main>`, footer and the cursor. Window scroll (ADR 0008), so the shell
- * grows with the page; the menu drawer takes over under 1024px (`lg`).
+ * grows with the page.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -22,7 +22,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <AppShell
             height="auto"
             variant="wash"
-            mobileNav={{ breakpoint: 'lg' }}
+            // The header brings its own menu under 1024px (mobile boards).
+            mobileNav={false}
             topNav={<SiteHeader />}
           >
             {children}

@@ -55,6 +55,8 @@
  */
 @theme static {
   --width-language-menu: 16rem;
+  /* The sections' menu under 1024px (mobile boards). */
+  --width-phone-menu: 15rem;
 }
 
 /*
@@ -81,6 +83,8 @@
   --tracking-year: -0.05em;
   /* A note's own title (mockup Nota). */
   --tracking-note-title: -0.03em;
+  /* The wordmark in the phone's header (mobile boards). */
+  --tracking-wordmark: -0.02em;
   /* The AI assistant's buttons and hint (mockup AiAssist). */
   --text-assist: 0.8125rem;
   /* The word in the cursor ring (mockup Home). */
@@ -194,4 +198,16 @@
   display: block;
   overflow: hidden;
   padding-bottom: 0.06em;
+}
+
+/*
+ * The phone's language menu hangs under the header with its right edge on the
+ * page's margin, past the menu button beside its own (mobile boards). Astryx
+ * anchors a menu to its trigger and styles only the list inside the surface.
+ */
+@layer utilities {
+  .astryx-popover:has(.phone-language-menu) {
+    top: --spacing(4);
+    left: --spacing(13);
+  }
 }

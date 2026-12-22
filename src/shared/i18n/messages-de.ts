@@ -13,6 +13,9 @@ export const MESSAGES_DE: Messages = {
     notes: 'Notizen',
     careerPath: 'Werdegang',
     cv: 'CV · PDF',
+    openMenu: 'Menü öffnen',
+    closeMenu: 'Menü schließen',
+    menuName: 'Hauptnavigation',
   },
   language: {
     name: 'Deutsch',

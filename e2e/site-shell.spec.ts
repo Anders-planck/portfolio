@@ -45,10 +45,12 @@ test('under 1024px the sections move into the menu', async ({ page }) => {
   await page.goto('/en')
   const banner = page.getByRole('banner')
   await expect(banner.getByRole('link', { name: 'Work' })).toBeHidden()
-  await banner.getByRole('button', { name: /menu|navigation/i }).click()
-  await expect(
-    page.getByRole('dialog').getByRole('link', { name: 'Work' }),
-  ).toBeVisible()
+  await expect(async () => {
+    await banner.getByRole('button', { name: 'Open the menu' }).click()
+    await expect(
+      page.getByRole('menu').getByRole('menuitem', { name: 'Work' }),
+    ).toBeVisible({ timeout: 500 })
+  }).toPass()
 })
 
 test('a page is server-rendered with canonical, hreflang and Open Graph', async ({

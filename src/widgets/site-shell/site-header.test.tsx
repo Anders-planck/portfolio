@@ -29,9 +29,12 @@ test('the sections link in the locale of the page, the current one marked', asyn
   expect(
     screen.getByRole('link', { name: 'Notes' }).getAttribute('aria-current'),
   ).toBeNull()
+  // One wordmark per header; CSS shows the one of the screen's width.
   expect(
-    screen.getByRole('link', { name: 'anders/planck' }).getAttribute('href'),
-  ).toBe('/en')
+    screen
+      .getAllByRole('link', { name: 'anders/planck' })
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(['/en', '/en'])
   expect(
     screen.getByRole('link', { name: 'CV · PDF' }).getAttribute('href'),
   ).toBe(CV_URL)

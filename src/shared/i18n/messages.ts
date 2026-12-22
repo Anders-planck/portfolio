@@ -18,6 +18,10 @@ export interface Messages {
     notes: string
     careerPath: string
     cv: string
+    openMenu: string
+    closeMenu: string
+    /** The accessible name of the phone menu. */
+    menuName: string
   }
   language: {
     /** This locale's own name, as the language menu lists it. */

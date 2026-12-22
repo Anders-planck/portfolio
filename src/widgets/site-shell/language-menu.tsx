@@ -21,6 +21,9 @@ import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { HEADER_CHIP_CLASSES } from './header-chip'
 
+const PHONE_CHIP_CLASSES =
+  'h-11 min-w-11 rounded-md px-0 text-sm font-bold aria-expanded:bg-none'
+
 /** Beside the language the page is in (mockup NotFound). */
 const SELECTED_MARK = '✓'
 
@@ -38,7 +41,12 @@ function markLanguage(element: HTMLElement | null, locale: Locale): void {
  * kept. Astryx gives the keyboard, Esc and focus return. Opening it fetches
  * the other locales' Astryx words, so the switch does not wait for them.
  */
-export function LanguageMenu() {
+export function LanguageMenu({
+  isPhone = false,
+}: {
+  /** The square chip of the mobile boards. */
+  isPhone?: boolean
+}) {
   const locale = useLocale()
   const { language } = useMessages()
   const location = useLocation()
@@ -81,9 +89,11 @@ export function LanguageMenu() {
         label: language.menuButtonLabel(language.code),
         children: language.code,
         variant: 'secondary',
-        className: HEADER_CHIP_CLASSES,
+        className: isPhone ? PHONE_CHIP_CLASSES : HEADER_CHIP_CLASSES,
       }}
       menuWidth="var(--width-language-menu)"
+      // Places the phone's menu (globals.css).
+      className={isPhone ? 'phone-language-menu' : ''}
       footer={
         <Text
           type="supporting"
