@@ -17,11 +17,17 @@ const WHOLE = { width: VIEWPORT.width, height: 1500 }
 const SCROLLED_PX = 200
 
 /**
- * The mockup's sliders are `input[type=range]`, Astryx's are boxes: the round
- * ends of track and thumb are antialiased differently. Three sliders measure
- * 180 pixels in the 1440x900 frame (0.014%).
+ * How far the native controls of the mockup are from the screen's, inside
+ * their own boxes only; everything else keeps the public pages' margin.
+ * On macOS, where the design is judged, only the ranges differ (antialiasing,
+ * 0.00016). Chromium on Linux also draws a select's text and arrow its own way
+ * (measured 0.00182), so there the selects' boxes join them.
  */
-const SLIDER_MARGIN = 0.00016
+const IS_LINUX = process.platform === 'linux'
+const NATIVE_CONTROLS = IS_LINUX
+  ? '.astryx-slider, .astryx-selector'
+  : '.astryx-slider'
+const NATIVE_MARGIN = IS_LINUX ? 0.002 : 0.000_16
 
 /** The seeded projects, in the order and colours the screen must list them. */
 const SEEDED_PROJECTS = [
@@ -148,14 +154,14 @@ async function toMasks(page: Page, navWidth: number): Promise<MaskedArea[]> {
   return [sidebar, { left, top, width, height: Math.ceil(publish.height) + 3 }]
 }
 
-/** The box of each slider, on whole pixels. */
-async function toSliderAreas(page: Page): Promise<MaskedArea[]> {
-  const sliders = await page.locator('.astryx-slider').all()
+/** The box of each native control of the mockup, on whole pixels. */
+async function toNativeAreas(page: Page): Promise<MaskedArea[]> {
+  const controls = await page.locator(NATIVE_CONTROLS).all()
   return Promise.all(
-    sliders.map(async (slider) => {
-      const box = await slider.boundingBox()
+    controls.map(async (control) => {
+      const box = await control.boundingBox()
       if (box === null) {
-        throw new Error('a slider is not on the page')
+        throw new Error('a control is not on the page')
       }
       const left = Math.floor(box.x)
       const top = Math.floor(box.y)
@@ -211,8 +217,8 @@ for (const frame of FRAMES) {
       },
       masks: await toMasks(ownerPage, data.navWidth),
       rasterized: {
-        areas: await toSliderAreas(ownerPage),
-        margin: SLIDER_MARGIN,
+        areas: await toNativeAreas(ownerPage),
+        margin: NATIVE_MARGIN,
       },
     })
   })
@@ -279,6 +285,11 @@ test('the small marks have the mockup’s values', async ({ ownerPage }) => {
   const selector = ownerPage.locator('.astryx-selector').first()
   await expect(selector).toHaveCSS('height', '36px')
   await expect(selector).toHaveCSS('border-top-left-radius', '12px')
+  await expect(selector).toHaveCSS('padding-left', '16px')
+  await expect(selector).toHaveCSS('font-size', '14px')
+  const arrow = selector.locator('.astryx-selector-indicator-icon')
+  await expect(arrow).toHaveCSS('width', '10px')
+  await expect(arrow).toHaveCSS('height', '7px')
   await expect(
     ownerPage.locator('.astryx-segmented-control-item').first(),
   ).toHaveCSS('height', '26px')
