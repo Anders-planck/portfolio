@@ -74,6 +74,16 @@ export interface SceneMotion {
   hoveredLayerIndex: number | undefined
 }
 
+/** Nothing but the scroll moves the Block: how every visit starts. */
+export const RESTING_MOTION: Readonly<SceneMotion> = {
+  turnYawDeg: 0,
+  dragPitchDeg: 0,
+  pointer: undefined,
+  hasBeenTurned: false,
+  hoveredSlabIndex: undefined,
+  hoveredLayerIndex: undefined,
+}
+
 /** What one part of the Block is, in one frame. */
 export interface PartFrame {
   transform: string

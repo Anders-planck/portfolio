@@ -29,6 +29,7 @@ export function useStageScene(
     () =>
       scrollRanges.map((range, chapterIndex) => ({
         ...range,
+        id: chapters[chapterIndex]?.id ?? '',
         blockPose: chapters[chapterIndex]?.blockPose ?? FRONT_BLOCK_POSE,
       })),
     [chapters, scrollRanges],
@@ -84,6 +85,7 @@ export function useStageScene(
   return {
     stageRef,
     scrollRanges,
+    posedChapters,
     activeChapterIndex,
     scene,
     readChapterScrollTop,

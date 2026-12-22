@@ -1,3 +1,5 @@
+import { type RefObject, useEffect } from 'react'
+
 import { IMMERSIVE_MEDIA_QUERY } from './immersive-media-query'
 import {
   type ReadingPosition,
@@ -77,4 +79,15 @@ export function keepReadingPosition(chapters: HTMLElement): () => void {
     layoutQuery.removeEventListener('change', restorePosition)
     cancelAnimationFrame(pendingFrameId)
   }
+}
+
+/** `keepReadingPosition` over the element that holds a Stage's chapters. */
+export function useKeptReadingPosition(
+  chapters: RefObject<HTMLElement | null>,
+) {
+  useEffect(() => {
+    return chapters.current === null
+      ? undefined
+      : keepReadingPosition(chapters.current)
+  }, [chapters])
 }

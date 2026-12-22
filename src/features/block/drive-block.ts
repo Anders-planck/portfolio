@@ -2,6 +2,7 @@ import type { BlockSettings } from './block-settings'
 import {
   type PartFrame,
   type PosedChapter,
+  RESTING_MOTION,
   type SceneFrame,
   type SceneMotion,
   toChapterPhase,
@@ -208,16 +209,47 @@ function clearPart(element: HTMLElement | null | undefined) {
   element?.style.removeProperty('opacity')
 }
 
-/** Takes back everything the drive wrote. */
-function clearParts(elements: BlockElements) {
-  ;[
+/** Everything the drive writes to. */
+function readParts(elements: BlockElements) {
+  return [
     elements.stage,
     elements.block,
     elements.readStack(),
     ...elements.readFaces(),
     ...elements.readCaps(),
     ...elements.readLayers(),
-  ].forEach(clearPart)
+  ]
+}
+
+/** Takes back everything the drive wrote. */
+function clearParts(elements: BlockElements) {
+  delete elements.block.dataset.driven
+  readParts(elements).forEach((element) => {
+    clearPart(element)
+    element?.style.removeProperty('transition')
+  })
+}
+
+/**
+ * The first frame is where the Block already is, or where the scroll has it:
+ * no easing into it. The parts ease again once that frame has been painted
+ * (two frames on, past what React renders for it). Returns how to cancel.
+ */
+function holdStill(elements: BlockElements): () => void {
+  const parts = readParts(elements)
+  parts.forEach((element) => {
+    element?.style.setProperty('transition', 'none')
+  })
+  let frameId = requestAnimationFrame(() => {
+    frameId = requestAnimationFrame(() => {
+      parts.forEach((element) => {
+        element?.style.removeProperty('transition')
+      })
+    })
+  })
+  return () => {
+    cancelAnimationFrame(frameId)
+  }
 }
 
 function writeFrame(
@@ -254,16 +286,10 @@ export function driveBlock(
   let scrollYawDeg = 0
   // Off screen (the Stage scrolled away) no frame is drawn.
   let isOnScreen = true
-  const motion: SceneMotion = {
-    turnYawDeg: 0,
-    dragPitchDeg: 0,
-    pointer: undefined,
-    hasBeenTurned: false,
-    hoveredSlabIndex: undefined,
-    hoveredLayerIndex: undefined,
-  }
+  const motion: SceneMotion = { ...RESTING_MOTION }
 
   const announced: Announced = {}
+  let cancelHold: (() => void) | undefined
   const draw = () => {
     pendingFrameId = 0
     const chapters = readChapters()
@@ -280,7 +306,9 @@ export function driveBlock(
     }
     const frame = toSceneFrame({ progress, chapters, settings, motion })
     scrollYawDeg = frame.scrollYawDeg
+    cancelHold ??= holdStill(elements)
     writeFrame(elements, frame)
+    block.dataset.driven = ''
     writeLayerStack(
       { stack: elements.readStack(), layers: elements.readLayers() },
       frame,
@@ -329,6 +357,7 @@ export function driveBlock(
       stopDragTracking()
       stopWatching()
       cancelAnimationFrame(pendingFrameId)
+      cancelHold?.()
       clearParts(elements)
     },
   }

@@ -50,12 +50,25 @@
  * The sticky header's height, which AppShell measures onto its element
  * (`--_app-shell-header-height`), as a spacing token: `pt-header`,
  * `scroll-mt-header`. Inline, so it resolves where it is used, under the
- * shell. The fallback is the header's height in this theme, for the first
- * paint before AppShell measures. No public Astryx token exists (ADR 0012).
+ * shell. The fallback holds until AppShell measures; from 1024px it is the
+ * header's height in this theme, so nothing moves then. No public Astryx token
+ * exists (ADR 0012).
  */
 @theme inline {
-  --spacing-header: var(--_app-shell-header-height, 3.25rem);
+  --spacing-header: var(
+    --_app-shell-header-height,
+    var(--header-height-unmeasured, 3.25rem)
+  );
 }
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height-unmeasured: 5.5rem;
+  }
+}
+
+/* A page with a Stage (`data-stage`): what the header shows only there. */
+@custom-variant with-stage (body:has([data-stage]) &);
 
 /*
  * Sizes and timings read by `var()` rather than by a utility of their own, so

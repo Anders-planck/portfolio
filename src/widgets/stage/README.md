@@ -40,6 +40,11 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   when immersive (where a chapter takes the Block), its middle when linear.
   Never uses the hash.
 
+Before any script the server's page already holds the first frame
+(`opening-frame-style.tsx`): the opening's, or the chapter's the address names.
+The drive writes its first frame without easing and marks the Block
+`data-driven`, which drops the depth the rest classes give the faces.
+
 The Block itself lives in `src/features/block/`: `toSceneFrame` (pure) turns
 the progress, the chapters' poses (yaw, turn and its easing, scale, stage
 offset, arrangement: `block`, `disassemble`, `gallery`) and the pointer into

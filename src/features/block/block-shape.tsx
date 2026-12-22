@@ -83,6 +83,9 @@ export interface BlockDrivenParts {
   onSlabHover: (slabIndex: number | undefined) => void
 }
 
+/** A driven part holds the whole frame: the box's own depth goes. */
+const PLACED_PART_CLASSES = 'in-data-driven:translate-none'
+
 /** One slot of the Block: the turned wrapper the frames move, and what it holds. */
 function FaceSlot({
   slotIndex,
@@ -97,13 +100,13 @@ function FaceSlot({
   sizeClasses: (typeof SIZE_CLASSES)[BlockSettings['size']]
   children: (faceClasses: string) => ReactNode
 }) {
-  const turnClasses = isDriven ? '' : (FACE_TURN_CLASSES[slotIndex] ?? '')
+  const turnClasses = FACE_TURN_CLASSES[slotIndex] ?? ''
   return (
     <Stack
       {...(motionRef !== undefined && { ref: motionRef })}
       className={`absolute inset-0 transform-3d ${turnClasses} ${isDriven ? PART_MOTION_CLASSES : ''}`}
     >
-      {children(isDriven ? '' : sizeClasses.face)}
+      {children(`${sizeClasses.face} ${PLACED_PART_CLASSES}`)}
     </Stack>
   )
 }
@@ -113,8 +116,10 @@ function FaceSlot({
  * vertical axis and a cap on top and bottom, at the rest pose (leaning back
  * by the scene's tilt, a little turned). At rest each face is a turned
  * wrapper with the face pushed out inside it, since Tailwind's `translate`
- * applies before `rotate`. A driven Block (`driven`) writes the whole frame
- * to the wrappers and the caps instead (stage, arrangement, gallery); its
+ * applies before `rotate`. The rest classes stay on a driven Block (`driven`)
+ * until the drive has written its first frame (`data-driven`), so it is never
+ * without its faces in place. That frame and the next ones go to the wrappers
+ * and the caps whole (stage, arrangement, gallery); its
  * transform eases through the transition, except while `data-dragging` is
  * set. With `facePress` the faces are buttons (resolution 4); in the
  * gallery they are the slabs, links to their projects.
@@ -143,6 +148,7 @@ export function BlockShape({
   return (
     <Stack
       {...(blockRef !== undefined && { ref: blockRef })}
+      data-block=""
       className={`relative ${sizeClasses.block} transform-3d ${TILT_CLASSES[tiltDeg]} rotate-y-20 transition-transform duration-(--duration-medium-max) ease-(--ease-move) data-dragging:transition-none`}
     >
       {faces.map((face, faceIndex) => {
@@ -196,20 +202,20 @@ export function BlockShape({
       )}
       <Stack
         {...(driven !== undefined && { ref: driven.setCapElement(0) })}
-        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d ${isDriven ? '' : 'rotate-x-90'} ${capMotion}`}
+        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d rotate-x-90 ${capMotion}`}
       >
         <Stack
-          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-xs bg-gray-subtle`}
+          className={`size-full ${sizeClasses.capDepth} ${PLACED_PART_CLASSES} rounded-xs bg-gray-subtle`}
         >
           {null}
         </Stack>
       </Stack>
       <Stack
         {...(driven !== undefined && { ref: driven.setCapElement(1) })}
-        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d ${isDriven ? '' : '-rotate-x-90'} ${capMotion}`}
+        className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d -rotate-x-90 ${capMotion}`}
       >
         <Stack
-          className={`size-full ${isDriven ? '' : sizeClasses.capDepth} rounded-xs bg-accent-muted`}
+          className={`size-full ${sizeClasses.capDepth} ${PLACED_PART_CLASSES} rounded-xs bg-accent-muted`}
         >
           {null}
         </Stack>

@@ -137,6 +137,8 @@ function StageFrame({
  * replaces, shows at the opening and the last chapter, and so does the
  * hint), the chapter index on the right and the progress bar along the
  * foot. In the linear layout only the still Block shows, above the chapters.
+ * The layer is at least a viewport high: a page still arriving may paint
+ * before the chapters give the Stage its height, and it would hang above.
  */
 export function StageScene({
   chapters,
@@ -146,6 +148,7 @@ export function StageScene({
   activeChapterIndex,
   arrangement = 'block',
   scene,
+  sceneId,
   stageElementRef,
   onGoToChapter,
   onGoToAdjacentChapter,
@@ -169,6 +172,7 @@ export function StageScene({
   arrangement: BlockArrangement | undefined
   /** Given only once JS knows the layout is immersive: the Block moves. */
   scene: BlockScene | undefined
+  sceneId?: string
   stageElementRef: RefObject<HTMLElement | null>
   onGoToChapter: (chapterIndex: number) => void
   onGoToAdjacentChapter: (step: number) => number | undefined
@@ -177,23 +181,23 @@ export function StageScene({
   const blockCursorLabel = useCursorLabel('block', immersive.blockCursorLabel)
   const slabCursorLabel = useCursorLabel('slab', immersive.slabCursorLabel)
   const isOpening = activeChapterIndex === 0
-  const isPageClosing = isPage && activeChapterIndex === chapters.length - 1
-  const hasHint =
-    isPage || isOpening || activeChapterIndex === chapters.length - 1
+  const isClosing = activeChapterIndex === chapters.length - 1
+  const hasHint = isPage || isOpening || isClosing
   const column = toBlockColumnClasses(blockSettings, layers)
   return (
     // Out of the flow while immersive, so it can sit anywhere among the
     // chapters in the reading order, and behind them.
     <Stack
-      className={`immersive:pointer-events-auto immersive:absolute immersive:inset-0 immersive:-z-10 ${phone.scene}`}
+      className={`immersive:pointer-events-auto immersive:absolute immersive:inset-0 immersive:-z-10 immersive:min-h-svh ${phone.scene}`}
     >
       <Stack className="immersive:sticky immersive:top-0 immersive:h-svh immersive:overflow-hidden">
         <Stack
           ref={stageElementRef}
+          data-scene={sceneId}
           align="center"
           justify="center"
           gap={8}
-          className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPageClosing)}`}
+          className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPage && isClosing)}`}
         >
           <Stack
             align="center"

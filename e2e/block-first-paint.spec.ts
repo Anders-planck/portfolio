@@ -1,0 +1,175 @@
+import { expect, type Page, test } from '@playwright/test'
+
+/**
+ * The Block is where the drive will put it from the first paint (ADR 0012):
+ * the server's HTML and CSS against what the drive writes.
+ */
+
+declare global {
+  interface Window {
+    blockFrames: string[]
+    layoutShift: number
+  }
+}
+
+const PAGES = ['/', '/percorso', '/lavori/sdk']
+const SIZES = [
+  { width: 1024, height: 768 },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+]
+/** The Block's own element, the one that turns. */
+const BLOCK = '[class*="rotate-y-20"]'
+/** Time enough for a painted frame before the scripts arrive. */
+const LATE_SCRIPTS_MS = 500
+/**
+ * A paint that falls while the scene's own HTML is half arrived can shift it by
+ * up to 0.02 (the navigation under the Block comes after it). The header and
+ * the offsets this spec guards against shifted 0.06 and more.
+ */
+const MAX_LAYOUT_SHIFT = 0.03
+/** Longer than the Block's longest transition. */
+const SETTLE_MS = 800
+/** The Block once the drive has it: its drag area becomes a group then. */
+const DRIVEN = `[role="group"] ${BLOCK}`
+
+/** Records each frame's Block (its box and its faces') whenever it differs. */
+async function recordFrames(page: Page) {
+  await page.addInitScript((selector) => {
+    window.blockFrames = []
+    window.layoutShift = 0
+    new PerformanceObserver((list) => {
+      list.getEntries().forEach((entry) => {
+        window.layoutShift += (
+          entry as PerformanceEntry & { value: number }
+        ).value
+      })
+    }).observe({ type: 'layout-shift', buffered: true })
+    const toBox = (element: Element) => {
+      const { left, top, width, height } = element.getBoundingClientRect()
+      return [left, top, width, height].map(Math.round).join(',')
+    }
+    const record = () => {
+      const block = document.querySelector(selector)
+      // While the HTML is still arriving the Stage is not at its full height.
+      if (block !== null && document.readyState !== 'loading') {
+        const faces = [...block.children].slice(0, 4)
+        const frame = faces
+          .map((face) => toBox(face.firstElementChild ?? face))
+          .join(' ')
+        if (window.blockFrames.at(-1) !== frame) {
+          window.blockFrames.push(frame)
+        }
+      }
+      requestAnimationFrame(record)
+    }
+    requestAnimationFrame(record)
+  }, BLOCK)
+}
+
+async function delayScripts(page: Page) {
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, LATE_SCRIPTS_MS))
+    await route.continue()
+  })
+}
+
+/** The frames a load went through, once the drive has settled. */
+async function loadFrames(page: Page, path: string) {
+  await recordFrames(page)
+  await delayScripts(page)
+  await page.goto(path)
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.waitForTimeout(SETTLE_MS)
+  return page.evaluate(() => window.blockFrames)
+}
+
+for (const path of PAGES) {
+  for (const size of SIZES) {
+    test(`${path} at ${String(size.width)}: the Block never moves while the page loads`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      const frames = await loadFrames(page, path)
+      expect(frames).toHaveLength(1)
+      expect(await page.evaluate(() => window.layoutShift)).toBeLessThan(
+        MAX_LAYOUT_SHIFT,
+      )
+    })
+  }
+}
+
+// A chapter link: the browser scrolls to it before any script, and the server
+// has the Block's place there. Only across: under Home's other chapters the
+// hint leaves the column, which shortens it, and no server knows the anchor.
+for (const path of ['/#ai', '/percorso#madisoft', '/lavori/sdk#limiti']) {
+  test(`${path}: the Block is not shown in the opening's place first`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await delayScripts(page)
+    await page.goto(path, { waitUntil: 'commit' })
+    const block = page.locator(BLOCK)
+    const readCentre = async () => {
+      const box = await block.boundingBox()
+      return box === null ? Number.NaN : box.x + box.width / 2
+    }
+    // The browser has found the anchor.
+    await page.waitForFunction(() => document.querySelector(':target') !== null)
+    await expect(block).toBeVisible()
+    const before = await readCentre()
+    await expect(page.locator(DRIVEN)).toBeAttached()
+    await page.waitForTimeout(SETTLE_MS)
+    expect(Math.abs((await readCentre()) - before)).toBeLessThan(8)
+  })
+}
+
+test('after the first frame the Block eases again', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const block = page.locator(DRIVEN)
+  await expect(block).toBeAttached()
+  await expect(block).not.toHaveCSS('transition-duration', '0s')
+  await expect(block.locator('> *').first()).not.toHaveCSS(
+    'transition-duration',
+    '0s',
+  )
+})
+
+/** The page as far as the chapter after its Block: a paint mid-download. */
+async function cutAfterBlock(page: Page) {
+  await page.route(/\/(percorso|lavori\/sdk)?$/, async (route) => {
+    const response = await route.fetch()
+    const html = await response.text()
+    const cut = html.indexOf('<section', html.indexOf('data-block=""'))
+    await route.fulfill({ response, body: html.slice(0, cut) })
+  })
+}
+
+for (const path of PAGES) {
+  test(`${path}: the Block is in place while the page is still arriving`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.route(/\.js(\?|$)/, (route) => route.abort())
+    await page.goto(path)
+    const whole = await page.locator(BLOCK).boundingBox()
+
+    await cutAfterBlock(page)
+    await page.reload()
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+    const arriving = await page.locator(BLOCK).boundingBox()
+    expect(arriving?.x).toBeCloseTo(whole?.x ?? 0, 0)
+    expect(arriving?.y).toBeCloseTo(whole?.y ?? 0, 0)
+  })
+}
+
+test('the header counter shows only on a page with a Stage', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await expect(page.getByText('000 / 100')).toBeVisible()
+  await page.goto('/lavori')
+  await expect(page.getByText('000 / 100')).toBeHidden()
+})
