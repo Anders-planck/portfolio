@@ -239,7 +239,13 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         'Ordini dal tavolo con il QR, schermi della cucina aggiornati in tempo reale e approvazione degli orari.',
       whenText: '2026 · in produzione',
       sourceText: 'Fonte: GitHub (repo del cliente)',
-      stats: [{ label: 'CI', value: 'su ogni PR' }],
+      stats: [
+        {
+          label: 'Co-firmati con Claude',
+          value: '{{m:pizzeria-agent-commits}}',
+        },
+        { label: 'CI', value: 'su ogni PR' },
+      ],
       problemTitle: 'Dal tavolo alla cucina, senza passaggi a voce',
       problem: '',
       architecture: [
@@ -340,6 +346,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         'Estrae dati strutturati da PDF e immagini con OpenAI e Claude, e chiede una revisione umana quando non è sicuro.',
       whenText: 'ott 2025',
       sourceText: 'Fonte: GitHub pubblico',
+      stats: [{ label: 'Commit', value: '{{m:parseur-commits}}' }],
       problemTitle: 'Documenti senza regole per ogni layout',
       problem:
         'Le pipeline OCR tradizionali sono fragili e chiedono regole manuali per ogni layout.',
@@ -431,6 +438,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         'Finanza personale con al centro la chat «Chiedi ai tuoi soldi…»: quanto puoi spendere, quanto ti resta, sempre con le fonti.',
       whenText: 'da ott 2026 · repo privato',
       sourceText: 'Fonte: GitHub (repo privato)',
+      stats: [{ label: 'Commit', value: '{{m:bussola-commits}}' }],
       problemTitle: 'Risposte sui soldi che non inventano',
       problem:
         'Volevo gestire le mie finanze senza fogli di calcolo, con risposte che non inventano numeri.',
@@ -476,7 +484,10 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         'SaaS per ristoranti: vetrina con ordine diretto, cucina, sala, CRM e back-office. Abbonamento fisso, nessuna commissione nel piano base.',
       whenText: 'nov 2026',
       sourceText: 'Fonte: GitHub e canvas di design',
-      stats: [{ label: 'UI', value: 'Astryx' }],
+      stats: [
+        { label: 'Commit', value: '{{m:comanda-commits}}' },
+        { label: 'UI', value: 'Astryx' },
+      ],
       problemTitle: 'Un sistema unico per locali di ogni tipo',
       problem:
         'È nata da una richiesta di un cliente attuale: pizzerie, trattorie, sushi, bar con lo stesso strumento.',

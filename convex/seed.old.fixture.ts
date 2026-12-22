@@ -1,3 +1,4 @@
+import type { MutationCtx } from './_generated/server'
 import type { DraftEdit } from './model/content/drafts'
 
 /**
@@ -270,3 +271,14 @@ export const OLD_PAGE_EDITS: DraftEdit[] = [
     },
   },
 ]
+
+/** A deployment whose history never held what the seed writes today. */
+export async function forgetEarlierVersions(ctx: MutationCtx) {
+  const pointers = await ctx.db.query('publishedPointers').collect()
+  const live = new Set(pointers.map((pointer) => pointer.versionId))
+  for (const version of await ctx.db.query('versions').collect()) {
+    if (!live.has(version._id)) {
+      await ctx.db.delete(version._id)
+    }
+  }
+}

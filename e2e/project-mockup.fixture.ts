@@ -70,10 +70,9 @@ export const PROJECTS: readonly ProjectDifferences[] = [
   },
   {
     slug: 'pizzeria',
-    tiles: ['Commit miei', 'File di test', 'Co-firmati con Claude'],
+    tiles: ['Commit miei', 'File di test'],
     edits: [
       ['Cliente reale · pizzeria', 'Cliente reale'],
-      [', al 23 nov 2026.', '.'],
       ['[Una riga tua sul bisogno del cliente.]', ''],
       ["'Next 16'", "'Next'"],
       ['next-auth v5', 'next-auth'],
@@ -94,7 +93,7 @@ export const PROJECTS: readonly ProjectDifferences[] = [
   },
   {
     slug: 'parseur',
-    tiles: ['Giorni di lavoro', 'Commit', 'Provider LLM', 'File di test'],
+    tiles: ['Giorni di lavoro', 'Provider LLM', 'File di test'],
     edits: [
       ['Prototipo personale', 'Prototipo'],
       // The four days are a count with no metric.
@@ -106,7 +105,7 @@ export const PROJECTS: readonly ProjectDifferences[] = [
   },
   {
     slug: 'wortschatz',
-    tiles: ['Commit', 'Giorni', 'Test'],
+    tiles: ['Commit', 'Giorni', 'Ripetizione', 'Test'],
     edits: [
       ['App personale', 'Progetto mio'],
       [', al 23 nov 2026.', '.'],
@@ -114,7 +113,7 @@ export const PROJECTS: readonly ProjectDifferences[] = [
   },
   {
     slug: 'bussola',
-    tiles: ['Commit', 'File di test', 'ADR', 'Skill per agenti'],
+    tiles: ['File di test', 'ADR', 'Skill per agenti'],
     edits: [
       ['In sviluppo · progetto mio', 'Progetto mio'],
       ['dal 31 ott 2026 · repo privato', 'da ott 2026 · repo privato'],
@@ -127,10 +126,9 @@ export const PROJECTS: readonly ProjectDifferences[] = [
   },
   {
     slug: 'comanda',
-    tiles: ['Schermate disegnate', 'Codice di prodotto', 'Commit'],
+    tiles: ['Schermate disegnate', 'Codice di prodotto'],
     edits: [
       ['Specifica e design', 'Progetto mio'],
-      [', al 23 nov 2026.', '.'],
       // The count of screens has no source (ADR 0004).
       ['oltre 300 schermate', 'schermate di design'],
     ],
@@ -192,8 +190,16 @@ export async function applyProjectDifferences(mockup: Page) {
 export async function removeUnwritten(mockup: Page) {
   await mockup.evaluate(() => {
     document.querySelector('ul.up + div')?.remove()
-    // With no figure left there is no card and no source line.
+    // With no figure left there is no card and no source line; with one
+    // alone, nothing for a divider to part it from.
     const figures = document.querySelector('dl')
+    const lead = figures?.querySelector('dd')?.parentElement
+    if (lead && figures?.querySelectorAll('dd').length === 1) {
+      lead.style.borderBottom = 'none'
+      if (lead.style.alignItems === 'baseline') {
+        lead.style.paddingBottom = '0'
+      }
+    }
     if (figures?.textContent.trim() === '') {
       figures.nextElementSibling?.remove()
       figures.remove()

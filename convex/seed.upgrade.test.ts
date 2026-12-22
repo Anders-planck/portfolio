@@ -12,7 +12,11 @@ import { SEED_NOTE } from './model/notes/seed'
 import { SEED_MILESTONES } from './model/percorso/seed'
 import { SEED_PROJECTS } from './model/projects/seed'
 import schema from './schema'
-import { OLD_BODY, OLD_PAGE_EDITS } from './seed.old.fixture'
+import {
+  forgetEarlierVersions,
+  OLD_BODY,
+  OLD_PAGE_EDITS,
+} from './seed.old.fixture'
 
 const modules = import.meta.glob('./**/*.ts')
 
@@ -65,6 +69,7 @@ async function freshSeed() {
 async function oldSeed() {
   const convex = await freshSeed()
   await convex.run(publishOldSeed)
+  await convex.run(forgetEarlierVersions)
   return convex
 }
 

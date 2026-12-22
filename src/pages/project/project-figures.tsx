@@ -19,6 +19,20 @@ function toLatestVerifiedAt(stats: ReadyProject['stats']): number | null {
   return times.length === 0 ? null : Math.max(...times)
 }
 
+const isNumber = (stat: ReadyProject['stats'][number]) =>
+  toVerifiedAtFromRenderedText(stat.value) !== null
+
+/**
+ * The figures with the first number (a metric with a reading) leading; none
+ * when no figure is a number: words are never shown at figure size.
+ */
+function toNumberLed(stats: ReadyProject['stats']): ReadyProject['stats'] {
+  const lead = stats.find(isNumber)
+  return lead === undefined
+    ? []
+    : [lead, ...stats.filter((stat) => stat !== lead)]
+}
+
 /** "Fonte: …, al 23 nov 2026.", or whichever half is known. */
 function toSourceLine({
   source,
@@ -56,7 +70,7 @@ function FiguresCard({
       <Stack
         direction="horizontal"
         gap={4}
-        className="col-span-3 items-baseline border-b border-border pb-5 max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4"
+        className={`col-span-3 items-baseline ${rest.length > 0 ? 'border-b border-border pb-5' : ''} max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4`}
       >
         <Stack as="dd" className="m-0">
           <Text className="text-5xl leading-none font-extrabold tracking-figure max-lg:leading-section-title">
@@ -118,11 +132,12 @@ export function ProjectFigures({
     date,
     copy,
   })
-  return project.stats.length === 0 ? null : (
+  const stats = toNumberLed(project.stats)
+  return stats.length === 0 ? null : (
     <>
       <FiguresCard
         label={copy.statsLabel}
-        figures={project.stats.map((stat) => ({
+        figures={stats.map((stat) => ({
           label: toText(stat.label),
           value: toText(stat.value),
         }))}

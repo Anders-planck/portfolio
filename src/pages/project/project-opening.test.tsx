@@ -105,3 +105,38 @@ test('the tag wears its own colour and its own words when the project has them',
   expect(await screen.findByText('da sempre')).toBeDefined()
   expect(screen.getByText(/open source/i).className).toContain('bg-neutral')
 })
+
+const words = (label: string, value: string) => ({
+  label: toRenderedText(label),
+  value: toRenderedText(value),
+})
+
+test('without a figure that is a number there is no card and no source', async () => {
+  renderOpening({
+    ...READY_PROJECT,
+    sourceText: toRenderedText('Fonte: GitHub'),
+    stats: [words('Ripetizione', 'FSRS')],
+  })
+
+  await screen.findByText('Un modulo Expo con certificato client.')
+  expect(screen.queryByText('FSRS')).toBeNull()
+  expect(screen.queryByText(/Fonte: GitHub/)).toBeNull()
+})
+
+test('a number leads the card, wherever it stands in the list', async () => {
+  renderOpening({
+    ...READY_PROJECT,
+    stats: [words('CI', 'su ogni PR'), ...READY_PROJECT.stats],
+  })
+
+  const figures = await screen.findByLabelText(PROJECT_PAGE_COPY.it.statsLabel)
+  expect(figures.firstElementChild?.textContent).toContain('2.150')
+})
+
+test('the lead figure is divided only from the figures under it', async () => {
+  renderOpening()
+
+  const figures = await screen.findByLabelText(PROJECT_PAGE_COPY.it.statsLabel)
+  expect(figures.children).toHaveLength(1)
+  expect(figures.firstElementChild?.classList.contains('border-b')).toBe(false)
+})

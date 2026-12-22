@@ -8,6 +8,7 @@ import { type DraftEdit, saveDraftEdit } from './model/content/drafts'
 import { readPublishedSnapshot } from './model/content/pointers'
 import { publishSelection } from './model/content/releases'
 import schema from './schema'
+import { forgetEarlierVersions } from './seed.old.fixture'
 
 const modules = import.meta.glob('./**/*.ts')
 
@@ -70,6 +71,8 @@ async function readProject(ctx: MutationCtx, key: string) {
 test('gives earlier projects their page colours, texts and figures, once', async () => {
   const convex = await setUp(OLD_EDITS)
 
+  await convex.run((ctx) => forgetEarlierVersions(ctx))
+
   const first = await convex.mutation(internal.seed.updateSeedPages, {})
   const second = await convex.mutation(internal.seed.updateSeedPages, {})
 
@@ -105,6 +108,8 @@ test('keeps what the owner chose', async () => {
       },
     },
   ])
+
+  await convex.run((ctx) => forgetEarlierVersions(ctx))
 
   await convex.mutation(internal.seed.updateSeedPages, {})
 
@@ -145,6 +150,8 @@ test('gives earlier projects the links and the AI share, once', async () => {
     },
   ])
 
+  await convex.run((ctx) => forgetEarlierVersions(ctx))
+
   await convex.mutation(internal.seed.updateSeedPages, {})
 
   await convex.run(async (ctx) => {
@@ -171,5 +178,74 @@ test('gives earlier projects the links and the AI share, once', async () => {
       },
       italian: { aiDev: 'Parole mie.' },
     })
+  })
+})
+
+test('gives earlier projects the figures their metrics now back, once', async () => {
+  const convex = await setUp([
+    {
+      collection: 'project',
+      key: 'pizzeria',
+      localeEdit: {
+        locale: 'it',
+        content: { stats: [{ label: 'CI', value: 'su ogni PR' }] },
+      },
+    },
+    {
+      collection: 'project',
+      key: 'bussola',
+      localeEdit: { locale: 'it', content: { stats: [] } },
+    },
+  ])
+  await convex.run((ctx) => forgetEarlierVersions(ctx))
+
+  await convex.mutation(internal.seed.updateSeedPages, {})
+  const second = await convex.mutation(internal.seed.updateSeedPages, {})
+
+  expect(second.status).toBe('up-to-date')
+  await convex.run(async (ctx) => {
+    expect((await readProject(ctx, 'pizzeria')).italian?.stats).toEqual([
+      {
+        label: 'Co-firmati con Claude',
+        value: '{{m:pizzeria-agent-commits}}',
+      },
+      { label: 'CI', value: 'su ogni PR' },
+    ])
+    expect((await readProject(ctx, 'bussola')).italian?.stats).toEqual([
+      { label: 'Commit', value: '{{m:bussola-commits}}' },
+    ])
+  })
+})
+
+test('leaves empty what the owner emptied', async () => {
+  const cleared = {
+    fields: {
+      tagColorToken: '' as const,
+      links: { repo: '', npm: '', live: '' },
+      aiShare: { countMetricKey: '', totalMetricKey: '' },
+    },
+    localeEdit: {
+      locale: 'it' as const,
+      content: {
+        whenText: '',
+        sourceText: '',
+        aiShareLabel: '',
+        stats: [],
+      },
+    },
+  }
+  const convex = await setUp([
+    { collection: 'project', key: 'leco', ...cleared },
+    { collection: 'project', key: 'bussola', ...cleared },
+  ])
+
+  await convex.mutation(internal.seed.updateSeedPages, {})
+
+  await convex.run(async (ctx) => {
+    for (const key of ['leco', 'bussola']) {
+      const project = await readProject(ctx, key)
+      expect(project.italian).toMatchObject(cleared.localeEdit.content)
+      expect(project.fields).toMatchObject(cleared.fields)
+    }
   })
 })

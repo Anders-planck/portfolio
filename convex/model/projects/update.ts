@@ -8,15 +8,40 @@ import {
   type ProjectFields,
   toProjectFields,
 } from '../content/project'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { SEED_PROJECTS } from './seed'
 import { toStableJson } from './stablejson'
 
 /**
  * The edits that bring projects published by an earlier seed up to date with
- * the mockups Lavori and ProgettoView. A colour or a text the project page
- * gained is written only while empty, and a list or a proof only while it
- * still holds what that seed wrote, so the owner's choices stay.
+ * the mockups Lavori and ProgettoView. A colour, an address or a text the
+ * project page gained is written only where it was never written, and a list
+ * or a proof only while it still holds what that seed wrote, so the owner's
+ * choices stay, an emptied value included.
  */
+
+/** One published state of a project: what the owner could see and change. */
+interface Published {
+  fields: ProjectFields
+  copy: ProjectContentFields
+}
+
+/** The most versions of one project read back to know what it ever held. */
+const MAX_VERSIONS_READ = 500
+
+/**
+ * Whether no published version ever held a value there. A value that is
+ * empty now but was not once, the owner cleared.
+ */
+const isNeverWritten = (
+  history: readonly Published[],
+  read: (published: Published) => string | readonly unknown[],
+) => history.every((published) => read(published).length === 0)
+
+const readLinks = ({ fields }: Published) =>
+  Object.values(fields.links).join('')
+const readShare = ({ fields }: Published) =>
+  `${fields.aiShare.countMetricKey}${fields.aiShare.totalMetricKey}`
 
 /** The slabs the first seed left white. */
 const SLAB_COLORS: Partial<Record<string, ProjectColorToken>> = {
@@ -26,9 +51,13 @@ const SLAB_COLORS: Partial<Record<string, ProjectColorToken>> = {
 
 /** What an earlier seed wrote where the figures changed since. */
 const OLD_FIGURES: Partial<
-  Record<string, Pick<ProjectContentFields, 'stats' | 'proof'>>
+  Record<string, Partial<Pick<ProjectContentFields, 'stats' | 'proof'>>>
 > = {
   madisoft: { stats: [], proof: '' },
+  pizzeria: { stats: [{ label: 'CI', value: 'su ogni PR' }] },
+  parseur: { stats: [] },
+  bussola: { stats: [] },
+  comanda: { stats: [{ label: 'UI', value: 'Astryx' }] },
   leco: {
     stats: [{ label: 'File di test', value: '{{m:leco-test-files}}' }],
     proof: '{{m:leco-test-files}} file di test',
@@ -57,9 +86,10 @@ const OLD_WHEN_TEXT: Partial<Record<string, string>> = {
 function toAiEdits(
   { key, content: seeded }: (typeof SEED_PROJECTS)[number],
   copy: ProjectContentFields,
+  history: readonly Published[],
 ): Partial<ProjectContentFields> {
   return {
-    ...(copy.aiShareLabel === '' &&
+    ...(isNeverWritten(history, (published) => published.copy.aiShareLabel) &&
       seeded.aiShareLabel !== undefined && {
         aiShareLabel: seeded.aiShareLabel,
       }),
@@ -68,19 +98,17 @@ function toAiEdits(
   }
 }
 
-/** The addresses and the share's metrics, only while none was chosen. */
+/** The addresses and the share's metrics, only where none was ever chosen. */
 function toNewFieldEdits(
   { fields: seeded }: (typeof SEED_PROJECTS)[number],
-  { links, aiShare }: ProjectFields,
+  history: readonly Published[],
 ): Partial<ProjectFields> {
   const hasNewLinks =
-    Object.values(links).every((href) => href === '') &&
+    isNeverWritten(history, readLinks) &&
     Object.values(seeded.links).some((href) => href !== '')
-  const hasNoShare =
-    aiShare.countMetricKey === '' && aiShare.totalMetricKey === ''
   return {
     ...(hasNewLinks && { links: seeded.links }),
-    ...(hasNoShare &&
+    ...(isNeverWritten(history, readShare) &&
       seeded.aiShare !== undefined && { aiShare: seeded.aiShare }),
   }
 }
@@ -116,33 +144,68 @@ function toStraightEdits(
 function toFigureEdits(
   { key, content: seeded }: (typeof SEED_PROJECTS)[number],
   copy: ProjectContentFields,
+  history: readonly Published[],
 ): Partial<ProjectContentFields> {
   const old = OLD_FIGURES[key]
+  // Where that seed wrote nothing, empty may also be the owner's clearing.
+  const isUntouched = (field: 'stats' | 'proof') =>
+    old?.[field] !== undefined &&
+    toStableJson(copy[field]) === toStableJson(old[field]) &&
+    (old[field].length > 0 ||
+      isNeverWritten(history, (published) => published.copy[field]))
   return {
-    ...(toStableJson(copy.stats) === toStableJson(old?.stats) && {
-      stats: seeded.stats,
-    }),
-    ...(copy.proof === old?.proof && { proof: seeded.proof }),
+    ...(isUntouched('stats') && { stats: seeded.stats }),
+    ...(isUntouched('proof') && { proof: seeded.proof }),
   }
 }
 
 function toFieldEdits(
   { key, fields: seeded }: (typeof SEED_PROJECTS)[number],
   live: ProjectFields,
+  history: readonly Published[],
 ): Partial<ProjectFields> {
   const slab = SLAB_COLORS[key]
+  const isNewTint = (field: 'tagColorToken' | 'lastStepColorToken') =>
+    seeded[field] !== undefined &&
+    isNeverWritten(history, (published) => published.fields[field])
   return {
     ...(slab !== undefined &&
       live.colorToken === 'surface' && { colorToken: slab }),
-    ...(live.tagColorToken === '' &&
-      seeded.tagColorToken !== undefined && {
-        tagColorToken: seeded.tagColorToken,
-      }),
-    ...(live.lastStepColorToken === '' &&
-      seeded.lastStepColorToken !== undefined && {
-        lastStepColorToken: seeded.lastStepColorToken,
-      }),
+    ...(isNewTint('tagColorToken') && {
+      tagColorToken: seeded.tagColorToken,
+    }),
+    ...(isNewTint('lastStepColorToken') && {
+      lastStepColorToken: seeded.lastStepColorToken,
+    }),
   }
+}
+
+async function readHistory(
+  ctx: MutationCtx,
+  key: string,
+): Promise<Published[]> {
+  const versions = await ctx.db
+    .query('versions')
+    .withIndex('by_collection_and_key', (query) =>
+      query.eq('collection', 'project').eq('key', key),
+    )
+    .order('desc')
+    .take(MAX_VERSIONS_READ)
+  return versions.flatMap(({ snapshot }) => {
+    const published = toSnapshotFromStored(snapshot)
+    if (published.collection !== 'project') {
+      return []
+    }
+    const italian = published.content.find(({ locale }) => locale === 'it')
+    return italian === undefined
+      ? []
+      : [
+          {
+            fields: toProjectFields(published.fields),
+            copy: pickProjectContentFields(italian),
+          },
+        ]
+  })
 }
 
 async function readProjectEdit(
@@ -160,18 +223,20 @@ async function readProjectEdit(
     return null
   }
   const copy = pickProjectContentFields(italian)
+  const history = await readHistory(ctx, key)
+  const isNewText = (field: 'whenText' | 'sourceText') =>
+    seeded[field] !== undefined &&
+    isNeverWritten(history, (published) => published.copy[field])
   const content = {
     ...toStraightEdits(seeded, copy),
-    ...(copy.whenText === '' &&
-      seeded.whenText !== undefined && { whenText: seeded.whenText }),
-    ...(copy.sourceText === '' &&
-      seeded.sourceText !== undefined && { sourceText: seeded.sourceText }),
-    ...toFigureEdits(project, copy),
-    ...toAiEdits(project, copy),
+    ...(isNewText('whenText') && { whenText: seeded.whenText }),
+    ...(isNewText('sourceText') && { sourceText: seeded.sourceText }),
+    ...toFigureEdits(project, copy, history),
+    ...toAiEdits(project, copy, history),
   }
   const fields = {
-    ...toFieldEdits(project, snapshot.fields),
-    ...toNewFieldEdits(project, toProjectFields(snapshot.fields)),
+    ...toFieldEdits(project, toProjectFields(snapshot.fields), history),
+    ...toNewFieldEdits(project, history),
   }
   if (Object.keys(content).length + Object.keys(fields).length === 0) {
     return null
