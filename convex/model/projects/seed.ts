@@ -25,9 +25,11 @@ const NO_LINKS = { repo: '', npm: '', live: '' }
 
 type SeedFields = Omit<
   ProjectFields,
-  'order' | 'tagColorToken' | 'lastStepColorToken'
+  'order' | 'tagColorToken' | 'lastStepColorToken' | 'aiShare'
 > &
-  Partial<Pick<ProjectFields, 'tagColorToken' | 'lastStepColorToken'>>
+  Partial<
+    Pick<ProjectFields, 'tagColorToken' | 'lastStepColorToken' | 'aiShare'>
+  >
 type SeedContent = Pick<
   ProjectContentFields,
   | 'title'
@@ -49,6 +51,7 @@ type SeedContent = Pick<
       | 'learned'
       | 'whenText'
       | 'sourceText'
+      | 'aiShareLabel'
     >
   >
 
@@ -57,6 +60,19 @@ interface SeedProject {
   fields: SeedFields
   content: SeedContent
 }
+
+/** Addresses the owner checked as public and answering. */
+const toNpmAndRepo = (name: string) => ({
+  npm: `https://www.npmjs.com/package/@a-cube-io/${name}`,
+  repo: `https://github.com/a-cube-io/${name}`,
+  live: '',
+})
+const toShare = (countMetricKey: string, totalMetricKey: string) => ({
+  countMetricKey,
+  totalMetricKey,
+})
+const LABEL_SIGNED = 'dei commit co-firmati con Claude'
+const LABEL_WITH_AGENT = 'dei commit con un agente'
 
 const step = (title: string, detail: string, isEmphasis = false) => ({
   title,
@@ -117,10 +133,11 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       colorToken: 'blue',
       lastStepColorToken: 'blue',
       isHidden: false,
+      aiShare: toShare('sdk-agent-commits', 'sdk-commits'),
       startedOn: { year: 2025, month: null },
       endedOn: { year: 2026, month: null },
       organization: 'A-Cube',
-      links: NO_LINKS,
+      links: toNpmAndRepo('ereceipts-js-sdk'),
     },
     content: {
       title: 'SDK e-receipts',
@@ -144,7 +161,9 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       ],
       architectureNote: 'Architettura esagonale; Zod, RxJS, axios, idb.',
       aiProduct: 'Nessuna.',
-      aiDev: 'Claude Code in una parte dei commit; il resto senza agenti.',
+      aiShareLabel: 'dei commit con Claude Code',
+      aiDev:
+        '{{m:sdk-agent-commits}} commit su {{m:sdk-commits:total}} fatti con Claude Code; il resto senza agenti.',
       limits: [
         'Nessuna CI nel repo pubblico.',
         'Le versioni npm uscite dopo la mia uscita da A-Cube non sono mie.',
@@ -160,10 +179,11 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       colorToken: 'accent',
       lastStepColorToken: 'teal',
       isHidden: false,
+      aiShare: toShare('expo-mtls-agent-commits', 'expo-mtls-commits'),
       startedOn: { year: 2025, month: 8 },
       endedOn: { year: 2025, month: 10 },
       organization: 'A-Cube',
-      links: NO_LINKS,
+      links: toNpmAndRepo('expo-mutual-tls'),
     },
     content: {
       title: 'Expo Mutual TLS',
@@ -188,6 +208,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       architectureNote:
         'Eventi comuni alle due piattaforme: onCertificateExpiry, onError, onDebugLog.',
       aiProduct: 'Nessuna: è un modulo di rete e sicurezza.',
+      aiShareLabel: LABEL_WITH_AGENT,
       aiDev:
         'Nessun commit co-firmato da agenti: Swift e Kotlin scritti senza agenti.',
       limits: [
@@ -204,6 +225,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       visibility: 'public',
       colorToken: 'orange',
       isHidden: false,
+      aiShare: toShare('pizzeria-agent-commits', 'pizzeria-commits'),
       startedOn: { year: 2026, month: null },
       endedOn: null,
       organization: '',
@@ -229,8 +251,9 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       architectureNote:
         'Regole vincolanti in CODING_STANDARDS, confini tra cartelle nel lint, knip nel check pre-commit e in CI.',
       aiProduct: 'Nessuna.',
+      aiShareLabel: LABEL_SIGNED,
       aiDev:
-        'Lavoro con Claude dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.',
+        '{{m:pizzeria-agent-commits}} commit su {{m:pizzeria-commits}} co-firmati con Claude, dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.',
       limits: [
         "Nessuna metrica d'uso pubblicata.",
         'Il nome del cliente non è pubblico.',
@@ -247,10 +270,11 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       tagColorToken: 'neutral',
       lastStepColorToken: 'orange',
       isHidden: false,
+      aiShare: toShare('leco-agent-commits', 'leco-all-commits'),
       startedOn: { year: 2026, month: 4 },
       endedOn: { year: 2026, month: 8 },
       organization: '',
-      links: NO_LINKS,
+      links: { ...NO_LINKS, live: 'https://leco.app' },
     },
     content: {
       title: 'LECO',
@@ -281,7 +305,9 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         'Deploy da CI, con un controllo che blocca modifiche manuali all’infrastruttura.',
       aiProduct:
         'Embedding del feed con Gemini, Anthropic come riserva. Calcolati in background, mai durante la richiesta; se il provider cade, il ranking torna neutro.',
-      aiDev: 'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria.',
+      aiShareLabel: LABEL_SIGNED,
+      aiDev:
+        'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria; {{m:leco-agent-commits}} commit su {{m:leco-all-commits}} co-firmati con Claude.',
       limits: [
         "Non ci sono ancora metriche d'uso pubbliche.",
         'Costruito fuori orario: volume alto, una persona sola.',
@@ -296,10 +322,15 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       visibility: 'public',
       colorToken: 'teal',
       isHidden: false,
+      aiShare: toShare('parseur-agent-commits', 'parseur-commits'),
       startedOn: { year: 2025, month: 10 },
       endedOn: { year: 2025, month: 10 },
       organization: '',
-      links: NO_LINKS,
+      links: {
+        ...NO_LINKS,
+        live: 'https://parseur.vercel.app',
+        repo: 'https://github.com/Anders-planck/parseur',
+      },
     },
     content: {
       title: 'Parseur',
@@ -325,6 +356,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       architectureNote: 'Retry su ogni passo della pipeline.',
       aiProduct:
         'È il cuore del prodotto: output validato con Zod, regole deterministiche che pesano più del modello, stato «da rivedere» se la confidenza è bassa.',
+      aiShareLabel: LABEL_WITH_AGENT,
       aiDev: 'Nessun commit co-firmato da agenti.',
       limits: [
         'Prototipo di pochi giorni.',
@@ -343,7 +375,10 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       startedOn: { year: 2026, month: null },
       endedOn: null,
       organization: '',
-      links: NO_LINKS,
+      links: {
+        ...NO_LINKS,
+        repo: 'https://github.com/Anders-planck/wortschatz',
+      },
     },
     content: {
       title: 'Wortschatz',
@@ -382,6 +417,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       colorToken: 'gray',
       tagColorToken: 'yellow',
       isHidden: false,
+      aiShare: toShare('bussola-agent-commits', 'bussola-commits'),
       startedOn: { year: 2026, month: 10 },
       endedOn: null,
       organization: '',
@@ -408,8 +444,9 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         "Ogni modifica proposta dall'assistente resta una bozza finché la persona non conferma.",
       aiProduct:
         'Agente Anthropic con una regola fissa: ogni numero di una risposta deve venire da un tool o da un dato, altrimenti la frase si toglie.',
+      aiShareLabel: LABEL_SIGNED,
       aiDev:
-        'Un agente a contesto vuoto per ticket, review su due assi. Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.',
+        '{{m:bussola-agent-commits}} commit su {{m:bussola-commits}} co-firmati con Claude: un agente a contesto vuoto per ticket, review su due assi. Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.',
       limits: [
         'Scheletro funzionante, nessun utente esterno.',
         'Le eval sul modello reale stanno fuori dalla CI delle PR.',
@@ -425,6 +462,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
       colorToken: 'surface',
       tagColorToken: 'neutral',
       isHidden: false,
+      aiShare: toShare('comanda-agent-commits', 'comanda-commits'),
       startedOn: { year: 2026, month: 11 },
       endedOn: null,
       organization: '',
@@ -452,8 +490,9 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
         'Lo sviluppo parte quando arriva il riscontro del cliente sul design.',
       aiProduct:
         'Nel design: suggerimenti e revisione AI durante l’import del menu.',
+      aiShareLabel: LABEL_SIGNED,
       aiDev:
-        'Specifica, user story, flussi e schermate di design fatte con Claude.',
+        'Specifica, user story, flussi e schermate di design fatte con Claude; {{m:comanda-agent-commits}} commit su {{m:comanda-commits}} co-firmati.',
       limits: ['Nessun codice di prodotto.', 'Nessun utente.'],
     },
   },

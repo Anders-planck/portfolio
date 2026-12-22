@@ -8,10 +8,15 @@ const KEY_SOURCE = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*'
 
 const METRIC_KEY_PATTERN = new RegExp(`^${KEY_SOURCE}$`)
 
-const REFERENCE_PATTERN = new RegExp(`\\{\\{m:(${KEY_SOURCE})\\}\\}`, 'g')
+const REFERENCE_PATTERN = new RegExp(
+  `\\{\\{m:(${KEY_SOURCE})(:total)?\\}\\}`,
+  'g',
+)
 
 export type ReferenceSegment =
-  { kind: 'text'; text: string } | { kind: 'reference'; key: string }
+  | { kind: 'text'; text: string }
+  /** `isTotal`: what the figure is out of (`{{m:key:total}}`), not the count. */
+  | { kind: 'reference'; key: string; isTotal?: true }
 
 export function isMetricKey(value: string) {
   return METRIC_KEY_PATTERN.test(value)
@@ -24,7 +29,11 @@ export function parseMetricReferences(text: string): ReferenceSegment[] {
   const starts = [0, ...ends]
   const segments = matches.flatMap((match, position): ReferenceSegment[] => [
     { kind: 'text', text: text.slice(starts[position], match.index) },
-    { kind: 'reference', key: match[1] ?? '' },
+    {
+      kind: 'reference',
+      key: match[1] ?? '',
+      ...(match[2] !== undefined && { isTotal: true }),
+    },
   ])
   const tail: ReferenceSegment = {
     kind: 'text',

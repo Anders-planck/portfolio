@@ -1,7 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
-import { addMissingSeedMetrics } from '../metrics/seed'
+import { addMissingSeedMetrics, AI_SHARE_METRIC_KEYS } from '../metrics/seed'
 import { type NoteDraftEdit, saveNoteDraftEdit } from '../notes/drafts'
 import { readSeedNoteEdit } from '../notes/updateseed'
 import { readPercorsoEdits } from '../percorso/update'
@@ -23,7 +23,11 @@ import { toDocumentPath } from './snapshot'
  */
 
 /** The metrics that came with the mockups' figures. */
-const NEW_METRIC_KEYS = ['madisoft-prs', 'leco-commits']
+const NEW_METRIC_KEYS = [
+  'madisoft-prs',
+  'leco-commits',
+  ...AI_SHARE_METRIC_KEYS,
+]
 
 export const pagesUpdateValidator = v.union(
   v.object({ status: v.literal('updated') }),

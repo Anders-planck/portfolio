@@ -115,3 +115,59 @@ test('keeps what the owner chose', async () => {
     })
   })
 })
+
+test('gives earlier projects the links and the AI share, once', async () => {
+  const convex = await setUp([
+    {
+      collection: 'project',
+      key: 'leco',
+      fields: {
+        links: { repo: '', npm: '', live: '' },
+        aiShare: { countMetricKey: '', totalMetricKey: '' },
+      },
+      localeEdit: {
+        locale: 'it',
+        content: {
+          aiShareLabel: '',
+          aiDev: 'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria.',
+        },
+      },
+    },
+    {
+      collection: 'project',
+      key: 'bussola',
+      fields: {
+        links: { repo: '', npm: '', live: 'https://example.com' },
+        aiShare: { countMetricKey: 'sdk-commits', totalMetricKey: '' },
+      },
+      localeEdit: { locale: 'it', content: { aiDev: 'Parole mie.' } },
+    },
+  ])
+
+  await convex.mutation(internal.seed.updateSeedPages, {})
+
+  await convex.run(async (ctx) => {
+    expect(await readProject(ctx, 'leco')).toMatchObject({
+      fields: {
+        links: { repo: '', npm: '', live: 'https://leco.app' },
+        aiShare: {
+          countMetricKey: 'leco-agent-commits',
+          totalMetricKey: 'leco-all-commits',
+        },
+      },
+      italian: {
+        aiShareLabel: 'dei commit co-firmati con Claude',
+        aiDev:
+          'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria; {{m:leco-agent-commits}} commit su {{m:leco-all-commits}} co-firmati con Claude.',
+      },
+    })
+    // What the owner chose stays.
+    expect(await readProject(ctx, 'bussola')).toMatchObject({
+      fields: {
+        links: { live: 'https://example.com' },
+        aiShare: { countMetricKey: 'sdk-commits' },
+      },
+      italian: { aiDev: 'Parole mie.' },
+    })
+  })
+})

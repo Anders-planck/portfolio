@@ -54,3 +54,13 @@ test('the keys a text refers to are listed once each', () => {
     ),
   ).toEqual(['sdk-commits', 'downloads'])
 })
+
+test('a reference may ask for what the figure is out of', () => {
+  expect(parseMetricReferences('su {{m:sdk-commits:total}}')).toEqual([
+    { kind: 'text', text: 'su ' },
+    { kind: 'reference', key: 'sdk-commits', isTotal: true },
+  ])
+  expect(findMalformedReferences('{{m:sdk-commits:all}}')).toEqual([
+    '{{m:sdk-commits:all}}',
+  ])
+})

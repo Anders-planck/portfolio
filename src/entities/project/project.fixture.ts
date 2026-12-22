@@ -53,6 +53,12 @@ export const READY_PROJECT: ReadyProject = {
   aiDev: toRenderedText('Revisione del codice nativo.'),
   limits: [toRenderedText('Solo Expo.')],
   learned: toRenderedText('Le API native cambiano.'),
+  aiShare: {
+    label: toRenderedText('dei commit con Claude Code'),
+    count: '9',
+    total: '157',
+    ratio: 9 / 157,
+  },
   links: {
     repo: 'https://github.com/example/expo-mtls',
     npm: 'https://www.npmjs.com/package/expo-mtls',
@@ -63,11 +69,13 @@ export const READY_PROJECT: ReadyProject = {
     key: 'sdk',
     title: toRenderedText('SDK e-receipts'),
     subtitle: toRenderedText('Un SDK per le ricevute.'),
+    colorToken: 'blue',
   },
   next: {
     key: 'pizzeria',
     title: toRenderedText('Ordini da QR'),
     subtitle: toRenderedText('Ordini al tavolo.'),
+    colorToken: 'orange',
   },
   seo: { title: toRenderedText(''), description: toRenderedText('') },
 }
@@ -110,6 +118,7 @@ export const PROJECT_FIELDS: ProjectFields = {
   endedOn: null,
   organization: '',
   links: { repo: '', npm: '', live: '' },
+  aiShare: { countMetricKey: '', totalMetricKey: '' },
 }
 
 export const PROJECT_CONTENT: ProjectContent = {
@@ -128,6 +137,7 @@ export const PROJECT_CONTENT: ProjectContent = {
   architectureNote: '',
   aiProduct: 'Nessuna AI.',
   aiDev: 'Revisione.',
+  aiShareLabel: '',
   limits: ['Solo Expo.'],
   learned: '',
   seoTitle: '',

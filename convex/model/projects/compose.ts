@@ -2,6 +2,7 @@ import type { ProjectContentFields } from '../content/project'
 import type { SnapshotOf } from '../content/snapshot'
 import { type HomeRendering, renderProse } from '../home/sources'
 import { isSafeHref } from '../notes/inline'
+import { toAiShare } from './aishare'
 import { pickProjectContent } from './pick'
 import type {
   ProjectCard,
@@ -59,6 +60,7 @@ function toNeighbour(
   )
   return {
     key: project.key,
+    colorToken: project.fields.colorToken,
     title: renderProse(copy.title, rendering),
     subtitle: renderProse(copy.subtitle, rendering),
   }
@@ -165,6 +167,11 @@ export function toProjectPage(
     endedOn: fields.endedOn,
     organization: fields.organization,
     ...toPageCopy(copy, rendering, isReserved),
+    aiShare: toAiShare(
+      fields.aiShare,
+      renderProse(copy.aiShareLabel, rendering),
+      rendering,
+    ),
     links: {
       repo: toShownLink(fields.links.repo, isReserved),
       npm: toShownLink(fields.links.npm, isReserved),

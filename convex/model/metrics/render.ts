@@ -23,6 +23,11 @@ export type RenderedSegment =
   | { kind: 'metric'; key: string; text: string; verifiedAt: number }
   | { kind: 'unavailable'; key: string }
 
+/** What a figure is out of; a plain count is its own total. */
+export function toTotalFigure({ value, total }: MetricFigure): MetricFigure {
+  return { value: total ?? value, total: null }
+}
+
 export function renderMetricReferences(
   text: string,
   metrics: ReadonlyMap<string, RenderableMetric>,
@@ -41,7 +46,9 @@ export function renderMetricReferences(
     return {
       kind: 'metric',
       key: segment.key,
-      text: formatMetricFigure(figure, metric.format, locale, style),
+      text: segment.isTotal
+        ? formatMetricFigure(toTotalFigure(figure), 'count', locale, 'exact')
+        : formatMetricFigure(figure, metric.format, locale, style),
       verifiedAt,
     }
   })

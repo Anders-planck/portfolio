@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 
 import { api, internal } from './_generated/api'
 import { createOwnerBackend } from './owner.fixture'
+import { AI_SHARE_METRIC_KEYS } from './model/metrics/seed'
 import schema from './schema'
 const modules = import.meta.glob('./**/*.ts')
 
@@ -106,6 +107,7 @@ test('the seed creates the cms-fonti metrics once, with the manual count', async
     'leco-test-files',
     'madisoft-prs',
     'leco-commits',
+    ...AI_SHARE_METRIC_KEYS,
   ])
   expect(
     overview.metrics.find((metric) => metric.key === 'leco-test-files'),
@@ -115,9 +117,9 @@ test('the seed creates the cms-fonti metrics once, with the manual count', async
     evidence: 'Conteggio a mano',
   })
   const readings = await backend.run((ctx) =>
-    ctx.db.query('metricReadings').take(10),
+    ctx.db.query('metricReadings').take(100),
   )
-  expect(readings).toHaveLength(3)
+  expect(readings).toHaveLength(3 + AI_SHARE_METRIC_KEYS.length)
 })
 
 test('the seed publishes the mockup note once, past every rule', async () => {

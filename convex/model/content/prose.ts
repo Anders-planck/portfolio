@@ -187,6 +187,7 @@ function toProseFieldsFromProject(
         'sourceText',
         'aiProduct',
         'aiDev',
+        'aiShareLabel',
         'learned',
         'seoTitle',
         'seoDescription',

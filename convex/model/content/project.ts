@@ -67,6 +67,16 @@ export const projectLinksValidator = v.object({
 })
 export type ProjectLinks = Infer<typeof projectLinksValidator>
 
+/**
+ * The two metrics of the share of work made with an agent (commits or PRs):
+ * the percentage and the bar are computed from them (ADR 0004). '' means none.
+ */
+export const projectAiShareValidator = v.object({
+  countMetricKey: v.string(),
+  totalMetricKey: v.string(),
+})
+export type ProjectAiShare = Infer<typeof projectAiShareValidator>
+
 export const projectFieldsValidator = v.object({
   /** Position in the project order (Lavori, the Home gallery, "prossimo"), lowest first. */
   order: v.number(),
@@ -87,6 +97,7 @@ export const projectFieldsValidator = v.object({
   /** The organisation it was made for or with, e.g. the employer; '' for none. */
   organization: v.string(),
   links: projectLinksValidator,
+  aiShare: projectAiShareValidator,
 })
 export type ProjectFields = Infer<typeof projectFieldsValidator>
 
@@ -128,6 +139,8 @@ export const projectContentFieldsValidator = v.object({
   aiProduct: v.string(),
   /** How AI was used to build it. */
   aiDev: v.string(),
+  /** What the share counts: "dei commit co-firmati con Claude". */
+  aiShareLabel: v.string(),
   limits: v.array(v.string()),
   learned: v.string(),
   seoTitle: v.string(),
@@ -177,6 +190,7 @@ export const EMPTY_PROJECT_FIELDS: ProjectFields = {
   endedOn: null,
   organization: '',
   links: { repo: '', npm: '', live: '' },
+  aiShare: { countMetricKey: '', totalMetricKey: '' },
 }
 
 export const EMPTY_PROJECT_CONTENT_FIELDS: ProjectContentFields = {
@@ -193,6 +207,7 @@ export const EMPTY_PROJECT_CONTENT_FIELDS: ProjectContentFields = {
   architectureNote: '',
   aiProduct: '',
   aiDev: '',
+  aiShareLabel: '',
   limits: [],
   learned: '',
   seoTitle: '',
@@ -218,6 +233,7 @@ export function pickProjectContentFields(
     architectureNote: record.architectureNote,
     aiProduct: record.aiProduct,
     aiDev: record.aiDev,
+    aiShareLabel: record.aiShareLabel,
     limits: record.limits,
     learned: record.learned,
     seoTitle: record.seoTitle,
@@ -258,6 +274,7 @@ export function toProjectFields(stored: StoredProjectFields): ProjectFields {
     endedOn: stored.endedOn === undefined ? defaults.endedOn : stored.endedOn,
     organization: stored.organization ?? defaults.organization,
     links: stored.links ?? defaults.links,
+    aiShare: stored.aiShare ?? defaults.aiShare,
   }
 }
 

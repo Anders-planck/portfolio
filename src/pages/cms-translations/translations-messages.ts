@@ -101,6 +101,7 @@ export const TRANSLATIONS_MESSAGES = {
     subtitle: 'Sottotitolo',
     whenText: 'Quando, in parole',
     sourceText: 'Fonte dei numeri',
+    aiShareLabel: 'Cosa conta la quota di AI',
     summary: 'Sommario',
     body: 'Testo',
     eyebrow: 'Soprattitolo',

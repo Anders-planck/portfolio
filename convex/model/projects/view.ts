@@ -40,10 +40,24 @@ const projectNeighbourValidator = v.object({
   key: v.string(),
   title: renderedTextValidator,
   subtitle: renderedTextValidator,
+  /** The Block of "prossimo" wears the next project's colours. */
+  colorToken: projectColorTokenValidator,
 })
 export type ProjectNeighbour = Infer<typeof projectNeighbourValidator>
 
 const linkValidator = v.union(v.string(), v.null())
+
+/**
+ * The share of work made with an agent: both figures verified, and `ratio`
+ * of one to the other, for the percentage and the bar.
+ */
+const aiShareValidator = v.object({
+  label: renderedTextValidator,
+  count: v.string(),
+  total: v.string(),
+  ratio: v.number(),
+})
+export type AiShare = Infer<typeof aiShareValidator>
 
 export const projectPageValidator = v.union(
   v.object({ status: v.literal('missing') }),
@@ -82,6 +96,8 @@ export const projectPageValidator = v.union(
     /** Null for a reserved project: its product is not told. */
     aiProduct: v.union(renderedTextValidator, v.null()),
     aiDev: renderedTextValidator,
+    /** Null while either of its two metrics has no verified reading. */
+    aiShare: v.union(aiShareValidator, v.null()),
     limits: v.array(renderedTextValidator),
     learned: renderedTextValidator,
     /** Null for a reserved project, and for an address left empty. */

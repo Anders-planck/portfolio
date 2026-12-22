@@ -117,6 +117,7 @@ export const CMS_PROJECT_MESSAGES = {
       architectureNote: 'Nota sull’architettura',
       aiProduct: 'AI nel prodotto',
       aiDev: 'AI nello sviluppo',
+      aiShareLabel: 'Cosa conta la quota di AI',
       learned: 'Cosa ho imparato',
       seoTitle: 'Titolo SEO',
       seoDescription: 'Descrizione SEO',
@@ -184,6 +185,13 @@ export const CMS_PROJECT_MESSAGES = {
     aiProductHelp:
       'In un progetto riservato questa parte non compare sul sito.',
     aiDev: 'AI nello sviluppo',
+    aiShareCount: 'Fatti con un agente',
+    aiShareTotal: 'Totale',
+    aiShareHelp:
+      'Commit o PR, dalle Fonti. La pagina calcola percentuale e barra; senza una lettura verificata non le mostra.',
+    aiShareLabel: 'Cosa conta la quota di AI',
+    aiShareLabelHelp: 'Ad esempio «dei commit co-firmati con Claude».',
+    noMetric: 'Nessuna',
     whenText: 'Quando, in parole',
     whenTextHelp: 'Vuoto: si scrive da inizio e fine.',
     sourceText: 'Fonte dei numeri',

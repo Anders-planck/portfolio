@@ -6,6 +6,7 @@ import type { MetricDefinition } from './tables'
  * Seed metrics: only the sources listed in the `cms-fonti` mockup (PLAN →
  * Seed content), with the mockup's packages, repositories and manual count.
  * Automated figures are not seeded: the first refresh reads them.
+ * The counts behind the projects' AI share are manual too (`AI_SHARE_COUNTS`).
  *
  * "PR mergiati in Madisoft" and "commit miei in LECO" are read by the mockup
  * from private places it does not name (an organisation, repositories) and
@@ -16,6 +17,38 @@ import type { MetricDefinition } from './tables'
  */
 
 const OWNER_GITHUB_LOGIN = 'Anders-planck'
+
+const TRAILER_EVIDENCE =
+  'Conteggio dei commit sul ramo principale, trailer Co-Authored-By'
+const EVERY_BRANCH_EVIDENCE =
+  'Conteggio dei commit su tutti i rami, trailer Co-Authored-By'
+
+/**
+ * The commits made with an agent and all commits, counted by the owner for
+ * the AI share of a project (the SDK's and expo-mutual-tls's totals are the
+ * automated "commit miei" metrics above). Madisoft has no count.
+ */
+const AI_SHARE_COUNTS = [
+  ['sdk-agent-commits', 'commit con un agente nell’SDK', 9],
+  ['expo-mtls-agent-commits', 'commit con un agente in expo-mutual-tls', 0],
+  ['pizzeria-agent-commits', 'commit con un agente nella pizzeria', 183],
+  ['pizzeria-commits', 'commit nella pizzeria', 259],
+  ['leco-agent-commits', 'commit con un agente in LECO', 213],
+  ['leco-all-commits', 'commit in LECO, di tutti', 1203],
+  ['parseur-agent-commits', 'commit con un agente in Parseur', 0],
+  ['parseur-commits', 'commit in Parseur', 8],
+  ['bussola-agent-commits', 'commit con un agente in Bussola', 541],
+  ['bussola-commits', 'commit in Bussola', 650],
+  ['comanda-agent-commits', 'commit con un agente in Comanda', 33],
+  ['comanda-commits', 'commit in Comanda', 33],
+].map(([key, label, value]) => ({
+  key: String(key),
+  label: String(label),
+  value: Number(value),
+  evidence: String(key).startsWith('leco-')
+    ? EVERY_BRANCH_EVIDENCE
+    : TRAILER_EVIDENCE,
+}))
 
 const SEED_METRICS: readonly MetricDefinition[] = [
   {
@@ -80,6 +113,12 @@ const SEED_METRICS: readonly MetricDefinition[] = [
     format: 'count',
     source: { kind: 'manual' },
   },
+  ...AI_SHARE_COUNTS.map(({ key, label }) => ({
+    key,
+    label,
+    format: 'count' as const,
+    source: { kind: 'manual' as const },
+  })),
 ]
 
 /**
@@ -99,7 +138,14 @@ const MANUAL_COUNTS = [
     value: 1072,
     evidence: 'Mockup cms-fonti, al 23 nov 2026',
   },
+  ...AI_SHARE_COUNTS.map(({ key, value, evidence }) => ({
+    key,
+    value,
+    evidence,
+  })),
 ]
+
+export const AI_SHARE_METRIC_KEYS = AI_SHARE_COUNTS.map(({ key }) => key)
 
 /**
  * Creates each seed metric that is not there yet, with its manual count, so

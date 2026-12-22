@@ -6,6 +6,7 @@ import {
   type ProjectColorToken,
   type ProjectContentFields,
   type ProjectFields,
+  toProjectFields,
 } from '../content/project'
 import { SEED_PROJECTS } from './seed'
 import { toStableJson } from './stablejson'
@@ -32,6 +33,49 @@ const OLD_FIGURES: Partial<
     stats: [{ label: 'File di test', value: '{{m:leco-test-files}}' }],
     proof: '{{m:leco-test-files}} file di test',
   },
+}
+
+/** The paragraphs an earlier seed wrote without their two counts. */
+const OLD_AI_DEV: Partial<Record<string, string>> = {
+  sdk: 'Claude Code in una parte dei commit; il resto senza agenti.',
+  pizzeria:
+    'Lavoro con Claude dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.',
+  leco: 'AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria.',
+  bussola:
+    'Un agente a contesto vuoto per ticket, review su due assi. Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.',
+  comanda:
+    'Specifica, user story, flussi e schermate di design fatte con Claude.',
+}
+
+/** The share's label and the paragraph's counts, where still the seed's. */
+function toAiEdits(
+  { key, content: seeded }: (typeof SEED_PROJECTS)[number],
+  copy: ProjectContentFields,
+): Partial<ProjectContentFields> {
+  return {
+    ...(copy.aiShareLabel === '' &&
+      seeded.aiShareLabel !== undefined && {
+        aiShareLabel: seeded.aiShareLabel,
+      }),
+    ...(copy.aiDev === OLD_AI_DEV[key] && { aiDev: seeded.aiDev }),
+  }
+}
+
+/** The addresses and the share's metrics, only while none was chosen. */
+function toNewFieldEdits(
+  { fields: seeded }: (typeof SEED_PROJECTS)[number],
+  { links, aiShare }: ProjectFields,
+): Partial<ProjectFields> {
+  const hasNewLinks =
+    Object.values(links).every((href) => href === '') &&
+    Object.values(seeded.links).some((href) => href !== '')
+  const hasNoShare =
+    aiShare.countMetricKey === '' && aiShare.totalMetricKey === ''
+  return {
+    ...(hasNewLinks && { links: seeded.links }),
+    ...(hasNoShare &&
+      seeded.aiShare !== undefined && { aiShare: seeded.aiShare }),
+  }
 }
 
 /** The copy whose apostrophes the mockup writes straight. */
@@ -116,8 +160,12 @@ async function readProjectEdit(
     ...(copy.sourceText === '' &&
       seeded.sourceText !== undefined && { sourceText: seeded.sourceText }),
     ...toFigureEdits(project, copy),
+    ...toAiEdits(project, copy),
   }
-  const fields = toFieldEdits(project, snapshot.fields)
+  const fields = {
+    ...toFieldEdits(project, snapshot.fields),
+    ...toNewFieldEdits(project, toProjectFields(snapshot.fields)),
+  }
   if (Object.keys(content).length + Object.keys(fields).length === 0) {
     return null
   }

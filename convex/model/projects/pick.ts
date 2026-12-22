@@ -52,6 +52,7 @@ export function pickProjectContent(
     architectureNote: pick('architectureNote'),
     aiProduct: pick('aiProduct'),
     aiDev: pick('aiDev'),
+    aiShareLabel: pick('aiShareLabel'),
     limits: pick('limits'),
     learned: pick('learned'),
     seoTitle: pick('seoTitle'),
