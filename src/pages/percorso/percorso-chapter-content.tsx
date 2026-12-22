@@ -60,7 +60,11 @@ export function PercorsoYear({ year }: { year: number }) {
   const { isTitleLinesOn } = useMotionSettings().knobs
   // The clip's padding is in ems of the year, as in the mockup's `.line`.
   return (
-    <Stack aria-hidden="true" className="line-clip mt-2 text-year">
+    <Stack
+      aria-hidden="true"
+      data-decoration="year"
+      className="line-clip mt-2 text-year"
+    >
       <Text
         as="span"
         display="block"

@@ -77,7 +77,11 @@ test('a narrow screen gets the linear timeline, steps in face order, with no axe
     STEP_TITLES[3],
   ])
   await waitForEntrances(page)
-  const results = await new AxeBuilder({ page }).analyze()
+  // The faint year of the mobile board is decoration (WCAG 1.4.3 exempts it):
+  // the dates above it say the same, and it is hidden from screen readers.
+  const results = await new AxeBuilder({ page })
+    .exclude('[data-decoration="year"]')
+    .analyze()
   expect(results.violations).toEqual([])
 })
 

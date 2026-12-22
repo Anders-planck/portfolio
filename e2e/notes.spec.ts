@@ -50,9 +50,10 @@ for (const { name, viewport } of LAYOUTS) {
       page.getByRole('heading', { level: 1, name: SEED_TITLE }),
     ).toBeVisible()
     const outline = page.getByRole('navigation', { name: 'In questa nota' })
+    // The mobile board has no contents list.
     await expect(
       outline.getByRole('link', { name: '1 · Architettura' }),
-    ).toBeVisible()
+    ).toBeVisible({ visible: name === 'wide' })
     const progress = page.getByRole('progressbar', {
       name: 'Avanzamento della lettura',
     })
