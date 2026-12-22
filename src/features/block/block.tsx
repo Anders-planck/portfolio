@@ -41,11 +41,14 @@ function toGroupProps({
   label,
   hintId,
   dragLabel,
+  isOpen,
 }: {
   isDriven: boolean
   label: string
   hintId: string
   dragLabel: string | undefined
+  /** While open in layers, the faces the hint tells of cannot be used. */
+  isOpen: boolean
 }) {
   if (!isDriven) {
     return { 'aria-hidden': true }
@@ -53,7 +56,9 @@ function toGroupProps({
   return {
     role: 'group',
     'aria-label': label,
-    'aria-describedby': hintId,
+    ...(!isOpen && { 'aria-describedby': hintId }),
+    // Takes the focus of a face that turns inert.
+    tabIndex: -1,
     ...(dragLabel !== undefined && { 'data-cursor': dragLabel }),
   }
 }
@@ -171,6 +176,7 @@ export function Block({
     isDriven,
     label: immersive.blockLabel,
     hintId,
+    isOpen: arrangement === 'layers',
     dragLabel: settings.drag.isEnabled && !isGallery ? words.drag : undefined,
   })
   return (
@@ -219,7 +225,7 @@ export function Block({
           />
         </OpenableBlock>
       </Stack>
-      {isDriven && (
+      {'aria-describedby' in groupProps && (
         <VisuallyHidden id={hintId}>
           {immersive.blockKeyboardHint}
         </VisuallyHidden>

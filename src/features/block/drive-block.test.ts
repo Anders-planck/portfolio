@@ -46,7 +46,7 @@ afterEach(() => {
   stage.remove()
 })
 
-function startDrive() {
+function startDrive(settings = DEFAULT_BLOCK_SETTINGS) {
   const onFrontFaceChange = vi.fn()
   const onChapterChange = vi.fn()
   const onProgressPercent = vi.fn()
@@ -63,7 +63,7 @@ function startDrive() {
     {
       readProgress: () => progress,
       readChapters: () => CHAPTERS,
-      readSettings: () => DEFAULT_BLOCK_SETTINGS,
+      readSettings: () => settings,
       onFrontFaceChange,
       onChapterChange,
       onProgressPercent,
@@ -121,4 +121,62 @@ test('stopping leaves the parts at their rest and stops listening', async () => 
   window.dispatchEvent(new Event('scroll'))
   await waitForFrames()
   expect(block.style.transform).toBe('')
+})
+
+/** Turns by a face in the first chapter, scrolls into the second. */
+async function turnThenChangeChapter(isTurnResetOnChapter: boolean) {
+  const { drive } = startDrive({
+    ...DEFAULT_BLOCK_SETTINGS,
+    isTurnResetOnChapter,
+  })
+  await waitForFrames()
+  drive.turnByFaces(1)
+  await waitForFrames()
+  progress = 0.75
+  window.dispatchEvent(new Event('scroll'))
+  await waitForFrames()
+  const { transform } = block.style
+  drive.stop()
+  return transform
+}
+
+test('a new chapter undoes the turn only where the settings say so', async () => {
+  expect(await turnThenChangeChapter(true)).toContain('rotateY(120deg)')
+  expect(await turnThenChangeChapter(false)).not.toContain('rotateY(120deg)')
+})
+
+test('a layer pointed at stays forward through a new chapter', async () => {
+  const stack = document.createElement('div')
+  const layer = document.createElement('div')
+  const drive = driveBlock(
+    {
+      dragArea,
+      block,
+      stage,
+      readFaces: () => [],
+      readCaps: () => [],
+      readStack: () => stack,
+      readLayers: () => [layer],
+    },
+    {
+      readProgress: () => progress,
+      readChapters: () => CHAPTERS,
+      readSettings: () => ({
+        ...DEFAULT_BLOCK_SETTINGS,
+        isTurnResetOnChapter: true,
+      }),
+      onFrontFaceChange: vi.fn(),
+      onChapterChange: vi.fn(),
+      onProgressPercent: vi.fn(),
+    },
+  )
+  await waitForFrames()
+  drive.hoverLayer(0)
+  await waitForFrames()
+  progress = 0.75
+  window.dispatchEvent(new Event('scroll'))
+  await waitForFrames()
+
+  expect(layer.style.transform).toContain('translateZ(2rem)')
+  drive.stop()
 })

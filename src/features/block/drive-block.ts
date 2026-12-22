@@ -87,11 +87,10 @@ function watchViewport(
   }
 }
 
-/** The visitor's turn and pointing, undone. */
+/** The visitor's turn, undone. What is pointed at stays: its row stays lit. */
 const RESTED_TURN = {
   turnYawDeg: 0,
   dragPitchDeg: 0,
-  hoveredLayerIndex: undefined,
 }
 
 /** The elements of a driven Block. */

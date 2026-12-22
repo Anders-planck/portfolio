@@ -141,3 +141,31 @@ test('with drag turned off the Block offers no drag cursor', async () => {
   })
   expect(block.hasAttribute('data-cursor')).toBe(false)
 })
+
+test('while the Block is open in layers, no hint tells of its faces', async () => {
+  renderAtPath(
+    <StageHost>
+      <Block
+        faces={TEST_FACES}
+        scene={{
+          ...FACING_FRONT,
+          chapters: [
+            {
+              scrollRangeStart: 0,
+              scrollRangeEnd: 1,
+              blockPose: { ...FRONT_BLOCK_POSE, arrangement: 'layers' },
+            },
+          ],
+        }}
+        layers={{ items: [], activeIndex: undefined, onPoint: vi.fn() }}
+        stageRef={stageRef}
+      />
+    </StageHost>,
+    '/',
+  )
+  const block = await screen.findByRole('group', { name: 'Blocco' })
+  await act(waitForFrames)
+
+  expect(block.getAttribute('aria-describedby')).toBeNull()
+  expect(screen.queryByText(/frecce sinistra e destra/)).toBeNull()
+})

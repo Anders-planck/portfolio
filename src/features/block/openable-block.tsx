@@ -1,5 +1,5 @@
 import { Stack } from '@astryxdesign/core/Stack'
-import type { ReactNode, Ref } from 'react'
+import { type ReactNode, type Ref, useLayoutEffect, useRef } from 'react'
 
 import { type BlockLayers, LayerStack } from './layer-stack'
 
@@ -32,12 +32,23 @@ export function OpenableBlock({
 }) {
   // A still Block never opens: the drive is what opens it.
   const isShowingLayers = isOpen && driven !== undefined
+  const facesRef = useRef<HTMLDivElement>(null)
+  // `inert` drops the focus to the page body: the Block's group takes it first.
+  useLayoutEffect(() => {
+    const faces = facesRef.current
+    if (isShowingLayers && faces?.contains(document.activeElement) === true) {
+      faces
+        .closest<HTMLElement>('[role="group"]')
+        ?.focus({ preventScroll: true })
+    }
+  }, [isShowingLayers])
   if (layers === undefined) {
     return children
   }
   return (
     <Stack className="group relative h-96 w-88">
       <Stack
+        ref={facesRef}
         {...(isShowingLayers && { inert: true })}
         className={`${LAYER_CLASSES} ${isShowingLayers ? 'opacity-0' : ''}`}
       >
