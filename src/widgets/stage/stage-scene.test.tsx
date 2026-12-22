@@ -33,6 +33,7 @@ function renderScene(scene: BlockScene | undefined, activeChapterIndex = 0) {
       blockSettings={DEFAULT_BLOCK_SETTINGS}
       activeChapterIndex={activeChapterIndex}
       arrangement={undefined}
+      linear={{ scene: '', isBlockBare: false }}
       scene={scene}
       stageElementRef={createRef<HTMLElement>()}
       onGoToChapter={() => undefined}

@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useId } from 'react'
 
 import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
+import { markOnEntry } from '../../features/motion/mark-on-entry'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { useParallax } from '../../features/motion/use-parallax'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -16,6 +17,9 @@ const HEADING_TYPES = {
 } as const satisfies Record<StageHeadingSize, string>
 
 /** Each heading line waits the published line delay after the one above. */
+const FADE_ENTRANCE_CLASSES =
+  'immersive:group-data-[active=true]:animate-fade linear:motion-safe:animate-fade'
+
 const LINE_DELAY_CLASSES = ['', 'entrance-line-1', 'entrance-line-2'] as const
 
 function HeadingLines({
@@ -28,7 +32,7 @@ function HeadingLines({
 }) {
   const { isTitleLinesOn } = useMotionSettings().knobs
   const riseClass = isTitleLinesOn
-    ? 'immersive:group-data-[active=true]:animate-rise'
+    ? 'immersive:group-data-[active=true]:animate-rise linear:motion-safe:animate-rise'
     : ''
   return title.split('\n').map((line, lineIndex) => (
     <Stack key={line} as="span" className="line-clip">
@@ -40,6 +44,10 @@ function HeadingLines({
       </Stack>
     </Stack>
   ))
+}
+
+function toClassName(...names: (string | undefined)[]): string {
+  return names.filter(Boolean).join(' ')
 }
 
 function toHeadingGapClass(chapter: StageChapter, isPage: boolean): string {
@@ -67,6 +75,7 @@ export function ChapterSection({
   lengthInViewports,
   isActive,
   isPage = false,
+  orderClassName = '',
 }: {
   /** Percorso and a project page: their mockups' column and spacing. */
   isPage?: boolean
@@ -74,6 +83,8 @@ export function ChapterSection({
   chapterIndex: number
   lengthInViewports: number
   isActive: boolean
+  /** Where the chapter goes around the Block where the layout is linear. */
+  orderClassName?: string
 }) {
   const { immersive } = useMessages()
   const headingId = useId()
@@ -87,7 +98,13 @@ export function ChapterSection({
       id={chapter.id}
       aria-labelledby={headingId}
       data-active={isActive}
-      className="group scroll-mt-header immersive:relative immersive:scroll-mt-0"
+      ref={markOnEntry}
+      data-revealed="false"
+      className={toClassName(
+        'group scroll-mt-header immersive:relative immersive:scroll-mt-0',
+        chapter.linearClassName,
+        orderClassName,
+      )}
     >
       <Stack className="immersive:sticky immersive:top-0 immersive:h-0">
         <Stack
@@ -97,7 +114,7 @@ export function ChapterSection({
         >
           {hasPreface ? (
             <Stack
-              className={`immersive:group-data-[active=true]:animate-fade ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`${FADE_ENTRANCE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.preface}
             </Stack>
@@ -106,7 +123,7 @@ export function ChapterSection({
               type="code"
               size="sm"
               color="secondary"
-              className={`relative top-px leading-6 immersive:group-data-[active=true]:animate-fade ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`immersive:relative immersive:top-px immersive:leading-6 ${FADE_ENTRANCE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.eyebrowText ??
                 immersive.chapterEyebrow(
@@ -121,7 +138,10 @@ export function ChapterSection({
               level={chapterIndex === 0 ? 1 : 2}
               type={HEADING_TYPES[chapter.headingSize ?? 'large']}
               id={headingId}
-              className="font-extrabold"
+              className={toClassName(
+                'font-extrabold',
+                chapter.linearHeadingClassName,
+              )}
             >
               <HeadingLines
                 title={chapter.title}

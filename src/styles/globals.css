@@ -21,6 +21,8 @@
  * IMMERSIVE_MEDIA_QUERY (src/widgets/stage/immersive-media-query.ts).
  */
 @custom-variant immersive (@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference));
+/* Its exact complement: the linear layout (ADR 0008). */
+@custom-variant linear (@media not all and (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference));
 
 /* A screen too short for the Block with what goes under it (1280×720). */
 @custom-variant short (@media (max-height: 800px));
@@ -75,6 +77,11 @@
   --leading-slab-title: 1.1;
   /* A note's title in the list (mockup Note). */
   --leading-row-title: 1.2;
+  /* A section's heading on phones (mobile boards). */
+  --leading-section-title: 1.05;
+  --tracking-section-title: -0.03em;
+  /* A step of the career on Home, on phones (mockup HomeMobile). */
+  --leading-step-title: 1.3;
   /* A note's paragraphs (mockup Nota). */
   --text-prose: 1.0625rem;
   /* A step's year above its heading (mockup Percorso). */
@@ -209,5 +216,17 @@
   .astryx-popover:has(.phone-language-menu) {
     top: --spacing(4);
     left: --spacing(13);
+  }
+}
+
+/*
+ * Where the layout is linear, a chapter's entrances wait until it comes into
+ * view (mobile boards; `markOnEntry`). Without JS nothing waits.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @media not all and (min-width: 1024px) and (pointer: fine) {
+    [data-revealed='false'] * {
+      animation-play-state: paused !important;
+    }
   }
 }

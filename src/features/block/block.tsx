@@ -55,6 +55,30 @@ function toRingedFaceIndex(chapter: number | undefined, front: number) {
   return chapter === front ? chapter : undefined
 }
 
+/** The room around the Block that also takes a drag. */
+function toHitAreaClasses(isGallery: boolean, isBareWhenLinear: boolean) {
+  if (isGallery) {
+    return 'p-0'
+  }
+  return isBareWhenLinear ? 'immersive:px-20 immersive:pt-12' : 'px-20 pt-12'
+}
+
+interface BlockProps {
+  /** The face that stands for the chapter being read, ringed at the front. */
+  chapterFaceIndex?: number | undefined
+  /** No room around the Block where the layout is linear (mockup HomeMobile). */
+  isBareWhenLinear?: boolean
+  faces: BlockFaces
+  slabs?: readonly BlockSlab[]
+  scene?: BlockScene | undefined
+  stageRef: RefObject<HTMLElement | null>
+  settings?: BlockSettings
+  /** What the cursor ring says over the Block; the site's own word if not given. */
+  cursorLabel?: string
+  /** What it says over a slab of the gallery; the site's own word if not given. */
+  openLabel?: string
+}
+
 /**
  * The Block. Given a `scene` it moves (immersive layout): the scroll drives
  * it through the chapters' poses, it leans toward the pointer, a drag turns
@@ -74,21 +98,10 @@ export function Block({
   stageRef,
   settings = DEFAULT_BLOCK_SETTINGS,
   chapterFaceIndex,
+  isBareWhenLinear = false,
   cursorLabel,
   openLabel,
-}: {
-  /** The face that stands for the chapter being read, ringed at the front. */
-  chapterFaceIndex?: number | undefined
-  faces: BlockFaces
-  slabs?: readonly BlockSlab[]
-  scene?: BlockScene | undefined
-  stageRef: RefObject<HTMLElement | null>
-  settings?: BlockSettings
-  /** What the cursor ring says over the Block; the site's own word if not given. */
-  cursorLabel?: string
-  /** What it says over a slab of the gallery; the site's own word if not given. */
-  openLabel?: string
-}) {
+}: BlockProps) {
   const { immersive } = useMessages()
   const hintId = useId()
   const words = toCursorWords(immersive, { cursorLabel, openLabel })
@@ -124,7 +137,7 @@ export function Block({
         ref={dragAreaRef}
         {...(isDriven ? groupProps : { 'aria-hidden': true })}
         align="center"
-        className={`touch-pan-y select-none transform-3d ${isGallery ? 'p-0' : 'px-20 pt-12'} data-cursor:cursor-grab`}
+        className={`touch-pan-y select-none transform-3d ${toHitAreaClasses(isGallery, isBareWhenLinear)} data-cursor:cursor-grab`}
       >
         <BlockShape
           faces={faces}

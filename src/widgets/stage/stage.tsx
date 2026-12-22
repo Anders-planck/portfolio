@@ -19,6 +19,26 @@ import { useStageScene } from './use-stage-scene'
 const TRAILING_VIEWPORTS = 1
 
 /**
+ * Where the layout is linear the chapters' column steps aside (`contents`), so
+ * the Block can sit between them.
+ */
+const LINEAR_BLOCK_CLASSES = {
+  first: { scene: '', chapters: '', rest: '', isBlockBare: false },
+  'after-opening': {
+    scene: 'linear:order-1 linear:my-8 linear:h-92 linear:justify-center',
+    chapters: 'linear:contents',
+    rest: 'linear:order-2',
+    isBlockBare: true,
+  },
+  none: {
+    scene: 'linear:hidden',
+    chapters: '',
+    rest: '',
+    isBlockBare: false,
+  },
+} as const
+
+/**
  * The Stage of an immersive page: its chapters (all in the DOM, with
  * anchors and headings) and the Block. Window scroll, never an inner
  * scroller, so Back, `#chapter` links and Page Up/Down, Space and the arrow
@@ -35,7 +55,14 @@ export function Stage({
   slabs = [],
   isPage = false,
   blockSettings = isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS,
+  linearBlock = 'first',
 }: {
+  /**
+   * Where the layout is linear: the Block before the chapters, after the
+   * opening (mockup HomeMobile) or nowhere (PercorsoMobile). Out of `first`,
+   * the chapters bring their own spacing.
+   */
+  linearBlock?: keyof typeof LINEAR_BLOCK_CLASSES
   /**
    * Percorso and a project page: a face per chapter after the opening (ringed
    * while read), the hint in every chapter, and their mockups' column.
@@ -73,7 +100,7 @@ export function Stage({
   return (
     <Stack
       ref={stageRef}
-      gap={10}
+      gap={linearBlock === 'first' ? 10 : 0}
       {...(isPage && { 'data-cursor-page': true })}
       className="immersive:-mt-header immersive:grid immersive:gap-0"
     >
@@ -87,17 +114,21 @@ export function Stage({
         arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
         scene={scene}
         stageElementRef={stageElementRef}
+        linear={LINEAR_BLOCK_CLASSES[linearBlock]}
         onGoToChapter={goToChapter}
         onGoToAdjacentChapter={goToAdjacentChapter}
       />
       <Stack
         ref={chaptersRef}
-        gap={10}
-        className="immersive:pointer-events-none immersive:col-start-1 immersive:row-start-1 immersive:gap-0"
+        gap={linearBlock === 'first' ? 10 : 0}
+        className={`${LINEAR_BLOCK_CLASSES[linearBlock].chapters} immersive:pointer-events-none immersive:col-start-1 immersive:row-start-1 immersive:gap-0`}
       >
         {chapters.map((chapter, chapterIndex) => (
           <ChapterSection
             key={chapter.id}
+            orderClassName={
+              chapterIndex === 0 ? '' : LINEAR_BLOCK_CLASSES[linearBlock].rest
+            }
             chapter={chapter}
             chapterIndex={chapterIndex}
             isPage={isPage}

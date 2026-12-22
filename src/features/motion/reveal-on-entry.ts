@@ -7,7 +7,7 @@ export interface RevealOptions {
 }
 
 /** Mockup values: reveal once a sliver of the block is inside the viewport. */
-const ENTRY_OBSERVER_OPTIONS: IntersectionObserverInit = {
+export const ENTRY_OBSERVER_OPTIONS: IntersectionObserverInit = {
   rootMargin: '0px 0px -8% 0px',
   threshold: 0.08,
 }

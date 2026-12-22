@@ -1,3 +1,4 @@
+import { Link } from '@astryxdesign/core/Link'
 import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -6,6 +7,7 @@ import { toFaceNumber } from '../../entities/block/to-face-number'
 import type { HomeSection } from '../../entities/home/home-query-options'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
+import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import { Slab } from '../../features/slab/slab'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
@@ -47,6 +49,61 @@ export function FaceList({
   )
 }
 
+/** The faces on phones (mockup HomeMobile): a card each, two to a row. */
+export function FaceCards({
+  section,
+  locale,
+}: {
+  section: SectionOf<'faces'>
+  locale: Locale
+}) {
+  const toText = usePlainText()
+  return (
+    <Stack as="ul" gap={2} className="mt-6 grid list-none grid-cols-2 p-0">
+      {section.faces.map((face, faceIndex) => (
+        <Stack
+          as="li"
+          key={face.key}
+          className={`${ENTRY_UP_CLASSES} ${toEntryDelayClass('faces', faceIndex)}`}
+        >
+          <Link
+            href={toCtaHref(
+              face.projectKey === null
+                ? '/lavori'
+                : `/lavori/${face.projectKey}`,
+              locale,
+            )}
+            display="block"
+            color="inherit"
+            className={`rounded-xs border border-border no-underline ${PROJECT_COLOR_CLASSES[face.colorToken]}`}
+          >
+            <Stack justify="between" className="min-h-43.5 p-4">
+              <Text type="code" size="sm" color="inherit">
+                {toFaceNumber(faceIndex)}
+              </Text>
+              <Stack as="span" gap={1}>
+                <Text
+                  size="lg"
+                  weight="bold"
+                  color="inherit"
+                  className="leading-slab-title"
+                >
+                  {toText(face.label)}
+                </Text>
+                {face.projectTitle !== null && (
+                  <Text size="sm" color="inherit">
+                    {`→ ${toText(face.projectTitle)}`}
+                  </Text>
+                )}
+              </Stack>
+            </Stack>
+          </Link>
+        </Stack>
+      ))}
+    </Stack>
+  )
+}
+
 /** The linear layout's gallery: the slabs as a grid (the Block lays them out when immersive). */
 export function SlabGrid({
   section,
@@ -60,16 +117,21 @@ export function SlabGrid({
     <Stack
       role="list"
       gap={3}
-      className="mt-6 grid grid-cols-2 perspective-midrange immersive:hidden"
+      className="mt-6 grid grid-cols-2 perspective-midrange max-lg:mt-4 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
     >
       {section.slabs.map((slab, slabIndex) => (
-        <Stack role="listitem" key={slab.key}>
+        <Stack
+          role="listitem"
+          key={slab.key}
+          className={`${ENTRY_UP_CLASSES} ${toEntryDelayClass('faces', slabIndex)}`}
+        >
           <Slab
             href={toCtaHref(`/lavori/${slab.key}`, locale)}
             ordinal={toFaceNumber(slabIndex)}
             title={toText(slab.title)}
             line={toText(slab.line)}
             colorToken={slab.colorToken}
+            year={slab.year}
           />
         </Stack>
       ))}
@@ -83,7 +145,7 @@ export function PointList({ section }: { section: SectionOf<'page'> }) {
     return null
   }
   return (
-    <Stack as="ol" gap={2} className="list-none p-0">
+    <Stack as="ol" gap={2} className="m-0 list-none p-0">
       {section.points.map((point, pointIndex) => (
         <Stack
           as="li"
@@ -116,7 +178,7 @@ export function Timeline({
     <Stack
       as="ol"
       gap={3}
-      className="list-none border-l-2 border-accent-bg p-0 pl-6"
+      className="list-none border-l-2 border-accent-bg p-0 pl-6 max-lg:m-0 max-lg:gap-4 max-lg:pl-5"
     >
       {section.milestones.map((milestone, milestoneIndex) => (
         <Stack
@@ -132,7 +194,7 @@ export function Timeline({
           >
             {toMilestonePeriodText(milestone, locale, ongoing)}
           </Text>
-          <Text size="lg" weight="bold">
+          <Text size="lg" weight="bold" className="max-lg:leading-step-title">
             {toText(milestone.title)}
           </Text>
         </Stack>

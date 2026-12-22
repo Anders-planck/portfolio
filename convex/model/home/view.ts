@@ -45,6 +45,8 @@ const homeFaceValidator = v.object({
   label: renderedTextValidator,
   year: v.number(),
   colorToken: projectColorTokenValidator,
+  /** The face's published project; null when it has none. */
+  projectKey: v.union(v.string(), v.null()),
   /** The title of the face's project; null when it has none published. */
   projectTitle: v.union(renderedTextValidator, v.null()),
 })

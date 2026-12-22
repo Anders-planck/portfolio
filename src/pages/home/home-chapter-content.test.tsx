@@ -38,8 +38,10 @@ test('the hero shows the Profile subtitle and its calls to action', async () => 
 test('the disciplines list each face with its year and project', async () => {
   renderChapter('discipline')
 
-  expect(await screen.findByText('Backend')).toBeDefined()
+  // The rows from 1024px and the cards of the phones; CSS shows one of the two.
+  expect(await screen.findAllByText('Backend')).toHaveLength(2)
   expect(screen.getByText('2026 · SDK e-receipts')).toBeDefined()
+  expect(screen.getByText('→ SDK e-receipts')).toBeDefined()
 })
 
 test('the gallery shows slabs that link to their projects, figures rendered', async () => {

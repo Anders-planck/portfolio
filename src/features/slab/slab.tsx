@@ -17,7 +17,7 @@ export interface SlabDetails {
 
 /** Away from the gallery a slab is turned a little, and faces on hover. */
 const REST_CLASSES =
-  'rounded-xs p-4 transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0'
+  'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4 transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0'
 
 /**
  * A Slab (GLOSSARY, "lastra"): one project as a card in CSS 3D (ADR 0007),
@@ -31,6 +31,60 @@ const REST_CLASSES =
  * `data-centred="false"` dims the visible details while the slab is not at
  * the middle of the immersive gallery (resolution 5).
  */
+/**
+ * A slab at rest. Under 1024px (mockup HomeMobile) the year joins the ordinal
+ * and the line sits over the title.
+ */
+function RestSlab({
+  ordinal,
+  title,
+  line,
+  year,
+}: {
+  ordinal: string
+  title: string
+  line: string
+  year: number | undefined
+}) {
+  return (
+    <Stack
+      gap={2}
+      className="max-lg:min-h-27.5 max-lg:justify-between max-lg:gap-6"
+    >
+      <Stack direction="horizontal" justify="between">
+        <Text
+          type="code"
+          color="inherit"
+          className="max-lg:text-sm max-lg:leading-normal"
+        >
+          {ordinal}
+        </Text>
+        {year !== undefined && (
+          <Text type="code" size="sm" color="inherit" className="lg:hidden">
+            {year}
+          </Text>
+        )}
+      </Stack>
+      <Stack gap={2} className="max-lg:flex-col-reverse max-lg:gap-1">
+        <Text
+          weight="bold"
+          color="inherit"
+          className="max-lg:text-xl max-lg:leading-slab-title"
+        >
+          {title}
+        </Text>
+        <Text
+          type="supporting"
+          color="inherit"
+          className="max-lg:font-semibold"
+        >
+          {line}
+        </Text>
+      </Stack>
+    </Stack>
+  )
+}
+
 export function Slab({
   href,
   ordinal,
@@ -39,7 +93,10 @@ export function Slab({
   colorToken,
   details,
   cursorLabel,
+  year,
 }: {
+  /** Home's slabs on phones: the year beside the ordinal (mockup HomeMobile). */
+  year?: number
   href: string
   /** The slab's place in its gallery, e.g. "01": a bare ordinal. */
   ordinal: string
@@ -62,17 +119,7 @@ export function Slab({
       className={`block h-full border border-border no-underline ${PROJECT_COLOR_CLASSES[colorToken]} ${details === undefined ? REST_CLASSES : 'relative rounded-lg'} focus-visible:outline-2 focus-visible:outline-primary`}
     >
       {details === undefined ? (
-        <Stack gap={2}>
-          <Text type="code" color="inherit">
-            {ordinal}
-          </Text>
-          <Text weight="bold" color="inherit">
-            {title}
-          </Text>
-          <Text type="supporting" color="inherit">
-            {line}
-          </Text>
-        </Stack>
+        <RestSlab ordinal={ordinal} title={title} line={line} year={year} />
       ) : (
         <Stack
           gap={6}

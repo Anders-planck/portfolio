@@ -11,6 +11,8 @@ export const PHONE = {
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
+  // Entrances wait for the scroll; the comparisons read the settled page.
+  contextOptions: { reducedMotion: 'reduce' as const },
 }
 
 /** Where the page ends: the footer, which the boards do not draw (decided). */
@@ -62,6 +64,7 @@ export async function expectToOverlayBoard({
   const { baseURL } = test.info().project.use
   const context = await browser.newContext({
     ...PHONE,
+    ...PHONE.contextOptions,
     ...(baseURL !== undefined && { baseURL }),
   })
   const shootMockup = async () => {

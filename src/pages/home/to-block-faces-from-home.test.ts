@@ -8,6 +8,7 @@ function createFace(key: string) {
     label: [{ kind: 'text' as const, text: `Face ${key}` }],
     year: 2025,
     colorToken: 'blue' as const,
+    projectKey: null,
     projectTitle: null,
   }
 }

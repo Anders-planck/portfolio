@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { writeLavoriDifferences } from './visual/lavori-page'
+import { writeHomeMobileDifferences } from './visual/mobile-differences'
 import { expectToOverlayBoard, PHONE } from './visual/phone-board'
 
 /**
@@ -13,7 +14,12 @@ test.use(PHONE)
 test.beforeAll(publishSeedNote)
 
 const PAGES = [
-  { name: 'home', path: '/', board: 'HomeMobile' },
+  {
+    name: 'home',
+    path: '/',
+    board: 'HomeMobile',
+    prepare: writeHomeMobileDifferences,
+  },
   {
     name: 'lavori',
     path: '/lavori',
@@ -54,6 +60,7 @@ test('the open menu on a phone overlays its board', async ({
     label: 'menu',
     board: 'HomeMobile',
     props: { menu: true },
+    prepare: writeHomeMobileDifferences,
     isFirstScreen: true,
   })
 })

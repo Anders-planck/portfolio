@@ -48,6 +48,7 @@ export function toHomeFaces(
       label: renderProse(label, rendering),
       year: face.year,
       colorToken: project?.fields.colorToken ?? FACE_FALLBACK_COLOR,
+      projectKey: project?.key ?? null,
       projectTitle:
         projectTitle === null ? null : renderProse(projectTitle, rendering),
     }

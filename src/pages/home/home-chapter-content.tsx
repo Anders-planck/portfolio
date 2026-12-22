@@ -6,7 +6,13 @@ import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { Locale } from '../../shared/i18n/locale'
 import { FADE_CLASSES } from './home-chapter-entrance'
 import { CallsToAction, Contacts, Lead } from './home-chapter-links'
-import { FaceList, PointList, SlabGrid, Timeline } from './home-chapter-lists'
+import {
+  FaceCards,
+  FaceList,
+  PointList,
+  SlabGrid,
+  Timeline,
+} from './home-chapter-lists'
 
 /**
  * Everything a Home chapter shows under its heading, as the mockup sets it:
@@ -36,8 +42,13 @@ export function HomeChapterContent({
       return (
         <>
           <Lead text={body} maxWidthClass="max-w-104" />
-          <Stack className="mt-6 immersive:hidden">
-            <FaceList section={section} locale={locale} />
+          <Stack className="immersive:hidden max-lg:hidden">
+            <Stack className="mt-6">
+              <FaceList section={section} locale={locale} />
+            </Stack>
+          </Stack>
+          <Stack className="immersive:hidden lg:hidden">
+            <FaceCards section={section} locale={locale} />
           </Stack>
         </>
       )

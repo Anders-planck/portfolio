@@ -82,8 +82,11 @@ export function StageScene({
   onGoToChapter,
   onGoToAdjacentChapter,
   isPage = false,
+  linear,
 }: {
   isPage?: boolean
+  /** Where the Block goes, if anywhere, where the layout is linear. */
+  linear: { scene: string; isBlockBare: boolean }
   chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   faces: BlockFaces
   slabs: readonly BlockSlab[]
@@ -105,7 +108,9 @@ export function StageScene({
   const hasHint =
     isPage || isOpening || activeChapterIndex === chapters.length - 1
   return (
-    <Stack className="immersive:sticky immersive:top-0 immersive:col-start-1 immersive:row-start-1 immersive:h-svh immersive:self-start immersive:overflow-hidden">
+    <Stack
+      className={`immersive:sticky immersive:top-0 immersive:col-start-1 immersive:row-start-1 immersive:h-svh immersive:self-start immersive:overflow-hidden ${linear.scene}`}
+    >
       <Stack
         ref={stageElementRef}
         align="center"
@@ -126,6 +131,7 @@ export function StageScene({
             scene={scene}
             stageRef={stageElementRef}
             settings={blockSettings}
+            isBareWhenLinear={linear.isBlockBare}
             chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
           />
           <Stack

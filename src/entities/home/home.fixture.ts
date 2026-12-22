@@ -47,6 +47,7 @@ function createFace(
     label: toRenderedText(label),
     year: 2026,
     colorToken,
+    projectKey: null,
     projectTitle: toRenderedText(projectTitle),
   }
 }

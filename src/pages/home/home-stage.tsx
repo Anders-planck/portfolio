@@ -37,6 +37,41 @@ const HEADING_SIZES: Record<HomeSection['kind'], StageHeadingSize> = {
  * would unpin the scene). Missing while the page or scene is not published;
  * a notice when the copy is a fallback translation (user story 19).
  */
+/** Each chapter's spacing and heading on phones (mockup HomeMobile). */
+const SECTION_CLASSES = 'linear:px-4 linear:py-8 lg:linear:px-8'
+const HEADING_CLASSES =
+  'max-lg:leading-section-title max-lg:tracking-section-title'
+const LARGE_HEADING_CLASSES = `max-lg:text-3xl ${HEADING_CLASSES}`
+const SMALL_HEADING_CLASSES = `max-lg:text-2xl ${HEADING_CLASSES}`
+const LINEAR_CLASSES: Record<
+  HomeSection['kind'],
+  { linearClassName: string; linearHeadingClassName?: string }
+> = {
+  profile: {
+    linearClassName: 'linear:px-4 linear:pt-6 lg:linear:px-8',
+  },
+  faces: {
+    linearClassName: SECTION_CLASSES,
+    linearHeadingClassName: LARGE_HEADING_CLASSES,
+  },
+  projects: {
+    linearClassName: SECTION_CLASSES,
+    linearHeadingClassName: SMALL_HEADING_CLASSES,
+  },
+  page: {
+    linearClassName: SECTION_CLASSES,
+    linearHeadingClassName: SMALL_HEADING_CLASSES,
+  },
+  milestones: {
+    linearClassName: SECTION_CLASSES,
+    linearHeadingClassName: SMALL_HEADING_CLASSES,
+  },
+  contacts: {
+    linearClassName: `${SECTION_CLASSES} linear:pb-12`,
+    linearHeadingClassName: LARGE_HEADING_CLASSES,
+  },
+}
+
 export function HomeStage({
   home,
   locale,
@@ -61,6 +96,7 @@ export function HomeStage({
             scrollShare: chapter.scrollShare,
             blockPose: chapter.blockPose,
             headingSize: HEADING_SIZES[chapter.section.kind],
+            ...LINEAR_CLASSES[chapter.section.kind],
             ...(chapter.section.kind === 'profile' && {
               hasParallax: true,
               preface: <HomeChapterPreface section={chapter.section} />,
@@ -98,6 +134,7 @@ export function HomeStage({
         faces={faces}
         slabs={slabs}
         blockSettings={home.block}
+        linearBlock="after-opening"
       />
     </Stack>
   )
