@@ -61,6 +61,15 @@
   --animate-up: up var(--duration-medium-max) var(--ease-entrance)
     var(--entrance-delay, 180ms) both;
 
+  /* The pieces on the 404 page drift (mockup NotFound). */
+  --animate-drift: drift 6s var(--ease-entrance) infinite;
+
+  @keyframes drift {
+    50% {
+      translate: 0 -0.625rem;
+    }
+  }
+
   @keyframes rise {
     from {
       transform: translateY(110%);

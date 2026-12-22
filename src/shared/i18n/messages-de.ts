@@ -72,7 +72,7 @@ export const MESSAGES_DE: Messages = {
   },
   notFound: {
     documentTitle: (siteName) => `Seite nicht gefunden · ${siteName}`,
-    eyebrow: 'Seite nicht gefunden',
+    eyebrow: 'Fehler 404',
     title: 'Diese Seite gibt es nicht, oder nicht mehr.',
     body: 'Der Block ist zerfallen. Zurück dorthin, wo alles an seinem Platz ist.',
     homeLink: 'Zur Startseite',
