@@ -50,15 +50,27 @@ async function readFieldTarget(
   mode: AiMode,
 ): Promise<TargetReading> {
   const snapshot = await readDraftSnapshot(ctx, target)
-  // A page's SEO is written from the published site, and the settings have no
-  // document until the owner saves one.
+  // A page's SEO is written from the published site; every other run starts
+  // from the field itself. The settings have no document until the owner saves
+  // one.
   if (target.collection === 'siteSettings') {
     const texts =
       snapshot === null ? [] : toTranslationFields(snapshot, target.locale)
+    const italian =
+      snapshot === null ? [] : toTranslationFields(snapshot, SOURCE_LOCALE)
     return {
       kind: 'ready',
       before: toTextMap(texts).get(target.field) ?? '',
-      source: await readSitePageSource(ctx, target),
+      source:
+        mode === 'seo-title' || mode === 'seo-description'
+          ? await readSitePageSource(ctx, target)
+          : toSourceText({
+              mode,
+              field: target.field,
+              locale: target.locale,
+              texts: toTextMap(texts),
+              italianTexts: toTextMap(italian),
+            }),
     }
   }
   if (snapshot === null) {
@@ -159,7 +171,8 @@ export async function readCurrentTargetText(
   }
   const snapshot = await readDraftSnapshot(ctx, target)
   if (snapshot === null) {
-    return null
+    // The settings can be written before they were ever saved.
+    return target.collection === 'siteSettings' ? '' : null
   }
   return (
     toTextMap(toTranslationFields(snapshot, target.locale)).get(target.field) ??
