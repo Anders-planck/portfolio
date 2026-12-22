@@ -68,7 +68,7 @@ const CHAPTERS: readonly PercorsoChapter[] = [
       const [requests] = await readTexts(page, 'li')
       // Read by its place: its words name the employer's domain.
       const note = await mockup
-        .locator('h2:text-is("Software Engineer · Madisoft") + p')
+        .locator('h2:has-text("Software Engineer · Madisoft") + p')
         .innerText()
       return [
         // PLAN, seed content: Madisoft is reserved, no product or domain.

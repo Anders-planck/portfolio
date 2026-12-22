@@ -314,7 +314,12 @@ export async function applyProjectDifferences(
   }
   const code = (title: string) => (title.split(' ')[0] ?? '').toUpperCase()
   if (project.title !== undefined) {
-    const drawn = await mockup.locator('h1').innerText()
+    // The breadcrumb names the project in every chapter.
+    const drawn = await mockup
+      .getByRole('navigation', { name: 'Percorso di navigazione' })
+      .locator('span')
+      .last()
+      .innerText()
     await replaceEvery(mockup, [drawn, project.title])
     await replaceEvery(mockup, [code(drawn), code(project.title)])
   }
