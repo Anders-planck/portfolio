@@ -92,8 +92,8 @@ export const cmsTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
-    "--font-family-heading": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+    "--font-family-body": "Figtree, system-ui, sans-serif",
+    "--font-family-heading": "Figtree, system-ui, sans-serif",
     "--font-family-code": "\"SF Mono\", ui-monospace, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -598,7 +598,8 @@ export const cmsTheme = {
       "base": {
         "minHeight": "36px",
         "border": "1px solid var(--color-border-emphasized)",
-        "paddingBlock": "7px",
+        "paddingBlockStart": "7px",
+        "paddingBlockEnd": "7px",
         "lineHeight": "normal",
         "paddingInlineStart": "16px",
         "paddingInlineEnd": "1px"
@@ -800,7 +801,9 @@ export const cmsTheme = {
         },
         "value": {
           "tokens": {
-            "--font-family-code": "\"SF Mono\", ui-monospace, monospace"
+            "--font-family-code": "\"SF Mono\", ui-monospace, monospace",
+            "--font-family-body": "Figtree, system-ui, sans-serif",
+            "--font-family-heading": "Figtree, system-ui, sans-serif"
           }
         }
       }

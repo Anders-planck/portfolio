@@ -487,6 +487,16 @@
       "value": "visible",
       "source": "property",
       "on": "segmented-control"
+    },
+    {
+      "thing": "--font-family-body",
+      "value": "Figtree, system-ui, sans-serif",
+      "source": "token"
+    },
+    {
+      "thing": "--font-family-heading",
+      "value": "Figtree, system-ui, sans-serif",
+      "source": "token"
     }
   ],
   "lifted": [
