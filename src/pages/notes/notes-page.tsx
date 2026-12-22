@@ -1,9 +1,5 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -11,15 +7,13 @@ import { useState } from 'react'
 
 import { formatNoteCount } from '../../entities/note/format-note-count'
 import { formatNoteDate } from '../../entities/note/format-note-date'
-import {
-  type NoteTopic,
-  publishedNotesQueryOptions,
-} from '../../entities/note/note-query-options'
+import { publishedNotesQueryOptions } from '../../entities/note/note-query-options'
 import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { NOTE_LIST_COPY } from './note-list-copy'
+import { NoteListToolbar } from './note-list-toolbar'
 import { NoteRow } from './note-row'
 import {
   ALL_TOPICS,
@@ -45,7 +39,6 @@ export function NotesPage() {
   const shown = entries.filter(
     (entry) => topic === ALL_TOPICS || entry.topic === topic,
   )
-  const formatCount = (count: number) => formatNoteCount(count, locale)
 
   return (
     <Stack gap={8} className="mx-auto w-full max-w-272 px-8 pt-9 pb-12">
@@ -71,33 +64,12 @@ export function NotesPage() {
         <EmptyState title={noteListCopy.emptyTitle} headingLevel={2} />
       ) : (
         <Stack gap={8}>
-          <SegmentedControl
-            size="sm"
-            className="self-start"
-            label={noteListCopy.topicFilterLabel}
-            value={topic}
-            onChange={(value) => {
-              setTopic(toTopicFilter(value, counts))
-            }}
-          >
-            <SegmentedControlItem
-              value={ALL_TOPICS}
-              label={noteListCopy.topicOption(
-                noteListCopy.allTopics,
-                formatCount(entries.length),
-              )}
-            />
-            {[...counts].map(([noteTopic, count]) => (
-              <SegmentedControlItem
-                key={noteTopic}
-                value={noteTopic}
-                label={noteListCopy.topicOption(
-                  notes.topics[noteTopic],
-                  formatCount(count),
-                )}
-              />
-            ))}
-          </SegmentedControl>
+          <NoteListToolbar
+            topic={topic}
+            onTopicChange={setTopic}
+            counts={counts}
+            noteCount={entries.length}
+          />
           {shown.length === 0 ? (
             <EmptyState title={noteListCopy.emptyTopicTitle} headingLevel={2} />
           ) : (
@@ -129,11 +101,4 @@ export function NotesPage() {
       )}
     </Stack>
   )
-}
-
-function toTopicFilter(
-  value: string,
-  counts: ReadonlyMap<NoteTopic, number>,
-): TopicFilter {
-  return [...counts.keys()].find((topic) => topic === value) ?? ALL_TOPICS
 }

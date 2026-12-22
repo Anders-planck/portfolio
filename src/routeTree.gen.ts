@@ -42,6 +42,7 @@ import { Route as Char123LocaleChar125LavoriIndexRouteImport } from './routes/{-
 import { Route as Char123LocaleChar125LavoriSlugRouteImport } from './routes/{-$locale}/lavori/$slug'
 import { Route as Char123LocaleChar125NoteIndexRouteImport } from './routes/{-$locale}/note/index'
 import { Route as Char123LocaleChar125NoteSlugRouteImport } from './routes/{-$locale}/note/$slug'
+import { Route as Char123LocaleChar125NoteRssDotxmlRouteImport } from './routes/{-$locale}/note/rss[.]xml'
 
 const CmsRouteRoute = CmsRouteRouteImport.update({
   id: '/cms',
@@ -218,6 +219,12 @@ const Char123LocaleChar125NoteSlugRoute =
     path: '/note/$slug',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125NoteRssDotxmlRoute =
+  Char123LocaleChar125NoteRssDotxmlRouteImport.update({
+    id: '/note/rss.xml',
+    path: '/note/rss.xml',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/cms': typeof CmsRouteRouteWithChildren
@@ -249,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/cms/progetti/$key': typeof CmsProgettiKeyRoute
   '/{-$locale}/lavori/$slug': typeof Char123LocaleChar125LavoriSlugRoute
   '/{-$locale}/note/$slug': typeof Char123LocaleChar125NoteSlugRoute
+  '/{-$locale}/note/rss.xml': typeof Char123LocaleChar125NoteRssDotxmlRoute
   '/cms/note/': typeof CmsNoteIndexRoute
   '/cms/progetti/': typeof CmsProgettiIndexRoute
   '/{-$locale}/lavori/': typeof Char123LocaleChar125LavoriIndexRoute
@@ -282,6 +290,7 @@ export interface FileRoutesByTo {
   '/cms/progetti/$key': typeof CmsProgettiKeyRoute
   '/{-$locale}/lavori/$slug': typeof Char123LocaleChar125LavoriSlugRoute
   '/{-$locale}/note/$slug': typeof Char123LocaleChar125NoteSlugRoute
+  '/{-$locale}/note/rss.xml': typeof Char123LocaleChar125NoteRssDotxmlRoute
   '/cms/note': typeof CmsNoteIndexRoute
   '/cms/progetti': typeof CmsProgettiIndexRoute
   '/{-$locale}/lavori': typeof Char123LocaleChar125LavoriIndexRoute
@@ -318,6 +327,7 @@ export interface FileRoutesById {
   '/cms/progetti/$key': typeof CmsProgettiKeyRoute
   '/{-$locale}/lavori/$slug': typeof Char123LocaleChar125LavoriSlugRoute
   '/{-$locale}/note/$slug': typeof Char123LocaleChar125NoteSlugRoute
+  '/{-$locale}/note/rss.xml': typeof Char123LocaleChar125NoteRssDotxmlRoute
   '/cms/note/': typeof CmsNoteIndexRoute
   '/cms/progetti/': typeof CmsProgettiIndexRoute
   '/{-$locale}/lavori/': typeof Char123LocaleChar125LavoriIndexRoute
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/cms/progetti/$key'
     | '/{-$locale}/lavori/$slug'
     | '/{-$locale}/note/$slug'
+    | '/{-$locale}/note/rss.xml'
     | '/cms/note/'
     | '/cms/progetti/'
     | '/{-$locale}/lavori/'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/cms/progetti/$key'
     | '/{-$locale}/lavori/$slug'
     | '/{-$locale}/note/$slug'
+    | '/{-$locale}/note/rss.xml'
     | '/cms/note'
     | '/cms/progetti'
     | '/{-$locale}/lavori'
@@ -423,6 +435,7 @@ export interface FileRouteTypes {
     | '/cms/progetti/$key'
     | '/{-$locale}/lavori/$slug'
     | '/{-$locale}/note/$slug'
+    | '/{-$locale}/note/rss.xml'
     | '/cms/note/'
     | '/cms/progetti/'
     | '/{-$locale}/lavori/'
@@ -669,6 +682,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125NoteSlugRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/note/rss.xml': {
+      id: '/{-$locale}/note/rss.xml'
+      path: '/note/rss.xml'
+      fullPath: '/{-$locale}/note/rss.xml'
+      preLoaderRoute: typeof Char123LocaleChar125NoteRssDotxmlRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
   }
 }
 
@@ -730,6 +750,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125LavoriSlugRoute: typeof Char123LocaleChar125LavoriSlugRoute
   Char123LocaleChar125NoteSlugRoute: typeof Char123LocaleChar125NoteSlugRoute
+  Char123LocaleChar125NoteRssDotxmlRoute: typeof Char123LocaleChar125NoteRssDotxmlRoute
   Char123LocaleChar125LavoriIndexRoute: typeof Char123LocaleChar125LavoriIndexRoute
   Char123LocaleChar125NoteIndexRoute: typeof Char123LocaleChar125NoteIndexRoute
 }
@@ -743,6 +764,8 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
     Char123LocaleChar125LavoriSlugRoute: Char123LocaleChar125LavoriSlugRoute,
     Char123LocaleChar125NoteSlugRoute: Char123LocaleChar125NoteSlugRoute,
+    Char123LocaleChar125NoteRssDotxmlRoute:
+      Char123LocaleChar125NoteRssDotxmlRoute,
     Char123LocaleChar125LavoriIndexRoute: Char123LocaleChar125LavoriIndexRoute,
     Char123LocaleChar125NoteIndexRoute: Char123LocaleChar125NoteIndexRoute,
   }

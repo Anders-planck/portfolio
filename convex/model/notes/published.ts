@@ -19,6 +19,7 @@ import {
 type NoteSnapshot = Extract<Snapshot, { collection: 'note' }>
 
 interface LiveNote {
+  key: string
   snapshot: NoteSnapshot
   publishedAt: number
 }
@@ -52,7 +53,7 @@ async function readLiveNotes(ctx: QueryCtx): Promise<LiveNote[]> {
         pointer.key,
         release.publishedAt,
       )
-      return [{ snapshot, publishedAt }]
+      return [{ key: pointer.key, snapshot, publishedAt }]
     }),
   )
   return notes
@@ -69,7 +70,8 @@ export async function listPublishedNoteCards(
     ctx,
     notes.flatMap((note) => note.snapshot.content),
   )
-  return notes.map(({ snapshot, publishedAt }) => ({
+  return notes.map(({ key, snapshot, publishedAt }) => ({
+    key,
     slug: snapshot.fields.slug,
     topic: snapshot.fields.topic,
     publishedAt,

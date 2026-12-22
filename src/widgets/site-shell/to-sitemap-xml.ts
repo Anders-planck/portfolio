@@ -28,7 +28,7 @@ const XML_ESCAPES: Record<string, string> = {
   "'": '&apos;',
 }
 
-function escapeXml(text: string): string {
+export function escapeXml(text: string): string {
   return text.replaceAll(
     /[&<>"']/g,
     (character) => XML_ESCAPES[character] ?? '',

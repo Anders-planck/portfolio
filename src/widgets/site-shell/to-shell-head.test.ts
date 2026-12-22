@@ -169,3 +169,41 @@ test('a page links only the languages the owner keeps on', () => {
       .map((link) => link.hrefLang),
   ).toEqual(['it', 'x-default'])
 })
+
+test.each([
+  ['/note', 'https://example.test/note/rss.xml', 'Note · Anders Planck'],
+  [
+    '/en/note/review-agenti',
+    'https://example.test/en/note/rss.xml',
+    'Notes · Anders Planck',
+  ],
+])('%s announces the feed of its language', (pathname, href, title) => {
+  const { links } = toShellHead({
+    matches: [{ status: 'success', pathname }],
+    shell: {
+      locale: 'it',
+      siteOrigin: PREVIEW,
+      settings: DEFAULT_SITE_SETTINGS,
+    },
+  })
+  expect(links).toContainEqual({
+    rel: 'alternate',
+    type: 'application/rss+xml',
+    title,
+    href,
+  })
+})
+
+test('a page outside Note announces no feed', () => {
+  const { links } = toShellHead({
+    matches: [{ status: 'success', pathname: '/lavori' }],
+    shell: {
+      locale: 'it',
+      siteOrigin: PREVIEW,
+      settings: DEFAULT_SITE_SETTINGS,
+    },
+  })
+  expect(links).not.toContainEqual(
+    expect.objectContaining({ type: 'application/rss+xml' }),
+  )
+})

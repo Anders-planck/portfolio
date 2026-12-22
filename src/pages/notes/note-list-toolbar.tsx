@@ -1,0 +1,87 @@
+import { Link } from '@astryxdesign/core/Link'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl'
+import { Stack } from '@astryxdesign/core/Stack'
+
+import { formatNoteCount } from '../../entities/note/format-note-count'
+import { NOTE_FEED_PATH } from '../../entities/note/note-feed-path'
+import type { NoteTopic } from '../../entities/note/note-query-options'
+import { toPathnameInLocale } from '../../shared/i18n/locale'
+import { useLocale } from '../../shared/i18n/use-locale'
+import { useMessages } from '../../shared/i18n/use-messages'
+import { NOTE_LIST_COPY } from './note-list-copy'
+import { ALL_TOPICS, type TopicFilter } from './to-note-list-entries'
+
+/** Above the list (mockup Note): the topic filter and the link to the feed. */
+export function NoteListToolbar({
+  topic,
+  onTopicChange,
+  counts,
+  noteCount,
+}: {
+  topic: TopicFilter
+  onTopicChange: (topic: TopicFilter) => void
+  counts: ReadonlyMap<NoteTopic, number>
+  noteCount: number
+}) {
+  const locale = useLocale()
+  const { notes } = useMessages()
+  const noteListCopy = NOTE_LIST_COPY[locale]
+  const formatCount = (count: number) => formatNoteCount(count, locale)
+
+  return (
+    <Stack
+      direction="horizontal"
+      gap={4}
+      justify="between"
+      align="center"
+      wrap="wrap"
+    >
+      <SegmentedControl
+        size="sm"
+        label={noteListCopy.topicFilterLabel}
+        value={topic}
+        onChange={(value) => {
+          onTopicChange(toTopicFilter(value, counts))
+        }}
+      >
+        <SegmentedControlItem
+          value={ALL_TOPICS}
+          label={noteListCopy.topicOption(
+            noteListCopy.allTopics,
+            formatCount(noteCount),
+          )}
+        />
+        {[...counts].map(([noteTopic, count]) => (
+          <SegmentedControlItem
+            key={noteTopic}
+            value={noteTopic}
+            label={noteListCopy.topicOption(
+              notes.topics[noteTopic],
+              formatCount(count),
+            )}
+          />
+        ))}
+      </SegmentedControl>
+      {/* A plain anchor: the feed is a file, not a page of the router. */}
+      <Link
+        as="a"
+        href={toPathnameInLocale(NOTE_FEED_PATH, locale)}
+        type="supporting"
+        color="secondary"
+        hasUnderline
+      >
+        {noteListCopy.feedLink}
+      </Link>
+    </Stack>
+  )
+}
+
+function toTopicFilter(
+  value: string,
+  counts: ReadonlyMap<NoteTopic, number>,
+): TopicFilter {
+  return [...counts.keys()].find((topic) => topic === value) ?? ALL_TOPICS
+}

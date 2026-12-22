@@ -22,9 +22,8 @@ async function readLiveFacts(page: Page) {
 
 /**
  * The differences from mockup Note: only published notes and their counts
- * (resolution 12), one line height (resolution 11), no design footnote and no
- * feed link (the owner is deciding it), and the date and reading time of the
- * note as published.
+ * (resolution 12), one line height (resolution 11), no design footnote, and the
+ * date and reading time of the note as published.
  */
 function writeNoteDifferences(
   facts: { date: string; meta: string },
@@ -43,7 +42,7 @@ function writeNoteDifferences(
         }
         document
           .querySelectorAll(
-            'ol > li ~ li, ol + p, a[href="#rss"], [role="group"] button:nth-child(n + 3)',
+            'ol > li ~ li, ol + p, [role="group"] button:nth-child(n + 3)',
           )
           .forEach((extra) => {
             extra.remove()
@@ -133,5 +132,7 @@ test('Note says the mockup’s words, but for the listed differences', async ({
   await expect(row.getByText(/^AI · \d+ min$/)).toBeVisible()
   await expect(row.getByText(/^\d{1,2} \p{L}{3} \d{4}$/u)).toBeVisible()
   await expect(main.getByRole('listitem')).toHaveCount(1)
+  const [feed] = await texts(mockup, 'a[href="#rss"]')
+  await expect(main.getByRole('link', { name: feed ?? '' })).toBeVisible()
   await expect(main.getByRole('radio')).toHaveText(['Tutte · 1', 'AI · 1'])
 })

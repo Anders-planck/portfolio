@@ -36,6 +36,8 @@ export const noteCardTranslationValidator = v.object({
 })
 
 export const noteCardValidator = v.object({
+  /** Set when the note is created and never changed, unlike its slug. */
+  key: v.string(),
   slug: v.string(),
   topic: noteTopicValidator,
   /** When the release that made the live version live was published. */
