@@ -4,11 +4,18 @@ import { useAuthActions } from '@convex-dev/auth/react'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 
 /** Ends the owner's session; the CMS then shows Accesso again. */
-export function SignOutButton() {
+export function SignOutButton({
+  size = 'md',
+  variant = 'secondary',
+}: {
+  size?: 'sm' | 'md'
+  variant?: 'secondary' | 'ghost'
+}) {
   const { signOut } = useAuthActions()
   return (
     <Button
-      variant="ghost"
+      variant={variant}
+      size={size}
       label={CMS_MESSAGES.access.signOut}
       clickAction={async () => {
         await signOut()

@@ -3,6 +3,7 @@ import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CmsIcon, type CmsIconName } from '../../shared/ui/cms/cms-icon'
 import type { SaveState } from './use-draft-autosave'
 
 const SAVE_COPY = CMS_MESSAGES.save
@@ -11,6 +12,13 @@ const TIME_FORMAT = new Intl.DateTimeFormat('it-IT', {
   hour: '2-digit',
   minute: '2-digit',
 })
+
+const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
+  saved: 'check',
+  unsaved: 'clock',
+  saving: 'clock',
+  failed: 'error',
+}
 
 /** The autosave indicator, "Salvato · hh:mm" (resolution 14), announced politely. */
 export function SaveStatus({
@@ -22,7 +30,8 @@ export function SaveStatus({
 }) {
   return (
     <HStack gap={2} align="center">
-      <Text type="label" role="status">
+      <CmsIcon name={STATE_ICONS[saveState.kind]} />
+      <Text type="body" size="sm" role="status">
         {toSaveStatusText(saveState)}
       </Text>
       {saveState.kind === 'failed' && (

@@ -81,43 +81,49 @@ export const CMS_AUDIT_MESSAGES = {
   },
   overview: {
     title: 'Panoramica',
-    description:
-      'Lo stato del sito in un colpo d’occhio: cosa è online, cosa aspetta di essere pubblicato, cosa non va.',
+    description: 'Cosa è online, cosa aspetta e cosa va sistemato.',
     viewSite: 'Vedi il sito',
     reviewAndPublish: 'Rivedi e pubblica',
+    tiles: {
+      drafts: 'Da pubblicare',
+      documents: (newCount: number) =>
+        newCount === 0
+          ? 'documenti'
+          : `documenti · ${String(newCount)} mai pubblicati`,
+      checks: 'Controlli',
+      blocks: (count: number) =>
+        count === 1 ? '1 blocco' : `${String(count)} blocchi`,
+      warns: (count: number) =>
+        count === 1 ? 'e un avviso' : `e ${String(count)} avvisi`,
+      clean: 'Nessun problema',
+      sources: 'Fonti dei numeri',
+      healthy: (healthy: number, total: number) =>
+        `${String(healthy)} su ${String(total)}`,
+      proposals: 'Proposte AI',
+      toReview: 'da rivedere',
+    },
     lastRelease: {
       title: 'Ultima pubblicazione',
+      online: 'Online ora',
       none: 'Ancora niente online',
       noneHint: 'Pubblica la prima volta da Pubblica.',
       rollback: 'Ritorno indietro',
       scheduled: (count: string, next: string) =>
         `${count} programmate · la prossima il ${next}`,
-      noScheduled: 'Nessuna programmata',
+      noScheduled: 'nessuna programmata',
+      open: 'Vedi le pubblicazioni',
     },
     drafts: {
       title: 'Da pubblicare',
-      value: (count: string) => `${count} documenti`,
       allPublished: 'Tutto pubblicato',
-      detail: (newCount: string) => `${newCount} mai pubblicati`,
-      listTitle: 'In bozza',
-      isNew: 'nuovo',
-      isChanged: 'modificato',
-      seeChanges: 'Vedi le differenze',
-      empty: 'Nessuna bozza in attesa.',
-    },
-    checks: {
-      title: 'Controlli sulle bozze',
-      clean: 'Nessun problema',
-      blocks: (count: string) => `${count} blocchi`,
-      warns: (count: string) => `${count} avvisi`,
-      blockHint: 'Impediscono di pubblicare quei documenti.',
-      warnHint: 'Non impediscono di pubblicare.',
+      isNew: 'Nuovo',
+      isChanged: 'Modificato',
+      isBlocked: 'Bloccato',
     },
     live: {
-      title: 'Online ora che non rispetta le regole',
+      title: 'Online, ma non rispetta più le regole',
       clean: 'Tutto il contenuto online rispetta le regole.',
-      description:
-        'Resta online finché non lo correggi; il prossimo salvataggio di quel documento non si pubblica prima.',
+      open: 'Apri',
     },
     sources: {
       title: 'Fonti dei numeri',
@@ -132,10 +138,10 @@ export const CMS_AUDIT_MESSAGES = {
       notConfigured: 'Non configurato',
       notConfiguredDetail:
         'Manca la chiave del modello: finché non c’è, nessuna proposta parte.',
-      pending: (count: string) =>
-        count === '1' ? '1 proposta in attesa' : `${count} proposte in attesa`,
-      spend: (spent: string, budget: string, requests: string) =>
-        `Questo mese ${spent} su ${budget} · ${requests} richieste`,
+      pending: 'Proposte da rivedere',
+      month: (requests: string) => `Questo mese · ${requests} richieste`,
+      spend: (spent: string, budget: string) => `${spent} su ${budget}`,
+      budget: 'Budget del mese usato',
     },
   },
 } as const

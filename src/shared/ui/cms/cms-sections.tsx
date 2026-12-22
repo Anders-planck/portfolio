@@ -1,0 +1,146 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Center } from '@astryxdesign/core/Center'
+import { HStack } from '@astryxdesign/core/Stack'
+import { StatusDot } from '@astryxdesign/core/StatusDot'
+import { Text } from '@astryxdesign/core/Text'
+import type { ReactNode } from 'react'
+
+import { CmsIcon } from './cms-icon'
+import { CmsList, CmsRow } from './cms-list'
+import { CmsPanel } from './cms-panel'
+import { CMS_UI_MESSAGES } from './cms-ui-messages'
+
+export interface CmsSection {
+  id: string
+  /** The two or three characters in the row's square: `Aa`, `01`. */
+  mark: string
+  title: string
+  /** What the row says the section holds. */
+  summary: string
+  /** What the panel says under its title. */
+  description: string
+  hasDraftChange?: boolean
+  badge?: ReactNode
+  fields: ReactNode
+}
+
+/**
+ * An editor split into sections: one row each, and the panel shows the open
+ * section's fields, with the previous and next one at its foot.
+ */
+export function CmsSections({
+  label,
+  sections,
+  openId,
+  onOpenChange,
+}: {
+  label: string
+  sections: readonly CmsSection[]
+  openId: string | null
+  onOpenChange: (openId: string | null) => void
+}) {
+  const position = sections.findIndex(({ id }) => id === openId)
+  const open = sections[position]
+  const toNeighbour = (step: number) =>
+    sections[(position + step + sections.length) % sections.length]
+
+  return (
+    <>
+      <CmsList label={label}>
+        {sections.map((section) => (
+          <CmsRow
+            key={section.id}
+            lead={<SectionMark mark={section.mark} />}
+            title={<SectionTitle {...section} />}
+            description={section.summary}
+            status={section.badge}
+            isSelected={section.id === openId}
+            onClick={() => {
+              onOpenChange(section.id)
+            }}
+          />
+        ))}
+      </CmsList>
+      {open !== undefined && (
+        <CmsPanel
+          isOpen
+          title={open.title}
+          description={open.description}
+          badge={open.badge}
+          onClose={() => {
+            onOpenChange(null)
+          }}
+          footer={
+            sections.length > 1 && (
+              <SectionSteps
+                previous={toNeighbour(-1)}
+                next={toNeighbour(1)}
+                onOpenChange={onOpenChange}
+              />
+            )
+          }
+        >
+          {open.fields}
+        </CmsPanel>
+      )}
+    </>
+  )
+}
+
+function SectionMark({ mark }: { mark: string }) {
+  return (
+    <Center className="bg-muted size-10 rounded-md">
+      <Text type="body" size="xsm" weight="semibold">
+        {mark}
+      </Text>
+    </Center>
+  )
+}
+
+function SectionTitle({ title, hasDraftChange }: CmsSection) {
+  return (
+    <HStack as="span" gap={1} align="center">
+      {title}
+      {hasDraftChange === true && (
+        <StatusDot variant="warning" label={CMS_UI_MESSAGES.changed} />
+      )}
+    </HStack>
+  )
+}
+
+function SectionSteps({
+  previous,
+  next,
+  onOpenChange,
+}: {
+  previous: CmsSection | undefined
+  next: CmsSection | undefined
+  onOpenChange: (openId: string) => void
+}) {
+  return (
+    <>
+      {previous !== undefined && (
+        <Button
+          size="lg"
+          icon={<CmsIcon name="back" />}
+          label={previous.title}
+          onClick={() => {
+            onOpenChange(previous.id)
+          }}
+        />
+      )}
+      {next !== undefined && (
+        <Button
+          size="lg"
+          variant="primary"
+          className="flex-1"
+          endContent={<CmsIcon name="forward" />}
+          label={next.title}
+          onClick={() => {
+            onOpenChange(next.id)
+          }}
+        />
+      )}
+    </>
+  )
+}

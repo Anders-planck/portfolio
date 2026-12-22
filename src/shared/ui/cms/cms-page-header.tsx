@@ -1,0 +1,57 @@
+import { Heading } from '@astryxdesign/core/Heading'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+import type { ReactNode } from 'react'
+
+import { useIsPhoneCms } from './use-cms-viewport'
+
+/**
+ * The top of every CMS screen: its name, one line about it and its actions.
+ * On phones the actions take the row and share it (pass buttons `w-full` is
+ * not needed: they grow).
+ */
+export function CmsPageHeader({
+  title,
+  badge,
+  description,
+  actions,
+}: {
+  title: string
+  /** Beside the title: the document's state, e.g. a `Token`. */
+  badge?: ReactNode
+  description?: ReactNode
+  actions?: ReactNode
+}) {
+  const isPhone = useIsPhoneCms()
+  return (
+    <HStack as="header" gap={3} align="start" wrap="wrap">
+      <VStack className="min-w-0 grow basis-65">
+        <HStack className="gap-2.5" align="center" wrap="wrap">
+          <Heading level={1}>{title}</Heading>
+          {badge}
+        </HStack>
+        {description !== undefined && (
+          <Text
+            type="body"
+            size="sm"
+            color="secondary"
+            as="p"
+            className="mt-1 max-w-prose"
+          >
+            {description}
+          </Text>
+        )}
+      </VStack>
+      {actions !== undefined && (
+        <HStack
+          gap={2}
+          align="center"
+          wrap="wrap"
+          className={isPhone ? 'w-full *:flex-1' : ''}
+        >
+          {actions}
+        </HStack>
+      )}
+    </HStack>
+  )
+}

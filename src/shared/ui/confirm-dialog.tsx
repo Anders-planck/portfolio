@@ -1,15 +1,12 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
-import {
-  HStack,
-  Layout,
-  LayoutContent,
-  LayoutFooter,
-  VStack,
-} from '@astryxdesign/core/Layout'
+import { Dialog } from '@astryxdesign/core/Dialog'
+import { Heading } from '@astryxdesign/core/Heading'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
+
+import { useIsPhoneCms } from './cms/use-cms-viewport'
 
 export interface ConfirmDialogProps {
   title: string
@@ -20,6 +17,8 @@ export interface ConfirmDialogProps {
   error?: string | null
   /** Keeps the confirm button off, e.g. while what it does is still loading. */
   isConfirmDisabled?: boolean
+  /** The confirmed action takes something away: its button says so. */
+  isDestructive?: boolean
   onConfirm: () => Promise<void>
   onClose: () => void
   /** What the confirmation will do, shown between the text and the buttons. */
@@ -29,8 +28,8 @@ export interface ConfirmDialogProps {
 /**
  * A confirmation for an action with consequences the owner should read
  * first (rollback, restoring a version, ending every session). Closing goes
- * through `onClose` only (Escape, the close button and the cancel button);
- * the confirm button blocks a second click while it runs.
+ * through `onClose` only (Escape and the cancel button); the confirm button
+ * blocks a second click while it runs. On phones it comes from the bottom.
  */
 export function ConfirmDialog({
   title,
@@ -39,10 +38,12 @@ export function ConfirmDialog({
   cancelLabel,
   error = null,
   isConfirmDisabled = false,
+  isDestructive = false,
   onConfirm,
   onClose,
   children,
 }: ConfirmDialogProps) {
+  const isPhone = useIsPhoneCms()
   return (
     <Dialog
       isOpen
@@ -52,34 +53,37 @@ export function ConfirmDialog({
         }
       }}
       purpose="form"
+      aria-label={title}
+      padding={0}
+      width={isPhone ? '100%' : '28.75rem'}
+      {...(isPhone
+        ? {
+            position: { bottom: 0, start: 0, end: 0 },
+            className: 'm-0 max-w-full rounded-b-none',
+          }
+        : {})}
     >
-      <Layout
-        header={<DialogHeader title={title} onOpenChange={onClose} />}
-        content={
-          <LayoutContent>
-            <VStack gap={4}>
-              {error !== null && <Banner status="error" title={error} />}
-              <Text type="body" as="p">
-                {description}
-              </Text>
-              {children}
-            </VStack>
-          </LayoutContent>
-        }
-        footer={
-          <LayoutFooter>
-            <HStack gap={2} hAlign="end">
-              <Button label={cancelLabel} onClick={onClose} />
-              <Button
-                label={confirmLabel}
-                variant="primary"
-                isDisabled={isConfirmDisabled}
-                clickAction={onConfirm}
-              />
-            </HStack>
-          </LayoutFooter>
-        }
-      />
+      <VStack
+        gap={4}
+        className={`tabular-nums ${isPhone ? 'px-4 py-5' : 'p-6'}`}
+      >
+        <Heading level={2}>{title}</Heading>
+        {error !== null && <Banner status="error" title={error} />}
+        <Text type="body" color="secondary" as="p" className="leading-normal">
+          {description}
+        </Text>
+        {children}
+        <HStack gap={2} hAlign="end" className={isPhone ? '*:flex-1' : ''}>
+          <Button size="lg" label={cancelLabel} onClick={onClose} />
+          <Button
+            size="lg"
+            label={confirmLabel}
+            variant={isDestructive ? 'destructive' : 'primary'}
+            isDisabled={isConfirmDisabled}
+            clickAction={onConfirm}
+          />
+        </HStack>
+      </VStack>
     </Dialog>
   )
 }

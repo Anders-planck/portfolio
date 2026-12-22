@@ -5,6 +5,22 @@
 export const CMS_MESSAGES = {
   documentTitle: 'CMS · Anders Planck',
   brand: 'CMS',
+  shellFrame: {
+    privateLabel: 'CMS · privato',
+    siteName: 'anders/planck',
+    initials: 'a/p',
+    ownerRole: 'Proprietario',
+    skipToContent: 'Vai al contenuto',
+    openMenu: 'Apri il menu',
+    closeMenu: 'Chiudi il menu',
+    drafts: (count: number) =>
+      count === 1
+        ? '1 modifica in bozza.'
+        : `${String(count)} modifiche in bozza.`,
+    draftsDetail: 'Il sito pubblico non è ancora cambiato.',
+    review: 'Rivedi',
+    reviewAndPublish: 'Rivedi e pubblica',
+  },
   navigation: {
     content: 'Contenuti',
     site: 'Sito',
