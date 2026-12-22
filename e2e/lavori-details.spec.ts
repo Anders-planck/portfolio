@@ -250,7 +250,11 @@ test('Lavori is a linear list under 1024px', async ({ page }) => {
   await page.goto('/lavori')
   await waitForEntrances(page)
   const main = page.getByRole('main')
-  await expect(slab(page, 0)).toHaveCSS('transform', 'none')
+  // Not posed: the entrance it has played leaves at most the identity.
+  await expect(slab(page, 0)).toHaveCSS(
+    'transform',
+    /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/,
+  )
   await expectNoOverlap(page, [
     page.getByRole('banner'),
     main.getByRole('heading', { level: 1 }),
