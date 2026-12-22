@@ -21,7 +21,7 @@ const PATHS = [
   '/note/review-agenti',
   '/niente',
 ]
-const WIDTHS = [390, 360, 320]
+const WIDTHS = [1023, 768, 640, 480, 390, 360, 320]
 /** The shortest control a finger hits without missing (mobile boards). */
 const TARGET_PX = 44
 
@@ -113,11 +113,11 @@ test('on a phone a chapter enters when it comes into view', async ({
   expect(await readPlayState(page, '05 / Contatti')).not.toContain('paused')
 })
 
-test('with reduced motion a phone shows everything, still', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await expect(page.locator('section').last()).toBeAttached()
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
-})
+for (const path of PATHS) {
+  test(`${path} is still on a phone with reduced motion`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(path)
+    await expect(page.getByRole('contentinfo')).toBeAttached()
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  })
+}

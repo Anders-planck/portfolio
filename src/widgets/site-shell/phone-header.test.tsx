@@ -28,3 +28,19 @@ test('the menu lists the sections, the current one marked, and no CV without one
     null,
   ])
 })
+
+test('with a CV the menu ends on its link', async () => {
+  renderAtPath(
+    <PhoneHeader
+      sections={[]}
+      cvLink={{ href: 'https://media.example.com/cv.pdf', label: 'CV · PDF' }}
+    />,
+    '/',
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'Apri il menu' }))
+  expect(
+    screen
+      .getByRole('menuitem', { name: 'CV · PDF', hidden: true })
+      .getAttribute('href'),
+  ).toBe('https://media.example.com/cv.pdf')
+})

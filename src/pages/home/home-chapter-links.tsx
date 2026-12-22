@@ -11,7 +11,7 @@ import { usePlainText } from '../../entities/metric/use-plain-text'
 import { useMagnetic } from '../../features/motion/use-magnetic'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
-import { FADE_CLASSES } from './home-chapter-entrance'
+import { FADE_CLASSES } from '../../widgets/stage/chapter-entrance'
 
 type SectionOf<Kind extends HomeSection['kind']> = Extract<
   HomeSection,

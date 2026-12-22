@@ -32,25 +32,25 @@ const OPENING_ID = 'percorso'
 const CLOSING_ID = 'competenze'
 
 /*
- * Where the layout is linear (mockup PercorsoMobile): no Block, and the steps
+ * Under 1024px (mockup PercorsoMobile): no Block, and the steps
  * hang from one line.
  */
-const OPENING_LINEAR_CLASSES = {
-  linearClassName: 'linear:px-4 linear:py-8 lg:linear:px-8',
-  linearHeadingClassName: `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`,
+const OPENING_PHONE_CLASSES = {
+  phoneClassName: 'max-lg:px-4 max-lg:py-8',
+  phoneHeadingClassName: `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`,
 }
-const CLOSING_LINEAR_CLASSES = {
-  linearClassName: 'linear:px-4 linear:pt-8 linear:pb-12 lg:linear:px-8',
-  linearHeadingClassName: `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`,
+const CLOSING_PHONE_CLASSES = {
+  phoneClassName: 'max-lg:px-4 max-lg:pt-8 max-lg:pb-12',
+  phoneHeadingClassName: `max-lg:text-3xl ${PHONE_HEADING_CLASSES}`,
 }
 
-function toStepLinearClasses(stepIndex: number, stepCount: number) {
-  const start = stepIndex === 0 ? 'linear:mt-8' : ''
-  const end = stepIndex === stepCount - 1 ? 'linear:mb-8' : 'linear:pb-12'
+function toStepPhoneClasses(stepIndex: number, stepCount: number) {
+  const start = stepIndex === 0 ? 'max-lg:mt-8' : ''
+  const end = stepIndex === stepCount - 1 ? 'max-lg:mb-8' : 'max-lg:pb-12'
   return {
-    linearClassName: `linear:mx-4 linear:border-l-2 linear:border-accent-bg linear:pl-5 lg:linear:mx-8 ${start} ${end}`,
-    linearHeadingClassName:
-      'max-lg:text-2xl max-lg:leading-section-title max-lg:tracking-wordmark',
+    phoneClassName: `max-lg:mx-4 max-lg:border-l-2 max-lg:border-accent-bg max-lg:pl-5 ${start} ${end}`,
+    phoneHeadingClassName:
+      'max-lg:text-2xl max-lg:leading-section-title max-lg:tracking-step-title',
   }
 }
 
@@ -85,7 +85,7 @@ export function PercorsoStage({
     return [
       {
         id: OPENING_ID,
-        ...OPENING_LINEAR_CLASSES,
+        ...OPENING_PHONE_CLASSES,
         eyebrow: copy.openingEyebrow,
         eyebrowText: copy.openingEyebrow,
         indexLabel: toChapterShortName({
@@ -100,7 +100,7 @@ export function PercorsoStage({
       },
       ...steps.map((step, stepIndex) => ({
         id: step.key,
-        ...toStepLinearClasses(stepIndex, steps.length),
+        ...toStepPhoneClasses(stepIndex, steps.length),
         eyebrow: toText(step.faceLabel) || toText(step.title),
         indexLabel: toChapterShortName({
           eyebrow: toText(step.faceLabel) || toText(step.title),
@@ -119,7 +119,7 @@ export function PercorsoStage({
       })),
       {
         id: CLOSING_ID,
-        ...CLOSING_LINEAR_CLASSES,
+        ...CLOSING_PHONE_CLASSES,
         eyebrow: copy.closingEyebrow,
         eyebrowText: eyebrow(steps.length + 1, copy.closingEyebrow),
         indexLabel: toChapterShortName({
@@ -145,12 +145,12 @@ export function PercorsoStage({
     )
   }
   return (
-    <Stack gap={4}>
+    <Stack gap={4} className="lg:px-8 immersive:px-0">
       {percorso.shownLocale !== locale && (
         <TranslationFallbackNotice shownLocale={percorso.shownLocale} />
       )}
       <Stage
-        linearBlock="none"
+        phoneBlock="none"
         isPage
         chapters={chapters}
         faces={toBlockFacesFromPercorso(

@@ -110,6 +110,22 @@ function useSlabGalleryDrive(slabKeys: string) {
   return { sectionRef, slabElementsRef, barRef, driveRef, centredIndex }
 }
 
+/** The board's stagger: 60 ms a row, the eighth and later together. */
+const STAGGER_CLASSES = [
+  'entrance-step-0',
+  'entrance-step-1',
+  'entrance-step-2',
+  'entrance-step-3',
+  'entrance-step-4',
+  'entrance-step-5',
+  'entrance-step-6',
+  'entrance-step-7',
+] as const
+
+function toStaggerClass(index: number) {
+  return STAGGER_CLASSES[Math.min(index, STAGGER_CLASSES.length - 1)] ?? ''
+}
+
 /**
  * The Lavori slabs: in the immersive layout (CSS, `immersive:`) a row of
  * slabs in a sticky stage that scrolling passes by, the page as long as
@@ -155,6 +171,8 @@ export function SlabGallery({
           {header}
         </Stack>
         <Stack
+          // Phones: the list staggers in once it is in view (mobile board).
+          ref={markOnEntry}
           role="list"
           gap={3}
           className="grid grid-cols-1 sm:grid-cols-2 lg:gap-4 lg:grid-cols-3 immersive:relative immersive:block immersive:h-84 immersive:w-56 immersive:transform-3d"
@@ -167,28 +185,21 @@ export function SlabGallery({
                 slabElementsRef.current[slabIndex] = element
               }}
               onFocus={() => driveRef.current?.centreSlab(slabIndex)}
-              className="group immersive:absolute immersive:inset-0 data-posed:immersive:transition-slab"
+              className={`group immersive:absolute immersive:inset-0 data-posed:immersive:transition-slab max-lg:motion-safe:animate-stagger ${toStaggerClass(slabIndex)}`}
             >
-              {/* Phones: each slab enters as it comes into view. */}
-              <Stack
-                ref={markOnEntry}
-                data-revealed="false"
-                className="h-full linear:motion-safe:animate-up"
-              >
-                <Slab
-                  href={slab.href}
-                  ordinal={slab.ordinal}
-                  title={slab.title}
-                  line={slab.line}
-                  colorToken={slab.colorToken}
-                  cursorLabel={cursorLabel}
-                  details={{
-                    kindLabel: slab.kindLabel,
-                    year: slab.year,
-                    proof: slab.proof,
-                  }}
-                />
-              </Stack>
+              <Slab
+                href={slab.href}
+                ordinal={slab.ordinal}
+                title={slab.title}
+                line={slab.line}
+                colorToken={slab.colorToken}
+                cursorLabel={cursorLabel}
+                details={{
+                  kindLabel: slab.kindLabel,
+                  year: slab.year,
+                  proof: slab.proof,
+                }}
+              />
             </Stack>
           ))}
         </Stack>

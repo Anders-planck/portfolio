@@ -27,7 +27,9 @@ export function keepReadingPosition(chapters: HTMLElement): () => void {
   let position: ReadingPosition | undefined
   let restoredScrollY: number | undefined
 
-  const readSections = () => Array.from(chapters.children)
+  // The Stage's scene sits among them.
+  const readSections = () =>
+    Array.from(chapters.children).filter(({ tagName }) => tagName === 'SECTION')
   const readLinePx = () =>
     layoutQuery.matches ? IMMERSIVE_LINE_PX : window.innerHeight / 2
   const rememberPosition = () => {

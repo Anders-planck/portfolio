@@ -4,6 +4,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import type { Ref } from 'react'
 
 import type { Locale } from '../../shared/i18n/locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -21,9 +22,12 @@ type CaseBlock = Extract<NoteBlock, { kind: 'case' }>['blocks'][number]
 export function NoteBody({
   blocks,
   locale,
+  caseRef,
 }: {
   blocks: NoteBlock[]
   locale: Locale
+  /** Set on each boxed case: the public page brings it in on scroll. */
+  caseRef?: Ref<HTMLDivElement>
 }) {
   return (
     <Stack gap={5}>
@@ -34,9 +38,40 @@ export function NoteBody({
           block={block}
           locale={locale}
           isLede={position === 0}
+          caseRef={caseRef}
         />
       ))}
     </Stack>
+  )
+}
+
+/** The boxed case of a note. */
+function CaseBlockView({
+  block,
+  caseRef,
+}: {
+  block: Extract<NoteBlock, { kind: 'case' }>
+  caseRef: Ref<HTMLDivElement> | undefined
+}) {
+  return (
+    <Card
+      {...(caseRef !== undefined && { ref: caseRef })}
+      id={block.id}
+      padding={6}
+      className="scroll-mt-header border-transparent"
+    >
+      <Stack gap={3}>
+        <Heading
+          level={2}
+          className="text-lg font-bold leading-normal tracking-normal max-lg:leading-row-title"
+        >
+          <NoteRuns runs={block.title} />
+        </Heading>
+        {block.blocks.map((inner, position) => (
+          <SimpleBlockView key={position} block={inner} tone="secondary" />
+        ))}
+      </Stack>
+    </Card>
   )
 }
 
@@ -44,10 +79,12 @@ function NoteBlockView({
   block,
   locale,
   isLede,
+  caseRef,
 }: {
   block: NoteBlock
   locale: Locale
   isLede: boolean
+  caseRef: Ref<HTMLDivElement> | undefined
 }) {
   switch (block.kind) {
     case 'heading':
@@ -61,25 +98,7 @@ function NoteBlockView({
         </Heading>
       )
     case 'case':
-      return (
-        <Card
-          id={block.id}
-          padding={6}
-          className="scroll-mt-header border-transparent"
-        >
-          <Stack gap={3}>
-            <Heading
-              level={2}
-              className="text-lg font-bold leading-normal tracking-normal max-lg:leading-row-title"
-            >
-              <NoteRuns runs={block.title} />
-            </Heading>
-            {block.blocks.map((inner, position) => (
-              <SimpleBlockView key={position} block={inner} tone="secondary" />
-            ))}
-          </Stack>
-        </Card>
-      )
+      return <CaseBlockView block={block} caseRef={caseRef} />
     case 'metric':
       return <MetricBlockView block={block} locale={locale} />
     case 'figure':

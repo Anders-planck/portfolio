@@ -30,7 +30,7 @@ function HeadingLines({
 }) {
   const { isTitleLinesOn } = useMotionSettings().knobs
   const riseClass = isTitleLinesOn
-    ? 'immersive:group-data-[active=true]:animate-rise linear:motion-safe:animate-rise'
+    ? 'immersive:group-data-[active=true]:animate-rise max-lg:motion-safe:animate-rise'
     : ''
   return title.split('\n').map((line, lineIndex) => (
     <Stack key={line} as="span" className="line-clip">
@@ -73,7 +73,6 @@ export function ChapterSection({
   lengthInViewports,
   isActive,
   isPage = false,
-  orderClassName = '',
 }: {
   /** Percorso and a project page: their mockups' column and spacing. */
   isPage?: boolean
@@ -81,8 +80,6 @@ export function ChapterSection({
   chapterIndex: number
   lengthInViewports: number
   isActive: boolean
-  /** Where the chapter goes around the Block where the layout is linear. */
-  orderClassName?: string
 }) {
   const { immersive } = useMessages()
   const headingId = useId()
@@ -97,11 +94,9 @@ export function ChapterSection({
       aria-labelledby={headingId}
       data-active={isActive}
       ref={markOnEntry}
-      data-revealed="false"
       className={toClassName(
         'group scroll-mt-header immersive:relative immersive:scroll-mt-0',
-        chapter.linearClassName,
-        orderClassName,
+        chapter.phoneClassName,
       )}
     >
       <Stack className="immersive:sticky immersive:top-0 immersive:h-0">
@@ -121,7 +116,7 @@ export function ChapterSection({
               type="code"
               size="sm"
               color="secondary"
-              className={`immersive:relative immersive:top-px immersive:leading-6 ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`lg:relative lg:top-px lg:leading-6 ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.eyebrowText ??
                 immersive.chapterEyebrow(
@@ -138,7 +133,7 @@ export function ChapterSection({
               id={headingId}
               className={toClassName(
                 'font-extrabold',
-                chapter.linearHeadingClassName,
+                chapter.phoneHeadingClassName,
               )}
             >
               <HeadingLines

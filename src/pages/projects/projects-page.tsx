@@ -23,12 +23,12 @@ import {
   toSlabGalleryItems,
 } from './to-slab-gallery-items'
 
-/** The count; how the slabs pass is said only where they do (immersive). */
+/** The count; under 1024px the board leaves out how the slabs pass. */
 function CountLine({ copy, count }: { copy: ProjectsPageCopy; count: number }) {
   return (
     <>
       {copy.toCountText(count)}
-      <Text type="inherit" color="inherit" className="hidden immersive:inline">
+      <Text type="inherit" color="inherit" className="max-lg:hidden">
         {` · ${copy.galleryHint}`}
       </Text>
     </>

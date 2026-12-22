@@ -92,6 +92,7 @@
   --tracking-note-title: -0.03em;
   /* The wordmark in the phone's header (mobile boards). */
   --tracking-wordmark: -0.02em;
+  --tracking-step-title: -0.02em;
   /* The AI assistant's buttons and hint (mockup AiAssist). */
   --text-assist: 0.8125rem;
   /* The word in the cursor ring (mockup Home). */
@@ -220,19 +221,6 @@
     /* 340px: the chip's offset (52px) plus the 256px menu and 2 margins. */
     @media (min-width: 340px) {
       left: --spacing(13);
-    }
-  }
-}
-
-/*
- * Where the layout is linear, a chapter's entrances wait until it comes into
- * view (mobile boards; `markOnEntry`). Without JS nothing waits.
- */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  @media not all and (min-width: 1024px) and (pointer: fine) {
-    [data-revealed='false'],
-    [data-revealed='false'] * {
-      animation-play-state: paused !important;
     }
   }
 }

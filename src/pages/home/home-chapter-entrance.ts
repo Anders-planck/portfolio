@@ -1,7 +1,3 @@
-/** How a part of a chapter's text arrives: after the heading, fading in. */
-export const FADE_CLASSES =
-  'immersive:group-data-[active=true]:animate-fade linear:motion-safe:animate-fade'
-
 /**
  * Each list entry comes up a beat after the one before (mockup Home): the
  * checks 90 ms apart, the steps of the timeline 110 ms apart.
@@ -31,7 +27,7 @@ const ENTRY_DELAY_CLASSES = {
 } as const
 
 export const ENTRY_UP_CLASSES =
-  'immersive:group-data-[active=true]:animate-up linear:motion-safe:animate-up'
+  'immersive:group-data-[active=true]:animate-up max-lg:motion-safe:animate-up'
 
 export function toEntryDelayClass(
   list: keyof typeof ENTRY_DELAY_CLASSES,

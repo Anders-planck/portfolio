@@ -82,11 +82,11 @@ export function StageScene({
   onGoToChapter,
   onGoToAdjacentChapter,
   isPage = false,
-  linear,
+  phone,
 }: {
   isPage?: boolean
-  /** Where the Block goes, if anywhere, where the layout is linear. */
-  linear: { scene: string; isBlockBare: boolean }
+  /** Where the Block goes, if anywhere, under 1024px. */
+  phone: { scene: string; isBlockBare: boolean }
   chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   faces: BlockFaces
   slabs: readonly BlockSlab[]
@@ -108,63 +108,67 @@ export function StageScene({
   const hasHint =
     isPage || isOpening || activeChapterIndex === chapters.length - 1
   return (
+    // Out of the flow while immersive, so it can sit anywhere among the
+    // chapters in the reading order, and behind them.
     <Stack
-      className={`immersive:sticky immersive:top-0 immersive:col-start-1 immersive:row-start-1 immersive:h-svh immersive:self-start immersive:overflow-hidden ${linear.scene}`}
+      className={`immersive:pointer-events-auto immersive:absolute immersive:inset-0 immersive:-z-10 ${phone.scene}`}
     >
-      <Stack
-        ref={stageElementRef}
-        align="center"
-        justify="center"
-        gap={8}
-        className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPageClosing)}`}
-      >
+      <Stack className="immersive:sticky immersive:top-0 immersive:h-svh immersive:overflow-hidden">
         <Stack
+          ref={stageElementRef}
           align="center"
+          justify="center"
           gap={8}
-          className={`relative ${PERSPECTIVE_CLASSES[blockSettings.perspective]}`}
+          className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPageClosing)}`}
         >
-          <Block
-            cursorLabel={blockCursorLabel}
-            openLabel={slabCursorLabel}
-            faces={faces}
-            slabs={slabs}
-            scene={scene}
-            stageRef={stageElementRef}
-            settings={blockSettings}
-            isBareWhenLinear={linear.isBlockBare}
-            chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
-          />
           <Stack
             align="center"
-            gap={2}
-            className={`hidden immersive:flex immersive:animate-fade ${isPage ? 'entrance-delay-200' : ''} ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
+            gap={8}
+            className={`relative ${PERSPECTIVE_CLASSES[blockSettings.perspective]}`}
           >
-            <ChapterNavigation
-              isPage={isPage}
-              chapters={chapters}
-              activeChapterIndex={activeChapterIndex}
-              onGoToAdjacentChapter={onGoToAdjacentChapter}
+            <Block
+              cursorLabel={blockCursorLabel}
+              openLabel={slabCursorLabel}
+              faces={faces}
+              slabs={slabs}
+              scene={scene}
+              stageRef={stageElementRef}
+              settings={blockSettings}
+              isBareOnPhones={phone.isBlockBare}
+              chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
             />
-            {hasHint && (
-              <Text size="sm" color="secondary" className="whitespace-nowrap">
-                {immersive.stageHint}
-              </Text>
-            )}
+            <Stack
+              align="center"
+              gap={2}
+              className={`hidden immersive:flex immersive:animate-fade ${isPage ? 'entrance-delay-200' : ''} ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
+            >
+              <ChapterNavigation
+                isPage={isPage}
+                chapters={chapters}
+                activeChapterIndex={activeChapterIndex}
+                onGoToAdjacentChapter={onGoToAdjacentChapter}
+              />
+              {hasHint && (
+                <Text size="sm" color="secondary" className="whitespace-nowrap">
+                  {immersive.stageHint}
+                </Text>
+              )}
+            </Stack>
           </Stack>
         </Stack>
-      </Stack>
-      <Stack className="hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2">
-        <ChapterIndex
-          chapters={chapters}
-          activeChapterIndex={activeChapterIndex}
-          onGoToChapter={onGoToChapter}
-        />
-      </Stack>
-      <Stack className="hidden immersive:contents">
-        <StageProgressBar
-          hasHint={isOpening && !isPage}
-          hasSlabHint={arrangement === 'gallery'}
-        />
+        <Stack className="hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2">
+          <ChapterIndex
+            chapters={chapters}
+            activeChapterIndex={activeChapterIndex}
+            onGoToChapter={onGoToChapter}
+          />
+        </Stack>
+        <Stack className="hidden immersive:contents">
+          <StageProgressBar
+            hasHint={isOpening && !isPage}
+            hasSlabHint={arrangement === 'gallery'}
+          />
+        </Stack>
       </Stack>
     </Stack>
   )

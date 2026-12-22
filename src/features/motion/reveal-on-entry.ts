@@ -13,7 +13,7 @@ export const ENTRY_OBSERVER_OPTIONS: IntersectionObserverInit = {
 }
 
 /** Whether `element` starts below the fold, the only case that animates. */
-function isBelowViewport(element: Element): boolean {
+export function isBelowViewport(element: Element): boolean {
   return element.getBoundingClientRect().top >= window.innerHeight
 }
 

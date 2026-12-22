@@ -125,7 +125,7 @@ export function Slab({
           gap={6}
           justify="between"
           // 13rem with the card's border (mobile board Lavori).
-          className="min-h-51.5 p-6 immersive:absolute immersive:inset-6 immersive:min-h-0 immersive:p-0"
+          className="max-lg:min-h-51.5 p-6 immersive:absolute immersive:inset-6 immersive:p-0"
         >
           <Stack direction="horizontal" justify="between">
             <Text type="code" size="sm" color="inherit">

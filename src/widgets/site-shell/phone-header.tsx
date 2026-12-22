@@ -1,4 +1,5 @@
 import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
+import { IconButton } from '@astryxdesign/core/IconButton'
 import { Link } from '@astryxdesign/core/Link'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
@@ -9,7 +10,7 @@ import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { LanguageMenu } from './language-menu'
 
-export interface PhoneMenuLink {
+interface PhoneMenuLink {
   href: string
   label: string
 }
@@ -72,17 +73,20 @@ export function PhoneHeader({
       </Link>
       <LanguageMenu isPhone />
       <DropdownMenu
-        button={{
-          label: isMenuOpen ? navigation.closeMenu : navigation.openMenu,
-          icon: <MenuIcon isOpen={isMenuOpen} />,
-          isIconOnly: true,
-          variant: 'primary',
-          className: 'size-11 rounded-md [&_svg]:size-5',
-        }}
+        // A trigger of its own, so the menu keeps its name while the button's
+        // says what a press does.
+        renderTrigger={(triggerProps) => (
+          <IconButton
+            {...triggerProps}
+            label={isMenuOpen ? navigation.closeMenu : navigation.openMenu}
+            icon={<MenuIcon isOpen={isMenuOpen} />}
+            variant="primary"
+            className="size-11 rounded-md [&_svg]:size-5"
+          />
+        )}
         aria-label={navigation.menuName}
         menuWidth="var(--width-phone-menu)"
         alignment="end"
-        hasChevron={false}
         isMenuOpen={isMenuOpen}
         onOpenChange={setIsMenuOpen}
         className="mt-4"

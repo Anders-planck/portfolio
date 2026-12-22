@@ -4,7 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { HomeChapter } from '../../entities/home/home-query-options'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { Locale } from '../../shared/i18n/locale'
-import { FADE_CLASSES } from './home-chapter-entrance'
+import { FADE_CLASSES } from '../../widgets/stage/chapter-entrance'
 import { CallsToAction, Contacts, Lead } from './home-chapter-links'
 import {
   FaceCards,
@@ -42,6 +42,12 @@ export function HomeChapterContent({
       return (
         <>
           <Lead text={body} maxWidthClass="max-w-104" />
+          {/*
+           * Two lists, not one restyled: phones have linked cards, wider
+           * linear layouts the plain Astryx rows with the year, and a
+           * ListItem cannot be turned into a card without its internals. Only
+           * one is ever shown (`display: none`), so it is read once.
+           */}
           <Stack className="immersive:hidden max-lg:hidden">
             <Stack className="mt-6">
               <FaceList section={section} locale={locale} />

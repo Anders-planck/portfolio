@@ -18,25 +18,17 @@ import { useStageScene } from './use-stage-scene'
 /** The viewport the last chapter keeps after its range, so it can end. */
 const TRAILING_VIEWPORTS = 1
 
-/**
- * Where the layout is linear the chapters' column steps aside (`contents`), so
- * the Block can sit between them.
- */
-const LINEAR_BLOCK_CLASSES = {
-  first: { scene: '', chapters: '', rest: '', isBlockBare: false },
+/** Under 1024px (mobile boards): where the Block goes, and the spacing. */
+const PHONE_BLOCK_CLASSES = {
+  first: { scene: '', gap: '', isBlockBare: false },
   'after-opening': {
+    // A wider linear layout keeps the Block on top.
     scene:
-      'linear:order-1 linear:my-8 linear:h-92 linear:justify-center linear:motion-safe:animate-fade',
-    chapters: 'linear:contents',
-    rest: 'linear:order-2',
+      'lg:linear:-order-1 max-lg:my-8 max-lg:h-92 max-lg:justify-center max-lg:motion-safe:animate-fade',
+    gap: 'max-lg:gap-0',
     isBlockBare: true,
   },
-  none: {
-    scene: 'linear:hidden',
-    chapters: '',
-    rest: '',
-    isBlockBare: false,
-  },
+  none: { scene: 'max-lg:hidden', gap: 'max-lg:gap-0', isBlockBare: false },
 } as const
 
 /**
@@ -56,14 +48,14 @@ export function Stage({
   slabs = [],
   isPage = false,
   blockSettings = isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS,
-  linearBlock = 'first',
+  phoneBlock = 'first',
 }: {
   /**
-   * Where the layout is linear: the Block before the chapters, after the
-   * opening (mockup HomeMobile) or nowhere (PercorsoMobile). Out of `first`,
-   * the chapters bring their own spacing.
+   * Under 1024px: the Block before the chapters, after the opening (mockup
+   * HomeMobile) or nowhere (PercorsoMobile). Out of `first`, the chapters
+   * bring their own spacing.
    */
-  linearBlock?: keyof typeof LINEAR_BLOCK_CLASSES
+  phoneBlock?: keyof typeof PHONE_BLOCK_CLASSES
   /**
    * Percorso and a project page: a face per chapter after the opening (ringed
    * while read), the hint in every chapter, and their mockups' column.
@@ -98,48 +90,53 @@ export function Stage({
       : keepReadingPosition(chapterSections)
   }, [])
 
+  const sections = chapters.map((chapter, chapterIndex) => (
+    <ChapterSection
+      key={chapter.id}
+      chapter={chapter}
+      chapterIndex={chapterIndex}
+      isPage={isPage}
+      isActive={chapterIndex === activeChapterIndex}
+      lengthInViewports={
+        (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +
+        (chapterIndex === chapters.length - 1 ? TRAILING_VIEWPORTS : 0)
+      }
+    />
+  ))
+  // The reading order phones show: the opening, then its Block.
+  const scenePosition = phoneBlock === 'after-opening' ? 1 : 0
+  const scenePart = (
+    <StageScene
+      key="scene"
+      chapters={chapters}
+      faces={faces}
+      slabs={slabs}
+      blockSettings={blockSettings}
+      isPage={isPage}
+      activeChapterIndex={activeChapterIndex}
+      arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
+      scene={scene}
+      stageElementRef={stageElementRef}
+      phone={PHONE_BLOCK_CLASSES[phoneBlock]}
+      onGoToChapter={goToChapter}
+      onGoToAdjacentChapter={goToAdjacentChapter}
+    />
+  )
+
   return (
     <Stack
       ref={stageRef}
-      gap={linearBlock === 'first' ? 10 : 0}
       {...(isPage && { 'data-cursor-page': true })}
-      className="immersive:-mt-header immersive:grid immersive:gap-0"
+      className="immersive:-mt-header immersive:relative immersive:isolate"
     >
-      <StageScene
-        chapters={chapters}
-        faces={faces}
-        slabs={slabs}
-        blockSettings={blockSettings}
-        isPage={isPage}
-        activeChapterIndex={activeChapterIndex}
-        arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
-        scene={scene}
-        stageElementRef={stageElementRef}
-        linear={LINEAR_BLOCK_CLASSES[linearBlock]}
-        onGoToChapter={goToChapter}
-        onGoToAdjacentChapter={goToAdjacentChapter}
-      />
       <Stack
         ref={chaptersRef}
-        gap={linearBlock === 'first' ? 10 : 0}
-        className={`${LINEAR_BLOCK_CLASSES[linearBlock].chapters} immersive:pointer-events-none immersive:col-start-1 immersive:row-start-1 immersive:gap-0`}
+        gap={10}
+        className={`${PHONE_BLOCK_CLASSES[phoneBlock].gap} immersive:pointer-events-none immersive:gap-0`}
       >
-        {chapters.map((chapter, chapterIndex) => (
-          <ChapterSection
-            key={chapter.id}
-            orderClassName={
-              chapterIndex === 0 ? '' : LINEAR_BLOCK_CLASSES[linearBlock].rest
-            }
-            chapter={chapter}
-            chapterIndex={chapterIndex}
-            isPage={isPage}
-            isActive={chapterIndex === activeChapterIndex}
-            lengthInViewports={
-              (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +
-              (chapterIndex === chapters.length - 1 ? TRAILING_VIEWPORTS : 0)
-            }
-          />
-        ))}
+        {sections.slice(0, scenePosition)}
+        {scenePart}
+        {sections.slice(scenePosition)}
       </Stack>
     </Stack>
   )

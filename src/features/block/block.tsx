@@ -56,18 +56,18 @@ function toRingedFaceIndex(chapter: number | undefined, front: number) {
 }
 
 /** The room around the Block that also takes a drag. */
-function toHitAreaClasses(isGallery: boolean, isBareWhenLinear: boolean) {
+function toHitAreaClasses(isGallery: boolean, isBareOnPhones: boolean) {
   if (isGallery) {
     return 'p-0'
   }
-  return isBareWhenLinear ? 'immersive:px-20 immersive:pt-12' : 'px-20 pt-12'
+  return isBareOnPhones ? 'lg:px-20 lg:pt-12' : 'px-20 pt-12'
 }
 
 interface BlockProps {
   /** The face that stands for the chapter being read, ringed at the front. */
   chapterFaceIndex?: number | undefined
-  /** No room around the Block where the layout is linear (mockup HomeMobile). */
-  isBareWhenLinear?: boolean
+  /** No room around the Block under 1024px (mockup HomeMobile). */
+  isBareOnPhones?: boolean
   faces: BlockFaces
   slabs?: readonly BlockSlab[]
   scene?: BlockScene | undefined
@@ -98,7 +98,7 @@ export function Block({
   stageRef,
   settings = DEFAULT_BLOCK_SETTINGS,
   chapterFaceIndex,
-  isBareWhenLinear = false,
+  isBareOnPhones = false,
   cursorLabel,
   openLabel,
 }: BlockProps) {
@@ -137,7 +137,7 @@ export function Block({
         ref={dragAreaRef}
         {...(isDriven ? groupProps : { 'aria-hidden': true })}
         align="center"
-        className={`touch-pan-y select-none transform-3d ${toHitAreaClasses(isGallery, isBareWhenLinear)} data-cursor:cursor-grab`}
+        className={`touch-pan-y select-none transform-3d ${toHitAreaClasses(isGallery, isBareOnPhones)} data-cursor:cursor-grab`}
       >
         <BlockShape
           faces={faces}

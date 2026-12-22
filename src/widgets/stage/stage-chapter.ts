@@ -35,10 +35,10 @@ export interface StageChapter {
   preface?: ReactNode
   /** Everything under the heading. */
   content: ReactNode
-  /** The chapter's spacing where the layout is linear (mobile boards). */
-  linearClassName?: string
-  /** The heading where the layout is linear (mobile boards). */
-  linearHeadingClassName?: string
+  /** The chapter's spacing under 1024px (mobile boards). */
+  phoneClassName?: string
+  /** The heading under 1024px (mobile boards). */
+  phoneHeadingClassName?: string
 }
 
 /** A chapter heading on phones (mobile boards). */

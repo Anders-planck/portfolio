@@ -9,6 +9,7 @@ import { publishedNoteQueryOptions } from '../../entities/note/note-query-option
 import { NoteRuns } from '../../entities/note/note-runs'
 import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
+import { useReveal } from '../../features/motion/use-reveal'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -27,6 +28,7 @@ import { useReadingProgress } from './use-reading-progress'
  */
 export function NotePage({ slug }: { slug: string }) {
   const locale = useLocale()
+  const caseRef = useReveal<HTMLDivElement>()
   const { notFound } = useMessages()
   const notePageCopy = NOTE_PAGE_COPY[locale]
   const { data: note } = useSuspenseQuery(publishedNoteQueryOptions(slug))
@@ -73,6 +75,7 @@ export function NotePage({ slug }: { slug: string }) {
           <NoteRuns runs={translation.title} />
         </Heading>
         <NoteBody
+          caseRef={caseRef}
           blocks={translation.blocks}
           locale={picked.toGroupLocale('body') ?? picked.locale}
         />

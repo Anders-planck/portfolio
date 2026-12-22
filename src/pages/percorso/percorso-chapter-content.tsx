@@ -76,7 +76,7 @@ export function PercorsoYear({ year }: { year: number }) {
       <Text
         as="span"
         display="block"
-        className={`text-year leading-year font-extrabold tracking-year text-(--color-border-emphasized) ${isTitleLinesOn ? 'immersive:group-data-[active=true]:animate-rise' : ''}`}
+        className={`text-year leading-year font-extrabold tracking-year text-(--color-border-emphasized) lg:linear:text-secondary ${isTitleLinesOn ? 'immersive:group-data-[active=true]:animate-rise max-lg:motion-safe:animate-rise' : ''}`}
       >
         {String(year)}
       </Text>
