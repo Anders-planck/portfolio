@@ -646,9 +646,32 @@ export const portfolioTheme = {
           }
         },
         "value": {
+          "typography": {
+            "scale": {
+              "base": 16,
+              "ratio": 1.25
+            }
+          },
           "tokens": {
+            "--font-size-xs": "0.64rem",
+            "--font-size-sm": "0.8rem",
+            "--font-size-base": "1rem",
+            "--font-size-lg": "1.25rem",
+            "--font-size-xl": "1.563rem",
+            "--font-size-2xl": "1.953rem",
+            "--font-size-3xl": "2.441rem",
+            "--font-size-4xl": "3.052rem",
+            "--font-size-5xl": "3.815rem",
+            "--text-body-leading": "1.5",
+            "--text-large-leading": "1.5",
+            "--text-label-leading": "1.5",
+            "--text-supporting-leading": "1.5",
+            "--text-code-leading": "1.5",
+            "--text-display-1-weight": "800",
             "--text-display-1-leading": "0.98",
+            "--text-display-2-weight": "800",
             "--text-display-2-leading": "1",
+            "--text-display-3-weight": "800",
             "--text-display-3-leading": "1.05"
           }
         }

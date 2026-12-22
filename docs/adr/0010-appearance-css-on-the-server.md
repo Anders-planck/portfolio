@@ -14,7 +14,7 @@ Limits, for later tickets:
 - The CSS is the whole theme (~28 KB, ~4.5 KB gzip), inline in every page and again in the dehydrated query state. Serving it as a cacheable stylesheet keyed by a hash is the next step if the budget needs it (ticket 17).
 - Server rendering reads the params twice from Convex (the live query and the server function). One round trip more per page render.
 - Only fonts the page already loads (Figtree, from the theme) or the reader has installed render; loading new font files is not covered.
-- The theme's touch adaptation (coarse pointer under 1024px) keeps its own type scale; `basePx`/`ratio` apply everywhere else.
+- One type scale on every pointer: Astryx's touch adaptation (coarse pointer under 1024px) has a smaller scale of its own, so both the built theme and the generated CSS end with a rule that restores `basePx`/`ratio`, weights, line heights and fonts there. The mobile boards rule on phones (issue 29). The CMS keeps its own theme.
 - Project colour tokens are not covered yet.
 - The `appearance` table is a stand-in: the content store (ADR 0003, ticket 03) replaces it with `theme` and `motion` documents with drafts and releases, and owner auth guards the write.
 - The defaults (base 16, ratio 1.25, design resolution 11) differ from the built theme (14, 1.2), so the generated CSS always applies.

@@ -4,21 +4,45 @@
 import {defineTheme} from '@astryxdesign/core/theme';
 import {portfolioSettings} from './portfolio.settings';
 
+// The type tokens the settings set: the exact sizes of the scale (Astryx
+// rounds its own to whole pixels), the line heights and the display weights.
+// The build only lets the settings be read one value at a time.
+const {tokens} = portfolioSettings;
+
 export const portfolioTheme = defineTheme({
   extends: portfolioSettings,
   name: 'portfolio',
-  // Astryx's touch adaptation resets the display line heights to its own
-  // (1.2381...); the mockup's headings stay tight on every pointer. The editor
-  // has no device conditions, so the rule is written here.
+  // Astryx's touch adaptation has a smaller type scale of its own. The site
+  // keeps one scale on every pointer (the mobile boards, ADR 0010), so this
+  // later rule puts it back. The editor has no device conditions, so the rule
+  // is written here.
   adaptations: {
     rules: [
       {
         when: {pointer: 'coarse', width: {below: 'lg'}},
         value: {
+          typography: {scale: {base: 16, ratio: 1.25}},
           tokens: {
-            '--text-display-1-leading': '0.98',
-            '--text-display-2-leading': '1',
-            '--text-display-3-leading': '1.05',
+            '--font-size-xs': tokens['--font-size-xs']!,
+            '--font-size-sm': tokens['--font-size-sm']!,
+            '--font-size-base': tokens['--font-size-base']!,
+            '--font-size-lg': tokens['--font-size-lg']!,
+            '--font-size-xl': tokens['--font-size-xl']!,
+            '--font-size-2xl': tokens['--font-size-2xl']!,
+            '--font-size-3xl': tokens['--font-size-3xl']!,
+            '--font-size-4xl': tokens['--font-size-4xl']!,
+            '--font-size-5xl': tokens['--font-size-5xl']!,
+            '--text-body-leading': tokens['--text-body-leading']!,
+            '--text-large-leading': tokens['--text-large-leading']!,
+            '--text-label-leading': tokens['--text-label-leading']!,
+            '--text-supporting-leading': tokens['--text-supporting-leading']!,
+            '--text-code-leading': tokens['--text-code-leading']!,
+            '--text-display-1-weight': tokens['--text-display-1-weight']!,
+            '--text-display-1-leading': tokens['--text-display-1-leading']!,
+            '--text-display-2-weight': tokens['--text-display-2-weight']!,
+            '--text-display-2-leading': tokens['--text-display-2-leading']!,
+            '--text-display-3-weight': tokens['--text-display-3-weight']!,
+            '--text-display-3-leading': tokens['--text-display-3-leading']!,
           },
         },
       },

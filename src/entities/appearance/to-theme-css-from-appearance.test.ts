@@ -66,6 +66,14 @@ test('the display line height is the base theme’s on touch pointers too', () =
   expect(values.at(-1)).toBe(BASE_THEME.tokens['--text-display-1-leading'])
 })
 
+test('touch pointers get the published type scale, not one of their own', () => {
+  const css = renderCss({ theme: { basePx: 16, ratio: 1.25 } })
+  // The last declaration is the touch adaptation's.
+  expect(readTokenValues(css, '--_scaled-font-size-5xl').at(-1)).toContain(
+    '3.815rem',
+  )
+})
+
 test('the type scale is exact: 12.8px stays 12.8px, not 13px', () => {
   const css = renderCss({ theme: { basePx: 16, ratio: 1.25 } })
   expect(readTokenValue(css, '--_scaled-font-size-sm')).toContain('(0.8rem *')
@@ -85,6 +93,13 @@ test('fonts set the family tokens, with fallbacks', () => {
   )
   expect(readTokenValue(css, '--font-family-heading')).toMatch(/^Georgia, /)
   expect(readTokenValue(css, '--font-family-code')).toMatch(/^Menlo, /)
+})
+
+test('touch pointers get the published fonts too', () => {
+  const css = renderCss({
+    theme: { fonts: { body: 'Figtree', heading: 'Figtree', code: 'Menlo' } },
+  })
+  expect(readTokenValues(css, '--font-family-code').at(-1)).toMatch(/^Menlo, /)
 })
 
 test('the radius multiplier scales the theme radii but not none or full', () => {

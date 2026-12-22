@@ -68,31 +68,46 @@ function toThemeFromAppearance(
   base: DefinedTheme,
   { theme, motion }: Appearance,
 ): DefinedTheme {
+  const scale = { base: theme.basePx, ratio: theme.ratio }
+  // The params own the type sizes; the base theme's weights and line heights
+  // (a display heading is 800 and tight) stay as it set them.
+  const typeTokens = {
+    ...pickTokens(base, TEXT_WEIGHT_OR_LEADING_TOKEN),
+    ...toExactFontSizeTokens(theme.basePx, theme.ratio),
+  }
+  const typography = {
+    scale,
+    body: { family: theme.fonts.body, fallbacks: SANS_FALLBACKS },
+    heading: {
+      family: theme.fonts.heading,
+      fallbacks: SANS_FALLBACKS,
+      // Replacing the heading role drops the base theme's heading weights,
+      // and the params own sizes, not weights: carry them over.
+      weights: readHeadingWeights(base),
+    },
+    code: { family: theme.fonts.code, fallbacks: MONO_FALLBACKS },
+  }
   return defineTheme({
     extends: base,
     name: base.name,
-    typography: {
-      scale: { base: theme.basePx, ratio: theme.ratio },
-      body: { family: theme.fonts.body, fallbacks: SANS_FALLBACKS },
-      heading: {
-        family: theme.fonts.heading,
-        fallbacks: SANS_FALLBACKS,
-        // Replacing the heading role drops the base theme's heading weights,
-        // and the params own sizes, not weights: carry them over.
-        weights: readHeadingWeights(base),
-      },
-      code: { family: theme.fonts.code, fallbacks: MONO_FALLBACKS },
-    },
+    typography,
     motion: { tempo: motion.tempo, character: motion.character },
     tokens: {
       // The base theme sets its own durations and radii, which beat Astryx's
       // tempo knob and radius scale; so scale the theme's own values instead.
       ...scaleLengthTokens(base, DURATION_TOKEN, motion.tempo),
       ...toRadiusTokens(base, theme.radiusMultiplier),
-      // The params own the type sizes; the base theme's weights and line
-      // heights (a display heading is 800 and tight) stay as it set them.
-      ...pickTokens(base, TEXT_WEIGHT_OR_LEADING_TOKEN),
-      ...toExactFontSizeTokens(theme.basePx, theme.ratio),
+      ...typeTokens,
+    },
+    // Astryx's touch adaptation has a scale of its own; the last rule wins,
+    // so a touch screen reads the published one (ADR 0010).
+    adaptations: {
+      rules: [
+        {
+          when: { pointer: 'coarse', width: { below: 'lg' } },
+          value: { typography, tokens: typeTokens },
+        },
+      ],
     },
   })
 }
