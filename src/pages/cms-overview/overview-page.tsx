@@ -1,162 +1,27 @@
 import { Button } from '@astryxdesign/core/Button'
+import { Grid } from '@astryxdesign/core/Grid'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Link } from '@astryxdesign/core/Link'
-import { List, ListItem } from '@astryxdesign/core/List'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
-import { Token } from '@astryxdesign/core/Token'
+import { VStack } from '@astryxdesign/core/Stack'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
-import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
-import { LiveViolations } from '../../entities/release/live-violations'
-import { toCostLabel } from '../../features/ai-assist/to-cost-label'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsEmpty } from '../../shared/ui/cms/cms-states'
+import { CmsStatus } from '../../shared/ui/cms/cms-status'
+import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
+import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import { OverviewAside } from './overview-aside'
+import { OverviewTiles } from './overview-tiles'
 
 export type Overview = FunctionReturnType<typeof api.overview.getOverview>
 
 const COPY = CMS_AUDIT_MESSAGES.overview
-
-/** The assistant: proposals waiting and the month's spend against its budget. */
-function AiSection({ overview }: { overview: Overview }) {
-  const { ai } = overview
-  return (
-    <VStack gap={1}>
-      <Heading level={2}>{COPY.ai.title}</Heading>
-      {ai.isConfigured ? (
-        <>
-          <Text>{COPY.ai.pending(String(ai.pendingCount))}</Text>
-          <Text type="supporting" color="secondary">
-            {COPY.ai.spend(
-              toCostLabel(ai.spentUsd),
-              toCostLabel(ai.budgetUsd),
-              String(ai.requestCount),
-            )}
-          </Text>
-        </>
-      ) : (
-        <>
-          <Text>{COPY.ai.notConfigured}</Text>
-          <Text type="supporting" color="secondary">
-            {COPY.ai.notConfiguredDetail}
-          </Text>
-        </>
-      )}
-    </VStack>
-  )
-}
-
-/** The last release and what is scheduled after it. */
-function LastReleaseSection({ overview }: { overview: Overview }) {
-  const { lastRelease, scheduled } = overview
-  return (
-    <VStack gap={1}>
-      <Heading level={2}>{COPY.lastRelease.title}</Heading>
-      {lastRelease.kind === 'none' ? (
-        <>
-          <Text>{COPY.lastRelease.none}</Text>
-          <Text type="supporting" color="secondary">
-            {COPY.lastRelease.noneHint}
-          </Text>
-        </>
-      ) : (
-        <HStack gap={2} align="center" wrap="wrap">
-          <Text>{formatCmsDateTime(lastRelease.at)}</Text>
-          {lastRelease.isRollback && (
-            <Token label={COPY.lastRelease.rollback} size="sm" />
-          )}
-          {lastRelease.note !== '' && (
-            <Text color="secondary">{lastRelease.note}</Text>
-          )}
-        </HStack>
-      )}
-      <Text type="supporting" color="secondary">
-        {scheduled.count === 0 || scheduled.nextAt === null
-          ? COPY.lastRelease.noScheduled
-          : COPY.lastRelease.scheduled(
-              String(scheduled.count),
-              formatCmsDateTime(scheduled.nextAt),
-            )}
-      </Text>
-    </VStack>
-  )
-}
-
-/** The drafts waiting to go live and what their checks say. */
-function DraftsSection({ overview }: { overview: Overview }) {
-  const { drafts, draftChecks } = overview
-  return (
-    <VStack gap={2}>
-      <Heading level={2}>{COPY.drafts.title}</Heading>
-      {drafts.total === 0 ? (
-        <Text>{COPY.drafts.allPublished}</Text>
-      ) : (
-        <>
-          <Text>
-            {COPY.drafts.value(String(drafts.total))}
-            {drafts.newCount > 0 &&
-              ` · ${COPY.drafts.detail(String(drafts.newCount))}`}
-          </Text>
-          <List density="compact">
-            {drafts.listed.map((draft) => (
-              <ListItem
-                key={`${draft.collection}/${draft.key}`}
-                label={`${CMS_PUBLISHING_MESSAGES.collections[draft.collection]} · ${draft.title}`}
-                description={
-                  draft.isNew ? COPY.drafts.isNew : COPY.drafts.isChanged
-                }
-              />
-            ))}
-          </List>
-          <HStack gap={3} align="center" wrap="wrap">
-            <Button
-              variant="primary"
-              label={COPY.reviewAndPublish}
-              href={`${CMS_PATHNAME}/pubblica`}
-            />
-            <Text type="supporting" color="secondary">
-              {draftChecks.blockCount === 0 && draftChecks.warnCount === 0
-                ? COPY.checks.clean
-                : [
-                    COPY.checks.blocks(String(draftChecks.blockCount)),
-                    COPY.checks.warns(String(draftChecks.warnCount)),
-                  ].join(' · ')}
-            </Text>
-          </HStack>
-        </>
-      )}
-    </VStack>
-  )
-}
-
-/** Whether the numbers' sources are healthy, and where to look if not. */
-function SourcesSection({ overview }: { overview: Overview }) {
-  const { sources } = overview
-  const problemCount =
-    sources.failingCount + sources.expiredCount + sources.awaitingCount
-  return (
-    <VStack gap={1}>
-      <Heading level={2}>{COPY.sources.title}</Heading>
-      {problemCount === 0 ? (
-        <Text>{COPY.sources.healthy}</Text>
-      ) : (
-        <>
-          <Text>{COPY.sources.problems(String(problemCount))}</Text>
-          <Text type="supporting" color="secondary">
-            {COPY.sources.detail(
-              String(sources.failingCount),
-              String(sources.expiredCount),
-              String(sources.awaitingCount),
-            )}
-          </Text>
-        </>
-      )}
-      <Link href={`${CMS_PATHNAME}/fonti`}>{COPY.sources.open}</Link>
-    </VStack>
-  )
-}
 
 /**
  * Panoramica: the site's state at a glance, read from the same data as the
@@ -164,27 +29,148 @@ function SourcesSection({ overview }: { overview: Overview }) {
  * reads the overview.
  */
 export function OverviewPage({ overview }: { overview: Overview }) {
+  const isPhone = useIsPhoneCms()
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-        <Link href="/">{COPY.viewSite}</Link>
-      </VStack>
-      <LastReleaseSection overview={overview} />
-      <DraftsSection overview={overview} />
-      <VStack gap={2}>
-        <Heading level={2}>{COPY.live.title}</Heading>
-        {overview.liveViolations.length === 0 ? (
-          <Text>{COPY.live.clean}</Text>
-        ) : (
-          <LiveViolations violations={overview.liveViolations} />
-        )}
-      </VStack>
-      <SourcesSection overview={overview} />
-      <AiSection overview={overview} />
+    <>
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        actions={
+          <>
+            <Button
+              label={COPY.viewSite}
+              icon={<CmsIcon name="external" />}
+              href="/"
+            />
+            <Button
+              variant="primary"
+              label={COPY.reviewAndPublish}
+              icon={<CmsIcon name="publish" />}
+              href={`${CMS_PATHNAME}/pubblica`}
+            />
+          </>
+        }
+      />
+      <OverviewTiles overview={overview} />
+      <Grid
+        gap={4}
+        align="start"
+        className={
+          isPhone ? 'grid-cols-1' : 'grid-cols-(--cms-overview-columns)'
+        }
+      >
+        <VStack className="min-w-0 gap-4.5">
+          <PendingDrafts drafts={overview.drafts} />
+          <LiveProblems violations={overview.liveViolations} />
+        </VStack>
+        <OverviewAside overview={overview} />
+      </Grid>
+    </>
+  )
+}
+
+const FINDING_COPY: Readonly<Record<string, string>> =
+  CMS_MESSAGES.checks.findings
+
+const toFindingLabel = (rule: string) =>
+  FINDING_COPY[rule] ?? CMS_MESSAGES.checks.otherFinding(rule)
+
+type Draft = Overview['drafts']['listed'][number]
+
+/** The screen where a document is edited. */
+const DRAFT_SCREENS: Record<Draft['collection'], (key: string) => string> = {
+  profile: () => 'profilo',
+  milestone: () => 'profilo',
+  project: (key) => `progetti/${key}`,
+  note: (key) => `note/${key}`,
+  page: () => 'pagine',
+  scene: () => 'scena',
+  appearance: () => 'tema',
+  siteSettings: () => 'navigazione',
+}
+
+function toDraftStatus(draft: Draft) {
+  if (draft.blockingRule !== null) {
+    return <CmsStatus tone="err" label={COPY.drafts.isBlocked} />
+  }
+  return draft.isNew ? (
+    <CmsStatus tone="ok" label={COPY.drafts.isNew} />
+  ) : (
+    <CmsStatus tone="info" label={COPY.drafts.isChanged} />
+  )
+}
+
+function toDraftDetail({ collection, blockingRule }: Draft) {
+  const name = CMS_PUBLISHING_MESSAGES.collections[collection]
+  return blockingRule === null
+    ? name
+    : `${name} · ${toFindingLabel(blockingRule)}`
+}
+
+/** The drafts waiting to go live, each with its state. */
+function PendingDrafts({ drafts }: { drafts: Overview['drafts'] }) {
+  return (
+    <VStack as="section" gap={3}>
+      <Heading level={3} accessibilityLevel={2}>
+        {COPY.drafts.title}
+      </Heading>
+      {drafts.total === 0 ? (
+        <CmsEmpty title={COPY.drafts.allPublished} />
+      ) : (
+        <CmsList>
+          {drafts.listed.map((draft) => (
+            <CmsRow
+              key={`${draft.collection}/${draft.key}`}
+              href={`${CMS_PATHNAME}/${DRAFT_SCREENS[draft.collection](draft.key)}`}
+              title={draft.title}
+              description={toDraftDetail(draft)}
+              status={toDraftStatus(draft)}
+            />
+          ))}
+        </CmsList>
+      )}
+    </VStack>
+  )
+}
+
+/** Live content that fails a rule now (ADR 0003). */
+function LiveProblems({
+  violations,
+}: {
+  violations: Overview['liveViolations']
+}) {
+  return (
+    <VStack as="section" gap={3}>
+      <Heading level={3} accessibilityLevel={2}>
+        {COPY.live.title}
+      </Heading>
+      {violations.length === 0 ? (
+        <CmsEmpty title={COPY.live.clean} />
+      ) : (
+        <CmsList>
+          {violations.map((violation, position) => (
+            <CmsRow
+              // Findings are recomputed on every save; their order is stable.
+              key={position}
+              lead={<CmsToneIcon tone={violation.severity} />}
+              title={toFindingLabel(violation.rule)}
+              description={CMS_MESSAGES.checks.findingWhere(
+                `${CMS_PUBLISHING_MESSAGES.collections[violation.collection]} ${violation.key}`,
+                violation.locale === null
+                  ? CMS_MESSAGES.checks.sharedField
+                  : CMS_MESSAGES.locale.names[violation.locale],
+              )}
+              status={
+                <Button
+                  size="sm"
+                  label={COPY.live.open}
+                  href={`${CMS_PATHNAME}/${DRAFT_SCREENS[violation.collection](violation.key)}`}
+                />
+              }
+            />
+          ))}
+        </CmsList>
+      )}
     </VStack>
   )
 }

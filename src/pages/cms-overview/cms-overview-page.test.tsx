@@ -53,12 +53,19 @@ test('drafts waiting are named, with a way to review them and what the checks sa
           total: 2,
           newCount: 1,
           listed: [
-            { collection: 'note', key: 'a', title: 'Una nota', isNew: true },
+            {
+              collection: 'note',
+              key: 'a',
+              title: 'Una nota',
+              isNew: true,
+              blockingRule: null,
+            },
             {
               collection: 'profile',
               key: 'main',
               title: 'Anders',
               isNew: false,
+              blockingRule: null,
             },
           ],
         },
@@ -68,8 +75,13 @@ test('drafts waiting are named, with a way to review them and what the checks sa
   )
 
   expect(screen.getByText('Prima versione')).toBeDefined()
-  expect(screen.getByText('Nota · Una nota')).toBeDefined()
-  expect(screen.getByText('1 blocchi · 2 avvisi')).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: /Una nota.*Nota/ }).getAttribute('href'),
+  ).toBe('/cms/note/a')
+  expect(screen.getByText('Nuovo')).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: /1 blocco.*e 2 avvisi/ }),
+  ).toBeDefined()
   expect(
     screen
       .getByRole('link', { name: 'Rivedi e pubblica' })
@@ -92,7 +104,10 @@ test('sources that need a look are counted and linked', () => {
     />,
   )
 
-  expect(screen.getByText('2 da controllare')).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: /2 su 4.*2 da controllare/ }),
+  ).toBeDefined()
+  expect(screen.getByText(/1 in errore · 1 scadute/)).toBeDefined()
   expect(
     screen.getByRole('link', { name: 'Apri Fonti' }).getAttribute('href'),
   ).toBe('/cms/fonti')
@@ -114,6 +129,12 @@ test('the assistant shows its waiting proposals and the month’s spend', () => 
     />,
   )
 
-  expect(screen.getByText('2 proposte in attesa')).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: /Proposte AI.*2.*da rivedere/ }),
+  ).toBeDefined()
+  expect(screen.getByText('Proposte da rivedere')).toBeDefined()
+  expect(
+    screen.getByRole('progressbar', { name: 'Budget del mese usato' }),
+  ).toBeDefined()
   expect(screen.getByText(/7 richieste/)).toBeDefined()
 })
