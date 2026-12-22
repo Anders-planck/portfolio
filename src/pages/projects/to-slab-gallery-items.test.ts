@@ -73,7 +73,7 @@ test('a filter shows only its projects, still in project order', () => {
     'sdk',
     'comanda',
   ])
-  expect(toItems('dev')).toEqual([])
+  expect(toItems('in-development')).toEqual([])
   // Each keeps its place among all the projects.
   expect(toItems('open-source').map((item) => item.ordinal)).toEqual([
     '01',
@@ -88,7 +88,7 @@ test('the filter lists the groups the projects have, in its own order', () => {
       { ...createCard('bussola', 'personal'), stage: 'design' },
       createCard('pizzeria', 'client'),
     ]),
-  ).toEqual(['work', 'dev'])
+  ).toEqual(['work', 'in-development'])
 })
 
 test('a slab names who the project was for beside its kind', () => {

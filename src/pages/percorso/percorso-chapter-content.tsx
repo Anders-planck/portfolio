@@ -9,6 +9,7 @@ import type {
 } from '../../entities/percorso/percorso-query-options'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
+import { WORK_PATH } from '../../widgets/site-shell/site-sections'
 import { ChapterCall } from '../../widgets/stage/chapter-call'
 import {
   CHAPTER_FADE_CLASSES,
@@ -174,7 +175,7 @@ export function PercorsoClosingContent({
         </Text>
       )}
       <ChapterCall
-        href={toCtaHref('/lavori', locale)}
+        href={toCtaHref(WORK_PATH, locale)}
         label={copy.workLink}
         cursorLabel={copy.cursorOpen}
       />

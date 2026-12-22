@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
+import { WORK_PATH } from '../../widgets/site-shell/site-sections'
 import { ChapterCall } from '../../widgets/stage/chapter-call'
 import { CHAPTER_FADE_CLASSES } from '../../widgets/stage/chapter-entrance'
 import type { ProjectPageCopy } from './project-page-copy'
@@ -44,7 +45,7 @@ export function NextContent({
           />
         )}{' '}
         <Link
-          href={toPathnameInLocale('/lavori', locale)}
+          href={toPathnameInLocale(WORK_PATH, locale)}
           color="inherit"
           hasUnderline
           className={`ml-4 ${CHAPTER_FADE_CLASSES}`}

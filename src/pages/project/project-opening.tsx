@@ -6,6 +6,7 @@ import { toVerifiedAtFromRenderedText } from '../../entities/metric/to-verified-
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import { PROJECT_TINT_CLASSES } from '../../entities/project/project-color'
 import type { ReadyProject } from '../../entities/project/project-query-options'
+import { toProjectKindLabel } from '../../entities/project/to-project-kind-label'
 import type { Locale } from '../../shared/i18n/locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { CHAPTER_FADE_CLASSES } from '../../widgets/stage/chapter-entrance'
@@ -25,9 +26,10 @@ export function ProjectTag({
 }) {
   const { projects } = useMessages()
   const toText = usePlainText()
-  const kind = [projects.kinds[project.kind], project.organization]
-    .filter((part) => part !== '')
-    .join(' · ')
+  const kind = toProjectKindLabel(
+    projects.kinds[project.kind],
+    project.organization,
+  )
   // The accent slab's page wears teal, unless the tag has its own colour.
   const slabTint = project.colorToken === 'accent' ? 'teal' : project.colorToken
   const tint = project.tagColorToken === '' ? slabTint : project.tagColorToken

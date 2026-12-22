@@ -3,6 +3,7 @@ import type {
   ProjectCard,
   ProjectKind,
 } from '../../entities/project/project-query-options'
+import { toProjectKindLabel } from '../../entities/project/to-project-kind-label'
 import type { SlabGalleryItem } from './slab-gallery'
 
 /** "01", "02": a bare ordinal for a slab's place. */
@@ -11,13 +12,18 @@ export function toOrdinal(slabIndex: number): string {
 }
 
 /** The filters of mockup Lavori, in their order. */
-export const FILTER_GROUPS = ['work', 'open-source', 'personal', 'dev'] as const
+export const FILTER_GROUPS = [
+  'work',
+  'open-source',
+  'personal',
+  'in-development',
+] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
 
 /** A project still being made is "in sviluppo"; otherwise its kind decides. */
 function toFilterGroup({ kind, stage }: ProjectCard): FilterGroup {
   if (stage !== 'production') {
-    return 'dev'
+    return 'in-development'
   }
   if (kind === 'open-source') {
     return 'open-source'
@@ -60,10 +66,7 @@ export function toSlabGalleryItems({
       title: toPlainTextFromRenderedText(card.title, unavailableLabel),
       line: toPlainTextFromRenderedText(card.line, unavailableLabel),
       proof: toPlainTextFromRenderedText(card.proof, unavailableLabel),
-      // "Open source · A-Cube", as mockup Lavori.
-      kindLabel: [kindLabels[card.kind], card.organization]
-        .filter(Boolean)
-        .join(' · '),
+      kindLabel: toProjectKindLabel(kindLabels[card.kind], card.organization),
       year: String(card.year),
       colorToken: card.colorToken,
     }))

@@ -25,7 +25,7 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       work: 'Lavoro',
       'open-source': 'Open source',
       personal: 'Personali',
-      dev: 'In sviluppo',
+      'in-development': 'In sviluppo',
     },
     toCountText: (count) =>
       `${String(count)} ${count === 1 ? 'progetto' : 'progetti'} · scorri per far passare le lastre, clicca per aprire`,
@@ -40,7 +40,7 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       work: 'Work',
       'open-source': 'Open source',
       personal: 'Personal',
-      dev: 'In progress',
+      'in-development': 'In progress',
     },
     toCountText: (count) =>
       `${String(count)} ${count === 1 ? 'project' : 'projects'} · scroll to pass the slabs, click to open`,
@@ -55,7 +55,7 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       work: 'Travail',
       'open-source': 'Open source',
       personal: 'Personnels',
-      dev: 'En cours',
+      'in-development': 'En cours',
     },
     toCountText: (count) =>
       `${String(count)} ${count === 1 ? 'projet' : 'projets'} · faites défiler les plaques, cliquez pour ouvrir`,
@@ -70,7 +70,7 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
       work: 'Arbeit',
       'open-source': 'Open Source',
       personal: 'Eigene',
-      dev: 'In Arbeit',
+      'in-development': 'In Arbeit',
     },
     toCountText: (count) =>
       `${String(count)} ${count === 1 ? 'Projekt' : 'Projekte'} · scrollen, um die Platten vorbeizuziehen, klicken zum Öffnen`,

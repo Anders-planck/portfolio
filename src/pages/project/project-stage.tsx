@@ -14,6 +14,7 @@ import { toPageBlockPoses } from '../../features/block/to-page-block-poses'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { WORK_PATH } from '../../widgets/site-shell/site-sections'
 import { Stage } from '../../widgets/stage/stage'
 import type { StageChapter } from '../../widgets/stage/stage-chapter'
 import {
@@ -162,7 +163,7 @@ export function ProjectStage({
       {/* Under the header without pushing the Stage down (resolution 1). */}
       <Stack className="z-10 py-2 immersive:sticky immersive:top-header immersive:h-0 immersive:py-0 immersive:pl-24">
         <Breadcrumbs label={copy.breadcrumbLabel}>
-          <BreadcrumbItem href={toPathnameInLocale('/lavori', locale)}>
+          <BreadcrumbItem href={toPathnameInLocale(WORK_PATH, locale)}>
             {projects.title}
           </BreadcrumbItem>
           <BreadcrumbItem isCurrent>{toText(project.title)}</BreadcrumbItem>

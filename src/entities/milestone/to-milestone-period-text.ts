@@ -15,15 +15,19 @@ export type MonthOfYear = Extract<
   { kind: 'milestones' }
 >['milestones'][number]['startedOn']
 
+/** "mar", in the page locale (1–12). */
+export function toShortMonthName(month: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(2000, month - 1, 1)))
+}
+
 function toMonthOfYearText({ year, month }: MonthOfYear, locale: Locale) {
   if (month === null) {
     return String(year)
   }
-  const monthName = new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(year, month - 1, 1)))
-  return `${monthName} ${String(year)}`
+  return `${toShortMonthName(month, locale)} ${String(year)}`
 }
 
 /**

@@ -1,15 +1,9 @@
 import {
   type MonthOfYear,
   toMilestonePeriodText,
+  toShortMonthName,
 } from '../../entities/milestone/to-milestone-period-text'
 import type { Locale } from '../../shared/i18n/locale'
-
-function toMonthName(month: number, locale: Locale) {
-  return new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(2000, month - 1, 1)))
-}
 
 /**
  * When a project was made, as its chip line writes it (pure, mockup
@@ -31,8 +25,8 @@ export function toProjectWhenText(
       ? String(startedOn.year)
       : `${String(startedOn.year)}–${String(endedOn.year)}`
   }
-  const start = toMonthName(startedOn.month, locale)
-  const end = `${toMonthName(endedOn.month, locale)} ${String(endedOn.year)}`
+  const start = toShortMonthName(startedOn.month, locale)
+  const end = `${toShortMonthName(endedOn.month, locale)} ${String(endedOn.year)}`
   if (!isSameYear) {
     return `${start} ${String(startedOn.year)}–${end}`
   }
