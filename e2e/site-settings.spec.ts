@@ -65,6 +65,7 @@ test('the SEO, the menu and the languages the owner publishes reach the site', a
   expect(home).not.toContain('hrefLang="fr"')
   // A language switched off is a page that does not exist.
   expect((await request.get('/fr')).status()).toBe(404)
+  expect((await request.get('/fr/note/rss.xml')).status()).toBe(404)
   expect((await request.get('/en')).status()).toBe(200)
 
   await ownerPage.goto('/')

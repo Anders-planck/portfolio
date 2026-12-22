@@ -431,3 +431,17 @@ describe('note keys and limits', () => {
     ).toEqual({ kind: 'limit-reached' })
   })
 })
+
+test('a listed note carries its key, which a renamed slug does not change', async () => {
+  const backend = await createOwnerBackend()
+  await writeAndPublishNote(backend, { key: 'note-first', slug: 'prima' })
+  const { revision } = await saveNote(backend, {
+    key: 'note-first',
+    slug: 'rinominata',
+  })
+  await publishNote(backend, 'note-first', revision)
+
+  expect(await backend.query(api.notes.listPublished, {})).toMatchObject([
+    { key: 'note-first', slug: 'rinominata' },
+  ])
+})

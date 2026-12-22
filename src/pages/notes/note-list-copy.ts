@@ -9,6 +9,7 @@ export interface NoteListCopy {
   emptyTopicTitle: string
   /** The state beside each listed note (mockup Note). */
   published: string
+  feedLink: string
 }
 
 export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
@@ -19,6 +20,7 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     emptyTitle: 'Ancora nessuna nota pubblicata.',
     emptyTopicTitle: 'Nessuna nota su questo tema.',
     published: 'Pubblicata',
+    feedLink: 'Feed RSS',
   },
   en: {
     topicFilterLabel: 'Filter by topic',
@@ -27,6 +29,7 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     emptyTitle: 'No notes published yet.',
     emptyTopicTitle: 'No notes on this topic.',
     published: 'Published',
+    feedLink: 'RSS feed',
   },
   fr: {
     topicFilterLabel: 'Filtrer par thème',
@@ -35,6 +38,7 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     emptyTitle: 'Aucune note publiée pour l’instant.',
     emptyTopicTitle: 'Aucune note sur ce thème.',
     published: 'Publiée',
+    feedLink: 'Flux RSS',
   },
   de: {
     topicFilterLabel: 'Nach Thema filtern',
@@ -43,5 +47,6 @@ export const NOTE_LIST_COPY: Record<Locale, NoteListCopy> = {
     emptyTitle: 'Noch keine Notizen veröffentlicht.',
     emptyTopicTitle: 'Keine Notizen zu diesem Thema.',
     published: 'Veröffentlicht',
+    feedLink: 'RSS-Feed',
   },
 }

@@ -5,7 +5,8 @@ import { readConvexUrl, readSiteOriginSetting } from '../../shared/config/env'
 import { toSiteOrigin } from './site-origin'
 import { toRobotsTxt, toSitemapXml } from './to-sitemap-xml'
 
-function readOrigin(request: Request) {
+/** Where this request's absolute URLs point. */
+export function readOrigin(request: Request) {
   return toSiteOrigin({
     configuredOrigin: readSiteOriginSetting(),
     requestOrigin: new URL(request.url).origin,

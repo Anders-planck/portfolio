@@ -1,3 +1,4 @@
+import { NOTE_FEED_PATH } from '../../entities/note/note-feed-path'
 import {
   type LocalizedSlugs,
   toPathnameOfPageInLocale,
@@ -7,7 +8,10 @@ import {
   type Locale,
   LOCALES,
   toLocaleFromPathname,
+  toPathnameInLocale,
+  toUnprefixedPathname,
 } from '../../shared/i18n/locale'
+import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import type { SiteOrigin } from './site-origin'
 
 export type AddressMeta =
@@ -17,6 +21,28 @@ export interface AddressLink {
   rel: 'canonical' | 'alternate'
   href: string
   hrefLang?: string
+  type?: 'application/rss+xml'
+  title?: string
+}
+
+/** The Note list and the notes under it. */
+const NOTE_PATH_PATTERN = /^\/note(\/|$)/
+
+/** The Note pages announce the feed of their language. */
+function toFeedLinks(pathname: string, origin: string): AddressLink[] {
+  if (!NOTE_PATH_PATTERN.test(toUnprefixedPathname(pathname))) {
+    return []
+  }
+  const locale = toLocaleFromPathname(pathname)
+  const { notes, site } = toMessagesFromLocale(locale)
+  return [
+    {
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: `${notes.title} · ${site.name}`,
+      href: `${origin}${toPathnameInLocale(NOTE_FEED_PATH, locale)}`,
+    },
+  ]
 }
 
 /** Open Graph wants language and territory. */
@@ -73,6 +99,7 @@ export function toAddressHead({
         hrefLang: 'x-default',
         href: toUrlInLocale(DEFAULT_LOCALE),
       },
+      ...toFeedLinks(pathname, siteOrigin.canonicalOrigin),
     ],
   }
 }

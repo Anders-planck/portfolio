@@ -45,6 +45,7 @@ export const NOTE_PAGE: NotePage = {
 
 /** The same note as the Note list shows it. */
 export const NOTE_CARD: NoteCard = {
+  key: 'note-review',
   slug: NOTE_PAGE.slug,
   topic: NOTE_PAGE.topic,
   publishedAt: PUBLISHED_AT,
