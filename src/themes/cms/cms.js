@@ -220,7 +220,6 @@ export const cmsTheme = {
     "--cms-split-columns": "minmax(0, 1.6fr) minmax(0, 1fr)",
     "--cms-scale-columns": "4rem 6rem minmax(0, 1fr)",
     "--cms-sample-leading": "1.1",
-    "--cms-cursor-word-width": "7.91796875rem",
     "--cms-magnet-columns": "repeat(auto-fit, minmax(6.5rem, 1fr))"
   },
   localTokens: {
@@ -598,8 +597,7 @@ export const cmsTheme = {
       "base": {
         "minHeight": "36px",
         "border": "1px solid var(--color-border-emphasized)",
-        "paddingBlockStart": "7px",
-        "paddingBlockEnd": "7px",
+        "paddingBlock": "7px",
         "lineHeight": "normal",
         "paddingInlineStart": "16px",
         "paddingInlineEnd": "1px"

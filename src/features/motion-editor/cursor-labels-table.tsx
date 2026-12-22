@@ -114,7 +114,9 @@ export function CursorLabelsTable({
                 <TextInput
                   label={COPY.cursorLabelFor(where)}
                   isLabelHidden
-                  containerClassName="w-full xl:w-(--cms-cursor-word-width)"
+                  // As the mockup's input: the column, not the input, sets
+                  // its width, whatever a platform's native width is.
+                  containerClassName="[&_input]:w-full"
                   value={words[place]}
                   onChange={(value) => {
                     type(place, value)

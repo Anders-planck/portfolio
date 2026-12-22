@@ -16,9 +16,6 @@ const CMS_TOKENS: Record<string, string> = {
   // A row of the text scale (cms-tema): step, size, sample.
   '--cms-scale-columns': '4rem 6rem minmax(0, 1fr)',
   '--cms-sample-leading': '1.1',
-  // A cursor word's input (cms-animazioni): the width the mockup's unsized
-  // native input takes, 20 characters of Figtree at 14px.
-  '--cms-cursor-word-width': '7.91796875rem',
   // The three magnet sliders (cms-animazioni): three abreast where each has
   // room for its longest word and value, fewer in a narrower card.
   '--cms-magnet-columns': 'repeat(auto-fit, minmax(6.5rem, 1fr))',
