@@ -46,6 +46,8 @@ export const projectColorTokenValidator = v.union(
   v.literal('teal'),
   v.literal('orange'),
   v.literal('yellow'),
+  v.literal('purple'),
+  v.literal('gray'),
 )
 export type ProjectColorToken = Infer<typeof projectColorTokenValidator>
 

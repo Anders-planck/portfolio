@@ -72,6 +72,8 @@ export const CMS_HOME_MESSAGES = {
       teal: 'verde acqua',
       orange: 'arancio',
       yellow: 'giallo',
+      purple: 'viola',
+      gray: 'grigio',
     },
     colorsNote:
       'I colori sono del progetto e del tema: se cambi tema, il blocco lo segue.',

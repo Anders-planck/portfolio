@@ -18,4 +18,6 @@ export const PROJECT_COLOR_CLASSES: Record<ProjectColorToken, string> = {
   teal: 'bg-teal-subtle text-teal-vivid',
   orange: 'bg-orange-subtle text-orange-vivid',
   yellow: 'bg-yellow-subtle text-yellow-vivid',
+  purple: 'bg-purple-subtle text-purple-vivid',
+  gray: 'bg-gray-subtle text-primary',
 }

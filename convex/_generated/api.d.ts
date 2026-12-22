@@ -89,6 +89,7 @@ import type * as model_content_seed from "../model/content/seed.js";
 import type * as model_content_snapshot from "../model/content/snapshot.js";
 import type * as model_content_textfields from "../model/content/textfields.js";
 import type * as model_content_translationrule from "../model/content/translationrule.js";
+import type * as model_content_updatepages from "../model/content/updatepages.js";
 import type * as model_content_versions from "../model/content/versions.js";
 import type * as model_env from "../model/env.js";
 import type * as model_home_compose from "../model/home/compose.js";
@@ -309,6 +310,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/snapshot": typeof model_content_snapshot;
   "model/content/textfields": typeof model_content_textfields;
   "model/content/translationrule": typeof model_content_translationrule;
+  "model/content/updatepages": typeof model_content_updatepages;
   "model/content/versions": typeof model_content_versions;
   "model/env": typeof model_env;
   "model/home/compose": typeof model_home_compose;

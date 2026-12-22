@@ -23,6 +23,8 @@ export const CMS_PROJECT_MESSAGES = {
     teal: 'Verde acqua',
     orange: 'Arancio',
     yellow: 'Giallo',
+    purple: 'Viola',
+    gray: 'Grigio',
   },
   list: {
     title: 'Progetti',

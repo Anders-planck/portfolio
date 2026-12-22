@@ -2,6 +2,10 @@ import { v } from 'convex/values'
 
 import { internalMutation } from './_generated/server'
 import { publishSeedProfileOnce } from './model/content/seed'
+import {
+  pagesUpdateValidator,
+  updatePublishedPages,
+} from './model/content/updatepages'
 import { publishSeedHomeOnce } from './model/home/seed'
 import { homeUpdateValidator, updatePublishedHome } from './model/home/update'
 import { seedMetricsOnce } from './model/metrics/seed'
@@ -64,4 +68,15 @@ export const updateSeedHome = internalMutation({
   args: {},
   returns: homeUpdateValidator,
   handler: (ctx) => updatePublishedHome(ctx, Date.now()),
+})
+
+/**
+ * The same for the other public pages: the Percorso title on two lines and
+ * the two slab colours of the Lavori mockup. Run with
+ * `bunx convex run seed:updateSeedPages`.
+ */
+export const updateSeedPages = internalMutation({
+  args: {},
+  returns: pagesUpdateValidator,
+  handler: (ctx) => updatePublishedPages(ctx, Date.now()),
 })

@@ -41,7 +41,7 @@ const SEED_PROFILE: DraftEdit = {
       subtitle: 'Frontend e full-stack in TypeScript.',
       contactLabel: 'Scrivimi',
       languages: 'Francese madrelingua · italiano · inglese',
-      percorsoTitle: 'Da Ferrara, un passo alla volta.',
+      percorsoTitle: 'Da Ferrara,\nun passo alla volta.',
       percorsoLead:
         'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.',
       stats: [
