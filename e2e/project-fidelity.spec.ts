@@ -8,7 +8,6 @@ import {
   PROJECTS,
 } from './project-mockup.fixture'
 import { scrollToProgress } from './visual/home-frame'
-import { FREEZE_MOTION_CSS } from './visual/mockup-page'
 import { expectToOverlayMockup } from './visual/page-fidelity'
 
 /**
@@ -35,10 +34,6 @@ for (const project of PROJECTS) {
       await page.goto(`/lavori/${project.slug}`)
       await expect(findBlock(page)).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
-      // Still from the start, as the mockup's frame is: on Linux the text of a
-      // card that has come up is rasterised differently even once stopped.
-      // `project-motion.spec.ts` reads the entrances.
-      await page.addStyleTag({ content: FREEZE_MOTION_CSS })
       await scrollToProgress(page, progress)
       await expect(page.locator(`#${chapterId}`)).toHaveAttribute(
         'data-active',

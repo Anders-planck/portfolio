@@ -298,6 +298,15 @@ export async function applyProjectDifferences(
   chapterIndex: number,
 ) {
   await applyThemeLineHeight(mockup)
+  // The mockup leaves `translateY(0)` on the chapter's text. It moves nothing,
+  // but Linux draws text in a transformed box with other glyph edges.
+  await mockup.evaluate(() => {
+    for (const element of document.querySelectorAll<HTMLElement>('div')) {
+      if (getComputedStyle(element).transform === 'matrix(1, 0, 0, 1, 0, 0)') {
+        element.style.transform = 'none'
+      }
+    }
+  })
   // ProgettoView names the purple pair and never defines it, so wortschatz's
   // faces and tag would be see-through: the values are Lavori.dc.html's.
   await mockup.addStyleTag({
