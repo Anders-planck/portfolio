@@ -2,7 +2,10 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { writeLavoriDifferences } from './visual/lavori-page'
-import { writeHomeMobileDifferences } from './visual/mobile-differences'
+import {
+  writeHomeMobileDifferences,
+  writePercorsoMobileDifferences,
+} from './visual/mobile-differences'
 import { expectToOverlayBoard, PHONE } from './visual/phone-board'
 
 /**
@@ -26,7 +29,12 @@ const PAGES = [
     board: 'LavoriMobile',
     prepare: writeLavoriDifferences,
   },
-  { name: 'percorso', path: '/percorso', board: 'PercorsoMobile' },
+  {
+    name: 'percorso',
+    path: '/percorso',
+    board: 'PercorsoMobile',
+    prepare: writePercorsoMobileDifferences,
+  },
   { name: 'note', path: '/note', board: 'NoteMobile' },
   { name: 'nota', path: '/note/review-agenti', board: 'NotaMobile' },
   { name: 'not-found', path: '/niente', board: 'NotFoundMobile' },

@@ -13,7 +13,11 @@ export function ChapterStats({
   stats: readonly { label: string; value: string }[]
 }) {
   return (
-    <Stack as="dl" aria-label={label} className="mt-6 grid grid-cols-2 gap-4">
+    <Stack
+      as="dl"
+      aria-label={label}
+      className="mt-6 grid grid-cols-2 gap-4 max-lg:gap-2"
+    >
       {stats.map((stat, statIndex) => (
         <Stack
           key={`${stat.label}#${String(statIndex)}`}
@@ -27,7 +31,7 @@ export function ChapterStats({
             </Text>
           </Stack>
           <Stack as="dd" className="m-0">
-            <Text size="xl" weight="bold">
+            <Text size="xl" weight="bold" className="max-lg:leading-step-title">
               {stat.value}
             </Text>
           </Stack>

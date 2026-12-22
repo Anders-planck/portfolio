@@ -4,7 +4,7 @@
  * other. Only the active chapter of an immersive Stage plays them.
  */
 export const CHAPTER_FADE_CLASSES =
-  'immersive:group-data-[active=true]:animate-fade entrance-delay-200'
+  'immersive:group-data-[active=true]:animate-fade linear:motion-safe:animate-fade entrance-delay-200'
 
 const UP_DELAY_CLASSES = {
   stats: [
@@ -41,5 +41,5 @@ export function toUpClasses(
   entryIndex: number,
 ): string {
   const delays = UP_DELAY_CLASSES[list]
-  return `immersive:group-data-[active=true]:animate-up ${delays[Math.min(entryIndex, delays.length - 1)] ?? ''}`
+  return `immersive:group-data-[active=true]:animate-up linear:motion-safe:animate-up ${delays[Math.min(entryIndex, delays.length - 1)] ?? ''}`
 }

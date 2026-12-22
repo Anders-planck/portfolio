@@ -64,7 +64,7 @@ export function PercorsoYear({ year }: { year: number }) {
       <Text
         as="span"
         display="block"
-        className={`text-year leading-year font-extrabold tracking-year text-secondary immersive:text-(--color-border-emphasized) ${isTitleLinesOn ? 'immersive:group-data-[active=true]:animate-rise' : ''}`}
+        className={`text-year leading-year font-extrabold tracking-year text-(--color-border-emphasized) ${isTitleLinesOn ? 'immersive:group-data-[active=true]:animate-rise' : ''}`}
       >
         {String(year)}
       </Text>
@@ -151,7 +151,11 @@ export function PercorsoClosingContent({
   const languages = toText(percorso.languages)
   return (
     <>
-      <Grid columns={3} gap={3} className="mt-5">
+      <Grid
+        columns={3}
+        gap={3}
+        className="mt-5 max-lg:grid-cols-1 max-lg:gap-2"
+      >
         {(['frontend', 'backend', 'infra'] as const).map((area, areaIndex) => (
           <Stack
             key={area}
@@ -180,6 +184,7 @@ export function PercorsoClosingContent({
         href={toCtaHref(WORK_PATH, locale)}
         label={copy.workLink}
         cursorLabel={copy.cursorOpen}
+        isWideOnPhones
       />
     </>
   )

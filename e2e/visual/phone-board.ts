@@ -41,7 +41,7 @@ export async function expectToOverlayBoard({
   board: string
   props?: Record<string, unknown>
   /** Writes into the board what the page says differently, and why. */
-  prepare?: ((mockup: Page) => Promise<void>) | undefined
+  prepare?: ((mockup: Page, live: Page) => Promise<void>) | undefined
   isFirstScreen?: boolean
 }) {
   await waitForEntrances(page)
@@ -76,7 +76,7 @@ export async function expectToOverlayBoard({
     await mockupPage.locator('body > div').evaluate((root) => {
       root.style.lineHeight = '1.5'
     })
-    await prepare?.(mockupPage)
+    await prepare?.(mockupPage, page)
     return mockupPage.screenshot({ fullPage: !isFirstScreen })
   }
   const mockupShot = await shootMockup()
