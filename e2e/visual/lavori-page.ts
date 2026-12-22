@@ -35,12 +35,13 @@ export async function scrollGalleryTo(page: Page, progress: number) {
  * Lavori's words that differ from mockup Lavori, by slab. Titles: the
  * Madisoft project is told by method only (PLAN "Seed content"). Figures:
  * the seed writes only figures a Metric reads (ADR 0004), and no source has
- * been read on the local backend. Kinds: one per project (resolution 12).
+ * been read on the local backend; Madisoft's manual count replaces the
+ * mockup's, and its coverage has no Metric. Kinds: one per project (resolution 12).
  */
 export const LAVORI_DIFFERENCES: Record<string, Record<string, string>> = {
   madisoft: {
     'Gestionale per le scuole': 'Madisoft',
-    '270 PR · copertura 95,6%': '',
+    '270 PR · copertura 95,6%': '282 PR',
   },
   sdk: { '8.489 download/anno': 'n/d download/anno' },
   expo: { '2.150 download · 31/31': 'n/d download · n/d' },
@@ -48,7 +49,6 @@ export const LAVORI_DIFFERENCES: Record<string, Record<string, string>> = {
     'Next 16 · cucina in tempo reale': 'Cucina in tempo reale',
     '241 commit · 148 test': '',
   },
-  leco: { '1.072 commit · Sentry': '750+ file di test' },
   parseur: { '4 giorni · live': 'Online' },
   wortschatz: {
     'App personale': 'Progetto mio',

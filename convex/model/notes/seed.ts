@@ -9,7 +9,7 @@ import { type NoteDraftEdit, saveNoteDraftEdit } from './drafts'
  * spelled out, since no figure is written by hand (ADR 0004). The footer's
  * file path and its link to an unpublished note are left out (resolution 12).
  */
-export const SEED_NOTE: NoteDraftEdit = {
+export const SEED_NOTE = {
   key: 'seed-review-agenti',
   fields: { slug: 'review-agenti', topic: 'ai', linkedProjectKeys: [] },
   localeEdit: {
@@ -40,7 +40,7 @@ export const SEED_NOTE: NoteDraftEdit = {
       ].join('\n\n'),
     },
   },
-}
+} satisfies NoteDraftEdit
 
 /**
  * Saves and publishes the seed note unless it is already live, so retries

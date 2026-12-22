@@ -8,12 +8,13 @@ import {
   type ProjectFields,
 } from '../content/project'
 import { SEED_PROJECTS } from './seed'
+import { toStableJson } from './stablejson'
 
 /**
  * The edits that bring projects published by an earlier seed up to date with
  * the mockups Lavori and ProgettoView. A colour or a text the project page
- * gained is written only while empty, and a list only while it still holds
- * what that seed wrote, so the owner's choices stay.
+ * gained is written only while empty, and a list or a proof only while it
+ * still holds what that seed wrote, so the owner's choices stay.
  */
 
 /** The slabs the first seed left white. */
@@ -22,10 +23,15 @@ const SLAB_COLORS: Partial<Record<string, ProjectColorToken>> = {
   bussola: 'gray',
 }
 
-/** The figures an earlier seed gave a project whose figures changed since. */
-const OLD_STATS: Partial<Record<string, ProjectContentFields['stats']>> = {
-  madisoft: [],
-  leco: [{ label: 'File di test', value: '{{m:leco-test-files}}' }],
+/** What an earlier seed wrote where the figures changed since. */
+const OLD_FIGURES: Partial<
+  Record<string, Pick<ProjectContentFields, 'stats' | 'proof'>>
+> = {
+  madisoft: { stats: [], proof: '' },
+  leco: {
+    stats: [{ label: 'File di test', value: '{{m:leco-test-files}}' }],
+    proof: '{{m:leco-test-files}} file di test',
+  },
 }
 
 /** The copy whose apostrophes the mockup writes straight. */
@@ -46,10 +52,10 @@ function toStraightEdits(
   return Object.fromEntries(
     STRAIGHT_FIELDS.flatMap((field) => {
       // A field the seed leaves out has nothing to restore.
-      const written = JSON.stringify(seeded[field] ?? '')
+      const written = toStableJson(seeded[field] ?? '')
       const isEarlier =
         written.includes("'") &&
-        JSON.stringify(copy[field]) === written.replaceAll("'", '’')
+        toStableJson(copy[field]) === written.replaceAll("'", '’')
       return isEarlier ? [[field, seeded[field]]] : []
     }),
   )
@@ -89,8 +95,8 @@ async function readProjectEdit(
     return null
   }
   const copy = pickProjectContentFields(italian)
-  const hasOldStats =
-    JSON.stringify(copy.stats) === JSON.stringify(OLD_STATS[key])
+  const old = OLD_FIGURES[key]
+  const hasOldStats = toStableJson(copy.stats) === toStableJson(old?.stats)
   const content = {
     ...toStraightEdits(seeded, copy),
     ...(copy.whenText === '' &&
@@ -98,6 +104,7 @@ async function readProjectEdit(
     ...(copy.sourceText === '' &&
       seeded.sourceText !== undefined && { sourceText: seeded.sourceText }),
     ...(hasOldStats && { stats: seeded.stats }),
+    ...(copy.proof === old?.proof && { proof: seeded.proof }),
   }
   const fields = toFieldEdits(project, snapshot.fields)
   if (Object.keys(content).length + Object.keys(fields).length === 0) {

@@ -82,7 +82,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
     content: {
       title: 'Madisoft',
       line: 'Responsabile del frontend',
-      proof: '',
+      proof: '{{m:madisoft-prs}} PR',
       subtitle:
         'Responsabile del frontend: impianto, regole, test. Il prodotto resta riservato: racconto come lo costruisco, non cosa fa.',
       whenText: 'mar 2026 — oggi · repo privato',
@@ -255,7 +255,7 @@ export const SEED_PROJECTS: readonly SeedProject[] = [
     content: {
       title: 'LECO',
       line: 'Laravel · TanStack · GCP',
-      proof: '{{m:leco-test-files}} file di test',
+      proof: '{{m:leco-commits}} commit · Sentry',
       subtitle:
         'Una piattaforma di apprendimento con feed, domande e risposte e corsi, costruita da solo: API, frontend, back-office e infrastruttura.',
       whenText: 'apr–ago 2026 · sere e weekend · leco.app',
