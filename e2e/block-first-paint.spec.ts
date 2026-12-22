@@ -366,7 +366,9 @@ test('a reload with unreadable saved positions still goes to the anchor', async 
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/#ai')
   await expect(page.locator(DRIVEN)).toBeAttached()
+  // Without the browser's own restoring, which would hide a skipped anchor.
   await page.addInitScript(() => {
+    history.scrollRestoration = 'manual'
     sessionStorage.setItem('tsr-scroll-restoration-v1_3', '{')
   })
   await delayScripts(page)
