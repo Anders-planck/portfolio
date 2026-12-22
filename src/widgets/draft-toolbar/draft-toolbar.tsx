@@ -99,7 +99,10 @@ export function DraftToolbar({
   )
 }
 
-/** The documents that show on Home are previewed; the look and wiring are not. */
+/**
+ * The documents that show on Home are previewed here; the appearance has its
+ * link in the header of Tema, and the wiring has none.
+ */
 function toPreviewableDocument(document: { collection: string; key: string }) {
   switch (document.collection) {
     case 'profile':

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
@@ -14,7 +14,11 @@ import { projectChoicesQueryOptions } from '../../entities/project/project-choic
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsThemePage } from './cms-theme-page'
 
-vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+const { createPreviewToken } = vi.hoisted(() => ({
+  createPreviewToken: vi.fn(),
+}))
+
+vi.mock('convex/react', () => ({ useMutation: () => createPreviewToken }))
 
 afterEach(cleanup)
 runWithoutWebAnimations()
@@ -80,10 +84,18 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
   expect(screen.queryByRole('combobox', { name: 'Titoli e testo' })).toBeNull()
 })
 
-test('Anteprima opens the site in another tab', () => {
+test('Anteprima offers a signed preview of the saved draft in another tab', async () => {
+  createPreviewToken.mockResolvedValue({ token: 'signed.token', expiresAt: 0 })
   renderPage(seedLoaded)
 
-  const preview = screen.getByRole('link', { name: 'Anteprima' })
-  expect(preview.getAttribute('href')).toBe('/')
+  fireEvent.click(screen.getByRole('button', { name: 'Anteprima' }))
+
+  const preview = await screen.findByRole('link', { name: /Apri l’anteprima/ })
+  expect(preview.getAttribute('href')).toBe('/anteprima?token=signed.token')
   expect(preview.getAttribute('target')).toBe('_blank')
+  expect(createPreviewToken).toHaveBeenCalledWith({
+    collection: 'appearance',
+    key: 'site',
+    locale: 'it',
+  })
 })

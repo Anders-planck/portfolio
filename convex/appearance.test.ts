@@ -1,10 +1,11 @@
-import { expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { api } from './_generated/api'
 import { type Appearance, DEFAULT_APPEARANCE } from './model/appearance'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
 
 const KEY = 'site'
+const PREVIEW_SECRET = 'test-preview-secret-of-at-least-32-bytes'
 
 const DARK_APPEARANCE: Appearance = {
   theme: {
@@ -193,5 +194,94 @@ test('a version stored before the motion params of ticket 16 is served with thei
   expect(await backend.query(api.appearance.getPublished, {})).toEqual({
     theme: OLD_THEME,
     motion: { ...DEFAULT_APPEARANCE.motion, tempo: 0.9 },
+  })
+})
+
+describe('preview of the draft', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.useRealTimers()
+  })
+
+  async function createBackendWithDraft() {
+    vi.stubEnv('PREVIEW_TOKEN_SECRET', PREVIEW_SECRET)
+    const backend = await createOwnerBackend()
+    await saveAppearance(backend, DARK_APPEARANCE)
+    return backend
+  }
+
+  async function createToken(
+    backend: SignedInBackend,
+    target: { collection: 'appearance' | 'page'; key: string },
+  ) {
+    const { token } = await backend.mutation(api.content.createPreviewToken, {
+      ...target,
+      locale: 'it',
+    })
+    return token
+  }
+
+  function readPreview(backend: SignedInBackend, token: string) {
+    return backend.action(api.appearance.getPreview, { token })
+  }
+
+  test('a token for the appearance reads the draft, the public the release', async () => {
+    const backend = await createBackendWithDraft()
+    const token = await createToken(backend, {
+      collection: 'appearance',
+      key: KEY,
+    })
+
+    expect(await readPreview(backend, token)).toEqual(DARK_APPEARANCE)
+    expect(await backend.query(api.appearance.getPublished, {})).toEqual(
+      DEFAULT_APPEARANCE,
+    )
+  })
+
+  test('an expired token gets nothing of the draft', async () => {
+    vi.useFakeTimers()
+    const backend = await createBackendWithDraft()
+    const token = await createToken(backend, {
+      collection: 'appearance',
+      key: KEY,
+    })
+    vi.advanceTimersByTime(2 * 60 * 60 * 1000)
+
+    expect(await readPreview(backend, token)).toBeNull()
+  })
+
+  test('a token for another document gets nothing of the draft', async () => {
+    const backend = await createBackendWithDraft()
+    for (const target of [
+      { collection: 'page', key: 'home' },
+      { collection: 'appearance', key: 'other' },
+    ] as const) {
+      const token = await createToken(backend, target)
+
+      expect(await readPreview(backend, token)).toBeNull()
+    }
+  })
+
+  test('no token, or one this backend did not sign, is refused', async () => {
+    const backend = await createBackendWithDraft()
+
+    await expect(readPreview(backend, '')).rejects.toThrow()
+    await expect(readPreview(backend, 'forged.token')).rejects.toThrow()
+  })
+
+  test('a draft font that could not be published never reaches the CSS', async () => {
+    const backend = await createBackendWithDraft()
+    await saveAppearance(backend, {
+      theme: {
+        ...DARK_APPEARANCE.theme,
+        fonts: { ...DARK_APPEARANCE.theme.fonts, body: 'Inter;}body{' },
+      },
+    })
+    const token = await createToken(backend, {
+      collection: 'appearance',
+      key: KEY,
+    })
+
+    expect(await readPreview(backend, token)).toEqual(DEFAULT_APPEARANCE)
   })
 })

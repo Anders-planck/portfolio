@@ -16,7 +16,6 @@ export const CMS_THEME_MESSAGES = {
   radiusValue: (value: number) => `${value.toFixed(1)}×`,
   ...SHARED,
   title: 'Tema e tipografia',
-  preview: 'Anteprima',
   description:
     'Il tema del sito è un’estensione del tema neutral di Astryx. Si cambia qui, non nei componenti: tutto il sito usa solo token.',
   scaleSection: 'Scala del testo',

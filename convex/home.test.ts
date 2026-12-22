@@ -366,6 +366,30 @@ describe('Home preview', () => {
     expect(await readChapterTitles(backend)).not.toContain('In bozza.')
   })
 
+  test('a preview of the appearance draft shows the published Home', async () => {
+    const backend = await createSeededBackend()
+    await backend.mutation(api.content.saveDraft, {
+      edit: { collection: 'appearance', key: 'site', fields: {} },
+    })
+    const { token } = await backend.mutation(api.content.createPreviewToken, {
+      collection: 'appearance',
+      key: 'site',
+      locale: 'it',
+    })
+
+    const preview = await backend.action(api.home.getPreview, {
+      token,
+      locales: ['it'],
+    })
+
+    if (preview.status !== 'shown') {
+      throw new Error('Expected a shown preview')
+    }
+    expect(preview.home).toEqual(
+      await backend.query(api.home.getPublished, { locales: ['it'] }),
+    )
+  })
+
   test('a preview link read after its hour is expired', async () => {
     vi.useFakeTimers()
     const backend = await createSeededBackend()

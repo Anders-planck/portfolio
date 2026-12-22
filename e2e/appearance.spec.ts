@@ -220,3 +220,58 @@ test('a publish restyles an open page without a reload, and the defaults come ba
   )
   await visitor.close()
 })
+
+test('Anteprima shows the saved draft, and only to who holds its link', async ({
+  ownerPage,
+  context,
+}) => {
+  const site = await context.newPage()
+  await site.goto('/')
+  const published = await readRenderedAppearance(site)
+
+  await ownerPage.goto('/cms/tema')
+  await setSlider(ownerPage, 'Base', 20, 1)
+  await ownerPage.getByRole('radio', { name: 'Scuro' }).click()
+  await ownerPage.getByRole('button', { name: 'Anteprima' }).click()
+  const [preview] = await Promise.all([
+    context.waitForEvent('page'),
+    ownerPage.getByRole('link', { name: /Apri l’anteprima/ }).click(),
+  ])
+  await expect(
+    preview.getByText(
+      'Stai guardando una bozza: il sito pubblico non è cambiato.',
+    ),
+  ).toBeVisible()
+  await expect
+    .poll(async () => (await readRenderedAppearance(preview)).colorScheme)
+    .toBe('dark')
+  expect(
+    Number.parseFloat((await readRenderedAppearance(preview)).headingSize),
+  ).toBeGreaterThan(Number.parseFloat(published.headingSize))
+
+  // The same tab, following a link of the site: the release again.
+  await preview.getByRole('banner').getByRole('link').first().click()
+  await expect(preview).not.toHaveURL(/anteprima/)
+  await expect.poll(() => readRenderedAppearance(preview)).toEqual(published)
+  await preview.goto('/')
+  expect(await readRenderedAppearance(preview)).toEqual(published)
+  await site.reload()
+  expect(await readRenderedAppearance(site)).toEqual(published)
+
+  // Leaves the draft as the release, for whoever comes next.
+  await setSlider(ownerPage, 'Base', 16, 1)
+  await ownerPage.getByRole('radio', { name: 'Chiaro' }).click()
+  // Read back in another tab: reloading this one would drop a pending save.
+  const check = await context.newPage()
+  await expect(async () => {
+    await check.goto('/cms/tema')
+    await expect(check.getByRole('slider', { name: 'Base' })).toHaveAttribute(
+      'aria-valuenow',
+      '16',
+      { timeout: 1000 },
+    )
+    await expect(check.getByRole('radio', { name: 'Chiaro' })).toBeChecked({
+      timeout: 1000,
+    })
+  }).toPass()
+})

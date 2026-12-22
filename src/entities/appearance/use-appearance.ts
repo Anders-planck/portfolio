@@ -1,20 +1,27 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { createContext, use, useEffect } from 'react'
 
 import { type Appearance, isSameAppearance } from './appearance'
 import {
   appearanceCssQueryOptions,
+  appearancePreviewQueryOptions,
   appearanceQueryOptions,
 } from './appearance-query-options'
+
+/** The preview token of the page on screen; undefined on every other page. */
+export const AppearancePreviewContext = createContext<string | undefined>(
+  undefined,
+)
 
 /**
  * The published params (live) and the last good CSS made from them. When a
  * publish moves the params past the CSS, the CSS is fetched again and the
  * previous one stays meanwhile, so nothing flashes; if that fetch fails, the
  * previous one stays. `css` is undefined only while no CSS was ever made:
- * the page then renders with the built theme.
+ * the page then renders with the built theme. With a preview token, the draft
+ * it opens takes their place once it arrives.
  */
-export function useAppearance(): {
+export function useAppearance(previewToken = use(AppearancePreviewContext)): {
   appearance: Appearance
   css: string | undefined
 } {
@@ -31,5 +38,9 @@ export function useAppearance(): {
     }
   }, [isCssBehind, appearance, refetch])
 
-  return { appearance, css: appearanceCss?.css }
+  const { data: preview } = useQuery(
+    appearancePreviewQueryOptions(previewToken),
+  )
+
+  return preview ?? { appearance, css: appearanceCss?.css }
 }

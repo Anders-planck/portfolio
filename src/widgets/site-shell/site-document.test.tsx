@@ -12,7 +12,8 @@ import { expect, test, vi } from 'vitest'
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
 import { SiteDocument } from './site-document'
 
-vi.mock('../../entities/appearance/use-appearance', () => ({
+vi.mock('../../entities/appearance/use-appearance', async () => ({
+  AppearancePreviewContext: (await import('react')).createContext(undefined),
   useAppearance: () => ({
     appearance: createAppearance({ theme: { mode: 'dark' } }),
     css: undefined,

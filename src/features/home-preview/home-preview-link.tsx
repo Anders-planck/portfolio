@@ -27,8 +27,8 @@ export function toHomePreviewHref(token: string, locale: Locale) {
 }
 
 /**
- * "Anteprima": signs a preview link for a document on Home in the locale
- * being edited (an hour, ADR 0003), then offers it, opening in a new tab so
+ * "Anteprima": signs a preview link for a document previewed on Home, in the
+ * locale being edited (an hour, ADR 0003), then offers it, opening in a new tab so
  * the editor stays where it is. Disabled while edits are unsaved, since
  * preview shows the saved draft.
  */

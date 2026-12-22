@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { ConvexHttpClient } from 'convex/browser'
+import { z } from 'zod'
 
 import { api } from '../../../convex/_generated/api'
 import { defaultThemeSlug, themes } from '../../astryx-themes'
@@ -44,7 +45,38 @@ async function makePublishedAppearanceCss(): Promise<AppearanceCss> {
     {},
   )
   const css = CSS_CACHE.readOrMakeCss(appearance, () =>
-    toThemeCssFromAppearance(themes[defaultThemeSlug], appearance),
+    toCssFromAppearance(appearance),
   )
   return { appearance, css }
+}
+
+/**
+ * The CSS of the draft a preview token opens, or `null` if it opens none.
+ * The caller hands in the token only: the params are read here, from Convex,
+ * which checks it. Never cached, and POST, so no draft is kept for others.
+ */
+export const getPreviewAppearanceCss = createServerFn({ method: 'POST' })
+  .validator(z.object({ token: z.string() }))
+  .handler(({ data }) => readPreviewAppearanceCss(data.token))
+
+/** The server function's body, apart so it can be tested without the RPC. */
+export async function readPreviewAppearanceCss(
+  token: string,
+): Promise<AppearanceCss | null> {
+  try {
+    const appearance = await new ConvexHttpClient(readConvexUrl()).action(
+      api.appearance.getPreview,
+      { token },
+    )
+    return appearance === null
+      ? null
+      : { appearance, css: toCssFromAppearance(appearance) }
+  } catch (error) {
+    log('appearance css', error)
+    throw error
+  }
+}
+
+function toCssFromAppearance(appearance: Appearance): string {
+  return toThemeCssFromAppearance(themes[defaultThemeSlug], appearance)
 }

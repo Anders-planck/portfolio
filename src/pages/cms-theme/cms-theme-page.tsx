@@ -1,5 +1,4 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { Button } from '@astryxdesign/core/Button'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
@@ -12,6 +11,7 @@ import {
 } from '../../entities/appearance/appearance-draft'
 import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import { HomePreviewLink } from '../../features/home-preview/home-preview-link'
 import { ThemeEditor } from '../../features/theme-editor/theme-editor'
 import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
@@ -57,7 +57,11 @@ function ThemeWorkspace({ draft }: { draft: EditableAppearanceDraft }) {
         description={COPY.description}
         actions={
           <HStack gap={2} align="center">
-            <Button label={COPY.preview} href="/" target="_blank" />
+            <HomePreviewLink
+              document={APPEARANCE_DOCUMENT}
+              locale={DEFAULT_LOCALE}
+              isDisabled={saveState.kind !== 'saved'}
+            />
             <SaveStatus saveState={saveState} onRetry={retry} />
           </HStack>
         }

@@ -9,12 +9,19 @@ import {
   appearanceCssQueryOptions,
   appearanceQueryOptions,
 } from './appearance-query-options'
-import { type AppearanceCss, getAppearanceCss } from './get-appearance-css'
+import {
+  type AppearanceCss,
+  getAppearanceCss,
+  getPreviewAppearanceCss,
+} from './get-appearance-css'
 import { useAppearance } from './use-appearance'
 
 // The server function reads Convex and runs on the Worker; here each test
 // decides what it returns.
-vi.mock('./get-appearance-css', () => ({ getAppearanceCss: vi.fn() }))
+vi.mock('./get-appearance-css', () => ({
+  getAppearanceCss: vi.fn(),
+  getPreviewAppearanceCss: vi.fn(),
+}))
 
 const PUBLISHED = createAppearance({ theme: { basePx: 18 } })
 const REPUBLISHED = createAppearance({ theme: { basePx: 20 } })
@@ -31,11 +38,14 @@ function createSeededClient(css: AppearanceCss | null) {
   return queryClient
 }
 
-function renderUseAppearance(queryClient: QueryClient) {
+function renderUseAppearance(queryClient: QueryClient, previewToken?: string) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
-  return renderHook(() => useAppearance(), { wrapper })
+  return renderHook((token) => useAppearance(token), {
+    wrapper,
+    initialProps: previewToken,
+  })
 }
 
 test('the CSS of the live params is used as it is', () => {
@@ -92,4 +102,27 @@ test('without any CSS the page renders with the built theme', () => {
   vi.mocked(getAppearanceCss).mockRejectedValue(new Error('Convex is down'))
   const { result } = renderUseAppearance(createSeededClient(null))
   expect(result.current.css).toBeUndefined()
+})
+
+test('a preview token shows the draft, and leaving it shows the release again', async () => {
+  const draft = { appearance: REPUBLISHED, css: 'css of the draft' }
+  vi.mocked(getPreviewAppearanceCss).mockResolvedValue(draft)
+  const queryClient = createSeededClient({
+    appearance: PUBLISHED,
+    css: 'css 18',
+  })
+  const { result, rerender } = renderUseAppearance(queryClient, 'signed.token')
+
+  await waitFor(() => {
+    expect(result.current).toEqual(draft)
+  })
+  expect(getPreviewAppearanceCss).toHaveBeenCalledWith({
+    data: { token: 'signed.token' },
+  })
+
+  rerender(undefined)
+  expect(result.current).toEqual({ appearance: PUBLISHED, css: 'css 18' })
+  expect(
+    queryClient.getQueryData(appearanceCssQueryOptions().queryKey),
+  ).toEqual({ appearance: PUBLISHED, css: 'css 18' })
 })
