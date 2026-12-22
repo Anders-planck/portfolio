@@ -194,7 +194,8 @@ export async function expectFramesToOverlay({
       `${label} outside the native controls`,
     ).toBeLessThanOrEqual(floor.ratio + NOISE_MARGIN)
   }
-  expect(diff.ratio, label).toBeLessThanOrEqual(
-    floor.ratio + (rasterized?.margin ?? NOISE_MARGIN),
-  )
+  expect(
+    diff.ratio,
+    `${label}, differing at ${diff.where}`,
+  ).toBeLessThanOrEqual(floor.ratio + (rasterized?.margin ?? NOISE_MARGIN))
 }

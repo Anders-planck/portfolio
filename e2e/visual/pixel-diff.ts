@@ -13,6 +13,11 @@ export interface PixelDiff {
   ratio: number
   /** The differing pixels in red over the dimmed mockup (a PNG). */
   image: Buffer
+  /**
+   * Where the differing pixels are, as "left,top×count" of each 32px cell
+   * holding any: what a CI log says when its images are not at hand.
+   */
+  where: string
 }
 
 /**
@@ -61,6 +66,7 @@ export async function diffScreenshots(
       ])
       const output = new ImageData(first.width, first.height)
       let differing = 0
+      const cells = new Map<string, number>()
       for (let offset = 0; offset < first.data.length; offset += 4) {
         const isDifferent = [0, 1, 2].some(
           (channel) =>
@@ -81,7 +87,14 @@ export async function diffScreenshots(
         output.data[offset + 1] = isDifferent ? 30 : grey
         output.data[offset + 2] = isDifferent ? 30 : grey
         output.data[offset + 3] = 255
-        differing += isDifferent ? 1 : 0
+        if (isDifferent) {
+          differing += 1
+          const pixel = offset / 4
+          const left = Math.floor((pixel % first.width) / 32) * 32
+          const top = Math.floor(pixel / first.width / 32) * 32
+          const cell = `${String(left)},${String(top)}`
+          cells.set(cell, (cells.get(cell) ?? 0) + 1)
+        }
       }
       const canvas = document.createElement('canvas')
       canvas.width = output.width
@@ -90,6 +103,10 @@ export async function diffScreenshots(
       return {
         ratio: differing / (first.width * first.height),
         dataUrl: canvas.toDataURL('image/png'),
+        where: [...cells]
+          .slice(0, 40)
+          .map(([cell, count]) => `${cell}×${String(count)}`)
+          .join(' '),
       }
     },
     {
@@ -102,5 +119,6 @@ export async function diffScreenshots(
   return {
     ratio: result.ratio,
     image: Buffer.from(result.dataUrl.split(',')[1] ?? '', 'base64'),
+    where: result.where,
   }
 }
