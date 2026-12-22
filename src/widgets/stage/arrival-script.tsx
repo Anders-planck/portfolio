@@ -13,12 +13,12 @@ const SCROLL_STORAGE_KEY = 'tsr-scroll-restoration-v1_3'
  * whose top the viewport has reached, a few pixels short included, as sections
  * are laid out in whole pixels.
  */
-const LAND = `(function(){try{
+const LAND = `(function(){
 var saved;
-if(performance.getEntriesByType('navigation')[0].type!=='navigate'){
-var entry=(JSON.parse(sessionStorage.getItem('${SCROLL_STORAGE_KEY}'))||{})[history.state&&history.state.__TSR_key||location.href];
-saved=entry&&entry.window&&entry.window.scrollY}
-if(saved!==undefined)scrollTo(0,saved);
+try{if(performance.getEntriesByType('navigation')[0].type!=='navigate'){
+var entry=JSON.parse(sessionStorage.getItem('${SCROLL_STORAGE_KEY}'))[history.state.__TSR_key];
+saved=entry&&entry.window&&entry.window.scrollY}}catch(error){}
+try{if(saved!==undefined)scrollTo(0,saved);
 else if(location.hash){var anchor=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(anchor)anchor.scrollIntoView()}
 }catch(error){}
 var here;

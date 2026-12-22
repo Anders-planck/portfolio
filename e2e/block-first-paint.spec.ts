@@ -193,6 +193,29 @@ for (const path of ['/#lavori', '/lavori/sdk#architettura']) {
   })
 }
 
+// Not met either: within a chapter the drive has already taken the Block apart,
+// which the server's CSS, at the chapter's start, does not.
+test.fixme('a reload within "discipline": the first paint already shows the faces apart', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await readChapter(page, 'discipline')
+  await delayScripts(page)
+  await page.reload({ waitUntil: 'commit' })
+  await expect(page.locator('#discipline[data-here]')).toBeAttached()
+  const readFaces = () =>
+    page
+      .locator(BLOCK)
+      .evaluate((block) =>
+        Array.from(block.children, (face) => getComputedStyle(face).transform),
+      )
+  const before = await readFaces()
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.waitForTimeout(SETTLE_MS)
+  expect(await readFaces()).toEqual(before)
+})
+
 /** Scrolls to the middle of the chapter `id` once the drive runs. */
 async function readChapter(page: Page, id: string) {
   await expect(page.locator(DRIVEN)).toBeAttached()
@@ -335,6 +358,20 @@ test('a reload with a left-behind hash shows the chapter being read', async ({
   const { before, after } = await readBeforeAndDriven(page)
   expect(toCentre(after).left).toBeCloseTo(toCentre(before).left, -1)
   expect(toCentre(after).top).toBeCloseTo(toCentre(before).top, -1)
+})
+
+test('a reload with unreadable saved positions still goes to the anchor', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/#ai')
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.addInitScript(() => {
+    sessionStorage.setItem('tsr-scroll-restoration-v1_3', '{')
+  })
+  await delayScripts(page)
+  await page.reload({ waitUntil: 'commit' })
+  await expect(page.locator('#ai[data-here]')).toBeAttached()
 })
 
 /**
