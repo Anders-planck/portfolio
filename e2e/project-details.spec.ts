@@ -181,7 +181,11 @@ test('with reduced motion the layers stand apart, and nothing moves', async ({
 })
 
 for (const { slug } of PROJECTS) {
-  for (const viewport of [VIEWPORT, { width: 1280, height: 720 }]) {
+  for (const viewport of [
+    VIEWPORT,
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+  ]) {
     const size = `${String(viewport.width)}×${String(viewport.height)}`
 
     test(`${slug}: nothing overlaps, nor the footer shows, at ${size}`, async ({
@@ -199,6 +203,38 @@ for (const { slug } of PROJECTS) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto(`/lavori/${slug}`)
       await expectStackedChapters(page)
+    }
+  })
+}
+
+for (const viewport of [VIEWPORT, { width: 390, height: 844 }]) {
+  test(`the still layers are whole, not cut, at ${String(viewport.width)}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize(viewport)
+    for (const { slug } of PROJECTS) {
+      await page.goto(`/lavori/${slug}`)
+      const layers = page
+        .locator('#architettura')
+        .getByTestId('block-layer')
+        .filter({ visible: true })
+      await expect(layers.first()).toBeVisible()
+      // How far the faces reach past the box that clips them.
+      const cut = await layers.evaluateAll((nodes) => {
+        const clip = nodes[0]?.parentElement?.parentElement
+        const edges = clip?.getBoundingClientRect()
+        const faces = nodes.flatMap((node) =>
+          [...node.querySelectorAll('*')].map((face) =>
+            face.getBoundingClientRect(),
+          ),
+        )
+        return Math.max(
+          (edges?.top ?? 0) - Math.min(...faces.map((face) => face.top)),
+          Math.max(...faces.map((face) => face.bottom)) - (edges?.bottom ?? 0),
+        )
+      })
+      expect.soft(cut, slug).toBeLessThanOrEqual(0)
     }
   })
 }

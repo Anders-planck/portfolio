@@ -43,7 +43,7 @@ export function ArchitectureContent({
           </Stack>
           <Stack
             aria-hidden="true"
-            className="h-96 items-center justify-center overflow-hidden perspective-distant max-lg:hidden immersive:hidden"
+            className="h-108 items-center justify-center overflow-hidden pt-8 perspective-distant max-lg:hidden immersive:hidden"
           >
             <LayerStack layers={layers} />
           </Stack>

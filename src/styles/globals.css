@@ -34,6 +34,12 @@
 @custom-variant narrow-stage (@media (max-width: 82rem));
 
 /*
+ * Under 1280px a project page's column, its opened Block and the chapter index
+ * do not fit side by side at the mockup's sizes.
+ */
+@custom-variant tight-stage (@media (max-width: 79.9375rem));
+
+/*
  * The CMS editors keep their two columns above 900px and stack them under it
  * (the mockups' own breakpoint, `@media (max-width: 900px)`), so the variant
  * starts one pixel past it. Used by `CmsSplit`.

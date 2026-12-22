@@ -7,7 +7,12 @@ import {
 } from '../immersive-stage.fixture'
 import { waitForStillness } from '../stillness.fixture'
 import { scrollToProgress } from './home-frame'
-import { expectNoOverlap, overlaps } from './page-checks'
+import {
+  expectNoOverlap,
+  overlaps,
+  readContentEdges,
+  readEdges,
+} from './page-checks'
 
 /**
  * A page's Stage fits its screen, chapter by chapter: the column, the control,
@@ -21,18 +26,28 @@ export async function expectStageFits(page: Page) {
   for (let chapterIndex = 0; chapterIndex < 6; chapterIndex += 1) {
     await scrollToProgress(page, (chapterIndex + 0.5) / 6)
     await waitForStillness(page)
-    const around = [
+    // The column's content, not its box: text can spill out of a fixed height.
+    const column = await readContentEdges(
       page
         .locator(
           'section[data-active="true"] h1, section[data-active="true"] h2',
         )
         .locator('xpath=../..'),
+    )
+    const around = [
       page.getByRole('group', { name: 'Capitolo' }),
       page.getByText(/scorri per cambiare capitolo|Passa su uno strato/),
       findChapterIndex(page),
       page.locator('[data-stage-bar]'),
     ]
     await expectNoOverlap(page, around)
+    const boxes = await Promise.all(around.map((element) => readEdges(element)))
+    for (const [index, box] of boxes.entries()) {
+      expect(
+        overlaps(column, box),
+        `chapter ${String(chapterIndex)}: text and box ${String(index)}`,
+      ).toBe(false)
+    }
     // The Block's faces, as far as they reach once turned.
     // And the layers of an opened Block, where they are the ones on screen.
     const faces = await findBlock(page)
@@ -46,18 +61,8 @@ export async function expectStageFits(page: Page) {
             (element) => element.getBoundingClientRect().toJSON() as DOMRect,
           ),
       )
-    for (const element of around) {
-      const box = await element.boundingBox()
-      const isCovered = faces.some(
-        (face) =>
-          box !== null &&
-          overlaps(face, {
-            left: box.x,
-            top: box.y,
-            right: box.x + box.width,
-            bottom: box.y + box.height,
-          }),
-      )
+    for (const box of [column, ...boxes]) {
+      const isCovered = faces.some((face) => overlaps(face, box))
       expect(isCovered, `chapter ${String(chapterIndex)}`).toBe(false)
     }
   }

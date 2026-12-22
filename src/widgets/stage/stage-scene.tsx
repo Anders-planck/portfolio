@@ -75,13 +75,19 @@ function toStageShiftClasses(
  */
 function toBlockColumnClasses(
   settings: BlockSettings,
-  isOpenable: boolean,
-): { gapClass: 5 | 8; perspectiveClass: string } {
-  return isOpenable
-    ? { gapClass: 5, perspectiveClass: '' }
-    : {
+  layers: BlockLayers | undefined,
+): { gapClass: 5 | 8; perspectiveClass: string; isTight: boolean } {
+  return layers === undefined
+    ? {
         gapClass: 8,
         perspectiveClass: PERSPECTIVE_CLASSES[settings.perspective],
+        isTight: false,
+      }
+    : {
+        gapClass: 5,
+        perspectiveClass:
+          'immersive:tight-stage:-translate-x-12 immersive:tight-stage:scale-90',
+        isTight: true,
       }
 }
 
@@ -102,11 +108,14 @@ function StageFrame({
   onGoToChapter,
   hasHint,
   hasSlabHint,
-}: ComponentProps<typeof ChapterIndex> &
+  isTight,
+}: { isTight: boolean } & ComponentProps<typeof ChapterIndex> &
   ComponentProps<typeof StageProgressBar>) {
   return (
     <>
-      <Stack className="hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2">
+      <Stack
+        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : ''}`}
+      >
         <ChapterIndex
           chapters={chapters}
           activeChapterIndex={activeChapterIndex}
@@ -171,10 +180,7 @@ export function StageScene({
   const isPageClosing = isPage && activeChapterIndex === chapters.length - 1
   const hasHint =
     isPage || isOpening || activeChapterIndex === chapters.length - 1
-  const { gapClass, perspectiveClass } = toBlockColumnClasses(
-    blockSettings,
-    layers !== undefined,
-  )
+  const column = toBlockColumnClasses(blockSettings, layers)
   return (
     // Out of the flow while immersive, so it can sit anywhere among the
     // chapters in the reading order, and behind them.
@@ -191,8 +197,8 @@ export function StageScene({
         >
           <Stack
             align="center"
-            gap={gapClass}
-            className={`relative ${perspectiveClass}`}
+            gap={column.gapClass}
+            className={`relative ${column.perspectiveClass}`}
           >
             <Block
               layers={layers}
@@ -229,6 +235,7 @@ export function StageScene({
           onGoToChapter={onGoToChapter}
           hasHint={isOpening && !isPage}
           hasSlabHint={arrangement === 'gallery'}
+          isTight={column.isTight}
         />
       </Stack>
     </Stack>

@@ -33,13 +33,29 @@ export function overlaps(first: Edges, second: Edges): boolean {
   )
 }
 
-async function readEdges(element: Locator): Promise<Edges> {
+export async function readEdges(element: Locator): Promise<Edges> {
   const box = await element.boundingBox()
   if (box === null) {
     throw new Error('the element is not on screen')
   }
   const { x: left, y: top, width, height } = box
   return { left, top, right: left + width, bottom: top + height }
+}
+
+/** What an element's visible content covers, wherever its own box ends. */
+export function readContentEdges(element: Locator): Promise<Edges> {
+  return element.evaluate((node) => {
+    const rects = [...node.querySelectorAll('*')]
+      .filter((child) => child.checkVisibility({ opacityProperty: true }))
+      .map((child) => child.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+    return {
+      left: Math.min(...rects.map((rect) => rect.left)),
+      top: Math.min(...rects.map((rect) => rect.top)),
+      right: Math.max(...rects.map((rect) => rect.right)),
+      bottom: Math.max(...rects.map((rect) => rect.bottom)),
+    }
+  })
 }
 
 export async function readCentre(element: Locator) {
