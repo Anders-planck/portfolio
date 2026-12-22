@@ -53,7 +53,7 @@ export function ProjectLinks({
           key={name}
           href={href}
           color="inherit"
-          className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${linkIndex === 0 ? 'bg-accent-bg text-on-accent' : 'bg-neutral text-primary'}`}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 max-lg:min-h-12 no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary ${linkIndex === 0 ? 'bg-accent-bg text-on-accent' : 'bg-neutral text-primary'}`}
         >
           <Stack
             as="span"

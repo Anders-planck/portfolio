@@ -33,7 +33,11 @@ export function ProjectTag({
   const slabTint = project.colorToken === 'accent' ? 'teal' : project.colorToken
   const tint = project.tagColorToken === '' ? slabTint : project.tagColorToken
   return (
-    <Stack direction="horizontal" gap={3} className="items-center">
+    <Stack
+      direction="horizontal"
+      gap={3}
+      className="items-center max-lg:mt-5 max-lg:flex-wrap max-lg:gap-2"
+    >
       <Text
         size="sm"
         weight="semibold"
@@ -71,7 +75,7 @@ export function ProjectOpening({
         size="lg"
         color="secondary"
         display="block"
-        className={`mt-4 ${CHAPTER_FADE_CLASSES}`}
+        className={`mt-4 max-lg:mt-5 ${CHAPTER_FADE_CLASSES}`}
       >
         {toText(project.subtitle)}
       </Text>

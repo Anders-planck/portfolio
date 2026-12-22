@@ -182,6 +182,11 @@ export function rewriteMockupSource(source: string): string {
 /** What the data cannot say: the theme's line-height and the unwritten card. */
 export async function applyProjectDifferences(mockup: Page) {
   await applyThemeLineHeight(mockup)
+  await removeUnwritten(mockup)
+}
+
+/** What has nothing to show is left out (a phone board's line-height is set). */
+export async function removeUnwritten(mockup: Page) {
   await mockup.evaluate(() => {
     document.querySelector('ul.up + div')?.remove()
     // With no figure left there is no card and no source line.

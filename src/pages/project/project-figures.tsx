@@ -51,15 +51,15 @@ function FiguresCard({
     <Stack
       as="dl"
       aria-label={label}
-      className={`mt-8 grid grid-cols-3 gap-5 rounded-lg bg-surface p-6 ${toUpClasses('stats', 0)}`}
+      className={`mt-8 grid grid-cols-3 gap-5 rounded-lg bg-surface p-6 max-lg:mt-6 max-lg:grid-cols-1 max-lg:gap-0 max-lg:px-5 max-lg:pt-5 max-lg:pb-2 ${toUpClasses('stats', 0)}`}
     >
       <Stack
         direction="horizontal"
         gap={4}
-        className="col-span-3 items-baseline border-b border-border pb-5"
+        className="col-span-3 items-baseline border-b border-border pb-5 max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4"
       >
         <Stack as="dd" className="m-0">
-          <Text className="text-5xl leading-none font-extrabold tracking-figure">
+          <Text className="text-5xl leading-none font-extrabold tracking-figure max-lg:leading-section-title">
             {lead.value}
           </Text>
         </Stack>
@@ -71,10 +71,10 @@ function FiguresCard({
         <Stack
           key={`${figure.label}#${String(figureIndex)}`}
           gap={0}
-          className="flex-col-reverse justify-end"
+          className="flex-col-reverse justify-end max-lg:flex-row max-lg:items-baseline max-lg:justify-between max-lg:gap-4 max-lg:border-t max-lg:border-border max-lg:py-3"
         >
           <Stack as="dt">
-            <Text size="sm" color="secondary">
+            <Text size="sm" color="secondary" className="max-lg:text-base">
               {figure.label}
             </Text>
           </Stack>
@@ -83,7 +83,7 @@ function FiguresCard({
               size="xl"
               weight="bold"
               hasTabularNumbers
-              className="leading-figure whitespace-nowrap"
+              className="leading-figure whitespace-nowrap max-lg:text-lg max-lg:leading-normal"
             >
               {figure.value}
             </Text>

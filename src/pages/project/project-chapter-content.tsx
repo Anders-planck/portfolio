@@ -20,7 +20,7 @@ export function ProblemContent({ project }: { project: ReadyProject }) {
       size="xl"
       color="secondary"
       display="block"
-      className={`leading-lead mt-6 ${CHAPTER_FADE_CLASSES}`}
+      className={`leading-lead mt-6 max-lg:mt-5 max-lg:text-lg max-lg:leading-normal ${CHAPTER_FADE_CLASSES}`}
     >
       {problem}
     </Text>
@@ -37,11 +37,11 @@ export function LimitsContent({
   const toText = usePlainText()
   const learned = toText(project.learned)
   return (
-    <Stack gap={3} className="mt-6">
+    <Stack gap={3} className="mt-6 max-lg:mt-5">
       <Stack
         as="ul"
         gap={0}
-        className={`list-none rounded-lg bg-yellow-subtle px-6 py-2 text-yellow-vivid ${toUpClasses('cards', 0)}`}
+        className={`list-none rounded-lg bg-yellow-subtle px-6 py-2 max-lg:px-5 max-lg:py-1 text-yellow-vivid ${toUpClasses('cards', 0)}`}
       >
         {project.limits.map((limit, limitIndex) => (
           <Stack
@@ -53,7 +53,7 @@ export function LimitsContent({
               size="lg"
               color="inherit"
               display="block"
-              className="leading-lead"
+              className="leading-lead max-lg:leading-phone-lead"
             >
               {toText(limit)}
             </Text>
@@ -63,14 +63,14 @@ export function LimitsContent({
       {learned !== '' && (
         <Stack
           gap={1}
-          className={`rounded-lg bg-surface p-6 ${toUpClasses('cards', 1)}`}
+          className={`rounded-lg bg-surface p-6 max-lg:p-5 ${toUpClasses('cards', 1)}`}
         >
           <Text
             as="h3"
             size="lg"
             weight="bold"
             display="block"
-            className="leading-row-title"
+            className="leading-card-title"
           >
             {copy.learned}
           </Text>
@@ -79,7 +79,7 @@ export function LimitsContent({
             size="lg"
             color="secondary"
             display="block"
-            className="leading-lead"
+            className="leading-lead max-lg:leading-phone-lead"
           >
             {learned}
           </Text>

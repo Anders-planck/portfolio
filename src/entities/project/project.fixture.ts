@@ -22,6 +22,8 @@ export const READY_PROJECT: ReadyProject = {
   organization: '',
   title: toRenderedText('Expo Mutual TLS'),
   subtitle: toRenderedText('Un modulo Expo con certificato client.'),
+  line: toRenderedText('Swift e Kotlin, una sola API'),
+  proof: toRenderedText('pacchetto npm'),
   whenText: toRenderedText(''),
   sourceText: toRenderedText(''),
   stats: [
@@ -70,12 +72,14 @@ export const READY_PROJECT: ReadyProject = {
     title: toRenderedText('SDK e-receipts'),
     subtitle: toRenderedText('Un SDK per le ricevute.'),
     colorToken: 'blue',
+    year: 2025,
   },
   next: {
     key: 'pizzeria',
     title: toRenderedText('Ordini da QR'),
     subtitle: toRenderedText('Ordini al tavolo.'),
     colorToken: 'orange',
+    year: 2026,
   },
   seo: { title: toRenderedText(''), description: toRenderedText('') },
 }

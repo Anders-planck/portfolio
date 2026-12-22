@@ -55,7 +55,7 @@ function ReadyProjectStage({
   const { index, total } = project.position
   const two = (place: number) => String(place).padStart(2, '0')
   return (
-    <Stack gap={0} className="px-8 immersive:px-0">
+    <Stack gap={0} className="lg:px-8 immersive:px-0">
       <ProjectBreadcrumb
         title={toText(project.title)}
         position={copy.position(two(index), two(total))}
@@ -72,6 +72,7 @@ function ReadyProjectStage({
         blockSettings={PROJECT_BLOCK_SETTINGS}
         isPage
         hasCentredColumn
+        phoneBlock="none"
       />
     </Stack>
   )

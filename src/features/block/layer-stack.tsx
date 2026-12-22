@@ -22,20 +22,48 @@ export interface BlockLayers {
 
 const SIDE_CLASSES = 'rounded border border-border-strong'
 
-/** A layer as a thin slab: its top, its left side and its labelled front. */
-function LayerSlab({ layer }: { layer: BlockLayer }) {
+/** The stack's sizes: a project page's, and the phone's (ProgettoMobile). */
+const SIZES = {
+  full: {
+    stack: 'h-12 w-54',
+    top: '-top-21 size-54',
+    topDepth: 'translate-z-6',
+    depth: 'translate-z-27',
+  },
+  compact: {
+    stack: 'h-11 w-46',
+    top: '-top-17.5 size-46',
+    topDepth: 'translate-z-5.5',
+    depth: 'translate-z-23',
+  },
+}
+/** How far apart the phone's layers stand. */
+const COMPACT_STEP_REM = 4.1
+
+/**
+ * A layer as a thin slab: its top, its left side and its front, labelled; a
+ * phone's has room for the number alone.
+ */
+function LayerSlab({
+  layer,
+  isCompact,
+}: {
+  layer: BlockLayer
+  isCompact: boolean
+}) {
+  const size = isCompact ? SIZES.compact : SIZES.full
   return (
     <>
-      <Stack className="absolute -top-21 left-0 size-54 rotate-x-90 transform-3d">
+      <Stack className={`absolute left-0 rotate-x-90 transform-3d ${size.top}`}>
         <Stack
-          className={`size-full translate-z-6 ${SIDE_CLASSES} ${layer.colorClasses}`}
+          className={`size-full ${size.topDepth} ${SIDE_CLASSES} ${layer.colorClasses}`}
         >
           {null}
         </Stack>
       </Stack>
       <Stack className="absolute inset-0 -rotate-y-90 transform-3d">
         <Stack
-          className={`size-full translate-z-27 brightness-93 ${SIDE_CLASSES} ${layer.colorClasses}`}
+          className={`size-full ${size.depth} brightness-93 ${SIDE_CLASSES} ${layer.colorClasses}`}
         >
           {null}
         </Stack>
@@ -44,14 +72,20 @@ function LayerSlab({ layer }: { layer: BlockLayer }) {
         direction="horizontal"
         align="center"
         gap={3}
-        className={`absolute inset-0 translate-z-27 px-3 ${SIDE_CLASSES} ${layer.colorClasses}`}
+        className={`absolute inset-0 px-3 ${size.depth} ${SIDE_CLASSES} ${layer.colorClasses}`}
       >
-        <Text type="code" size="sm" color="inherit">
+        <Text
+          type="code"
+          {...(isCompact ? { weight: 'bold' } : { size: 'sm' })}
+          color="inherit"
+        >
           {layer.number}
         </Text>
-        <Text weight="bold" color="inherit" className="leading-layer">
-          {layer.title}
-        </Text>
+        {!isCompact && (
+          <Text weight="bold" color="inherit" className="leading-layer">
+            {layer.title}
+          </Text>
+        )}
       </Stack>
     </>
   )
@@ -67,7 +101,9 @@ export function LayerStack({
   layers,
   stackRef,
   setLayerElement,
+  isCompact = false,
 }: {
+  isCompact?: boolean
   layers: BlockLayers
   stackRef?: Ref<HTMLElement>
   setLayerElement?: (layerIndex: number) => Ref<HTMLElement>
@@ -77,7 +113,7 @@ export function LayerStack({
       // A new stack when the drive takes over or leaves: nothing it wrote stays.
       key={stackRef === undefined ? 'still' : 'driven'}
       {...(stackRef !== undefined && { ref: stackRef })}
-      className="relative h-12 w-54 -rotate-x-24 rotate-y-32 transition-transform duration-(--duration-medium-max) ease-(--ease-move) transform-3d group-has-data-dragging:transition-none"
+      className={`relative -rotate-x-24 rotate-y-32 transition-transform duration-(--duration-medium-max) ease-(--ease-move) transform-3d group-has-data-dragging:transition-none ${(isCompact ? SIZES.compact : SIZES.full).stack}`}
     >
       {layers.items.map((layer, layerIndex) => (
         <Stack
@@ -95,16 +131,18 @@ export function LayerStack({
           className="absolute inset-0 transition-face transform-3d"
           {...(setLayerElement === undefined && {
             style: {
-              transform: toLayerTransform({
-                layerIndex,
-                layerCount: layers.items.length,
-                openShare: 1,
-                isHovered: false,
-              }),
+              transform: isCompact
+                ? `translateY(${String((layerIndex - (layers.items.length - 1) / 2) * COMPACT_STEP_REM)}rem)`
+                : toLayerTransform({
+                    layerIndex,
+                    layerCount: layers.items.length,
+                    openShare: 1,
+                    isHovered: false,
+                  }),
             },
           })}
         >
-          <LayerSlab layer={layer} />
+          <LayerSlab layer={layer} isCompact={isCompact} />
         </Stack>
       ))}
     </Stack>

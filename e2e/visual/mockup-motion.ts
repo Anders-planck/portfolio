@@ -31,7 +31,8 @@ export function readEntrances(page: Page) {
         return style.animationName === 'none' || box.width === 0 || !isShown
           ? []
           : [
-              `${element.textContent.replaceAll(/\s+/g, '').slice(0, 24)} · ${style.animationName} ${style.animationDuration} ${style.animationDelay} ${style.animationTimingFunction}`,
+              // The text on screen: what a hidden part says does not arrive.
+              `${(element instanceof HTMLElement ? element.innerText : element.textContent).replaceAll(/\s+/g, '').slice(0, 24)} · ${style.animationName} ${style.animationDuration} ${style.animationDelay} ${style.animationTimingFunction}`,
             ]
       })
       .sort(),

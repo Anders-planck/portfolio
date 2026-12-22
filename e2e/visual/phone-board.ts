@@ -32,6 +32,7 @@ export async function expectToOverlayBoard({
   label,
   board,
   props,
+  rewrite,
   prepare,
   isFirstScreen = false,
 }: {
@@ -40,6 +41,8 @@ export async function expectToOverlayBoard({
   label: string
   board: string
   props?: Record<string, unknown>
+  /** Edits to the board's own source, before it renders. */
+  rewrite?: ((source: string) => string) | undefined
   /** Writes into the board what the page says differently, and why. */
   prepare?: ((mockup: Page, live: Page) => Promise<void>) | undefined
   isFirstScreen?: boolean
@@ -71,6 +74,7 @@ export async function expectToOverlayBoard({
     const mockupPage = await context.newPage()
     await openMockupFrame(mockupPage, board, 0, {
       ...(props && { props }),
+      ...(rewrite && { rewrite }),
     })
     // PLAN resolution 11: one line height, the theme's, on the board's root.
     await mockupPage.locator('body > div').evaluate((root) => {

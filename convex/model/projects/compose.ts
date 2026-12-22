@@ -61,6 +61,7 @@ function toNeighbour(
   return {
     key: project.key,
     colorToken: project.fields.colorToken,
+    year: project.fields.startedOn.year,
     title: renderProse(copy.title, rendering),
     subtitle: renderProse(copy.subtitle, rendering),
   }
@@ -85,6 +86,8 @@ function toPageCopy(
   return {
     title: render(copy.title),
     subtitle: render(copy.subtitle),
+    line: render(copy.line),
+    proof: render(copy.proof),
     whenText: render(copy.whenText),
     sourceText: render(copy.sourceText),
     stats: copy.stats.map(({ label, value }) => ({

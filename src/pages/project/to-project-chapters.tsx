@@ -12,6 +12,7 @@ import { LimitsContent, ProblemContent } from './project-chapter-content'
 import { NextContent } from './project-next-content'
 import { ProjectOpening, ProjectTag } from './project-opening'
 import type { ProjectPageCopy } from './project-page-copy'
+import { ProjectCover } from './project-phone'
 
 /** The mockup's headings: the titles, the problem's and the medium ones. */
 const TITLE_CLASSES =
@@ -22,8 +23,57 @@ const LARGE_CLASSES = 'leading-none tracking-note-title text-balance text-5xl'
 const MEDIUM_CLASSES =
   'leading-project-heading tracking-note-title text-balance text-4xl'
 
+/** A chapter's spacing and heading on a phone (mockup ProgettoMobile). */
+const PHONE_CLASSES = {
+  phoneClassName: 'max-lg:px-4 max-lg:py-8',
+  phoneHeadingClassName:
+    'max-lg:text-3xl max-lg:leading-phone-heading max-lg:tracking-section-title',
+}
+const PHONE_OVERRIDES: Record<string, Partial<StageChapter>> = {
+  apertura: {
+    phoneClassName: 'max-lg:px-4 max-lg:pb-8',
+    phoneHeadingClassName:
+      'max-lg:text-4xl max-lg:leading-none max-lg:tracking-section-title max-lg:text-wrap',
+  },
+  prossimo: {
+    phoneClassName: 'max-lg:px-4 max-lg:pt-8 max-lg:pb-12',
+    // On a phone the next project's title is on its cover.
+    phoneHeadingClassName: 'max-lg:sr-only',
+  },
+}
+
 /** One face per chapter between the opening and the close, which stays put. */
 const BLOCK_POSES = toPageBlockPoses([0, 1, 2, 3], { scale: 1, xRem: 17 })
+
+function toOpeningChapter({
+  project,
+  locale,
+  copy,
+  toText,
+}: {
+  project: ReadyProject
+  locale: Locale
+  copy: ProjectPageCopy
+  toText: ReturnType<typeof usePlainText>
+}): StageChapter {
+  return {
+    id: 'apertura',
+    eyebrow: copy.chapters.opening,
+    preface: (
+      <>
+        <ProjectCover project={project} />
+        <ProjectTag project={project} locale={locale} copy={copy} />
+      </>
+    ),
+    headingSize: 'large',
+    headingClassName: TITLE_CLASSES,
+    title: toText(project.title),
+    hasParallax: true,
+    scrollShare: 1,
+    blockPose: BLOCK_POSES.opening,
+    content: <ProjectOpening project={project} locale={locale} copy={copy} />,
+  }
+}
 
 /**
  * The chapters of a project page: the opening, the problem, the
@@ -51,19 +101,8 @@ export function toProjectChapters({
   }
   const eyebrow = (chapterNumber: number, name: string) =>
     `${toChapterNumber(chapterNumber)} · ${name}`
-  return [
-    {
-      id: 'apertura',
-      eyebrow: copy.chapters.opening,
-      preface: <ProjectTag project={project} locale={locale} copy={copy} />,
-      headingSize: 'large',
-      headingClassName: TITLE_CLASSES,
-      title: toText(project.title),
-      hasParallax: true,
-      scrollShare: 1,
-      blockPose: BLOCK_POSES.opening,
-      content: <ProjectOpening project={project} locale={locale} copy={copy} />,
-    },
+  const chapters: StageChapter[] = [
+    toOpeningChapter({ project, locale, copy, toText }),
     {
       id: 'problema',
       eyebrow: copy.chapters.problem,
@@ -129,4 +168,9 @@ export function toProjectChapters({
       content: <NextContent project={project} locale={locale} copy={copy} />,
     },
   ]
+  return chapters.map((chapter) => ({
+    ...chapter,
+    ...PHONE_CLASSES,
+    ...PHONE_OVERRIDES[chapter.id],
+  }))
 }

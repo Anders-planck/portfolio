@@ -6,6 +6,8 @@ Domain words for the portfolio and its CMS. Code identifiers use the English ter
 |---|---|---|
 | Block | blocco | The 3D object on immersive pages: four faces plus top and bottom caps. Rotates with scroll, follows the pointer, can be dragged and snaps to a face. Never called "monolite" or "cubo" in UI copy. |
 | Face | faccia | One of the four sides of the Block. On Home a face is a discipline; on a project page a face is a chapter; on Percorso a face is a milestone. |
+| Layers | strati | What a project page's Block opens into in its architecture chapter: one layer per architecture item, a picture of the list beside it. |
+| AI share | quota di AI | A project's work done with an agent over all of it, computed from two Metrics; hidden while either has no verified reading. |
 | Slab | lastra | A project card in 3D: the Home gallery chapter and the Lavori gallery are made of slabs. One slab per project. |
 | Immersive page | pagina immersiva | Home, Lavori, Percorso and every project page: window-scroll chapters with a sticky scene on wide screens with a fine pointer; a linear layout otherwise. |
 | Chapter | capitolo | A section of an immersive page bound to a scroll range. Always rendered in the DOM, linkable by anchor. |

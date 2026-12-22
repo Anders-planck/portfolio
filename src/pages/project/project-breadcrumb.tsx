@@ -30,12 +30,13 @@ export function ProjectBreadcrumb({
       aria-label={copy.breadcrumbLabel}
       direction="horizontal"
       gap={2}
-      className="z-10 items-center py-2 immersive:sticky immersive:top-23 immersive:h-0 immersive:items-start immersive:py-0 immersive:pl-24"
+      className="z-10 items-center py-2 max-lg:min-h-14 max-lg:px-4 max-lg:pt-3 max-lg:pb-0 immersive:sticky immersive:top-23 immersive:h-0 immersive:items-start immersive:py-0 immersive:pl-24"
     >
       <Link
         href={toPathnameInLocale(WORK_PATH, locale)}
         color="secondary"
         hasUnderline
+        className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center"
       >
         <Text size="sm" color="inherit" display="block">
           {projects.title}
@@ -44,10 +45,15 @@ export function ProjectBreadcrumb({
       <Text size="sm" color="secondary" aria-hidden="true">
         /
       </Text>
-      <Text size="sm" weight="semibold" aria-current="page">
+      <Text
+        size="sm"
+        weight="semibold"
+        aria-current="page"
+        className="max-lg:flex-1 max-lg:font-normal"
+      >
         {title}
       </Text>
-      <Text type="code" size="sm" color="secondary" className="ml-2">
+      <Text type="code" size="sm" color="secondary" className="lg:ml-2">
         {position}
       </Text>
     </Stack>

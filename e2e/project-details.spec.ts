@@ -161,7 +161,11 @@ test('with reduced motion the layers stand apart, and nothing moves', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize(VIEWPORT)
   await page.goto('/lavori/expo')
-  const layers = page.locator('#architettura').getByTestId('block-layer')
+  // The phone's stack is in the page too, not shown.
+  const layers = page
+    .locator('#architettura')
+    .getByTestId('block-layer')
+    .filter({ visible: true })
   await expect(layers).toHaveCount(4)
   await expect(layers.first()).toBeVisible()
   const read = () =>

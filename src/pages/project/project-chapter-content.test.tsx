@@ -44,8 +44,9 @@ test('the architecture lists its steps in order, with the note after', async () 
 
   const steps = await screen.findAllByRole('listitem')
   expect(steps.map((step) => step.textContent)).toEqual([
-    'Modulo nativoUn modulo per ogni sistema.',
-    'API TypeScriptUna sola API.',
+    // The number is the phone's, beside its still stack (hidden from AT).
+    '01Modulo nativoUn modulo per ogni sistema.',
+    '02API TypeScriptUna sola API.',
   ])
   expect(screen.getByText('Nessun fallback in chiaro.')).toBeDefined()
 })
@@ -142,9 +143,15 @@ test('the last chapter opens the next project and goes back to Lavori', async ()
   expect(
     screen.getByRole('link', { name: /Precedente SDK e-receipts/ }),
   ).toBeDefined()
+  // One closing for the desktop and one for the phone, the other hidden.
   expect(
-    screen.getByRole('link', { name: 'Tutti i lavori' }).getAttribute('href'),
-  ).toBe('/lavori')
+    screen
+      .getAllByRole('link', { name: 'Tutti i lavori' })
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(['/lavori', '/lavori'])
+  expect(
+    screen.getByRole('link', { name: 'Precedente: SDK e-receipts' }),
+  ).toBeDefined()
 })
 
 test('the last row wears the colour the project gives it', async () => {

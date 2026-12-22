@@ -101,7 +101,9 @@
   --tracking-figure: -0.035em;
   --leading-figure: 1.3;
   --leading-lead: 1.45;
-  --leading-row-title: 1.35;
+  --leading-card-title: 1.35;
+  --leading-phone-heading: 1.08;
+  --leading-phone-lead: 1.4;
   --leading-layer: 1.15;
   /* The AI share's bar grows from the left. */
   --animate-grow: grow var(--duration-medium-max) var(--ease-entrance) 260ms

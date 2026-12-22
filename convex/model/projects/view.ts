@@ -42,6 +42,8 @@ const projectNeighbourValidator = v.object({
   subtitle: renderedTextValidator,
   /** The Block of "prossimo" wears the next project's colours. */
   colorToken: projectColorTokenValidator,
+  /** On the next project's cover, on a phone. */
+  year: v.number(),
 })
 export type ProjectNeighbour = Infer<typeof projectNeighbourValidator>
 
@@ -78,6 +80,9 @@ export const projectPageValidator = v.union(
     organization: v.string(),
     title: renderedTextValidator,
     subtitle: renderedTextValidator,
+    /** The slab's words, on the cover that stands for the Block on a phone. */
+    line: renderedTextValidator,
+    proof: renderedTextValidator,
     whenText: renderedTextValidator,
     sourceText: renderedTextValidator,
     stats: v.array(

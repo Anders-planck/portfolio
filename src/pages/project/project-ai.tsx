@@ -7,7 +7,7 @@ import type { Locale } from '../../shared/i18n/locale'
 import { toUpClasses } from '../../widgets/stage/chapter-entrance'
 import type { ProjectPageCopy } from './project-page-copy'
 
-const CARD_CLASSES = 'rounded-lg bg-surface p-6'
+const CARD_CLASSES = 'rounded-lg bg-surface p-6 max-lg:p-5'
 
 /**
  * The share of work made with an agent: the percentage, the two figures it
@@ -27,11 +27,18 @@ function AiShare({
   }).format(share.ratio)
   return (
     <>
-      <Stack direction="horizontal" gap={3} className="mt-3 items-baseline">
-        <Text className="text-4xl leading-none font-extrabold tracking-note-title">
+      <Stack
+        direction="horizontal"
+        gap={3}
+        className="mt-3 items-baseline max-lg:flex-wrap max-lg:justify-between max-lg:gap-y-1"
+      >
+        <Text className="text-4xl leading-none font-extrabold tracking-note-title max-lg:text-5xl max-lg:tracking-figure">
           {percent}
         </Text>
-        <Text color="secondary" className="flex-1">
+        <Text
+          color="secondary"
+          className="flex-1 max-lg:order-last max-lg:basis-full"
+        >
           {toText(share.label)}
         </Text>
         <Text type="code" size="sm" color="secondary">
@@ -40,7 +47,7 @@ function AiShare({
       </Stack>
       <Stack
         aria-hidden="true"
-        className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-subtle"
+        className="mt-4 h-2.5 overflow-hidden max-lg:mt-3 rounded-full bg-gray-subtle"
       >
         <Stack
           width={`${String(Math.round(share.ratio * 100))}%`}
@@ -68,7 +75,7 @@ export function AiContent({
   const product = project.aiProduct === null ? '' : toText(project.aiProduct)
   const development = toText(project.aiDev)
   return (
-    <Stack gap={3} className="mt-6">
+    <Stack gap={3} className="mt-6 max-lg:mt-5">
       {(development !== '' || project.aiShare !== null) && (
         <Stack gap={0} className={`${CARD_CLASSES} ${toUpClasses('cards', 0)}`}>
           <Text
@@ -76,7 +83,7 @@ export function AiContent({
             size="lg"
             weight="bold"
             display="block"
-            className="leading-row-title"
+            className="leading-card-title"
           >
             {copy.aiInDevelopment}
           </Text>
@@ -95,7 +102,7 @@ export function AiContent({
             size="lg"
             weight="bold"
             display="block"
-            className="leading-row-title"
+            className="leading-card-title"
           >
             {copy.aiInProduct}
           </Text>

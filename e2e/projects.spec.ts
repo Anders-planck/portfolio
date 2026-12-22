@@ -127,7 +127,7 @@ test('a project page has its chapters, position, breadcrumb and neighbours, with
   await expect(
     page.getByRole('heading', { level: 1, name: 'Expo Mutual TLS' }),
   ).toBeVisible()
-  await expect(page.getByText('3 / 9')).toBeVisible()
+  await expect(page.getByText('03 / 09')).toBeVisible()
   await expect(
     page.getByRole('navigation', { name: 'Percorso di navigazione' }),
   ).toContainText('Lavori')
@@ -140,7 +140,7 @@ test('the last chapter opens the next project', async ({ page }) => {
   await page.setViewportSize(NARROW)
   await page.goto('/lavori/expo')
 
-  await page.getByRole('link', { name: /^Apri .* →$/ }).click()
+  await page.getByRole('link', { name: /Apri il progetto →$/ }).click()
 
   await expect(page).toHaveURL(/\/lavori\/pizzeria$/)
   await expect(
@@ -158,8 +158,11 @@ test('a reserved project tells the method and not the product', async ({
   await page.goto('/lavori/madisoft')
 
   await expect(
-    page.getByText('Non ne parlo: riguarda il prodotto, che è riservato.'),
+    page.getByRole('heading', { name: 'Nello sviluppo' }),
   ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nel prodotto' })).toHaveCount(
+    0,
+  )
   await expect(
     page.getByRole('navigation', { name: 'Link del progetto' }),
   ).toHaveCount(0)
