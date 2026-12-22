@@ -157,6 +157,18 @@ test('the contents follow the reading, and take the reader to a section', async 
     .toBeLessThan(200)
 })
 
+test('at the foot of the page the last section is the one marked', async ({
+  page,
+}) => {
+  await openNote(page)
+  const last = page.locator('.astryx-outline-item').last()
+  await expect(entry(page, 0)).toHaveAttribute('data-active', 'active')
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight)
+  })
+  await expect(last).toHaveAttribute('data-active', 'active')
+})
+
 test('an entry and the way back answer the pointer and the keyboard', async ({
   page,
 }) => {

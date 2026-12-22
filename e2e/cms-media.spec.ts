@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
 
 // Runs before the other specs (playwright.config.ts): it publishes the CV the
 // header's CV button needs. The backend's bucket is the fake R2 server.
@@ -191,6 +192,8 @@ test('a note with a figure shows the image from Media with its alt and caption',
     figure.getByRole('img', { name: 'Un rettangolo verde acqua' }),
   ).toHaveAttribute('src', imageHref ?? '')
   await expect(figure.getByText('Il blocco')).toBeVisible()
+  // The title still rising would read as low contrast.
+  await waitForEntrances(ownerPage)
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])

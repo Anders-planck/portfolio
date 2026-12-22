@@ -32,7 +32,10 @@ function scrollToHeading(page: Page, name: string | null) {
 const STATES = [
   { name: 'top', heading: null, active: 0 },
   { name: 'middle', heading: '3 · Regole perse a contesto pieno', active: 3 },
-  { name: 'end', heading: 'Nessuna review è perfetta', active: 5 },
+  // The end state is the foot of the page, where the last entry is marked
+  // (PLAN stories 21 and 46). The mockup's script would stop two entries
+  // short, so its marker is set like the live one and compared, not masked.
+  { name: 'end', heading: 'Nessuna review è perfetta', active: 7 },
 ]
 
 /** What the page reads from data rather than from the mockup. */
