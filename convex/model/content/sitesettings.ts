@@ -29,7 +29,7 @@ export type RedirectStatus = Infer<typeof redirectStatusValidator>
 export const siteRedirectValidator = v.object({
   /** The old address, without a locale prefix: `/projects/:slug`. */
   from: v.string(),
-  /** Where it goes: a site address, or an https address. */
+  /** Where it goes: a path of this site, never another one (`redirectrule.ts`). */
   to: v.string(),
   status: redirectStatusValidator,
 })

@@ -17,6 +17,24 @@ const MOVED: SiteRedirect = {
 }
 
 describe('redirect rule', () => {
+  test.each(['/:a/:b', '/:a', '/:section/media'])(
+    'an old address that starts with a :name would take the CMS too (%s)',
+    (from) => {
+      expect(findRules({ from, to: '/lavori', status: 301 })).toContain(
+        'redirect-reserved redirects.0.from',
+      )
+    },
+  )
+
+  test.each([
+    ['/lavori/:slug', '/projects/:slug'],
+    ['/old', '/projects/bussola'],
+  ])('%s to %s loops through a built-in redirect', (from, to) => {
+    expect(findRules({ from, to, status: 301 })).toEqual([
+      'redirect-chain redirects.0.to',
+    ])
+  })
+
   test('a redirect from an old path to a new one passes', () => {
     expect(findRules(MOVED)).toEqual([])
     expect(findRules({ from: '/old', to: '/', status: 302 })).toEqual([])

@@ -15,13 +15,22 @@ const SEGMENT = /^(?:[A-Za-z0-9._~-]+|:[A-Za-z][A-Za-z0-9]*)$/
 /** The first segments the site owns: the CMS and the locale prefixes. */
 const RESERVED_FIRST_SEGMENTS: readonly string[] = ['cms', 'api', ...LOCALES]
 
+/**
+ * The old addresses the site always redirects (ADR 0001): the `from` side of
+ * `FIXED_REDIRECT_RULES` in `src/entities/redirect`, which convex/ cannot import.
+ */
+const BUILT_IN_REDIRECTS = [{ from: '/projects/:slug' }]
+
 function toSegments(address: string): string[] {
   return address.split('/').slice(1)
 }
 
 /** A path made of plain segments or `:name` segments, not `/` itself. */
 function isRedirectPath(address: string): boolean {
-  if (!address.startsWith('/') || address.length > 300) {
+  if (
+    !address.startsWith('/') ||
+    address.length > SITE_SETTINGS_LIMITS.redirectAddress
+  ) {
     return false
   }
   const segments = toSegments(address)
@@ -87,7 +96,8 @@ function findFromFindings(
   }
   const [first = ''] = toSegments(from)
   return [
-    ...(RESERVED_FIRST_SEGMENTS.includes(first)
+    // A leading :name matches `cms` and every language prefix too.
+    ...(first.startsWith(':') || RESERVED_FIRST_SEGMENTS.includes(first)
       ? [
           toBlock(
             'redirect-reserved',
@@ -141,7 +151,9 @@ function findToFindings(
         ]
       : []),
     ...(doPatternsOverlap(from, to) ||
-    redirects.some((other) => doPatternsOverlap(other.from, to))
+    [...redirects, ...BUILT_IN_REDIRECTS].some((other) =>
+      doPatternsOverlap(other.from, to),
+    )
       ? [
           toBlock(
             'redirect-chain',
