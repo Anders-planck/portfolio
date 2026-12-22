@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
+import { addMissingSeedMetrics } from '../metrics/seed'
 import { readPercorsoEdits } from '../percorso/update'
 import { readProjectEdits } from '../projects/update'
 import { toFieldChanges } from '../publishing/diff'
@@ -16,6 +17,9 @@ import { toDocumentPath } from './snapshot'
  * (`percorso/update.ts`) and the projects (`projects/update.ts`). With unpublished changes to one of those
  * documents it stops, so it never publishes the owner's work in progress.
  */
+
+/** The metrics that came with the mockups' figures. */
+const NEW_METRIC_KEYS = ['madisoft-prs', 'leco-commits']
 
 export const pagesUpdateValidator = v.union(
   v.object({ status: v.literal('updated') }),
@@ -45,8 +49,8 @@ export async function updatePublishedPages(
   now: number,
 ): Promise<PagesUpdate> {
   const needed = [
-    ...(await readPercorsoEdits(ctx, now)),
-    ...(await readProjectEdits(ctx, now)),
+    ...(await readPercorsoEdits(ctx)),
+    ...(await readProjectEdits(ctx)),
   ]
   const read = await Promise.all(
     needed.flatMap((edit) => (edit === null ? [] : [readPending(ctx, edit)])),
@@ -59,6 +63,8 @@ export async function updatePublishedPages(
   if (pending.length > 0) {
     return { status: 'draft-pending', documents: pending }
   }
+  // The metrics the new copy reads; nothing is written before this point.
+  await addMissingSeedMetrics(ctx, NEW_METRIC_KEYS, now)
   const selection = await Promise.all(
     documents.map(async ({ edit }) => {
       const { revision } = await saveDraftEdit(ctx, edit, now)

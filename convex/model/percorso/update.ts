@@ -3,7 +3,6 @@ import type { DraftEdit } from '../content/drafts'
 import { pickMilestoneContentFields } from '../content/milestone'
 import { readPublishedSnapshot } from '../content/pointers'
 import { pickProfileContentFields } from '../content/profile'
-import { addMissingSeedMetrics } from '../metrics/seed'
 
 /**
  * The edits that bring a Percorso published by an earlier seed up to date with
@@ -32,7 +31,7 @@ const NEW_STATS = [
 const OLD_LANGUAGES = 'Francese madrelingua · italiano · inglese'
 const OLD_TITLE = 'Da Ferrara, un passo alla volta.'
 
-/** A step's new copy: the list it replaces and the metric the new one reads. */
+/** A step's new copy, and the list it replaces. */
 const STEPS = [
   {
     key: 'unife',
@@ -47,7 +46,6 @@ const STEPS = [
     title: 'Fuori orario: progetti miei',
     added: { percorsoTitle: 'Progetti miei, verso una startup' },
     bullets: {
-      metric: 'leco-commits',
       from: [
         'LECO: piattaforma learning, Sentry in produzione',
         'Bussola: finanza personale con chat che cita le fonti',
@@ -65,7 +63,6 @@ const STEPS = [
     title: 'Software Engineer · Madisoft',
     added: {},
     bullets: {
-      metric: 'madisoft-prs',
       from: [
         'Confini tra moduli e accessibilità bloccanti nel lint',
         'Regole e skill per gli agenti AI del frontend',
@@ -116,7 +113,6 @@ async function readProfileEdit(ctx: MutationCtx): Promise<DraftEdit | null> {
 async function readStepEdit(
   ctx: MutationCtx,
   step: (typeof STEPS)[number],
-  now: number,
 ): Promise<DraftEdit | null> {
   const ref = { collection: 'milestone' as const, key: step.key }
   const milestone = await readPublishedSnapshot(ctx, ref)
@@ -130,9 +126,6 @@ async function readStepEdit(
   const copy = pickMilestoneContentFields(italian)
   const isOldList =
     step.bullets !== undefined && isSameList(copy.bullets, step.bullets.from)
-  if (isOldList) {
-    await addMissingSeedMetrics(ctx, [step.bullets.metric], now)
-  }
   const content = {
     ...Object.fromEntries(
       Object.entries(step.added).filter(
@@ -146,9 +139,9 @@ async function readStepEdit(
     : { ...ref, localeEdit: { locale: 'it', content } }
 }
 
-export function readPercorsoEdits(ctx: MutationCtx, now: number) {
+export function readPercorsoEdits(ctx: MutationCtx) {
   return Promise.all([
     readProfileEdit(ctx),
-    ...STEPS.map((step) => readStepEdit(ctx, step, now)),
+    ...STEPS.map((step) => readStepEdit(ctx, step)),
   ])
 }

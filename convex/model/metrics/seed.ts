@@ -89,8 +89,16 @@ const SEED_METRICS: readonly MetricDefinition[] = [
 const COUNTED_AT = Date.UTC(2026, 10, 23)
 const MANUAL_COUNTS = [
   { key: 'leco-test-files', value: 750, evidence: 'Conteggio a mano' },
-  { key: 'madisoft-prs', value: 282, evidence: 'Valore letto in Fonti' },
-  { key: 'leco-commits', value: 1072, evidence: 'Valore letto in Fonti' },
+  {
+    key: 'madisoft-prs',
+    value: 282,
+    evidence: 'Mockup cms-fonti, al 23 nov 2026',
+  },
+  {
+    key: 'leco-commits',
+    value: 1072,
+    evidence: 'Mockup cms-fonti, al 23 nov 2026',
+  },
 ]
 
 /**

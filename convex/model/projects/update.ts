@@ -7,7 +7,6 @@ import {
   type ProjectContentFields,
   type ProjectFields,
 } from '../content/project'
-import { addMissingSeedMetrics } from '../metrics/seed'
 import { SEED_PROJECTS } from './seed'
 
 /**
@@ -27,12 +26,6 @@ const SLAB_COLORS: Partial<Record<string, ProjectColorToken>> = {
 const OLD_STATS: Partial<Record<string, ProjectContentFields['stats']>> = {
   madisoft: [],
   leco: [{ label: 'File di test', value: '{{m:leco-test-files}}' }],
-}
-
-/** The metric each of those projects now reads. */
-const NEW_METRICS: Partial<Record<string, string>> = {
-  madisoft: 'madisoft-prs',
-  leco: 'leco-commits',
 }
 
 /** The copy whose apostrophes the mockup writes straight. */
@@ -84,7 +77,6 @@ function toFieldEdits(
 async function readProjectEdit(
   ctx: MutationCtx,
   project: (typeof SEED_PROJECTS)[number],
-  now: number,
 ): Promise<DraftEdit | null> {
   const { key, content: seeded } = project
   const ref = { collection: 'project' as const, key }
@@ -99,10 +91,6 @@ async function readProjectEdit(
   const copy = pickProjectContentFields(italian)
   const hasOldStats =
     JSON.stringify(copy.stats) === JSON.stringify(OLD_STATS[key])
-  const metric = NEW_METRICS[key]
-  if (hasOldStats && metric !== undefined) {
-    await addMissingSeedMetrics(ctx, [metric], now)
-  }
   const content = {
     ...toStraightEdits(seeded, copy),
     ...(copy.whenText === '' &&
@@ -118,8 +106,8 @@ async function readProjectEdit(
   return { ...ref, fields, localeEdit: { locale: 'it', content } }
 }
 
-export function readProjectEdits(ctx: MutationCtx, now: number) {
+export function readProjectEdits(ctx: MutationCtx) {
   return Promise.all(
-    SEED_PROJECTS.map((project) => readProjectEdit(ctx, project, now)),
+    SEED_PROJECTS.map((project) => readProjectEdit(ctx, project)),
   )
 }
