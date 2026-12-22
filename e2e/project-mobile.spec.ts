@@ -18,7 +18,6 @@ const COVER_WORDS = [
   ["proof: '270 PR · copertura 95,6%'", "proof: '282 PR'"],
   ["line: 'Next 16 · cucina in tempo reale'", "line: 'Cucina in tempo reale'"],
   ["proof: '241 commit · 148 test'", "proof: ''"],
-  ["proof: '1.072 commit · Sentry'", "proof: '1.203 commit · Sentry'"],
   ["proof: '4 giorni · live'", "proof: 'Online'"],
   ["proof: '167 commit · repo pubblico'", "proof: 'Repo pubblico'"],
   ["proof: '650 commit · 678 test'", "proof: ''"],
