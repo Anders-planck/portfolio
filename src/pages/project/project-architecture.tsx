@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text'
 
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
+import { type BlockLayers, LayerStack } from '../../features/block/layer-stack'
 import {
   CHAPTER_FADE_CLASSES,
   toUpClasses,
@@ -18,7 +19,10 @@ export function ArchitectureContent({
   project,
   activeIndex,
   onPoint,
+  layers,
 }: {
+  /** The still stack of the linear layout: apart, and not moving. */
+  layers?: BlockLayers
   project: ReadyProject
   /** The row whose layer is pointed at. */
   activeIndex: number | undefined
@@ -28,6 +32,14 @@ export function ArchitectureContent({
   const note = toText(project.architectureNote)
   return (
     <Stack gap={0} className="mt-6">
+      {layers !== undefined && (
+        <Stack
+          aria-hidden="true"
+          className="h-96 items-center justify-center overflow-hidden perspective-distant immersive:hidden"
+        >
+          <LayerStack layers={layers} />
+        </Stack>
+      )}
       <Stack
         as="ol"
         gap={0}

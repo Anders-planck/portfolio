@@ -25,7 +25,8 @@ async function openProject(page: Page, slug: string, viewport = VIEWPORT) {
   await expect(findBlock(page)).toBeVisible()
 }
 
-const findNext = (page: Page) => page.getByRole('link', { name: /^Apri .* →$/ })
+const findNext = (page: Page) =>
+  page.getByRole('link', { name: 'Apri il progetto →' })
 
 test('the ring grows over each target as in the mockup', async ({
   page,
@@ -113,7 +114,7 @@ test('the keyboard focus on the dial and the index is the mockup’s', async ({
   }
 })
 
-// What the fidelity comparison masks, asserted here (resolutions 1 and 6).
+/** Resolutions 1 and 6, as a visitor finds them. */
 test('the breadcrumb, the place and the previous project are there', async ({
   page,
 }) => {
@@ -126,11 +127,53 @@ test('the breadcrumb, the place and the previous project are there', async ({
   // It stays above the column, which starts at 8rem.
   const box = await breadcrumb.boundingBox()
   expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(128)
-  await expect(page.getByText('2 / 9')).toBeVisible()
+  await expect(page.getByText('02 / 09')).toBeVisible()
   await scrollToProgress(page, LAST)
   await expect(
-    page.getByRole('link', { name: 'Lavoro precedente: Madisoft' }),
+    page.getByRole('link', { name: 'Precedente Madisoft' }),
   ).toBeVisible()
+})
+
+test('a row and its layer point at each other, by mouse and by keyboard', async ({
+  page,
+}) => {
+  await openProject(page, 'expo')
+  await scrollToProgress(page, 2.5 / 6)
+  const row = page.locator('#architettura').getByRole('listitem').nth(1)
+  const layer = findBlock(page).getByTestId('block-layer').nth(1)
+  const readDepth = () =>
+    layer.evaluate(
+      (node: HTMLElement) =>
+        new DOMMatrix(getComputedStyle(node).transform).m43,
+    )
+  await expect.poll(readDepth).toBe(0)
+  await row.focus()
+  await expect.poll(readDepth).toBeGreaterThan(0)
+  await row.blur()
+  await expect.poll(readDepth).toBe(0)
+  await layer.dispatchEvent('mouseover')
+  await expect(row).toHaveAttribute('data-active', 'true')
+})
+
+test('with reduced motion the layers stand apart, and nothing moves', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/lavori/expo')
+  const layers = page.locator('#architettura').getByTestId('block-layer')
+  await expect(layers).toHaveCount(4)
+  await expect(layers.first()).toBeVisible()
+  const read = () =>
+    layers.evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).transform),
+    )
+  const before = await read()
+  expect(new Set(before).size).toBe(4)
+  await page.mouse.wheel(0, 1500)
+  await page.mouse.move(200, 200)
+  await waitForStillness(page)
+  expect(await read()).toEqual(before)
 })
 
 for (const { slug } of PROJECTS) {

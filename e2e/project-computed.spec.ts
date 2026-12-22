@@ -1,18 +1,24 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 
+import { test } from './cms-test'
 import { findBlock } from './immersive-stage.fixture'
 import {
   applyProjectDifferences,
   CHAPTER_IDS,
-  findAddedParts,
   PROJECTS,
+  rewriteMockupSource,
 } from './project-mockup.fixture'
 import { waitForStillness } from './stillness.fixture'
+import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
 import { openMockupFrame } from './visual/mockup-page'
 import { readPainted } from './visual/painted'
 
 const VIEWPORT = { width: 1440, height: 900 }
+
+test.beforeAll(({ testSignInSecret }) => {
+  setTestReadings(testSignInSecret, true)
+})
 
 for (const project of PROJECTS) {
   test(`${project.slug}: every fill, edge, radius and line of text is the mockup’s`, async ({
@@ -34,17 +40,9 @@ for (const project of PROJECTS) {
       await mockup.setViewportSize(VIEWPORT)
       await openMockupFrame(mockup, 'ProgettoView', progress, {
         props: { slug: project.slug },
+        rewrite: rewriteMockupSource,
       })
-      await applyProjectDifferences(mockup, project, chapterIndex)
-      // Hidden for the reading only: they keep their room.
-      for (const part of findAddedParts(page)) {
-        for (const element of await part.all()) {
-          await element.evaluate((node: HTMLElement) => {
-            node.setAttribute('inert', '')
-            node.setAttribute('data-added', '')
-          })
-        }
-      }
+      await applyProjectDifferences(mockup)
       const painted = await readPainted(mockup)
       expect(painted.length, chapterId).toBeGreaterThan(15)
       expect(await readPainted(page), chapterId).toEqual(painted)

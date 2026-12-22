@@ -56,15 +56,15 @@ function FiguresCard({
       <Stack
         direction="horizontal"
         gap={4}
-        className="col-span-3 flex-row-reverse items-baseline justify-end border-b border-border pb-5"
+        className="col-span-3 items-baseline border-b border-border pb-5"
       >
-        <Stack as="dt">
-          <Text color="secondary">{lead.label}</Text>
-        </Stack>
         <Stack as="dd" className="m-0">
           <Text className="text-5xl leading-none font-extrabold tracking-figure">
             {lead.value}
           </Text>
+        </Stack>
+        <Stack as="dt">
+          <Text color="secondary">{lead.label}</Text>
         </Stack>
       </Stack>
       {rest.map((figure, figureIndex) => (

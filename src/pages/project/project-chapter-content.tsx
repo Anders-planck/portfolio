@@ -47,7 +47,7 @@ export function LimitsContent({
           <Stack
             as="li"
             key={`${toText(limit)}#${String(limitIndex)}`}
-            className="border-current/22 py-4 not-first:border-t"
+            className="border-rule-current py-4 not-first:border-t"
           >
             <Text
               size="lg"

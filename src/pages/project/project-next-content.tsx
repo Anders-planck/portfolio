@@ -35,20 +35,24 @@ export function NextContent({
           {toText(next.subtitle)}
         </Text>
       )}
-      <Stack direction="horizontal" gap={5} className="mt-8 items-center">
+      <Stack
+        direction="horizontal"
+        gap={5}
+        className={`mt-8 items-center ${CHAPTER_FADE_CLASSES}`}
+      >
         {next !== null && (
           <ChapterCall
             href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
             label={copy.openNext}
             cursorLabel={copy.cursorOpen}
-            isSnug
+            isInRow
           />
         )}
         <Link
           href={toPathnameInLocale(WORK_PATH, locale)}
           color="inherit"
           hasUnderline
-          className={`inline-flex min-h-11 items-center ${CHAPTER_FADE_CLASSES}`}
+          className="inline-flex min-h-11 items-center"
         >
           <Text weight="semibold">{copy.allWork}</Text>
         </Link>
@@ -63,14 +67,12 @@ export function NextContent({
             as="span"
             direction="horizontal"
             gap={2}
-            className="items-center"
+            className="items-center text-sm leading-normal"
           >
             <Text size="sm" color="inherit" aria-hidden="true">
               ←
             </Text>
-            <Text size="sm" color="inherit">
-              {copy.previous}
-            </Text>
+            {copy.previous}
             <Text size="sm" weight="bold" color="primary">
               {toText(previous.title)}
             </Text>

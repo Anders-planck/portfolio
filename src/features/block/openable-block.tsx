@@ -9,7 +9,8 @@ const LAYER_CLASSES =
 /**
  * A project page's Block and the layers it opens into, in the same box
  * (mockup ProgettoView): one fades out as the other fades in. The still
- * picture of the linear layout shows the Block.
+ * picture of the linear layout shows the Block alone: its layers stand in
+ * the architecture chapter there.
  */
 export function OpenableBlock({
   layers,
@@ -42,12 +43,14 @@ export function OpenableBlock({
       >
         {children}
       </Stack>
-      <Stack
-        aria-hidden="true"
-        className={`${LAYER_CLASSES} ${isShowingLayers ? '' : 'pointer-events-none opacity-0'}`}
-      >
-        <LayerStack layers={layers} {...driven} />
-      </Stack>
+      {driven !== undefined && (
+        <Stack
+          aria-hidden="true"
+          className={`${LAYER_CLASSES} ${isShowingLayers ? '' : 'pointer-events-none opacity-0'}`}
+        >
+          <LayerStack layers={layers} {...driven} />
+        </Stack>
+      )}
     </Stack>
   )
 }

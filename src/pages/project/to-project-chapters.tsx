@@ -2,6 +2,7 @@ import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import type { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import type { BlockFaces } from '../../features/block/block-face'
+import type { BlockLayers } from '../../features/block/layer-stack'
 import { toPageBlockPoses } from '../../features/block/to-page-block-poses'
 import type { Locale } from '../../shared/i18n/locale'
 import type { StageChapter } from '../../widgets/stage/stage-chapter'
@@ -35,16 +36,14 @@ export function toProjectChapters({
   copy,
   toText,
   closingFaces,
-  activeLayerIndex,
-  onPointLayer,
+  layers,
 }: {
   project: ReadyProject
   locale: Locale
   copy: ProjectPageCopy
   toText: ReturnType<typeof usePlainText>
   closingFaces: BlockFaces | undefined
-  activeLayerIndex: number | undefined
-  onPointLayer: (layerIndex: number | undefined) => void
+  layers: BlockLayers
 }): StageChapter[] {
   const [problem, architecture, ai, limits] = BLOCK_POSES.chapters
   if (!problem || !architecture || !ai || !limits) {
@@ -89,8 +88,9 @@ export function toProjectChapters({
       content: (
         <ArchitectureContent
           project={project}
-          activeIndex={activeLayerIndex}
-          onPoint={onPointLayer}
+          activeIndex={layers.activeIndex}
+          onPoint={layers.onPoint}
+          layers={layers}
         />
       ),
     },

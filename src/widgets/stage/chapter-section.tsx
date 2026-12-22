@@ -58,6 +58,10 @@ function toHeadingGapClass(chapter: StageChapter, isPage: boolean): string {
   return isPage ? 'mt-4' : 'mt-5'
 }
 
+function toEyebrowClasses(hasCentredColumn: boolean): string {
+  return hasCentredColumn ? 'block' : 'lg:relative lg:top-px lg:leading-6'
+}
+
 /** Where a chapter's text stands in the immersive layout. */
 function toColumnClasses(isPage: boolean, hasCentredColumn: boolean): string {
   if (hasCentredColumn) {
@@ -129,7 +133,7 @@ export function ChapterSection({
               type="code"
               size="sm"
               color="secondary"
-              className={`${hasCentredColumn ? 'block' : 'lg:relative lg:top-px lg:leading-6'} ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
+              className={`${toEyebrowClasses(hasCentredColumn)} ${FADE_CLASSES} ${isPage ? 'entrance-delay-200' : ''}`}
             >
               {chapter.eyebrowText ??
                 immersive.chapterEyebrow(

@@ -52,6 +52,9 @@ const SHORT_DISASSEMBLY_CLASSES =
  */
 const NARROW_CLOSING_CLASSES = 'immersive:narrow-stage:-translate-x-12'
 
+/** The opened layers reach wider than the Block: the same, a step less. */
+const NARROW_LAYERS_CLASSES = 'immersive:narrow-stage:-translate-x-8'
+
 /** How the stage as a whole moves aside for what the active chapter shows. */
 function toStageShiftClasses(
   arrangement: BlockArrangement,
@@ -59,6 +62,9 @@ function toStageShiftClasses(
 ): string {
   if (arrangement === 'disassemble') {
     return SHORT_DISASSEMBLY_CLASSES
+  }
+  if (arrangement === 'layers') {
+    return NARROW_LAYERS_CLASSES
   }
   return isPageClosing ? NARROW_CLOSING_CLASSES : ''
 }

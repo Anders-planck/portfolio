@@ -43,7 +43,7 @@ function AiShare({
         className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-subtle"
       >
         <Stack
-          width={`${String(share.ratio * 100)}%`}
+          width={`${String(Math.round(share.ratio * 100))}%`}
           className="h-full origin-left bg-accent-bg immersive:group-data-[active=true]:animate-grow"
         >
           {null}

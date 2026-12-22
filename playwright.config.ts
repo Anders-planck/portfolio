@@ -36,6 +36,9 @@ const e2eEnv = {
 const SEED_CONTENT_SPECS =
   /((lavori|note|nota)-(fidelity|details)|(tema|animazioni|mobile)-fidelity)\.spec\.ts/
 
+/** Specs that need the mockups' figures recorded for the automated sources. */
+const PROJECT_MOCKUP_SPECS = /project-(fidelity|computed|motion)\.spec\.ts/
+
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).
 export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   testDir: './e2e',
@@ -62,7 +65,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       // recorded for the automated sources.
       name: 'project-fidelity',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /(project-fidelity|zz-measure)\.spec\.ts/,
+      testMatch: PROJECT_MOCKUP_SPECS,
       dependencies: ['seed-content'],
     },
     {
@@ -95,7 +98,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'appearance.spec.ts',
         'site-settings.spec.ts',
         'cms-media.spec.ts',
-        'project-fidelity.spec.ts',
+        PROJECT_MOCKUP_SPECS,
         'test-readings-removal.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',

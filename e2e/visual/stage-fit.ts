@@ -28,18 +28,23 @@ export async function expectStageFits(page: Page) {
         )
         .locator('xpath=../..'),
       page.getByRole('group', { name: 'Capitolo' }),
-      page.getByText(/scorri per cambiare capitolo/),
+      page.getByText(/scorri per cambiare capitolo|Passa su uno strato/),
       findChapterIndex(page),
       page.locator('[data-stage-bar]'),
     ]
     await expectNoOverlap(page, around)
     // The Block's faces, as far as they reach once turned.
+    // And the layers of an opened Block, where they are the ones on screen.
     const faces = await findBlock(page)
-      .getByRole('button')
+      .locator('[role="button"], button, [data-testid="block-layer"] *')
       .evaluateAll((elements) =>
-        elements.map(
-          (element) => element.getBoundingClientRect().toJSON() as DOMRect,
-        ),
+        elements
+          .filter((element) =>
+            element.checkVisibility({ opacityProperty: true }),
+          )
+          .map(
+            (element) => element.getBoundingClientRect().toJSON() as DOMRect,
+          ),
       )
     for (const element of around) {
       const box = await element.boundingBox()

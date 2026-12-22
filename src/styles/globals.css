@@ -199,6 +199,11 @@
   --entrance-delay: calc(--value(integer) * var(--site-stagger-delay, 60ms));
 }
 
+/* The rule between a project's limits, in their own ink (ProgettoView). */
+@utility border-rule-current {
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
 /* A project page's column: the screen less its top and foot (ProgettoView). */
 @utility h-column {
   height: calc(100svh - 13.5rem);

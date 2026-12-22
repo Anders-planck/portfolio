@@ -1,8 +1,13 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
+import { test } from './cms-test'
 import { findBlock } from './immersive-stage.fixture'
-import { applyProjectDifferences, PROJECTS } from './project-mockup.fixture'
+import {
+  applyProjectDifferences,
+  rewriteMockupSource,
+} from './project-mockup.fixture'
 import { waitForStillness } from './stillness.fixture'
+import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
 import {
   openMovingMockupFrame,
@@ -14,14 +19,17 @@ import {
  * What a still picture hides, against the mockup `ProgettoView.dc.html`: the
  * entrances and their delays, where the Block is along the scroll and how a
  * drag turns it. The nine pages share the engine, so they are read on one
- * project: sdk, whose figures with no source are the last two, so that the
- * others arrive when the mockup's first two do.
+ * project: sdk.
  */
 const VIEWPORT = { width: 1440, height: 900 }
 test.use({ viewport: VIEWPORT })
 
 const toProgress = (chapterIndex: number) => (chapterIndex + 0.5) / 6
-const PROPS = { props: { slug: 'sdk' } }
+const PROPS = { props: { slug: 'sdk' }, rewrite: rewriteMockupSource }
+
+test.beforeAll(({ testSignInSecret }) => {
+  setTestReadings(testSignInSecret, true)
+})
 
 async function openProject(page: Page) {
   await page.goto('/lavori/sdk')
@@ -32,10 +40,6 @@ test('every part arrives as in the mockup, with its delay', async ({
   page,
   context,
 }) => {
-  const project = PROJECTS.find(({ slug }) => slug === 'sdk')
-  if (project === undefined) {
-    throw new Error('no differences for sdk')
-  }
   await openProject(page)
   const mockup = await context.newPage()
   for (let chapterIndex = 0; chapterIndex < 6; chapterIndex += 1) {
@@ -46,20 +50,13 @@ test('every part arrives as in the mockup, with its delay', async ({
       toProgress(chapterIndex),
       PROPS,
     )
-    await applyProjectDifferences(mockup, project, chapterIndex)
+    await applyProjectDifferences(mockup)
     const expected = await readEntrances(mockup)
     expect(expected.length).toBeGreaterThan(2)
     await expect
-      // The place and the previous project are resolution 6's.
-      .poll(
-        async () =>
-          (await readEntrances(page)).filter(
-            (line) => !/^(\d\/9 ·|Lavoroprecedente)/.test(line),
-          ),
-        {
-          message: `chapter ${String(chapterIndex)}`,
-        },
-      )
+      .poll(() => readEntrances(page), {
+        message: `chapter ${String(chapterIndex)}`,
+      })
       .toEqual(expected)
   }
 })

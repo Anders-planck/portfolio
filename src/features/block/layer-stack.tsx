@@ -82,6 +82,7 @@ export function LayerStack({
       {layers.items.map((layer, layerIndex) => (
         <Stack
           key={layer.key}
+          data-testid="block-layer"
           {...(setLayerElement !== undefined && {
             ref: setLayerElement(layerIndex),
           })}

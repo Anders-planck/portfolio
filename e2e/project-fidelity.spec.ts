@@ -58,3 +58,40 @@ for (const project of PROJECTS) {
     })
   }
 }
+
+/** The architecture chapter's place in the scroll. */
+const ARCHITECTURE_PROGRESS =
+  (CHAPTER_IDS.indexOf('architettura') + 0.5) / CHAPTER_IDS.length
+
+for (const project of PROJECTS) {
+  test(`${project.slug}'s second layer pointed at overlays its mockup`, async ({
+    page,
+    browser,
+  }) => {
+    await page.setViewportSize(VIEWPORT)
+    await page.goto(`/lavori/${project.slug}`)
+    await expect(findBlock(page)).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await scrollToProgress(page, ARCHITECTURE_PROGRESS)
+    const chapter = page.locator('#architettura')
+    await expect(chapter).toHaveAttribute('data-active', 'true')
+    // Not a real hover: the Block would lean toward the pointer.
+    const row = chapter.getByRole('listitem').nth(1)
+    await row.dispatchEvent('mouseover')
+    await expect(row).toHaveAttribute('data-active', 'true')
+    await expectToOverlayMockup({
+      page,
+      browser,
+      label: `${project.slug}-layer`,
+      mockup: {
+        name: 'ProgettoView',
+        progress: ARCHITECTURE_PROGRESS,
+        props: { slug: project.slug },
+        state: { layer: 1 },
+        rewrite: rewriteMockupSource,
+        prepare: applyProjectDifferences,
+      },
+      masks: [HEADER_MASK],
+    })
+  })
+}

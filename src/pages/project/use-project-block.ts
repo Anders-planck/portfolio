@@ -51,6 +51,16 @@ export function useProjectBlock(
     names.limits,
   ] as const
   const closingFaces = toClosingFaces(project, faceLabels, toText)
+  const layers = {
+    items: project.architecture.map((step, stepIndex) => ({
+      key: `${toText(step.title)}#${String(stepIndex)}`,
+      number: two(stepIndex + 1),
+      title: toText(step.title),
+      colorClasses: toStepTintClasses(project, stepIndex),
+    })),
+    activeIndex,
+    onPoint: setActiveIndex,
+  }
   const chapters = useMemo(
     () =>
       toProjectChapters({
@@ -59,10 +69,9 @@ export function useProjectBlock(
         copy,
         toText,
         closingFaces,
-        activeLayerIndex: activeIndex,
-        onPointLayer: setActiveIndex,
+        layers,
       }),
-    [project, locale, copy, toText, closingFaces, activeIndex],
+    [project, locale, copy, toText, closingFaces, layers],
   )
   return {
     chapters,
@@ -71,15 +80,6 @@ export function useProjectBlock(
       code: toFaceCodeFromTitle(toText(project.title)),
       colorToken: project.colorToken,
     }),
-    layers: {
-      items: project.architecture.map((step, stepIndex) => ({
-        key: `${toText(step.title)}#${String(stepIndex)}`,
-        number: two(stepIndex + 1),
-        title: toText(step.title),
-        colorClasses: toStepTintClasses(project, stepIndex),
-      })),
-      activeIndex,
-      onPoint: setActiveIndex,
-    },
+    layers,
   }
 }
