@@ -36,6 +36,7 @@ export const MESSAGES_IT: Messages = {
     title: 'Anteprima della home',
   },
   percorso: {
+    blockHint: 'Scorri: ogni tappa è una faccia del blocco.',
     title: 'Percorso',
     description:
       'Le tappe del mio percorso: studi, aziende e progetti, una tappa per ogni faccia del blocco.',

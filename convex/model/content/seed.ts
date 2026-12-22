@@ -42,8 +42,7 @@ export const SEED_PROFILE = {
       contactLabel: 'Scrivimi',
       languages: 'Francese madrelingua · italiano · inglese.',
       percorsoTitle: 'Da Ferrara,\nun passo alla volta.',
-      percorsoLead:
-        'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.',
+      percorsoLead: 'Aziende, lauree e i miei progetti fuori orario.',
       percorsoOpeningIndexLabel: 'Inizio',
       percorsoClosingIndexLabel: 'Competenze',
       stats: [

@@ -43,10 +43,10 @@ export async function writePercorsoMobileDifferences(mockup: Page, page: Page) {
   const bulletAt = (start: string) =>
     bullets.find((bullet) => bullet.includes(start))
   await applyCopyDifferences(mockup, [
-    // The published lead: it speaks of the Block, which phones do not show.
+    // ADR 0004: counts in words are figures with no source in Fonti.
     [
       'Due aziende, due lauree e i miei progetti fuori orario.',
-      'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.',
+      'Aziende, lauree e i miei progetti fuori orario.',
     ],
     ['Esperienza', 'Download/anno · SDK'],
     ['quasi 4 anni', readFigureLine(figures[0], '#')],

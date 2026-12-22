@@ -23,6 +23,9 @@ const OLD_STATS = [
 ]
 const OLD_LANGUAGES = 'Francese madrelingua · italiano · inglese'
 const OLD_TITLE = 'Da Ferrara, un passo alla volta.'
+/** It spoke of the Block: the immersive layout now adds that itself. */
+const OLD_LEAD =
+  'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.'
 
 /** The fields a step lacked, and the list the earlier seed gave it. */
 const STEPS = [
@@ -64,6 +67,9 @@ async function readProfileEdit(ctx: MutationCtx): Promise<DraftEdit | null> {
   const content = {
     ...(copy.percorsoTitle === OLD_TITLE && {
       percorsoTitle: seeded.percorsoTitle,
+    }),
+    ...(copy.percorsoLead === OLD_LEAD && {
+      percorsoLead: seeded.percorsoLead,
     }),
     ...(copy.languages === OLD_LANGUAGES && {
       languages: seeded.languages,

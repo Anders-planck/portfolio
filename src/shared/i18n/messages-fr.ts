@@ -36,6 +36,7 @@ export const MESSAGES_FR: Messages = {
     title: 'Aperçu de l’accueil',
   },
   percorso: {
+    blockHint: 'Faites défiler : chaque étape est une face du bloc.',
     title: 'Parcours',
     description:
       'Les étapes de mon parcours : études, entreprises et projets, une étape par face du bloc.',

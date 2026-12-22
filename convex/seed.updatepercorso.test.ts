@@ -36,12 +36,17 @@ const toItalian = (
     localeEdit: { locale: 'it', content },
   }) as DraftEdit
 
+/** The lead still spoke of the Block, which phones do not have. */
+const OLD_LEAD =
+  'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.'
+
 /** Percorso's documents as the earlier seed published them. */
 const OLD_EDITS = [
   toItalian('profile', 'main', {
     languages: 'Francese madrelingua · italiano · inglese',
     percorsoOpeningIndexLabel: '',
     percorsoClosingIndexLabel: '',
+    percorsoLead: OLD_LEAD,
     stats: OLD_STATS,
   }),
   toItalian('milestone', 'unife', { indexLabel: '', percorsoTitle: '' }),
@@ -95,6 +100,7 @@ test('brings an earlier Percorso up to the mockup, once', async () => {
       languages: 'Francese madrelingua · italiano · inglese.',
       percorsoOpeningIndexLabel: 'Inizio',
       percorsoClosingIndexLabel: 'Competenze',
+      percorsoLead: 'Aziende, lauree e i miei progetti fuori orario.',
       stats: [{}, { value: 'Unife' }, { value: 'FR · IT · EN' }, {}],
     })
     expect(await readItalian(ctx, 'milestone', 'unife')).toMatchObject({
@@ -109,7 +115,10 @@ test('brings an earlier Percorso up to the mockup, once', async () => {
 
 test('leaves what the owner rewrote', async () => {
   const convex = await setUp([
-    toItalian('profile', 'main', { languages: 'Tre lingue' }),
+    toItalian('profile', 'main', {
+      languages: 'Tre lingue',
+      percorsoLead: 'La mia storia.',
+    }),
     toItalian('milestone', 'unife', { indexLabel: 'Unife, studi' }),
     toItalian('milestone', 'madisoft', { bullets: ['Mio'] }),
   ])
@@ -119,6 +128,7 @@ test('leaves what the owner rewrote', async () => {
   await convex.run(async (ctx) => {
     expect(await readItalian(ctx, 'profile', 'main')).toMatchObject({
       languages: 'Tre lingue',
+      percorsoLead: 'La mia storia.',
     })
     expect(await readItalian(ctx, 'milestone', 'unife')).toMatchObject({
       indexLabel: 'Unife, studi',

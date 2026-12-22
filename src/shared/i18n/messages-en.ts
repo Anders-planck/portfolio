@@ -36,6 +36,7 @@ export const MESSAGES_EN: Messages = {
     title: 'Home preview',
   },
   percorso: {
+    blockHint: 'Scroll: each step is a face of the block.',
     title: 'Career path',
     description:
       'The steps of my career: studies, companies and projects, one step for each face of the block.',

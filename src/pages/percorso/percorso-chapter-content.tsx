@@ -10,6 +10,7 @@ import type {
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
+import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { WORK_PATH } from '../../widgets/site-shell/site-sections'
 import { ChapterCall } from '../../widgets/stage/chapter-call'
 import {
@@ -39,7 +40,14 @@ export function PercorsoOpeningContent({
           display="block"
           className={`mt-5 ${CHAPTER_FADE_CLASSES}`}
         >
-          {lead}
+          {lead} {/* In the lead's language, which may be the fallback one. */}
+          <Text
+            type="inherit"
+            color="inherit"
+            className="hidden immersive:inline"
+          >
+            {toMessagesFromLocale(percorso.shownLocale).percorso.blockHint}
+          </Text>
         </Text>
       )}
       {percorso.stats.length > 0 && (

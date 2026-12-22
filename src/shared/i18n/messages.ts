@@ -47,6 +47,8 @@ export interface Messages {
   }
   /** The head of Percorso and its empty state; the rest is in its route chunk (ADR 0013). */
   percorso: {
+    /** After the lead, only where the Block turns (immersive layout). */
+    blockHint: string
     title: string
     description: string
     /** Shown while the Profile or every step is not published. */

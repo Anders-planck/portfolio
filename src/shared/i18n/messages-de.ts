@@ -36,6 +36,7 @@ export const MESSAGES_DE: Messages = {
     title: 'Vorschau der Startseite',
   },
   percorso: {
+    blockHint: 'Scrolle: Jede Etappe ist eine Seite des Blocks.',
     title: 'Werdegang',
     description:
       'Die Stationen meines Werdegangs: Studium, Unternehmen und Projekte, eine Station pro Seite des Blocks.',
