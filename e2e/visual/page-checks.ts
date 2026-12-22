@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
+import { waitForStillness } from '../stillness.fixture'
+
 /** The computed values of one element, read the same way on both pages. */
 export function readStyles(element: Locator, properties: string[]) {
   return element.evaluate(
@@ -39,6 +41,20 @@ async function readEdges(element: Locator): Promise<Edges> {
   const { x: left, y: top, width, height } = box
   return { left, top, right: left + width, bottom: top + height }
 }
+
+export async function readCentre(element: Locator) {
+  const { left, top, right, bottom } = await readEdges(element)
+  return { left: (left + right) / 2, top: (top + bottom) / 2 }
+}
+
+export async function hover(page: Page, element: Locator) {
+  const centre = await readCentre(element)
+  await page.mouse.move(centre.left, centre.top)
+  await waitForStillness(page)
+}
+
+/** The properties of the cursor ring the details specs compare. */
+export const RING = ['width', 'height', 'background-color', 'border-top-color']
 
 /** The text properties the details specs compare. */
 export const TYPE_PROPERTIES = [

@@ -36,11 +36,22 @@ export async function applyCopyDifferences(
 }
 
 /**
- * PLAN resolution 11: one line-height, the theme's, where the mockups of
- * Percorso and the project page set 1.55.
+ * PLAN resolution 11: one line-height, the theme's, on the root the mockup
+ * sets another on (1.55, or 1.65 on Nota).
  */
 export async function applyThemeLineHeight(mockup: Page) {
-  await mockup.locator('[style*="line-height: 1.55"]').evaluate((root) => {
-    root.style.lineHeight = '1.5'
-  })
+  await mockup
+    .locator('[style*="line-height: 1.55"], .has-cursor')
+    .evaluate((root) => {
+      root.style.lineHeight = '1.5'
+    })
 }
+
+/** Resolutions 3 and 12: the chapter control counts from 00, the opening. */
+export const toDialDifference = (
+  index: number,
+  name: string,
+): CopyDifference => [
+  `0${String(index + 1)} / 06 · ${name}`,
+  `0${String(index)} / 05 · ${name}`,
+]

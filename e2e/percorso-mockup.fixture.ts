@@ -1,6 +1,9 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
-import type { CopyDifference } from './visual/mockup-differences'
+import {
+  type CopyDifference,
+  toDialDifference,
+} from './visual/mockup-differences'
 
 /**
  * Percorso's chapters (mockup `Percorso.dc.html`) and every difference of
@@ -14,25 +17,25 @@ const readTexts = (page: Page, selector: string) =>
 const toOneLine = (text: string | undefined) =>
   (text ?? '').replaceAll('\n', '')
 
-/** Resolutions 3 and 12: the control counts from 00, the opening. */
-const toDialDifference = (index: number, name: string): CopyDifference => [
-  `0${String(index + 1)} / 06 · ${name}`,
-  `0${String(index)} / 05 · ${name}`,
-]
-
 /** The text after a bullet's dash. */
 const toBulletText = (item: string | undefined) =>
   toOneLine(item).replace(/^—\s*/, '')
 
-async function readBullets(page: Page) {
-  return (await readTexts(page, 'li')).map(toBulletText)
+/**
+ * The page's text, which must read `expected`, where `#` stands for a
+ * metric's reading: a number, or "n/d" with no reading yet.
+ */
+function readFigureText(text: string | undefined, expected: string) {
+  const actual = toBulletText(text)
+  expect(actual.replace(/\d[\d.]*|n\/d/g, '#')).toBe(expected)
+  return actual
 }
 
 interface PercorsoChapter {
   id: string
   /** Its name in the chapter index and the control. */
   name: string
-  differences: (page: Page) => Promise<CopyDifference[]>
+  differences: (page: Page, mockup: Page) => Promise<CopyDifference[]>
 }
 
 const CHAPTERS: readonly PercorsoChapter[] = [
@@ -50,45 +53,58 @@ const CHAPTERS: readonly PercorsoChapter[] = [
         // ADR 0004 and resolution 17: the figures are metrics. "quasi 4
         // anni", "2", "3" and "9" have no source in Fonti.
         ['Esperienza', 'Download/anno · SDK'],
-        ['quasi 4 anni', toOneLine(first)],
+        ['quasi 4 anni', readFigureText(first, '#')],
         ['2 · Unife', 'Unife'],
         ['3', 'FR · IT · EN'],
         ['Progetti', 'Download/anno · expo-mutual-tls'],
-        ['9', toOneLine(last)],
+        ['9', readFigureText(last, '#')],
       ]
     },
   },
   {
     id: 'madisoft',
     name: 'Madisoft',
-    differences: async (page) => [
-      // PLAN, seed content: Madisoft is reserved, no product or domain words.
-      [
-        'Responsabile del frontend di un gestionale per le scuole.',
-        'Responsabile del frontend.',
-      ],
-      // ADR 0004: Fonti's figure; the first request's number has no source.
-      [
-        '270 PR mergiati, il primo è il PR n. 1 del repo',
-        (await readBullets(page))[0] ?? '',
-      ],
-      // ADR 0004: a version number is a figure.
-      ['React 19', 'React'],
-    ],
+    differences: async (page, mockup) => {
+      const [requests] = await readTexts(page, 'li')
+      // Read by its place: its words name the employer's domain.
+      const note = await mockup
+        .locator('h2:text-is("Software Engineer · Madisoft") + p')
+        .innerText()
+      return [
+        // PLAN, seed content: Madisoft is reserved, no product or domain.
+        [note, 'Responsabile del frontend.'],
+        // ADR 0004: Fonti's figure; the first request's number has no source.
+        [
+          '270 PR mergiati, il primo è il PR n. 1 del repo',
+          readFigureText(requests, '# PR mergiati'),
+        ],
+        // ADR 0004: a version number is a figure.
+        ['React 19', 'React'],
+      ]
+    },
   },
   {
     id: 'a-cube',
     name: 'A-Cube',
     differences: async (page) => {
-      const [sdk, expo] = await readBullets(page)
+      const [sdk, expo] = await readTexts(page, 'li')
       return [
         // ADR 0004: "sei" has no source.
         [
           'I primi sei mesi in parallelo alla triennale.',
           'I primi mesi in parallelo alla triennale.',
         ],
-        ['SDK e-receipts: 157/157 commit, 8.489 download/anno', sdk ?? ''],
-        ['expo-mutual-tls: Swift e Kotlin, 2.150 download/anno', expo ?? ''],
+        [
+          'SDK e-receipts: 157/157 commit, 8.489 download/anno',
+          readFigureText(sdk, 'SDK e-receipts: # commit, # download/anno'),
+        ],
+        [
+          'expo-mutual-tls: Swift e Kotlin, 2.150 download/anno',
+          readFigureText(
+            expo,
+            'expo-mutual-tls: Swift e Kotlin, # download/anno',
+          ),
+        ],
       ]
     },
   },
@@ -96,12 +112,18 @@ const CHAPTERS: readonly PercorsoChapter[] = [
   {
     id: 'progetti-miei',
     name: 'Progetti miei',
-    differences: async (page) => [
-      [
-        'LECO: piattaforma learning, 1.072 commit, Sentry in produzione',
-        (await readBullets(page))[0] ?? '',
-      ],
-    ],
+    differences: async (page) => {
+      const [leco] = await readTexts(page, 'li')
+      return [
+        [
+          'LECO: piattaforma learning, 1.072 commit, Sentry in produzione',
+          readFigureText(
+            leco,
+            'LECO: piattaforma learning, # commit, Sentry in produzione',
+          ),
+        ],
+      ]
+    },
   },
   {
     id: 'competenze',
@@ -113,8 +135,8 @@ const CHAPTERS: readonly PercorsoChapter[] = [
 export const PERCORSO_CHAPTERS: readonly PercorsoChapter[] = CHAPTERS.map(
   (chapter, index) => ({
     ...chapter,
-    differences: async (page) => [
-      ...(await chapter.differences(page)),
+    differences: async (page, mockup) => [
+      ...(await chapter.differences(page, mockup)),
       toDialDifference(index, chapter.name),
     ],
   }),

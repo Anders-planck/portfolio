@@ -1,9 +1,8 @@
-import { execFileSync } from 'node:child_process'
-
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
 import { createUniqueWord } from './unique-word.fixture'
 
@@ -16,12 +15,7 @@ const LAYOUTS = [
   { name: 'phone', viewport: { width: 375, height: 812 } },
 ] as const
 
-test.beforeAll(() => {
-  // The seed note is the mockup's published note; publishing it is idempotent.
-  execFileSync('bunx', ['convex', 'run', 'seed:publishSeedNote'], {
-    stdio: 'pipe',
-  })
-})
+test.beforeAll(publishSeedNote)
 
 async function expectNoAxeViolations(page: Page) {
   // A row or a title still fading in would read as low contrast.

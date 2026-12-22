@@ -7,7 +7,7 @@ import {
 } from '../immersive-stage.fixture'
 import { waitForStillness } from '../stillness.fixture'
 import { scrollToProgress } from './home-frame'
-import { expectNoOverlap } from './page-checks'
+import { expectNoOverlap, overlaps } from './page-checks'
 
 /**
  * A page's Stage fits its screen, chapter by chapter: the column, the control,
@@ -46,10 +46,12 @@ export async function expectStageFits(page: Page) {
       const isCovered = faces.some(
         (face) =>
           box !== null &&
-          face.left < box.x + box.width &&
-          face.right > box.x &&
-          face.top < box.y + box.height &&
-          face.bottom > box.y,
+          overlaps(face, {
+            left: box.x,
+            top: box.y,
+            right: box.x + box.width,
+            bottom: box.y + box.height,
+          }),
       )
       expect(isCovered, `chapter ${String(chapterIndex)}`).toBe(false)
     }

@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process'
-
 import { expect, type Page, test } from '@playwright/test'
 
+import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
+import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
 import {
   expectNoOverlap,
@@ -23,11 +23,7 @@ const ENTRY = [
   'font-weight',
 ]
 
-test.beforeAll(() => {
-  execFileSync('bunx', ['convex', 'run', 'seed:publishSeedNote'], {
-    stdio: 'pipe',
-  })
-})
+test.beforeAll(publishSeedNote)
 
 async function openNote(page: Page) {
   await page.setViewportSize(VIEWPORT)
@@ -41,13 +37,9 @@ async function openBoth(page: Page) {
   const mockup = await page.context().newPage()
   await mockup.setViewportSize(VIEWPORT)
   await openMockupFrame(mockup, 'Nota', 0)
-  // The one line height the site has (resolution 11), and the entry the
-  // mockup's script marks at the top.
+  await applyThemeLineHeight(mockup)
+  // The entry the mockup's script marks at the top.
   await mockup.evaluate(() => {
-    const root = document.querySelector<HTMLElement>('.has-cursor')
-    if (root !== null) {
-      root.style.lineHeight = '1.5'
-    }
     document.querySelector('[data-toc]')?.setAttribute('data-active', 'true')
   })
   return mockup

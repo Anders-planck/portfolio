@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 import { findBlock } from './immersive-stage.fixture'
 import { readLiveCopy, scrollToProgress, syncCopy } from './visual/home-frame'
 import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
-import { expectFramesToOverlay } from './visual/page-fidelity'
+import { expectFramesToOverlay, VIEWPORT } from './visual/page-fidelity'
 import type { MaskedArea } from './visual/pixel-diff'
 
 /**
@@ -22,8 +22,6 @@ import type { MaskedArea } from './visual/pixel-diff'
  * - The header's "Lavori" emphasis (the mockup highlights it on Home), the
  *   language pill and the CV button (not in the mockup) are masked.
  */
-const VIEWPORT = { width: 1440, height: 900 }
-
 /**
  * Linux only (CI): its rasteriser sets the logo and the header counter a
  * hair differently from the mockup's (0.07% of the frame, nothing else).

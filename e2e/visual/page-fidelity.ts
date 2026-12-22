@@ -13,6 +13,14 @@ import { waitForEntrances } from '../stillness.fixture'
 import { FREEZE_MOTION_CSS, openMockupFrame } from './mockup-page'
 import { diffScreenshots, type MaskedArea } from './pixel-diff'
 
+export const VIEWPORT = { width: 1440, height: 900 }
+
+/**
+ * The header is the shared one, not the mockup's of the page (resolution 1);
+ * its own specs check it (site-shell, header).
+ */
+export const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
+
 /**
  * A page against its mockup, pixel by pixel: the noise floor is the mockup
  * against a second render of itself, and the page may sit this far above it.

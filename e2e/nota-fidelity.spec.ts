@@ -1,24 +1,16 @@
-import { execFileSync } from 'node:child_process'
-
 import { expect, type Page, test } from '@playwright/test'
 
+import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
+import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame } from './visual/mockup-page'
-import { expectToOverlayMockup } from './visual/page-fidelity'
+import {
+  expectToOverlayMockup,
+  HEADER_MASK,
+  VIEWPORT,
+} from './visual/page-fidelity'
 
-const VIEWPORT = { width: 1440, height: 900 }
-
-/**
- * The header is the shared one, not this mockup's (resolution 1), and it
- * stays on screen; its own specs check it.
- */
-const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
-
-test.beforeAll(() => {
-  execFileSync('bunx', ['convex', 'run', 'seed:publishSeedNote'], {
-    stdio: 'pipe',
-  })
-})
+test.beforeAll(publishSeedNote)
 
 /** Scrolls so that a heading sits 100px from the top; `null` stays there. */
 function scrollToHeading(page: Page, name: string | null) {
@@ -65,6 +57,7 @@ function writeNoteDifferences(
   scrolled: number,
 ) {
   return async (mockup: Page) => {
+    await applyThemeLineHeight(mockup)
     await mockup.evaluate(
       ({ date, time, read, header, entry }) => {
         const one = (selector: string) => {
@@ -74,7 +67,6 @@ function writeNoteDifferences(
           }
           return found
         }
-        one('.has-cursor').style.lineHeight = '1.5'
         // Under the header that stays, the contents column stops below it.
         one('nav.toc').style.top = `${String(header)}px`
         one('article footer').remove()

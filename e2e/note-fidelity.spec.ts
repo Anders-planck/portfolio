@@ -1,24 +1,16 @@
-import { execFileSync } from 'node:child_process'
-
 import { expect, type Page, test } from '@playwright/test'
 
+import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
+import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame } from './visual/mockup-page'
-import { expectToOverlayMockup } from './visual/page-fidelity'
+import {
+  expectToOverlayMockup,
+  HEADER_MASK,
+  VIEWPORT,
+} from './visual/page-fidelity'
 
-const VIEWPORT = { width: 1440, height: 900 }
-
-/**
- * The header is the shared one, not this mockup's (resolution 1); its own
- * specs check it.
- */
-const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
-
-test.beforeAll(() => {
-  execFileSync('bunx', ['convex', 'run', 'seed:publishSeedNote'], {
-    stdio: 'pipe',
-  })
-})
+test.beforeAll(publishSeedNote)
 
 /** What the page reads from data rather than from the mockup. */
 async function readLiveFacts(page: Page) {
@@ -38,8 +30,9 @@ function writeNoteDifferences(
   facts: { date: string; meta: string },
   isFiltered: boolean,
 ) {
-  return (mockup: Page) =>
-    mockup.evaluate(
+  return async (mockup: Page) => {
+    await applyThemeLineHeight(mockup)
+    await mockup.evaluate(
       ({ date, meta, filtered }) => {
         const one = (selector: string) => {
           const found = document.querySelector<HTMLElement>(selector)
@@ -48,7 +41,6 @@ function writeNoteDifferences(
           }
           return found
         }
-        one('.has-cursor').style.lineHeight = '1.5'
         document
           .querySelectorAll(
             'ol > li ~ li, ol + p, a[href="#rss"], [role="group"] button:nth-child(n + 3)',
@@ -70,6 +62,7 @@ function writeNoteDifferences(
       },
       { date: facts.date, meta: facts.meta, filtered: isFiltered },
     )
+  }
 }
 
 /** The site footer stays (decided); the mockup draws none. */

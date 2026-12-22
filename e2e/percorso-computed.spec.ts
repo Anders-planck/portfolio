@@ -32,7 +32,7 @@ test('every fill, edge, radius and line of text is the mockup’s, chapter by ch
     await mockup.setViewportSize(VIEWPORT)
     await openMockupFrame(mockup, 'Percorso', progress)
     await applyThemeLineHeight(mockup)
-    await applyCopyDifferences(mockup, await chapter.differences(page))
+    await applyCopyDifferences(mockup, await chapter.differences(page, mockup))
     const painted = await readPainted(mockup)
     // The control, the hint, the index and the bar alone are more than this.
     expect(painted.length, chapter.id).toBeGreaterThan(15)

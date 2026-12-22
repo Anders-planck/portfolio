@@ -4,6 +4,7 @@ import {
   applyCopyDifferences,
   applyThemeLineHeight,
   type CopyDifference,
+  toDialDifference,
 } from './visual/mockup-differences'
 
 /**
@@ -37,18 +38,19 @@ const CHAPTER_NAMES = [
 
 interface ProjectDifferences {
   slug: string
-  /** The mockup's title, where ours is another. */
-  title?: readonly [string, string]
-  /** The next project's title, where ours is another. */
-  next?: readonly [string, string]
+  /** Our title, where the mockup's is another. */
+  title?: string
+  /** The next project's title, where the mockup's is another. */
+  next?: string
   /** The labels of the stat tiles with no source. */
   tiles: readonly string[]
   /** Other strings, by chapter. */
   copy: Partial<Record<number, readonly CopyDifference[]>>
 }
 
-const MADISOFT_TITLE = ['Gestionale per le scuole', 'Madisoft'] as const
-const QR_TITLE = ['Ordini da QR', 'Ordini da QR per una pizzeria'] as const
+// The mockup's own titles are read from it: one names the employer's domain.
+const MADISOFT_TITLE = 'Madisoft'
+const QR_TITLE = 'Ordini da QR per una pizzeria'
 
 export const PROJECTS: readonly ProjectDifferences[] = [
   {
@@ -312,18 +314,16 @@ export async function applyProjectDifferences(
   }
   const code = (title: string) => (title.split(' ')[0] ?? '').toUpperCase()
   if (project.title !== undefined) {
-    const [drawn, ours] = project.title
-    await replaceEvery(mockup, [drawn, ours])
-    await replaceEvery(mockup, [code(drawn), code(ours)])
+    const drawn = await mockup.locator('h1').innerText()
+    await replaceEvery(mockup, [drawn, project.title])
+    await replaceEvery(mockup, [code(drawn), code(project.title)])
   }
   if (chapterIndex === 5 && project.next !== undefined) {
-    await replaceEvery(mockup, project.next)
+    const drawn = await mockup.locator('h2').last().innerText()
+    await replaceEvery(mockup, [drawn, project.next])
   }
   await applyCopyDifferences(mockup, [
     ...(project.copy[chapterIndex] ?? []),
-    [
-      `0${String(chapterIndex + 1)} / 06 · ${CHAPTER_NAMES[chapterIndex] ?? ''}`,
-      `0${String(chapterIndex)} / 05 · ${CHAPTER_NAMES[chapterIndex] ?? ''}`,
-    ],
+    toDialDifference(chapterIndex, CHAPTER_NAMES[chapterIndex] ?? ''),
   ])
 }

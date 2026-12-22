@@ -1,21 +1,16 @@
 import { expect, test } from '@playwright/test'
 
 import {
-  LAVORI_DIFFERENCES,
   openLavori,
   scrollGalleryTo,
   writeLavoriDifferences,
 } from './visual/lavori-page'
 import { openMockupFrame } from './visual/mockup-page'
-import { expectToOverlayMockup } from './visual/page-fidelity'
-
-const VIEWPORT = { width: 1440, height: 900 }
-
-/**
- * The header is the shared one, not this mockup's (resolution 1); its own
- * specs check it (site-shell, header).
- */
-const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
+import {
+  expectToOverlayMockup,
+  HEADER_MASK,
+  VIEWPORT,
+} from './visual/page-fidelity'
 
 const STATES = [
   { name: 'start', progress: 0, filter: 'all', chip: undefined },
@@ -66,14 +61,14 @@ test('Lavori says the mockup’s words, but for the listed differences', async (
   await openLavori(page)
   const mockup = await context.newPage()
   await openMockupFrame(mockup, 'Lavori', 0)
+  await writeLavoriDifferences(mockup)
   const words = (texts: string[]) => texts.join('\n').split(/\n+/)
   const drawn = await mockup.locator('a.slab').evaluateAll((slabs) =>
-    slabs.map((slab) => ({
-      slug: slab.getAttribute('href')?.slice('p-'.length, -'.dc.html'.length),
-      texts: Array.from(slab.querySelectorAll('span, strong'))
+    slabs.map((slab) =>
+      Array.from(slab.querySelectorAll('span, strong'))
         .filter((element) => element.childElementCount === 0)
         .map((element) => element.textContent),
-    })),
+    ),
   )
   const live = await page
     .getByRole('main')
@@ -89,11 +84,7 @@ test('Lavori says the mockup’s words, but for the listed differences', async (
           .map((element) => element.textContent),
       ),
     )
-  expect(live).toEqual(
-    drawn.map(({ slug = '', texts }) =>
-      texts.map((text) => LAVORI_DIFFERENCES[slug]?.[text] ?? text),
-    ),
-  )
+  expect(live).toEqual(drawn)
   // Outside the slabs: title, count, filters.
   const headerWords = [
     'Lavori',

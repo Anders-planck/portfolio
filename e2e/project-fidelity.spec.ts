@@ -8,14 +8,12 @@ import {
   PROJECTS,
 } from './project-mockup.fixture'
 import { scrollToProgress } from './visual/home-frame'
-import { expectToOverlayMockup } from './visual/page-fidelity'
+import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 
 /**
  * Every project page against its mockup, chapter by chapter, at 1440×900
  * (`project-mockup.fixture.ts` lists the differences).
  */
-const VIEWPORT = { width: 1440, height: 900 }
-
 /**
  * The header is the site's one header, not this mockup's (resolution 1), with
  * the breadcrumb under it; `site-shell.spec.ts` covers the header and

@@ -38,11 +38,8 @@ export async function scrollGalleryTo(page: Page, progress: number) {
  * been read on the local backend; Madisoft's manual count replaces the
  * mockup's, and its coverage has no Metric. Kinds: one per project (resolution 12).
  */
-export const LAVORI_DIFFERENCES: Record<string, Record<string, string>> = {
-  madisoft: {
-    'Gestionale per le scuole': 'Madisoft',
-    '270 PR · copertura 95,6%': '282 PR',
-  },
+const LAVORI_DIFFERENCES: Record<string, Record<string, string>> = {
+  madisoft: { '270 PR · copertura 95,6%': '282 PR' },
   sdk: { '8.489 download/anno': 'n/d download/anno' },
   expo: { '2.150 download · 31/31': 'n/d download · n/d' },
   pizzeria: {
@@ -77,10 +74,15 @@ export async function writeLavoriDifferences(mockup: Page) {
         replaceIn(slab, words)
       }
     }
-    // The foot names the middle slab.
+    // Madisoft's title names the employer's domain: replaced by its place,
+    // on the slab and on the foot, which names the middle slab.
+    const title = document.querySelector('a[href="p-madisoft.dc.html"] strong')
     const foot = document.querySelector('[aria-live="polite"] strong')
-    if (foot !== null) {
-      replaceIn(foot, differences.madisoft ?? {})
+    if (title !== null) {
+      if (foot?.textContent === title.textContent) {
+        foot.textContent = 'Madisoft'
+      }
+      title.textContent = 'Madisoft'
     }
   }, LAVORI_DIFFERENCES)
 }

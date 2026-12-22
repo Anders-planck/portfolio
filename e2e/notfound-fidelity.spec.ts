@@ -3,9 +3,12 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 import { waitForEntrances } from './stillness.fixture'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
 import { expectNoOverlap, readStyles } from './visual/page-checks'
-import { expectToOverlayMockup } from './visual/page-fidelity'
+import {
+  expectToOverlayMockup,
+  HEADER_MASK,
+  VIEWPORT,
+} from './visual/page-fidelity'
 
-const VIEWPORT = { width: 1440, height: 900 }
 const PATH = '/questa-pagina-non-esiste'
 
 /**
@@ -15,9 +18,6 @@ const PATH = '/questa-pagina-non-esiste'
 const CORNER_MASKS = [0, 240].flatMap((left) =>
   [0, 231].map((top) => ({ left, top, width: 17, height: 17 })),
 )
-
-/** The header is the shared one, not this mockup's (resolution 1). */
-const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
 
 test('404 overlays its mockup', async ({ page, browser }) => {
   await page.setViewportSize(VIEWPORT)

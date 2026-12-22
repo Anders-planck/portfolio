@@ -5,7 +5,7 @@ import { waitForStillness } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 import { openMovingMockupFrame } from './visual/mockup-motion'
 import { openMockupFrame } from './visual/mockup-page'
-import { readStyles } from './visual/page-checks'
+import { hover, readCentre, readStyles, RING } from './visual/page-checks'
 import { expectStackedChapters, expectStageFits } from './visual/stage-fit'
 
 /**
@@ -22,22 +22,6 @@ async function openPercorso(page: Page, viewport = VIEWPORT) {
   await page.goto('/percorso')
   await expect(findBlock(page)).toBeVisible()
 }
-
-async function readCentre(element: Locator) {
-  const box = await element.boundingBox()
-  if (box === null) {
-    throw new Error('the element is not on screen')
-  }
-  return { left: box.x + box.width / 2, top: box.y + box.height / 2 }
-}
-
-async function hover(page: Page, element: Locator) {
-  const centre = await readCentre(element)
-  await page.mouse.move(centre.left, centre.top)
-  await waitForStillness(page)
-}
-
-const RING = ['width', 'height', 'background-color', 'border-top-color']
 
 test('the ring grows over each target as in the mockup', async ({
   page,

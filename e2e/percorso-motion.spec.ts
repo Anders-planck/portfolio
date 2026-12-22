@@ -36,7 +36,10 @@ test('every part arrives as in the mockup, with its delay', async ({
     await scrollToProgress(page, toProgress(chapterIndex))
     await openMovingMockupFrame(mockup, 'Percorso', toProgress(chapterIndex))
     const chapter = PERCORSO_CHAPTERS[chapterIndex]
-    await applyCopyDifferences(mockup, (await chapter?.differences(page)) ?? [])
+    await applyCopyDifferences(
+      mockup,
+      (await chapter?.differences(page, mockup)) ?? [],
+    )
     const expected = await readEntrances(mockup)
     expect(expected.length).toBeGreaterThan(3)
     await expect

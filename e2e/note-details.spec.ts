@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process'
-
 import { expect, type Page, test } from '@playwright/test'
 
+import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
+import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
 import {
   expectNoOverlap,
@@ -19,11 +19,7 @@ const ENTRANCE = [
   'animation-timing-function',
 ]
 
-test.beforeAll(() => {
-  execFileSync('bunx', ['convex', 'run', 'seed:publishSeedNote'], {
-    stdio: 'pipe',
-  })
-})
+test.beforeAll(publishSeedNote)
 
 /** The live page and the mockup at the same size, both at rest. */
 async function openBoth(page: Page) {
@@ -33,13 +29,7 @@ async function openBoth(page: Page) {
   const mockup = await page.context().newPage()
   await mockup.setViewportSize(VIEWPORT)
   await openMockupFrame(mockup, 'Note', 0)
-  // The one line height the site has (resolution 11).
-  await mockup.evaluate(() => {
-    const root = document.querySelector<HTMLElement>('.has-cursor')
-    if (root !== null) {
-      root.style.lineHeight = '1.5'
-    }
-  })
+  await applyThemeLineHeight(mockup)
   return mockup
 }
 
