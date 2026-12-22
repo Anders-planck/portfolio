@@ -1,37 +1,51 @@
 import { toPlainTextFromRenderedText } from '../../entities/metric/to-plain-text-from-rendered-text'
-import { PROJECT_KINDS } from '../../entities/project/project-options'
 import type {
   ProjectCard,
   ProjectKind,
 } from '../../entities/project/project-query-options'
 import type { SlabGalleryItem } from './slab-gallery'
 
-/** The kinds the shown projects have, in filter order. */
-export function toKindsPresent(cards: readonly ProjectCard[]): ProjectKind[] {
-  return PROJECT_KINDS.filter((kind) =>
-    cards.some((card) => card.kind === kind),
+/** The filters of mockup Lavori, in their order. */
+export const FILTER_GROUPS = ['work', 'open-source', 'personal', 'dev'] as const
+export type FilterGroup = (typeof FILTER_GROUPS)[number]
+
+/** A project still being made is "in sviluppo"; otherwise its kind decides. */
+function toFilterGroup({ kind, stage }: ProjectCard): FilterGroup {
+  if (stage !== 'production') {
+    return 'dev'
+  }
+  if (kind === 'open-source') {
+    return 'open-source'
+  }
+  return kind === 'work' || kind === 'client' ? 'work' : 'personal'
+}
+
+/** The groups the shown projects fall in, in filter order. */
+export function toGroupsPresent(cards: readonly ProjectCard[]): FilterGroup[] {
+  return FILTER_GROUPS.filter((group) =>
+    cards.some((card) => toFilterGroup(card) === group),
   )
 }
 
 /**
- * The slabs of the gallery for a kind filter (`'all'` shows every project):
+ * The slabs of the gallery for a filter (`'all'` shows every project):
  * the cards keep their project order, their copy as the reader's text.
  */
 export function toSlabGalleryItems({
   cards,
-  kind,
+  group,
   kindLabels,
   toHref,
   unavailableLabel,
 }: {
   cards: readonly ProjectCard[]
-  kind: ProjectKind | 'all'
+  group: FilterGroup | 'all'
   kindLabels: Record<ProjectKind, string>
   toHref: (key: string) => string
   unavailableLabel: string
 }): SlabGalleryItem[] {
   return cards
-    .filter((card) => kind === 'all' || card.kind === kind)
+    .filter((card) => group === 'all' || toFilterGroup(card) === group)
     .map((card) => ({
       key: card.key,
       href: toHref(card.key),

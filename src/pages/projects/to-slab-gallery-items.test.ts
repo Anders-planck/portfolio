@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import type { ProjectCard } from '../../entities/project/project-query-options'
-import { toKindsPresent, toSlabGalleryItems } from './to-slab-gallery-items'
+import { toGroupsPresent, toSlabGalleryItems } from './to-slab-gallery-items'
 
 function toText(text: string) {
   return [{ kind: 'text' as const, text }]
@@ -35,10 +35,10 @@ const CARDS = [
   createCard('comanda', 'open-source'),
 ]
 
-function toItems(kind: Parameters<typeof toSlabGalleryItems>[0]['kind']) {
+function toItems(group: Parameters<typeof toSlabGalleryItems>[0]['group']) {
   return toSlabGalleryItems({
     cards: CARDS,
-    kind,
+    group,
     kindLabels: KIND_LABELS,
     toHref: (key) => `/lavori/${key}`,
     unavailableLabel: 'dato non disponibile',
@@ -66,14 +66,20 @@ test('all shows every project in project order, with its address and copy', () =
   })
 })
 
-test('a kind shows only its projects, still in project order', () => {
+test('a filter shows only its projects, still in project order', () => {
   expect(toItems('open-source').map((item) => item.key)).toEqual([
     'sdk',
     'comanda',
   ])
-  expect(toItems('prototype')).toEqual([])
+  expect(toItems('dev')).toEqual([])
 })
 
-test('the filter lists the kinds the projects have, in its own order', () => {
-  expect(toKindsPresent(CARDS)).toEqual(['work', 'open-source', 'personal'])
+test('the filter lists the groups the projects have, in its own order', () => {
+  expect(toGroupsPresent(CARDS)).toEqual(['work', 'open-source', 'personal'])
+  expect(
+    toGroupsPresent([
+      { ...createCard('bussola', 'personal'), stage: 'design' },
+      createCard('pizzeria', 'client'),
+    ]),
+  ).toEqual(['work', 'dev'])
 })

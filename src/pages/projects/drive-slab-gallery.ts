@@ -9,6 +9,28 @@ export interface SlabGalleryElements {
   section: HTMLElement
   /** The slabs, in order. */
   slabs: readonly HTMLElement[]
+  /** The fill of the bar at the foot, if there is one. */
+  bar?: HTMLElement | null
+}
+
+/** How far the row leans at the window's edges (mockup Lavori). */
+const TILT_X_DEG = 5
+const TILT_Y_DEG = 8
+
+/** Leans the row of slabs toward a mouse pointer. */
+function followPointer(row: HTMLElement) {
+  const tilt = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') {
+      const across = (event.clientX / window.innerWidth) * 2 - 1
+      const down = (event.clientY / window.innerHeight) * 2 - 1
+      row.style.transform = `rotateX(${(-down * TILT_X_DEG).toFixed(2)}deg) rotateY(${(across * TILT_Y_DEG).toFixed(2)}deg)`
+    }
+  }
+  window.addEventListener('pointermove', tilt, { passive: true })
+  return () => {
+    window.removeEventListener('pointermove', tilt)
+    row.style.removeProperty('transform')
+  }
 }
 
 export interface SlabGalleryDrive {
@@ -34,26 +56,32 @@ function readScrollProgress(section: HTMLElement): number {
  * frame.
  */
 export function driveSlabGallery(
-  { section, slabs }: SlabGalleryElements,
+  { section, slabs, bar }: SlabGalleryElements,
   onCentredChange: (centredIndex: number) => void,
 ): SlabGalleryDrive {
   let pendingFrameId = 0
   let centredIndex = -1
+  let hoveredIndex = -1
 
   const draw = () => {
     pendingFrameId = 0
-    const position = toCentredSlabPosition(
-      readScrollProgress(section),
-      slabs.length,
+    const progress = readScrollProgress(section)
+    bar?.style.setProperty(
+      'width',
+      `${String(Math.round(Math.min(Math.max(progress, 0), 1) * 100))}%`,
     )
+    const position = toCentredSlabPosition(progress, slabs.length)
     slabs.forEach((slab, slabIndex) => {
-      const pose = toSlabPose(slabIndex - position)
+      const pose = toSlabPose(slabIndex - position, slabIndex === hoveredIndex)
       slab.style.transform = pose.transform
       slab.style.opacity = String(pose.opacity)
       slab.style.zIndex = String(pose.zIndex)
+      slab.style.filter = pose.filter
       // A slab that is gone is not clickable; the keyboard still reaches it.
       slab.style.pointerEvents = pose.opacity === 0 ? 'none' : ''
-      slab.dataset.centred = String(pose.isCentred)
+      slab.dataset.centred = String(
+        pose.isCentred || slabIndex === hoveredIndex,
+      )
     })
     const nearest = Math.round(position)
     if (nearest !== centredIndex) {
@@ -66,9 +94,25 @@ export function driveSlabGallery(
       pendingFrameId = requestAnimationFrame(draw)
     }
   }
+  const hover = (slabIndex: number) => () => {
+    hoveredIndex = slabIndex
+    scheduleDraw()
+  }
+  const hoverListeners = slabs.map((slab, slabIndex) => {
+    const enter = hover(slabIndex)
+    const leave = hover(-1)
+    slab.addEventListener('pointerenter', enter)
+    slab.addEventListener('pointerleave', leave)
+    return () => {
+      slab.removeEventListener('pointerenter', enter)
+      slab.removeEventListener('pointerleave', leave)
+    }
+  })
   window.addEventListener('scroll', scheduleDraw, { passive: true })
   window.addEventListener('resize', scheduleDraw)
   draw()
+  const row = slabs[0]?.parentElement
+  const stopTilt = row ? followPointer(row) : undefined
 
   return {
     centreSlab: (slabIndex) => {
@@ -85,10 +129,15 @@ export function driveSlabGallery(
       window.removeEventListener('scroll', scheduleDraw)
       window.removeEventListener('resize', scheduleDraw)
       cancelAnimationFrame(pendingFrameId)
+      stopTilt?.()
+      hoverListeners.forEach((remove) => {
+        remove()
+      })
       slabs.forEach((slab) => {
         slab.style.removeProperty('transform')
         slab.style.removeProperty('opacity')
         slab.style.removeProperty('z-index')
+        slab.style.removeProperty('filter')
         slab.style.removeProperty('pointer-events')
         slab.removeAttribute('data-centred')
       })

@@ -9,8 +9,8 @@ import {
 test('the scroll length grows with the slab count and is none for one slab', () => {
   expect(toGalleryScrollLengthInViewports(0)).toBe(0)
   expect(toGalleryScrollLengthInViewports(1)).toBe(0)
-  expect(toGalleryScrollLengthInViewports(3)).toBe(1)
-  expect(toGalleryScrollLengthInViewports(9)).toBe(4)
+  expect(toGalleryScrollLengthInViewports(3)).toBeCloseTo(1.03)
+  expect(toGalleryScrollLengthInViewports(9)).toBeCloseTo(4.11)
 })
 
 test('the middle of the scroll centres the middle slab', () => {

@@ -1,5 +1,5 @@
 /** How far the page scrolls to pass one slab, in viewport heights. */
-const VIEWPORTS_PER_SLAB = 0.5
+const VIEWPORTS_PER_SLAB = 37 / 72
 
 /**
  * How much scroll the gallery adds after its first screen, in viewport

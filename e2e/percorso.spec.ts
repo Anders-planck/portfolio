@@ -27,7 +27,9 @@ test('Percorso is server-rendered from the published Profile and steps', async (
   const response = await request.get('/percorso')
   expect(response.ok()).toBe(true)
   const html = await response.text()
-  expect(html).toContain(TITLE)
+  // The title is written on two lines.
+  expect(html).toContain('Da Ferrara,')
+  expect(html).toContain('un passo alla volta.')
   for (const title of STEP_TITLES) {
     expect(html).toContain(title)
   }

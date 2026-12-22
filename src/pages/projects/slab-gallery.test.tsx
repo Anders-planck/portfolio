@@ -33,6 +33,7 @@ const SLABS: SlabGalleryItem[] = [
 function renderGallery(slabs = SLABS) {
   return renderAtPath(
     <SlabGallery
+      header={null}
       slabs={slabs}
       label="Lastre dei lavori"
       toPositionText={(index, total) => `${index} / ${total}`}

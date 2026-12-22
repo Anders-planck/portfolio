@@ -1,4 +1,5 @@
 import type { Locale } from '../../shared/i18n/locale'
+import type { FilterGroup } from './to-slab-gallery-items'
 
 /**
  * Copy only Lavori shows that does not come from Convex (ADR 0013: it loads
@@ -7,8 +8,10 @@ import type { Locale } from '../../shared/i18n/locale'
 export interface ProjectsPageCopy {
   filterLabel: string
   allKinds: string
-  /** "9 lavori · scorri per far passare le lastre, clicca per aprire". */
-  toCountText: (count: string) => string
+  /** The filter chips after "Tutti" (mockup Lavori). */
+  groups: Record<FilterGroup, string>
+  /** "9 progetti · scorri per far passare le lastre, clicca per aprire". */
+  toCountText: (count: number) => string
   galleryLabel: string
   position: (index: string, total: string) => string
   empty: string
@@ -18,8 +21,14 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
   it: {
     filterLabel: 'Filtra per tipo',
     allKinds: 'Tutti',
+    groups: {
+      work: 'Lavoro',
+      'open-source': 'Open source',
+      personal: 'Personali',
+      dev: 'In sviluppo',
+    },
     toCountText: (count) =>
-      `${count} lavori · scorri per far passare le lastre, clicca per aprire`,
+      `${String(count)} ${count === 1 ? 'progetto' : 'progetti'} · scorri per far passare le lastre, clicca per aprire`,
     galleryLabel: 'Lastre dei lavori',
     position: (index, total) => `${index} / ${total}`,
     empty: 'Nessun lavoro di questo tipo.',
@@ -27,8 +36,14 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
   en: {
     filterLabel: 'Filter by kind',
     allKinds: 'All',
+    groups: {
+      work: 'Work',
+      'open-source': 'Open source',
+      personal: 'Personal',
+      dev: 'In progress',
+    },
     toCountText: (count) =>
-      `${count} projects · scroll to pass the slabs, click to open`,
+      `${String(count)} ${count === 1 ? 'project' : 'projects'} · scroll to pass the slabs, click to open`,
     galleryLabel: 'Project slabs',
     position: (index, total) => `${index} / ${total}`,
     empty: 'No project of this kind.',
@@ -36,8 +51,14 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
   fr: {
     filterLabel: 'Filtrer par type',
     allKinds: 'Tous',
+    groups: {
+      work: 'Travail',
+      'open-source': 'Open source',
+      personal: 'Personnels',
+      dev: 'En cours',
+    },
     toCountText: (count) =>
-      `${count} projets · faites défiler les plaques, cliquez pour ouvrir`,
+      `${String(count)} ${count === 1 ? 'projet' : 'projets'} · faites défiler les plaques, cliquez pour ouvrir`,
     galleryLabel: 'Plaques des projets',
     position: (index, total) => `${index} / ${total}`,
     empty: 'Aucun projet de ce type.',
@@ -45,8 +66,14 @@ export const PROJECTS_PAGE_COPY: Record<Locale, ProjectsPageCopy> = {
   de: {
     filterLabel: 'Nach Art filtern',
     allKinds: 'Alle',
+    groups: {
+      work: 'Arbeit',
+      'open-source': 'Open Source',
+      personal: 'Eigene',
+      dev: 'In Arbeit',
+    },
     toCountText: (count) =>
-      `${count} Projekte · scrollen, um die Platten vorbeizuziehen, klicken zum Öffnen`,
+      `${String(count)} ${count === 1 ? 'Projekt' : 'Projekte'} · scrollen, um die Platten vorbeizuziehen, klicken zum Öffnen`,
     galleryLabel: 'Projektplatten',
     position: (index, total) => `${index} / ${total}`,
     empty: 'Kein Projekt dieser Art.',
