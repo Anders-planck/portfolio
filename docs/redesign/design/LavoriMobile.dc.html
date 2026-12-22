@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Lavori · mobile · Anders Planck</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f1f1f1}
+:root{
+--color-accent:light-dark(#1b1b1b,#f1f1f1);--color-accent-muted:light-dark(#d4d4d4,#474747);--color-on-accent:light-dark(#ffffff,#111111);
+--color-neutral:light-dark(#0000000F,#ffffff1A);--color-background-body:light-dark(#f1f1f1,#1b1b1b);--color-background-surface:light-dark(#ffffff,#262626);--color-background-gray:light-dark(#e2e2e2,#303030);
+--color-text-primary:light-dark(#000000,#ffffff);--color-text-secondary:light-dark(#474747,#9e9e9e);
+--color-border:light-dark(#00000014,#ffffff1A);--color-border-emphasized:light-dark(#d4d4d4,#525252);
+--color-background-blue:light-dark(#b9d7ff,#253c5a);--color-text-blue:light-dark(#003978,#a1caff);
+--color-background-orange:light-dark(#ffc7a1,#503424);--color-text-orange:light-dark(#622700,#ffb37e);
+--color-background-yellow:light-dark(#fae19e,#453a1c);--color-text-yellow:light-dark(#4b3900,#eec448);
+--color-background-teal:light-dark(#a9e2d6,#28413c);--color-text-teal:light-dark(#00463d,#90d7c8);
+--color-background-purple:light-dark(#f7d5ff,#4a2f51);--color-text-purple:light-dark(#5c0e6c,#eaacf8);
+--color-success:light-dark(#198100,#64af4c);--color-warning:#ffce2f;
+--spacing-1:0.25rem;--spacing-2:0.5rem;--spacing-3:0.75rem;--spacing-4:1rem;--spacing-5:1.25rem;--spacing-6:1.5rem;--spacing-8:2rem;--spacing-10:2.5rem;--spacing-12:3rem;
+--radius-inner:8px;--radius-element:12px;--radius-container:16px;--radius-full:9999px;
+--duration-fast:175ms;--duration-medium:410ms;--duration-medium-max:550ms;--ease-entrance:cubic-bezier(0.24,1,0.4,1);--ease-move:cubic-bezier(0.24,1,0.4,1);
+--font-family-body:Figtree,system-ui,sans-serif;--font-family-code:"SF Mono",ui-monospace,monospace;
+--font-size-sm:0.8rem;--font-size-base:1rem;--font-size-lg:1.25rem;--font-size-xl:1.563rem;--font-size-2xl:1.953rem;--font-size-3xl:2.441rem;--font-size-4xl:3.052rem;--font-size-5xl:3.815rem;
+}
+a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!important;outline-offset:3px}
+.scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(0.98)}to{opacity:1;transform:none}}
+.menu{animation:menuIn 175ms cubic-bezier(0.24,1,0.4,1) both}
+@keyframes rise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.line{display:block;overflow:hidden;padding-bottom:0.06em}.line>span{display:block;animation:rise var(--duration-medium-max) var(--ease-entrance) both}
+.d1>span{animation-delay:70ms}
+.fade{animation:fade var(--duration-medium) var(--ease-entrance) both;animation-delay:200ms}
+.up{animation:up var(--duration-medium-max) var(--ease-entrance) both}
+.motion-ready [data-reveal]:not(.in) .line>span,.motion-ready [data-reveal]:not(.in) .fade,.motion-ready [data-reveal]:not(.in) .up{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.line>span,.fade,.up,.menu{animation:none}}
+.slab{transition:transform var(--duration-medium-max) var(--ease-move),opacity var(--duration-medium) var(--ease-move)}
+.motion-ready [data-stagger]:not(.in)>*{opacity:0;transform:translateY(18px)}
+[data-stagger]>*{transition:opacity 410ms cubic-bezier(0.24,1,0.4,1),transform 550ms cubic-bezier(0.24,1,0.4,1)}
+[data-stagger]>*:nth-child(2){transition-delay:60ms}[data-stagger]>*:nth-child(3){transition-delay:120ms}[data-stagger]>*:nth-child(4){transition-delay:180ms}[data-stagger]>*:nth-child(5){transition-delay:240ms}[data-stagger]>*:nth-child(6){transition-delay:300ms}[data-stagger]>*:nth-child(7){transition-delay:360ms}[data-stagger]>*:nth-child(n+8){transition-delay:420ms}
+@media (prefers-reduced-motion:reduce){[data-stagger]>*{transition:none}}
+</style>
+</helmet>
+<div style="color-scheme: light; position: relative; width: 100%; max-width: 390px; min-height: 844px; margin: 0 auto; box-sizing: border-box; background: var(--color-background-body); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5">
+  <dc-import name="Motion" demo="{{ false }}" cursor="{{ false }}" hint-size="0px,0px"></dc-import>
+  <header style="position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-3) var(--spacing-4); background: var(--color-background-body); border-bottom: 1px solid var(--color-border)">
+    <a href="HomeMobile.dc.html" style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: var(--font-size-lg); text-decoration: none; letter-spacing: -0.02em">anders/planck</a>
+    <a href="NotFoundMobile.dc.html" aria-label="Lingua: italiano" style="min-width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-element); background: var(--color-neutral); font-size: var(--font-size-sm); font-weight: 700; text-decoration: none">IT</a>
+    <button type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuExpanded}}" aria-label="{{menuLabel}}" style="all: unset; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-element); background: var(--color-accent); color: var(--color-on-accent)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{menuIcon}}"></path></svg>
+    </button>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+      <nav class="menu" aria-label="Principale" style="position: absolute; right: var(--spacing-4); top: calc(100% + 8px); width: 15rem; box-sizing: border-box; padding: var(--spacing-2); border-radius: var(--radius-container); background: var(--color-background-surface); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); display: flex; flex-direction: column">
+        <a href="LavoriMobile.dc.html" aria-current="page" style="min-height: 44px; padding: 0 var(--spacing-3); border-radius: var(--radius-element); display: flex; align-items: center; text-decoration: none; font-weight: 600; background: var(--color-neutral)">Lavori</a>
+        <a href="NoteMobile.dc.html" style="min-height: 44px; padding: 0 var(--spacing-3); border-radius: var(--radius-element); display: flex; align-items: center; text-decoration: none; color: var(--color-text-secondary)">Note</a>
+        <a href="PercorsoMobile.dc.html" style="min-height: 44px; padding: 0 var(--spacing-3); border-radius: var(--radius-element); display: flex; align-items: center; text-decoration: none; color: var(--color-text-secondary)">Percorso</a>
+        <a href="#cv" style="margin-top: var(--spacing-2); min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 600">CV · PDF</a>
+      </nav>
+    </sc-if>
+  </header>
+  <main style="padding: var(--spacing-8) var(--spacing-4) var(--spacing-12)">
+    <div data-reveal="">
+      <h1 style="margin: 0 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em"><span class="line"><span>Lavori</span></span></h1>
+      <p class="fade" aria-live="polite" style="margin: var(--spacing-3) 0 0; color: var(--color-text-secondary)">{{countLabel}}</p>
+      <div class="scroller fade" style="margin: var(--spacing-5) calc(-1 * var(--spacing-4)) 0; padding: 0 var(--spacing-4); overflow-x: auto">
+        <div role="group" aria-label="Filtra per tipo" style="display: inline-flex; gap: var(--spacing-1); padding: 3px; border-radius: var(--radius-full); background: var(--color-neutral)">
+          <sc-for list="{{filters}}" as="fl" hint-placeholder-count="5">
+            <button type="button" aria-pressed="{{fl.on}}" onClick="{{fl.pick}}" style="all: unset; cursor: pointer; min-height: 44px; padding: 0 var(--spacing-4); display: inline-flex; align-items: center; white-space: nowrap; border-radius: var(--radius-full); font-size: var(--font-size-sm); font-weight: 600; background: {{fl.bg}}; color: {{fl.fg}}">{{fl.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <ol data-stagger="" style="list-style: none; margin: var(--spacing-6) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-3)">
+      <sc-for list="{{slabs}}" as="s" hint-placeholder-count="9">
+        <li style="display: grid"><a href="{{s.href}}" class="slab" style="box-sizing: border-box; min-height: 13rem; padding: var(--spacing-6); border-radius: var(--radius-container); text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-6); background: {{s.bg}}; color: {{s.fg}}; border: 1px solid var(--color-border)">
+          <span style="display: flex; justify-content: space-between; font-family: var(--font-family-code); font-size: var(--font-size-sm)"><span>{{s.num}}</span><span>{{s.year}}</span></span>
+          <span style="display: flex; flex-direction: column; gap: var(--spacing-2)">
+            <span style="font-size: var(--font-size-sm); font-weight: 700">{{s.kind}}</span>
+            <strong style="font-size: var(--font-size-xl); line-height: 1.1">{{s.title}}</strong>
+            <span style="font-size: var(--font-size-sm)">{{s.line}}</span>
+            <span style="font-family: var(--font-family-code); font-size: var(--font-size-sm)">{{s.proof}}</span>
+          </span>
+        </a></li>
+      </sc-for>
+    </ol>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":2332}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { menu: props.menu === true, filter: 'all' }; }
+  renderVals() {
+    const s = this.state;
+    const all = [
+      { slug: 'madisoft', type: 'lavoro', kind: 'Lavoro · Madisoft', title: 'Madisoft', year: '2026', line: 'Responsabile del frontend', proof: '270 PR · copertura 95,6%', bg: 'var(--color-background-surface)', fg: 'var(--color-text-primary)' },
+      { slug: 'sdk', type: 'oss', kind: 'Open source · A-Cube', title: 'SDK e-receipts', year: '2025', line: 'TypeScript per Node e React Native', proof: '8.489 download/anno', bg: 'var(--color-background-blue)', fg: 'var(--color-text-blue)' },
+      { slug: 'expo', type: 'oss', kind: 'Open source · A-Cube', title: 'Expo Mutual TLS', year: '2025', line: 'Swift + Kotlin, un’API sola', proof: '2.150 download · 31/31', bg: 'var(--color-accent)', fg: 'var(--color-on-accent)' },
+      { slug: 'pizzeria', type: 'lavoro', kind: 'Cliente reale', title: 'Ordini da QR per una pizzeria', year: '2026', line: 'Next 16 · cucina in tempo reale', proof: '241 commit · 148 test', bg: 'var(--color-background-orange)', fg: 'var(--color-text-orange)' },
+      { slug: 'leco', type: 'mio', kind: 'Progetto mio', title: 'LECO', year: '2026', line: 'Laravel · TanStack · GCP', proof: '1.072 commit · Sentry', bg: 'var(--color-background-yellow)', fg: 'var(--color-text-yellow)' },
+      { slug: 'parseur', type: 'mio', kind: 'Prototipo', title: 'Parseur', year: '2025', line: 'OpenAI + Claude, output Zod', proof: '4 giorni · live', bg: 'var(--color-background-teal)', fg: 'var(--color-text-teal)' },
+      { slug: 'wortschatz', type: 'mio', kind: 'App personale', title: 'Wortschatz', year: '2026', line: 'FSRS · Gemini con costo', proof: '167 commit · repo pubblico', bg: 'var(--color-background-purple)', fg: 'var(--color-text-purple)' },
+      { slug: 'bussola', type: 'dev', kind: 'In sviluppo', title: 'Bussola', year: '2026', line: 'Chat finanziaria con fonti', proof: '650 commit · 678 test', bg: 'var(--color-background-gray)', fg: 'var(--color-text-primary)' },
+      { slug: 'comanda', type: 'dev', kind: 'Specifica e design', title: 'Comanda', year: '2026', line: 'SaaS per ristoranti', proof: '300+ schermate', bg: 'var(--color-background-surface)', fg: 'var(--color-text-primary)' }
+    ];
+    const list = s.filter === 'all' ? all : all.filter((x) => x.type === s.filter);
+    const n = list.length;
+    const F = [['all', 'Tutti'], ['lavoro', 'Lavoro'], ['oss', 'Open source'], ['mio', 'Personali'], ['dev', 'In sviluppo']];
+    return {
+      slabs: list.map((x) => ({ ...x, href: `p-${x.slug}-mobile.dc.html`, num: String(all.indexOf(x) + 1).padStart(2, '0') })),
+      countLabel: `${n} ${n === 1 ? 'progetto' : 'progetti'}`,
+      filters: F.map(([k, l]) => ({ label: l, on: s.filter === k ? 'true' : 'false', bg: s.filter === k ? 'var(--color-background-surface)' : 'transparent', fg: s.filter === k ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', pick: () => this.setState({ filter: k }) })),
+      menuOpen: this.state.menu, menuExpanded: this.state.menu ? 'true' : 'false', menuLabel: this.state.menu ? 'Chiudi il menu' : 'Apri il menu',
+      menuIcon: this.state.menu ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16', toggleMenu: () => this.setState({ menu: !this.state.menu })
+    };
+  }
+}
+</script>
+</body>
+</html>

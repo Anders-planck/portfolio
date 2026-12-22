@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Percorso · mobile · Anders Planck</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f1f1f1}
+:root{
+--color-accent:light-dark(#1b1b1b,#f1f1f1);--color-accent-muted:light-dark(#d4d4d4,#474747);--color-on-accent:light-dark(#ffffff,#111111);
+--color-neutral:light-dark(#0000000F,#ffffff1A);--color-background-body:light-dark(#f1f1f1,#1b1b1b);--color-background-surface:light-dark(#ffffff,#262626);--color-background-gray:light-dark(#e2e2e2,#303030);
+--color-text-primary:light-dark(#000000,#ffffff);--color-text-secondary:light-dark(#474747,#9e9e9e);
+--color-border:light-dark(#00000014,#ffffff1A);--color-border-emphasized:light-dark(#d4d4d4,#525252);
+--color-background-blue:light-dark(#b9d7ff,#253c5a);--color-text-blue:light-dark(#003978,#a1caff);
+--color-background-orange:light-dark(#ffc7a1,#503424);--color-text-orange:light-dark(#622700,#ffb37e);
+--color-background-yellow:light-dark(#fae19e,#453a1c);--color-text-yellow:light-dark(#4b3900,#eec448);
+--color-background-teal:light-dark(#a9e2d6,#28413c);--color-text-teal:light-dark(#00463d,#90d7c8);
+--color-background-purple:light-dark(#f7d5ff,#4a2f51);--color-text-purple:light-dark(#5c0e6c,#eaacf8);
+--color-success:light-dark(#198100,#64af4c);--color-warning:#ffce2f;
+--spacing-1:0.25rem;--spacing-2:0.5rem;--spacing-3:0.75rem;--spacing-4:1rem;--spacing-5:1.25rem;--spacing-6:1.5rem;--spacing-8:2rem;--spacing-10:2.5rem;--spacing-12:3rem;
+--radius-inner:8px;--radius-element:12px;--radius-container:16px;--radius-full:9999px;
+--duration-fast:175ms;--duration-medium:410ms;--duration-medium-max:550ms;--ease-entrance:cubic-bezier(0.24,1,0.4,1);--ease-move:cubic-bezier(0.24,1,0.4,1);
+--font-family-body:Figtree,system-ui,sans-serif;--font-family-code:"SF Mono",ui-monospace,monospace;
+--font-size-sm:0.8rem;--font-size-base:1rem;--font-size-lg:1.25rem;--font-size-xl:1.563rem;--font-size-2xl:1.953rem;--font-size-3xl:2.441rem;--font-size-4xl:3.052rem;--font-size-5xl:3.815rem;
+}
+a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!important;outline-offset:3px}
+.scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(0.98)}to{opacity:1;transform:none}}
+.menu{animation:menuIn 175ms cubic-bezier(0.24,1,0.4,1) both}
+@keyframes rise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.line{display:block;overflow:hidden;padding-bottom:0.06em}.line>span{display:block;animation:rise var(--duration-medium-max) var(--ease-entrance) both}
+.d1>span{animation-delay:70ms}
+.fade{animation:fade var(--duration-medium) var(--ease-entrance) both;animation-delay:200ms}
+.up{animation:up var(--duration-medium-max) var(--ease-entrance) both}
+.motion-ready [data-reveal]:not(.in) .line>span,.motion-ready [data-reveal]:not(.in) .fade,.motion-ready [data-reveal]:not(.in) .up{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.line>span,.fade,.up,.menu{animation:none}}
+</style>
+</helmet>
+<div style="color-scheme: light; position: relative; width: 100%; max-width: 390px; min-height: 844px; margin: 0 auto; box-sizing: border-box; background: var(--color-background-body); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.55">
+  <dc-import name="Motion" demo="{{ false }}" cursor="{{ false }}" hint-size="0px,0px"></dc-import>
+  <header style="position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-3) var(--spacing-4); background: var(--color-background-body); border-bottom: 1px solid var(--color-border)">
+    <a href="HomeMobile.dc.html" style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: var(--font-size-lg); text-decoration: none; letter-spacing: -0.02em">anders/planck</a>
+    <a href="NotFoundMobile.dc.html" aria-label="Lingua: italiano" style="min-width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-element); background: var(--color-neutral); font-size: var(--font-size-sm); font-weight: 700; text-decoration: none">IT</a>
+    <button type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuExpanded}}" aria-label="{{menuLabel}}" style="all: unset; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-element); background: var(--color-accent); color: var(--color-on-accent)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{menuIcon}}"></path></svg>
+    </button>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+      <nav class="menu" aria-label="Principale" style="position: absolute; right: var(--spacing-4); top: calc(100% + 8px); width: 15rem; box-sizing: border-box; padding: var(--spacing-2); border-radius: var(--radius-container); background: var(--color-background-surface); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); display: flex; flex-direction: column">
+        <a href="LavoriMobile.dc.html" style="min-height: 44px; padding: 0 var(--spacing-3); border-radius: var(--radius-element); display: flex; align-items: center; text-decoration: none; color: var(--color-text-secondary)">Lavori</a>
+        <a href="NoteMobile.dc.html" style="min-height: 44px; padding: 0 var(--spacing-3); border-radius: var(--radius-element); display: flex; align-items: center; text-decoration: none; color: var(--color-text-secondary)">Note</a>
+        <a href="PercorsoMobile.dc.html" aria-current="page" style="min-height: 44px; padding: 0 var(--spacing-3); border-radius: var(--radius-element); display: flex; align-items: center; text-decoration: none; font-weight: 600; background: var(--color-neutral)">Percorso</a>
+        <a href="#cv" style="margin-top: var(--spacing-2); min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 600">CV · PDF</a>
+      </nav>
+    </sc-if>
+  </header>
+  <main>
+    <section data-reveal="" style="padding: var(--spacing-8) var(--spacing-4); display: flex; flex-direction: column">
+      <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">Percorso</span>
+      <h1 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em"><span class="line"><span>Da Ferrara,</span></span><span class="line d1"><span>un passo alla volta.</span></span></h1>
+      <p class="fade" style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">Due aziende, due lauree e i miei progetti fuori orario.</p>
+      <dl style="margin: var(--spacing-6) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2)">
+        <sc-for list="{{p.stats}}" as="s" hint-placeholder-count="4">
+          <div class="up" style="animation-delay: {{s.delay}}; padding: var(--spacing-4); border-radius: var(--radius-container); background: var(--color-background-surface)"><dt style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{s.label}}</dt><dd style="margin: 0; font-size: var(--font-size-xl); line-height: 1.3; font-weight: 700">{{s.value}}</dd></div>
+        </sc-for>
+      </dl>
+    </section>
+    <div style="padding: var(--spacing-8) var(--spacing-4)">
+    <ol style="list-style: none; margin: 0; padding: 0 0 0 var(--spacing-5); border-left: 2px solid var(--color-accent); display: flex; flex-direction: column; gap: var(--spacing-12)">
+      <li data-reveal="" style="display: flex; flex-direction: column">
+        <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">01 · {{t1.when}}</span>
+        <div aria-hidden="true" style="margin-top: var(--spacing-2); font-size: 7rem; line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; color: var(--color-border-emphasized)"><span class="line"><span>{{t1.year}}</span></span></div>
+        <h2 style="margin: var(--spacing-2) 0 0; font-size: var(--font-size-2xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line d1"><span>{{t1.role}}</span></span></h2>
+        <p class="fade" style="margin: var(--spacing-2) 0 var(--spacing-4); font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{t1.note}}</p>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
+          <sc-for list="{{t1.bullets}}" as="b" hint-placeholder-count="3"><li class="up" style="animation-delay: {{b.delay}}; display: flex; gap: var(--spacing-3)"><span aria-hidden="true" style="color: var(--color-text-secondary)">—</span><span>{{b.t}}</span></li></sc-for>
+        </ul>
+        <div class="fade" style="margin-top: var(--spacing-4); display: flex; gap: var(--spacing-2); flex-wrap: wrap"><sc-for list="{{t1.tags}}" as="g" hint-placeholder-count="3"><span style="padding: 2px var(--spacing-2); border-radius: var(--radius-inner); background: var(--color-neutral); font-size: var(--font-size-sm)">{{g.t}}</span></sc-for></div>
+      </li>
+      <li data-reveal="" style="display: flex; flex-direction: column">
+        <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">02 · {{t2.when}}</span>
+        <div aria-hidden="true" style="margin-top: var(--spacing-2); font-size: 7rem; line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; color: var(--color-border-emphasized)"><span class="line"><span>{{t2.year}}</span></span></div>
+        <h2 style="margin: var(--spacing-2) 0 0; font-size: var(--font-size-2xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line d1"><span>{{t2.role}}</span></span></h2>
+        <p class="fade" style="margin: var(--spacing-2) 0 var(--spacing-4); font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{t2.note}}</p>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
+          <sc-for list="{{t2.bullets}}" as="b" hint-placeholder-count="3"><li class="up" style="animation-delay: {{b.delay}}; display: flex; gap: var(--spacing-3)"><span aria-hidden="true" style="color: var(--color-text-secondary)">—</span><span>{{b.t}}</span></li></sc-for>
+        </ul>
+        <div class="fade" style="margin-top: var(--spacing-4); display: flex; gap: var(--spacing-2); flex-wrap: wrap"><sc-for list="{{t2.tags}}" as="g" hint-placeholder-count="3"><span style="padding: 2px var(--spacing-2); border-radius: var(--radius-inner); background: var(--color-neutral); font-size: var(--font-size-sm)">{{g.t}}</span></sc-for></div>
+      </li>
+      <li data-reveal="" style="display: flex; flex-direction: column">
+        <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">03 · {{t3.when}}</span>
+        <div aria-hidden="true" style="margin-top: var(--spacing-2); font-size: 7rem; line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; color: var(--color-border-emphasized)"><span class="line"><span>{{t3.year}}</span></span></div>
+        <h2 style="margin: var(--spacing-2) 0 0; font-size: var(--font-size-2xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line d1"><span>{{t3.role}}</span></span></h2>
+        <p class="fade" style="margin: var(--spacing-2) 0 var(--spacing-4); font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{t3.note}}</p>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
+          <sc-for list="{{t3.bullets}}" as="b" hint-placeholder-count="3"><li class="up" style="animation-delay: {{b.delay}}; display: flex; gap: var(--spacing-3)"><span aria-hidden="true" style="color: var(--color-text-secondary)">—</span><span>{{b.t}}</span></li></sc-for>
+        </ul>
+        <div class="fade" style="margin-top: var(--spacing-4); display: flex; gap: var(--spacing-2); flex-wrap: wrap"><sc-for list="{{t3.tags}}" as="g" hint-placeholder-count="3"><span style="padding: 2px var(--spacing-2); border-radius: var(--radius-inner); background: var(--color-neutral); font-size: var(--font-size-sm)">{{g.t}}</span></sc-for></div>
+      </li>
+      <li data-reveal="" style="display: flex; flex-direction: column">
+        <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">04 · {{t4.when}}</span>
+        <div aria-hidden="true" style="margin-top: var(--spacing-2); font-size: 7rem; line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; color: var(--color-border-emphasized)"><span class="line"><span>{{t4.year}}</span></span></div>
+        <h2 style="margin: var(--spacing-2) 0 0; font-size: var(--font-size-2xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em"><span class="line d1"><span>{{t4.role}}</span></span></h2>
+        <p class="fade" style="margin: var(--spacing-2) 0 var(--spacing-4); font-size: var(--font-size-lg); color: var(--color-text-secondary)">{{t4.note}}</p>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
+          <sc-for list="{{t4.bullets}}" as="b" hint-placeholder-count="3"><li class="up" style="animation-delay: {{b.delay}}; display: flex; gap: var(--spacing-3)"><span aria-hidden="true" style="color: var(--color-text-secondary)">—</span><span>{{b.t}}</span></li></sc-for>
+        </ul>
+        <div class="fade" style="margin-top: var(--spacing-4); display: flex; gap: var(--spacing-2); flex-wrap: wrap"><sc-for list="{{t4.tags}}" as="g" hint-placeholder-count="3"><span style="padding: 2px var(--spacing-2); border-radius: var(--radius-inner); background: var(--color-neutral); font-size: var(--font-size-sm)">{{g.t}}</span></sc-for></div>
+      </li>
+    </ol>
+    </div>
+    <section data-reveal="" style="padding: var(--spacing-8) var(--spacing-4) var(--spacing-12); display: flex; flex-direction: column">
+      <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">05 · Competenze e lingue</span>
+      <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em"><span class="line"><span>Cosa porto con me</span></span></h2>
+      <div style="margin-top: var(--spacing-5); display: flex; flex-direction: column; gap: var(--spacing-2)">
+        <sc-for list="{{skills}}" as="k" hint-placeholder-count="3">
+          <div class="up" style="animation-delay: {{k.delay}}; padding: var(--spacing-4); border-radius: var(--radius-container); background: var(--color-background-surface); display: flex; flex-direction: column; gap: var(--spacing-1)"><strong>{{k.label}}</strong><span style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{k.items}}</span></div>
+        </sc-for>
+      </div>
+      <p class="fade" style="margin: var(--spacing-4) 0 var(--spacing-6); color: var(--color-text-secondary)">Francese madrelingua · italiano · inglese.</p>
+      <a href="LavoriMobile.dc.html" class="fade" style="min-height: 56px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg)">Guarda i lavori →</a>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3168}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { menu: props.menu === true }; }
+  data() {
+    const st = (arr) => arr.map((x, i) => ({ label: x[0], value: x[1], delay: `${200 + i * 80}ms` }));
+    const tp = (when, year, role, note, bullets, tags) => ({ when, year, role, note, bullets: bullets.map((b, i) => ({ t: b, delay: `${220 + i * 100}ms` })), tags: tags.map((g) => ({ t: g })) });
+    return {
+      percorso: { title: 'Percorso', next: 'percorso', faces: ['var(--color-accent)', 'var(--color-on-accent)', 'var(--color-background-yellow)', 'var(--color-text-yellow)'],
+        stats: st([['Esperienza', 'quasi 4 anni'], ['Lauree', '2 · Unife'], ['Lingue', '3'], ['Progetti', '9']]) },
+      t1: tp('mar 2026 — oggi', '2026', 'Software Engineer · Madisoft', 'Responsabile del frontend.', ['270 PR mergiati', 'Confini tra moduli e accessibilità bloccanti nel lint', 'Regole e skill per gli agenti AI del frontend'], ['React', 'RTK Query', 'Vitest', 'Symfony']),
+      t2: tp('gen 2023 — feb 2026', '2023', 'Full Stack Developer · A-Cube', 'I primi sei mesi in parallelo alla triennale.', ['SDK e-receipts: 157/157 commit, 8.489 download/anno', 'expo-mutual-tls: Swift e Kotlin, 2.150 download/anno', 'Interfacce PSD2 e un’app Stripe in repo privati'], ['TypeScript', 'React Native', 'PHP/Symfony']),
+      t3: tp('2020 — 2025', '2020', 'Università di Ferrara', 'Triennale in Informatica ed Elettronica, poi magistrale in Ingegneria Informatica e dell’Automazione.', ['Triennale 2020–2023', 'Magistrale 2023–2025, in parallelo al lavoro'], ['Informatica', 'Automazione']),
+      t4: tp('apr 2026 — oggi', '2026', 'Progetti miei, verso una startup', 'La sera e nel weekend, fuori dall’orario di lavoro.', ['LECO: piattaforma learning, 1.072 commit, Sentry in produzione', 'Bussola: finanza personale con chat che cita le fonti', 'Comanda: SaaS per ristoranti, design pronto'], ['Laravel', 'TanStack', 'FastAPI', 'GCP'])
+    };
+  }
+  renderVals() {
+    const all = this.data();
+    return {
+      p: all.percorso, t1: all.t1, t2: all.t2, t3: all.t3, t4: all.t4,
+      skills: [['Frontend', 'React, React Native, TypeScript, TanStack'], ['Backend', 'PHP/Symfony, Laravel, Node/Bun, FastAPI'], ['Infra', 'PostgreSQL, Docker, AWS, GCP, CI/CD']].map((x, i) => ({ label: x[0], items: x[1], delay: `${200 + i * 100}ms` })),
+      menuOpen: this.state.menu, menuExpanded: this.state.menu ? 'true' : 'false', menuLabel: this.state.menu ? 'Chiudi il menu' : 'Apri il menu',
+      menuIcon: this.state.menu ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16', toggleMenu: () => this.setState({ menu: !this.state.menu })
+    };
+  }
+}
+</script>
+</body>
+</html>
