@@ -601,10 +601,32 @@
 
   .astryx-top-nav-item[data-selected="selected"] {
     font-weight: 600;
+    background-color: transparent;
   }
 
   .astryx-status-dot[data-variant="success"] {
     background: var(--color-success);
+  }
+
+  .astryx-dropdown-menu-radio {
+    display: none;
+  }
+
+  .astryx-dropdown-menu {
+    padding: 0.5rem;
+    gap: 0px;
+    --_dropdown-menu-padding: 0.5rem;
+  }
+
+  .astryx-dropdown-menu-item {
+    padding-block: 0;
+    padding-inline: 0.75rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-element);
+  }
+
+  .astryx-popover {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

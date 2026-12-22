@@ -1,0 +1,276 @@
+import { expect, type Locator, type Page, test } from '@playwright/test'
+
+import { waitForEntrances } from './stillness.fixture'
+import { openMockupFrame } from './visual/mockup-page'
+import { expectNoOverlap, readStyles } from './visual/page-checks'
+import { expectToOverlayMockup } from './visual/page-fidelity'
+
+const VIEWPORT = { width: 1440, height: 900 }
+const PATH = '/questa-pagina-non-esiste'
+
+/** The header is the shared one, not this mockup's (resolution 1). */
+/**
+ * Outside the menu's 16px corners shows the page under it, which the two
+ * frames have in different places; the radius is asserted below.
+ */
+const CORNER_MASKS = [0, 240].flatMap((left) =>
+  [0, 231].map((top) => ({ left, top, width: 17, height: 17 })),
+)
+
+/**
+ * The live menu is painted 0.28px short of its right edge (its anchor sits on
+ * a fraction of a pixel). Measured, what that moves: the menu's last column,
+ * the chosen row's last column and the two ends of the footer's rule. The
+ * widths are asserted below.
+ */
+const SUBPIXEL_MASKS = [
+  { left: 255, top: 0, width: 1, height: 248 },
+  { left: 247, top: 8, width: 1, height: 44 },
+  { left: 7, top: 188, width: 1, height: 1 },
+  { left: 247, top: 188, width: 1, height: 1 },
+]
+
+const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
+
+test('404 overlays its mockup', async ({ page, browser }) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto(PATH)
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'notfound-default',
+    mockup: { name: 'NotFound', state: { open: false } },
+    masks: [HEADER_MASK],
+  })
+})
+
+test('404 with the language menu open overlays its mockup', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto(PATH)
+  await page.getByRole('banner').getByRole('button', { name: /IT/ }).click()
+  await expect(page.getByRole('menuitemradio').first()).toBeVisible()
+  await page.mouse.move(0, 899)
+  await waitForEntrances(page)
+  // Where the menu opens follows the shared header's buttons, often half a
+  // pixel off the grid: put it back on whole pixels before the comparison.
+  await page.getByRole('dialog').evaluate((menu) => {
+    const { left, top } = menu.getBoundingClientRect()
+    menu.style.translate = `${String(Math.round(left) - left)}px ${String(Math.round(top) - top)}px`
+  })
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'notfound-menu-open',
+    mockup: { name: 'NotFound', state: { open: true } },
+    // The menu is compared, the page under it by the closed state.
+    part: {
+      live: page.getByRole('dialog'),
+      mockup: (mockup) => mockup.getByRole('menu'),
+    },
+    masks: [...CORNER_MASKS, ...SUBPIXEL_MASKS],
+  })
+})
+
+const TYPE = [
+  'font-size',
+  'font-weight',
+  'line-height',
+  'letter-spacing',
+  'color',
+  'background-color',
+  'border-radius',
+]
+
+/** Each mockup's `.piece`, and ours in the same order. */
+const PIECE = [
+  'background-color',
+  'border-radius',
+  'border-top-width',
+  'width',
+  'height',
+  'animation-name',
+  'animation-duration',
+  'animation-delay',
+  'animation-iteration-count',
+  'animation-timing-function',
+  'transition-duration',
+  'transition-timing-function',
+]
+
+const pieces = (page: Page) =>
+  page.getByRole('main').locator('[aria-hidden="true"] > *')
+
+test('404 computes the mockup’s type, fills, motion and entrances', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto(PATH)
+  const mockup = await context.newPage()
+  await mockup.setViewportSize(VIEWPORT)
+  await openMockupFrame(mockup, 'NotFound', 0, { state: { open: false } })
+  // The frame is opened still; its motion is what is read here.
+  await mockup.emulateMedia({ reducedMotion: 'no-preference' })
+  await mockup.evaluate(() => {
+    for (const style of document.querySelectorAll('style')) {
+      if (style.textContent.includes('animation: none !important')) {
+        style.remove()
+      }
+    }
+  })
+  const main = page.getByRole('main')
+  for (const [name, toElement] of [
+    ['eyebrow', (frame: Locator) => frame.getByText('Errore 404')],
+    ['title', (frame: Locator) => frame.getByRole('heading', { level: 1 })],
+    ['body', (frame: Locator) => frame.getByText(/^Il blocco/)],
+  ] as const) {
+    expect(await readStyles(toElement(main), TYPE), name).toEqual(
+      await readStyles(toElement(mockup.locator('body')), TYPE),
+    )
+  }
+  for (const name of ['Torna alla home', 'Vai ai lavori']) {
+    const live = main.getByRole('link', { name })
+    const drawn = mockup.getByRole('link', { name })
+    for (const property of ['background-color', 'border-radius', 'height']) {
+      expect(await readStyles(live, [property]), name).toEqual(
+        await readStyles(drawn, [property]),
+      )
+    }
+  }
+  const drawnPieces = mockup.locator('.piece')
+  await expect(drawnPieces).toHaveCount(5)
+  await expect(pieces(page)).toHaveCount(5)
+  for (let index = 0; index < 5; index++) {
+    expect(
+      await readStyles(pieces(page).nth(index), PIECE),
+      `piece ${String(index)}`,
+    ).toEqual(await readStyles(drawnPieces.nth(index), PIECE))
+  }
+  // The mockup tilts with `transform`, we with `rotate`: same tilts, in
+  // order (the pixel diff above places them).
+  const tilts = await Promise.all(
+    [0, 1, 2, 3, 4].map((index) =>
+      readStyles(pieces(page).nth(index), ['rotate']),
+    ),
+  )
+  expect(tilts.map((tilt) => tilt.rotate)).toEqual([
+    '-18deg',
+    '9deg',
+    '-6deg',
+    '22deg',
+    '4deg',
+  ])
+  // Entrances: the text rises in three steps, as the mockup's `.hero-rise`.
+  const rising = (frame: Locator) => [
+    frame.getByText('Errore 404'),
+    frame.getByRole('heading', { level: 1 }),
+    frame.getByText(/^Il blocco/),
+  ]
+  const toEntrance = (element: Locator) =>
+    readStyles(element, [
+      'animation-delay',
+      'animation-duration',
+      'animation-timing-function',
+    ])
+  // The mockup rises each line's own box, or the box around it.
+  const drawnEntrances = await Promise.all(
+    ['.hero-rise:not(.d1):not(.d2)', '.hero-rise.d1', '.hero-rise.d2'].map(
+      (selector) => toEntrance(mockup.locator(selector).first()),
+    ),
+  )
+  expect(await Promise.all(rising(main).map(toEntrance))).toEqual(
+    drawnEntrances,
+  )
+})
+
+test('404 pieces settle and lift under the pointer, and links are focusable', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto(PATH)
+  const piece = pieces(page).nth(1)
+  await piece.hover({ force: true })
+  // The mockup's hover: no tilt, 12px up.
+  await expect(piece).toHaveCSS('rotate', '0deg')
+  await expect(piece).toHaveCSS('translate', /-12px|0px -/)
+  const home = page
+    .getByRole('main')
+    .getByRole('link', { name: 'Torna alla home' })
+  await home.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(home).toBeFocused()
+  await expect(home).not.toHaveCSS('outline-style', 'none')
+})
+
+test('404 keeps still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(PATH)
+  await expect(pieces(page).first()).toHaveCSS('animation-name', 'none')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
+    'animation-name',
+    'none',
+  )
+})
+
+for (const viewport of [VIEWPORT, { width: 1280, height: 720 }]) {
+  test(`404 has no overlaps at ${String(viewport.width)}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto(PATH)
+    await waitForEntrances(page)
+    const main = page.getByRole('main')
+    await expectNoOverlap(page, [
+      page.getByRole('banner'),
+      main.getByRole('heading', { level: 1 }),
+      main.getByText(/^Il blocco/),
+      main.getByRole('link', { name: 'Torna alla home' }),
+      pieces(page).nth(1),
+    ])
+  })
+}
+
+// The mockup draws no narrow layout: below `lg` the pieces follow the text.
+test('404 stacks in one column under 1024px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(PATH)
+  await waitForEntrances(page)
+  await expectNoOverlap(page, [
+    page.getByRole('main').getByRole('heading', { level: 1 }),
+    page.getByRole('main').getByRole('link', { name: 'Torna alla home' }),
+    pieces(page).nth(1),
+  ])
+})
+
+test('404 says the mockup’s words in the four languages', async ({
+  page,
+  context,
+}) => {
+  const mockup = await context.newPage()
+  for (const lang of ['it', 'en', 'fr', 'de'] as const) {
+    await openMockupFrame(mockup, 'NotFound', 0, {
+      state: { open: false, lang },
+    })
+    await page.goto(lang === 'it' ? PATH : `/${lang}${PATH}`)
+    // One allowed difference: the mockup writes "Errore 404" in every
+    // language; the site translates it (PLAN: four locales).
+    const drawn = await mockup
+      .locator('h1')
+      .locator('..')
+      .locator('> *')
+      .allInnerTexts()
+    const live = await page
+      .getByRole('heading', { level: 1 })
+      .locator('..')
+      .locator('> *')
+      .allInnerTexts()
+    const words = (texts: string[]) => texts.join(' ').split(/\s+/)
+    const eyebrows = { it: 'Errore', en: 'Error', fr: 'Erreur', de: 'Fehler' }
+    expect(words(live), lang).toEqual([
+      eyebrows[lang],
+      ...words(drawn).slice(1),
+    ])
+  }
+})

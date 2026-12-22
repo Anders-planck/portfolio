@@ -1,0 +1,126 @@
+import { writeFile } from 'node:fs/promises'
+
+import {
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test'
+
+import { waitForEntrances } from '../stillness.fixture'
+import { FREEZE_MOTION_CSS, openMockupFrame } from './mockup-page'
+import { diffScreenshots, type MaskedArea } from './pixel-diff'
+
+/**
+ * A page against its mockup, pixel by pixel, with the Home's rules: the
+ * noise floor is the mockup against a second render of itself, and the page
+ * may sit this far above it (the Home's margin, `home-fidelity.spec.ts`).
+ */
+const NOISE_MARGIN = 0.00008
+
+/** A PNG's width and height, from its header. */
+function toSize(png: Buffer) {
+  return [png.readUInt32BE(16), png.readUInt32BE(20)]
+}
+
+/**
+ * The frame, or one element of it on whole pixels: a box half a pixel off
+ * the grid is photographed one pixel wider.
+ */
+async function shoot(page: Page, element: Locator | undefined) {
+  if (element === undefined) {
+    return page.screenshot()
+  }
+  const box = await element.boundingBox()
+  if (box === null) {
+    throw new Error('the compared element is not on screen')
+  }
+  const whole = (key: keyof typeof box) => Math.round(box[key])
+  return page.screenshot({
+    clip: {
+      width: whole('width'),
+      height: whole('height'),
+      // `clip` names its corner with one letter, which `id-length` refuses.
+      ...(Object.fromEntries([
+        ['x', whole('x')],
+        ['y', whole('y')],
+      ]) as Record<'x' | 'y', number>),
+    },
+  })
+}
+
+export interface MockupShot {
+  name: string
+  state?: Record<string, unknown>
+  props?: Record<string, unknown>
+  progress?: number
+  /** Changes the mockup before it is photographed: a resolution's difference. */
+  prepare?: (mockup: Page) => Promise<void>
+}
+
+export async function expectToOverlayMockup({
+  page,
+  browser,
+  label,
+  mockup,
+  masks = [],
+  part,
+}: {
+  page: Page
+  browser: Browser
+  label: string
+  mockup: MockupShot
+  masks?: MaskedArea[]
+  /** Compare one element of each instead of the two frames. */
+  part?: { live: Locator; mockup: (mockup: Page) => Locator }
+}) {
+  const viewport = page.viewportSize()
+  if (viewport === null) {
+    throw new Error('the page has no viewport')
+  }
+  await waitForEntrances(page)
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => document.fonts.ready)
+  const liveShot = await shoot(page, part?.live)
+  const { baseURL } = test.info().project.use
+  const context = await browser.newContext({
+    viewport,
+    ...(baseURL !== undefined && { baseURL }),
+  })
+  const shootMockup = async () => {
+    const mockupPage = await context.newPage()
+    await openMockupFrame(mockupPage, mockup.name, mockup.progress ?? 0, {
+      ...(mockup.state && { state: mockup.state }),
+      ...(mockup.props && { props: mockup.props }),
+    })
+    await mockup.prepare?.(mockupPage)
+    return shoot(mockupPage, part?.mockup(mockupPage))
+  }
+  const mockupShot = await shootMockup()
+  // The pixel diff walks both frames row by row: they must be the same size.
+  expect(toSize(liveShot), label).toEqual(toSize(mockupShot))
+  const scratchPage = await context.newPage()
+  const floor = await diffScreenshots(
+    scratchPage,
+    mockupShot,
+    await shootMockup(),
+    masks,
+  )
+  const diff = await diffScreenshots(scratchPage, mockupShot, liveShot, masks)
+  await context.close()
+  for (const [suffix, body] of [
+    ['mockup', mockupShot],
+    ['live', liveShot],
+    ['diff', diff.image],
+  ] as const) {
+    const path = test.info().outputPath(`${label}-${suffix}.png`)
+    await writeFile(path, body)
+  }
+  const measured = `${label}: floor ${(floor.ratio * 100).toFixed(3)}%, measured ${(diff.ratio * 100).toFixed(3)}%`
+  test
+    .info()
+    .annotations.push({ type: 'differing share', description: measured })
+  process.stdout.write(`FIDELITY ${measured}\n`)
+  expect(diff.ratio).toBeLessThanOrEqual(floor.ratio + NOISE_MARGIN)
+}

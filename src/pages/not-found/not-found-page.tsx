@@ -12,7 +12,7 @@ import { ScatteredPieces } from './scattered-pieces'
 
 const ACTION_CLASSES =
   'inline-flex min-h-12 items-center rounded-full px-6 py-3 no-underline transition-transform duration-(--duration-medium) ease-(--ease-move)'
-const RISE_CLASSES = 'motion-safe:animate-up'
+const RISE_CLASSES = 'motion-safe:animate-hero-rise'
 
 /**
  * The 404 page, in the locale of the address: back home or to the work, so
@@ -24,7 +24,7 @@ export function NotFoundPage() {
   const magneticRef = useMagnetic<HTMLAnchorElement>()
 
   return (
-    <Stack className="mx-auto grid w-full max-w-336 grid-cols-1 items-center gap-12 px-8 py-12 lg:grid-cols-2">
+    <Stack className="mx-auto grid w-full max-w-336 grid-cols-1 items-center gap-12 px-8 pt-11 pb-12 lg:grid-cols-2">
       <Stack gap={5} align="start">
         <Text type="code" size="sm" color="secondary" className={RISE_CLASSES}>
           {notFound.eyebrow}

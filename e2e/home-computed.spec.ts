@@ -192,3 +192,19 @@ test('every corner radius is the mockup’s', async ({ page, browser }) => {
     await context.close()
   }
 })
+
+test('the current item carries no fill, and a 404 emphasises none', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/percorso')
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Percorso' }),
+  ).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await page.goto('/questa-pagina-non-esiste')
+  expect(await readHeaderLinks(page)).toEqual([
+    { name: 'Lavori', weight: '400', color: SECONDARY, isCurrent: false },
+    { name: 'Note', weight: '400', color: SECONDARY, isCurrent: false },
+    { name: 'Percorso', weight: '400', color: SECONDARY, isCurrent: false },
+  ])
+})

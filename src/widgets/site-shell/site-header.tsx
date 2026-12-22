@@ -31,11 +31,9 @@ export function SiteHeader() {
   const unprefixedPathname = useLocation({
     select: (location) => toUnprefixedPathname(location.pathname),
   })
-  // On a page that is none of the sections (Home) the first one is still
-  // the emphasised item, without claiming to be the page (resolution 1).
-  const isOnSection = SITE_SECTIONS.some((section) =>
-    isInSection(unprefixedPathname, section.path),
-  )
+  // On Home the first section is the emphasised item, without claiming to be
+  // the page (resolution 1).
+  const isHome = unprefixedPathname === '/'
   const cvButtonRef = useMagnetic<HTMLButtonElement>()
   const { data: cv } = useQuery(publishedCvQueryOptions())
 
@@ -55,7 +53,7 @@ export function SiteHeader() {
           href={toPathnameInLocale(section.path, locale)}
           isSelected={isInSection(unprefixedPathname, section.path)}
         >
-          {!isOnSection && sectionIndex === 0 ? (
+          {isHome && sectionIndex === 0 ? (
             <Text type="inherit" weight="semibold" color="primary">
               {navigation[section.labelKey]}
             </Text>

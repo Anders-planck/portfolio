@@ -215,6 +215,61 @@
       "source": "property",
       "on": "status-dot",
       "when": "variant:success"
+    },
+    {
+      "thing": "background-color",
+      "value": "transparent",
+      "source": "property",
+      "on": "top-nav-item",
+      "state": "selected"
+    },
+    {
+      "thing": "display",
+      "value": "none",
+      "source": "property",
+      "on": "dropdown-menu-radio"
+    },
+    {
+      "thing": "padding",
+      "value": "0.5rem",
+      "source": "property",
+      "on": "dropdown-menu"
+    },
+    {
+      "thing": "padding-block",
+      "value": "0",
+      "source": "property",
+      "on": "dropdown-menu-item"
+    },
+    {
+      "thing": "padding-inline",
+      "value": "0.75rem",
+      "source": "property",
+      "on": "dropdown-menu-item"
+    },
+    {
+      "thing": "min-height",
+      "value": "2.75rem",
+      "source": "property",
+      "on": "dropdown-menu-item"
+    },
+    {
+      "thing": "gap",
+      "value": "0px",
+      "source": "property",
+      "on": "dropdown-menu"
+    },
+    {
+      "thing": "border-radius",
+      "value": "var(--radius-element)",
+      "source": "property",
+      "on": "dropdown-menu-item"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "0 12px 32px rgba(0, 0, 0, 0.12)",
+      "source": "property",
+      "on": "popover"
     }
   ],
   "lifted": []

@@ -492,12 +492,37 @@ export const portfolioTheme = {
         "paddingInline": "0.625rem"
       },
       "selected": {
-        "fontWeight": "600"
+        "fontWeight": "600",
+        "backgroundColor": "transparent"
       }
     },
     "status-dot": {
       "variant:success": {
         "background": "var(--color-success)"
+      }
+    },
+    "dropdown-menu-radio": {
+      "base": {
+        "display": "none"
+      }
+    },
+    "dropdown-menu": {
+      "base": {
+        "padding": "0.5rem",
+        "gap": "0px"
+      }
+    },
+    "dropdown-menu-item": {
+      "base": {
+        "paddingBlock": "0",
+        "paddingInline": "0.75rem",
+        "minHeight": "2.75rem",
+        "borderRadius": "var(--radius-element)"
+      }
+    },
+    "popover": {
+      "base": {
+        "boxShadow": "0 12px 32px rgba(0, 0, 0, 0.12)"
       }
     }
   },
