@@ -40,13 +40,20 @@ export function PercorsoOpeningContent({
           display="block"
           className={`mt-5 ${CHAPTER_FADE_CLASSES}`}
         >
-          {lead} {/* In the lead's language, which may be the fallback one. */}
+          {/*
+           * Two runs, not one with an appended span: each layout then shapes
+           * its sentence as one piece of text (mockup Percorso to the pixel).
+           */}
+          <Text type="inherit" color="inherit" className="immersive:hidden">
+            {lead}
+          </Text>
           <Text
             type="inherit"
             color="inherit"
             className="hidden immersive:inline"
           >
-            {toMessagesFromLocale(percorso.shownLocale).percorso.blockHint}
+            {/* In the lead's language, which may be the fallback one. */}
+            {`${lead} ${toMessagesFromLocale(percorso.shownLocale).percorso.blockHint}`}
           </Text>
         </Text>
       )}

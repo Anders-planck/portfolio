@@ -28,7 +28,7 @@ test('the opening shows the lead and each stat, a missing metric as n/d', async 
   // The Block's sentence is the site's own, and only the immersive layout has it.
   expect(
     screen
-      .getByText('Scorri: ogni tappa è una faccia del blocco.')
+      .getByText(/Scorri: ogni tappa è una faccia del blocco\./)
       .className.split(' '),
   ).toEqual(expect.arrayContaining(['hidden', 'immersive:inline']))
   expect(screen.getByText('Download/anno')).toBeDefined()
