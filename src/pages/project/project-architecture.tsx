@@ -34,6 +34,9 @@ export function ArchitectureContent({
   return (
     <Stack gap={0} className="mt-6 max-lg:mt-2">
       {layers !== undefined && (
+        // Two stacks, not one with responsive sizes: the step between layers
+        // differs too, and it is a transform written on each layer, which a
+        // CSS breakpoint cannot choose.
         <>
           <Stack
             aria-hidden="true"

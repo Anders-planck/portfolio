@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import type { Locale } from '../../shared/i18n/locale'
@@ -10,8 +11,6 @@ import {
   toFaceCodeFromTitle,
 } from './to-block-faces-from-project'
 import { toProjectChapters } from './to-project-chapters'
-
-const two = (place: number) => String(place).padStart(2, '0')
 
 /** The faces of the next project's Block, for the closing chapter. */
 function toClosingFaces(
@@ -28,7 +27,10 @@ function toClosingFaces(
     faceLabels,
     code: toFaceCodeFromTitle(title),
     colorToken: next.colorToken,
-    next: { number: `${two(place)} / ${two(position.total)}`, title },
+    next: {
+      number: `${toChapterNumber(place)} / ${toChapterNumber(position.total)}`,
+      title,
+    },
   })
 }
 
@@ -54,25 +56,21 @@ export function useProjectBlock(
   const layers = {
     items: project.architecture.map((step, stepIndex) => ({
       key: `${toText(step.title)}#${String(stepIndex)}`,
-      number: two(stepIndex + 1),
+      number: toChapterNumber(stepIndex + 1),
       title: toText(step.title),
       colorClasses: toStepTintClasses(project, stepIndex),
     })),
     activeIndex,
     onPoint: setActiveIndex,
   }
-  const chapters = useMemo(
-    () =>
-      toProjectChapters({
-        project,
-        locale,
-        copy,
-        toText,
-        closingFaces,
-        layers,
-      }),
-    [project, locale, copy, toText, closingFaces, layers],
-  )
+  const chapters = toProjectChapters({
+    project,
+    locale,
+    copy,
+    toText,
+    closingFaces,
+    layers,
+  })
   return {
     chapters,
     faces: toBlockFacesFromProject({

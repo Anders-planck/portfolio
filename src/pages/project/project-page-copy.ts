@@ -28,8 +28,6 @@ export interface ProjectPageCopy {
   }
   aiInProduct: string
   aiInDevelopment: string
-  /** In place of the product part of the AI section of a reserved project. */
-  aiProductReserved: string
   learned: string
   links: { label: string; repo: string; npm: string; live: string }
   /** "n / N": the project's place among the shown projects. */
@@ -77,7 +75,6 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     aiInProduct: 'Nel prodotto',
     aiInDevelopment: 'Nello sviluppo',
-    aiProductReserved: 'Non ne parlo: riguarda il prodotto, che è riservato.',
     learned: 'Cosa ho imparato',
     links: {
       label: 'Link del progetto',
@@ -121,8 +118,6 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     aiInProduct: 'In the product',
     aiInDevelopment: 'In development',
-    aiProductReserved:
-      'I do not talk about it: it concerns the product, which is reserved.',
     learned: 'What I learned',
     links: {
       label: 'Project links',
@@ -166,8 +161,6 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     aiInProduct: 'Dans le produit',
     aiInDevelopment: 'Dans le développement',
-    aiProductReserved:
-      'Je n’en parle pas : cela concerne le produit, qui est réservé.',
     learned: 'Ce que j’ai appris',
     links: {
       label: 'Liens du projet',
@@ -211,8 +204,6 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     aiInProduct: 'Im Produkt',
     aiInDevelopment: 'In der Entwicklung',
-    aiProductReserved:
-      'Darüber spreche ich nicht: Es betrifft das Produkt, und das ist vertraulich.',
     learned: 'Was ich gelernt habe',
     links: {
       label: 'Projektlinks',
@@ -226,7 +217,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     sourceOn: (source, date) => `${source}, Stand ${date}.`,
     openNext: 'Projekt öffnen →',
     allWork: 'Alle Projekte',
-    previous: 'Zurück',
+    previous: 'Vorheriges Projekt',
     layersHint: 'Zeigen Sie auf eine Schicht, um sie in der Liste zu finden',
     nextProject: 'Nächstes Projekt',
     cursorOpen: 'Öffnen',

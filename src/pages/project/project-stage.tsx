@@ -2,6 +2,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { Stack } from '@astryxdesign/core/Stack'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type {
   ProjectView,
@@ -53,12 +54,11 @@ function ReadyProjectStage({
   const copy = PROJECT_PAGE_COPY[locale]
   const { chapters, faces, layers } = useProjectBlock(project, locale, copy)
   const { index, total } = project.position
-  const two = (place: number) => String(place).padStart(2, '0')
   return (
     <Stack gap={0} className="lg:px-8 immersive:px-0">
       <ProjectBreadcrumb
         title={toText(project.title)}
-        position={copy.position(two(index), two(total))}
+        position={copy.position(toChapterNumber(index), toChapterNumber(total))}
         locale={locale}
         copy={copy}
       />

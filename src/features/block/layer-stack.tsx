@@ -40,6 +40,25 @@ const SIZES = {
 /** How far apart the phone's layers stand. */
 const COMPACT_STEP_REM = 4.1
 
+/** Puts a layer of a still stack where it rests: the drive moves the others. */
+function toStillRef(
+  layerIndex: number,
+  layerCount: number,
+  isCompact: boolean,
+) {
+  const transform = isCompact
+    ? `translateY(${String((layerIndex - (layerCount - 1) / 2) * COMPACT_STEP_REM)}rem)`
+    : toLayerTransform({
+        layerIndex,
+        layerCount,
+        openShare: 1,
+        isHovered: false,
+      })
+  return (element: HTMLElement | null) => {
+    element?.style.setProperty('transform', transform)
+  }
+}
+
 /**
  * A layer as a thin slab: its top, its left side and its front, labelled; a
  * phone's has room for the number alone.
@@ -119,9 +138,10 @@ export function LayerStack({
         <Stack
           key={layer.key}
           data-testid="block-layer"
-          {...(setLayerElement !== undefined && {
-            ref: setLayerElement(layerIndex),
-          })}
+          ref={
+            setLayerElement?.(layerIndex) ??
+            toStillRef(layerIndex, layers.items.length, isCompact)
+          }
           onMouseEnter={() => {
             layers.onPoint(layerIndex)
           }}
@@ -129,18 +149,6 @@ export function LayerStack({
             layers.onPoint(undefined)
           }}
           className="absolute inset-0 transition-face transform-3d"
-          {...(setLayerElement === undefined && {
-            style: {
-              transform: isCompact
-                ? `translateY(${String((layerIndex - (layers.items.length - 1) / 2) * COMPACT_STEP_REM)}rem)`
-                : toLayerTransform({
-                    layerIndex,
-                    layerCount: layers.items.length,
-                    openShare: 1,
-                    isHovered: false,
-                  }),
-            },
-          })}
         >
           <LayerSlab layer={layer} isCompact={isCompact} />
         </Stack>
