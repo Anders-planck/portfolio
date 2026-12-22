@@ -54,6 +54,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'cms-media.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
+        'cms-projects.spec.ts',
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
       ],
@@ -65,7 +66,22 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'performance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'immersive-performance.spec.ts',
-      dependencies: ['chromium', 'cms-home', 'cms-percorso', 'cms-publish'],
+      dependencies: [
+        'chromium',
+        'cms-home',
+        'cms-percorso',
+        'cms-projects',
+        'cms-publish',
+      ],
+    },
+    {
+      // Scans the project list for axe violations, so it runs alone, after
+      // the specs that create projects: a row added mid-scan re-enables the
+      // button above it, which axe then reads half faded.
+      name: 'cms-projects',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'cms-projects.spec.ts',
+      dependencies: ['chromium'],
     },
     {
       // Publishing Home (order, visibility, scene) changes what the specs
@@ -90,7 +106,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'cms-publish',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-publish.spec.ts',
-      dependencies: ['chromium', 'cms-home', 'cms-percorso'],
+      dependencies: ['chromium', 'cms-home', 'cms-percorso', 'cms-projects'],
     },
     {
       // Publishing an appearance changes every open page (colours included),
