@@ -444,7 +444,10 @@ test('the language button does not move as the page comes alive', async ({
   await delayScripts(page)
   await page.goto('/', { waitUntil: 'commit' })
   const button = page.locator('button:visible', { hasText: /^IT$/ })
-  await expect(page.locator(BLOCK)).toBeVisible()
+  await expect(page.locator('section[data-here]')).toBeAttached()
+  // A first layout asks for the web fonts, whose swap is not what moves here.
+  await button.boundingBox()
+  await page.evaluate(() => document.fonts.ready)
   const before = await button.boundingBox()
   await expect(page.locator(DRIVEN)).toBeAttached()
   await page.waitForTimeout(SETTLE_MS)
