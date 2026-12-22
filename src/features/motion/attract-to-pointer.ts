@@ -2,6 +2,28 @@ import { type MagneticOptions, toMagneticShift } from './to-magnetic-shift'
 import { type Rect, toUntransformedRect } from './to-untransformed-rect'
 import type { ViewportPosition } from './viewport-position'
 
+function toTranslate(
+  shift: ReturnType<typeof toMagneticShift>,
+  share: number,
+): string {
+  return shift === undefined
+    ? ''
+    : `translate(${String(shift.translateXPx * share)}px, ${String(shift.translateYPx * share)}px)`
+}
+
+/**
+ * How much of the control's own shift its `data-magnet-label` adds on top
+ * (mockup Home: the button follows 0.35 of the offset, its label 0.12).
+ */
+const LABEL_SHARE = 0.12 / 0.35
+
+function readGapPx(element: HTMLElement): number {
+  const parent = element.parentElement
+  return parent === null
+    ? 0
+    : Number.parseFloat(getComputedStyle(parent).columnGap) || 0
+}
+
 /**
  * Magnetic: pulls `element` toward a mouse pointer near it. Measures its
  * untransformed box with `getBoundingClientRect` once, and again only after
@@ -31,10 +53,14 @@ export function attractToPointer(
     }
     restingRect ??= measureRestingRect()
     const shift = toMagneticShift(restingRect, pointer, options)
-    element.style.transform =
-      shift === undefined
-        ? ''
-        : `translate(${String(shift.translateXPx)}px, ${String(shift.translateYPx)}px)`
+    if (shift !== undefined && options.shouldStayInItsGap === true) {
+      shift.translateXPx = Math.max(shift.translateXPx, -readGapPx(element))
+    }
+    element.style.transform = toTranslate(shift, 1)
+    const label = element.querySelector<HTMLElement>('[data-magnet-label]')
+    if (label !== null) {
+      label.style.transform = toTranslate(shift, LABEL_SHARE)
+    }
   }
   const trackPointer = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') {
@@ -58,5 +84,8 @@ export function attractToPointer(
     window.removeEventListener('scroll', forgetRestingRect, { capture: true })
     cancelAnimationFrame(frame)
     element.style.removeProperty('transform')
+    element
+      .querySelector<HTMLElement>('[data-magnet-label]')
+      ?.style.removeProperty('transform')
   }
 }

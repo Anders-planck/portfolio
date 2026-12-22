@@ -4,7 +4,7 @@ import {
   type ChapterFields,
   toEmptyChapterContent,
 } from '../content/page'
-import type { ChapterMotion } from '../content/scene'
+import { type ChapterMotion, DEFAULT_CHAPTER_LOOK } from '../content/scene'
 import type { SnapshotOf } from '../content/snapshot'
 import { isSafeHref } from '../notes/inline'
 import {
@@ -17,18 +17,27 @@ import { type HomeRendering, type HomeSources, renderProse } from './sources'
 import type { HomeChapter, HomeView } from './view'
 
 /** A chapter the scene gives no motion holds the Block still, at full size. */
-const STILL_MOTION = { turnDeg: 0, scale: 1 }
-const STILL_MOTION_POSE = { yawDeg: 0, scale: STILL_MOTION.scale }
+const STILL_MOTION: ChapterMotion = {
+  chapterKey: '',
+  turnDeg: 0,
+  scale: 1,
+}
+const STILL_MOTION_POSE: HomeChapter['blockPose'] = {
+  yawDeg: 0,
+  turnDeg: 0,
+  scale: 1,
+  ...DEFAULT_CHAPTER_LOOK,
+}
 
 /**
- * The Block pose of each chapter: the turn the earlier chapters made, so the
- * Block starts on its first face and each chapter's turn plays while the
- * reader scrolls on to the next one (pure).
+ * The Block pose of each chapter: where it starts (the turn the earlier
+ * chapters made, so the Block starts on its first face), how far it turns
+ * while the chapter scrolls, and how the stage and the parts sit (pure).
  */
 export function toBlockPosesFromChapterMotion(
   chapterKeys: readonly string[],
   chapterMotion: readonly ChapterMotion[],
-) {
+): HomeChapter['blockPose'][] {
   const motions = chapterKeys.map(
     (key) =>
       chapterMotion.find((motion) => motion.chapterKey === key) ?? STILL_MOTION,
@@ -37,7 +46,11 @@ export function toBlockPosesFromChapterMotion(
     yawDeg: motions
       .slice(0, chapterIndex)
       .reduce((turned, earlier) => turned + earlier.turnDeg, 0),
+    turnDeg: motion.turnDeg,
     scale: motion.scale,
+    stageOffset: motion.stageOffset ?? DEFAULT_CHAPTER_LOOK.stageOffset,
+    arrangement: motion.arrangement ?? DEFAULT_CHAPTER_LOOK.arrangement,
+    turnEasing: motion.turnEasing ?? DEFAULT_CHAPTER_LOOK.turnEasing,
   }))
 }
 
@@ -60,7 +73,8 @@ function pickHeroCopy({
     '',
   )
   return {
-    title: [firstLine, secondLine].filter(isText).join(' '),
+    // Two lines of the heading, as the Profile writes them.
+    title: [firstLine, secondLine].filter(isText).join('\n'),
     subtitle: read.pick(records, (record) => record.subtitle, isText, ''),
   }
 }
@@ -80,6 +94,7 @@ function toHomeChapter(
   return {
     key: chapter.key,
     eyebrow: render(copy.eyebrow),
+    indexLabel: render(copy.indexLabel ?? copy.eyebrow),
     title: render(hero === null ? copy.title : hero.title),
     body: render(hero === null ? copy.body : hero.subtitle),
     // An address the publish rules would refuse never reaches the page, even
@@ -118,6 +133,16 @@ function pickChapterCopy(
     eyebrow: read.pick(
       records,
       (record) => record.eyebrow,
+      isText,
+      empty.eyebrow,
+    ),
+    // Per locale: its index label, else its own eyebrow, before another language.
+    indexLabel: read.pick(
+      records,
+      (record) =>
+        record.indexLabel === undefined || record.indexLabel === ''
+          ? record.eyebrow
+          : record.indexLabel,
       isText,
       empty.eyebrow,
     ),

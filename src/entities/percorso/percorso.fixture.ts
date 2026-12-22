@@ -17,6 +17,8 @@ export function createPercorsoMilestone(
     endedOn: null,
     title: toRenderedText(`Ruolo ${key}`),
     faceLabel: toRenderedText(`Faccia ${key}`),
+    indexLabel: [],
+    percorsoTitle: [],
     note: toRenderedText(`Nota ${key}`),
     bullets: [toRenderedText(`Punto ${key}`)],
     tags: [toRenderedText('TypeScript')],
@@ -29,6 +31,8 @@ export const READY_PERCORSO: ReadyPercorso = {
   shownLocale: 'it',
   title: toRenderedText('Da Ferrara, un passo alla volta.'),
   lead: toRenderedText('Ogni tappa è una faccia del blocco.'),
+  openingIndexLabel: [],
+  closingIndexLabel: [],
   stats: [
     {
       label: toRenderedText('Download/anno'),

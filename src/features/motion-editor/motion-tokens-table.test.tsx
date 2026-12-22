@@ -21,5 +21,5 @@ test('the value column names the tempo and follows it', () => {
   render(<MotionTokensTable motion={{ ...MOTION, tempo: 1.5 }} />)
 
   expect(screen.getByText('Valore a tempo 1,5')).toBeDefined()
-  expect(screen.getByText('188ms')).toBeDefined()
+  expect(screen.getByText('263ms')).toBeDefined()
 })

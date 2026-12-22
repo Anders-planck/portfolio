@@ -39,5 +39,15 @@ test('the nearest data-cursor names the action in the ring', () => {
         '<a href="/lavori/bussola" data-cursor="Apri"><span data-target>Bussola</span></a>',
       ),
     ),
-  ).toEqual({ kind: 'label', label: 'Apri' })
+  ).toEqual({ kind: 'label', label: 'Apri', isWide: false })
+})
+
+test('a slab asks for the wide ring', () => {
+  expect(
+    readCursorTarget(
+      createElementFrom(
+        '<a href="/lavori/bussola" data-cursor="Apri" data-cursor-wide=""><span data-target>Bussola</span></a>',
+      ),
+    ),
+  ).toEqual({ kind: 'label', label: 'Apri', isWide: true })
 })

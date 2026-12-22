@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
   type HomeEditorLimits,
@@ -35,11 +36,14 @@ import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
-/** The page's chapters named by their eyebrow in the locale on screen. */
+/** The page's chapters named by their short name in the locale on screen. */
 function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {
   return toChapterCopies(page.fields, page.content).map((copy) => ({
     key: copy.chapterKey,
-    name: copy.eyebrow === '' ? copy.chapterKey : copy.eyebrow,
+    name:
+      toChapterShortName(copy) === ''
+        ? copy.chapterKey
+        : toChapterShortName(copy),
   }))
 }
 

@@ -10,6 +10,7 @@ let chapters: HTMLElement
 let sectionTopsPx: number[]
 let sectionHeightsPx: number[]
 let flipLayout: () => void
+let isImmersive: boolean
 const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
 
 /** Chapter sections placed where `sectionTopsPx` and `sectionHeightsPx` say. */
@@ -29,6 +30,7 @@ function placeSections() {
 }
 
 beforeEach(() => {
+  isImmersive = false
   sectionTopsPx = [0, 800, 1600]
   sectionHeightsPx = [800, 800, 800]
   placeSections()
@@ -42,7 +44,9 @@ beforeEach(() => {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: () => ({
-      matches: true,
+      get matches() {
+        return isImmersive
+      },
       addEventListener: (_type: string, listener: () => void) => {
         flipLayout = listener
       },
@@ -68,6 +72,33 @@ test('a switch of layout brings the same point of the chapter back under the mid
     top: 3000 + 0.75 * 2000 - VIEWPORT_HEIGHT_PX / 2,
     behavior: 'instant',
   })
+  stop()
+})
+
+test('in the immersive layout the reading line is the top of the viewport', async () => {
+  isImmersive = true
+  const stop = keepReadingPosition(chapters)
+  await waitForFrames()
+  // 1001px is 201px into the second chapter; the flip lands on the middle line.
+  isImmersive = false
+  flipLayout()
+  expect(scrollTo).toHaveBeenCalledWith({
+    top: 800 + 201 - VIEWPORT_HEIGHT_PX / 2,
+    behavior: 'instant',
+  })
+  stop()
+})
+
+test('the scroll a restore makes does not move the reading position', async () => {
+  const stop = keepReadingPosition(chapters)
+  // A short page clamps the restore: the sections are elsewhere under the line.
+  sectionTopsPx = [0, 3000, 5000]
+  sectionHeightsPx = [3000, 2000, 2000]
+  flipLayout()
+  window.dispatchEvent(new Event('scroll'))
+  await waitForFrames()
+  flipLayout()
+  expect(scrollTo.mock.calls[1]).toEqual(scrollTo.mock.calls[0])
   stop()
 })
 

@@ -31,7 +31,7 @@ test('the chapters are the opening, problem, architecture, AI, limits and next',
   ).toEqual([
     'Un certificato client, anche da React Native',
     'Come è fatto',
-    'Dove c’è l’AI, e dove no',
+    "Dove c'è l'AI, e dove no",
     'Detto chiaro',
     'Ordini da QR',
   ])

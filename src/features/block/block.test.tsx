@@ -1,24 +1,48 @@
 // @vitest-environment happy-dom
+import { Stack } from '@astryxdesign/core/Stack'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { createRef, type ReactNode } from 'react'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { Block } from './block'
 import { TEST_FACES, waitForFrames } from './block.fixture'
+import { FRONT_BLOCK_POSE } from './block-pose'
 import { DEFAULT_BLOCK_SETTINGS } from './block-settings'
+import type { BlockScene } from './use-block-drive'
 
 afterEach(cleanup)
 
-const FACING_FRONT = () => ({ yawDeg: 0, scale: 1 })
+const FACING_FRONT: BlockScene = {
+  readProgress: () => 0,
+  chapters: [
+    { scrollRangeStart: 0, scrollRangeEnd: 1, blockPose: FRONT_BLOCK_POSE },
+  ],
+  onChapterChange: vi.fn(),
+}
+
+const stageRef = createRef<HTMLElement>()
+
+/** The element that carries the Block, which the drive moves as a whole. */
+function StageHost({ children }: { children: ReactNode }) {
+  return (
+    <Stack as="section" ref={stageRef}>
+      {children}
+    </Stack>
+  )
+}
 
 /** Renders a Block that scroll holds facing front; returns its face buttons. */
 async function renderDrivenBlock(settings = DEFAULT_BLOCK_SETTINGS) {
   renderAtPath(
-    <Block
-      faces={TEST_FACES}
-      readScrollPose={FACING_FRONT}
-      settings={settings}
-    />,
+    <StageHost>
+      <Block
+        faces={TEST_FACES}
+        scene={FACING_FRONT}
+        stageRef={stageRef}
+        settings={settings}
+      />
+    </StageHost>,
     '/',
   )
   const block = await screen.findByRole('group', { name: 'Blocco' })
@@ -40,7 +64,10 @@ function readFrontFace(faces: HTMLElement[]) {
 }
 
 test('without a scroll pose the Block is a still, decorative picture', async () => {
-  const { container } = renderAtPath(<Block faces={TEST_FACES} />, '/')
+  const { container } = renderAtPath(
+    <Block faces={TEST_FACES} stageRef={stageRef} />,
+    '/',
+  )
   await screen.findByText('Nord')
   expect(screen.queryByRole('group')).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()

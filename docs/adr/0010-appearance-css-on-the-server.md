@@ -29,7 +29,7 @@ Limits, for later tickets:
 
 ## Amendment · ticket 16, fidelity (2026-12)
 
-- **`lineDelayMs` is wired**: the title line reveal reads it (`use-line-reveal.ts`), so the earlier "stored and not animated" note no longer holds.
+- **`lineDelayMs` is wired**: the heading lines of the mockups wait it (`--site-line-delay`, utility `entrance-line-*`), and list rows wait `staggerDelayMs` (`entrance-step-*`).
 - **Stored versus served.** New motion fields (`entries` switches, `cursorLabels`) are optional in the stored validator and filled by `toAppearance`, so an older row serves the defaults; a test keeps an old-shape row reading cleanly. `keepsPageOnLanguageSwitch` follows the same rule in the site settings.
 - **Entries and labels.** Four switches (title lines, staggered lists, reading bar, table of contents following the scroll) and three cursor labels (empty means the site's translated word) are published with the appearance; the site honours them.
 - **The CMS theme.** The CMS has its own Astryx theme (`themes/cms`, a nested `<Theme>` under the CMS routes), with the mockup's type leading, radii, card padding and borders. It does not touch the public site.

@@ -11,12 +11,16 @@ import {
   PercorsoClosingContent,
   PercorsoMilestoneContent,
   PercorsoOpeningContent,
+  PercorsoYear,
 } from './percorso-chapter-content'
 
 afterEach(cleanup)
 
 test('the opening shows the lead and each stat, a missing metric as n/d', async () => {
-  renderAtPath(<PercorsoOpeningContent percorso={READY_PERCORSO} />, '/')
+  renderAtPath(
+    <PercorsoOpeningContent percorso={READY_PERCORSO} locale="it" />,
+    '/',
+  )
 
   expect(
     await screen.findByText('Ogni tappa è una faccia del blocco.'),
@@ -27,32 +31,24 @@ test('the opening shows the lead and each stat, a missing metric as n/d', async 
   expect(screen.getByText('n/d')).toBeDefined()
 })
 
-test('a step shows its period, line, bullets and tags', async () => {
+test('a step shows its line, bullets and tags', async () => {
   renderAtPath(
     <PercorsoMilestoneContent
       milestone={createPercorsoMilestone('madisoft', 1, 2026)}
-      locale="it"
     />,
     '/',
   )
 
   expect(await screen.findByText('Nota madisoft')).toBeDefined()
-  expect(screen.getByText('2026 — oggi')).toBeDefined()
   expect(screen.getByText('Punto madisoft')).toBeDefined()
   expect(screen.getByText('TypeScript')).toBeDefined()
 })
 
 test('the year numeral is decoration, hidden from assistive technology', async () => {
-  renderAtPath(
-    <PercorsoMilestoneContent
-      milestone={createPercorsoMilestone('unife', 3, 2020)}
-      locale="it"
-    />,
-    '/',
-  )
+  renderAtPath(<PercorsoYear year={2020} />, '/')
 
-  const [numeral] = await screen.findAllByText('2020')
-  expect(numeral?.getAttribute('aria-hidden')).toBe('true')
+  const numeral = await screen.findByText('2020')
+  expect(numeral.closest('[aria-hidden="true"]')).not.toBeNull()
 })
 
 test('the close lists the skills and languages and links to the work in the locale', async () => {
@@ -64,9 +60,9 @@ test('the close lists the skills and languages and links to the work in the loca
   expect(await screen.findByText('React, TypeScript')).toBeDefined()
   expect(screen.getByText('Laravel')).toBeDefined()
   expect(
-    screen.getByText('Languages: Francese madrelingua · italiano · inglese'),
+    screen.getByText('Francese madrelingua · italiano · inglese'),
   ).toBeDefined()
   expect(
-    screen.getByRole('link', { name: 'See the work' }).getAttribute('href'),
+    screen.getByRole('link', { name: 'See the work →' }).getAttribute('href'),
   ).toBe('/en/lavori')
 })

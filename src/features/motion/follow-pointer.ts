@@ -62,7 +62,13 @@ function showTarget(parts: CursorParts, element: Element | null): void {
     part.toggleAttribute('data-active', true)
     part.toggleAttribute('data-link', isLink)
     part.toggleAttribute('data-label', isLabel)
+    part.toggleAttribute('data-wide', isLabel && target.isWide)
   })
+  // Percorso and a project page draw a slightly larger ring over a label.
+  parts.ring.toggleAttribute(
+    'data-page',
+    Boolean(element?.closest('[data-cursor-page]')),
+  )
   parts.label.textContent = isLabel ? target.label : ''
 }
 

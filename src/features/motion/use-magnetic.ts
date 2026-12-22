@@ -1,6 +1,7 @@
 import { type RefCallback, useCallback } from 'react'
 
 import { attractToPointer } from './attract-to-pointer'
+import type { MagneticOptions } from './to-magnetic-shift'
 import { canFollowPointer, useMotionSettings } from './use-motion-settings'
 
 /**
@@ -8,7 +9,9 @@ import { canFollowPointer, useMotionSettings } from './use-motion-settings'
  * it. Off on touch and with reduced motion (ADR 0008). Give the control a
  * transform transition (theme duration and move curve) so it eases.
  */
-export function useMagnetic<Target extends HTMLElement>(): RefCallback<Target> {
+export function useMagnetic<Target extends HTMLElement>({
+  shouldStayInItsGap = false,
+}: Pick<MagneticOptions, 'shouldStayInItsGap'> = {}): RefCallback<Target> {
   const motion = useMotionSettings()
   const isMagnetic = canFollowPointer(motion)
   const { magneticRadiusPx, magneticStrength } = motion.knobs
@@ -20,8 +23,9 @@ export function useMagnetic<Target extends HTMLElement>(): RefCallback<Target> {
       return attractToPointer(element, {
         radiusPx: magneticRadiusPx,
         strength: magneticStrength,
+        shouldStayInItsGap,
       })
     },
-    [isMagnetic, magneticRadiusPx, magneticStrength],
+    [isMagnetic, magneticRadiusPx, magneticStrength, shouldStayInItsGap],
   )
 }

@@ -18,12 +18,22 @@ test('the families the site chose come from Google Fonts with display swap', () 
 
 test('a family used twice is asked for once', () => {
   const href = toFontsHref({
+    heading: 'Inter',
+    body: 'Inter',
+    code: 'SF Mono',
+  })
+
+  expect(href?.match(/family=/g)).toHaveLength(1)
+})
+
+test('the published defaults need no request: the theme ships Figtree', () => {
+  const href = toFontsHref({
     heading: 'Figtree',
     body: 'Figtree',
     code: 'SF Mono',
   })
 
-  expect(href?.match(/family=/g)).toHaveLength(1)
+  expect(href).toBeUndefined()
 })
 
 test('system families need no request', () => {

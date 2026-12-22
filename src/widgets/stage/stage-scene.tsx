@@ -1,76 +1,163 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import type { RefObject } from 'react'
 
 import { Block } from '../../features/block/block'
-import type { BlockFaces } from '../../features/block/block-face'
-import type { BlockPose } from '../../features/block/block-pose'
-import type { BlockSettings } from '../../features/block/block-settings'
+import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
+import type { BlockArrangement } from '../../features/block/block-pose'
+import {
+  type BlockSettings,
+  PERSPECTIVE_CLASSES,
+} from '../../features/block/block-settings'
+import type { BlockScene } from '../../features/block/use-block-drive'
 import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { ChapterIndex } from './chapter-index'
 import { ChapterNavigation } from './chapter-navigation'
 import type { StageChapter } from './stage-chapter'
+import { StageProgressBar } from './stage-progress-bar'
 
 /**
- * The scene of a Stage: the Block, and in the immersive layout (CSS,
- * `immersive:`) the chapter navigation and hint under it and the chapter
- * index beside it, all sticking to the viewport on the right. In the linear
- * layout only the still Block shows, above the chapters.
+ * Where the navigation sits when no hint goes with it: just under the Block,
+ * out of the flow, so the Block stays centred (the mockup centres the Block
+ * with its dial only where the dial shows).
+ */
+const NAVIGATION_BESIDE_FLOW_CLASSES =
+  'immersive:absolute immersive:top-full immersive:left-1/2 immersive:-translate-x-1/2'
+
+/**
+ * How far under the Block the navigation goes: the disassembled Block
+ * reaches well below its box, and the gallery on a short screen has the slab
+ * hint close under it.
+ */
+const NAVIGATION_GAP_CLASSES: Record<BlockArrangement, string> = {
+  block: 'immersive:mt-8',
+  disassemble: 'immersive:mt-32',
+  gallery: 'immersive:mt-8 immersive:short:mt-4',
+}
+
+/**
+ * A short screen has no room under the disassembled Block: the whole stage
+ * is drawn smaller and higher (CSS `scale` and `translate`, which leave the
+ * drive's `transform` alone).
+ */
+const SHORT_DISASSEMBLY_CLASSES =
+  'immersive:short:scale-80 immersive:short:-translate-y-12'
+
+/**
+ * The last chapter of a page puts the Block further right: on a narrow screen
+ * it comes back, clear of the chapter index.
+ */
+const NARROW_CLOSING_CLASSES = 'immersive:narrow-stage:-translate-x-12'
+
+/** How the stage as a whole moves aside for what the active chapter shows. */
+function toStageShiftClasses(
+  arrangement: BlockArrangement,
+  isPageClosing: boolean,
+): string {
+  if (arrangement === 'disassemble') {
+    return SHORT_DISASSEMBLY_CLASSES
+  }
+  return isPageClosing ? NARROW_CLOSING_CLASSES : ''
+}
+
+/**
+ * The scene of a Stage: in the immersive layout (CSS, `immersive:`) a layer
+ * the height of the viewport that sticks to it, with the Block on a stage
+ * the drive moves as a whole, the chapter navigation and hint under the
+ * Block (always, PLAN resolution 3; the mockup's rotation dial, which it
+ * replaces, shows at the opening and the last chapter, and so does the
+ * hint), the chapter index on the right and the progress bar along the
+ * foot. In the linear layout only the still Block shows, above the chapters.
  */
 export function StageScene({
   chapters,
   faces,
+  slabs,
   blockSettings,
   activeChapterIndex,
-  readScrollPose,
+  arrangement = 'block',
+  scene,
+  stageElementRef,
   onGoToChapter,
   onGoToAdjacentChapter,
+  isPage = false,
 }: {
-  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow'>[]
+  isPage?: boolean
+  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   faces: BlockFaces
+  slabs: readonly BlockSlab[]
   blockSettings: BlockSettings
   activeChapterIndex: number
+  /** How the active chapter lays the Block out. */
+  arrangement: BlockArrangement | undefined
   /** Given only once JS knows the layout is immersive: the Block moves. */
-  readScrollPose: (() => BlockPose) | undefined
+  scene: BlockScene | undefined
+  stageElementRef: RefObject<HTMLElement | null>
   onGoToChapter: (chapterIndex: number) => void
   onGoToAdjacentChapter: (step: number) => number | undefined
 }) {
   const { immersive } = useMessages()
   const blockCursorLabel = useCursorLabel('block', immersive.blockCursorLabel)
+  const slabCursorLabel = useCursorLabel('slab', immersive.slabCursorLabel)
+  const isOpening = activeChapterIndex === 0
+  const isPageClosing = isPage && activeChapterIndex === chapters.length - 1
+  const hasHint =
+    isPage || isOpening || activeChapterIndex === chapters.length - 1
   return (
-    <Stack
-      direction="horizontal"
-      align="center"
-      justify="center"
-      className="immersive:sticky immersive:top-0 immersive:order-last immersive:h-svh immersive:w-7/12 immersive:gap-8 immersive:pt-header"
-    >
-      <Stack align="center" gap={4} className="immersive:flex-1">
-        <Block
-          faces={faces}
-          readScrollPose={readScrollPose}
-          settings={blockSettings}
-          cursorLabel={blockCursorLabel}
-        />
-        <Stack align="center" gap={4} className="hidden immersive:flex">
-          <ChapterNavigation
-            chapters={chapters}
-            activeChapterIndex={activeChapterIndex}
-            onGoToAdjacentChapter={onGoToAdjacentChapter}
+    <Stack className="immersive:sticky immersive:top-0 immersive:col-start-1 immersive:row-start-1 immersive:h-svh immersive:self-start immersive:overflow-hidden">
+      <Stack
+        ref={stageElementRef}
+        align="center"
+        justify="center"
+        gap={8}
+        className={`immersive:absolute immersive:inset-0 immersive:transition-[transform,translate,scale] immersive:duration-(--duration-medium-max) immersive:ease-(--ease-move) ${toStageShiftClasses(arrangement, isPageClosing)}`}
+      >
+        <Stack
+          align="center"
+          gap={8}
+          className={`relative ${PERSPECTIVE_CLASSES[blockSettings.perspective]}`}
+        >
+          <Block
+            cursorLabel={blockCursorLabel}
+            openLabel={slabCursorLabel}
+            faces={faces}
+            slabs={slabs}
+            scene={scene}
+            stageRef={stageElementRef}
+            settings={blockSettings}
+            chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
           />
-          <Text
-            type="supporting"
-            color="secondary"
-            className="whitespace-nowrap"
+          <Stack
+            align="center"
+            gap={2}
+            className={`hidden immersive:flex immersive:animate-fade ${isPage ? 'entrance-delay-200' : ''} ${hasHint ? '' : `${NAVIGATION_BESIDE_FLOW_CLASSES} ${NAVIGATION_GAP_CLASSES[arrangement]}`}`}
           >
-            {immersive.stageHint}
-          </Text>
+            <ChapterNavigation
+              isPage={isPage}
+              chapters={chapters}
+              activeChapterIndex={activeChapterIndex}
+              onGoToAdjacentChapter={onGoToAdjacentChapter}
+            />
+            {hasHint && (
+              <Text size="sm" color="secondary" className="whitespace-nowrap">
+                {immersive.stageHint}
+              </Text>
+            )}
+          </Stack>
         </Stack>
       </Stack>
-      <Stack className="hidden immersive:flex">
+      <Stack className="hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2">
         <ChapterIndex
           chapters={chapters}
           activeChapterIndex={activeChapterIndex}
           onGoToChapter={onGoToChapter}
+        />
+      </Stack>
+      <Stack className="hidden immersive:contents">
+        <StageProgressBar
+          hasHint={isOpening && !isPage}
+          hasSlabHint={arrangement === 'gallery'}
         />
       </Stack>
     </Stack>

@@ -46,7 +46,7 @@ test('Lavori heads the page and lists every shown project as a slab', async () =
 test('the filter keeps only the slabs of a kind', async () => {
   renderPage()
 
-  fireEvent.click(await screen.findByRole('radio', { name: 'Cliente reale' }))
+  fireEvent.click(await screen.findByRole('radio', { name: 'Lavoro' }))
 
   expect(screen.getAllByRole('link')).toHaveLength(1)
   expect(screen.getByRole('link', { name: /Ordini da QR/ })).toBeDefined()

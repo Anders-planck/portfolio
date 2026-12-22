@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useMemo } from 'react'
 
 import type { BlockFaces } from '../../features/block/block-face'
+import { toHeldBlockPose } from '../../features/block/block-pose'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { Stage } from '../../widgets/stage/stage'
 import type { StageChapter } from '../../widgets/stage/stage-chapter'
@@ -28,7 +29,7 @@ function toDemoChaptersFromCopy({ chapters }: DemoCopy): StageChapter[] {
     title: copy.title,
     // Uneven on purpose, to show the pacing: the opening scrolls longest.
     scrollShare: chapterIndex === 0 ? 30 : 20,
-    blockPose: { yawDeg, scale },
+    blockPose: toHeldBlockPose({ yawDeg, scale }),
     content: (
       <Text type="large" as="p" color="secondary">
         {copy.body}

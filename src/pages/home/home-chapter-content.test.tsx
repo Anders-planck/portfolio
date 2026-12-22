@@ -24,13 +24,12 @@ function renderChapter(key: string) {
   )
 }
 
-test('the hero shows the Profile subtitle, its status and its calls to action', async () => {
+test('the hero shows the Profile subtitle and its calls to action', async () => {
   renderChapter('hero')
 
   expect(
     await screen.findByText('Frontend e full-stack in TypeScript.'),
   ).toBeDefined()
-  expect(screen.getByText('Software Engineer · Ferrara')).toBeDefined()
   expect(
     screen.getByRole('link', { name: 'Tutti i lavori' }).getAttribute('href'),
   ).toBe('/lavori')

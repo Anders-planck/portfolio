@@ -4,65 +4,141 @@ import { Text } from '@astryxdesign/core/Text'
 import { useId } from 'react'
 
 import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
-import { useLineReveal } from '../../features/motion/use-line-reveal'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
+import { useParallax } from '../../features/motion/use-parallax'
 import { useMessages } from '../../shared/i18n/use-messages'
-import type { StageChapter } from './stage-chapter'
+import type { StageChapter, StageHeadingSize } from './stage-chapter'
+
+const HEADING_TYPES = {
+  large: 'display-1',
+  medium: 'display-2',
+  small: 'display-3',
+} as const satisfies Record<StageHeadingSize, string>
+
+/** Each heading line waits the published line delay after the one above. */
+const LINE_DELAY_CLASSES = ['', 'entrance-line-1', 'entrance-line-2'] as const
+
+function HeadingLines({
+  title,
+  delayedLines,
+}: {
+  title: string
+  /** Lines that rise before the first one (a step's year). */
+  delayedLines: number
+}) {
+  const { isTitleLinesOn } = useMotionSettings().knobs
+  const riseClass = isTitleLinesOn
+    ? 'immersive:group-data-[active=true]:animate-rise'
+    : ''
+  return title.split('\n').map((line, lineIndex) => (
+    <Stack key={line} as="span" className="line-clip">
+      <Stack
+        as="span"
+        className={`block ${riseClass} ${LINE_DELAY_CLASSES[Math.min(lineIndex + delayedLines, LINE_DELAY_CLASSES.length - 1)] ?? ''}`}
+      >
+        {line}
+      </Stack>
+    </Stack>
+  ))
+}
+
+function toHeadingGapClass(chapter: StageChapter, isPage: boolean): string {
+  if (chapter.kicker !== undefined) {
+    return 'mt-2'
+  }
+  if (chapter.preface === undefined) {
+    return 'mt-3'
+  }
+  return isPage ? 'mt-4' : 'mt-5'
+}
 
 /**
  * One chapter as a real section: its anchor, its eyebrow ("01 / Name",
- * the number the chapter navigation shows too), its heading and content.
- * In the immersive layout (CSS, `immersive:`) its text pins below the
- * header for one viewport and a spacer makes the section
- * `lengthInViewports` tall; in the linear layout the spacer is not there.
+ * the number the chapter navigation shows too; the opening has its
+ * `preface` instead), its heading and content. In the immersive layout
+ * (CSS, `immersive:`) its text pins to the viewport at the mockup's place
+ * for as long as the section is long (`lengthInViewports`), over the
+ * Stage's scene; the text plays its entrance while `isActive`. In the
+ * linear layout the text just flows.
  */
 export function ChapterSection({
   chapter,
   chapterIndex,
   lengthInViewports,
+  isActive,
+  isPage = false,
 }: {
+  /** Percorso and a project page: their mockups' column and spacing. */
+  isPage?: boolean
   chapter: StageChapter
   chapterIndex: number
   lengthInViewports: number
+  isActive: boolean
 }) {
   const { immersive } = useMessages()
   const headingId = useId()
-  const lineRevealRef = useLineReveal<HTMLHeadingElement>()
-  const spacerLengthInViewports = lengthInViewports - 1
+  const textRef = useParallax<HTMLDivElement>(
+    isActive && chapter.hasParallax === true,
+  )
+  const hasPreface = chapter.preface !== undefined
   return (
     <Stack
       as="section"
       id={chapter.id}
       aria-labelledby={headingId}
-      className="scroll-mt-header immersive:scroll-mt-0"
+      data-active={isActive}
+      className="group scroll-mt-header immersive:relative immersive:scroll-mt-0"
     >
-      <Stack
-        gap={4}
-        className="immersive:sticky immersive:top-0 immersive:h-svh immersive:justify-center immersive:pt-header immersive:pb-8"
-      >
-        <Text type="code" color="secondary">
-          {immersive.chapterEyebrow(
-            toChapterNumber(chapterIndex),
-            chapter.eyebrow,
-          )}
-        </Text>
-        <Heading
-          level={chapterIndex === 0 ? 1 : 2}
-          id={headingId}
-          ref={lineRevealRef}
-        >
-          {chapter.title}
-        </Heading>
-        {chapter.content}
-      </Stack>
-      {spacerLengthInViewports > 0 && (
+      <Stack className="immersive:sticky immersive:top-0 immersive:h-0">
         <Stack
-          aria-hidden="true"
-          height={`${String(spacerLengthInViewports * 100)}svh`}
-          className="hidden immersive:flex"
+          ref={textRef}
+          gap={0}
+          className={`transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:left-24 ${isPage ? 'immersive:top-32 immersive:w-128' : 'immersive:top-34 immersive:w-124'}`}
         >
-          {null}
+          {hasPreface ? (
+            <Stack
+              className={`immersive:group-data-[active=true]:animate-fade ${isPage ? 'entrance-delay-200' : ''}`}
+            >
+              {chapter.preface}
+            </Stack>
+          ) : (
+            <Text
+              type="code"
+              size="sm"
+              color="secondary"
+              className={`relative top-px leading-6 immersive:group-data-[active=true]:animate-fade ${isPage ? 'entrance-delay-200' : ''}`}
+            >
+              {chapter.eyebrowText ??
+                immersive.chapterEyebrow(
+                  toChapterNumber(chapterIndex),
+                  chapter.eyebrow,
+                )}
+            </Text>
+          )}
+          {chapter.kicker}
+          <Stack className={toHeadingGapClass(chapter, isPage)}>
+            <Heading
+              level={chapterIndex === 0 ? 1 : 2}
+              type={HEADING_TYPES[chapter.headingSize ?? 'large']}
+              id={headingId}
+              className="font-extrabold"
+            >
+              <HeadingLines
+                title={chapter.title}
+                delayedLines={chapter.kicker === undefined ? 0 : 1}
+              />
+            </Heading>
+          </Stack>
+          {chapter.content}
         </Stack>
-      )}
+      </Stack>
+      <Stack
+        aria-hidden="true"
+        height={`${String(lengthInViewports * 100)}svh`}
+        className="hidden immersive:flex"
+      >
+        {null}
+      </Stack>
     </Stack>
   )
 }

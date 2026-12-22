@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { waitForEntrances } from './stillness.fixture'
+
 const WIDE = { width: 1280, height: 720 }
 const NARROW = { width: 390, height: 844 }
 
@@ -15,6 +17,7 @@ for (const [layout, viewport] of [
       await page.setViewportSize(viewport)
       await page.goto(path)
       await expect(page.getByRole('banner')).toBeVisible()
+      await waitForEntrances(page)
       const results = await new AxeBuilder({ page }).analyze()
       expect(results.violations).toEqual([])
     })

@@ -104,6 +104,8 @@ test('the seed creates the cms-fonti metrics once, with the manual count', async
     'sdk-commits',
     'expo-mtls-commits',
     'leco-test-files',
+    'madisoft-prs',
+    'leco-commits',
   ])
   expect(
     overview.metrics.find((metric) => metric.key === 'leco-test-files'),
@@ -115,7 +117,7 @@ test('the seed creates the cms-fonti metrics once, with the manual count', async
   const readings = await backend.run((ctx) =>
     ctx.db.query('metricReadings').take(10),
   )
-  expect(readings).toHaveLength(1)
+  expect(readings).toHaveLength(3)
 })
 
 test('the seed publishes the mockup note once, past every rule', async () => {
@@ -129,12 +131,13 @@ test('the seed publishes the mockup note once, past every rule', async () => {
     slug: 'review-agenti',
   })
   expect(page?.translations[0]?.outline.map((entry) => entry.label)).toEqual([
-    'Errori di architettura',
-    'Codice morto e modifiche parallele',
-    'Regole perse a contesto pieno',
-    'Decisioni prese da solo',
-    'Merge tra worktree che si sovrascrivono',
-    'Il metodo: review in loop con agenti a contesto vuoto',
+    'Perché leggere il diff',
+    '1 · Architettura',
+    '2 · Codice morto',
+    '3 · Regole perse',
+    '4 · Decisioni da solo',
+    '5 · Merge tra worktree',
+    'Il metodo',
     'Nessuna review è perfetta',
   ])
 })

@@ -43,6 +43,8 @@ export function pickProjectContent(
     line: pick('line'),
     proof: pick('proof'),
     subtitle: pick('subtitle'),
+    whenText: pick('whenText'),
+    sourceText: pick('sourceText'),
     stats: pick('stats'),
     problemTitle: pick('problemTitle'),
     problem: pick('problem'),

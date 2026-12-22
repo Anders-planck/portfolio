@@ -7,7 +7,7 @@ import {
   NARROW,
   WIDE,
 } from './immersive-stage.fixture'
-import { waitForFadesToEnd } from './wait-for-fades'
+import { waitForEntrances } from './stillness.fixture'
 
 // The Convex webServer runs `seed:publishSeedContent`, which publishes the
 // seed Profile and the four steps once. cms-percorso.spec.ts edits and
@@ -15,10 +15,10 @@ import { waitForFadesToEnd } from './wait-for-fades'
 
 const TITLE = 'Da Ferrara, un passo alla volta.'
 const STEP_TITLES = [
-  'Triennale e magistrale · Unife',
-  'Full Stack Developer · A-Cube',
   'Software Engineer · Madisoft',
-  'Fuori orario: progetti miei',
+  'Full Stack Developer · A-Cube',
+  'Università di Ferrara',
+  'Progetti miei, verso una startup',
 ]
 
 test('Percorso is server-rendered from the published Profile and steps', async ({
@@ -27,7 +27,9 @@ test('Percorso is server-rendered from the published Profile and steps', async (
   const response = await request.get('/percorso')
   expect(response.ok()).toBe(true)
   const html = await response.text()
-  expect(html).toContain(TITLE)
+  // The title is written on two lines.
+  expect(html).toContain('Da Ferrara,')
+  expect(html).toContain('un passo alla volta.')
   for (const title of STEP_TITLES) {
     expect(html).toContain(title)
   }
@@ -48,12 +50,12 @@ test('the immersive layout turns the Block to a step’s face, with no axe viola
   await findBlock(page).getByRole('button', { name: /Unife/ }).press('Enter')
   await expect(findFrontFace(page)).toContainText('Unife')
 
-  await waitForFadesToEnd(page)
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
 
-test('a narrow screen gets the linear timeline, oldest step first, with no axe violations', async ({
+test('a narrow screen gets the linear timeline, steps in face order, with no axe violations', async ({
   page,
 }) => {
   await page.setViewportSize(NARROW)
@@ -66,15 +68,15 @@ test('a narrow screen gets the linear timeline, oldest step first, with no axe v
   const headings = await page
     .getByRole('heading', { level: 2 })
     .allTextContents()
-  // The steps run from the oldest to the newest whatever face each sits on
-  // (Unife on face 3 comes before Madisoft on face 1), then the close.
+  // The steps run as their faces come round the Block (mockup Percorso),
+  // then the close.
   expect(headings.slice(0, 4)).toEqual([
     STEP_TITLES[0],
     STEP_TITLES[1],
     STEP_TITLES[2],
     STEP_TITLES[3],
   ])
-  await waitForFadesToEnd(page)
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })

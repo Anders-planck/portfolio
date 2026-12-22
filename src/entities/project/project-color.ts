@@ -18,4 +18,12 @@ export const PROJECT_COLOR_CLASSES: Record<ProjectColorToken, string> = {
   teal: 'bg-teal-subtle text-teal-vivid',
   orange: 'bg-orange-subtle text-orange-vivid',
   yellow: 'bg-yellow-subtle text-yellow-vivid',
+  purple: 'bg-purple-subtle text-purple-vivid',
+  gray: 'bg-gray-subtle text-primary',
 }
+
+/** The same, with the neutral pair a tag may wear on a project page. */
+export const PROJECT_TINT_CLASSES: Record<
+  ProjectColorToken | 'neutral',
+  string
+> = { ...PROJECT_COLOR_CLASSES, neutral: 'bg-neutral text-primary' }

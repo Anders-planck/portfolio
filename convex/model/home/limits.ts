@@ -2,10 +2,12 @@ import { type Infer, v } from 'convex/values'
 
 import { chapterSourceValidator, SCROLL_SHARE_LIMITS } from '../content/page'
 import {
+  blockArrangementValidator,
   blockPerspectiveValidator,
   blockSizeValidator,
   blockTiltDegValidator,
   SCENE_LIMITS,
+  turnEasingValidator,
 } from '../content/scene'
 import { HOME_SLAB_COUNT } from './sections'
 
@@ -29,9 +31,12 @@ export const editorLimitsValidator = v.object({
     sizes: v.array(blockSizeValidator),
     perspectives: v.array(blockPerspectiveValidator),
     tiltsDeg: v.array(blockTiltDegValidator),
+    arrangements: v.array(blockArrangementValidator),
+    turnEasings: v.array(turnEasingValidator),
     year: rangeValidator,
     turnDeg: steppedRangeValidator,
     scale: steppedRangeValidator,
+    stageOffsetRem: steppedRangeValidator,
     pitchLimitDeg: rangeValidator,
     yawDeg: rangeValidator,
     pitchDeg: rangeValidator,
@@ -55,6 +60,8 @@ export const HOME_EDITOR_LIMITS: Infer<typeof editorLimitsValidator> = {
     sizes: toSteps(blockSizeValidator),
     perspectives: toSteps(blockPerspectiveValidator),
     tiltsDeg: toSteps(blockTiltDegValidator),
+    arrangements: toSteps(blockArrangementValidator),
+    turnEasings: toSteps(turnEasingValidator),
   },
   slabCount: HOME_SLAB_COUNT,
 }

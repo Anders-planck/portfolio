@@ -8,9 +8,9 @@ import {
   AiContent,
   ArchitectureContent,
   LimitsContent,
-  NextContent,
   ProblemContent,
 } from './project-chapter-content'
+import { NextContent } from './project-next-content'
 import { PROJECT_PAGE_COPY } from './project-page-copy'
 
 afterEach(cleanup)
@@ -32,8 +32,8 @@ test('the architecture lists its steps in order, with the note after', async () 
 
   const steps = await screen.findAllByRole('listitem')
   expect(steps.map((step) => step.textContent)).toEqual([
-    'Modulo nativoUn modulo per ogni sistema.',
-    'API TypeScriptUna sola API.',
+    'Modulo nativo Un modulo per ogni sistema.',
+    '↓API TypeScript Una sola API.',
   ])
   expect(screen.getByText('Nessun fallback in chiaro.')).toBeDefined()
 })
@@ -94,4 +94,18 @@ test('the last chapter opens the next project and goes back to Lavori', async ()
   expect(
     screen.getByRole('link', { name: 'Tutti i lavori' }).getAttribute('href'),
   ).toBe('/lavori')
+})
+
+test('the last box wears the colour the project gives it', async () => {
+  renderAtPath(
+    <ArchitectureContent
+      project={{ ...READY_PROJECT, lastStepColorToken: 'orange' }}
+    />,
+    '/lavori/expo',
+  )
+
+  const steps = await screen.findAllByRole('listitem')
+
+  expect(steps.at(-1)?.innerHTML).toContain('bg-orange-subtle')
+  expect(steps[0]?.innerHTML).not.toContain('bg-orange-subtle')
 })

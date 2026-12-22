@@ -1,104 +1,140 @@
 import { Grid } from '@astryxdesign/core/Grid'
-import { Link } from '@astryxdesign/core/Link'
-import { List, ListItem } from '@astryxdesign/core/List'
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { Token } from '@astryxdesign/core/Token'
 
 import { usePlainText } from '../../entities/metric/use-plain-text'
-import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
 import type {
   PercorsoMilestone,
   ReadyPercorso,
 } from '../../entities/percorso/percorso-query-options'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
+import { WORK_PATH } from '../../widgets/site-shell/site-sections'
+import { ChapterCall } from '../../widgets/stage/chapter-call'
+import {
+  CHAPTER_FADE_CLASSES,
+  toUpClasses,
+} from '../../widgets/stage/chapter-entrance'
+import { ChapterStats } from '../../widgets/stage/chapter-stats'
 import { PERCORSO_COPY } from './percorso-copy'
 
 /** The opening chapter under its heading: the lead and the stats. */
 export function PercorsoOpeningContent({
   percorso,
+  locale,
 }: {
   percorso: ReadyPercorso
+  locale: Locale
 }) {
   const toText = usePlainText()
   const lead = toText(percorso.lead)
   return (
-    <Stack gap={6}>
+    <>
       {lead !== '' && (
-        <Text type="large" as="p">
+        <Text
+          as="p"
+          size="lg"
+          color="secondary"
+          display="block"
+          className={`mt-5 ${CHAPTER_FADE_CLASSES}`}
+        >
           {lead}
         </Text>
       )}
       {percorso.stats.length > 0 && (
-        <MetadataList columns={2} label={{ position: 'top' }}>
-          {percorso.stats.map((stat, statIndex) => (
-            <MetadataListItem
-              key={`${toText(stat.label)}#${String(statIndex)}`}
-              label={toText(stat.label)}
-            >
-              {toText(stat.value)}
-            </MetadataListItem>
-          ))}
-        </MetadataList>
+        <ChapterStats
+          label={PERCORSO_COPY[locale].statsLabel}
+          stats={percorso.stats.map((stat) => ({
+            label: toText(stat.label),
+            value: toText(stat.value),
+          }))}
+        />
       )}
+    </>
+  )
+}
+
+/** The year a step began, large and pale above its heading (decoration). */
+export function PercorsoYear({ year }: { year: number }) {
+  const { isTitleLinesOn } = useMotionSettings().knobs
+  // The clip's padding is in ems of the year, as in the mockup's `.line`.
+  return (
+    <Stack aria-hidden="true" className="line-clip mt-2 text-year">
+      <Text
+        as="span"
+        display="block"
+        className={`text-year leading-year font-extrabold tracking-year text-secondary immersive:text-(--color-border-emphasized) ${isTitleLinesOn ? 'immersive:group-data-[active=true]:animate-rise' : ''}`}
+      >
+        {String(year)}
+      </Text>
     </Stack>
   )
 }
 
+/** A dash before each thing done. */
+const BULLET_MARK = '—'
+
 /**
- * One step under its heading (its role): the year it began as a large
- * numeral (decoration), its period, a line, what was done and the
+ * One step under its heading (its role): a line, what was done and the
  * technologies.
  */
 export function PercorsoMilestoneContent({
   milestone,
-  locale,
 }: {
   milestone: PercorsoMilestone
-  locale: Locale
 }) {
   const toText = usePlainText()
   const note = toText(milestone.note)
   return (
-    <Stack gap={4}>
-      <Text type="display-1" color="secondary" aria-hidden="true">
-        {String(milestone.startedOn.year)}
-      </Text>
-      <Text type="code" color="secondary">
-        {toMilestonePeriodText(
-          milestone,
-          locale,
-          PERCORSO_COPY[locale].ongoing,
-        )}
-      </Text>
+    <>
       {note !== '' && (
-        <Text type="large" as="p">
+        <Text
+          as="p"
+          size="lg"
+          color="secondary"
+          display="block"
+          className={`mt-2 mb-4 ${CHAPTER_FADE_CLASSES}`}
+        >
           {note}
         </Text>
       )}
       {milestone.bullets.length > 0 && (
-        <List density="compact">
+        <Stack as="ul" gap={2} className="list-none p-0">
           {milestone.bullets.map((bullet, bulletIndex) => (
-            <ListItem
+            <Stack
+              as="li"
               key={`${toText(bullet)}#${String(bulletIndex)}`}
-              label={toText(bullet)}
-            />
-          ))}
-        </List>
-      )}
-      {milestone.tags.length > 0 && (
-        <Stack direction="horizontal" gap={2} className="flex-wrap">
-          {milestone.tags.map((tag, tagIndex) => (
-            <Token
-              key={`${toText(tag)}#${String(tagIndex)}`}
-              label={toText(tag)}
-            />
+              direction="horizontal"
+              gap={3}
+              className={toUpClasses('bullets', bulletIndex)}
+            >
+              <Text color="secondary" aria-hidden="true">
+                {BULLET_MARK}
+              </Text>
+              <Text>{toText(bullet)}</Text>
+            </Stack>
           ))}
         </Stack>
       )}
-    </Stack>
+      {milestone.tags.length > 0 && (
+        <Stack
+          direction="horizontal"
+          gap={2}
+          className={`mt-4 flex-wrap ${CHAPTER_FADE_CLASSES}`}
+        >
+          {milestone.tags.map((tag, tagIndex) => (
+            <Text
+              key={`${toText(tag)}#${String(tagIndex)}`}
+              size="sm"
+              className="rounded-xs bg-neutral px-2 py-0.5"
+            >
+              {toText(tag)}
+            </Text>
+          ))}
+        </Stack>
+      )}
+    </>
   )
 }
 
@@ -114,21 +150,37 @@ export function PercorsoClosingContent({
   const copy = PERCORSO_COPY[locale]
   const languages = toText(percorso.languages)
   return (
-    <Stack gap={6}>
-      <Grid columns={{ minWidth: 200 }} gap={3}>
-        {(['frontend', 'backend', 'infra'] as const).map((area) => (
-          <Stack key={area} gap={1}>
-            <Text type="label">{copy.skills[area]}</Text>
-            <Text type="supporting">{toText(percorso.skills[area])}</Text>
+    <>
+      <Grid columns={3} gap={3} className="mt-5">
+        {(['frontend', 'backend', 'infra'] as const).map((area, areaIndex) => (
+          <Stack
+            key={area}
+            gap={1}
+            padding={4}
+            className={`rounded-lg bg-surface ${toUpClasses('skills', areaIndex)}`}
+          >
+            <Text weight="bold">{copy.skills[area]}</Text>
+            <Text size="sm" color="secondary">
+              {toText(percorso.skills[area])}
+            </Text>
           </Stack>
         ))}
       </Grid>
       {languages !== '' && (
-        <Text type="body" as="p" color="secondary">
-          {`${copy.languagesLabel}: ${languages}`}
+        <Text
+          as="p"
+          color="secondary"
+          display="block"
+          className={`mt-4 mb-6 ${CHAPTER_FADE_CLASSES}`}
+        >
+          {languages}
         </Text>
       )}
-      <Link href={toCtaHref('/lavori', locale)}>{copy.workLink}</Link>
-    </Stack>
+      <ChapterCall
+        href={toCtaHref(WORK_PATH, locale)}
+        label={copy.workLink}
+        cursorLabel={copy.cursorOpen}
+      />
+    </>
   )
 }

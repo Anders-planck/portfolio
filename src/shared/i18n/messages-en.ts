@@ -57,6 +57,8 @@ export const MESSAGES_EN: Messages = {
       'Press a face to bring it to the front; the left and right arrows turn the block.',
     blockCursorLabel: 'Drag',
     slabCursorLabel: 'Open',
+    scrollHint: 'Scroll to take the block apart',
+    slabHint: 'Hover a slab, then click: the project opens',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>
@@ -69,7 +71,7 @@ export const MESSAGES_EN: Messages = {
   },
   notFound: {
     documentTitle: (siteName) => `Page not found · ${siteName}`,
-    eyebrow: 'Page not found',
+    eyebrow: 'Error 404',
     title: 'This page does not exist, or not anymore.',
     body: 'The block came apart. Let’s go back to where things are in place.',
     homeLink: 'Back to home',

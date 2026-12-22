@@ -12,6 +12,8 @@ import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { NOTE_PAGE_COPY } from './note-page-copy'
 
+const META_DOT = '·'
+
 /**
  * The line above a note's title: date, topic and reading time, and links
  * to the note in the other languages it is written in.
@@ -37,12 +39,23 @@ export function NoteMeta({
       <Text type="supporting" color="secondary">
         {formatNoteDate(publishedAt, locale)}
       </Text>
-      <Text type="supporting" color="secondary">
-        {notes.cardMeta(
-          notes.topics[topic],
-          notes.readingTime(formatNoteCount(readingMinutes, locale)),
-        )}
+      <Text type="supporting" color="secondary" aria-hidden="true">
+        {META_DOT}
       </Text>
+      <Text type="supporting" color="secondary">
+        {notes.readingTime(formatNoteCount(readingMinutes, locale))}
+      </Text>
+      <Text type="supporting" color="secondary" aria-hidden="true">
+        {META_DOT}
+      </Text>
+      <Text type="supporting" color="secondary">
+        {notes.topics[topic]}
+      </Text>
+      {otherLocales.length > 0 && (
+        <Text type="supporting" color="secondary" aria-hidden="true">
+          {META_DOT}
+        </Text>
+      )}
       {otherLocales.length > 0 && (
         <Text type="supporting" color="secondary">
           {notePageCopy.alsoIn}

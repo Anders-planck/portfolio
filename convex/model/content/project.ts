@@ -46,8 +46,18 @@ export const projectColorTokenValidator = v.union(
   v.literal('teal'),
   v.literal('orange'),
   v.literal('yellow'),
+  v.literal('purple'),
+  v.literal('gray'),
 )
 export type ProjectColorToken = Infer<typeof projectColorTokenValidator>
+
+/** A second colour of a project page; '' follows the slab's. */
+export const projectTintValidator = v.union(
+  projectColorTokenValidator,
+  v.literal('neutral'),
+  v.literal(''),
+)
+export type ProjectTint = Infer<typeof projectTintValidator>
 
 /** Where to verify the project; an empty address means "none". */
 export const projectLinksValidator = v.object({
@@ -64,6 +74,10 @@ export const projectFieldsValidator = v.object({
   stage: projectStageValidator,
   visibility: projectVisibilityValidator,
   colorToken: projectColorTokenValidator,
+  /** The kind tag on the project page. */
+  tagColorToken: projectTintValidator,
+  /** The last box of the project's architecture. */
+  lastStepColorToken: projectTintValidator,
   /** A hidden project stays out of the site once published (gallery, order, address). */
   isHidden: v.boolean(),
   /** Dedicated period fields: dates, not prose (ADR 0004). */
@@ -101,6 +115,10 @@ export const projectContentFieldsValidator = v.object({
   /** The proof on a slab in Lavori (prose: figures are metric references). */
   proof: v.string(),
   subtitle: v.string(),
+  /** When it was made, in words; empty: from the period. */
+  whenText: v.string(),
+  /** Where the figures come from; empty: only when they were checked. */
+  sourceText: v.string(),
   stats: v.array(projectStatValidator),
   problemTitle: v.string(),
   problem: v.string(),
@@ -152,6 +170,8 @@ export const EMPTY_PROJECT_FIELDS: ProjectFields = {
   stage: 'development',
   visibility: 'public',
   colorToken: 'surface',
+  tagColorToken: '',
+  lastStepColorToken: '',
   isHidden: false,
   startedOn: { year: 2026, month: null },
   endedOn: null,
@@ -164,6 +184,8 @@ export const EMPTY_PROJECT_CONTENT_FIELDS: ProjectContentFields = {
   line: '',
   proof: '',
   subtitle: '',
+  whenText: '',
+  sourceText: '',
   stats: [],
   problemTitle: '',
   problem: '',
@@ -187,6 +209,8 @@ export function pickProjectContentFields(
     line: record.line,
     proof: record.proof,
     subtitle: record.subtitle,
+    whenText: record.whenText,
+    sourceText: record.sourceText,
     stats: record.stats,
     problemTitle: record.problemTitle,
     problem: record.problem,
@@ -226,6 +250,9 @@ export function toProjectFields(stored: StoredProjectFields): ProjectFields {
     stage: stored.stage ?? defaults.stage,
     visibility: stored.visibility,
     colorToken: stored.colorToken,
+    tagColorToken: stored.tagColorToken ?? defaults.tagColorToken,
+    lastStepColorToken:
+      stored.lastStepColorToken ?? defaults.lastStepColorToken,
     isHidden: stored.isHidden ?? defaults.isHidden,
     startedOn: stored.startedOn ?? defaults.startedOn,
     endedOn: stored.endedOn === undefined ? defaults.endedOn : stored.endedOn,

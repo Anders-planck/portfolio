@@ -11,6 +11,7 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useId, useState } from 'react'
 
+import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import type {
   ChapterCopy,
   ChapterFields,
@@ -67,12 +68,21 @@ function ChapterCopyFields({
           onCopyChange({ eyebrow })
         }}
       />
+      <TextInput
+        label={PAGES_COPY.fields.indexLabel}
+        value={copy.indexLabel ?? ''}
+        onChange={(indexLabel) => {
+          onCopyChange({ indexLabel })
+        }}
+      />
       {source === 'profile' ? (
         <Text type="supporting">{PAGES_COPY.profileSourceNote}</Text>
       ) : (
         <>
-          <TextInput
+          {/* A line break in the title is a line break on the page. */}
+          <TextArea
             label={PAGES_COPY.fields.title}
+            rows={2}
             value={copy.title}
             onChange={(title) => {
               onCopyChange({ title })
@@ -209,7 +219,10 @@ export function ChapterEditor({
   onCopyChange: (edit: Partial<ChapterCopy>) => void
   onMove: (step: -1 | 1) => void
 }) {
-  const heading = PAGES_COPY.chapterHeading(chapterNumber, copy.eyebrow)
+  const heading = PAGES_COPY.chapterHeading(
+    chapterNumber,
+    toChapterShortName(copy),
+  )
   const headingId = useId()
   return (
     <Section>

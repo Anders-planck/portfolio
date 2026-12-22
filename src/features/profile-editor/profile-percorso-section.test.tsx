@@ -9,6 +9,8 @@ afterEach(cleanup)
 const CONTENT = {
   percorsoTitle: 'Da Ferrara.',
   percorsoLead: 'Un passo alla volta.',
+  percorsoOpeningIndexLabel: '',
+  percorsoClosingIndexLabel: '',
   stats: [{ label: 'Lauree', value: 'Ferrara' }],
 }
 

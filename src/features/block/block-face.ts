@@ -7,7 +7,22 @@ export interface BlockFace {
   label: string
   /** The small line opposite the face number (a year, a code). */
   detail: string
+  /** The line shows on the still face (Percorso, a project), not only on a slab. */
+  isDetailShown?: boolean
   /** The colour the face wears: its project's (`projects.colorToken`). */
+  colorToken: ProjectColorToken
+}
+
+/**
+ * One slab of the gallery: a project the Block's parts become in Lavori (the
+ * fifth is the one only the gallery shows). A link to its project.
+ */
+export interface BlockSlab {
+  key: string
+  href: string
+  title: string
+  line: string
+  year: number
   colorToken: ProjectColorToken
 }
 

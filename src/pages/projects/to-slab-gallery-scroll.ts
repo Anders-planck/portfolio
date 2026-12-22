@@ -1,5 +1,7 @@
 /** How far the page scrolls to pass one slab, in viewport heights. */
-const VIEWPORTS_PER_SLAB = 0.5
+const VIEWPORTS_PER_SLAB = 37 / 72
+/** Closer than this to a slab (about 2px of scroll) is on it. */
+const RESTING_WITHIN_SLABS = 0.005
 
 /**
  * How much scroll the gallery adds after its first screen, in viewport
@@ -22,7 +24,13 @@ export function toCentredSlabPosition(
     return 0
   }
   const clamped = Math.min(Math.max(progress, 0), 1)
-  return clamped * (slabCount - 1)
+  const position = clamped * (slabCount - 1)
+  const nearest = Math.round(position)
+  // A scroll position is whole pixels, a slab's place may not be: without
+  // this the pose's air around the middle jumps aside at rest.
+  return Math.abs(position - nearest) < RESTING_WITHIN_SLABS
+    ? nearest
+    : position
 }
 
 /** The scroll progress that puts the slab at `slabIndex` in the middle. */

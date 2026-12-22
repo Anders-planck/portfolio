@@ -69,6 +69,7 @@ function toHomeSlabsFromSources(
       )
       return {
         key: project.key,
+        year: project.fields.startedOn.year,
         title: renderProse(copy.title, rendering),
         line: renderProse(copy.line, rendering),
         kind: project.fields.kind,

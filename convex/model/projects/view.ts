@@ -6,6 +6,7 @@ import {
   projectColorTokenValidator,
   projectKindValidator,
   projectStageValidator,
+  projectTintValidator,
 } from '../content/project'
 import { renderedTextValidator } from '../home/view'
 
@@ -27,6 +28,8 @@ export const projectCardValidator = v.object({
   colorToken: projectColorTokenValidator,
   /** The year the project started: the number on its slab. */
   year: v.number(),
+  /** Who it was for, shown beside the kind; empty when nobody. */
+  organization: v.string(),
 })
 export type ProjectCard = Infer<typeof projectCardValidator>
 
@@ -53,12 +56,16 @@ export const projectPageValidator = v.union(
     kind: projectKindValidator,
     stage: projectStageValidator,
     colorToken: projectColorTokenValidator,
+    tagColorToken: projectTintValidator,
+    lastStepColorToken: projectTintValidator,
     isReserved: v.boolean(),
     startedOn: monthOfYearValidator,
     endedOn: v.union(monthOfYearValidator, v.null()),
     organization: v.string(),
     title: renderedTextValidator,
     subtitle: renderedTextValidator,
+    whenText: renderedTextValidator,
+    sourceText: renderedTextValidator,
     stats: v.array(
       v.object({ label: renderedTextValidator, value: renderedTextValidator }),
     ),

@@ -62,3 +62,21 @@ test('at the opening, previous stays focusable, is marked unavailable and announ
   fireEvent.click(previous)
   expect(readAnnouncement(container)).toBe('')
 })
+
+test('a chapter with a short name is named by it, else by its eyebrow', async () => {
+  renderForReader(
+    <ChapterNavigation
+      chapters={[
+        { id: 'a', eyebrow: 'Percorso' },
+        { id: 'b', eyebrow: 'Lavori selezionati', indexLabel: 'Lavori' },
+      ]}
+      activeChapterIndex={1}
+      onGoToAdjacentChapter={vi.fn()}
+    />,
+    ANIMATED_FINE_POINTER,
+  )
+
+  const navigation = await screen.findByRole('group', { name: 'Capitolo' })
+  expect(navigation.textContent).toContain('01 / 01 · Lavori')
+  expect(navigation.textContent).not.toContain('selezionati')
+})

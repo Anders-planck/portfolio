@@ -7,6 +7,7 @@ import {
   NARROW,
   WIDE,
 } from './immersive-stage.fixture'
+import { waitForEntrances } from './stillness.fixture'
 
 // The Convex webServer runs `seed:publishSeedContent`, which publishes the
 // seed Profile and Home once. The CMS specs edit the Percorso title and the
@@ -20,7 +21,9 @@ test('Home is server-rendered from the published Profile and chapters', async ({
   const html = await response.text()
   expect(html).toContain('Software Engineer @ Madisoft · Ferrara')
   expect(html).toContain('Frontend e full-stack in TypeScript.')
-  expect(html).toContain('Gli strati dello stesso lavoro.')
+  // A title breaks where the seed says: each line is its own span.
+  expect(html).toContain('Gli strati')
+  expect(html).toContain('dello stesso lavoro.')
   expect(html).toContain('Ogni lastra è un progetto.')
 })
 
@@ -32,24 +35,40 @@ test('Home tells one real case, not two (resolution 12)', async ({ page }) => {
   await expect(page.getByText(/due casi/)).toHaveCount(0)
 })
 
-test('the gallery shows the first five projects in order, as slab links', async ({
+const FIRST_FIVE_PROJECTS = [
+  '/lavori/madisoft',
+  '/lavori/sdk',
+  '/lavori/expo',
+  '/lavori/pizzeria',
+  '/lavori/leco',
+]
+
+test('the linear gallery lists the first five projects in order, as links', async ({
   page,
 }) => {
+  await page.setViewportSize(NARROW)
   await page.goto('/')
-  const gallery = page.locator('#lavori')
-  const slabs = gallery.getByRole('listitem').getByRole('link')
+  const slabs = page.locator('#lavori').getByRole('listitem').getByRole('link')
   await expect(slabs).toHaveCount(5)
   expect(
     await slabs.evaluateAll((links) =>
       links.map((link) => link.getAttribute('href')),
     ),
-  ).toEqual([
-    '/lavori/madisoft',
-    '/lavori/sdk',
-    '/lavori/expo',
-    '/lavori/pizzeria',
-    '/lavori/leco',
-  ])
+  ).toEqual(FIRST_FIVE_PROJECTS)
+})
+
+test('in the immersive layout the Block becomes the gallery: five slabs that link to the first five projects', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE)
+  await page.goto('/#lavori')
+  const slabs = findBlock(page).getByRole('link')
+  await expect(slabs).toHaveCount(5)
+  expect(
+    await slabs.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    ),
+  ).toEqual(FIRST_FIVE_PROJECTS)
 })
 
 test('the timeline is in chronological order', async ({ page }) => {
@@ -73,6 +92,7 @@ test('in the immersive layout the faces are buttons that turn the Block, with no
     .getByRole('button', { name: /Mobile nativo/ })
     .press('Enter')
   await expect(findFrontFace(page)).toContainText('Mobile nativo')
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -87,6 +107,7 @@ test('a narrow screen gets the linear Home, with no axe violations', async ({
   ).toBeVisible()
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5)
   await expect(findBlock(page)).toHaveCount(0)
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
@@ -123,6 +144,7 @@ test('Home shows the published Profile and has no axe violations', async ({
     page.getByRole('main').getByRole('link', { name: 'GitHub' }),
   ).toHaveAttribute('href', 'https://github.com/Anders-planck')
 
+  await waitForEntrances(page)
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })

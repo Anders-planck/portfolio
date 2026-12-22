@@ -6,6 +6,10 @@ import { SEED_MILESTONES } from '../percorso/seed'
 import { HOME_PAGE, HOME_SCENE } from './read'
 
 /**
+ * A `\n` in a title is a line break: the page sets each line on its own, as
+ * the mockup does. A chapter's `indexLabel` is its short name (cms-pagine,
+ * column "Capitolo") where the eyebrow is longer.
+ *
  * Seed Home, only from verified copy in the mockups (`Home`, `Lavori`,
  * `cms-pagine`, `cms-scena`; PLAN → Seed content). Left out on purpose:
  * every free number (ADR 0004: "quasi 4 anni", "Tutti i 9 lavori",
@@ -27,7 +31,7 @@ const HOME_CHAPTERS = [
 
 const NO_COPY = { title: '', body: '', points: [], ctas: [] }
 
-const SEED_PAGE: DraftEdit = {
+export const SEED_PAGE = {
   ...HOME_PAGE,
   fields: {
     chapters: HOME_CHAPTERS.map((chapter) => ({ ...chapter, isVisible: true })),
@@ -49,13 +53,14 @@ const SEED_PAGE: DraftEdit = {
           ...NO_COPY,
           chapterKey: 'discipline',
           eyebrow: 'Discipline',
-          title: 'Gli strati dello stesso lavoro.',
+          title: 'Gli strati\ndello stesso lavoro.',
           body: 'Frontend, backend, mobile nativo e AI con regole. Ogni lastra rimanda a un progetto che si può verificare.',
         },
         {
           ...NO_COPY,
           chapterKey: 'lavori',
           eyebrow: 'Lavori selezionati',
+          indexLabel: 'Lavori',
           title: 'Ogni lastra è un progetto.',
           ctas: [{ label: 'Tutti i lavori', href: '/lavori' }],
         },
@@ -63,7 +68,8 @@ const SEED_PAGE: DraftEdit = {
           ...NO_COPY,
           chapterKey: 'ai',
           eyebrow: 'Come uso l’AI',
-          title: 'Gli agenti propongono, io rivedo.',
+          indexLabel: 'AI',
+          title: 'Gli agenti propongono,\nio rivedo.',
           body: 'Leggo il diff prima del merge e cerco questi problemi:',
           points: [
             'Errori di architettura',
@@ -78,21 +84,21 @@ const SEED_PAGE: DraftEdit = {
           ...NO_COPY,
           chapterKey: 'percorso',
           eyebrow: 'Percorso',
-          title: 'Da Ferrara, un passo alla volta.',
+          title: 'Da Ferrara,\nun passo alla volta.',
           ctas: [{ label: 'Percorso completo', href: '/percorso' }],
         },
         {
           ...NO_COPY,
           chapterKey: 'contatti',
           eyebrow: 'Contatti',
-          title: 'Parliamo del tuo progetto.',
+          title: 'Parliamo del\ntuo progetto.',
         },
       ],
     },
   },
-}
+} satisfies DraftEdit
 
-const SEED_SCENE: DraftEdit = {
+export const SEED_SCENE = {
   ...HOME_SCENE,
   fields: {
     faces: [
@@ -104,13 +110,58 @@ const SEED_SCENE: DraftEdit = {
     size: 'medium',
     perspective: 'distant',
     tiltDeg: 14,
+    // The mockup's stage per phase (Home, renderVals): the hero eases its
+    // turn; the Discipline chapter takes the Block apart; the gallery lays
+    // the faces out as slabs; the others hold it smaller, to the right.
     chapterMotion: [
-      { chapterKey: 'hero', turnDeg: 120, scale: 1 },
-      { chapterKey: 'discipline', turnDeg: 85, scale: 0.82 },
-      { chapterKey: 'lavori', turnDeg: 0, scale: 1 },
-      { chapterKey: 'ai', turnDeg: 70, scale: 0.62 },
-      { chapterKey: 'percorso', turnDeg: 70, scale: 0.62 },
-      { chapterKey: 'contatti', turnDeg: 50, scale: 0.75 },
+      {
+        chapterKey: 'hero',
+        turnDeg: 120,
+        scale: 1,
+        stageOffset: { xRem: 16, yRem: 0 },
+        arrangement: 'block',
+        turnEasing: 'out',
+      },
+      {
+        chapterKey: 'discipline',
+        turnDeg: 85,
+        scale: 0.82,
+        stageOffset: { xRem: 16, yRem: 0 },
+        arrangement: 'disassemble',
+        turnEasing: 'linear',
+      },
+      {
+        chapterKey: 'lavori',
+        turnDeg: 0,
+        scale: 1,
+        stageOffset: { xRem: 0, yRem: 2.5 },
+        arrangement: 'gallery',
+        turnEasing: 'linear',
+      },
+      {
+        chapterKey: 'ai',
+        turnDeg: 70,
+        scale: 0.62,
+        stageOffset: { xRem: 22, yRem: 0 },
+        arrangement: 'block',
+        turnEasing: 'linear',
+      },
+      {
+        chapterKey: 'percorso',
+        turnDeg: 70,
+        scale: 0.62,
+        stageOffset: { xRem: 22, yRem: 0 },
+        arrangement: 'block',
+        turnEasing: 'linear',
+      },
+      {
+        chapterKey: 'contatti',
+        turnDeg: 50,
+        scale: 0.75,
+        stageOffset: { xRem: 16, yRem: 0 },
+        arrangement: 'block',
+        turnEasing: 'linear',
+      },
     ],
     drag: { isEnabled: true, pitchLimitDeg: 20 },
     pointerFollow: {
@@ -131,7 +182,7 @@ const SEED_SCENE: DraftEdit = {
       ],
     },
   },
-}
+} satisfies DraftEdit
 
 /**
  * Saves and publishes the seed Home (page, scene, projects, milestones) in

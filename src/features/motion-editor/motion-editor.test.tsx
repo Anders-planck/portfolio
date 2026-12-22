@@ -139,7 +139,7 @@ test('the card tilt changes only the axis moved', () => {
 
   expect(onChange).toHaveBeenCalledWith({
     ...MOTION,
-    cardTilt: { ...MOTION.cardTilt, yawDeg: 9 },
+    cardTilt: { ...MOTION.cardTilt, yawDeg: 7 },
   })
 })
 

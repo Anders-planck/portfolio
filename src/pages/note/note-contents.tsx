@@ -1,0 +1,57 @@
+import { Link } from '@astryxdesign/core/Link'
+import { Outline } from '@astryxdesign/core/Outline'
+import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+
+import type { NotePage } from '../../entities/note/note-query-options'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
+import { toPathnameInLocale } from '../../shared/i18n/locale'
+import { useLocale } from '../../shared/i18n/use-locale'
+import { NOTE_PAGE_COPY } from './note-page-copy'
+import { useActiveEntry } from './use-active-entry'
+
+/** Before the way back to the list (mockup Nota). */
+const BACK_ARROW = '← '
+
+/** The column beside a note: the way back, and its Outline. */
+export function NoteContents({
+  outline,
+}: {
+  outline: NotePage['translations'][number]['outline']
+}) {
+  const locale = useLocale()
+  const notePageCopy = NOTE_PAGE_COPY[locale]
+  const { knobs } = useMotionSettings()
+  const followedId = useActiveEntry(outline.map((entry) => entry.id))
+  // Controlled, and none active, when the CMS turns the follow off.
+  const activeId = knobs.isTocFollowingOn ? followedId : ''
+
+  return (
+    <Stack gap={1} className="lg:sticky lg:top-header lg:self-start">
+      <Link
+        href={toPathnameInLocale('/note', locale)}
+        color="secondary"
+        size="sm"
+        display="block"
+        label={notePageCopy.backToNotes}
+        hasUnderline
+        className="mb-4 hover:text-secondary"
+      >
+        {`${BACK_ARROW}${notePageCopy.backToNotes}`}
+      </Link>
+      {outline.length > 0 && (
+        <>
+          <Text size="sm" weight="bold" className="mb-1">
+            {notePageCopy.outlineLabel}
+          </Text>
+          <Outline
+            label={notePageCopy.outlineLabel}
+            items={outline}
+            density="compact"
+            {...(activeId === undefined ? {} : { activeId })}
+          />
+        </>
+      )}
+    </Stack>
+  )
+}

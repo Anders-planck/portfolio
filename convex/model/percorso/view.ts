@@ -6,9 +6,10 @@ import { renderedTextValidator } from '../home/view'
 
 /**
  * What Percorso shows, ready to render: the opening (heading, lead, stats),
- * every step in chronological order and the skills and languages that close
- * the page. Prose arrives as rendered text, so a metric reference is already
- * its figure (ADR 0004).
+ * every step and the skills and languages that close the page. Steps are sent
+ * oldest first; the page shows them in face order, as the mockup does. Prose
+ * arrives as rendered text, so a metric reference is already its figure
+ * (ADR 0004).
  */
 
 const percorsoMilestoneValidator = v.object({
@@ -19,6 +20,8 @@ const percorsoMilestoneValidator = v.object({
   faceNumber: faceNumberValidator,
   title: renderedTextValidator,
   faceLabel: renderedTextValidator,
+  indexLabel: renderedTextValidator,
+  percorsoTitle: renderedTextValidator,
   note: renderedTextValidator,
   bullets: v.array(renderedTextValidator),
   tags: v.array(renderedTextValidator),
@@ -34,6 +37,8 @@ export const percorsoViewValidator = v.union(
     shownLocale: localeValidator,
     title: renderedTextValidator,
     lead: renderedTextValidator,
+    openingIndexLabel: renderedTextValidator,
+    closingIndexLabel: renderedTextValidator,
     stats: v.array(
       v.object({ label: renderedTextValidator, value: renderedTextValidator }),
     ),

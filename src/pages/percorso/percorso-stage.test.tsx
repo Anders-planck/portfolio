@@ -38,7 +38,7 @@ test('the opening, each step and the close are chapters in order', async () => {
     screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent),
-  ).toEqual(['Ruolo unife', 'Ruolo madisoft', 'Cosa porto con me'])
+  ).toEqual(['Ruolo madisoft', 'Ruolo unife', 'Cosa porto con me'])
 })
 
 test('a Percorso shown in a fallback locale says so in the reader’s words', async () => {

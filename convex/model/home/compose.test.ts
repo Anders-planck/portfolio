@@ -24,6 +24,12 @@ const textOf = (segments: RenderedText | undefined) =>
     .map((segment) => (segment.kind === 'unavailable' ? '' : segment.text))
     .join('')
 
+const STILL_POSE = {
+  arrangement: 'block',
+  stageOffset: { xRem: 0, yRem: 0 },
+  turnEasing: 'linear',
+} as const
+
 describe('block poses', () => {
   test('each chapter holds the turn the earlier chapters made', () => {
     expect(
@@ -36,9 +42,9 @@ describe('block poses', () => {
         ],
       ),
     ).toEqual([
-      { yawDeg: 0, scale: 1 },
-      { yawDeg: 120, scale: 0.82 },
-      { yawDeg: 205, scale: 1 },
+      { ...STILL_POSE, yawDeg: 0, turnDeg: 120, scale: 1 },
+      { ...STILL_POSE, yawDeg: 120, turnDeg: 85, scale: 0.82 },
+      { ...STILL_POSE, yawDeg: 205, turnDeg: 0, scale: 1 },
     ])
   })
 
@@ -49,8 +55,8 @@ describe('block poses', () => {
         [{ chapterKey: 'hero', turnDeg: 90, scale: 0.5 }],
       ),
     ).toEqual([
-      { yawDeg: 0, scale: 0.5 },
-      { yawDeg: 90, scale: 1 },
+      { ...STILL_POSE, yawDeg: 0, turnDeg: 90, scale: 0.5 },
+      { ...STILL_POSE, yawDeg: 90, turnDeg: 0, scale: 1 },
     ])
   })
 })
@@ -215,7 +221,7 @@ describe('Home copy falls back one field at a time', () => {
     const view = expectReady(
       composeHomeView(createSources({ page, profile }), FRENCH_FIRST),
     )
-    expect(textOf(view.chapters[0]?.title)).toBe('Ingénieur Engineer.')
+    expect(textOf(view.chapters[0]?.title)).toBe('Ingénieur\nEngineer.')
     expect(textOf(view.chapters[0]?.body)).toBe('Frontend e full-stack.')
   })
 
@@ -306,7 +312,7 @@ describe('Home sections', () => {
     const [hero] = expectReady(
       composeHomeView(createSources({ page }), ITALIAN_RENDERING),
     ).chapters
-    expect(textOf(hero?.title ?? [])).toBe('Software Engineer.')
+    expect(textOf(hero?.title ?? [])).toBe('Software\nEngineer.')
     expect(textOf(hero?.body ?? [])).toBe('Frontend e full-stack.')
     expect(hero?.section).toMatchObject({ kind: 'profile', isAvailable: true })
   })
@@ -376,5 +382,32 @@ describe('Home lists fall back whole', () => {
       'Scrivimi',
       'Lavori',
     ])
+  })
+})
+
+describe('Home chapter index labels', () => {
+  test('a locale without an index label uses its own eyebrow before another language’s label', () => {
+    const page = createPage([{ key: 'one', source: 'page' }])
+    const [italian] = page.content
+    const [copy] = italian?.chapters ?? []
+    if (copy === undefined) {
+      throw new Error('The fixture has one chapter')
+    }
+    copy.indexLabel = 'Lavori'
+    page.content.push({
+      locale: 'fr',
+      chapters: [{ ...copy, eyebrow: 'Travaux choisis', indexLabel: '' }],
+    })
+    const labelIn = (locales: typeof ITALIAN_RENDERING.locales) =>
+      textOf(
+        expectReady(
+          composeHomeView(createSources({ page }), {
+            ...ITALIAN_RENDERING,
+            locales,
+          }),
+        ).chapters[0]?.indexLabel,
+      )
+    expect(labelIn(['fr', 'it'])).toBe('Travaux choisis')
+    expect(labelIn(['it'])).toBe('Lavori')
   })
 })

@@ -3,6 +3,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from '@astryxdesign/core/DropdownMenu'
+import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
@@ -18,6 +19,10 @@ import {
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { HEADER_CHIP_CLASSES } from './header-chip'
+
+/** Beside the language the page is in (mockup NotFound). */
+const SELECTED_MARK = '✓'
 
 /**
  * Marks a language name with its own language, so a screen reader says
@@ -75,14 +80,22 @@ export function LanguageMenu() {
       button={{
         label: language.menuButtonLabel(language.code),
         children: language.code,
-        variant: 'ghost',
+        variant: 'secondary',
+        className: HEADER_CHIP_CLASSES,
       }}
-      header={
-        <Text type="supporting" as="p">
+      menuWidth="var(--width-language-menu)"
+      footer={
+        <Text
+          type="supporting"
+          as="p"
+          display="block"
+          className="mx-1 -mt-2 mb-1 max-w-60 border-t border-border px-3 pt-2 pb-1"
+        >
           {language.menuHint}
         </Text>
       }
       alignment="end"
+      hasChevron={false}
       onOpenChange={prefetchOtherLocales}
     >
       <DropdownMenuRadioGroup
@@ -96,16 +109,26 @@ export function LanguageMenu() {
             <DropdownMenuRadioItem
               key={option}
               value={option}
+              className="-mb-0.5 min-h-11 last:mb-0 px-3 py-0 aria-checked:bg-neutral"
               label={
-                <Text
-                  ref={(element) => {
-                    markLanguage(element, option)
-                  }}
-                >
-                  {optionLanguage.name}
+                <Stack direction="horizontal" gap={3} align="center">
+                  <Text type="code" size="sm" className="w-6">
+                    {optionLanguage.code}
+                  </Text>
+                  <Text
+                    ref={(element) => {
+                      markLanguage(element, option)
+                    }}
+                  >
+                    {optionLanguage.name}
+                  </Text>
+                </Stack>
+              }
+              endContent={
+                <Text weight="bold" aria-hidden="true">
+                  {option === locale ? SELECTED_MARK : ''}
                 </Text>
               }
-              endContent={optionLanguage.code}
             />
           )
         })}

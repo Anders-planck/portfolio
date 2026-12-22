@@ -9,16 +9,19 @@ import { Text } from '@astryxdesign/core/Text'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
-import {
-  projectCardsQueryOptions,
-  type ProjectKind,
-} from '../../entities/project/project-query-options'
+import { projectCardsQueryOptions } from '../../entities/project/project-query-options'
+import { useCursorLabel } from '../../features/motion/use-cursor-label'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { PROJECTS_PAGE_COPY } from './projects-page-copy'
 import { SlabGallery } from './slab-gallery'
-import { toKindsPresent, toSlabGalleryItems } from './to-slab-gallery-items'
+import {
+  type FilterGroup,
+  toGroupsPresent,
+  toSlabGalleryItems,
+} from './to-slab-gallery-items'
 
 /**
  * Lavori: the shown projects as slabs, filtered by kind. The route loader
@@ -27,63 +30,97 @@ import { toKindsPresent, toSlabGalleryItems } from './to-slab-gallery-items'
  */
 export function ProjectsPage() {
   const locale = useLocale()
-  const { projects, metric } = useMessages()
+  const motion = useMotionSettings()
+  const { projects, metric, immersive } = useMessages()
+  const slabCursorLabel = useCursorLabel('slab', immersive.slabCursorLabel)
+  const { isTitleLinesOn } = useMotionSettings().knobs
   const copy = PROJECTS_PAGE_COPY[locale]
   const { data: cards } = useSuspenseQuery(projectCardsQueryOptions(locale))
-  const [kind, setKind] = useState<ProjectKind | 'all'>('all')
-  const kinds = useMemo(() => toKindsPresent(cards), [cards])
-  // A kind whose last project was hidden while open counts as all.
-  const activeKind = kind === 'all' || kinds.includes(kind) ? kind : 'all'
+  const [group, setGroup] = useState<FilterGroup | 'all'>('all')
+  const groups = useMemo(() => toGroupsPresent(cards), [cards])
+  // A filter whose last project was hidden while open counts as all.
+  const activeGroup = group === 'all' || groups.includes(group) ? group : 'all'
   const slabs = useMemo(
     () =>
       toSlabGalleryItems({
         cards,
-        kind: activeKind,
+        group: activeGroup,
         kindLabels: projects.kinds,
         toHref: (key) => toPathnameInLocale(`/lavori/${key}`, locale),
         unavailableLabel: metric.unavailable,
       }),
-    [cards, activeKind, projects.kinds, locale, metric.unavailable],
+    [cards, activeGroup, projects.kinds, locale, metric.unavailable],
   )
 
-  return (
-    <Stack gap={6} paddingInline={8} paddingBlockStart={8}>
-      <Stack gap={4} className="md:flex-row md:items-end md:justify-between">
-        <Stack gap={2}>
-          <Heading level={1}>{projects.title}</Heading>
-          <Text color="secondary">{projects.intro}</Text>
-          <Text type="supporting" color="secondary">
-            {copy.toCountText(String(slabs.length))}
+  const header = (
+    <Stack gap={4} className="md:flex-row md:items-end md:justify-between">
+      <Stack gap={0}>
+        <Heading level={1} type="display-1" className="font-extrabold">
+          <Text type="inherit" className="line-clip">
+            <Text
+              type="inherit"
+              display="block"
+              className={isTitleLinesOn ? 'motion-safe:animate-rise' : ''}
+            >
+              {projects.title}
+            </Text>
           </Text>
-        </Stack>
-        {kinds.length > 1 && (
+        </Heading>
+        <Text
+          as="p"
+          color="secondary"
+          display="block"
+          className="mt-3 motion-safe:animate-fade entrance-delay-200"
+        >
+          {copy.toCountText(slabs.length)}
+        </Text>
+      </Stack>
+      {groups.length > 1 && (
+        <Stack className="max-w-full overflow-x-auto">
           <SegmentedControl
             label={copy.filterLabel}
-            value={activeKind}
+            size="lg"
+            className="w-max max-w-none motion-safe:animate-fade entrance-delay-200"
+            value={activeGroup}
             onChange={(value) => {
-              setKind(kinds.find((entry) => entry === value) ?? 'all')
+              setGroup(groups.find((entry) => entry === value) ?? 'all')
+              window.scrollTo({
+                top: 0,
+                behavior: motion.mode === 'reduced' ? 'auto' : 'smooth',
+              })
             }}
           >
             <SegmentedControlItem value="all" label={copy.allKinds} />
-            {kinds.map((entry) => (
+            {groups.map((entry) => (
               <SegmentedControlItem
                 key={entry}
                 value={entry}
-                label={projects.kinds[entry]}
+                label={copy.groups[entry]}
               />
             ))}
           </SegmentedControl>
-        )}
-      </Stack>
-      {slabs.length === 0 ? (
-        <EmptyState title={copy.empty} headingLevel={2} />
-      ) : (
-        <SlabGallery
-          slabs={slabs}
-          label={copy.galleryLabel}
-          toPositionText={copy.position}
-        />
+        </Stack>
       )}
+    </Stack>
+  )
+
+  if (slabs.length === 0) {
+    return (
+      <Stack gap={6} paddingInline={8} paddingBlockStart={8}>
+        {header}
+        <EmptyState title={copy.empty} headingLevel={2} />
+      </Stack>
+    )
+  }
+  return (
+    <Stack className="px-8 pt-8 immersive:p-0">
+      <SlabGallery
+        header={header}
+        slabs={slabs}
+        label={copy.galleryLabel}
+        toPositionText={copy.position}
+        cursorLabel={slabCursorLabel}
+      />
     </Stack>
   )
 }

@@ -11,7 +11,7 @@ import { publishSelection } from './releases'
  * stats of Percorso are metrics that exist as seed metrics, so those are
  * seeded first (`seedMetricsOnce`).
  */
-const SEED_PROFILE: DraftEdit = {
+export const SEED_PROFILE = {
   collection: 'profile',
   key: 'main',
   fields: {
@@ -40,22 +40,24 @@ const SEED_PROFILE: DraftEdit = {
       titleLine2: 'Engineer.',
       subtitle: 'Frontend e full-stack in TypeScript.',
       contactLabel: 'Scrivimi',
-      languages: 'Francese madrelingua · italiano · inglese',
-      percorsoTitle: 'Da Ferrara, un passo alla volta.',
+      languages: 'Francese madrelingua · italiano · inglese.',
+      percorsoTitle: 'Da Ferrara,\nun passo alla volta.',
       percorsoLead:
         'Aziende, lauree e i miei progetti fuori orario. Scorri: ogni tappa è una faccia del blocco.',
+      percorsoOpeningIndexLabel: 'Inizio',
+      percorsoClosingIndexLabel: 'Competenze',
       stats: [
         { label: 'Download/anno · SDK', value: '{{m:sdk-downloads}}' },
+        { label: 'Lauree', value: 'Unife' },
+        { label: 'Lingue', value: 'FR · IT · EN' },
         {
           label: 'Download/anno · expo-mutual-tls',
           value: '{{m:expo-mtls-downloads}}',
         },
-        { label: 'Lauree', value: 'Università di Ferrara' },
-        { label: 'Lingue', value: 'Francese, italiano, inglese' },
       ],
     },
   },
-}
+} satisfies DraftEdit
 
 /**
  * Saves and publishes the seed profile, unless a profile is already published

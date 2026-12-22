@@ -1,7 +1,5 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
-import { List, ListItem } from '@astryxdesign/core/List'
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -17,12 +15,12 @@ import {
   type NoteTopic,
   publishedNotesQueryOptions,
 } from '../../entities/note/note-query-options'
-import { NoteRuns } from '../../entities/note/note-runs'
 import { useCursorLabel } from '../../features/motion/use-cursor-label'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { NOTE_LIST_COPY } from './note-list-copy'
+import { NoteRow } from './note-row'
 import {
   ALL_TOPICS,
   countNotesByTopic,
@@ -50,82 +48,86 @@ export function NotesPage() {
   const formatCount = (count: number) => formatNoteCount(count, locale)
 
   return (
-    <Layout height="auto">
-      <LayoutContent padding={8}>
+    <Stack gap={8} className="mx-auto w-full max-w-272 px-8 pt-9 pb-12">
+      <Stack gap={3}>
+        <Heading
+          level={1}
+          type="display-2"
+          className="font-extrabold motion-safe:animate-hero-rise"
+        >
+          {notes.title}
+        </Heading>
+        <Text
+          as="p"
+          size="lg"
+          color="secondary"
+          display="block"
+          className="max-w-160"
+        >
+          {notes.intro}
+        </Text>
+      </Stack>
+      {entries.length === 0 ? (
+        <EmptyState title={noteListCopy.emptyTitle} headingLevel={2} />
+      ) : (
         <Stack gap={8}>
-          <Stack gap={3}>
-            <Heading level={1}>{notes.title}</Heading>
-            <Text type="large" as="p" color="secondary">
-              {notes.intro}
-            </Text>
-          </Stack>
-          {entries.length === 0 ? (
-            <EmptyState title={noteListCopy.emptyTitle} headingLevel={2} />
-          ) : (
-            <Stack gap={6}>
-              <SegmentedControl
-                label={noteListCopy.topicFilterLabel}
-                value={topic}
-                onChange={(value) => {
-                  setTopic(toTopicFilter(value, counts))
-                }}
-              >
-                <SegmentedControlItem
-                  value={ALL_TOPICS}
-                  label={noteListCopy.topicOption(
-                    noteListCopy.allTopics,
-                    formatCount(entries.length),
-                  )}
-                />
-                {[...counts].map(([noteTopic, count]) => (
-                  <SegmentedControlItem
-                    key={noteTopic}
-                    value={noteTopic}
-                    label={noteListCopy.topicOption(
-                      notes.topics[noteTopic],
-                      formatCount(count),
-                    )}
-                  />
-                ))}
-              </SegmentedControl>
-              {shown.length === 0 ? (
-                <EmptyState
-                  title={noteListCopy.emptyTopicTitle}
-                  headingLevel={2}
-                />
-              ) : (
-                <List hasDividers>
-                  {shown.map((entry) => (
-                    <ListItem
-                      key={entry.slug}
-                      href={toPathnameInLocale(`/note/${entry.slug}`, locale)}
-                      data-cursor={readCursor}
-                      label={<NoteRuns runs={entry.title} />}
-                      description={<NoteRuns runs={entry.summary} />}
-                      startContent={
-                        <Text type="code" color="secondary">
-                          {formatNoteDate(entry.publishedAt, locale)}
-                        </Text>
-                      }
-                      endContent={
-                        <Text type="supporting" color="secondary">
-                          {notes.cardMeta(
-                            notes.topics[entry.topic],
-                            notes.readingTime(
-                              formatNoteCount(entry.readingMinutes, locale),
-                            ),
-                          )}
-                        </Text>
-                      }
-                    />
-                  ))}
-                </List>
+          <SegmentedControl
+            size="sm"
+            className="self-start"
+            label={noteListCopy.topicFilterLabel}
+            value={topic}
+            onChange={(value) => {
+              setTopic(toTopicFilter(value, counts))
+            }}
+          >
+            <SegmentedControlItem
+              value={ALL_TOPICS}
+              label={noteListCopy.topicOption(
+                noteListCopy.allTopics,
+                formatCount(entries.length),
               )}
+            />
+            {[...counts].map(([noteTopic, count]) => (
+              <SegmentedControlItem
+                key={noteTopic}
+                value={noteTopic}
+                label={noteListCopy.topicOption(
+                  notes.topics[noteTopic],
+                  formatCount(count),
+                )}
+              />
+            ))}
+          </SegmentedControl>
+          {shown.length === 0 ? (
+            <EmptyState title={noteListCopy.emptyTopicTitle} headingLevel={2} />
+          ) : (
+            <Stack
+              as="ol"
+              gap={0}
+              className="list-none border-t border-border p-0"
+            >
+              {shown.map((entry, entryIndex) => (
+                <NoteRow
+                  entranceIndex={entryIndex}
+                  key={entry.slug}
+                  entry={entry}
+                  href={toPathnameInLocale(`/note/${entry.slug}`, locale)}
+                  date={formatNoteDate(entry.publishedAt, locale)}
+                  meta={notes.cardMeta(
+                    notes.topics[entry.topic],
+                    notes.readingTime(
+                      formatNoteCount(entry.readingMinutes, locale),
+                    ),
+                  )}
+                  status={noteListCopy.published}
+                  cursorLabel={readCursor}
+                />
+              ))}
             </Stack>
           )}
         </Stack>
-      </LayoutContent>
-    </Layout>
+      )}
+    </Stack>
   )
 }
 

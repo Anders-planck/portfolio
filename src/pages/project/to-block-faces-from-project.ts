@@ -4,8 +4,9 @@ import type { BlockFaces } from '../../features/block/block-face'
 /**
  * The Block of a project page (resolution 3, GLOSSARY: on a project page a
  * face is a chapter): four faces, one per chapter after the opening. The
- * first wears the project's colour; the others keep the mockup's fixed
- * colours. `code` is the small line opposite the face number.
+ * first wears the project's colour and the third the accent (teal when the
+ * project is the accent itself); the others keep the mockup's fixed colours.
+ * `code` is the small line opposite the face number.
  */
 export function toBlockFacesFromProject({
   faceLabels,
@@ -18,16 +19,18 @@ export function toBlockFacesFromProject({
   colorToken: ProjectColorToken
 }): BlockFaces {
   const [problem, architecture, ai, limits] = faceLabels
+  const face = (key: string, label: string, color: ProjectColorToken) => ({
+    key,
+    label,
+    detail: code,
+    isDetailShown: true,
+    colorToken: color,
+  })
   return [
-    { key: 'problema', label: problem, detail: code, colorToken },
-    {
-      key: 'architettura',
-      label: architecture,
-      detail: code,
-      colorToken: 'surface',
-    },
-    { key: 'ai', label: ai, detail: code, colorToken: 'accent' },
-    { key: 'limiti', label: limits, detail: code, colorToken: 'yellow' },
+    face('problema', problem, colorToken),
+    face('architettura', architecture, 'surface'),
+    face('ai', ai, colorToken === 'accent' ? 'teal' : 'accent'),
+    face('limiti', limits, 'yellow'),
   ]
 }
 

@@ -20,6 +20,7 @@ export const CMS_HOME_MESSAGES = {
         : `Più alto = capitolo più lento. Scroll ${range.start}–${range.end}%`,
     fields: {
       eyebrow: 'Occhiello',
+      indexLabel: 'Nome nell’indice (vuoto: l’occhiello)',
       title: 'Titolo',
       body: 'Testo',
       points: 'Punti, uno per riga',
@@ -71,12 +72,27 @@ export const CMS_HOME_MESSAGES = {
       teal: 'verde acqua',
       orange: 'arancio',
       yellow: 'giallo',
+      purple: 'viola',
+      gray: 'grigio',
     },
     colorsNote:
       'I colori sono del progetto e del tema: se cambi tema, il blocco lo segue.',
     motionSection: 'Movimento per capitolo',
     motionTurn: (chapterName: string) => `Rotazione · ${chapterName} (°)`,
     motionScale: (chapterName: string) => `Scala · ${chapterName}`,
+    motionStageX: (chapterName: string) =>
+      `Palco, a destra · ${chapterName} (rem)`,
+    motionStageY: (chapterName: string) =>
+      `Palco, in basso · ${chapterName} (rem)`,
+    motionArrangement: (chapterName: string) => `Disposizione · ${chapterName}`,
+    arrangements: {
+      block: 'Blocco',
+      disassemble: 'Smontato',
+      gallery: 'Galleria',
+    },
+    motionEasing: (chapterName: string) =>
+      `Ritmo della rotazione · ${chapterName}`,
+    easings: { linear: 'Costante', out: 'Rallenta' },
     measuresSection: 'Misure',
     size: 'Grandezza',
     sizes: { small: 'Piccolo', medium: 'Medio', large: 'Grande' },

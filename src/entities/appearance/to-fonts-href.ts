@@ -1,7 +1,10 @@
-/** The families the theme editor offers, from Google Fonts or the system's. */
+/**
+ * The families the theme editor offers, from Google Fonts or not: the site's
+ * built theme already ships Figtree, and SF Mono is the system's.
+ */
 export const FONT_CHOICES = {
   text: [
-    { family: 'Figtree', isGoogle: true },
+    { family: 'Figtree', isGoogle: false },
     { family: 'Inter', isGoogle: true },
     { family: 'Space Grotesk', isGoogle: true },
   ],
@@ -21,7 +24,7 @@ const WEIGHTS = '400;500;600;700'
 
 /**
  * The Google Fonts stylesheet for the families the theme chose, or none when
- * they are all the system's: Astryx does not load fonts, the site does
+ * none of them comes from Google: Astryx does not load fonts, the site does
  * (cms-tema), with `display=swap` so text shows at once.
  */
 export function toFontsHref(fonts: {

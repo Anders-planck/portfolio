@@ -44,14 +44,42 @@ export function renderNoteBody(
   parsed: ParsedBlock[],
   rendering: NoteRendering,
 ): RenderedNoteBody {
-  const blocks = parsed.flatMap((block) => renderBlock(block, rendering))
+  const counted = toCountedBlocks(parsed)
+  const blocks = counted.flatMap((block) => renderBlock(block, rendering))
   const wordCount = countWords(blocks.map(toReadTextFromBlock).join(' '))
   return {
     blocks,
-    outline: blocks.flatMap(toOutlineEntries),
+    outline: counted.flatMap((block) => toOutlineEntries(block, rendering)),
     wordCount,
     readingMinutes: Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE)),
   }
+}
+
+/** One run where it can be, so the line is shaped as one (mockup Nota). */
+function toPrefixed(prefix: string, inlines: ParsedInline[]): ParsedInline[] {
+  const [first, ...rest] = inlines
+  return first?.kind === 'text' && first.marks.length === 0
+    ? [{ ...first, text: `${prefix}${first.text}` }, ...rest]
+    : [{ kind: 'text', text: prefix, marks: [] }, ...inlines]
+}
+
+/** The numbered headings, each with its ordinal written before its names. */
+function toCountedBlocks(blocks: ParsedBlock[]): ParsedBlock[] {
+  let counted = 0
+  return blocks.map((block) => {
+    if (block.kind !== 'heading' || block.isNumbered !== true) {
+      return block
+    }
+    counted += 1
+    const ordinal = `${String(counted)} · `
+    return {
+      ...block,
+      inlines: toPrefixed(ordinal, block.inlines),
+      ...(block.toc === undefined
+        ? {}
+        : { toc: toPrefixed(ordinal, block.toc) }),
+    }
+  })
 }
 
 function renderBlock(
@@ -61,11 +89,19 @@ function renderBlock(
   const runs = (inlines: ParsedInline[]) => renderInlineRuns(inlines, rendering)
   switch (block.kind) {
     case 'heading':
-      return [{ ...block, inlines: runs(block.inlines) }]
+      return [
+        {
+          kind: 'heading',
+          level: block.level,
+          id: block.id,
+          inlines: runs(block.inlines),
+        },
+      ]
     case 'case':
       return [
         {
-          ...block,
+          kind: 'case',
+          id: block.id,
           title: runs(block.title),
           blocks: block.blocks.map((inner) =>
             renderSimpleBlock(inner, rendering),
@@ -212,18 +248,20 @@ function countWords(text: string) {
   return text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length
 }
 
-function toOutlineEntries(block: RenderedBlock): OutlineEntry[] {
-  if (block.kind === 'heading') {
-    return [
-      {
-        id: block.id,
-        label: toPlainTextFromRuns(block.inlines),
-        level: block.level,
-      },
-    ]
+function toOutlineEntries(
+  block: ParsedBlock,
+  rendering: NoteRendering,
+): OutlineEntry[] {
+  if (block.kind !== 'heading' && block.kind !== 'case') {
+    return []
   }
-  if (block.kind === 'case') {
-    return [{ id: block.id, label: toPlainTextFromRuns(block.title), level: 2 }]
-  }
-  return []
+  const name =
+    block.toc ?? (block.kind === 'case' ? block.title : block.inlines)
+  return [
+    {
+      id: block.id,
+      label: toPlainTextFromRuns(renderInlineRuns(name, rendering)),
+      level: block.kind === 'case' ? 2 : block.level,
+    },
+  ]
 }

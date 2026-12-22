@@ -16,7 +16,10 @@ const AI_CHAPTER: ChapterFields = {
   source: 'page',
 }
 
-function renderChapter(chapter: ChapterFields = AI_CHAPTER) {
+function renderChapter(
+  chapter: ChapterFields = AI_CHAPTER,
+  edited: { indexLabel?: string } = {},
+) {
   const onChapterChange = vi.fn()
   const onCopyChange = vi.fn()
   const onMove = vi.fn()
@@ -28,7 +31,7 @@ function renderChapter(chapter: ChapterFields = AI_CHAPTER) {
     <ChapterEditor
       chapterNumber="03"
       chapter={chapter}
-      copy={copy}
+      copy={{ ...copy, ...edited }}
       scrollRange={{ scrollRangeStartPercent: 53, scrollRangeEndPercent: 69 }}
       limits={HOME_EDITOR_LIMITS}
       canMoveUp
@@ -93,4 +96,21 @@ test('only a chapter with its own copy has the points', () => {
   renderChapter({ ...AI_CHAPTER, source: 'milestones' })
 
   expect(screen.queryByLabelText('Punti, uno per riga')).toBeNull()
+})
+
+test('the short name in the chapter index is edited on its own', () => {
+  const { onCopyChange } = renderChapter()
+
+  fireEvent.change(
+    screen.getByLabelText('Nome nell’indice (vuoto: l’occhiello)'),
+    { target: { value: 'IA' } },
+  )
+
+  expect(onCopyChange).toHaveBeenLastCalledWith({ indexLabel: 'IA' })
+})
+
+test('a chapter with a short name is headed by it', () => {
+  renderChapter(AI_CHAPTER, { indexLabel: 'AI' })
+
+  expect(screen.getByRole('region', { name: '03 · AI' })).toBeDefined()
 })

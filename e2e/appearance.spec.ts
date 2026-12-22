@@ -89,12 +89,14 @@ function readRenderedAppearance(page: Page) {
     }
     const headingStyle = getComputedStyle(heading)
     const [headingFont = ''] = headingStyle.fontFamily.split(',')
+    const tokens = getComputedStyle(scope)
     return {
       colorScheme: getComputedStyle(document.documentElement).colorScheme,
       headingFont: headingFont.replaceAll('"', ''),
-      tempo: getComputedStyle(scope)
-        .getPropertyValue('--_astryx-motion-tempo')
-        .trim(),
+      headingSize: headingStyle.fontSize,
+      radius: tokens.getPropertyValue('--radius-element').trim(),
+      durationFast: tokens.getPropertyValue('--duration-fast').trim(),
+      tempo: tokens.getPropertyValue('--_astryx-motion-tempo').trim(),
     }
   })
 }
@@ -112,7 +114,7 @@ const DEFAULT_THEME = {
   ratio: 1.25,
   heading: 'Figtree',
   radius: 1,
-  mode: 'Automatica',
+  mode: 'Chiaro',
 } as const
 
 test('the theme the owner publishes reaches the server-rendered HTML', async ({
@@ -159,6 +161,9 @@ test('the first paint already has the params, and hydration keeps them', async (
   expect(firstPaint).toMatchObject({
     colorScheme: 'dark',
     headingFont: 'Inter',
+    // Radius multiplier 2 and tempo 1.5 on the built theme's 12px and 175ms.
+    radius: '24px',
+    durationFast: '263ms',
     tempo: '1.5',
   })
 
@@ -190,16 +195,28 @@ test('a publish restyles an open page without a reload, and the defaults come ba
     'data-astryx-scheme',
     'dark',
   )
+  const before = await readRenderedAppearance(open)
 
   await publishTheme(ownerPage, DEFAULT_THEME)
   await publishMotion(ownerPage, {
     tempo: 1,
     character: 'standard',
     ring: 32,
-    yaw: 8,
+    yaw: 6,
   })
   await expect
     .poll(() => readRenderedAppearance(open))
-    .toMatchObject({ headingFont: 'Figtree', tempo: '1' })
+    .toMatchObject({
+      colorScheme: 'light',
+      headingFont: 'Figtree',
+      radius: '12px',
+      durationFast: '175ms',
+      tempo: '1',
+    })
+  const after = await readRenderedAppearance(open)
+  // base 20 / ratio 1.35 draws a bigger heading than base 16 / ratio 1.25.
+  expect(Number.parseFloat(after.headingSize)).toBeLessThan(
+    Number.parseFloat(before.headingSize),
+  )
   await visitor.close()
 })

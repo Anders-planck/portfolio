@@ -14,6 +14,8 @@ describe('toProseFieldsFromSnapshot', () => {
           locale: 'it',
           title: 'Ruolo',
           faceLabel: 'Azienda',
+          indexLabel: 'Indice',
+          percorsoTitle: 'Titolo',
           note: 'Nota',
           bullets: ['Primo', 'Secondo'],
           tags: ['TypeScript'],
@@ -24,6 +26,8 @@ describe('toProseFieldsFromSnapshot', () => {
     expect(fields).toEqual([
       { field: 'title', locale: 'it', text: 'Ruolo' },
       { field: 'faceLabel', locale: 'it', text: 'Azienda' },
+      { field: 'indexLabel', locale: 'it', text: 'Indice' },
+      { field: 'percorsoTitle', locale: 'it', text: 'Titolo' },
       { field: 'note', locale: 'it', text: 'Nota' },
       { field: 'bullets.0', locale: 'it', text: 'Primo' },
       { field: 'bullets.1', locale: 'it', text: 'Secondo' },

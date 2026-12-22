@@ -1,9 +1,17 @@
+import { resolve } from 'node:path'
+
 import { defineConfig, devices } from '@playwright/test'
 
 // The e2e run needs a Convex backend. Locally and in CI it is the anonymous
 // local backend (`CONVEX_AGENT_MODE=anonymous convex dev`), so no login is needed.
 // E2E_CONVEX_PORT and E2E_APP_PORT move both servers, so runs from two
 // worktrees at once do not collide; the defaults are Convex's and Vite's.
+
+// On Linux, Chromium gives text on an opaque card coloured (subpixel) edges and
+// the same text in a mockup's layer grey ones, which no comparison survives:
+// this fontconfig file draws both grey. The browsers inherit it.
+process.env.FONTCONFIG_FILE = resolve('e2e/visual/grey-text.fonts.conf')
+
 const CONVEX_PORT = Number(process.env.E2E_CONVEX_PORT ?? '3210')
 const APP_PORT = process.env.E2E_APP_PORT ?? '4173'
 // The fake R2 server (scripts/fake-r2) sits after the backend's site port.
@@ -26,6 +34,8 @@ const e2eEnv = {
   E2E_AI_PROVIDER: 'fake',
 }
 
+const SEED_CONTENT_SPECS = /(lavori|note|nota)-(fidelity|details)\.spec\.ts/
+
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).
 export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   testDir: './e2e',
@@ -41,21 +51,31 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   },
   projects: [
     {
+      // Pages compared with their mockups on the seeded content alone: they
+      // run before any spec that writes content.
+      name: 'seed-content',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: SEED_CONTENT_SPECS,
+    },
+    {
       // Uploads a CV and publishes the Profile with it, so the header's CV
       // button (magnetic in motion.spec.ts) exists for the other specs.
       name: 'media',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-media.spec.ts',
+      dependencies: ['seed-content'],
     },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testIgnore: [
+        SEED_CONTENT_SPECS,
         'appearance.spec.ts',
         'site-settings.spec.ts',
         'cms-media.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
+        'cms-projects.spec.ts',
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
         'fidelity.spec.ts',
@@ -68,7 +88,22 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'performance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'immersive-performance.spec.ts',
-      dependencies: ['chromium', 'cms-home', 'cms-percorso', 'cms-publish'],
+      dependencies: [
+        'chromium',
+        'cms-home',
+        'cms-percorso',
+        'cms-projects',
+        'cms-publish',
+      ],
+    },
+    {
+      // Scans the project list for axe violations, so it runs alone, after
+      // the specs that create projects: a row added mid-scan re-enables the
+      // button above it, which axe then reads half faded.
+      name: 'cms-projects',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'cms-projects.spec.ts',
+      dependencies: ['chromium'],
     },
     {
       // Publishing Home (order, visibility, scene) changes what the specs
@@ -93,7 +128,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'cms-publish',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-publish.spec.ts',
-      dependencies: ['chromium', 'cms-home', 'cms-percorso'],
+      dependencies: ['chromium', 'cms-home', 'cms-percorso', 'cms-projects'],
     },
     ...(hasFidelity
       ? [

@@ -5,12 +5,19 @@ import {
   toScrollYAtReadingPosition,
 } from './to-reading-position'
 
+/** Just under the viewport's top: a chapter landed on exactly counts. */
+const IMMERSIVE_LINE_PX = 1
+
 /**
  * Keeps the reader on the same point of the same chapter when the layout
  * switches between linear and immersive (a resize across 1024px, a change of
  * pointer or of reduced motion): every chapter changes height, so the old
- * scroll would land elsewhere. Remembers the reading position after each
- * scroll (once per frame) and restores it when the media query flips. The
+ * scroll would land elsewhere. The reading line is the viewport's top in the
+ * immersive layout (where the Stage makes a chapter active) and its middle in
+ * the linear one. Remembers the reading position after each
+ * scroll (once per frame) and restores it when the media query flips. A
+ * restore's own scroll is not remembered: a short page can clamp it, and the
+ * reader has not moved. The
  * address hash plays no part, so a stale `#chapter` is never re-jumped to.
  * Returns the cleanup.
  */
@@ -18,16 +25,23 @@ export function keepReadingPosition(chapters: HTMLElement): () => void {
   const layoutQuery = window.matchMedia(IMMERSIVE_MEDIA_QUERY)
   let pendingFrameId = 0
   let position: ReadingPosition | undefined
+  let restoredScrollY: number | undefined
 
   const readSections = () => Array.from(chapters.children)
+  const readLinePx = () =>
+    layoutQuery.matches ? IMMERSIVE_LINE_PX : window.innerHeight / 2
   const rememberPosition = () => {
     pendingFrameId = 0
+    if (window.scrollY === restoredScrollY) {
+      return
+    }
+    restoredScrollY = undefined
     position = toReadingPosition(
       readSections().map((section) => {
         const { top, height } = section.getBoundingClientRect()
         return { topPx: top, heightPx: height }
       }),
-      window.innerHeight,
+      readLinePx(),
     )
   }
   const scheduleRemember = () => {
@@ -46,10 +60,11 @@ export function keepReadingPosition(chapters: HTMLElement): () => void {
         shareWithin: position.shareWithin,
         sectionTopInDocumentPx: top + window.scrollY,
         sectionHeightPx: height,
-        viewportHeightPx: window.innerHeight,
+        linePx: readLinePx(),
       }),
       behavior: 'instant',
     })
+    restoredScrollY = window.scrollY
   }
 
   rememberPosition()

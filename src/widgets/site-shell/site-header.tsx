@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Stack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
@@ -13,6 +14,8 @@ import {
 } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { HEADER_CHIP_CLASSES } from './header-chip'
+import { HeaderProgress } from './header-progress'
 import { LanguageMenu } from './language-menu'
 import { isInSection, toVisibleSections } from './site-sections'
 
@@ -29,7 +32,12 @@ export function SiteHeader() {
   const unprefixedPathname = useLocation({
     select: (location) => toUnprefixedPathname(location.pathname),
   })
-  const cvButtonRef = useMagnetic<HTMLButtonElement>()
+  // On Home the first section is the emphasised item, without claiming to be
+  // the page (resolution 1).
+  const isHome = unprefixedPathname === '/'
+  const cvButtonRef = useMagnetic<HTMLButtonElement>({
+    shouldStayInItsGap: true,
+  })
   const { data: cv } = useQuery(publishedCvQueryOptions())
   const { menu, isCvButtonVisible } = useSiteSettings()
 
@@ -42,26 +50,35 @@ export function SiteHeader() {
           headingHref={toPathnameInLocale('/', locale)}
         />
       }
-      startContent={toVisibleSections(menu).map((section) => (
+      centerContent={toVisibleSections(menu).map((section, sectionIndex) => (
         <TopNavItem
           key={section.path}
           label={navigation[section.labelKey]}
           href={toPathnameInLocale(section.path, locale)}
           isSelected={isInSection(unprefixedPathname, section.path)}
-        />
+        >
+          {isHome && sectionIndex === 0 ? (
+            <Text type="inherit" weight="semibold" color="primary">
+              {navigation[section.labelKey]}
+            </Text>
+          ) : undefined}
+        </TopNavItem>
       ))}
       endContent={
-        <Stack direction="horizontal" gap={2} align="center">
-          <LanguageMenu />
-          {!isCvButtonVisible || cv === undefined || cv === null ? null : (
-            <Button
-              ref={cvButtonRef}
-              label={navigation.cv}
-              href={cv.url}
-              variant="primary"
-              className="transition-transform duration-(--duration-medium) ease-(--ease-move)"
-            />
-          )}
+        <Stack direction="horizontal" gap={6} align="center">
+          <Stack direction="horizontal" gap={2} align="center">
+            <LanguageMenu />
+            {!isCvButtonVisible || cv === undefined || cv === null ? null : (
+              <Button
+                ref={cvButtonRef}
+                label={navigation.cv}
+                href={cv.url}
+                variant="secondary"
+                className={`${HEADER_CHIP_CLASSES} transition-transform duration-(--duration-medium) ease-(--ease-move)`}
+              />
+            )}
+          </Stack>
+          <HeaderProgress />
         </Stack>
       }
     />

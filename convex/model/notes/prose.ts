@@ -26,6 +26,7 @@ export function listNoteMetricKeys(blocks: ParsedBlock[]): string[] {
 function toProseInlinesFromBlock(block: ParsedBlock): ParsedInline[][] {
   switch (block.kind) {
     case 'heading':
+      return [block.inlines, block.toc ?? []]
     case 'paragraph':
       return [block.inlines]
     case 'list':
@@ -33,7 +34,11 @@ function toProseInlinesFromBlock(block: ParsedBlock): ParsedInline[][] {
     case 'quote':
       return block.paragraphs
     case 'case':
-      return [block.title, ...block.blocks.flatMap(toProseInlinesFromBlock)]
+      return [
+        block.title,
+        block.toc ?? [],
+        ...block.blocks.flatMap(toProseInlinesFromBlock),
+      ]
     case 'metric':
       return [block.label]
     case 'figure':

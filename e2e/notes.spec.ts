@@ -1,9 +1,9 @@
-import { execFileSync } from 'node:child_process'
-
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { publishSeedNote } from './note-seed.fixture'
+import { waitForEntrances } from './stillness.fixture'
 import { createUniqueWord } from './unique-word.fixture'
 
 const SEED_TITLE = 'Cosa cerco quando rivedo il codice di un agente'
@@ -15,14 +15,11 @@ const LAYOUTS = [
   { name: 'phone', viewport: { width: 375, height: 812 } },
 ] as const
 
-test.beforeAll(() => {
-  // The seed note is the mockup's published note; publishing it is idempotent.
-  execFileSync('bunx', ['convex', 'run', 'seed:publishSeedNote'], {
-    stdio: 'pipe',
-  })
-})
+test.beforeAll(publishSeedNote)
 
 async function expectNoAxeViolations(page: Page) {
+  // A row or a title still fading in would read as low contrast.
+  await waitForEntrances(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 }
 
@@ -54,7 +51,7 @@ for (const { name, viewport } of LAYOUTS) {
     ).toBeVisible()
     const outline = page.getByRole('navigation', { name: 'In questa nota' })
     await expect(
-      outline.getByRole('link', { name: 'Errori di architettura' }),
+      outline.getByRole('link', { name: '1 · Architettura' }),
     ).toBeVisible()
     const progress = page.getByRole('progressbar', {
       name: 'Avanzamento della lettura',

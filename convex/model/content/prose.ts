@@ -55,9 +55,20 @@ function toProseFieldsFromMilestone(
   snapshot: SnapshotOf<'milestone'>,
 ): ProseField[] {
   return snapshot.content.flatMap(
-    ({ locale, title, faceLabel, note, bullets, tags }) => [
+    ({
+      locale,
+      title,
+      faceLabel,
+      indexLabel,
+      percorsoTitle,
+      note,
+      bullets,
+      tags,
+    }) => [
       { field: 'title', locale, text: title },
       { field: 'faceLabel', locale, text: faceLabel ?? '' },
+      { field: 'indexLabel', locale, text: indexLabel ?? '' },
+      { field: 'percorsoTitle', locale, text: percorsoTitle ?? '' },
       { field: 'note', locale, text: note ?? '' },
       ...(bullets ?? []).map((text, position) => ({
         field: `bullets.${String(position)}`,
@@ -118,10 +129,16 @@ function toProseFieldsFromNote(snapshot: SnapshotOf<'note'>): ProseField[] {
 
 function toProseFieldsFromPage(snapshot: SnapshotOf<'page'>): ProseField[] {
   return snapshot.content.flatMap(({ locale, chapters }) =>
-    chapters.flatMap(({ chapterKey, eyebrow, title, body, points, ctas }) => {
+    chapters.flatMap((chapter) => {
+      const { chapterKey, eyebrow, title, body, points, ctas } = chapter
       const prefix = `chapters.${chapterKey}`
       return [
         { field: `${prefix}.eyebrow`, locale, text: eyebrow },
+        {
+          field: `${prefix}.indexLabel`,
+          locale,
+          text: chapter.indexLabel ?? '',
+        },
         { field: `${prefix}.title`, locale, text: title },
         { field: `${prefix}.body`, locale, text: body },
         ...points.map((text, position) => ({
@@ -161,6 +178,8 @@ function toProseFieldsFromProject(
         'problemTitle',
         'problem',
         'architectureNote',
+        'whenText',
+        'sourceText',
         'aiProduct',
         'aiDev',
         'learned',

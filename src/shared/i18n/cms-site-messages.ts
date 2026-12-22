@@ -45,6 +45,8 @@ export const CMS_THEME_MESSAGES = {
     teal: 'teal',
     orange: 'orange',
     yellow: 'yellow',
+    purple: 'purple',
+    gray: 'gray',
   },
   contrastOk: 'contrasto ok',
   contrastLow: 'contrasto basso',

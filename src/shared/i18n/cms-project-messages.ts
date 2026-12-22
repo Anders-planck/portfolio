@@ -23,6 +23,9 @@ export const CMS_PROJECT_MESSAGES = {
     teal: 'Verde acqua',
     orange: 'Arancio',
     yellow: 'Giallo',
+    purple: 'Viola',
+    gray: 'Grigio',
+    neutral: 'Velo neutro',
   },
   list: {
     title: 'Progetti',
@@ -105,6 +108,8 @@ export const CMS_PROJECT_MESSAGES = {
     findingFields: {
       title: 'Titolo',
       subtitle: 'Sottotitolo',
+      whenText: 'Quando, in parole',
+      sourceText: 'Fonte dei numeri',
       line: 'Riga della lastra',
       proof: 'Prova della lastra',
       problemTitle: 'Titolo del problema',
@@ -179,6 +184,12 @@ export const CMS_PROJECT_MESSAGES = {
     aiProductHelp:
       'In un progetto riservato questa parte non compare sul sito.',
     aiDev: 'AI nello sviluppo',
+    whenText: 'Quando, in parole',
+    whenTextHelp: 'Vuoto: si scrive da inizio e fine.',
+    sourceText: 'Fonte dei numeri',
+    tagColorToken: 'Colore dell’etichetta',
+    lastStepColorToken: 'Colore dell’ultimo passaggio',
+    tintFromSlab: 'Come la lastra',
     colorToken: 'Colore della lastra',
     colorHelp:
       'Il colore del progetto: lo porta la lastra, la prima faccia del blocco e la pagina.',

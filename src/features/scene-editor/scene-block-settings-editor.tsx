@@ -2,16 +2,11 @@ import { FormLayout } from '@astryxdesign/core/FormLayout'
 import { Heading } from '@astryxdesign/core/Heading'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Section } from '@astryxdesign/core/Section'
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
-import { VStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
-import { Text } from '@astryxdesign/core/Text'
 
 import type { SceneFields } from '../../entities/scene/scene-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
+import { StepControl } from './scene-step-control'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
@@ -20,51 +15,6 @@ type BlockSettingsFields = Pick<
   SceneFields,
   'size' | 'perspective' | 'tiltDeg' | 'drag' | 'pointerFollow'
 >
-
-function pickStep<Step extends string | number>(
-  steps: readonly Step[],
-  value: string,
-): Step | undefined {
-  return steps.find((step) => String(step) === value)
-}
-
-function StepControl<Step extends string | number>({
-  label,
-  steps,
-  value,
-  toStepLabel,
-  onChange,
-}: {
-  label: string
-  steps: readonly Step[]
-  value: Step
-  toStepLabel: (step: Step) => string
-  onChange: (step: Step) => void
-}) {
-  return (
-    <VStack gap={2}>
-      <Text type="label">{label}</Text>
-      <SegmentedControl
-        label={label}
-        value={String(value)}
-        onChange={(selected) => {
-          const step = pickStep(steps, selected)
-          if (step !== undefined) {
-            onChange(step)
-          }
-        }}
-      >
-        {steps.map((step) => (
-          <SegmentedControlItem
-            key={step}
-            value={String(step)}
-            label={toStepLabel(step)}
-          />
-        ))}
-      </SegmentedControl>
-    </VStack>
-  )
-}
 
 type InteractionLimits = Record<
   'pitchLimitDeg' | 'yawDeg' | 'pitchDeg' | 'afterTurnDeg',

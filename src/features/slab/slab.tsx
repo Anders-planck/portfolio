@@ -15,6 +15,10 @@ export interface SlabDetails {
   proof: string
 }
 
+/** Away from the gallery a slab is turned a little, and faces on hover. */
+const REST_CLASSES =
+  'rounded-xs p-4 transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0'
+
 /**
  * A Slab (GLOSSARY, "lastra"): one project as a card in CSS 3D (ADR 0007),
  * a link to the project. It wears the project's colour, turns a little
@@ -43,7 +47,6 @@ export function Slab({
   line: string
   colorToken: ProjectColorToken
   details?: SlabDetails
-  /** What the cursor ring says over the slab; no label if not given. */
   cursorLabel?: string
 }) {
   const descriptionId = useId()
@@ -52,49 +55,68 @@ export function Slab({
       href={href}
       display="block"
       color="inherit"
-      data-cursor={cursorLabel}
       aria-describedby={details === undefined ? undefined : descriptionId}
-      className={`block h-full rounded-inner border border-border p-4 no-underline ${PROJECT_COLOR_CLASSES[colorToken]} transform-3d motion-safe:rotate-x-(--site-card-tilt-pitch) motion-safe:-rotate-y-(--site-card-tilt-yaw) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-(--ease-move) motion-safe:hover:rotate-x-0 motion-safe:hover:rotate-y-0 motion-safe:focus-visible:rotate-x-0 motion-safe:focus-visible:rotate-y-0 focus-visible:outline-2 focus-visible:outline-primary`}
+      data-cursor={cursorLabel}
+      // A slab takes the wider ring (mockup Lavori).
+      data-cursor-wide={cursorLabel === undefined ? undefined : ''}
+      className={`block h-full border border-border no-underline ${PROJECT_COLOR_CLASSES[colorToken]} ${details === undefined ? REST_CLASSES : 'relative rounded-lg'} focus-visible:outline-2 focus-visible:outline-primary`}
     >
-      <Stack gap={2}>
-        <Stack direction="horizontal" justify="between">
+      {details === undefined ? (
+        <Stack gap={2}>
           <Text type="code" color="inherit">
             {ordinal}
           </Text>
-          {details !== undefined && (
-            <Text type="code" color="inherit">
-              {details.year}
-            </Text>
-          )}
-        </Stack>
-        {details !== undefined && (
-          <Text type="label" color="inherit">
-            {details.kindLabel}
+          <Text weight="bold" color="inherit">
+            {title}
           </Text>
-        )}
-        <Text weight="bold" color="inherit">
-          {title}
-        </Text>
-        <Stack
-          gap={2}
-          aria-hidden={details === undefined ? undefined : true}
-          className="transition-opacity group-data-[centred=false]:immersive:opacity-0"
-        >
           <Text type="supporting" color="inherit">
             {line}
           </Text>
-          {details !== undefined && (
-            <Text type="code" color="inherit">
-              {details.proof}
-            </Text>
-          )}
         </Stack>
-        {details !== undefined && (
+      ) : (
+        <Stack
+          gap={6}
+          justify="between"
+          className="p-6 immersive:absolute immersive:inset-6 immersive:p-0"
+        >
+          <Stack direction="horizontal" justify="between">
+            <Text type="code" size="sm" color="inherit">
+              {ordinal}
+            </Text>
+            <Text type="code" size="sm" color="inherit">
+              {details.year}
+            </Text>
+          </Stack>
+          <Stack gap={2}>
+            <Text size="sm" weight="bold" color="inherit">
+              {details.kindLabel}
+            </Text>
+            <Text
+              size="xl"
+              weight="bold"
+              color="inherit"
+              className="leading-slab-title"
+            >
+              {title}
+            </Text>
+            <Stack
+              gap={2}
+              aria-hidden="true"
+              className="transition-opacity group-data-[centred=false]:immersive:opacity-0"
+            >
+              <Text size="sm" color="inherit">
+                {line}
+              </Text>
+              <Text type="code" size="sm" color="inherit">
+                {details.proof}
+              </Text>
+            </Stack>
+          </Stack>
           <Text id={descriptionId} className="sr-only">
             {`${line}. ${details.proof}`}
           </Text>
-        )}
-      </Stack>
+        </Stack>
+      )}
     </Link>
   )
 }

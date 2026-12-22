@@ -1,6 +1,6 @@
 /** Where a chapter sits on the scroll of its Stage. */
 export interface ChapterScrollRange {
-  /** How long the chapter scrolls, in viewport heights (at least 1). */
+  /** How long the chapter scrolls, in viewport heights. */
   lengthInViewports: number
   /** Share of the Stage's length where the chapter starts (0–1). */
   scrollRangeStart: number
@@ -8,8 +8,8 @@ export interface ChapterScrollRange {
   scrollRangeEnd: number
 }
 
-/** A chapter shorter than the viewport could not pin its text. */
-const MIN_LENGTH_IN_VIEWPORTS = 1
+/** A chapter with no usable share scrolls as long as an average one. */
+const AVERAGE_LENGTH_IN_VIEWPORTS = 1
 
 function isUsableShare(scrollShare: number): boolean {
   return Number.isFinite(scrollShare) && scrollShare > 0
@@ -18,7 +18,8 @@ function isUsableShare(scrollShare: number): boolean {
 /**
  * The scroll range of each chapter from its scroll share (the pacing the
  * owner sets per chapter, user story 34). An average share scrolls one
- * viewport; a larger one scrolls longer in proportion. A share that is not a
+ * viewport; a larger one scrolls longer in proportion, a smaller one shorter
+ * (the chapter's text stays pinned for as long as the chapter scrolls). A share that is not a
  * positive number counts as an average one.
  */
 export function toChapterScrollRanges(
@@ -32,8 +33,8 @@ export function toChapterScrollRanges(
         usableShares.length
   const lengths = scrollShares.map((scrollShare) =>
     isUsableShare(scrollShare)
-      ? Math.max(MIN_LENGTH_IN_VIEWPORTS, scrollShare / averageShare)
-      : MIN_LENGTH_IN_VIEWPORTS,
+      ? scrollShare / averageShare
+      : AVERAGE_LENGTH_IN_VIEWPORTS,
   )
   const totalLength = lengths.reduce((sum, length) => sum + length, 0)
   return lengths.reduce<ChapterScrollRange[]>((ranges, lengthInViewports) => {

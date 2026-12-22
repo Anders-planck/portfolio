@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { waitForEntrances } from './stillness.fixture'
+
 const CURSOR_RING = '[data-cursor-ring]'
 
 /** The CV button in the header: the magnetic control of every page. */
@@ -102,6 +104,33 @@ test.describe('with a mouse and motion allowed', () => {
       'transform',
       /^matrix\(1, 0, 0, 1, [1-9]/,
     )
+  })
+
+  test('the CV button never slides under the language button', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(page.locator(CURSOR_RING)).toHaveCount(1)
+    const language = page
+      .getByRole('banner')
+      .getByRole('button')
+      .filter({ hasText: 'IT' })
+    const box = await language.boundingBox()
+    expect(box).not.toBeNull()
+    if (box === null) {
+      return
+    }
+    for (const left of [box.x + 4, box.x + box.width / 2, box.x + box.width]) {
+      await page.mouse.move(left, box.y + box.height / 2)
+      await expect(findCvButton(page)).toHaveCSS('transform', /^matrix.*-/)
+      await waitForEntrances(page)
+      await expect
+        .poll(async () => {
+          const cv = await findCvButton(page).boundingBox()
+          return (cv?.x ?? 0) - (box.x + box.width)
+        })
+        .toBeGreaterThanOrEqual(-0.01)
+    }
   })
 
   test('a block below the fold fades in when it scrolls into view', async ({

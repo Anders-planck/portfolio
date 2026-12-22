@@ -26,6 +26,8 @@ export const PROJECT_COLOR_TOKENS = [
   'teal',
   'orange',
   'yellow',
+  'purple',
+  'gray',
 ] as const satisfies readonly ProjectFields['colorToken'][]
 
 /**

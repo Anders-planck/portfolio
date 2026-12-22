@@ -34,6 +34,7 @@ function toBlockFace(
         ? toPlainTextFromRenderedText(milestone.title, unavailableLabel)
         : label,
     detail: String(milestone.startedOn.year),
+    isDetailShown: true,
     colorToken,
   }
 }

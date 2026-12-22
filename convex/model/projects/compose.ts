@@ -44,6 +44,7 @@ export function toProjectCards(
       stage: project.fields.stage,
       colorToken: project.fields.colorToken,
       year: project.fields.startedOn.year,
+      organization: project.fields.organization,
     }
   })
 }
@@ -82,6 +83,8 @@ function toPageCopy(
   return {
     title: render(copy.title),
     subtitle: render(copy.subtitle),
+    whenText: render(copy.whenText),
+    sourceText: render(copy.sourceText),
     stats: copy.stats.map(({ label, value }) => ({
       label: render(label),
       value: render(value),
@@ -155,6 +158,8 @@ export function toProjectPage(
     kind: fields.kind,
     stage: fields.stage,
     colorToken: fields.colorToken,
+    tagColorToken: fields.tagColorToken,
+    lastStepColorToken: fields.lastStepColorToken,
     isReserved,
     startedOn: fields.startedOn,
     endedOn: fields.endedOn,

@@ -9,6 +9,9 @@ import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { useMessages } from '../../shared/i18n/use-messages'
 import type { StageChapter } from './stage-chapter'
 
+/** The round buttons of the mockup's dial: 40px, on the neutral colour. */
+const DIAL_BUTTON_CLASSES = 'size-10 rounded-full'
+
 /**
  * The control under the Block (resolution 3): ‹ previous, the active
  * chapter as "n / N · name" with the eyebrow's numbers (00 = opening, N =
@@ -20,8 +23,11 @@ export function ChapterNavigation({
   chapters,
   activeChapterIndex,
   onGoToAdjacentChapter,
+  isPage = false,
 }: {
-  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow'>[]
+  /** Percorso and a project page: their mockups' narrower, bolder label. */
+  isPage?: boolean
+  chapters: readonly Pick<StageChapter, 'id' | 'eyebrow' | 'indexLabel'>[]
   activeChapterIndex: number
   /** Goes `step` chapters on or back; returns where to, if anywhere. */
   onGoToAdjacentChapter: (step: number) => number | undefined
@@ -33,7 +39,9 @@ export function ChapterNavigation({
     immersive.chapterPosition(
       toChapterNumber(chapterIndex),
       toChapterNumber(lastChapterIndex),
-      chapters[chapterIndex]?.eyebrow ?? '',
+      chapters[chapterIndex]?.indexLabel ??
+        chapters[chapterIndex]?.eyebrow ??
+        '',
     )
   const goBy = (step: number) => {
     const chapterIndex = onGoToAdjacentChapter(step)
@@ -56,20 +64,28 @@ export function ChapterNavigation({
         label={immersive.previousChapter}
         isIconOnly
         icon={<Icon icon="chevronLeft" />}
-        variant="ghost"
+        variant="secondary"
+        className={DIAL_BUTTON_CLASSES}
         aria-disabled={activeChapterIndex <= 0}
         onClick={() => {
           goBy(-1)
         }}
       />
-      <Text weight="semibold" className="whitespace-nowrap">
+      <Text
+        size="sm"
+        weight={isPage ? 'bold' : 'semibold'}
+        display="block"
+        justify="center"
+        className={`whitespace-nowrap ${isPage ? 'min-w-52' : 'min-w-64'}`}
+      >
         {toPosition(activeChapterIndex)}
       </Text>
       <Button
         label={immersive.nextChapter}
         isIconOnly
         icon={<Icon icon="chevronRight" />}
-        variant="ghost"
+        variant="secondary"
+        className={DIAL_BUTTON_CLASSES}
         aria-disabled={activeChapterIndex >= lastChapterIndex}
         onClick={() => {
           goBy(1)

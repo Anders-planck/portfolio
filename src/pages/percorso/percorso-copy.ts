@@ -11,7 +11,10 @@ export interface PercorsoCopy {
   closingTitle: string
   /** Under the closing title: what the skills and languages are. */
   skills: { frontend: string; backend: string; infra: string }
-  languagesLabel: string
+  /** Names the figures of the opening chapter. */
+  statsLabel: string
+  /** What the cursor ring says over the way to the work. */
+  cursorOpen: string
   /** The end of a step that is still going on. */
   ongoing: string
   workLink: string
@@ -23,35 +26,39 @@ export const PERCORSO_COPY: Record<Locale, PercorsoCopy> = {
     closingEyebrow: 'Competenze e lingue',
     closingTitle: 'Cosa porto con me',
     skills: { frontend: 'Frontend', backend: 'Backend', infra: 'Infra' },
-    languagesLabel: 'Lingue',
+    statsLabel: 'In breve',
+    cursorOpen: 'Apri',
     ongoing: 'oggi',
-    workLink: 'Vedi i lavori',
+    workLink: 'Guarda i lavori →',
   },
   en: {
     openingEyebrow: 'Career path',
     closingEyebrow: 'Skills and languages',
     closingTitle: 'What I bring with me',
     skills: { frontend: 'Frontend', backend: 'Backend', infra: 'Infra' },
-    languagesLabel: 'Languages',
+    statsLabel: 'At a glance',
+    cursorOpen: 'Open',
     ongoing: 'today',
-    workLink: 'See the work',
+    workLink: 'See the work →',
   },
   fr: {
     openingEyebrow: 'Parcours',
     closingEyebrow: 'Compétences et langues',
     closingTitle: 'Ce que j’emporte avec moi',
     skills: { frontend: 'Frontend', backend: 'Backend', infra: 'Infra' },
-    languagesLabel: 'Langues',
+    statsLabel: 'En bref',
+    cursorOpen: 'Ouvrir',
     ongoing: 'aujourd’hui',
-    workLink: 'Voir les projets',
+    workLink: 'Voir les projets →',
   },
   de: {
     openingEyebrow: 'Werdegang',
     closingEyebrow: 'Kompetenzen und Sprachen',
     closingTitle: 'Was ich mitbringe',
     skills: { frontend: 'Frontend', backend: 'Backend', infra: 'Infra' },
-    languagesLabel: 'Sprachen',
+    statsLabel: 'Auf einen Blick',
+    cursorOpen: 'Öffnen',
     ongoing: 'heute',
-    workLink: 'Projekte ansehen',
+    workLink: 'Projekte ansehen →',
   },
 }

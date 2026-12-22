@@ -14,12 +14,16 @@ export const READY_PROJECT: ReadyProject = {
   kind: 'open-source',
   stage: 'production',
   colorToken: 'teal',
+  tagColorToken: '',
+  lastStepColorToken: '',
   isReserved: false,
   startedOn: { year: 2025, month: 11 },
   endedOn: null,
   organization: '',
   title: toRenderedText('Expo Mutual TLS'),
   subtitle: toRenderedText('Un modulo Expo con certificato client.'),
+  whenText: toRenderedText(''),
+  sourceText: toRenderedText(''),
   stats: [
     {
       label: toRenderedText('download npm'),
@@ -78,6 +82,7 @@ export const PROJECT_CARDS: ProjectCard[] = [
     stage: 'production',
     colorToken: 'blue',
     year: 2025,
+    organization: '',
   },
   {
     key: 'pizzeria',
@@ -88,6 +93,7 @@ export const PROJECT_CARDS: ProjectCard[] = [
     stage: 'production',
     colorToken: 'orange',
     year: 2024,
+    organization: '',
   },
 ]
 
@@ -97,6 +103,8 @@ export const PROJECT_FIELDS: ProjectFields = {
   stage: 'production',
   visibility: 'public',
   colorToken: 'teal',
+  tagColorToken: '',
+  lastStepColorToken: '',
   isHidden: false,
   startedOn: { year: 2025, month: 11 },
   endedOn: null,
@@ -109,6 +117,8 @@ export const PROJECT_CONTENT: ProjectContent = {
   line: 'Un modulo Expo',
   proof: 'pacchetto npm',
   subtitle: 'Un modulo Expo con certificato client.',
+  whenText: '',
+  sourceText: '',
   stats: [{ label: 'download npm', value: '{{m:downloads}}' }],
   problemTitle: 'Un certificato client',
   problem: 'Serviva un modulo.',

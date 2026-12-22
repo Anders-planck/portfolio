@@ -58,6 +58,8 @@ export const MESSAGES_FR: Messages = {
       'Appuyez sur une face pour l’amener devant ; les flèches gauche et droite tournent le bloc.',
     blockCursorLabel: 'Glisser',
     slabCursorLabel: 'Ouvrir',
+    scrollHint: 'Faites défiler pour démonter le bloc',
+    slabHint: 'Survolez une plaque, puis cliquez : le projet s’ouvre',
     chapterEyebrow: (chapterNumber, eyebrow) => `${chapterNumber} / ${eyebrow}`,
     chapterIndexStep: (chapterNumber, eyebrow) => `${chapterNumber} ${eyebrow}`,
     chapterPosition: (chapterNumber, lastChapterNumber, eyebrow) =>
@@ -70,7 +72,7 @@ export const MESSAGES_FR: Messages = {
   },
   notFound: {
     documentTitle: (siteName) => `Page introuvable · ${siteName}`,
-    eyebrow: 'Page introuvable',
+    eyebrow: 'Erreur 404',
     title: 'Cette page n’existe pas, ou plus.',
     body: 'Le bloc s’est défait. Revenons là où tout est à sa place.',
     homeLink: 'Retour à l’accueil',

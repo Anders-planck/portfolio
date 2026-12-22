@@ -5,37 +5,37 @@ import {
   toScrollYAtReadingPosition,
 } from './to-reading-position'
 
-const VIEWPORT_HEIGHT_PX = 800
+const LINE_PX = 400
 
-test('the reading position is the chapter under the middle line and how far into it', () => {
-  // The middle line (400px) falls 100px into the second chapter, 400px tall.
+test('the reading position is the chapter under the reading line and how far into it', () => {
+  // The reading line (400px) falls 100px into the second chapter, 400px tall.
   expect(
     toReadingPosition(
       [
         { topPx: -500, heightPx: 800 },
         { topPx: 300, heightPx: 400 },
       ],
-      VIEWPORT_HEIGHT_PX,
+      LINE_PX,
     ),
   ).toEqual({ chapterIndex: 1, shareWithin: 0.25 })
 })
 
 test('above or below every chapter there is no reading position', () => {
   expect(
-    toReadingPosition([{ topPx: 600, heightPx: 400 }], VIEWPORT_HEIGHT_PX),
+    toReadingPosition([{ topPx: 600, heightPx: 400 }], LINE_PX),
   ).toBeUndefined()
   expect(
-    toReadingPosition([{ topPx: -900, heightPx: 400 }], VIEWPORT_HEIGHT_PX),
+    toReadingPosition([{ topPx: -900, heightPx: 400 }], LINE_PX),
   ).toBeUndefined()
 })
 
-test('the scroll that puts the same point of the chapter under the middle line', () => {
+test('the scroll that puts the same point of the chapter under the reading line', () => {
   expect(
     toScrollYAtReadingPosition({
       shareWithin: 0.25,
       sectionTopInDocumentPx: 2000,
       sectionHeightPx: 1600,
-      viewportHeightPx: VIEWPORT_HEIGHT_PX,
+      linePx: LINE_PX,
     }),
   ).toBe(2000 + 400 - 400)
 })
@@ -46,7 +46,7 @@ test('a position near the top of the page never asks for a negative scroll', () 
       shareWithin: 0,
       sectionTopInDocumentPx: 100,
       sectionHeightPx: 600,
-      viewportHeightPx: VIEWPORT_HEIGHT_PX,
+      linePx: LINE_PX,
     }),
   ).toBe(0)
 })

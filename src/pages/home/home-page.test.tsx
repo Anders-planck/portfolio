@@ -41,7 +41,7 @@ test('Home shows the published chapters, the hero as the page heading', async ()
     'Da Ferrara.',
     'Parliamo.',
   ])
-  expect(screen.getByText('00 / Capitolo hero')).toBeDefined()
+  expect(screen.getByText('Software Engineer · Ferrara')).toBeDefined()
 })
 
 test('Home reads the locale of its address', async () => {

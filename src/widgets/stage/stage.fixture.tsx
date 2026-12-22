@@ -1,6 +1,7 @@
 import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
 
+import { FRONT_BLOCK_POSE } from '../../features/block/block-pose'
 import { DEFAULT_MOTION_KNOBS } from '../../features/motion/motion-knobs'
 import {
   type MotionSettings,
@@ -17,7 +18,7 @@ function createChapter(id: string, eyebrow: string, title: string) {
     eyebrow,
     title,
     scrollShare: 20,
-    blockPose: { yawDeg: 0, scale: 1 },
+    blockPose: FRONT_BLOCK_POSE,
     content: <Text as="p">{`Testo di ${eyebrow}`}</Text>,
   }
 }
@@ -50,46 +51,6 @@ export function stubScreenWidth({ isWide }: { isWide: boolean }): void {
       removeEventListener: () => undefined,
     }),
   })
-}
-
-/**
- * Replaces IntersectionObserver with one the test drives: `reportActive`
- * says which observed element now covers the middle of the viewport.
- */
-export function stubIntersectionObserver() {
-  const observers: {
-    callback: IntersectionObserverCallback
-    targets: Element[]
-  }[] = []
-  class TestIntersectionObserver {
-    private readonly targets: Element[] = []
-    constructor(callback: IntersectionObserverCallback) {
-      observers.push({ callback, targets: this.targets })
-    }
-    observe(target: Element) {
-      this.targets.push(target)
-    }
-    disconnect() {
-      this.targets.length = 0
-    }
-  }
-  Object.defineProperty(window, 'IntersectionObserver', {
-    configurable: true,
-    writable: true,
-    value: TestIntersectionObserver,
-  })
-  return {
-    reportActive(target: Element) {
-      observers
-        .filter((observer) => observer.targets.includes(target))
-        .forEach((observer) => {
-          observer.callback(
-            [{ target, isIntersecting: true } as IntersectionObserverEntry],
-            {} as IntersectionObserver,
-          )
-        })
-    },
-  }
 }
 
 /** Renders `ui` at `path` for a reader with `motionSettings`. */

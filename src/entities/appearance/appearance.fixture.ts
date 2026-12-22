@@ -29,11 +29,11 @@ export function createAppearance(
         isEnabled: true,
         ringInertia: 0.18,
         ringDiameterPx: 32,
-        linkDiameterPx: 52,
+        linkDiameterPx: 56,
         labelDiameterPx: 84,
       },
       magnetic: { radiusPx: 200, strength: 0.35 },
-      cardTilt: { pitchDeg: 6, yawDeg: 8 },
+      cardTilt: { pitchDeg: 0, yawDeg: 6 },
       entries: {
         titleLines: true,
         staggeredLists: true,

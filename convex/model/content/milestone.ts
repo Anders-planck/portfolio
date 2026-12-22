@@ -59,6 +59,10 @@ export const milestoneContentFieldsValidator = v.object({
   title: v.string(),
   /** The short name on the Block face, e.g. "Madisoft". */
   faceLabel: v.string(),
+  /** The name in Percorso's chapter index; empty: the face's short name. */
+  indexLabel: v.string(),
+  /** The heading of the step on Percorso; empty: the title. */
+  percorsoTitle: v.string(),
   /** One line under the title. */
   note: v.string(),
   bullets: v.array(v.string()),
@@ -72,6 +76,8 @@ export type MilestoneContentFields = Infer<
 export const storedMilestoneContentFieldsValidator = v.object({
   ...milestoneContentFieldsValidator.fields,
   faceLabel: v.optional(v.string()),
+  indexLabel: v.optional(v.string()),
+  percorsoTitle: v.optional(v.string()),
   note: v.optional(v.string()),
   bullets: v.optional(v.array(v.string())),
   tags: v.optional(v.array(v.string())),
@@ -89,6 +95,8 @@ export const EMPTY_MILESTONE_FIELDS: MilestoneFields = {
 export const EMPTY_MILESTONE_CONTENT_FIELDS: MilestoneContentFields = {
   title: '',
   faceLabel: '',
+  indexLabel: '',
+  percorsoTitle: '',
   note: '',
   bullets: [],
   tags: [],
@@ -104,6 +112,8 @@ export function pickMilestoneContentFields(
   return {
     title: record.title,
     faceLabel: record.faceLabel ?? '',
+    indexLabel: record.indexLabel ?? '',
+    percorsoTitle: record.percorsoTitle ?? '',
     note: record.note ?? '',
     bullets: record.bullets ?? [],
     tags: record.tags ?? [],

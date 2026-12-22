@@ -1,25 +1,22 @@
 import { Stack } from '@astryxdesign/core/Stack'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
-import { toChapterScrollRanges } from '../../entities/chapter/to-chapter-scroll-ranges'
-import type { BlockFaces } from '../../features/block/block-face'
-import {
-  type BlockPose,
-  FRONT_BLOCK_POSE,
-} from '../../features/block/block-pose'
+import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
 import {
   type BlockSettings,
   DEFAULT_BLOCK_SETTINGS,
+  PAGE_BLOCK_SETTINGS,
 } from '../../features/block/block-settings'
 import { ChapterSection } from './chapter-section'
 import { keepReadingPosition } from './keep-reading-position'
 import type { StageChapter } from './stage-chapter'
 import { StageScene } from './stage-scene'
-import { toBlockPoseAtProgress } from './to-block-pose-at-progress'
-import { toStageProgress } from './to-stage-progress'
-import { useActiveChapter } from './use-active-chapter'
 import { useChapterNavigation } from './use-chapter-navigation'
 import { useImmersiveLayout } from './use-immersive-layout'
+import { useStageScene } from './use-stage-scene'
+
+/** The viewport the last chapter keeps after its range, so it can end. */
+const TRAILING_VIEWPORTS = 1
 
 /**
  * The Stage of an immersive page: its chapters (all in the DOM, with
@@ -28,37 +25,40 @@ import { useImmersiveLayout } from './use-immersive-layout'
  * keys work as on any page (resolution 2). CSS picks the layout (the
  * `immersive:` variant: wide, fine pointer, motion allowed; resolution 7),
  * so the server renders the right geometry; JS adds the moving Block, the
- * active chapter and the chapter navigation.
+ * active chapter and the chapter navigation. The scene sticks to the
+ * viewport while the chapters scroll over it, from the very top of the
+ * page (the header sits over it).
  */
 export function Stage({
   chapters,
   faces,
-  blockSettings = DEFAULT_BLOCK_SETTINGS,
+  slabs = [],
+  isPage = false,
+  blockSettings = isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS,
 }: {
+  /**
+   * Percorso and a project page: a face per chapter after the opening (ringed
+   * while read), the hint in every chapter, and their mockups' column.
+   */
+  isPage?: boolean
   chapters: readonly StageChapter[]
   faces: BlockFaces
+  /** The gallery's slabs, for a Stage with a `gallery` chapter. */
+  slabs?: readonly BlockSlab[]
   /** The scene's Block settings (cms-scena); the mockup's by default. */
   blockSettings?: BlockSettings
 }) {
   const isImmersive = useImmersiveLayout()
-  const stageRef = useRef<HTMLElement>(null)
+  const { stageRef, scrollRanges, activeChapterIndex, scene } = useStageScene(
+    chapters,
+    isImmersive,
+  )
+  const stageElementRef = useRef<HTMLElement>(null)
+  const chaptersRef = useRef<HTMLElement>(null)
   const chapterIds = useMemo(
     () => chapters.map((chapter) => chapter.id),
     [chapters],
   )
-  const scrollRanges = useMemo(
-    () => toChapterScrollRanges(chapters.map((chapter) => chapter.scrollShare)),
-    [chapters],
-  )
-  const posedChapters = useMemo(
-    () =>
-      scrollRanges.map((range, chapterIndex) => ({
-        ...range,
-        blockPose: chapters[chapterIndex]?.blockPose ?? FRONT_BLOCK_POSE,
-      })),
-    [chapters, scrollRanges],
-  )
-  const { chaptersRef, activeChapterIndex } = useActiveChapter(chapterIds)
   const { goToChapter, goToAdjacentChapter } = useChapterNavigation(
     chapterIds,
     activeChapterIndex,
@@ -68,49 +68,43 @@ export function Stage({
     return chapterSections === null
       ? undefined
       : keepReadingPosition(chapterSections)
-  }, [chaptersRef])
-
-  const readScrollPose = useCallback((): BlockPose => {
-    const stage = stageRef.current
-    if (stage === null) {
-      return FRONT_BLOCK_POSE
-    }
-    const { top, height } = stage.getBoundingClientRect()
-    const progress = toStageProgress({
-      stageTopPx: top,
-      stageHeightPx: height,
-      viewportHeightPx: window.innerHeight,
-    })
-    return toBlockPoseAtProgress(progress, posedChapters)
-  }, [posedChapters])
+  }, [])
 
   return (
     <Stack
       ref={stageRef}
       gap={10}
-      className="immersive:flex-row immersive:items-start immersive:gap-8"
+      {...(isPage && { 'data-cursor-page': true })}
+      className="immersive:-mt-header immersive:grid immersive:gap-0"
     >
       <StageScene
         chapters={chapters}
         faces={faces}
+        slabs={slabs}
         blockSettings={blockSettings}
+        isPage={isPage}
         activeChapterIndex={activeChapterIndex}
-        readScrollPose={isImmersive ? readScrollPose : undefined}
+        arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
+        scene={scene}
+        stageElementRef={stageElementRef}
         onGoToChapter={goToChapter}
         onGoToAdjacentChapter={goToAdjacentChapter}
       />
       <Stack
         ref={chaptersRef}
         gap={10}
-        className="immersive:w-5/12 immersive:gap-0"
+        className="immersive:pointer-events-none immersive:col-start-1 immersive:row-start-1 immersive:gap-0"
       >
         {chapters.map((chapter, chapterIndex) => (
           <ChapterSection
             key={chapter.id}
             chapter={chapter}
             chapterIndex={chapterIndex}
+            isPage={isPage}
+            isActive={chapterIndex === activeChapterIndex}
             lengthInViewports={
-              scrollRanges[chapterIndex]?.lengthInViewports ?? 1
+              (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +
+              (chapterIndex === chapters.length - 1 ? TRAILING_VIEWPORTS : 0)
             }
           />
         ))}

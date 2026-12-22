@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
 import { findBlock, NARROW, WIDE } from './immersive-stage.fixture'
-import { waitForFadesToEnd } from './wait-for-fades'
+import { waitForEntrances } from './stillness.fixture'
 
 // The Convex webServer seeds the nine projects once (convex/model/projects/
 // seed.ts); the CMS specs only create, move and delete drafts they put back,
@@ -52,6 +52,7 @@ test('on a narrow screen Lavori is a plain list, with no axe violations', async 
   await page.goto('/lavori')
 
   await expect(findSlabs(page)).toHaveCount(SLAB_COUNT)
+  await waitForEntrances(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
 
@@ -75,7 +76,7 @@ test('in the immersive layout the page is as long as its slabs ask, and a filter
   await expect
     .poll(async () => (await gallery.boundingBox())?.height ?? Infinity)
     .toBeLessThan(fullHeight)
-  await waitForFadesToEnd(page)
+  await waitForEntrances(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
 
@@ -131,6 +132,7 @@ test('a project page has its chapters, position, breadcrumb and neighbours, with
     page.getByRole('navigation', { name: 'Percorso di navigazione' }),
   ).toContainText('Lavori')
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5)
+  await waitForEntrances(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
 
@@ -155,7 +157,6 @@ test('a reserved project tells the method and not the product', async ({
   await page.setViewportSize(NARROW)
   await page.goto('/lavori/madisoft')
 
-  await expect(page.getByText('Progetto riservato')).toBeVisible()
   await expect(
     page.getByText('Non ne parlo: riguarda il prodotto, che è riservato.'),
   ).toBeVisible()
