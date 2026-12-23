@@ -31,12 +31,16 @@ test('the list shows every note and filters by publication state', async () => {
 
   expect(await screen.findByRole('radio', { name: 'Tutte · 2' })).toBeDefined()
   expect(
-    screen.getByRole('link', { name: 'Pubblicata da tempo' }),
+    screen.getByRole('button', { name: /Pubblicata da tempo/ }),
   ).toBeDefined()
   fireEvent.click(screen.getByRole('radio', { name: 'Bozze · 1' }))
 
-  expect(screen.queryByRole('link', { name: 'Pubblicata da tempo' })).toBeNull()
-  expect(screen.getByRole('link', { name: 'Nota senza titolo' })).toBeDefined()
+  expect(
+    screen.queryByRole('button', { name: /Pubblicata da tempo/ }),
+  ).toBeNull()
+  expect(
+    screen.getByRole('button', { name: /Nota senza titolo/ }),
+  ).toBeDefined()
 })
 
 test('a filter with no notes says so', async () => {

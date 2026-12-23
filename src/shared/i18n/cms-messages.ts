@@ -160,7 +160,7 @@ export const CMS_MESSAGES = {
   notes: {
     title: 'Note',
     description:
-      'Articoli in Markdown. Una nota pubblicata compare in Note, nella lingua di chi legge o in quella di riserva.',
+      'Articoli in Markdown. Una nota pubblicata compare anche nei progetti collegati.',
     create: 'Nuova nota',
     createFailed: 'Non riesco a creare la nota: riprova.',
     limitReached: 'Hai raggiunto il numero massimo di note.',
@@ -176,16 +176,8 @@ export const CMS_MESSAGES = {
       scheduled: 'Programmate',
     },
     filterOption: (label: string, count: string) => `${label} · ${count}`,
-    columns: {
-      title: 'Titolo',
-      topic: 'Tema',
-      status: 'Stato',
-      locales: 'Lingue',
-      reading: 'Lettura',
-    },
     untitled: 'Nota senza titolo',
     localeSeparator: ' · ',
-    noReading: '—',
     readingTime: (minutes: string) => `${minutes} min`,
     statuses: {
       draft: 'Bozza',
