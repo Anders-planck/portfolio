@@ -14,8 +14,8 @@ export function appearanceRule(snapshot: Snapshot) {
   return findAppearanceProblems(snapshot.fields).map((problem) => ({
     rule:
       problem.kind === 'out-of-range'
-        ? 'appearance-range'
-        : 'appearance-font-name',
+        ? ('appearance-range' as const)
+        : ('appearance-font-name' as const),
     severity: 'block' as const,
     field: problem.field,
     locale: null,

@@ -7,6 +7,7 @@ import { PREVIEW_TOKEN_TTL_MS } from './model/content/preview'
 import type * as rulesModule from './model/content/rules'
 import type { Finding, Rule } from './model/content/rules'
 import type { Snapshot } from './model/content/snapshot'
+import type { RuleName } from './model/rules/names'
 import {
   createAuthBackend,
   createOwnerBackend,
@@ -459,7 +460,7 @@ describe('rules at publish', () => {
       ...(/\[.*\]/.test(record.subtitle)
         ? [
             {
-              rule: 'placeholder',
+              rule: 'placeholder' as const,
               severity: 'block' as const,
               field: 'subtitle',
               locale: record.locale,
@@ -470,7 +471,7 @@ describe('rules at publish', () => {
       ...(record.subtitle.includes('TODO')
         ? [
             {
-              rule: 'todo',
+              rule: 'todo' as RuleName,
               severity: 'warn' as const,
               field: 'subtitle',
               locale: record.locale,

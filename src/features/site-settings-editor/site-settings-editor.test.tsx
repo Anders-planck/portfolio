@@ -9,6 +9,7 @@ import {
 } from '../../entities/site-settings/site-settings.fixture'
 import type { SiteSettingsEdit } from '../../entities/site-settings/site-settings-draft'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import type { ImageChoices } from './seo-types'
 import { SiteSettingsEditor } from './site-settings-editor'
 
 afterEach(cleanup)
@@ -24,7 +25,7 @@ const BUILT_IN = {
   },
   seo: {
     home: page,
-    projects: page,
+    projects: { ...page, description: 'Quello che ho costruito.' },
     careerPath: page,
     notes: page,
     project: page,
@@ -33,36 +34,48 @@ const BUILT_IN = {
   },
 }
 
-function renderEditor() {
+function renderEditor(
+  props: {
+    imageChoices?: ImageChoices
+    renderAssistant?: () => null
+    initialContent?: typeof SITE_SETTINGS_CONTENT
+  } = {},
+) {
   const onEdit = vi.fn()
   render(
     <SiteSettingsEditor
       initialFields={SITE_SETTINGS_FIELDS}
       initialContent={SITE_SETTINGS_CONTENT}
       builtIn={BUILT_IN}
-      localeName="IT"
+      localeName="italiano"
       limits={SITE_SETTINGS_LIMITS}
       imageChoices={{ kind: 'ready', choices: [] }}
+      isCvMissing
+      isPublishable
+      onPublish={() => Promise.resolve(true)}
       onEdit={onEdit}
+      {...props}
     />,
   )
   return onEdit
 }
 
-test('the editor shows its five sections', () => {
+test('the editor shows its three sections, and the missing CV', () => {
   renderEditor()
 
   const titles = screen
     .getAllByRole('heading', { level: 2 })
     .map((heading) => heading.textContent)
-  expect(titles).toEqual([
-    'Menu principale',
-    'SEO per pagina',
-    'Lingue',
-    'Indirizzi cambiati',
-    'Indicizzazione',
-  ])
+  expect(titles).toEqual(['Menu principale', 'SEO per pagina', 'Sito'])
+  expect(screen.getByText('Nessun CV')).toBeDefined()
 })
+
+/** Opens a row; its name starts with its title. */
+function openRow(title: string) {
+  fireEvent.click(
+    screen.getByRole('button', { name: new RegExp(`^${title}.`) }),
+  )
+}
 
 const handle = (item: string) =>
   screen.getByRole('button', { name: new RegExp(`^Sposta ${item}:`) })
@@ -112,8 +125,8 @@ test('a renamed menu item is saved for the language, the built-in is not', () =>
 test('typing a SEO title hands the SEO content to the autosave', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'SEO · Home' }))
-  fireEvent.change(screen.getByLabelText('Titolo · Home'), {
+  openRow('Home')
+  fireEvent.change(screen.getByLabelText('Titolo'), {
     target: { value: 'Ciao' },
   })
 
@@ -125,15 +138,14 @@ test('typing a SEO title hands the SEO content to the autosave', () => {
       },
     },
   })
-  expect(screen.getByLabelText<HTMLInputElement>('Titolo · Home').value).toBe(
-    'Ciao',
-  )
+  expect(screen.getByLabelText<HTMLInputElement>('Titolo').value).toBe('Ciao')
 })
 
 test('turning on a language hands the whole locales to the autosave', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'FR' }))
+  openRow('Lingue')
+  fireEvent.click(screen.getByRole('switch', { name: 'Français' }))
 
   expect(onEdit).toHaveBeenCalledWith({
     fields: { locales: { en: true, fr: true, de: false } },
@@ -146,17 +158,107 @@ test.each([
 ])('switching off “%s” hands it to the autosave', (name, fields) => {
   const onEdit = renderEditor()
 
+  openRow('Indicizzazione')
   fireEvent.click(screen.getByRole('switch', { name }))
 
   expect(onEdit).toHaveBeenCalledWith({ fields })
 })
 
-test('adding a redirect hands it to the autosave', () => {
+test('a redirect typed survives another row, and is saved once added', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Aggiungi un indirizzo' }))
+  openRow('Indirizzi cambiati')
+  fireEvent.change(screen.getByLabelText('Vecchio indirizzo'), {
+    target: { value: '/a' },
+  })
+  openRow('Lingue')
+  openRow('Indirizzi cambiati')
+  fireEvent.change(screen.getByLabelText('Nuovo indirizzo'), {
+    target: { value: '/b' },
+  })
+  expect(onEdit).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Aggiungi' }))
 
   expect(onEdit).toHaveBeenCalledWith({
-    fields: { redirects: [{ from: '', to: '', status: 301 }] },
+    fields: {
+      redirects: [
+        ...SITE_SETTINGS_FIELDS.redirects,
+        { from: '/a', to: '/b', status: 301 },
+      ],
+    },
   })
+})
+
+test.each([
+  ['loading', 'Caricamento di Media…'],
+  ['failed', 'Nessuna immagine'],
+] as const)('while Media is %s no image can be chosen', (kind, words) => {
+  renderEditor({ imageChoices: { kind } })
+  openRow('Home')
+
+  const selector = screen.getByRole('combobox', { name: 'Immagine' })
+  expect(
+    selector.hasAttribute('disabled') ||
+      selector.getAttribute('aria-disabled') === 'true',
+  ).toBe(true)
+  expect(selector.textContent).toContain(words)
+})
+
+test('the assistant is offered only where the site has words to write from', () => {
+  const renderAssistant = vi.fn(() => null)
+  renderEditor({ renderAssistant })
+
+  openRow('Progetto')
+  expect(renderAssistant).not.toHaveBeenCalled()
+
+  openRow('Home')
+  expect(renderAssistant).toHaveBeenCalledWith(
+    expect.objectContaining({ page: 'home', part: 'title' }),
+  )
+})
+
+test('with none written the preview shows the description the page uses', () => {
+  renderEditor()
+
+  openRow('Lavori')
+  expect(screen.getByText('Quello che ho costruito.')).toBeDefined()
+
+  openRow('404')
+  expect(
+    screen.getByText(
+      'Senza descrizione Google sceglie una frase dalla pagina.',
+    ),
+  ).toBeDefined()
+})
+
+test('the CV switch is described by what the button does', () => {
+  renderEditor()
+
+  const described = screen
+    .getByRole('switch', { name: 'Mostra il bottone a destra' })
+    .getAttribute('aria-describedby')
+    ?.split(' ')
+    .map((id) => document.getElementById(id)?.textContent)
+
+  expect(described).toContain('Porta al CV indicato in Profilo.')
+})
+
+test('each SEO row says whether the page has an image', () => {
+  renderEditor({
+    initialContent: {
+      ...SITE_SETTINGS_CONTENT,
+      seo: {
+        ...SITE_SETTINGS_CONTENT.seo,
+        home: { title: '', description: '', ogMediaId: 'media-1' },
+        projects: { title: '', description: '', ogMediaId: null },
+      },
+    },
+  })
+
+  expect(
+    screen.getByRole('button', { name: /^Home .*con immagine/ }),
+  ).toBeDefined()
+  expect(
+    screen.getByRole('button', { name: /^Lavori .*senza immagine/ }),
+  ).toBeDefined()
 })

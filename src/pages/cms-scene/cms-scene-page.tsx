@@ -1,10 +1,9 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
@@ -20,30 +19,42 @@ import {
   type ProjectChoice,
   projectChoicesQueryOptions,
 } from '../../entities/project/project-choices-query-options'
+import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import {
   type EditableSceneDraft,
   HOME_SCENE_DOCUMENT,
   homeSceneDraftQueryOptions,
   toDraftEditFromSceneEdit,
 } from '../../entities/scene/scene-draft'
+import { BLOCK_REST_YAW_DEG } from '../../features/block/block-pose'
+import { BLOCK_SIZES_REM } from '../../features/block/block-size'
 import {
   type SceneChapter,
   SceneEditor,
 } from '../../features/scene-editor/scene-editor'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
-/** The page's chapters named by their short name in the locale on screen. */
+/** What the preview draws is Home's own: its box sizes and its rest turn. */
+const SITE_BLOCK = {
+  sizes: BLOCK_SIZES_REM,
+  restYawDeg: BLOCK_REST_YAW_DEG,
+}
+
+/**
+ * The page's chapters named by their short name in the locale on screen, by
+ * their number where the locale has none: a key is not a name.
+ */
 function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {
-  return toChapterCopies(page.fields, page.content).map((copy) => ({
+  return toChapterCopies(page.fields, page.content).map((copy, index) => ({
     key: copy.chapterKey,
     name:
-      toChapterShortName(copy) === ''
-        ? copy.chapterKey
-        : toChapterShortName(copy),
+      toChapterShortName(copy) ||
+      SCENE_COPY.unnamedChapter(toChapterNumber(index)),
   }))
 }
 
@@ -62,36 +73,36 @@ export function CmsScenePage() {
   const isPending = reads.some((read) => read.isPending)
   const isError = reads.some((read) => read.isError)
 
-  return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{SCENE_COPY.title}</Heading>
-        <Text type="body" as="p">
-          {SCENE_COPY.description}
-        </Text>
-      </VStack>
-      {isPending && !isError && (
-        <Text type="body" role="status">
-          {SCENE_COPY.loading}
-        </Text>
-      )}
-      {isError && <Banner status="error" title={SCENE_COPY.errorTitle} />}
-      {scene.isSuccess &&
-        page.isSuccess &&
-        projects.isSuccess &&
-        limits.isSuccess && (
-          // Keyed by locale: each locale opens with its own saved values.
-          <SceneDraftWorkspace
-            key={locale}
-            draft={scene.data}
-            chapters={toSceneChaptersFromPage(page.data)}
-            projects={projects.data}
-            limits={limits.data.scene}
-            locale={locale}
-            onLocaleChange={setLocale}
-          />
-        )}
-    </VStack>
+  const header = { title: SCENE_COPY.title }
+  if (isError) {
+    return (
+      <>
+        <CmsPageHeader {...header} description={SCENE_COPY.description} />
+        <Banner status="error" title={SCENE_COPY.errorTitle} />
+      </>
+    )
+  }
+  return scene.isSuccess &&
+    page.isSuccess &&
+    projects.isSuccess &&
+    limits.isSuccess ? (
+    // Keyed by locale: each locale opens with its own saved values.
+    <SceneDraftWorkspace
+      key={locale}
+      draft={scene.data}
+      chapters={toSceneChaptersFromPage(page.data)}
+      projects={projects.data}
+      limits={limits.data.scene}
+      locale={locale}
+      onLocaleChange={setLocale}
+    />
+  ) : (
+    <>
+      <CmsPageHeader {...header} description={SCENE_COPY.description} />
+      <Text type="body" role="status">
+        {isPending ? SCENE_COPY.loading : ''}
+      </Text>
+    </>
   )
 }
 
@@ -116,24 +127,40 @@ function SceneDraftWorkspace({
     toDraftEditFromSceneEdit,
   )
 
+  const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
+  const [isInError, setInError] = useState(false)
+
   return (
-    <VStack gap={6}>
-      <DraftToolbar
+    <>
+      <DraftHeader
+        publishing={publishing}
+        title={SCENE_COPY.title}
+        description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
-        locale={locale}
         revision={draft.revision}
         saveState={saveState}
-        onLocaleChange={onLocaleChange}
         onRetry={retry}
+        isBlocked={isInError}
+        locale={{ value: locale, onChange: onLocaleChange }}
+        preview={{ document: HOME_SCENE_DOCUMENT, locale }}
       />
       <SceneEditor
+        siteBlock={SITE_BLOCK}
         initialFields={draft.fields}
         initialContent={draft.content}
         projects={projects}
         chapters={chapters}
         limits={limits}
+        isPublishable={
+          !isInError && saveState.kind === 'saved' && draft.revision !== null
+        }
+        onErrorChange={setInError}
+        onPublish={async () =>
+          draft.revision !== null &&
+          (await publishing.publishDraft(draft.revision))
+        }
         onEdit={queueEdit}
       />
-    </VStack>
+    </>
   )
 }

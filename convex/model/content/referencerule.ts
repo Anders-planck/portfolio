@@ -16,7 +16,7 @@ export function referenceRule(snapshot: Snapshot, context: RuleContext) {
   return toProseFieldsFromSnapshot(snapshot).flatMap(
     ({ field, locale, text }) => [
       ...findMalformedReferences(text).map(() => ({
-        rule: 'malformed-metric-reference',
+        rule: 'malformed-metric-reference' as const,
         severity: 'block' as const,
         field,
         locale,
@@ -25,7 +25,7 @@ export function referenceRule(snapshot: Snapshot, context: RuleContext) {
       ...listReferencedMetricKeys(text)
         .filter((key) => !context.metricKeys.has(key))
         .map(() => ({
-          rule: 'unknown-metric',
+          rule: 'unknown-metric' as const,
           severity: 'block' as const,
           field,
           locale,

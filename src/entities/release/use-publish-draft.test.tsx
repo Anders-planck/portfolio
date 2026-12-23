@@ -72,7 +72,7 @@ test('scheduledAt is sent only when a time is given', async () => {
 
 // The header's button and the panel's share one hook: a press on each while
 // the first is on its way is one publication.
-test('a second button pressed while publishing sends the same request', async () => {
+test('a second button pressed while publishing does not publish again', async () => {
   const { result } = renderPublish()
 
   await act(() =>
@@ -82,6 +82,5 @@ test('a second button pressed while publishing sends the same request', async ()
     ]),
   )
 
-  const [first, second] = readRequestIds()
-  expect(second).toBe(first)
+  expect(publish).toHaveBeenCalledOnce()
 })

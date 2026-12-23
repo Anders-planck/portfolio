@@ -3,7 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack'
 import type { ReactNode } from 'react'
 
 /**
- * The CMS editors' frame (cms-tema, cms-animazioni, cms-navigazione): a wide
+ * The CMS editors' frame: a wide
  * column and a narrow one, 1.6 : 1, each a stack of cards. Under 900px the
  * columns stack, as in the mockups.
  */

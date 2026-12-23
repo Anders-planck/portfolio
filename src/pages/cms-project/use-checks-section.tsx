@@ -11,6 +11,7 @@ import {
   projectChecksQueryOptions,
   type ProjectFinding,
 } from '../../entities/project/project-draft'
+import { toFindingText } from '../../entities/release/to-finding-text'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
@@ -23,7 +24,6 @@ import type { ProjectSection } from '../../widgets/project-editor/to-project-sec
 const EDITOR_COPY = CMS_PROJECT_MESSAGES.editor
 const COPY = EDITOR_COPY.checks
 const CHECKS_COPY = CMS_MESSAGES.checks
-const FINDING_COPY: Readonly<Record<string, string>> = CHECKS_COPY.findings
 
 const RULES_QUERY_OPTIONS = convexQueryOptions(api.rules.getRulesOverview, {})
 
@@ -92,8 +92,7 @@ function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
               weight="semibold"
               className="whitespace-normal"
             >
-              {FINDING_COPY[finding.rule] ??
-                CHECKS_COPY.otherFinding(finding.rule)}
+              {toFindingText(finding.rule)}
             </Text>
           }
           description={

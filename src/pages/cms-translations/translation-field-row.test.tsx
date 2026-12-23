@@ -39,7 +39,7 @@ function renderRow(overrides: Partial<TranslationFieldRowProps> = {}) {
 
 function findTarget() {
   return within(
-    screen.getByRole('region', { name: 'Capitolo · hero · Titolo' }),
+    screen.getByRole('region', { name: 'Capitolo · Hero · Titolo' }),
   ).getByRole('textbox', { name: /^Inglese · / })
 }
 
@@ -106,7 +106,7 @@ test('a review of a draft that moved on says to try again', async () => {
 
   fireEvent.click(
     screen.getByRole('button', {
-      name: 'Segna come rivista: Capitolo · hero · Titolo',
+      name: 'Segna come rivista: Capitolo · Hero · Titolo',
     }),
   )
 
@@ -124,7 +124,7 @@ test('a review that marks nothing says there was nothing to mark', async () => {
 
   fireEvent.click(
     screen.getByRole('button', {
-      name: 'Segna come rivista: Capitolo · hero · Titolo',
+      name: 'Segna come rivista: Capitolo · Hero · Titolo',
     }),
   )
 

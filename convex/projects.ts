@@ -55,6 +55,7 @@ export const listChoices = query({
       key: v.string(),
       title: v.string(),
       colorToken: projectColorTokenValidator,
+      year: v.optional(v.number()),
     }),
   ),
   handler: async (ctx) => {

@@ -5,24 +5,24 @@ touch size come from the theme (`themes/cms/`), so a part here only holds layout
 and behaviour. The shell (menu, white surface, drafts notice) is
 `src/widgets/cms-shell` and wraps every screen by itself.
 
-| Part | Use it for |
-| --- | --- |
-| `CmsPageHeader` | The top of a screen: title, one line, actions |
-| `CmsList` + `CmsRow` | Every dense list |
-| `CmsStatus` | The dot and word at the end of a row |
-| `CmsToneIcon` | The round sign of a blocking problem or a warning, as a row's `lead` |
-| `CmsPanel` | The detail beside a list; a bottom sheet on phones |
-| `CmsMark` | The square that leads a row: characters on grey, or the screen's own element |
-| `CmsShellNotice` | A screen's own banner, in place of the shell's drafts notice |
-| `CmsSections` | An editor split into rows, one section open in the panel |
-| `CmsNotice`, `CmsNoticeLink` | A message that stays on the screen (`lead` is its bold start), and the link that ends it |
-| `CmsBox`, `CmsAiBox` | The grey box of a form; the assistant's, with its name and rule |
-| `CmsCard`, `CmsSplit`, `RangeField` | Cards, two columns and sliders of the screens not redone yet |
-| `CmsLoading`, `CmsEmpty` | Data on the way; a list with nothing in it |
-| `CmsIcon` | The boards' line icons |
-| `useIsPhoneCms`, `useIsNarrowCms` | The boards' 820px and 1100px breakpoints |
-| `ConfirmDialog` (`shared/ui`) | An action with consequences to read first |
-| `SaveStatus` (`entities/draft`) | "Salvato · hh:mm" beside a title |
+| Part                                | Use it for                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `CmsPageHeader`                     | The top of a screen: title, one line, actions                                            |
+| `CmsList` + `CmsRow`                | Every dense list                                                                         |
+| `CmsStatus`                         | The dot and word at the end of a row                                                     |
+| `CmsToneIcon`                       | The round sign of a blocking problem or a warning, as a row's `lead`                     |
+| `CmsPanel`                          | The detail beside a list; a bottom sheet on phones                                       |
+| `CmsMark`                           | The square that leads a row: characters on grey, or the screen's own element             |
+| `CmsShellNotice`                    | A screen's own banner, in place of the shell's drafts notice                             |
+| `CmsSections`                       | An editor split into rows, one section open in the panel                                 |
+| `CmsNotice`, `CmsNoticeLink`        | A message that stays on the screen (`lead` is its bold start), and the link that ends it |
+| `CmsBox`, `CmsAiBox`                | The grey box of a form; the assistant's, with its name and rule                          |
+| `CmsCard`, `CmsSplit`, `RangeField` | Cards, two columns and sliders of the screens not redone yet                             |
+| `CmsLoading`, `CmsEmpty`            | Data on the way; a list with nothing in it                                               |
+| `CmsIcon`                           | The boards' line icons                                                                   |
+| `useIsPhoneCms`, `useIsNarrowCms`   | The boards' 820px and 1100px breakpoints                                                 |
+| `ConfirmDialog` (`shared/ui`)       | An action with consequences to read first                                                |
+| `SaveStatus` (`entities/draft`)     | "Salvato · hh:mm" beside a title                                                         |
 
 `/cms/stati` shows the states together (boards `Stati`, `TStati`).
 

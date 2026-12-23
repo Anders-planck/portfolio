@@ -1,3 +1,4 @@
+import type { RuleName } from '../rules/names'
 import { isSlug, type LocalizedSlug } from './localizedslug'
 import type { RuleContext } from './rulecontext'
 import type { Snapshot } from './snapshot'
@@ -13,7 +14,7 @@ import { toLocalizedSlugsOfSnapshot } from './snapshotslugs'
  */
 
 interface SlugFinding {
-  rule: string
+  rule: RuleName
   severity: 'block'
   field: string
   locale: LocalizedSlug['locale']
@@ -21,7 +22,7 @@ interface SlugFinding {
 }
 
 function toBlock(
-  rule: string,
+  rule: RuleName,
   entry: LocalizedSlug,
   message: string,
 ): SlugFinding {

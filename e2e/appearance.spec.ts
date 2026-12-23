@@ -31,15 +31,25 @@ async function setSlider(
   }
 }
 
-/** Picks a family in a font selector. */
+/** Opens a section's panel from its row, where its controls are. */
+async function openRow(page: Page, name: string) {
+  await page
+    .getByRole('button', { name: new RegExp(`^.{0,3}(${name})`) })
+    .click()
+}
+
+/** Picks a family among a font's choices. */
 async function setFont(page: Page, label: string, family: string) {
-  await page.getByRole('combobox', { name: label }).click()
-  await page.getByRole('option', { name: family, exact: true }).click()
+  await page
+    .getByRole('radiogroup', { name: label })
+    .getByRole('radio', { name: new RegExp(`^${family}`) })
+    .click()
 }
 
 /** Publishes the draft on screen and waits for the answer. */
 async function publish(page: Page) {
-  await page.getByRole('button', { name: 'Pubblica' }).click()
+  // The header's; the last panel has its own at the foot.
+  await page.getByRole('button', { name: 'Pubblica' }).first().click()
   await expect(
     page.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
@@ -59,9 +69,12 @@ async function publishTheme(
   await expect(
     page.getByRole('heading', { level: 1, name: 'Tema e tipografia' }),
   ).toBeVisible()
+  await openRow(page, 'Scala del testo')
   await setSlider(page, 'Base', theme.base, 1)
   await setSlider(page, 'Rapporto', theme.ratio, 0.01)
+  await openRow(page, 'Font Figtree|Font Inter')
   await setFont(page, 'Titoli e testo', theme.heading)
+  await openRow(page, 'Forma e modalità')
   await setSlider(page, 'Moltiplicatore dei raggi', theme.radius, 0.1)
   await page.getByRole('radio', { name: theme.mode }).click()
   await publish(page)
@@ -82,8 +95,9 @@ async function publishMotion(
   ).toBeVisible()
   await setSlider(page, 'Tempo', motion.tempo, 0.05)
   await page.getByRole('radio', { name: motion.character }).click()
+  await openRow(page, 'Magnetico')
   await setSlider(page, 'Forza sul testo', motion.textStrength, 0.01)
-  await setSlider(page, 'Inclinazione schede · Y', motion.yaw, 1)
+  await setSlider(page, 'Inclinazione · Y', motion.yaw, 1)
   await publish(page)
 }
 
@@ -281,7 +295,9 @@ test('Anteprima shows the saved draft, and only to who holds its link', async ({
   const published = await readRenderedAppearance(site)
 
   await ownerPage.goto('/cms/tema')
+  await openRow(ownerPage, 'Scala del testo')
   await setSlider(ownerPage, 'Base', 20, 1)
+  await openRow(ownerPage, 'Forma e modalità')
   await ownerPage.getByRole('radio', { name: 'Scuro' }).click()
   await ownerPage.getByRole('button', { name: 'Anteprima' }).click()
   const [preview] = await Promise.all([
@@ -310,17 +326,20 @@ test('Anteprima shows the saved draft, and only to who holds its link', async ({
   expect(await readRenderedAppearance(site)).toEqual(published)
 
   // Leaves the draft as the release, for whoever comes next.
-  await setSlider(ownerPage, 'Base', 16, 1)
   await ownerPage.getByRole('radio', { name: 'Chiaro' }).click()
+  await openRow(ownerPage, 'Scala del testo')
+  await setSlider(ownerPage, 'Base', 16, 1)
   // Read back in another tab: reloading this one would drop a pending save.
   const check = await context.newPage()
   await expect(async () => {
     await check.goto('/cms/tema')
+    await openRow(check, 'Scala del testo')
     await expect(check.getByRole('slider', { name: 'Base' })).toHaveAttribute(
       'aria-valuenow',
       '16',
       { timeout: 1000 },
     )
+    await openRow(check, 'Forma e modalità')
     await expect(check.getByRole('radio', { name: 'Chiaro' })).toBeChecked({
       timeout: 1000,
     })

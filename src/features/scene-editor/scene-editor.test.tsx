@@ -21,30 +21,46 @@ import {
 afterEach(cleanup)
 runWithoutWebAnimations()
 
-function renderEditor() {
+function renderEditor({ isPublishable = true } = {}) {
   const onEdit = vi.fn()
+  const onPublish = vi.fn(() => Promise.resolve(true))
   render(
     <SceneEditor
       initialFields={SCENE_FIELDS}
       initialContent={SCENE_CONTENT}
       projects={PROJECTS}
+      // Home's own, as the page hands them in (e2e compares the two).
+      siteBlock={{
+        sizes: {
+          small: { widthRem: 10, heightRem: 16 },
+          medium: { widthRem: 12, heightRem: 20 },
+          large: { widthRem: 14, heightRem: 24 },
+        },
+        restYawDeg: 20,
+      }}
       chapters={CHAPTERS}
       limits={HOME_EDITOR_LIMITS.scene}
+      isPublishable={isPublishable}
+      onPublish={onPublish}
       onEdit={onEdit}
+      onErrorChange={() => undefined}
     />,
   )
-  return onEdit
+  return { onEdit, onPublish }
+}
+
+const openRow = (name: RegExp) => {
+  fireEvent.click(screen.getByRole('button', { name }))
+  return within(screen.getByRole('complementary'))
 }
 
 test('a face label edit hands on the labels of all four faces in the locale', () => {
-  const onEdit = renderEditor()
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Faccia 03/)
 
-  fireEvent.change(
-    within(screen.getByRole('region', { name: 'Faccia 03' })).getByLabelText(
-      'Etichetta (disciplina)',
-    ),
-    { target: { value: 'Mobile nativo' } },
-  )
+  fireEvent.change(panel.getByLabelText('Etichetta (disciplina)'), {
+    target: { value: 'Mobile nativo' },
+  })
 
   expect(onEdit).toHaveBeenLastCalledWith({
     content: {
@@ -58,30 +74,157 @@ test('a face label edit hands on the labels of all four faces in the locale', ()
   })
 })
 
-test('a face shows the colour of its project, which is set on the project', () => {
-  renderEditor()
+test('the panel is named by what is typed, and the field keeps the focus', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Backend/)
+  const field = panel.getByLabelText('Etichetta (disciplina)')
+  field.focus()
 
-  expect(
-    within(screen.getByRole('region', { name: 'Faccia 02' })).getByText(
-      'Colore dal progetto: blu',
-    ),
-  ).toBeDefined()
+  fireEvent.change(field, { target: { value: 'Server' } })
+  fireEvent.change(field, { target: { value: 'Server e API' } })
+
+  expect(panel.getByRole('heading', { name: 'Server e API' })).toBeDefined()
+  expect(document.activeElement).toBe(field)
+  expect(onEdit).toHaveBeenLastCalledWith({
+    content: {
+      faces: [
+        { faceKey: 'frontend', label: 'Frontend' },
+        { faceKey: 'backend', label: 'Server e API' },
+        { faceKey: 'mobile', label: '' },
+        { faceKey: 'ai', label: '' },
+      ],
+    },
+  })
 })
 
-test('every chapter of the page gets a motion row, still until set', () => {
-  const onEdit = renderEditor()
+test('a face shows the colour of its project, which is set in Tema', () => {
+  renderEditor()
+  const panel = openRow(/Backend/)
 
-  fireEvent.change(screen.getByLabelText('Rotazione · Discipline (°)'), {
-    target: { value: '85' },
+  // The colour by name too, and why it cannot be chosen here.
+  expect(panel.getByText(/^Dal progetto · /)).toBeDefined()
+  expect(
+    panel.getByText(
+      'I colori sono del progetto e del tema: se cambi tema, il blocco lo segue.',
+    ),
+  ).toBeDefined()
+  expect(
+    panel.getByRole('link', { name: 'Cambia in Tema' }).getAttribute('href'),
+  ).toBe('/cms/tema')
+})
+
+test('every chapter of the page has a motion, still until set', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Movimento per capitolo/)
+
+  fireEvent.keyDown(panel.getByRole('slider', { name: 'Rotazione' }), {
+    key: 'ArrowRight',
   })
-  fireEvent.blur(screen.getByLabelText('Rotazione · Discipline (°)'))
 
   expect(onEdit).toHaveBeenLastCalledWith({
     fields: {
       chapterMotion: [
         { chapterKey: 'hero', turnDeg: 120, scale: 1 },
-        { chapterKey: 'discipline', turnDeg: 85, scale: 1 },
+        { chapterKey: 'discipline', turnDeg: 5, scale: 1 },
       ],
     },
   })
+})
+
+test('the last panel publishes the scene, once everything is saved', () => {
+  const { onPublish } = renderEditor()
+  const panel = openRow(/Interazione/)
+
+  fireEvent.click(panel.getByRole('button', { name: 'Pubblica la scena' }))
+
+  expect(onPublish).toHaveBeenCalledOnce()
+})
+
+test('the buttons at the foot walk the panels', () => {
+  renderEditor()
+  const panel = openRow(/Backend/)
+
+  fireEvent.click(panel.getByRole('button', { name: 'Faccia 03' }))
+
+  expect(
+    within(screen.getByRole('complementary')).getByRole('heading', {
+      name: 'Faccia 03',
+    }),
+  ).toBeDefined()
+})
+
+test('the measures hand on the step chosen', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Misure/)
+
+  fireEvent.click(panel.getByRole('radio', { name: 'Grande' }))
+  expect(onEdit).toHaveBeenLastCalledWith({ fields: { size: 'large' } })
+
+  fireEvent.click(
+    panel.getByRole('combobox', { name: 'Inclinazione iniziale' }),
+  )
+  fireEvent.click(screen.getByRole('option', { name: '−28°' }))
+  expect(onEdit).toHaveBeenLastCalledWith({ fields: { tiltDeg: 28 } })
+})
+
+test('drag and mouse follow can be turned off', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Interazione/)
+
+  expect(
+    panel.getByText('Solo con un mouse vero, e mai con «riduci movimento»'),
+  ).toBeDefined()
+  fireEvent.click(panel.getByRole('switch', { name: 'Trascina per girare' }))
+  expect(onEdit).toHaveBeenLastCalledWith({
+    fields: { drag: { ...SCENE_FIELDS.drag, isEnabled: false } },
+  })
+
+  fireEvent.click(panel.getByRole('switch', { name: 'Segue il mouse' }))
+  expect(onEdit).toHaveBeenLastCalledWith({
+    fields: {
+      pointerFollow: { ...SCENE_FIELDS.pointerFollow, isEnabled: false },
+    },
+  })
+})
+
+test('a chapter keeps its place on the stage, arrangement and pacing', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Movimento per capitolo/)
+  const handsOn = (motion: object) => {
+    expect(onEdit).toHaveBeenLastCalledWith({
+      fields: {
+        chapterMotion: expect.arrayContaining([
+          expect.objectContaining(motion),
+        ]) as unknown,
+      },
+    })
+  }
+
+  fireEvent.keyDown(panel.getByRole('slider', { name: 'Palco, a destra' }), {
+    key: 'ArrowRight',
+  })
+  handsOn({ stageOffset: { xRem: 0.5, yRem: 0 } })
+  const choose = (selector: string, option: string) => {
+    fireEvent.click(panel.getByRole('combobox', { name: selector }))
+    fireEvent.click(screen.getByRole('option', { name: option }))
+  }
+  choose('Disposizione', 'Galleria')
+  handsOn({ arrangement: 'gallery' })
+  choose('Ritmo della rotazione', 'Costante')
+  handsOn({ turnEasing: 'linear' })
+})
+
+test('the preview draws Home’s own box and perspective, at five sixths', () => {
+  renderEditor()
+  const drawing = screen.getByRole('img', { name: /Anteprima|blocco/i })
+
+  // Medium: 12 × 20rem, seen from `--perspective-distant`.
+  const block = drawing.firstElementChild as HTMLElement
+  expect([block.style.width, block.style.height]).toEqual([
+    '10rem',
+    '16.667rem',
+  ])
+  expect(drawing.style.perspective).toBe(
+    'calc(var(--perspective-distant) * 10 / 12)',
+  )
 })

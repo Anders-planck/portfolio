@@ -135,8 +135,18 @@ describe('seed projects', () => {
     const choices = await backend.query(api.projects.listChoices, {})
 
     expect(choices.slice(0, 2)).toEqual([
-      { key: 'madisoft', title: 'Madisoft', colorToken: 'surface' },
-      { key: 'sdk', title: 'SDK e-receipts', colorToken: 'blue' },
+      {
+        key: 'madisoft',
+        title: 'Madisoft',
+        colorToken: 'surface',
+        year: expect.any(Number) as number,
+      },
+      {
+        key: 'sdk',
+        title: 'SDK e-receipts',
+        colorToken: 'blue',
+        year: expect.any(Number) as number,
+      },
     ])
     expect(choices).toHaveLength(9)
   })

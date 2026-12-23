@@ -82,7 +82,6 @@ export function CmsProfilePage() {
             />
             {/* Never cut: the header wraps "Pubblica" first. */}
             <HStack className="min-w-fit *:flex-1">{preview.button}</HStack>
-            {preview.link}
             <HStack className="min-w-fit *:flex-1">
               <Button
                 label={CMS_MESSAGES.publish.action}

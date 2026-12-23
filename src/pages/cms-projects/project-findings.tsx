@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { api } from '../../../convex/_generated/api'
+import { toFindingText } from '../../entities/release/to-finding-text'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
@@ -13,7 +14,6 @@ import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 
 const CHECKS_COPY = CMS_MESSAGES.checks
-const FINDING_COPY: Readonly<Record<string, string>> = CHECKS_COPY.findings
 
 export function projectFindingsQueryOptions(key: string) {
   return convexQueryOptions(api.content.getDraftFindings, {
@@ -82,8 +82,7 @@ export function ProjectFindings({ projectKey }: { projectKey: string }) {
             lead={<CmsToneIcon tone={finding.severity} />}
           >
             <Text type="body" weight="semibold">
-              {FINDING_COPY[finding.rule] ??
-                CHECKS_COPY.otherFinding(finding.rule)}
+              {toFindingText(finding.rule)}
             </Text>
             {/* The language sits on a body line, as on the board. */}
             <Text type="body" display="block">

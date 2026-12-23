@@ -23,7 +23,7 @@ export function MilestoneFooter({
   swaps: MilestoneSwaps
   isSaved: boolean
   revision: number | null
-  publish: (revision: number) => Promise<void>
+  publish: (revision: number) => Promise<unknown>
 }) {
   const isPublishing = useIsPublishing()
   return (

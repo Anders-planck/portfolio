@@ -21,7 +21,7 @@ export function imageWeightRule(snapshot: Snapshot, context: RuleContext) {
     }
     return [
       {
-        rule: 'image-weight',
+        rule: 'image-weight' as const,
         severity: 'warn' as const,
         field,
         locale,

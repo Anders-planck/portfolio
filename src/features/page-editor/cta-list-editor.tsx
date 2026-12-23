@@ -1,12 +1,14 @@
 import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Grid } from '@astryxdesign/core/Grid'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
 import type { Cta } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 
 const CTA_COPY = CMS_HOME_MESSAGES.pages.ctas
 
@@ -32,40 +34,51 @@ export function CtaListEditor({
     onChange(ctas.map((current, at) => (at === ctaIndex ? cta : current)))
   }
   return (
-    <VStack gap={3}>
-      <Heading level={4}>{CTA_COPY.title}</Heading>
+    <VStack gap={2}>
+      <Text type="body" size="sm" weight="semibold">
+        {CTA_COPY.title}
+      </Text>
       {ctas.length === 0 && <Text type="body">{CTA_COPY.empty}</Text>}
       {ctas.map((cta, ctaIndex) => {
         const name = cta.label === '' ? CTA_COPY.untitled : cta.label
         return (
-          <HStack key={rowIds[ctaIndex]} gap={2} align="end">
-            <TextInput
-              label={CTA_COPY.label}
-              value={cta.label}
-              onChange={(label) => {
-                replaceCta(ctaIndex, { ...cta, label })
-              }}
-            />
-            <TextInput
-              label={CTA_COPY.href}
-              value={cta.href}
-              onChange={(href) => {
-                replaceCta(ctaIndex, { ...cta, href })
-              }}
-            />
-            <Button
-              size="sm"
-              variant="destructive"
-              label={CTA_COPY.remove(name)}
-              onClick={() => {
-                setRowIds(rowIds.filter((_, at) => at !== ctaIndex))
-                onChange(ctas.filter((_, at) => at !== ctaIndex))
-              }}
-            />
-          </HStack>
+          <CmsBox key={rowIds[ctaIndex]}>
+            <VStack gap={3} align="start" className="w-full">
+              <Grid columns={2} gap={3} className="w-full">
+                <TextInput
+                  label={CTA_COPY.label}
+                  value={cta.label}
+                  onChange={(label) => {
+                    replaceCta(ctaIndex, { ...cta, label })
+                  }}
+                />
+                <TextInput
+                  label={CTA_COPY.href}
+                  value={cta.href}
+                  onChange={(href) => {
+                    replaceCta(ctaIndex, { ...cta, href })
+                  }}
+                />
+              </Grid>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="bg-surface"
+                label={CTA_COPY.remove(name)}
+                onClick={() => {
+                  setRowIds(rowIds.filter((_, at) => at !== ctaIndex))
+                  onChange(ctas.filter((_, at) => at !== ctaIndex))
+                }}
+              >
+                {CTA_COPY.removeShort}
+              </Button>
+            </VStack>
+          </CmsBox>
         )
       })}
       <Button
+        className="self-start"
+        icon={<CmsIcon name="plus" />}
         label={CTA_COPY.add}
         onClick={() => {
           setRowIds([...rowIds, crypto.randomUUID()])

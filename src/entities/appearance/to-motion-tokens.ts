@@ -19,14 +19,14 @@ export interface MotionTokenRow {
 }
 
 const TOKENS = [
-  ['--duration-fast', 'cursore, hover'],
-  ['--duration-medium', 'dissolvenze, magnetico'],
-  ['--duration-medium-max', 'capitoli, titoli, blocco 3D'],
-  ['--duration-slow', 'titoli della pagina, linea del percorso'],
+  ['--duration-fast', 'Cursore, passaggio del mouse'],
+  ['--duration-medium', 'Dissolvenze, bottoni magnetici'],
+  ['--duration-medium-max', 'Capitoli, titoli, blocco'],
+  ['--duration-slow', 'Titoli di pagina, linea del percorso'],
   // The theme gives both curves the same value: one row, under both names.
   [
     '--ease-entrance',
-    'tutto ciò che entra o si sposta',
+    'Tutto ciò che entra o si sposta',
     '--ease-entrance / --ease-move',
   ],
 ] as const

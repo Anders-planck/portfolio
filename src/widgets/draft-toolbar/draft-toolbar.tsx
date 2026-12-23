@@ -24,7 +24,6 @@ export function DraftToolbar({
   saveState,
   onLocaleChange,
   onRetry,
-  isCompact = false,
 }: {
   document: {
     collection:
@@ -37,8 +36,6 @@ export function DraftToolbar({
   /** Without it the document has no copy to switch: no locale control. */
   onLocaleChange?: (locale: Locale) => void
   onRetry: () => void
-  /** One row of locale control and publish: no preview, and the save state is shown elsewhere. */
-  isCompact?: boolean
 }) {
   const isEverythingSaved = saveState.kind === 'saved'
   const previewDocument = toPreviewableDocument(document)
@@ -63,18 +60,6 @@ export function DraftToolbar({
         ))}
       </SegmentedControl>
     )
-  if (isCompact) {
-    return (
-      <HStack gap={3} align="center">
-        {localeControl}
-        <PublishDraftButton
-          document={document}
-          revision={revision}
-          isDisabled={!isEverythingSaved}
-        />
-      </HStack>
-    )
-  }
   return (
     <VStack gap={4}>
       <HStack gap={4} align="center" justify="between">

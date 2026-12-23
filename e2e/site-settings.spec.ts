@@ -13,29 +13,30 @@ async function openNavigation(page: Page) {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Navigazione e SEO' }),
   ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'SEO · Home' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Home / })).toBeVisible()
 }
 
-async function closeDialog(page: Page) {
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Chiudi', exact: true })
-    .click()
+/** Closes the panel, or the dialog of a redirect. */
+async function close(page: Page) {
+  await page.getByRole('button', { name: 'Chiudi', exact: true }).click()
+}
+
+/** A row by the start of its name, after its mark if it has one. */
+async function openRow(page: Page, title: string) {
+  await page.getByRole('button', { name: new RegExp(`^.?.?${title} `) }).click()
 }
 
 async function writeHomeSeo(page: Page, title: string, description: string) {
-  await page.getByRole('button', { name: 'SEO · Home' }).click()
-  await setText(page, 'Titolo · Home', title)
-  await setText(page, 'Descrizione · Home', description)
-  await closeDialog(page)
+  await openRow(page, 'Home')
+  await setText(page, 'Titolo', title)
+  await setText(page, 'Descrizione', description)
+  await close(page)
 }
 
-async function setLocale(page: Page, code: string, isOn: boolean) {
-  const token = page.getByRole('button', { name: code, exact: true })
-  if ((await token.getAttribute('aria-pressed')) !== String(isOn)) {
-    await token.click()
-  }
-  await expect(token).toHaveAttribute('aria-pressed', String(isOn))
+async function setLocale(page: Page, name: string, isOn: boolean) {
+  await openRow(page, 'Lingue')
+  await setSwitch(page, name, isOn)
+  await close(page)
 }
 
 async function publish(page: Page) {
@@ -75,7 +76,7 @@ test('the SEO, the menu and the languages the owner publishes reach the site', a
   await openNavigation(ownerPage)
   await writeHomeSeo(ownerPage, HOME_TITLE, HOME_DESCRIPTION)
   await setSwitch(ownerPage, 'Note visibile nel menu', false)
-  await setLocale(ownerPage, 'FR', false)
+  await setLocale(ownerPage, 'Français', false)
   await publish(ownerPage)
 
   const home = await (await request.get('/')).text()
@@ -114,8 +115,10 @@ test('the sitemap and the Person data the owner switches off are gone', async ({
   const readHome = async () => (await request.get('/')).text()
   expect(await readHome()).toContain('"@type":"Person"')
   await openNavigation(ownerPage)
+  await openRow(ownerPage, 'Indicizzazione')
   await setSwitch(ownerPage, 'Sitemap automatica', false)
   await setSwitch(ownerPage, 'Dati strutturati «Person» nella home', false)
+  await close(ownerPage)
   await publish(ownerPage)
 
   expect((await request.get('/sitemap.xml')).status()).toBe(404)
@@ -124,8 +127,10 @@ test('the sitemap and the Person data the owner switches off are gone', async ({
   )
   expect(await readHome()).not.toContain('application/ld+json')
 
+  await openRow(ownerPage, 'Indicizzazione')
   await setSwitch(ownerPage, 'Sitemap automatica', true)
   await setSwitch(ownerPage, 'Dati strutturati «Person» nella home', true)
+  await close(ownerPage)
   // The first publish's words are still on the page: wait for the site.
   await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
   await expect
@@ -144,12 +149,11 @@ test('a redirect the owner publishes answers with its status', async ({
   request,
 }) => {
   await openNavigation(ownerPage)
-  await ownerPage
-    .getByRole('button', { name: 'Aggiungi un indirizzo', exact: true })
-    .click()
+  await openRow(ownerPage, 'Indirizzi cambiati')
   await setText(ownerPage, 'Vecchio indirizzo', '/vecchio/:slug')
   await setText(ownerPage, 'Nuovo indirizzo', '/lavori/:slug')
-  await closeDialog(ownerPage)
+  await ownerPage.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+  await close(ownerPage)
   await publish(ownerPage)
 
   const moved = await request.get('/vecchio/bussola', { maxRedirects: 0 })
@@ -161,9 +165,12 @@ test('a redirect to another site saves but blocks the publish', async ({
   ownerPage,
 }) => {
   await openNavigation(ownerPage)
-  await ownerPage.getByRole('button', { name: '/vecchio/:slug' }).click()
-  await setText(ownerPage, 'Nuovo indirizzo', 'https://other.test/x')
-  await closeDialog(ownerPage)
+  await openRow(ownerPage, 'Indirizzi cambiati')
+  await ownerPage.getByRole('button', { name: /^\/vecchio\/:slug/ }).click()
+  const dialog = ownerPage.getByRole('dialog')
+  await dialog.getByLabel('Nuovo indirizzo').fill('https://other.test/x')
+  await dialog.getByRole('button', { name: 'Chiudi', exact: true }).click()
+  await close(ownerPage)
   await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
   await expect(
     ownerPage.getByText('Pubblicazione bloccata dai controlli'),
@@ -220,11 +227,13 @@ test('everything goes back as it was', async ({ ownerPage, request }) => {
   await openNavigation(ownerPage)
   await writeHomeSeo(ownerPage, '', '')
   await setSwitch(ownerPage, 'Note visibile nel menu', true)
-  await setLocale(ownerPage, 'FR', true)
-  await ownerPage.getByRole('button', { name: '/vecchio/:slug' }).click()
+  await setLocale(ownerPage, 'Français', true)
+  await openRow(ownerPage, 'Indirizzi cambiati')
+  await ownerPage.getByRole('button', { name: /^\/vecchio\/:slug/ }).click()
   await ownerPage
     .getByRole('button', { name: /^Togli il reindirizzamento/ })
     .click()
+  await close(ownerPage)
   await publish(ownerPage)
 
   expect((await request.get('/fr')).status()).toBe(200)

@@ -1,3 +1,4 @@
+import type { RuleName } from '../rules/names'
 import type { Locale } from './locales'
 import {
   SEO_ADVISED_LENGTH,
@@ -18,7 +19,7 @@ import type { Snapshot } from './snapshot'
  */
 
 interface SeoFinding {
-  rule: string
+  rule: RuleName
   severity: 'block' | 'warn'
   field: string
   locale: Locale | null
@@ -36,7 +37,7 @@ function hasControlCharacter(text: string): boolean {
 }
 
 function toFinding(
-  rule: string,
+  rule: RuleName,
   severity: SeoFinding['severity'],
   { page, part, locale }: { page: string; part: string; locale: Locale },
   message: string,

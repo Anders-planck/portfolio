@@ -1,7 +1,27 @@
+const CHAPTER_NAMES = {
+  hero: 'Hero',
+  discipline: 'Discipline',
+  lavori: 'Lavori',
+  ai: 'AI',
+  percorso: 'Percorso',
+  contatti: 'Contatti',
+}
+
 /** How the CMS names a field path, wherever it shows one. */
 export const CMS_FIELD_MESSAGES = {
   /** A field path read as words: its parts, joined. */
   fieldPath: (parts: readonly string[]) => parts.join(' · '),
+  /** The keys a path holds after a list: the home's chapters and faces. */
+  keyNames: {
+    chapters: CHAPTER_NAMES,
+    chapterMotion: CHAPTER_NAMES,
+    faces: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      mobile: 'Mobile',
+      ai: 'AI',
+    },
+  },
   /** The words a field path is made of, as the owner reads them. */
   fieldNames: {
     title: 'Titolo',
@@ -11,10 +31,10 @@ export const CMS_FIELD_MESSAGES = {
     aiShareLabel: 'Cosa conta la quota di AI',
     summary: 'Sommario',
     body: 'Testo',
-    eyebrow: 'Soprattitolo',
+    eyebrow: 'Occhiello',
     indexLabel: 'Nome nell’indice',
     points: 'Punto',
-    ctas: 'Pulsante',
+    ctas: 'Invito',
     label: 'Etichetta',
     value: 'Valore',
     faceLabel: 'Etichetta della faccia',
@@ -49,7 +69,7 @@ export const CMS_FIELD_MESSAGES = {
     totalMetricKey: 'Fonte del totale',
     repo: 'Repository',
     npm: 'Pacchetto npm',
-    live: 'Sito',
+    live: 'Sito online',
     startedOn: 'Inizio',
     endedOn: 'Fine',
     year: 'Anno',
@@ -131,7 +151,7 @@ export const CMS_FIELD_MESSAGES = {
     de: 'Tedesco',
     content: 'Tutto il testo',
     locale: 'Lingua',
-    href: 'Indirizzo del link',
+    href: 'Indirizzo',
     key: 'Chiave',
     faceKey: 'Chiave della faccia',
     section: 'Sezione',

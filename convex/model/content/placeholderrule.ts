@@ -20,7 +20,7 @@ export function placeholderRule(snapshot: Snapshot) {
   return toProseFieldsFromSnapshot(snapshot).flatMap(
     ({ field, locale, text }) =>
       findPlaceholders(text).map(() => ({
-        rule: 'placeholder',
+        rule: 'placeholder' as const,
         severity: 'block' as const,
         field,
         locale,

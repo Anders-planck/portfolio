@@ -17,7 +17,7 @@ export function numeralRule(snapshot: Snapshot) {
   return toProseFieldsFromSnapshot(snapshot).flatMap(
     ({ field, locale, text }) =>
       findFreeNumerals(text).map((numeral) => ({
-        rule: 'free-numeral',
+        rule: 'free-numeral' as const,
         severity: 'block' as const,
         field,
         locale,

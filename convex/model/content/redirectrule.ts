@@ -1,3 +1,4 @@
+import type { RuleName } from '../rules/names'
 import { LOCALES } from './locales'
 import { SITE_SETTINGS_LIMITS, type SiteRedirect } from './sitesettings'
 import type { Snapshot } from './snapshot'
@@ -57,7 +58,8 @@ function doPatternsOverlap(left: string, right: string): boolean {
 }
 
 interface RedirectFinding {
-  rule: string
+  rule: RuleName
+  address?: string
   severity: 'block'
   field: string
   locale: null
@@ -65,7 +67,7 @@ interface RedirectFinding {
 }
 
 function toBlock(
-  rule: string,
+  rule: RuleName,
   position: number,
   part: 'from' | 'to',
   message: string,
@@ -175,8 +177,15 @@ export function findRedirectProblems(
       ? [toBlock('redirect-limit', 0, 'from', 'Too many redirects')]
       : []),
     ...redirects.flatMap((redirect, position) => [
-      ...findFromFindings(redirect, position, redirects),
-      ...findToFindings(redirect, position, redirects),
+      // Each names the address it is about, as it was written.
+      ...findFromFindings(redirect, position, redirects).map((finding) => ({
+        ...finding,
+        address: redirect.from,
+      })),
+      ...findToFindings(redirect, position, redirects).map((finding) => ({
+        ...finding,
+        address: redirect.to,
+      })),
     ]),
   ]
 }

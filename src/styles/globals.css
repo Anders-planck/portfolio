@@ -46,6 +46,9 @@
  */
 @custom-variant cms-split (@media (min-width: 901px));
 
+/* Too narrow for a menu word beside its address: it goes under the field. */
+@custom-variant cms-narrow (@media (width < 349px));
+
 /*
  * The sticky header's height, which AppShell measures onto its element
  * (`--_app-shell-header-height`), as a spacing token: `pt-header`,
@@ -190,13 +193,19 @@
     both;
   /* The AI assistant's buttons and hint (mockup AiAssist). */
   --text-assist: 0.8125rem;
+  /* A result’s title as a search engine shows it (board Progetto, SEO). */
+  --color-serp-title: #0b3fa8;
+  --text-serp: 1.1875rem;
+  --color-serp-warning: #6a4b00;
   /* A project's slab as the CMS previews it: its title and the number on a
      face (boards Progetti, Progetto). */
   --text-slab-preview: 1.375rem;
   --text-face-mark: 0.6875rem;
-  /* A result’s title as a search engine shows it (board Progetto, SEO). */
-  --color-serp-title: #0b3fa8;
-  --text-serp: 1.1875rem;
+  /* A duration's variable name (board Animazioni). */
+  --text-token-name: 0.71875rem;
+  --text-token-name--line-height: 1.4;
+  /* The cursor ring as drawn (board Animazioni, Cursore). */
+  --border-width-cursor-ring: 0.09375rem;
   /* A note's Markdown field (board Nota). */
   --text-note-source: 0.84375rem;
   --text-note-source--line-height: 1.7;

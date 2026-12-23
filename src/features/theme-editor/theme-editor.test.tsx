@@ -1,69 +1,94 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
-import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
+import {
+  type ProjectChoice,
+  projectChoicesQueryOptions,
+} from '../../entities/project/project-choices-query-options'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { ProjectColorPanel } from './project-color-panel'
 import { ThemeEditor } from './theme-editor'
 
-vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+const saveDraft = vi.hoisted(() => vi.fn())
+vi.mock('convex/react', () => ({ useMutation: () => saveDraft }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  saveDraft.mockReset()
+})
 runWithoutWebAnimations()
 
 const THEME = createAppearance().theme
+const PROJECTS: ProjectChoice[] = [
+  { key: 'madisoft', title: 'Madisoft', colorToken: 'surface', year: 2024 },
+  { key: 'sdk', title: '', colorToken: 'blue' },
+]
 
-function renderEditor(theme = THEME) {
+function renderEditor({
+  theme = THEME,
+  isPublishable = true,
+  configure = (queryClient: QueryClient) => {
+    queryClient.setQueryData(projectChoicesQueryOptions().queryKey, PROJECTS)
+  },
+} = {}) {
   const onChange = vi.fn()
-  const queryClient = new QueryClient()
-  queryClient.setQueryData(projectChoicesQueryOptions().queryKey, [])
+  const onPublish = vi.fn(() => Promise.resolve(true))
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  configure(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
-      <ThemeEditor initialTheme={theme} onChange={onChange} />
+      <ThemeEditor
+        initialTheme={theme}
+        isPublishable={isPublishable}
+        onPublish={onPublish}
+        onChange={onChange}
+      />
     </QueryClientProvider>,
   )
-  return onChange
+  return { onChange, onPublish }
 }
 
-test('the editor opens on the saved theme', () => {
-  renderEditor()
-
-  expect(
-    screen.getByRole('combobox', { name: 'Titoli e testo' }).textContent,
-  ).toContain('Figtree')
-  expect(screen.getByText('16px')).toBeDefined()
-})
-
-test('the editor shows the theme cards and the project colours', () => {
-  renderEditor()
-
-  const titles = screen
-    .getAllByRole('heading', { level: 2 })
-    .map((heading) => heading.textContent)
-  expect(titles).toEqual([
-    'Scala del testo',
-    'Font',
-    'Colori dei progetti',
-    'Forma e modalità',
-  ])
-})
-
-async function choose(name: string, option: string) {
-  fireEvent.click(screen.getByRole('combobox', { name }))
-  // The open list renders each option twice in happy-dom: any one will do.
-  const [first] = await screen.findAllByRole('option', { name: option })
-  if (first === undefined) {
-    throw new Error(`No option ${option}`)
-  }
-  fireEvent.click(first)
+function open(name: RegExp) {
+  fireEvent.click(screen.getByRole('button', { name }))
 }
 
-test('choosing the headings and text font sets both roles', async () => {
-  const onChange = renderEditor()
+function press(slider: string, key: string) {
+  fireEvent.keyDown(screen.getByRole('slider', { name: slider }), { key })
+}
 
-  await choose('Titoli e testo', 'Inter')
+test('the rows say the saved theme without being opened', () => {
+  renderEditor()
+
+  expect(screen.getByText('Base 16 px · rapporto 1,25')).toBeDefined()
+  expect(screen.getByText(/^Raggi 1× · /)).toBeDefined()
+  expect(screen.getByText('Madisoft')).toBeDefined()
+  expect(screen.getByText('Progetto senza titolo')).toBeDefined()
+})
+
+test('the preview lists the sizes the scale gives', () => {
+  renderEditor()
+
+  expect(screen.getByText('Titoli dei capitoli')).toBeDefined()
+  expect(screen.getByText('61')).toBeDefined()
+})
+
+test('choosing the headings and text font sets both roles', () => {
+  const { onChange } = renderEditor()
+  open(/^Font/)
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Inter' }))
 
   expect(onChange).toHaveBeenCalledWith({
     ...THEME,
@@ -71,19 +96,9 @@ test('choosing the headings and text font sets both roles', async () => {
   })
 })
 
-test('choosing the code font sets only that role', async () => {
-  const onChange = renderEditor()
-
-  await choose('Codice', 'JetBrains Mono')
-
-  expect(onChange).toHaveBeenCalledWith({
-    ...THEME,
-    fonts: { ...THEME.fonts, code: 'JetBrains Mono' },
-  })
-})
-
-test('a saved font outside the lists stays selectable', () => {
+test('a saved code font outside the list stays selected', () => {
   renderEditor()
+  open(/^Font/)
 
   expect(
     screen.getByRole('combobox', { name: 'Codice' }).textContent,
@@ -91,54 +106,195 @@ test('a saved font outside the lists stays selectable', () => {
 })
 
 test('choosing a mode hands over the theme in that mode', () => {
-  const onChange = renderEditor()
+  const { onChange } = renderEditor()
+  open(/^Forma e modalità/)
 
   fireEvent.click(screen.getByRole('radio', { name: 'Scuro' }))
 
   expect(onChange).toHaveBeenCalledWith({ ...THEME, mode: 'dark' })
 })
 
-test('the base slider moves one step with the arrow key', () => {
-  const onChange = renderEditor()
+test('the base slider moves one step and stops at the board’s end', () => {
+  const { onChange } = renderEditor()
+  open(/^Scala del testo/)
 
-  fireEvent.keyDown(screen.getByRole('slider', { name: 'Base' }), {
-    key: 'ArrowRight',
-  })
+  press('Base', 'ArrowRight')
+  expect(onChange).toHaveBeenLastCalledWith({ ...THEME, basePx: 17 })
 
-  expect(onChange).toHaveBeenCalledWith({ ...THEME, basePx: 17 })
+  press('Base', 'End')
+  expect(onChange).toHaveBeenLastCalledWith({ ...THEME, basePx: 20 })
 })
 
-test('the base slider stops where the mockup’s does', () => {
-  const onChange = renderEditor()
-
-  fireEvent.keyDown(screen.getByRole('slider', { name: 'Base' }), {
-    key: 'End',
-  })
-
-  expect(onChange).toHaveBeenCalledWith({ ...THEME, basePx: 20 })
-})
-
-test('a saved value beyond the mockup’s range stays reachable', () => {
-  renderEditor({ ...THEME, basePx: 22 })
+test('a saved value beyond the board’s range stays reachable', () => {
+  renderEditor({ theme: { ...THEME, basePx: 22 } })
+  open(/^Scala del testo/)
 
   const base = screen.getByRole('slider', { name: 'Base' })
   expect(base.getAttribute('aria-valuenow')).toBe('22')
   expect(base.getAttribute('aria-valuemax')).toBe('22')
 })
 
-test('the radius help says the radii the multiplier gives the site', () => {
+test('the corners drawn say the radii the multiplier gives the site', () => {
   renderEditor()
+  open(/^Forma e modalità/)
+
+  press('Moltiplicatore dei raggi', 'End')
 
   expect(
-    screen.getByText('inner 8px · element 12px · container 16px'),
+    screen.getByRole('img', {
+      name: 'Angoli: interno 16px, elemento 24px, contenitore 32px',
+    }),
   ).toBeDefined()
+})
 
-  fireEvent.keyDown(
-    screen.getByRole('slider', { name: 'Moltiplicatore dei raggi' }),
-    { key: 'End' },
+test('the last style section publishes, and only what is saved', () => {
+  const { onPublish } = renderEditor()
+  open(/^Forma e modalità/)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica' }))
+
+  expect(onPublish).toHaveBeenCalled()
+  cleanup()
+  renderEditor({ isPublishable: false })
+  open(/^Forma e modalità/)
+  const publish = screen.getByRole('button', { name: 'Pubblica' })
+  expect(publish.getAttribute('aria-disabled')).toBe('true')
+})
+
+test('choosing a colour saves it in the draft of that project', () => {
+  saveDraft.mockResolvedValue(undefined)
+  renderEditor()
+  open(/Madisoft/)
+  const colors = within(screen.getByRole('group', { name: 'Colore' }))
+
+  fireEvent.click(colors.getByRole('button', { name: 'Verde acqua' }))
+
+  expect(saveDraft).toHaveBeenCalledWith({
+    edit: {
+      collection: 'project',
+      key: 'madisoft',
+      fields: { colorToken: 'teal' },
+    },
+  })
+})
+
+test('a colour that could not be saved says so', async () => {
+  saveDraft.mockRejectedValue(new Error('offline'))
+  renderEditor()
+  open(/Madisoft/)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Blu' }))
+
+  expect(await screen.findByText('Colore non salvato: riprova.')).toBeDefined()
+})
+
+test('with no projects it says so', () => {
+  renderEditor({
+    configure: (queryClient) => {
+      queryClient.setQueryData(projectChoicesQueryOptions().queryKey, [])
+    },
+  })
+
+  expect(screen.getByText('Nessun progetto.')).toBeDefined()
+})
+
+test('a project list that cannot be read says so', async () => {
+  renderEditor({
+    configure: (queryClient) => {
+      queryClient.setDefaultOptions({
+        queries: {
+          retry: false,
+          queryFn: () => Promise.reject(new Error('offline')),
+        },
+      })
+    },
+  })
+
+  expect(
+    await screen.findByText('Non riesco a leggere i progetti.'),
+  ).toBeDefined()
+})
+
+test('while the projects are read it says so', () => {
+  renderEditor({
+    configure: (queryClient) => {
+      queryClient.setDefaultOptions({
+        queries: { queryFn: () => new Promise(() => undefined) },
+      })
+    },
+  })
+
+  expect(screen.getByText(CMS_THEME_MESSAGES.colorsLoading)).toBeDefined()
+})
+
+test.each([
+  [true, CMS_THEME_MESSAGES.contrastLow],
+  [false, CMS_THEME_MESSAGES.contrastOk],
+])('a colour panel says the contrast, low %s', (isLow, lead) => {
+  render(
+    <ProjectColorPanel
+      project={{ key: 'qr', title: 'Ordini da QR', colorToken: 'teal' }}
+      index={0}
+      isLow={isLow}
+      isSaveFailed={false}
+      onColor={() => undefined}
+      onNext={() => undefined}
+      onClose={() => undefined}
+    />,
   )
 
+  expect(screen.getByText(lead)).toBeDefined()
+})
+
+/** The probes' two computed colours; every other element reads as usual. */
+function stubProbes(color: string, backgroundColor: string) {
+  const read = window.getComputedStyle.bind(window)
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) =>
+    element.hasAttribute('data-probe')
+      ? ({ color, backgroundColor } as CSSStyleDeclaration)
+      : read(element, pseudo),
+  )
+}
+
+test.each([
+  [
+    'text under AA on the colour',
+    'rgb(200, 200, 200)',
+    'rgb(255, 255, 255)',
+    CMS_THEME_MESSAGES.contrastLow,
+  ],
+  [
+    'text that keeps AA',
+    'rgb(0, 0, 0)',
+    'rgb(255, 255, 255)',
+    CMS_THEME_MESSAGES.contrastOk,
+  ],
+])('%s is read from the page', (_case, color, ground, lead) => {
+  stubProbes(color, ground)
+  renderEditor()
+  open(/Madisoft/)
+
   expect(
-    screen.getByText('inner 16px · element 24px · container 32px'),
+    within(screen.getByRole('complementary')).getByText(lead),
   ).toBeDefined()
+  vi.restoreAllMocks()
+})
+
+test('without a reading nothing is claimed', () => {
+  stubProbes('', '')
+  renderEditor()
+  open(/Madisoft/)
+
+  expect(screen.queryByText(/contrasto/i)).toBeNull()
+  vi.restoreAllMocks()
+})
+
+test('the last project’s colour has nothing after it', () => {
+  renderEditor()
+  // The second of the two, which has no title yet.
+  open(new RegExp(CMS_THEME_MESSAGES.untitled))
+
+  expect(
+    screen.queryByRole('button', { name: CMS_THEME_MESSAGES.nextProject }),
+  ).toBeNull()
 })

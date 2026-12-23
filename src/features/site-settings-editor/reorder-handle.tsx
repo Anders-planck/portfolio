@@ -42,12 +42,19 @@ export function ReorderHandle({
       tabIndex={0}
       draggable
       aria-label={label}
-      color="secondary"
-      className="cursor-grab text-lg leading-none focus-visible:outline-2 focus-visible:outline-accent"
+      className="inline-flex size-6 cursor-grab items-center justify-center pointer-coarse:size-11 text-(--cms-faint-color) focus-visible:outline-2 focus-visible:outline-accent"
       onKeyDown={move}
       onDragStart={onDragStart}
     >
-      ⋮⋮
+      {/* The boards' two bars. */}
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        strokeLinecap="round"
+        className="size-4 fill-none stroke-current stroke-[1.8]"
+      >
+        <path d="M5 9h14M5 15h14" />
+      </svg>
     </Text>
   )
 }

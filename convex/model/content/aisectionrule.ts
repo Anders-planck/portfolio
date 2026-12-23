@@ -27,7 +27,7 @@ export function findMissingAiSections(sections: readonly AiSection[]) {
     (['aiProduct', 'aiDev'] as const)
       .filter((field) => section[field].trim() === '')
       .map((field) => ({
-        rule: 'project-ai-section',
+        rule: 'project-ai-section' as const,
         severity: 'block' as const,
         field,
         locale: section.locale,

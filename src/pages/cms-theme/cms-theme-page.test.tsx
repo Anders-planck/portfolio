@@ -59,9 +59,7 @@ test('Tema opens on the saved theme, with when it was saved', () => {
     screen.getByRole('heading', { level: 1, name: 'Tema e tipografia' }),
   ).toBeDefined()
   expect(screen.getByText('Salvato · 09:05')).toBeDefined()
-  expect(
-    screen.getByRole('combobox', { name: 'Titoli e testo' }).textContent,
-  ).toContain('Figtree')
+  expect(screen.getByText('Figtree · ui-monospace')).toBeDefined()
 })
 
 test('while the draft loads the page says so', () => {
@@ -81,7 +79,7 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
   })
 
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
-  expect(screen.queryByRole('combobox', { name: 'Titoli e testo' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Font/ })).toBeNull()
 })
 
 test('Anteprima offers a signed preview of the saved draft in another tab', async () => {

@@ -4,7 +4,7 @@ import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 
 /** The pages whose description, while blank, is the document's own text. */
-const FROM_DOCUMENT: Partial<Record<SeoPageKey, string>> = {
+export const FROM_DOCUMENT: Partial<Record<SeoPageKey, string>> = {
   project: COPY.seoFromSubtitle,
   note: COPY.seoFromSummary,
 }
@@ -22,7 +22,7 @@ export function toDescriptionBadge(
   const { length } = description.trim()
   if (length > 0) {
     return {
-      label: COPY.titleCount(length, advised),
+      label: COPY.descriptionBadge(length, advised),
       color: length > advised ? 'yellow' : 'green',
     }
   }

@@ -9,11 +9,15 @@ import {
   type EditablePageDraft,
   homePageDraftQueryOptions,
 } from '../../entities/page/page-draft'
+import { PUBLISHED_PROFILE } from '../../entities/profile/profile.fixture'
+import type { EditableProfileDraft } from '../../entities/profile/profile-draft'
+import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import {
   PAGE_CONTENT,
   PAGE_FIELDS,
 } from '../../features/page-editor/page-editor.fixture'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
 import { CmsPagesPage } from './cms-pages-page'
 
 vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
@@ -41,6 +45,8 @@ function renderPage(seed: (queryClient: QueryClient) => void) {
   )
 }
 
+const PAGE_CONTENT_HERO = { titleLine1: 'Sviluppo', titleLine2: 'con cura' }
+
 test('Pagine e capitoli opens on Home’s saved chapters, with when they were saved', () => {
   renderPage((queryClient) => {
     queryClient.setQueryData(
@@ -51,17 +57,26 @@ test('Pagine e capitoli opens on Home’s saved chapters, with when they were sa
       homeEditorLimitsQueryOptions().queryKey,
       HOME_EDITOR_LIMITS,
     )
+    queryClient.setQueryData(profileDraftQueryOptions('it').queryKey, {
+      collection: 'profile',
+      revision: 1,
+      savedAt: SAVED_DRAFT.savedAt,
+      fields: PUBLISHED_PROFILE.fields,
+      content: {
+        ...PAGE_CONTENT_HERO,
+      } as EditableProfileDraft['content'],
+    })
   })
 
   expect(
     screen.getByRole('heading', { level: 1, name: 'Pagine e capitoli' }),
   ).toBeDefined()
-  expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3)
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
   expect(screen.getByText('Salvato · 11:30')).toBeDefined()
 })
 
 test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByText('Caricamento della bozza…')).toBeDefined()
+  expect(screen.getByRole('status').textContent).toBe(CMS_UI_MESSAGES.loading)
 })

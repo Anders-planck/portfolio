@@ -3,6 +3,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { EditableNote } from '../../entities/note/note-draft'
+import { toFindingText } from '../../entities/release/to-finding-text'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
@@ -10,7 +11,6 @@ import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 
 const CHECKS_COPY = CMS_MESSAGES.checks
-const FINDING_COPY: Readonly<Record<string, string>> = CHECKS_COPY.findings
 const FIELD_COPY: Readonly<Record<string, string>> =
   CMS_MESSAGES.notes.findingFields
 
@@ -67,8 +67,7 @@ export function NoteChecks({ findings }: { findings: readonly Finding[] }) {
           <CmsToneIcon tone={finding.severity} />
           <VStack className="min-w-0">
             <Text type="body" weight="semibold">
-              {FINDING_COPY[finding.rule] ??
-                CHECKS_COPY.otherFinding(finding.rule)}
+              {toFindingText(finding.rule)}
             </Text>
             <Text type="supporting" color="secondary">
               {toWhere(finding)}

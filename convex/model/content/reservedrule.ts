@@ -22,7 +22,7 @@ export function reservedTermRule(snapshot: Snapshot, context: RuleContext) {
   ]
   return findFieldsWithReservedTerms(context.reservedTerms, texts).map(
     ({ field, locale }) => ({
-      rule: 'reserved-term',
+      rule: 'reserved-term' as const,
       severity: 'block' as const,
       field,
       locale,

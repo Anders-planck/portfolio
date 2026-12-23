@@ -13,7 +13,7 @@ export function hrefRule(snapshot: Snapshot) {
   return toAddressesFromSnapshot(snapshot)
     .filter(({ href }) => !isSafeHref(href))
     .map(({ field, locale }) => ({
-      rule: 'unsafe-address',
+      rule: 'unsafe-address' as const,
       severity: 'block' as const,
       field,
       locale,

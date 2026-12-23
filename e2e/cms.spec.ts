@@ -87,7 +87,11 @@ test('the owner lands on Panoramica inside the CMS shell', async ({
 
 test('the owner opens Fonti from the Qualità group', async ({ ownerPage }) => {
   await ownerPage.goto('/cms')
-  await ownerPage.getByRole('link', { name: 'Fonti dei numeri' }).click()
+  // The menu's: the overview's own tile leads there too, once it has loaded.
+  await ownerPage
+    .getByRole('navigation')
+    .getByRole('link', { name: 'Fonti dei numeri' })
+    .click()
 
   await expect(
     ownerPage.getByRole('heading', { level: 1, name: 'Fonti dei numeri' }),

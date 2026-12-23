@@ -81,15 +81,15 @@ export function PublishNoteControls({
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
   // Set by a press with no future time: it redraws, and the field says so.
   const [refusedAt, setRefusedAt] = useState<number | null>(null)
-  const schedule = () => {
+  const schedule = async () => {
     // Read again at the press: the time may have passed since it was typed.
     const now = Date.now()
     const asked = toScheduledAtFromDateTime(dateTime, now)
     if (asked.kind !== 'future') {
       setRefusedAt(now)
-      return Promise.resolve()
+      return
     }
-    return publishDraft(revision, asked.scheduledAt)
+    await publishDraft(revision, asked.scheduledAt)
   }
 
   return (
@@ -99,7 +99,9 @@ export function PublishNoteControls({
         size="lg"
         label={RELEASE_COPY.publishNow}
         isDisabled={isDisabled}
-        clickAction={() => publishDraft(revision)}
+        clickAction={async () => {
+          await publishDraft(revision)
+        }}
       >
         {/* The icon is a child: the `icon` slot is wider than the board's. */}
         <HStack gap={2} align="center">

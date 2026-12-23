@@ -17,7 +17,7 @@ export function sceneFacesRule(snapshot: Snapshot) {
   }
   return [
     {
-      rule: 'scene-faces',
+      rule: 'scene-faces' as const,
       severity: 'block' as const,
       field: 'faces',
       locale: null,
@@ -43,7 +43,7 @@ export function sceneMotionRule(snapshot: Snapshot, context: RuleContext) {
   return snapshot.fields.chapterMotion
     .filter((motion) => !chapterKeys.has(motion.chapterKey))
     .map((motion) => ({
-      rule: 'scene-motion-chapter',
+      rule: 'scene-motion-chapter' as const,
       severity: 'block' as const,
       field: `chapterMotion.${motion.chapterKey}`,
       locale: null,

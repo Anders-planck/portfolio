@@ -95,7 +95,6 @@ export function MilestoneWorkspace({
           }}
         />
         {preview.button}
-        {preview.link}
       </HStack>
       {preview.notice}
       {saveState !== null && saveState.kind !== 'saved' && (

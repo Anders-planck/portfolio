@@ -19,7 +19,7 @@ export function milestoneNameRule(snapshot: Snapshot) {
   return (['title', 'faceLabel'] as const)
     .filter((field) => (copy?.[field] ?? '').trim() === '')
     .map((field) => ({
-      rule: 'milestone-name',
+      rule: 'milestone-name' as const,
       severity: 'block' as const,
       field,
       locale: 'it' as const,
@@ -48,7 +48,7 @@ export function milestoneFaceRule(snapshot: Snapshot, context: RuleContext) {
   return shared
     ? [
         {
-          rule: 'milestone-face',
+          rule: 'milestone-face' as const,
           severity: 'warn' as const,
           field: 'faceNumber',
           locale: null,

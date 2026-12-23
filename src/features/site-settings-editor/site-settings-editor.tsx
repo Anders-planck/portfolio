@@ -1,3 +1,4 @@
+import { VStack } from '@astryxdesign/core/VStack'
 import { type ReactNode, useState } from 'react'
 
 import type {
@@ -7,18 +8,18 @@ import type {
   SiteSettingsFields,
   SiteSettingsLimits,
 } from '../../entities/site-settings/site-settings-draft'
-import { CmsSplit } from '../../shared/ui/cms/cms-split'
-import { IndexingEditor } from './indexing-editor'
-import { LanguagesEditor } from './languages-editor'
 import { MenuEditor } from './menu-editor'
-import { RedirectsEditor } from './redirects-editor'
-import { SeoEditor } from './seo-editor'
-import {
-  ASSISTED_PAGES,
-  type BuiltInSeo,
-  type ImageChoices,
-  type SeoAssistRequest,
+import { NEW_REDIRECT } from './redirects-editor'
+import { SeoRows } from './seo-rows'
+import type {
+  BuiltInSeo,
+  ImageChoices,
+  SeoAssistRequest,
+  SeoExamples,
 } from './seo-types'
+import { SettingsPanel } from './settings-panel'
+import { type SettingsPanelKey, toSeoPage } from './settings-panel-keys'
+import { SiteRows } from './site-rows'
 
 const NO_LABELS: SiteLabels = {
   projects: '',
@@ -47,11 +48,11 @@ function useLiveSettings(
 }
 
 /**
- * Navigazione e SEO (cms-navigazione) in one locale: menu, languages, SEO
- * per page, redirects and indexing. It owns the values being typed (LEN-05)
- * and hands each change to `onEdit`, which the autosave saves; the CMS keys
- * it by locale. The menu's words and the SEO texts are the locale's, the
- * rest is shared.
+ * Navigazione e SEO in one locale: the menu, a row per page's SEO and one per
+ * section of the site, each opened in the panel. It owns the values being
+ * typed (LEN-05) and hands each change to `onEdit`, which the autosave saves;
+ * the CMS keys it by locale. The menu's words and the SEO texts are the
+ * locale's, the rest is shared.
  */
 export function SiteSettingsEditor({
   initialFields,
@@ -60,7 +61,11 @@ export function SiteSettingsEditor({
   localeName,
   limits,
   imageChoices,
+  isCvMissing,
+  isPublishable,
+  examples,
   renderAssistant,
+  onPublish,
   onEdit,
 }: {
   initialFields: SiteSettingsFields
@@ -69,8 +74,14 @@ export function SiteSettingsEditor({
   localeName: string
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
+  /** Profilo has no CV for the menu's button to open. */
+  isCvMissing: boolean
+  /** Everything typed is saved, so publishing sends what is on screen. */
+  isPublishable: boolean
+  examples?: SeoExamples
   /** The assistant for one SEO text; the page wires it. */
   renderAssistant?: (request: SeoAssistRequest) => ReactNode
+  onPublish: () => Promise<boolean>
   onEdit: (edit: SiteSettingsEdit) => void
 }) {
   const { fields, content, editFields, editContent } = useLiveSettings(
@@ -78,81 +89,57 @@ export function SiteSettingsEditor({
     initialContent,
     onEdit,
   )
+  const [openKey, setOpenKey] = useState<SettingsPanelKey | null>(null)
+  const [added, setAdded] = useState(NEW_REDIRECT)
   const labels = content.labels ?? NO_LABELS
-  // The side assistant writes the first description still missing.
-  const asked =
-    ASSISTED_PAGES.find(
-      (page) => content.seo[page].description.trim() === '',
-    ) ?? 'home'
 
   return (
-    <CmsSplit
-      wide={
-        <>
-          <MenuEditor
-            menu={fields.menu}
-            labels={labels}
-            builtIn={builtIn.labels}
-            maxLabelLength={limits.menuLabel}
-            isCvButtonVisible={fields.isCvButtonVisible}
-            onMenuChange={(menu) => {
-              editFields({ menu })
-            }}
-            onLabelChange={(name, label) => {
-              editContent({ labels: { ...labels, [name]: label } })
-            }}
-            onCvButtonChange={(isCvButtonVisible) => {
-              editFields({ isCvButtonVisible })
-            }}
-          />
-          <SeoEditor
-            seo={content.seo}
-            builtIn={builtIn.seo}
-            localeName={localeName}
-            limits={limits}
-            imageChoices={imageChoices}
-            renderAssistant={renderAssistant}
-            onChange={(seo) => {
-              editContent({ seo })
-            }}
-          />
-        </>
-      }
-      narrow={
-        <>
-          {renderAssistant?.({
-            page: asked,
-            part: 'description',
-            currentText: content.seo[asked].description,
-            onApply: (description) => {
-              editContent({
-                seo: {
-                  ...content.seo,
-                  [asked]: { ...content.seo[asked], description },
-                },
-              })
-            },
-          })}
-          <LanguagesEditor
-            locales={fields.locales}
-            keepsPage={fields.keepsPageOnLanguageSwitch}
-            onChange={(locales) => {
-              editFields({ locales })
-            }}
-            onKeepsPageChange={(keepsPageOnLanguageSwitch) => {
-              editFields({ keepsPageOnLanguageSwitch })
-            }}
-          />
-          <RedirectsEditor
-            redirects={fields.redirects}
-            limits={limits}
-            onChange={(redirects) => {
-              editFields({ redirects })
-            }}
-          />
-          <IndexingEditor fields={fields} onChange={editFields} />
-        </>
-      }
-    />
+    <VStack gap={4} className="gap-4.5">
+      <MenuEditor
+        menu={fields.menu}
+        labels={labels}
+        builtIn={builtIn.labels}
+        maxLabelLength={limits.menuLabel}
+        isCvButtonVisible={fields.isCvButtonVisible}
+        isCvMissing={isCvMissing}
+        onMenuChange={(menu) => {
+          editFields({ menu })
+        }}
+        onLabelChange={(name, label) => {
+          editContent({ labels: { ...labels, [name]: label } })
+        }}
+        onCvButtonChange={(isCvButtonVisible) => {
+          editFields({ isCvButtonVisible })
+        }}
+      />
+      <SeoRows
+        seo={content.seo}
+        builtIn={builtIn.seo}
+        advised={limits.advisedDescription}
+        openPage={toSeoPage(openKey)}
+        onOpen={setOpenKey}
+      />
+      <SiteRows fields={fields} openKey={openKey} onOpen={setOpenKey} />
+      <SettingsPanel
+        openKey={openKey}
+        onOpenChange={setOpenKey}
+        fields={fields}
+        content={content}
+        builtIn={builtIn.seo}
+        examples={examples}
+        localeName={localeName}
+        limits={limits}
+        imageChoices={imageChoices}
+        added={added}
+        isPublishable={isPublishable}
+        renderAssistant={renderAssistant}
+        onAddedChange={setAdded}
+        onFieldsChange={editFields}
+        onSeoChange={(seo) => {
+          editContent({ seo })
+        }}
+        onPublish={onPublish}
+      />
+    </VStack>
   )
 }

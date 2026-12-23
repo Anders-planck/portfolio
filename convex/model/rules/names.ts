@@ -1,0 +1,52 @@
+/**
+ * Every name a publish finding can carry. A rule cannot report another: the
+ * finding types take theirs from here, and the CMS has to have Italian words
+ * for each (`src/shared/i18n/finding-text-coverage.test.ts`).
+ */
+export const RULE_NAMES = [
+  'appearance-font-name',
+  'appearance-range',
+  'free-numeral',
+  'image-weight',
+  'malformed-metric-reference',
+  'milestone-face',
+  'milestone-name',
+  'missing-alt',
+  'missing-media',
+  'note-limit',
+  'note-linked-project',
+  'note-malformed-directive',
+  'note-missing-attribute',
+  'note-nested-block',
+  'note-slug',
+  'note-slug-taken',
+  'note-title',
+  'note-unclosed-directive',
+  'note-unclosed-fence',
+  'note-unknown-directive',
+  'placeholder',
+  'project-ai-section',
+  'redirect-address',
+  'redirect-chain',
+  'redirect-duplicate',
+  'redirect-limit',
+  'redirect-param',
+  'redirect-reserved',
+  'reserved-term',
+  'scene-faces',
+  'scene-motion-chapter',
+  'seo-length',
+  'seo-placeholder',
+  'seo-single-line',
+  'site-menu',
+  'slug-address',
+  'slug-duplicate',
+  'slug-taken',
+  'translation-coverage',
+  'unknown-metric',
+  'unreviewed-ai',
+  'unsafe-address',
+  'wrong-media-kind',
+] as const
+
+export type RuleName = (typeof RULE_NAMES)[number]

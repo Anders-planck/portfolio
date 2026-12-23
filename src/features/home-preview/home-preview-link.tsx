@@ -1,8 +1,6 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Link } from '@astryxdesign/core/Link'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { useMutation } from 'convex/react'
 import type { FunctionArgs } from 'convex/server'
 import { useState } from 'react'
@@ -10,6 +8,7 @@ import { useState } from 'react'
 import { api } from '../../../convex/_generated/api'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 
 const PREVIEW_COPY = CMS_HOME_MESSAGES.preview
 
@@ -26,7 +25,7 @@ export function toHomePreviewHref(token: string, locale: Locale) {
   return `${toPathnameInLocale('/anteprima', locale)}?token=${encodeURIComponent(token)}`
 }
 
-interface HomePreviewTarget {
+export interface HomePreviewTarget {
   document: DocumentRef
   locale: Locale
   isDisabled: boolean
@@ -41,7 +40,7 @@ interface HomePreviewTarget {
  * locale being edited (an hour, ADR 0003), then offers it, opening in a new
  * tab so the editor stays where it is. Disabled while edits are unsaved,
  * since preview shows the saved draft. In parts, for a screen that lays them
- * out itself; `link` and `notice` are null until there is something to show.
+ * out itself; `notice` is null until there is something to say.
  */
 export function useHomePreviewLink({
   document,
@@ -58,6 +57,8 @@ export function useHomePreviewLink({
   const button = (
     <Button
       size={size}
+      // Beside others it wraps to a new row instead of cutting its name.
+      className="min-w-fit"
       label={label}
       isDisabled={isDisabled}
       clickAction={async () => {
@@ -75,35 +76,38 @@ export function useHomePreviewLink({
   )
   switch (previewState.kind) {
     case 'idle':
-      return { button, link: null, notice: null }
+      return { button, notice: null }
     case 'ready':
       return {
         button,
-        link: (
-          <Link href={previewState.href} target="_blank" isExternalLink>
-            {PREVIEW_COPY.open}
-          </Link>
+        notice: (
+          <CmsNotice
+            tone="info"
+            icon="external"
+            action={
+              <Link href={previewState.href} target="_blank" isExternalLink>
+                {PREVIEW_COPY.open}
+              </Link>
+            }
+          >
+            {PREVIEW_COPY.hint}
+          </CmsNotice>
         ),
-        notice: <Text type="supporting">{PREVIEW_COPY.hint}</Text>,
       }
     case 'failed':
       return {
         button,
-        link: null,
-        notice: <Banner status="error" title={PREVIEW_COPY.failed} />,
+        notice: <CmsNotice tone="err">{PREVIEW_COPY.failed}</CmsNotice>,
       }
   }
 }
 
-/** The preview button with its link and notice beneath the editor's bar. */
+/** The preview button with what it answers beneath. */
 export function HomePreviewLink(target: HomePreviewTarget) {
-  const { button, link, notice } = useHomePreviewLink(target)
+  const { button, notice } = useHomePreviewLink(target)
   return (
     <VStack gap={2}>
-      <HStack gap={3} align="center">
-        {button}
-        {link}
-      </HStack>
+      <HStack>{button}</HStack>
       {notice}
     </VStack>
   )

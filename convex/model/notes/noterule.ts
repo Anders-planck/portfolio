@@ -1,6 +1,7 @@
 import type { Locale } from '../content/locales'
 import type { RuleContext } from '../content/rulecontext'
 import type { Snapshot } from '../content/snapshot'
+import type { RuleName } from '../rules/names'
 import { type MarkdownProblem, parseNoteMarkdown } from './markdown'
 import { MAX_NOTES } from './tables'
 
@@ -18,7 +19,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 type NoteSnapshot = Extract<Snapshot, { collection: 'note' }>
 
 interface NoteFinding {
-  rule: string
+  rule: RuleName
   severity: 'block' | 'warn'
   field: string
   locale: Locale | null
@@ -46,7 +47,7 @@ export function noteRule(
 }
 
 function toBlockingFinding(
-  rule: string,
+  rule: RuleName,
   field: string,
   locale: Locale | null,
   message: string,

@@ -67,5 +67,46 @@ test('a blocked publish lists what blocked it', () => {
   )
 
   expect(screen.getByText('Pubblicazione bloccata dai controlli')).toBeDefined()
-  expect(screen.getByText('Free number "3"')).toBeDefined()
+  // The rule's Italian words and where, not the engine's own message.
+  expect(
+    screen.getByText(/C’è un numero scritto a mano.*italiano/i),
+  ).toBeDefined()
+})
+
+test('a blocked publish says in Italian what blocks it, and only that', () => {
+  render(
+    <PublishOutcomeBanner
+      publishState={{
+        kind: 'answered',
+        outcome: {
+          status: 'blocked',
+          findings: [
+            {
+              collection: 'siteSettings',
+              key: 'site',
+              rule: 'translation-coverage',
+              severity: 'warn',
+              field: 'seo.home.title',
+              locale: 'en',
+              message: 'No translation yet',
+            },
+            {
+              collection: 'siteSettings',
+              key: 'site',
+              rule: 'redirect-address',
+              severity: 'block',
+              field: 'redirects.0.to',
+              locale: null,
+              message: 'The new address must be a /path of this site',
+              address: 'https://example.com',
+            },
+          ],
+        },
+      }}
+    />,
+  )
+
+  const said = screen.getByText(/«https:\/\/example\.com»/).textContent
+  expect(said).not.toContain('traduzione')
+  expect(said).not.toContain('new address')
 })

@@ -44,7 +44,11 @@ test('the owner edits, previews, publishes, reads the history and takes the site
   // Anteprima: a chapter edit shows as a draft, with the public site unchanged.
   await ownerPage.goto('/cms/pagine')
   await ownerPage
-    .getByRole('region', { name: '04 · Percorso' })
+    .getByRole('list', { name: 'Capitoli della home' })
+    .getByRole('button', { name: 'Percorso' })
+    .click()
+  await ownerPage
+    .getByRole('complementary', { name: 'Percorso' })
     .getByLabel('Titolo', { exact: true })
     .fill(chapterTitle)
   await expect(
