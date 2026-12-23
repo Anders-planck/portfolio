@@ -43,6 +43,23 @@ function toLayerTransform({
 }
 
 /**
+ * A layer of the opening chapter as CSS declarations, from the same numbers
+ * as `toLayerTransform` at rest: where the drive puts it at the reader's
+ * place in the chapter (`--chapter-share`), for the server's first paint
+ * (`opening-frame-style.tsx`). The layer gives `--layer-index` and
+ * `--layer-count`; the eased opening is worked out once, in `--layer-opening`.
+ */
+export function toOpeningLayerCss(): string {
+  const share = 'var(--chapter-share)'
+  const linear = `clamp(0, min(${share} * ${String(OPENS_PER_CHAPTER)}, (1 - ${share}) * ${String(CLOSES_PER_CHAPTER)}), 1)`
+  const closed = '(1 - var(--layer-opening))'
+  const opening = `(1 - ${closed} * ${closed} * ${closed})`
+  const step = `(${String(STACK.layerStepRem)} + ${opening} * ${String(STACK.openGapRem)})`
+  const fromMiddle = '(var(--layer-index) - (var(--layer-count) - 1) / 2)'
+  return `--layer-opening:${linear};transform:translateY(calc((${fromMiddle} * ${step} + ${String(STACK.centreRem)}) * 1rem)) translateZ(0rem)`
+}
+
+/**
  * The stack of layers in one frame (pure): it leans toward the pointer, a drag
  * turns it only a little, and its layers come apart while its chapter is read.
  */

@@ -515,16 +515,15 @@ test('a reload with unreadable saved positions still goes to the anchor', async 
  * moment the page has landed: before that it may be painted at its top.
  */
 async function recordStyle(page: Page, selector: string, property: string) {
+  // Read before each paint, as `recordPainted`, from the first frame on: the
+  // script runs before the document has an element to put the mark in.
   await page.addInitScript(
     ([target, name]) => {
       window.blockFrames = []
-      const channel = new MessageChannel()
-      const record = () => {
-        requestAnimationFrame(() => {
-          channel.port2.postMessage(null)
-        })
-      }
-      channel.port1.onmessage = () => {
+      const mark = document.createElement('i')
+      mark.style.cssText =
+        'position:fixed;width:1px;height:1px;visibility:hidden'
+      new ResizeObserver(() => {
         const element = document.querySelector(target ?? '')
         const hasLanded = document.querySelector('[data-here]') !== null
         if (hasLanded && element !== null) {
@@ -533,9 +532,15 @@ async function recordStyle(page: Page, selector: string, property: string) {
             window.blockFrames.push(value)
           }
         }
-        record()
+      }).observe(mark)
+      const resize = () => {
+        if (!mark.isConnected) {
+          document.documentElement.append(mark)
+        }
+        mark.style.width = mark.style.width === '1px' ? '2px' : '1px'
+        requestAnimationFrame(resize)
       }
-      record()
+      requestAnimationFrame(resize)
     },
     [selector, property],
   )
@@ -571,6 +576,20 @@ test('the layers of a chapter link are there from the first paint', async ({
   await delayScripts(page)
   await page.goto('/lavori/sdk#architettura')
   expect(await readPainted(page)).toEqual(['0'])
+})
+
+// Halfway into the opening chapter the layers have come apart: the server's
+// page already shows them there, so nothing opens as the drive starts.
+test('a reload within "architettura" paints the layers already apart', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/lavori/sdk')
+  await readChapter(page, 'architettura')
+  await recordStyle(page, '[data-layer]', 'transform')
+  await delayScripts(page)
+  await page.reload()
+  expect(await readPainted(page)).toHaveLength(1)
 })
 
 test('the language button does not move as the page comes alive', async ({

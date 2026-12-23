@@ -1,6 +1,8 @@
+import { runInNewContext } from 'node:vm'
+
 import { describe, expect, test } from 'vitest'
 
-import { toLayerStackFrame } from './to-layer-stack-frame'
+import { toLayerStackFrame, toOpeningLayerCss } from './to-layer-stack-frame'
 
 const STILL = {
   pointer: undefined,
@@ -50,4 +52,45 @@ describe('the stack of layers', () => {
       frameAt(0.5, { pointer: { horizontal: 1, vertical: -1 } }).stackTransform,
     ).toBe('rotateX(-21deg) rotateY(38deg)')
   })
+})
+
+/**
+ * A layer's CSS worked out as the browser would, at `share`: its custom
+ * properties and `var()`s filled in, `clamp()` and `min()` as in CSS.
+ */
+function toLayerYRem(css: string, share: number, layerIndex: number) {
+  const declarations = Object.fromEntries(
+    css.split(';').map((declaration) => {
+      const colon = declaration.indexOf(':')
+      return [declaration.slice(0, colon), declaration.slice(colon + 1)]
+    }),
+  )
+  const known: Record<string, string> = {
+    '--chapter-share': String(share),
+    '--layer-index': String(layerIndex),
+    '--layer-count': '4',
+  }
+  const fill = (value: string): string =>
+    value.replace(/var\((--[a-z-]+)\)/g, (_, name: string) =>
+      `(${known[name] ?? fill(declarations[name] ?? 'NaN')})`,
+    )
+  const transform = fill(declarations.transform ?? '')
+  const yExpression = /^translateY\(calc\((.*) \* 1rem\)\) translateZ\(0rem\)$/.exec(transform)?.[1] ?? 'NaN'
+  return Number(
+    runInNewContext(yExpression, {
+      clamp: (low: number, value: number, high: number) =>
+        Math.min(high, Math.max(low, value)),
+      min: Math.min,
+    }),
+  )
+}
+
+test('the CSS of a layer opening in its chapter is the drive\'s, anywhere in it', () => {
+  const css = toOpeningLayerCss()
+  for (const share of [0, 0.05, 0.13, 0.25, 0.5, 0.84, 0.95, 1]) {
+    frameAt(share).layerTransforms.forEach((transform, layerIndex) => {
+      const yRem = Number(/translateY\((-?[\d.e-]+)rem\)/.exec(transform)?.[1])
+      expect(toLayerYRem(css, share, layerIndex)).toBeCloseTo(yRem, 9)
+    })
+  }
 })

@@ -1,4 +1,5 @@
 import type { BlockSettings } from '../../features/block/block-settings'
+import { toOpeningLayerCss } from '../../features/block/to-layer-stack-frame'
 import {
   type PartFrame,
   type PosedChapter,
@@ -53,7 +54,8 @@ function toFrameRules(
  * anchor without scripts), at the reader's place in it (the Stage's progress,
  * which the arrival script writes). The drive writes the same to the elements'
  * `style`, which wins. The parts hold the whole frame, as the drive's do: the
- * depth the rest classes give the faces and the caps goes.
+ * depth the rest classes give the faces and the caps goes. The layers of a
+ * project page's opening chapter come apart as the drive opens them.
  */
 export function OpeningFrameStyle({
   sceneId,
@@ -82,6 +84,9 @@ export function OpeningFrameStyle({
     return [
       `${scene}{${toChapterShareDeclarations(chapter)}}`,
       ...toFrameRules(scene, [frameAt(0), frameAt(0.5), frameAt(1)]),
+      ...(chapter.blockPose.arrangement === 'layers'
+        ? [`${scene} [data-layer]{${toOpeningLayerCss()}}`]
+        : []),
     ]
   })
   // Nothing eases until the drive has placed the Block: an anchor is found

@@ -61,14 +61,14 @@ const COUNT_CLASSES = [
 /**
  * Where a layer stands: a still one apart, a driven one where the drive puts
  * it. Until the drive has the Block, the server's page landing on the layers
- * shows them as the drive opens them at the chapter's start (`layer-closed`).
+ * shows them as the drive opens them there (`opening-frame-style.tsx`).
  */
 function toPlaceClasses(
   layerIndex: number,
   { isCompact, isDriven }: { isCompact: boolean; isDriven: boolean },
 ): string {
   const still = isCompact ? 'layer-still-compact' : 'layer-still-full'
-  return `${INDEX_CLASSES[layerIndex] ?? ''} ${isDriven ? '' : still} immersive:arriving-layers:layer-closed`
+  return `${INDEX_CLASSES[layerIndex] ?? ''} ${isDriven ? '' : still}`
 }
 
 /**
@@ -150,6 +150,7 @@ export function LayerStack({
         <Stack
           key={layer.key}
           data-testid="block-layer"
+          data-layer=""
           {...(setLayerElement !== undefined && {
             ref: setLayerElement(layerIndex),
           })}
