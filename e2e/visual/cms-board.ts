@@ -194,6 +194,17 @@ export async function expectToOverlayCmsBoard({
     await prepare?.(mockup)
     if (label.startsWith('TProfilo')) {
       console.log(`BOXES ${label} ${String(state?.i)} board ${await mockup.evaluate(readBoxes)}`)
+      if (state?.i === -1) {
+        for (const clip of [
+          { x: 24, y: 832, width: 64, height: 64 },
+          { x: 192, y: 160, width: 32, height: 32 },
+        ]) {
+          for (const [side, target] of [['live', page], ['board', mockup]] as const) {
+            const shot = await target.screenshot({ fullPage: true, clip })
+            console.log(`CROP ${side} ${String(clip.y)} ${shot.toString('base64')}`)
+          }
+        }
+      }
     }
     return mockup.screenshot({ fullPage: true })
   }
