@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
+import { toFitHeight } from './fit-height'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -165,19 +166,30 @@ async function writePanel(mockup: Page, state: number) {
         where.insertAdjacentHTML(position, html)
       }
       const italian = stackOf(find('label.f', body))
+      const small = (text: string) => `<p class="k">${text}</p>`
       add(
         italian,
         'beforebegin',
-        '<p class="k" style="margin:0;font-size:12.5px;line-height:17.5px">Descrivi cosa mostra l’immagine, senza numeri.</p>',
+        small('Descrivi cosa mostra l’immagine, senza numeri.'),
       )
-      // The assistant's box as the screen words it, footnote included.
       const sparkle =
         document.querySelector('.dr .grey svg')?.outerHTML ?? SPARKLE
-      const small = (text: string) =>
-        `<p class="k" style="font-size:12px;line-height:16.8px">${text}</p>`
-      const box = `<section class="grey" style="gap:10px"><div class="spl"><span style="display:flex;gap:8px;align-items:center;font-weight:600">${sparkle}Assistente AI</span><span class="k" style="font-size:12.5px;line-height:17.5px">propone · decidi tu</span></div>${small('Guarda l’immagine e propone un testo. Non aggiunge numeri.')}<button class="btn" style="background:#fff;align-self:flex-start">${sparkle.replace('width="18" height="18"', 'width="16" height="16"')}Descrivi l’immagine</button>${small('Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.')}</section>`
-      body.querySelector('.grey')?.remove()
-      add(italian, 'afterend', box)
+      // The second image's board draws no assistant box: the first one's words.
+      if (isSecond) {
+        add(
+          italian,
+          'afterend',
+          `<section class="grey" style="gap:10px"><div class="spl"><span style="display:flex;gap:8px;align-items:center;font-weight:600">${sparkle}Assistente AI</span><span class="k">propone · decidi tu</span></div>${small('Guarda l’immagine e propone un testo. Non aggiunge numeri.')}<button class="btn" style="background:#fff;align-self:flex-start">${sparkle.replace('width="18" height="18"', 'width="16" height="16"')}Descrivi l’immagine</button></section>`,
+        )
+      }
+      // The line about what the model is sent, in the board's own box.
+      add(
+        find('.grey', body),
+        'beforeend',
+        small(
+          'Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.',
+        ),
+      )
       if (isSecond) {
         const usages = stackOf(find('.lb', body))
         for (const name of ['Français', 'Deutsch']) {
@@ -249,6 +261,8 @@ for (const { board, states } of SCREENS) {
     }) => {
       await openState(ownerPage, board, state)
 
+      const height = await toFitHeight(ownerPage)
+
       await expectToOverlayCmsBoard({
         page: ownerPage,
         browser,
@@ -256,18 +270,13 @@ for (const { board, states } of SCREENS) {
         label: `${board}-${String(state)}`,
         state: Object.fromEntries([['i', state]]),
         prepare: async (mockup) => {
+          const width = mockup.viewportSize()?.width ?? 0
+          await mockup.setViewportSize({ width, height })
           if (!board.startsWith('TMediaD')) {
             await writeRows(mockup)
           }
           if (state !== -1) {
             await writePanel(mockup, state)
-            // The panel stays in the window and its fields scroll, as every
-            // CMS panel does; the board's grows with them.
-            await mockup.addStyleTag({
-              content: board.startsWith('T')
-                ? '.ph .sheet .dr{max-height:calc(100vh - 56px)} .dr .db{overflow:auto;min-height:0} .db>*{flex-shrink:0}'
-                : '.dr{position:sticky;top:0;align-self:flex-start;height:100vh} .dr .db{overflow:auto;min-height:0} .db>*{flex-shrink:0}',
-            })
           }
           // The second panel's board forgets to mark its row.
           if (board === 'Media' && state === 1) {

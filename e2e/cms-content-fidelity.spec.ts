@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
+import { toFitHeight } from './fit-height'
+import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -177,19 +179,10 @@ const addIndexHints = (mockup: Page) =>
   })
 
 /**
- * On a touch screen every control is at least 44px; the phone boards draw
- * the fields and the small buttons at 40 and 30.
+ * On a touch screen the theme draws a field at `--size-element-md` (44px); the
+ * phone boards draw it at 40. Nothing else moves.
  */
-const TOUCH_TARGETS_CSS =
-  '.dr input.in, .dr select.in, .btn.s { min-height: 44px }'
-
-/**
- * The sheet stays in the window and its fields scroll, as every CMS panel
- * does; the board's grows with them. A page taller than the window is shot
- * whole, so the sheet's shadow shows under the window's edge on both.
- */
-const SHEET_CSS =
-  '.ph .sheet { overflow: visible } .ph .sheet .dr { max-height: calc(100vh - 56px) } .dr .db { overflow: auto; min-height: 0 } .db > * { flex-shrink: 0 }'
+const TOUCH_FIELDS_CSS = '.dr input.in, .dr select.in { min-height: 44px }'
 
 /**
  * The screen's own words where the board has others: the limits come from the
@@ -234,16 +227,6 @@ const writeProfilo = (state: number) => async (mockup: Page) => {
   ])
   if (state === 7) {
     await addIndexHints(mockup)
-    // The board's template splits a figure's code into three runs of text,
-    // drawn a fraction apart from the one run it reads as.
-    await mockup.evaluate(() => {
-      document.querySelectorAll('.dr *').forEach((element) => {
-        const text = element.textContent.trim()
-        if (/^\{\{m:[a-z-]+\}\}$/.test(text)) {
-          element.textContent = text
-        }
-      })
-    })
   }
   if (state === 5) {
     // One link has nowhere to move: its arrows are off.
@@ -298,6 +281,8 @@ for (const { board, panels } of SCREENS) {
         await ownerPage.mouse.move(0, 0)
       }
 
+      const height = await toFitHeight(ownerPage)
+
       await expectToOverlayCmsBoard({
         page: ownerPage,
         browser,
@@ -306,10 +291,13 @@ for (const { board, panels } of SCREENS) {
         // The board component calls its open panel `i`.
         state: Object.fromEntries([['i', state]]),
         prepare: async (mockup) => {
+          const width = mockup.viewportSize()?.width ?? 0
+          await mockup.setViewportSize({ width, height })
+          await relayoutSelects(mockup)
           await writeProfilo(state)(mockup)
           if (board.startsWith('T')) {
             await mockup.addStyleTag({
-              content: TOUCH_TARGETS_CSS + SHEET_CSS,
+              content: TOUCH_FIELDS_CSS,
             })
           }
         },

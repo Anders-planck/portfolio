@@ -5,6 +5,7 @@ import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
+import { toFitHeight } from './fit-height'
 import { waitForEntrances } from './stillness.fixture'
 import {
   expectToOverlayCmsBoard,
@@ -230,11 +231,8 @@ async function openEditor(page: Page, board: string, state: number) {
   })
 }
 
-// Under a finger the fields are 44px tall (UI-05); the boards' are 40.
-const PHONE_PANEL_CSS =
-  'input.in,select.in{min-height:44px} .ph .sheet{overflow:visible} .ph .sheet .dr{max-height:calc(100vh - 56px)}'
-const PANEL_CSS =
-  '.dr{position:sticky;top:0;align-self:flex-start;height:100vh}'
+// On a touch screen the theme draws a field at `--size-element-md` (44px).
+const TOUCH_FIELDS_CSS = 'input.in,select.in{min-height:44px}'
 
 /** Help the editor gives under a field, which the boards leave out. */
 const HELP = {
@@ -259,12 +257,9 @@ async function writeAssistant(mockup: Page) {
       const button = document.querySelector('.dr section.grey > button')
       const section = button?.parentElement
       const hint = section?.querySelector('p')
-      const rule = section?.querySelector<HTMLElement>('.spl .k')
-      if (!button || !section || !hint || !rule) {
+      if (!button || !section || !hint) {
         throw new Error('the board has no assistant box')
       }
-      // The shared box writes its rule at the supporting size, as in Media.
-      rule.style.cssText = 'font-size:12.5px;line-height:17.5px'
       const line = hint.cloneNode() as HTMLElement
       line.textContent = field
       line.style.fontWeight = '600'
@@ -327,11 +322,9 @@ async function writeNota(mockup: Page, state: number) {
       'Mostrata anche nelle pagine di questi progetti.',
     )
   }, HELP)
-  // The boards' panel grows with the page; ours stays in the window and
-  // scrolls on its own.
-  await mockup.addStyleTag({
-    content: `${(mockup.viewportSize()?.width ?? 0) < 768 ? PHONE_PANEL_CSS : PANEL_CSS} .dr .db{overflow:auto;min-height:0} .db>*{flex-shrink:0}`,
-  })
+  if ((mockup.viewportSize()?.width ?? 0) < 768) {
+    await mockup.addStyleTag({ content: TOUCH_FIELDS_CSS })
+  }
   if (state === 0) {
     await writeAssistant(mockup)
     await writeBoardTexts(mockup, [
@@ -382,13 +375,18 @@ for (const { board, state } of EDITOR_SCREENS) {
     browser,
   }) => {
     await openEditor(page, board, state)
+    const height = await toFitHeight(page)
     await expectToOverlayCmsBoard({
       page,
       browser,
       board,
       label: `${board}-${String(state)}`,
       state: Object.fromEntries([['i', state]]),
-      prepare: (mockup) => writeNota(mockup, state),
+      prepare: async (mockup) => {
+        const width = mockup.viewportSize()?.width ?? 0
+        await mockup.setViewportSize({ width, height })
+        await writeNota(mockup, state)
+      },
     })
   })
 }

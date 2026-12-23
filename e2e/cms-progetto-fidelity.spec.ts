@@ -5,6 +5,8 @@ import { CMS_PROJECT_MESSAGES } from '../src/shared/i18n/cms-project-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { openProjectSection, settleAnimations } from './cms-editor'
 import { test } from './cms-test'
+import { toFitHeight } from './fit-height'
+import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -391,21 +393,12 @@ async function writeExtras(mockup: Page, state: number) {
   )
 }
 
-/** The approved CMS theme's ink on the project colours is not the boards'. */
-const THEME_INKS: Record<string, string> = {
-  'rgb(0, 49, 111)': '#003978',
-  'rgb(92, 35, 0)': '#622700',
-  'rgb(74, 55, 0)': '#4b3900',
-  'rgb(8, 57, 67)': '#00463d',
-  'rgb(77, 11, 92)': '#5c0e6c',
-}
-
 /**
  * The sketch wears the public page's colours: an accent project has its third
  * face teal, the boards' example draws it blue.
  */
 async function writePreview(mockup: Page) {
-  await mockup.evaluate((inks) => {
+  await mockup.evaluate(() => {
     for (const face of document.querySelectorAll<HTMLElement>(
       '[role="img"] div[style*="backface-visibility"]',
     )) {
@@ -414,31 +407,16 @@ async function writePreview(mockup: Page) {
         face.style.color = '#083943'
       }
     }
-    for (const element of document.querySelectorAll<HTMLElement>(
-      '[style*="color"]',
-    )) {
-      element.style.color = inks[element.style.color] ?? element.style.color
-    }
-  }, THEME_INKS)
+  })
 }
 
 /** What the screen says differently from the board, state by state. */
 async function writeProgetto(mockup: Page, state: number) {
   await writePreview(mockup)
-  // The screen's panel is as tall as the window with its footer pinned: the
-  // boards' one grows with its fields and ends between two pixels.
-  if ((mockup.viewportSize()?.width ?? 0) > 500) {
-    await mockup.addStyleTag({
-      content:
-        '.dr.dr { height: 100vh } .dr .db.db { flex: 1 1 0; min-height: 0; overflow: hidden } .dr .db.db > * { flex-shrink: 0 }',
-    })
-  }
-  // On a phone every control is at least 44px to the touch: the boards'
-  // fields are 40px.
+  // On a touch screen the theme draws a field at `--size-element-md` (44px).
   if ((mockup.viewportSize()?.width ?? 0) < 500) {
     await mockup.addStyleTag({
-      content:
-        '.dr.dr input.in, .dr.dr select.in { height: 44px } .dr.dr textarea.in[rows="1"] { height: 46px }',
+      content: '.dr.dr input.in, .dr.dr select.in { height: 44px }',
     })
   }
   // The row says each number with its own label.
@@ -470,29 +448,6 @@ async function writeProgetto(mockup: Page, state: number) {
   await writeExtras(mockup, state)
 }
 
-/**
- * The boards' panel makes the page as tall as its fields, ours scrolls inside:
- * both windows take the height that shows all of them.
- */
-async function toPanelHeight(page: Page): Promise<number> {
-  const size = page.viewportSize() ?? { width: 0, height: 0 }
-  let height = size.height
-  for (let pass = 0; pass < 3; pass += 1) {
-    height += await page.evaluate(() =>
-      Math.max(
-        0,
-        ...[...document.querySelectorAll('aside *, dialog *')].map((element) =>
-          /auto|scroll/.test(getComputedStyle(element).overflowY)
-            ? element.scrollHeight - element.clientHeight
-            : 0,
-        ),
-      ),
-    )
-    await page.setViewportSize({ width: size.width, height })
-  }
-  return height
-}
-
 const SCREENS = [
   { board: 'Progetto', states: [-1, ...PANELS.keys()] },
   { board: 'TProgetto', states: [-1] },
@@ -522,7 +477,7 @@ test.describe('the project editor overlays its boards', () => {
         }
         // The assistant's boxes answer after the form.
         await ownerPage.waitForLoadState('networkidle')
-        const height = await toPanelHeight(ownerPage)
+        const height = await toFitHeight(ownerPage)
         // The row just pressed would stay under the pointer.
         await ownerPage.mouse.move(0, 0)
         await expectToOverlayCmsBoard({
@@ -537,6 +492,7 @@ test.describe('the project editor overlays its boards', () => {
             const width = mockup.viewportSize()?.width ?? 0
             await mockup.setViewportSize({ width, height })
             await writeProgetto(mockup, state)
+            await relayoutSelects(mockup)
           },
         })
       })

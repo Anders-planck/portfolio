@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
+import { toFitHeight } from './fit-height'
+import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -157,15 +159,6 @@ const PROJECTS_DATA = {
     ),
 }
 
-/** The boards' ink on a chip and a slab, by the theme's ink for the same project colour. */
-const THEME_INKS: Record<string, string> = {
-  'rgb(0, 49, 111)': '#003978',
-  'rgb(92, 35, 0)': '#622700',
-  'rgb(74, 55, 0)': '#4b3900',
-  'rgb(8, 57, 67)': '#00463d',
-  'rgb(77, 11, 92)': '#5c0e6c',
-}
-
 /** The row's warning count, and the finding as the checks word it. */
 async function writeProgetti(mockup: Page, state: number) {
   await writeBoardTexts(mockup, [
@@ -176,29 +169,6 @@ async function writeProgetti(mockup: Page, state: number) {
       'Open source · 1 avviso · 2.415 download/anno',
     ],
   ])
-  // A full-page shot goes past the window: the screen's sheet throws its shadow
-  // there too, the boards' fixed sheet box does not paint it.
-  if ((mockup.viewportSize()?.width ?? 0) < 500) {
-    await mockup.addStyleTag({
-      // Twice the class: the boards' own styles come later in the page.
-      content:
-        '.sheet.sheet { position: absolute; bottom: auto; height: 844px; box-sizing: border-box; overflow: visible }',
-    })
-  }
-  // The boards' 92px state column squeezes away the dot of its longest state:
-  // the column grows for it, as the screen's does.
-  await mockup.addStyleTag({
-    content: `.st:before { flex-shrink: 0 }
-      .row[style*='92px'] { grid-template-columns: 40px minmax(0, 1fr) auto minmax(92px, max-content) 16px !important }`,
-  })
-  // The approved CMS theme's ink on the project colours is not the boards'.
-  await mockup.evaluate((inks) => {
-    for (const chip of document.querySelectorAll<HTMLElement>(
-      '[style*="color"]',
-    )) {
-      chip.style.color = inks[chip.style.color] ?? chip.style.color
-    }
-  }, THEME_INKS)
   // The findings as the checks word them: the rule, and its language.
   const finding = FINDINGS[state]
   if (finding !== undefined) {
@@ -260,6 +230,8 @@ for (const { board, states } of SCREENS) {
     }) => {
       await openState(ownerPage, board, state)
 
+      const height = await toFitHeight(ownerPage)
+
       await expectToOverlayCmsBoard({
         page: ownerPage,
         browser,
@@ -268,6 +240,9 @@ for (const { board, states } of SCREENS) {
         // The board component calls its open panel `i`.
         state: Object.fromEntries([['i', state]]),
         prepare: async (mockup) => {
+          const width = mockup.viewportSize()?.width ?? 0
+          await mockup.setViewportSize({ width, height })
+          await relayoutSelects(mockup)
           await writeProgetti(mockup, state)
           // The phone board veils its confirmation twice (sheet and dialog);
           // the screen keeps the one veil of the shared parts.

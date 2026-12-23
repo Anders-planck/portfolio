@@ -80,7 +80,7 @@ export function AltFields({
             : COPY.missingOthers}
         </CmsNotice>
       )}
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" size="xsm" color="secondary">
         {COPY.guidance}
       </Text>
       {LOCALES.map((locale) => (
