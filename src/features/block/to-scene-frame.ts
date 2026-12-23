@@ -278,7 +278,28 @@ export function toSceneFrame({
   settings: Pick<BlockSettings, 'size' | 'tiltDeg' | 'pointerFollow'>
   motion: SceneMotion
 }): SceneFrame {
-  const { chapterIndex, share } = toChapterPhase(progress, chapters)
+  return toChapterSceneFrame({
+    ...toChapterPhase(progress, chapters),
+    chapters,
+    settings,
+    motion,
+  })
+}
+
+/** The same frame at a place within a chapter: `share` 0 at its start, 1 at its end. */
+export function toChapterSceneFrame({
+  chapterIndex,
+  share,
+  chapters,
+  settings,
+  motion,
+}: {
+  chapterIndex: number
+  share: number
+  chapters: readonly Pick<PosedChapter, 'blockPose'>[]
+  settings: Pick<BlockSettings, 'size' | 'tiltDeg' | 'pointerFollow'>
+  motion: SceneMotion
+}): SceneFrame {
   const pose = chapters[chapterIndex]?.blockPose
   if (pose === undefined) {
     throw new Error('A scene needs at least one chapter')

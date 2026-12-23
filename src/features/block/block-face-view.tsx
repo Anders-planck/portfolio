@@ -150,6 +150,49 @@ export function StillFace({
   )
 }
 
+/** A slab of the gallery as it is drawn, without its link. */
+function SlabContent({
+  slab,
+  slabIndex,
+}: {
+  slab: BlockSlab
+  slabIndex: number
+}) {
+  return (
+    <FaceContent
+      number={toFaceNumber(slabIndex)}
+      year={String(slab.year)}
+      detail={slab.line}
+      title={slab.title}
+      color={PROJECT_COLOR_CLASSES[slab.colorToken]}
+      isShowingDetail
+    />
+  )
+}
+
+/**
+ * The slab a face slot shows while the server's page lands on the gallery,
+ * until the drive has the Block (`arriving-gallery`): a picture only, as the
+ * Block is hidden from assistive technology then; the links are the driven
+ * Block's (`GallerySlab`).
+ */
+export function ArrivingSlab({
+  slab,
+  slabIndex,
+}: {
+  slab: BlockSlab
+  slabIndex: number
+}) {
+  return (
+    <Stack
+      aria-hidden="true"
+      className="hidden size-full immersive:arriving-gallery:flex"
+    >
+      <SlabContent slab={slab} slabIndex={slabIndex} />
+    </Stack>
+  )
+}
+
 export function GallerySlab({
   slab,
   slabIndex,
@@ -163,14 +206,7 @@ export function GallerySlab({
 }) {
   return (
     <Stack className="relative size-full">
-      <FaceContent
-        number={toFaceNumber(slabIndex)}
-        year={String(slab.year)}
-        detail={slab.line}
-        title={slab.title}
-        color={PROJECT_COLOR_CLASSES[slab.colorToken]}
-        isShowingDetail
-      />
+      <SlabContent slab={slab} slabIndex={slabIndex} />
       <Link
         href={slab.href}
         draggable={false}

@@ -58,10 +58,17 @@ const COUNT_CLASSES = [
   'layer-count-8',
 ]
 
-/** Where a still layer rests; a driven one is placed by the drive. */
-function toStillClasses(layerIndex: number, isCompact: boolean): string {
-  const size = isCompact ? 'layer-still-compact' : 'layer-still-full'
-  return `${size} ${INDEX_CLASSES[layerIndex] ?? ''}`
+/**
+ * Where a layer stands: a still one apart, a driven one where the drive puts
+ * it. Until the drive has the Block, the server's page landing on the layers
+ * shows them as the drive opens them at the chapter's start (`layer-closed`).
+ */
+function toPlaceClasses(
+  layerIndex: number,
+  { isCompact, isDriven }: { isCompact: boolean; isDriven: boolean },
+): string {
+  const still = isCompact ? 'layer-still-compact' : 'layer-still-full'
+  return `${INDEX_CLASSES[layerIndex] ?? ''} ${isDriven ? '' : still} immersive:arriving-layers:layer-closed`
 }
 
 /**
@@ -152,7 +159,7 @@ export function LayerStack({
           onMouseLeave={() => {
             layers.onPoint(undefined)
           }}
-          className={`absolute inset-0 transition-face transform-3d ${setLayerElement === undefined ? toStillClasses(layerIndex, isCompact) : ''}`}
+          className={`absolute inset-0 transition-face transform-3d ${toPlaceClasses(layerIndex, { isCompact, isDriven: setLayerElement !== undefined })}`}
         >
           <LayerSlab layer={layer} isCompact={isCompact} />
         </Stack>

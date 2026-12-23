@@ -1,8 +1,13 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import type { ReactNode, Ref } from 'react'
 
-import type { BlockFaces, BlockSlab } from './block-face'
-import { type BlockFacePress, GallerySlab, StillFace } from './block-face-view'
+import type { BlockFace, BlockFaces, BlockSlab } from './block-face'
+import {
+  ArrivingSlab,
+  type BlockFacePress,
+  GallerySlab,
+  StillFace,
+} from './block-face-view'
 import type { BlockArrangement } from './block-pose'
 import type { BlockSettings } from './block-settings'
 
@@ -66,18 +71,17 @@ const TILT_CLASSES: Record<BlockSettings['tiltDeg'], string> = {
   28: '-rotate-x-28',
 }
 
-/** The face slot only the gallery shows (the fifth slab). */
-const GALLERY_ONLY_SLOT_INDEX = 4
-
 const PART_MOTION_CLASSES = 'transition-face'
 
+/** A face gives way to its slab while the server's page lands on the gallery. */
+const ARRIVING_GALLERY_HIDDEN = 'immersive:arriving-gallery:hidden'
+
 /**
- * What a driven Block adds to its shape: the gallery's slabs, how the parts
- * sit now, and how to reach the parts the frames are written to.
+ * What a driven Block adds to its shape: how the parts sit now, and how to
+ * reach the parts the frames are written to.
  */
 export interface BlockDrivenParts {
   arrangement: BlockArrangement
-  slabs: readonly BlockSlab[]
   setFaceElement: (slotIndex: number) => Ref<HTMLElement>
   setCapElement: (capIndex: number) => Ref<HTMLElement>
   onSlabHover: (slabIndex: number | undefined) => void
@@ -85,6 +89,54 @@ export interface BlockDrivenParts {
 
 /** A driven part holds the whole frame: the box's own depth goes. */
 const PLACED_PART_CLASSES = 'in-data-driven:translate-none'
+
+/**
+ * What a slot shows: its slab, a link, in the driven gallery; else its face
+ * (the fifth slot has none), which gives way to the slab's picture while the
+ * server's page lands on the gallery.
+ */
+function SlotContent({
+  face,
+  slab,
+  slotIndex,
+  faceClasses,
+  facePress,
+  gallery,
+}: {
+  face: BlockFace | undefined
+  slab: BlockSlab | undefined
+  slotIndex: number
+  faceClasses: string
+  facePress: BlockFacePress | undefined
+  /** Given while the driven Block lays out as the gallery. */
+  gallery:
+    | { onSlabHover: BlockDrivenParts['onSlabHover']; openLabel: string }
+    | undefined
+}) {
+  if (gallery !== undefined && slab !== undefined) {
+    return (
+      <GallerySlab
+        slab={slab}
+        slabIndex={slotIndex}
+        onSlabHover={gallery.onSlabHover}
+        openLabel={gallery.openLabel}
+      />
+    )
+  }
+  return (
+    <>
+      {face !== undefined && (
+        <StillFace
+          face={face}
+          faceIndex={slotIndex}
+          faceClasses={`${faceClasses} ${slab === undefined ? '' : ARRIVING_GALLERY_HIDDEN}`}
+          facePress={facePress}
+        />
+      )}
+      {slab !== undefined && <ArrivingSlab slab={slab} slabIndex={slotIndex} />}
+    </>
+  )
+}
 
 /** One slot of the Block: the turned wrapper the frames move, and what it holds. */
 function FaceSlot({
@@ -131,9 +183,12 @@ export function BlockShape({
   blockRef,
   facePress,
   driven,
+  slabs = [],
   openLabel = '',
 }: {
   faces: BlockFaces
+  /** The gallery's slabs: links once driven, pictures until then. */
+  slabs?: readonly BlockSlab[]
   size: BlockSettings['size']
   tiltDeg: BlockSettings['tiltDeg']
   blockRef?: Ref<HTMLElement>
@@ -151,55 +206,30 @@ export function BlockShape({
       data-block=""
       className={`relative ${sizeClasses.block} transform-3d ${TILT_CLASSES[tiltDeg]} rotate-y-20 transition-transform duration-(--duration-medium-max) ease-(--ease-move) data-dragging:transition-none`}
     >
-      {faces.map((face, faceIndex) => {
-        const slab = driven?.slabs[faceIndex]
-        return (
-          <FaceSlot
-            key={face.key}
-            slotIndex={faceIndex}
-            motionRef={driven?.setFaceElement(faceIndex)}
-            isDriven={isDriven}
-            sizeClasses={sizeClasses}
-          >
-            {(faceClasses) =>
-              isGallery && slab !== undefined ? (
-                <GallerySlab
-                  slab={slab}
-                  slabIndex={faceIndex}
-                  onSlabHover={driven.onSlabHover}
-                  openLabel={openLabel}
-                />
-              ) : (
-                <StillFace
-                  face={face}
-                  faceIndex={faceIndex}
-                  faceClasses={faceClasses}
-                  facePress={facePress}
-                />
-              )
-            }
-          </FaceSlot>
-        )
-      })}
-      {driven !== undefined && (
+      {[...faces, undefined].map((face, slotIndex) => (
         <FaceSlot
-          slotIndex={GALLERY_ONLY_SLOT_INDEX}
-          motionRef={driven.setFaceElement(GALLERY_ONLY_SLOT_INDEX)}
-          isDriven
+          key={face?.key ?? 'gallery-only'}
+          slotIndex={slotIndex}
+          motionRef={driven?.setFaceElement(slotIndex)}
+          isDriven={isDriven}
           sizeClasses={sizeClasses}
         >
-          {() =>
-            isGallery && driven.slabs[GALLERY_ONLY_SLOT_INDEX] !== undefined ? (
-              <GallerySlab
-                slab={driven.slabs[GALLERY_ONLY_SLOT_INDEX]}
-                slabIndex={GALLERY_ONLY_SLOT_INDEX}
-                onSlabHover={driven.onSlabHover}
-                openLabel={openLabel}
-              />
-            ) : null
-          }
+          {(faceClasses) => (
+            <SlotContent
+              face={face}
+              slab={slabs[slotIndex]}
+              slotIndex={slotIndex}
+              faceClasses={faceClasses}
+              facePress={facePress}
+              gallery={
+                isGallery
+                  ? { onSlabHover: driven.onSlabHover, openLabel }
+                  : undefined
+              }
+            />
+          )}
         </FaceSlot>
-      )}
+      ))}
       <Stack
         {...(driven !== undefined && { ref: driven.setCapElement(0) })}
         className={`absolute inset-x-0 ${sizeClasses.cap} transform-3d rotate-x-90 ${capMotion}`}

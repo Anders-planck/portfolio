@@ -200,6 +200,7 @@ export function Block({
             tiltDeg={settings.tiltDeg}
             blockRef={blockRef}
             openLabel={words.open}
+            slabs={slabs}
             facePress={
               isDriven && !isGallery
                 ? toFacePress({
@@ -217,7 +218,6 @@ export function Block({
               isDriven
                 ? {
                     arrangement,
-                    slabs,
                     setFaceElement,
                     setCapElement,
                     onSlabHover: hoverSlab,

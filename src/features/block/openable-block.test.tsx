@@ -45,11 +45,12 @@ test('open, the faces are inert and the layers show', () => {
   expect(screen.getByText('App').closest('[aria-hidden="true"]')).not.toBeNull()
 })
 
-test('a still Block never opens, and has no layers', () => {
+test('a still Block never opens: its layers wait hidden, out of assistive technology', () => {
   render(block(true, false))
 
   expect(isInert()).toBe(false)
-  expect(screen.queryByText('App')).toBeNull()
+  expect(isLayerShown()).toBe(false)
+  expect(screen.getByText('App').closest('[aria-hidden="true"]')).not.toBeNull()
 })
 
 test('a focused face hands the focus to the Block before turning inert', () => {

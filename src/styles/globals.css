@@ -115,6 +115,14 @@
   [data-scene]:not(:has([data-driven]))
   &
 );
+@custom-variant arriving-layers (
+  body:is(
+    :has(section[data-arrival~='layers'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='layers']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  &
+);
 @custom-variant arriving-beside (
   body:is(
     :has(section[data-arrival~='beside'][data-here]),
@@ -319,6 +327,13 @@
   transform: translateY(
     calc((var(--layer-index) - (var(--layer-count) - 1) / 2) * 4.9rem - 1.25rem)
   );
+}
+/* Where the drive puts a layer at the start of its chapter, still closed. */
+@utility layer-closed {
+  transform: translateY(
+      calc((var(--layer-index) - (var(--layer-count) - 1) / 2) * 3rem - 1.25rem)
+    )
+    translateZ(0rem);
 }
 @utility layer-still-compact {
   transform: translateY(

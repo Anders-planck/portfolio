@@ -7,10 +7,18 @@ const LAYER_CLASSES =
   'absolute inset-0 items-center justify-center perspective-distant transition-opacity duration-(--duration-medium) ease-(--ease-move)'
 
 /**
+ * While the server's page lands on the layers, until the drive has the Block
+ * (`arriving-layers`), they show in place of the faces.
+ */
+const ARRIVING_LAYERS_FACES = 'immersive:arriving-layers:opacity-0'
+const ARRIVING_LAYERS_SHOWN = 'immersive:arriving-layers:opacity-100'
+
+/**
  * A project page's Block and the layers it opens into, in the same box
  * (mockup ProgettoView): one fades out as the other fades in. The still
  * picture of the linear layout shows the Block alone: its layers stand in
- * the architecture chapter there.
+ * the architecture chapter there. The drive opens the Block; before it, the
+ * server's page shows the layers where it lands on them.
  */
 export function OpenableBlock({
   layers,
@@ -50,18 +58,16 @@ export function OpenableBlock({
       <Stack
         ref={facesRef}
         {...(isShowingLayers && { inert: true })}
-        className={`${LAYER_CLASSES} ${isShowingLayers ? 'opacity-0' : ''}`}
+        className={`${LAYER_CLASSES} ${isShowingLayers ? 'opacity-0' : ARRIVING_LAYERS_FACES}`}
       >
         {children}
       </Stack>
-      {driven !== undefined && (
-        <Stack
-          aria-hidden="true"
-          className={`${LAYER_CLASSES} ${isShowingLayers ? '' : 'pointer-events-none opacity-0'}`}
-        >
-          <LayerStack layers={layers} {...driven} />
-        </Stack>
-      )}
+      <Stack
+        aria-hidden="true"
+        className={`${LAYER_CLASSES} ${isShowingLayers ? '' : `pointer-events-none opacity-0 ${ARRIVING_LAYERS_SHOWN}`}`}
+      >
+        <LayerStack layers={layers} {...driven} />
+      </Stack>
     </Stack>
   )
 }

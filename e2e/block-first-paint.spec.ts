@@ -193,7 +193,7 @@ for (const path of [
   '/#lavori',
   ...PROJECT_SLUGS.map((slug) => `/lavori/${slug}#architettura`),
 ]) {
-  test.fixme(`${path}: the first paint already shows the chapter's arrangement`, async ({
+  test(`${path}: the first paint already shows the chapter's arrangement`, async ({
     page,
   }) => {
     await openChapterLink(page, path, { width: 1280, height: 720 })
@@ -215,9 +215,42 @@ for (const path of [
   })
 }
 
+/** The Stage's links (name and address) and headings, as assistive technology has them. */
+async function readStageOutline(page: Page) {
+  const stage = page.locator('[data-stage]')
+  const links = await stage
+    .getByRole('link')
+    .evaluateAll((elements) =>
+      elements.map(
+        (element) =>
+          `${element.textContent} ${element.getAttribute('href') ?? ''}`,
+      ),
+    )
+  const headings = await stage.getByRole('heading').allTextContents()
+  return { links, headings }
+}
+
+// What the server's page adds for these arrivals is a picture only.
+for (const path of ['/#lavori', '/lavori/sdk#architettura']) {
+  test(`${path}: no link or heading of the Stage is there twice, before or after the scripts`, async ({
+    page,
+  }) => {
+    await openChapterLink(page, path, { width: 1280, height: 720 })
+    const before = await readStageOutline(page)
+    await expect(page.locator(DRIVEN)).toBeAttached()
+    await page.waitForTimeout(SETTLE_MS)
+    const after = await readStageOutline(page)
+    for (const outline of [before, after]) {
+      expect(new Set(outline.links).size).toBe(outline.links.length)
+      expect(new Set(outline.headings).size).toBe(outline.headings.length)
+    }
+    expect(after.headings).toEqual(before.headings)
+  })
+}
+
 // Within a chapter the drive has already taken the Block apart: so has the
 // first paint.
-test.fixme('a reload within "discipline": the first paint already shows the faces apart', async ({
+test('a reload within "discipline": the first paint already shows the faces apart', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -434,26 +467,28 @@ async function recordStyle(page: Page, selector: string, property: string) {
   )
 }
 
-/** The distinct values painted, the server's and then the drive's. */
+/** The distinct values painted, the server's and then the drive's if it differs. */
 async function readPainted(page: Page) {
   await expect(page.locator(DRIVEN)).toBeAttached()
   await page.waitForTimeout(SETTLE_MS)
   return page.evaluate(() => window.blockFrames)
 }
 
-// Within a chapter the drive's first turn differs from the server's (its
-// chapter's start): it goes there at once.
-test('a reload within a chapter turns the Block at once', async ({ page }) => {
+// Within a chapter the Block has turned on from the chapter's start: the
+// server's page already shows it there, so nothing turns as the drive starts.
+test('a reload within a chapter paints the Block already turned', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
   await readChapter(page, 'ai')
   await recordStyle(page, BLOCK, 'transform')
   await delayScripts(page)
   await page.reload()
-  expect(await readPainted(page)).toHaveLength(2)
+  expect(await readPainted(page)).toHaveLength(1)
 })
 
-test('the layers of a chapter link appear at once, without a fade', async ({
+test('the layers of a chapter link are there from the first paint', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -461,7 +496,7 @@ test('the layers of a chapter link appear at once, without a fade', async ({
   await recordStyle(page, '.group > :first-child', 'opacity')
   await delayScripts(page)
   await page.goto('/lavori/sdk#architettura')
-  expect(await readPainted(page)).toEqual(['1', '0'])
+  expect(await readPainted(page)).toEqual(['0'])
 })
 
 test('the language button does not move as the page comes alive', async ({

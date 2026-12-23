@@ -1,4 +1,4 @@
-import type { BlockFaces } from './block-face'
+import type { BlockFaces, BlockSlab } from './block-face'
 
 export const TEST_FACES: BlockFaces = [
   { key: 'north', label: 'Nord', detail: 'n', colorToken: 'surface' },
@@ -17,3 +17,22 @@ export async function waitForFrames(): Promise<void> {
     })
   })
 }
+
+export const TEST_SLABS: readonly BlockSlab[] = [
+  {
+    key: 'atlas',
+    href: '/lavori/atlas',
+    title: 'Atlas',
+    line: 'Mappe',
+    year: 2021,
+    colorToken: 'blue',
+  },
+  {
+    key: 'borea',
+    href: '/lavori/borea',
+    title: 'Borea',
+    line: 'Vento',
+    year: 2022,
+    colorToken: 'accent',
+  },
+]

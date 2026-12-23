@@ -1,6 +1,7 @@
 import { ScriptOnce } from '@tanstack/react-router'
 
 import { ARRIVAL_END_ID } from './stage-arrival-link'
+import { STAGE_PROGRESS_PROPERTY } from './to-css-following-share'
 
 /**
  * Where TanStack's scroll restoration keeps each history entry's position (the
@@ -13,7 +14,8 @@ const SCROLL_STORAGE_KEY = 'tsr-scroll-restoration-v1_3'
  * Goes where the page is going to be, the saved position after a reload or
  * Back and else the anchor, then marks that chapter (`data-here`): the last
  * whose top the viewport has reached, a few pixels short included, as sections
- * are laid out in whole pixels.
+ * are laid out in whole pixels. Writes the Stage's progress there, as
+ * `toStageProgress` reads it, for the frame `opening-frame-style.tsx` draws.
  */
 const LAND = `(function(){
 var saved;
@@ -25,7 +27,10 @@ else if(location.hash){var anchor=document.getElementById(decodeURIComponent(loc
 }catch(error){}
 var here;
 document.querySelectorAll('section[data-arrival]').forEach(function(section){if(section.getBoundingClientRect().top<=4)here=section});
-if(here)here.setAttribute('data-here','')})()`
+if(here)here.setAttribute('data-here','');
+var stage=document.querySelector('[data-stage]');
+if(stage){var box=stage.getBoundingClientRect(),travel=box.height-innerHeight;
+stage.style.setProperty('${STAGE_PROGRESS_PROPERTY}',String(travel>0?Math.min(1,Math.max(0,-box.top/travel)):0))}})()`
 
 /**
  * Runs as the page is parsed, before the first paint: the server cannot know

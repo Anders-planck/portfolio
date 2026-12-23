@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
-import { TEST_FACES } from './block.fixture'
+import { TEST_FACES, TEST_SLABS } from './block.fixture'
 import { BlockShape } from './block-shape'
 
 afterEach(cleanup)
@@ -62,4 +62,31 @@ test('the face opposite the front one is no tab stop, but the arrows still reach
   expect(
     screen.getAllByRole('button').map((face) => face.getAttribute('tabindex')),
   ).toEqual([null, null, '-1', null])
+})
+
+test('a still Block has the five face slots and two caps of a driven one', () => {
+  const blockRef = createRef<HTMLElement>()
+  render(
+    <BlockShape
+      faces={TEST_FACES}
+      size="medium"
+      tiltDeg={14}
+      blockRef={blockRef}
+    />,
+  )
+  expect(blockRef.current?.children).toHaveLength(7)
+})
+
+test('a still Block holds the gallery slabs as pictures, without links', () => {
+  render(
+    <BlockShape
+      faces={TEST_FACES}
+      size="medium"
+      tiltDeg={14}
+      slabs={TEST_SLABS}
+    />,
+  )
+  const slab = screen.getByText('Borea').closest('[aria-hidden="true"]')
+  expect(slab).not.toBeNull()
+  expect(screen.queryAllByRole('link', { hidden: true })).toHaveLength(0)
 })

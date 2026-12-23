@@ -21,6 +21,13 @@ import { useStageScene } from './use-stage-scene'
 /** The viewport the last chapter keeps after its range, so it can end. */
 const TRAILING_VIEWPORTS = 1
 
+/**
+ * The Stage's own mark, where `arrival-script.tsx` writes its progress to the
+ * `style` before React hydrates it. Spread, as `Stack` passes the warning's
+ * switch on but does not type it.
+ */
+const STAGE_MARK = { 'data-stage': '', suppressHydrationWarning: true }
+
 /** Under 1024px (mobile boards): where the Block goes, and the spacing. */
 const PHONE_BLOCK_CLASSES = {
   first: { scene: '', gap: '', isBlockBare: false },
@@ -144,7 +151,7 @@ export function Stage({
   return (
     <Stack
       ref={stageRef}
-      data-stage=""
+      {...STAGE_MARK}
       {...(isPage && { 'data-cursor-page': true })}
       className="immersive:-mt-header immersive:relative immersive:isolate"
     >
