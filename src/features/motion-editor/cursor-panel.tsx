@@ -1,5 +1,5 @@
 import { Center } from '@astryxdesign/core/Center'
-import { HStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 
@@ -69,7 +69,12 @@ export function CursorPanel({ motion, limits, edit }: MotionSectionProps) {
           editCursor({ isEnabled })
         }}
       />
-      <CursorDrawing motion={motion} />
+      <VStack gap={1.5}>
+        <CursorDrawing motion={motion} />
+        <Text type="body" size="xsm" color="secondary" as="p">
+          {COPY.cursorHint}
+        </Text>
+      </VStack>
       <Knob
         label={COPY.ringInertia}
         description={COPY.ringInertiaHint}

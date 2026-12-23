@@ -41,7 +41,9 @@ function FaceColor({ face }: { face: PreviewFace }) {
           title={
             face.project === undefined
               ? COPY.faceColorFixed
-              : COPY.faceColorFromProject
+              : COPY.faceColorFromProject(
+                  COPY.colorNames[face.project.colorToken],
+                )
           }
           description={
             <Text type="body" size="xsm" color="secondary" display="block">
@@ -51,6 +53,9 @@ function FaceColor({ face }: { face: PreviewFace }) {
           end={<Button label={COPY.changeInTheme} size="sm" href="/cms/tema" />}
         />
       </CmsList>
+      <Text type="body" size="xsm" color="secondary" as="p">
+        {COPY.colorsNote}
+      </Text>
     </VStack>
   )
 }

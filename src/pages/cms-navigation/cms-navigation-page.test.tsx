@@ -95,7 +95,7 @@ test('choosing another language asks for the draft of that language', () => {
 
   fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
 
-  expect(screen.getByText('Welcome')).toBeDefined()
+  expect(screen.getByText(/^Welcome ·/)).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: /^Home/ }))
   expect(screen.getByLabelText<HTMLInputElement>('Titolo').value).toBe(
     'Welcome',

@@ -92,7 +92,13 @@ test('a face shows the colour of its project, which is set in Tema', () => {
   renderEditor()
   const panel = openRow(/Backend/)
 
-  expect(panel.getByText('Dal progetto')).toBeDefined()
+  // The colour by name too, and why it cannot be chosen here.
+  expect(panel.getByText(/^Dal progetto · /)).toBeDefined()
+  expect(
+    panel.getByText(
+      'I colori sono del progetto e del tema: se cambi tema, il blocco lo segue.',
+    ),
+  ).toBeDefined()
   expect(
     panel.getByRole('link', { name: 'Cambia in Tema' }).getAttribute('href'),
   ).toBe('/cms/tema')
@@ -156,6 +162,9 @@ test('drag and mouse follow can be turned off', () => {
   const { onEdit } = renderEditor()
   const panel = openRow(/Interazione/)
 
+  expect(
+    panel.getByText('Solo con un mouse vero, e mai con «riduci movimento»'),
+  ).toBeDefined()
   fireEvent.click(panel.getByRole('switch', { name: 'Trascina per girare' }))
   expect(onEdit).toHaveBeenLastCalledWith({
     fields: { drag: { ...SCENE_FIELDS.drag, isEnabled: false } },

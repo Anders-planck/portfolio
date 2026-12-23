@@ -198,3 +198,10 @@ test('a cursor label typed for the notes goes into the motion', () => {
     cursorLabels: { ...MOTION.cursorLabels, note: 'Guarda' },
   })
 })
+
+test('the cursor panel says in words what the drawing shows', () => {
+  renderEditor()
+  openRow('Cursore')
+
+  expect(screen.getByText('Punto di 6px + anello che lo insegue')).toBeDefined()
+})

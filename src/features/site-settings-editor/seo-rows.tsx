@@ -65,7 +65,8 @@ export function SeoRows({
               }
               description={
                 <Text type="supporting" color="secondary">
-                  {toSeoTitle(seo[page].title, builtIn[page].title)}
+                  {toSeoTitle(seo[page].title, builtIn[page].title)} ·{' '}
+                  {COPY.seoRowImage(seo[page].ogMediaId !== null)}
                 </Text>
               }
               endContent={

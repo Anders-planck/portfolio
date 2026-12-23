@@ -38,6 +38,7 @@ function renderEditor(
   props: {
     imageChoices?: ImageChoices
     renderAssistant?: () => null
+    initialContent?: typeof SITE_SETTINGS_CONTENT
   } = {},
 ) {
   const onEdit = vi.fn()
@@ -227,5 +228,37 @@ test('with none written the preview shows the description the page uses', () => 
     screen.getByText(
       'Senza descrizione Google sceglie una frase dalla pagina.',
     ),
+  ).toBeDefined()
+})
+
+test('the CV switch is described by what the button does', () => {
+  renderEditor()
+
+  const described = screen
+    .getByRole('switch', { name: 'Mostra il bottone a destra' })
+    .getAttribute('aria-describedby')
+    ?.split(' ')
+    .map((id) => document.getElementById(id)?.textContent)
+
+  expect(described).toContain('Porta al CV indicato in Profilo.')
+})
+
+test('each SEO row says whether the page has an image', () => {
+  renderEditor({
+    initialContent: {
+      ...SITE_SETTINGS_CONTENT,
+      seo: {
+        ...SITE_SETTINGS_CONTENT.seo,
+        home: { title: '', description: '', ogMediaId: 'media-1' },
+        projects: { title: '', description: '', ogMediaId: null },
+      },
+    },
+  })
+
+  expect(
+    screen.getByRole('button', { name: /^Home .*con immagine/ }),
+  ).toBeDefined()
+  expect(
+    screen.getByRole('button', { name: /^Lavori .*senza immagine/ }),
   ).toBeDefined()
 })

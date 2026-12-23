@@ -211,6 +211,8 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   seoTitle: 'Titolo',
   seoDescription: 'Descrizione',
   seoImage: 'Immagine',
+  seoRowImage: (hasImage: boolean) =>
+    hasImage ? 'con immagine' : 'senza immagine',
   seoImageHint: 'Si sceglie tra le immagini in Media.',
   seoImagePlaceholder: 'Nessuna immagine',
   seoImageEmpty: 'Nessuna immagine in Media.',

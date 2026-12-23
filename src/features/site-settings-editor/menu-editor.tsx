@@ -4,7 +4,7 @@ import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { VStack } from '@astryxdesign/core/VStack'
-import { type DragEvent, type ReactNode, useState } from 'react'
+import { type DragEvent, type ReactNode, useId, useState } from 'react'
 
 import type {
   SiteLabels,
@@ -163,6 +163,7 @@ export function MenuEditor({
   onCvButtonChange: (isVisible: boolean) => void
 }) {
   const [dragged, setDragged] = useState<string | null>(null)
+  const hintId = useId()
   return (
     <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>
@@ -213,12 +214,13 @@ export function MenuEditor({
           <Switch
             label={COPY.cvButton}
             isLabelHidden
+            aria-describedby={hintId}
             value={isCvButtonVisible}
             onChange={onCvButtonChange}
           />
         </MenuLine>
       </CmsList>
-      <Text type="body" size="xsm" color="secondary" as="p">
+      <Text type="body" size="xsm" color="secondary" as="p" id={hintId}>
         {COPY.cvButtonHint}
       </Text>
     </VStack>
