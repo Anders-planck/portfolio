@@ -163,9 +163,8 @@ test('the hero says its title and copy come from the Profile', () => {
   renderEditor()
   openChapter('Hero')
 
+  expect(screen.getByText('Titolo e testo vengono dal Profilo.')).toBeDefined()
   expect(
-    screen.getByText(
-      'Titolo e testo arrivano dal Profilo (hero della home): si modificano lì.',
-    ),
-  ).toBeDefined()
+    screen.getByRole('link', { name: 'Modificali lì' }).getAttribute('href'),
+  ).toBe('/cms/profilo')
 })

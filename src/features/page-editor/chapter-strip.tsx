@@ -1,5 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
@@ -48,18 +48,33 @@ export function ChapterStrip({
             }}
             // The figure is data: the block is as wide as its share.
             style={{ flexGrow: share }}
-            className={`h-auto min-h-12 min-w-11 basis-0 justify-start rounded-sm border border-border px-2 py-1.25 text-left ${toChapterToneClasses(chapterIndex)}`}
+            className={`h-auto min-h-12 min-w-11 basis-0 justify-start rounded-sm border border-(--color-text-primary)/8 px-2 py-1.25 text-left ${toChapterToneClasses(chapterIndex)}`}
           >
-            <VStack align="start">
+            {/* One block of two lines at the boards' line height. */}
+            <Text
+              display="block"
+              type="body"
+              size="xsm"
+              color="inherit"
+              weight="semibold"
+              className="leading-[1.35]"
+            >
               {!isPhone && (
-                <Text type="supporting" color="inherit" weight="semibold">
+                <>
                   {name}
-                </Text>
+                  <br />
+                </>
               )}
-              <Text type="supporting" color="inherit" weight="medium">
+              <Text
+                type="body"
+                size="xsm"
+                color="inherit"
+                weight="medium"
+                className="leading-[1.35]"
+              >
                 {percent}
               </Text>
-            </VStack>
+            </Text>
           </Button>
         )
       })}

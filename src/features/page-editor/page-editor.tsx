@@ -14,10 +14,10 @@ import {
 } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
-import { ChapterEditor, type ChapterLimits } from './chapter-editor'
-import { ChapterPanel } from './chapter-panel'
+import type { ChapterLimits } from './chapter-editor'
 import { ChapterRows } from './chapter-rows'
 import { ChapterStrip } from './chapter-strip'
+import { OpenChapterPanel } from './open-chapter-panel'
 import { toMovedItems } from './to-moved-items'
 import { toScrollRangePercents } from './to-scroll-range-percents'
 
@@ -103,20 +103,6 @@ export function PageEditor({
     return <CmsEmpty title={PAGES_COPY.empty} />
   }
 
-  const position = rows.findIndex(({ chapter }) => chapter.key === openKey)
-  const open = rows[position]
-  const toStep = (step: number) => {
-    const row = rows[(position + step + rows.length) % rows.length]
-    return rows.length > 1 && row !== undefined
-      ? {
-          name: row.name,
-          open: () => {
-            setOpenKey(row.chapter.key)
-          },
-        }
-      : undefined
-  }
-
   return (
     <>
       <ChapterStrip
@@ -137,54 +123,35 @@ export function PageEditor({
       <VisuallyHidden as="p">
         <span role="status">{movedAnnouncement}</span>
       </VisuallyHidden>
-      {open !== undefined && (
-        <ChapterPanel
-          chapterKey={open.chapter.key}
-          title={open.name}
-          description={PAGES_COPY.panelDescription(open.number)}
-          previous={toStep(-1)}
-          next={toStep(1)}
-          onClose={() => {
-            setOpenKey(null)
+      {openKey !== null && (
+        <OpenChapterPanel
+          rows={rows}
+          openKey={openKey}
+          scrollRanges={scrollRanges}
+          limits={limits}
+          onOpen={setOpenKey}
+          onChapterChange={(key, edit) => {
+            editChapters(
+              chapters.map((current) =>
+                current.key === key ? { ...current, ...edit } : current,
+              ),
+            )
           }}
-        >
-          <ChapterEditor
-            key={open.chapter.key}
-            heading={PAGES_COPY.chapterHeading(open.number, open.copy.eyebrow)}
-            chapter={open.chapter}
-            copy={open.copy}
-            scrollRange={open.range}
-            limits={limits}
-            canMoveUp={position > 0}
-            canMoveDown={position < rows.length - 1}
-            onChapterChange={(edit) => {
-              editChapters(
-                chapters.map((current) =>
-                  current.key === open.chapter.key
-                    ? { ...current, ...edit }
-                    : current,
+          onCopyChange={editCopy}
+          onMove={(position, step, eyebrow) => {
+            editChapters(toMovedItems(chapters, position, step))
+            setMovedAnnouncement(
+              PAGES_COPY.moved(
+                PAGES_COPY.chapterHeading(
+                  toChapterNumber(position + step),
+                  eyebrow,
                 ),
-              )
-            }}
-            onCopyChange={(edit) => {
-              editCopy(open.chapter.key, edit)
-            }}
-            onMove={(step) => {
-              const moved = position + step
-              editChapters(toMovedItems(chapters, position, step))
-              setMovedAnnouncement(
-                PAGES_COPY.moved(
-                  PAGES_COPY.chapterHeading(
-                    toChapterNumber(moved),
-                    open.copy.eyebrow,
-                  ),
-                  String(moved + 1),
-                  String(chapters.length),
-                ),
-              )
-            }}
-          />
-        </ChapterPanel>
+                String(position + step + 1),
+                String(chapters.length),
+              ),
+            )
+          }}
+        />
       )}
     </>
   )

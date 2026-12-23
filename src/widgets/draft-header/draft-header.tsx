@@ -4,7 +4,6 @@ import {
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
 import { HStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
@@ -57,6 +56,7 @@ export function DraftHeader({
   const publish = (
     <Button
       variant="primary"
+      className="min-w-fit"
       label={CMS_MESSAGES.publish.action}
       isDisabled={!isEverythingSaved || revision === null}
       clickAction={async () => {
@@ -70,14 +70,13 @@ export function DraftHeader({
     <CmsPageHeader
       title={title}
       description={
-        <HStack wrap="wrap" align="center" className="gap-x-1">
-          <Text type="body" size="sm" color="inherit">
-            {description} ·
-          </Text>
-          <HStack className="*:gap-1.25 **:text-sm **:text-secondary">
+        // One line of text with the save state in it, as the boards write it.
+        <>
+          {description} ·{' '}
+          <HStack className="inline-flex align-[-3px] *:gap-1.25 **:text-(length:--font-size-sm) **:leading-[1.4] **:text-secondary [&_svg]:size-3.75">
             <SaveStatus saveState={saveState} onRetry={onRetry} />
           </HStack>
-        </HStack>
+        </>
       }
       actions={
         <>
@@ -89,7 +88,7 @@ export function DraftHeader({
               size="lg"
               // On phones the header's actions share the row: the codes keep
               // their own width.
-              className="flex-auto!"
+              className="flex-none!"
               onChange={(value) => {
                 if (isLocale(value)) {
                   locale.onChange(value)

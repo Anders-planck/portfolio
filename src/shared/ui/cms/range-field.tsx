@@ -28,30 +28,33 @@ export function RangeField({
   onChange: (value: number) => void
 }) {
   return (
-    <VStack gap={1}>
+    <VStack gap={1.5}>
       <HStack justify="between" align="start">
-        <Text weight="semibold" aria-hidden>
+        <Text size="sm" weight="semibold" aria-hidden>
           {label}
         </Text>
         <Text type="code" weight="semibold">
           {format(value)}
         </Text>
       </HStack>
-      <Slider
-        label={label}
-        isLabelHidden
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        valueDisplay="none"
-        formatValue={format}
-        onChange={(next: number) => {
-          onChange(next)
-        }}
-      />
+      {/* 44px to a finger, in the 24px the boards give the track. */}
+      <VStack className="pointer-coarse:[&_.astryx-slider-control]:-my-2.5 pointer-coarse:[&_.astryx-slider-control]:h-11">
+        <Slider
+          label={label}
+          isLabelHidden
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          valueDisplay="none"
+          formatValue={format}
+          onChange={(next: number) => {
+            onChange(next)
+          }}
+        />
+      </VStack>
       {description !== undefined && (
-        <Text type="supporting" as="p">
+        <Text type="body" size="xsm" color="secondary" as="p">
           {description}
         </Text>
       )}

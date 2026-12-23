@@ -127,3 +127,13 @@ export const BOARD_PROFILE_DRAFT = {
   fields: {},
   content: { titleLine1: 'Software', titleLine2: 'Engineer.' },
 }
+
+/**
+ * The boards' phone fields are 40px; under a finger ours are 44px, as every
+ * control is (the theme's touch rule). A select is a field too.
+ */
+export async function writeTouchFields(mockup: Page) {
+  await mockup.addStyleTag({
+    content: '.ph input.in, .ph select.in { min-height: 44px }',
+  })
+}

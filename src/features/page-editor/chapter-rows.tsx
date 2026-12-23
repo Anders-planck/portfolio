@@ -40,7 +40,7 @@ export function ChapterRows({
           key={chapter.key}
           lead={
             <Center
-              className={`size-10 rounded-md border border-border ${toChapterToneClasses(chapterIndex)}`}
+              className={`size-10 rounded-md border border-(--color-text-primary)/10 ${toChapterToneClasses(chapterIndex)}`}
             >
               <Text type="body" size="xsm" weight="semibold" color="inherit">
                 {number}
@@ -50,7 +50,7 @@ export function ChapterRows({
           title={name}
           description={chapter.source === 'profile' ? heroTitle : copy.title}
           meta={
-            <Text type="supporting" color="secondary">
+            <Text type="body" size="xsm" color="secondary">
               {chapter.source === 'page'
                 ? PAGES_COPY.pageRowSource
                 : toSourceLabel(chapter.source, slabCount)}

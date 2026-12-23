@@ -1,9 +1,8 @@
 import { Button } from '@astryxdesign/core/Button'
-import { FormLayout } from '@astryxdesign/core/FormLayout'
+import { Grid } from '@astryxdesign/core/Grid'
 import { Selector } from '@astryxdesign/core/Selector'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
-import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
@@ -14,8 +13,8 @@ import type {
   ChapterSource,
 } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
+import { CmsNotice, CmsNoticeLink } from '../../shared/ui/cms/cms-notice'
 import { RangeField } from '../../shared/ui/cms/range-field'
-import { FieldHint } from '../../shared/ui/field-hint'
 import { CtaListEditor } from './cta-list-editor'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 
@@ -59,7 +58,7 @@ function ChapterCopyFields({
 }) {
   return (
     <>
-      <FormLayout direction="horizontal">
+      <Grid columns={2} gap={3}>
         <TextInput
           label={PAGES_COPY.fields.eyebrow}
           value={copy.eyebrow}
@@ -67,21 +66,26 @@ function ChapterCopyFields({
             onCopyChange({ eyebrow })
           }}
         />
-        <FieldHint hint={PAGES_COPY.fields.indexLabelHint}>
-          {(hintId) => (
-            <TextInput
-              label={PAGES_COPY.fields.indexLabel}
-              aria-describedby={hintId}
-              value={copy.indexLabel ?? ''}
-              onChange={(indexLabel) => {
-                onCopyChange({ indexLabel })
-              }}
-            />
-          )}
-        </FieldHint>
-      </FormLayout>
+        <TextInput
+          label={PAGES_COPY.fields.indexLabel}
+          description={PAGES_COPY.fields.indexLabelHint}
+          value={copy.indexLabel ?? ''}
+          onChange={(indexLabel) => {
+            onCopyChange({ indexLabel })
+          }}
+        />
+      </Grid>
       {source === 'profile' ? (
-        <Text type="supporting">{PAGES_COPY.profileSourceNote}</Text>
+        <CmsNotice
+          tone="info"
+          isTopAligned
+          lead={PAGES_COPY.profileSource.lead}
+        >
+          <CmsNoticeLink href="/cms/profilo">
+            {PAGES_COPY.profileSource.link}
+          </CmsNoticeLink>
+          .
+        </CmsNotice>
       ) : (
         <>
           {/* A line break in the title is a line break on the page. */}
@@ -223,6 +227,8 @@ export function ChapterEditor({
     <>
       <MoveButtons {...{ heading, canMoveUp, canMoveDown, onMove }} />
       <Switch
+        // The boards' row is as tall as the switch; a finger still gets 44px.
+        className="min-h-6 py-0"
         label={PAGES_COPY.fields.isVisible}
         labelPosition="start"
         labelSpacing="spread"

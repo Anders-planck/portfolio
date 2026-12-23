@@ -53,6 +53,8 @@ export function useHomePreviewLink({
 
   const button = (
     <Button
+      // Beside others it wraps to a new row instead of cutting its name.
+      className="min-w-fit"
       label={label}
       isDisabled={isDisabled}
       clickAction={async () => {

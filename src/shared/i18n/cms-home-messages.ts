@@ -36,8 +36,10 @@ export const CMS_HOME_MESSAGES = {
       isVisible: 'Visibile',
       source: 'Contenuto da',
     },
-    profileSourceNote:
-      'Titolo e testo arrivano dal Profilo (hero della home): si modificano lì.',
+    profileSource: {
+      lead: 'Titolo e testo vengono dal Profilo.',
+      link: 'Modificali lì',
+    },
     sources: {
       profile: 'Profilo · hero',
       faces: 'Scena 3D · facce',

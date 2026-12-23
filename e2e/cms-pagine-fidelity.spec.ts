@@ -6,6 +6,7 @@ import {
   BOARD_PAGE_DRAFT,
   BOARD_PROFILE_DRAFT,
   stubSiteBoard,
+  writeTouchFields,
 } from './sito-boards'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 
@@ -31,11 +32,31 @@ async function openChapter(page: Page, name: string) {
   await page.mouse.move(0, 0)
 }
 
+/**
+ * The board draws the scroll weight on its own scale; ours is the backend's,
+ * 1 to 100 (`SCROLL_SHARE_LIMITS`).
+ */
+async function writeScrollWeight(mockup: Page) {
+  await mockup.locator('input[type=range]').evaluateAll((ranges) => {
+    for (const range of ranges as HTMLInputElement[]) {
+      const weight = range.closest('label')?.querySelector('.mono')?.textContent
+      range.min = '1'
+      range.max = '100'
+      range.value = weight ?? ''
+    }
+  })
+}
+
 test('Pagine, with Lavori open', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'Pagine')
   await openChapter(ownerPage, 'Lavori')
 
-  await expectToOverlayCmsBoard({ page: ownerPage, browser, board: 'Pagine' })
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'Pagine',
+    prepare: writeScrollWeight,
+  })
 })
 
 test('Pagine, with the panel closed', async ({ ownerPage, browser }) => {
@@ -46,6 +67,7 @@ test('Pagine, with the panel closed', async ({ ownerPage, browser }) => {
     browser,
     board: 'Pagine',
     label: 'Pagine-chiuso',
+    // eslint-disable-next-line id-length
     state: { i: -1 },
   })
 })
@@ -60,5 +82,13 @@ test('TPagineD', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'TPagineD')
   await openChapter(ownerPage, 'Lavori')
 
-  await expectToOverlayCmsBoard({ page: ownerPage, browser, board: 'TPagineD' })
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'TPagineD',
+    prepare: async (mockup) => {
+      await writeScrollWeight(mockup)
+      await writeTouchFields(mockup)
+    },
+  })
 })
