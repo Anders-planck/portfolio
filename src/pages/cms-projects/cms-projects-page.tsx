@@ -1,162 +1,171 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import { EmptyState } from '@astryxdesign/core/EmptyState'
-import { Heading } from '@astryxdesign/core/Heading'
+import { Link } from '@astryxdesign/core/Link'
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { useMutation } from 'convex/react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
-import { api } from '../../../convex/_generated/api'
-import { projectRowsQueryOptions } from '../../entities/project/project-draft'
+import {
+  type ProjectRow,
+  projectRowsQueryOptions,
+} from '../../entities/project/project-draft'
 import {
   findChoice,
   PROJECT_KINDS,
 } from '../../entities/project/project-options'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import { usePublishSelection } from '../../entities/release/use-publish-selection'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsEmpty, CmsLoading } from '../../shared/ui/cms/cms-states'
+import { ProjectPanel } from './project-panel'
+import { toRowTitle } from './project-row-facts'
 import {
   filterRowsByKind,
   type KindFilter,
   toKindsOfRows,
 } from './project-rows'
-import { ProjectsTable } from './projects-table'
-import { PublishProjectsButton } from './publish-projects-button'
+import { ProjectsList, toOrderMark } from './projects-list'
+import {
+  LeftOutProjects,
+  PublishProjectsButton,
+} from './publish-projects-button'
+import { RemoveProjectDialog } from './remove-project-dialog'
+import { useCreateProject } from './use-create-project'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
-/** `/cms/progetti`: every project with where it stands, and "Nuovo progetto". */
+/**
+ * `/cms/progetti`: every project as a row with where it stands, one open in
+ * the panel, "Nuovo progetto" and the publish of what changed.
+ */
 export function CmsProjectsPage() {
   const rows = useQuery(projectRowsQueryOptions())
-  const [filter, setFilter] = useState<KindFilter>('all')
+  const { publishState, publishSelection } = usePublishSelection()
+  const { createAndOpen, problem } = useCreateProject()
 
   return (
-    <VStack gap={6}>
-      <HStack gap={4} align="center" justify="between" wrap="wrap">
-        <VStack gap={2}>
-          <Heading level={1}>{LIST_COPY.title}</Heading>
-          <Text type="body" as="p">
-            {LIST_COPY.description}
-          </Text>
-        </VStack>
-        <CreateProjectButton />
-      </HStack>
-      {rows.isPending && (
-        <Text type="body" role="status">
-          {LIST_COPY.loading}
-        </Text>
+    <>
+      <CmsPageHeader
+        title={LIST_COPY.title}
+        description={LIST_COPY.description}
+        actions={
+          <>
+            {/* On a phone two labels this long take a line each. */}
+            {rows.data !== undefined && (
+              <HStack className="min-w-fit *:flex-1">
+                <PublishProjectsButton
+                  rows={rows.data}
+                  publishSelection={publishSelection}
+                />
+              </HStack>
+            )}
+            <HStack className="min-w-fit *:flex-1">
+              <Button
+                variant="primary"
+                icon={<CmsIcon name="plus" />}
+                label={LIST_COPY.create}
+                clickAction={createAndOpen}
+              />
+            </HStack>
+          </>
+        }
+      />
+      {problem !== null && <CmsNotice tone="err">{problem}</CmsNotice>}
+      <PublishOutcomeBanner publishState={publishState} />
+      {rows.isPending && <CmsLoading />}
+      {rows.isError && <CmsNotice tone="err">{LIST_COPY.errorTitle}</CmsNotice>}
+      {rows.data?.length === 0 && <CmsEmpty title={LIST_COPY.emptyTitle} />}
+      {rows.data !== undefined && rows.data.length > 0 && (
+        <FilteredProjects rows={rows.data} />
       )}
-      {rows.isError && <Banner status="error" title={LIST_COPY.errorTitle} />}
-      {rows.isSuccess && rows.data.length === 0 && (
-        <EmptyState title={LIST_COPY.emptyTitle} headingLevel={2} />
-      )}
-      {rows.isSuccess && rows.data.length > 0 && (
-        <VStack gap={4}>
-          <HStack gap={4} align="start" justify="between" wrap="wrap">
-            <KindFilterControl
-              kinds={toKindsOfRows(rows.data, PROJECT_KINDS)}
-              filter={filter}
-              onFilterChange={setFilter}
-            />
-            <PublishProjectsButton rows={rows.data} />
-          </HStack>
-          <ProjectsTable
-            rows={filterRowsByKind(rows.data, filter)}
-            allRows={rows.data}
-          />
-          <Text type="supporting" color="secondary">
-            {LIST_COPY.homeNote}
-          </Text>
-        </VStack>
-      )}
-    </VStack>
+    </>
   )
 }
 
-function KindFilterControl({
-  kinds,
-  filter,
-  onFilterChange,
-}: {
-  kinds: readonly (typeof PROJECT_KINDS)[number][]
-  filter: KindFilter
-  onFilterChange: (filter: KindFilter) => void
-}) {
+/** The kind filter, the rows it leaves, and the open one's panel. */
+function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
+  const [filter, setFilter] = useState<KindFilter>('all')
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  // The confirmation takes the panel's place; cancelling brings it back.
+  const [isRemoving, setIsRemoving] = useState(false)
+  const kinds = toKindsOfRows(rows, PROJECT_KINDS)
   // A kind whose last project went away while open counts as all.
   const activeFilter =
     filter === 'all' || kinds.includes(filter) ? filter : 'all'
-  return (
-    <SegmentedControl
-      label={LIST_COPY.kindFilterLabel}
-      value={activeFilter}
-      onChange={(value) => {
-        onFilterChange(findChoice(kinds, value) ?? 'all')
-      }}
-    >
-      <SegmentedControlItem value="all" label={LIST_COPY.allKinds} />
-      {kinds.map((kind) => (
-        <SegmentedControlItem
-          key={kind}
-          value={kind}
-          label={CMS_PROJECT_MESSAGES.kinds[kind]}
-        />
-      ))}
-    </SegmentedControl>
-  )
-}
-
-/** Why "Nuovo progetto" opened nothing: the answer was lost, or the limit is hit. */
-type CreateProblem = 'failed' | 'limit-reached'
-
-/**
- * Creates an empty project and opens its editor. The key is kept until the
- * create is confirmed, so a retry after a lost answer is the same project.
- */
-function CreateProjectButton() {
-  const createProject = useMutation(api.projects.createProject)
-  const navigate = useNavigate()
-  const pendingKey = useRef<string | null>(null)
-  const [problem, setProblem] = useState<CreateProblem | null>(null)
-
-  const createAndOpen = async () => {
-    // A project's key is its address, so it is a short readable token.
-    const key = (pendingKey.current ??= `p-${crypto.randomUUID().slice(0, 8)}`)
-    try {
-      const creation = await createProject({ key })
-      pendingKey.current = null
-      if (creation.kind === 'limit-reached') {
-        setProblem('limit-reached')
-        return
-      }
-      await navigate({ to: `${CMS_PATHNAME}/progetti/${key}` })
-    } catch {
-      setProblem('failed')
-    }
-  }
+  const shown = filterRowsByKind(rows, activeFilter)
+  const open = rows.find((row) => row.key === openKey)
 
   return (
-    <VStack gap={2}>
-      <Button
-        variant="primary"
-        label={LIST_COPY.create}
-        clickAction={createAndOpen}
+    <>
+      <LeftOutProjects rows={rows} />
+      {/* Six choices do not fit a phone: they scroll sideways. */}
+      <HStack className="max-w-full shrink-0 overflow-x-auto">
+        <SegmentedControl
+          label={LIST_COPY.kindFilterLabel}
+          className="w-max min-w-full"
+          value={activeFilter}
+          onChange={(value) => {
+            setFilter(findChoice(kinds, value) ?? 'all')
+          }}
+        >
+          <SegmentedControlItem value="all" label={LIST_COPY.allKinds} />
+          {kinds.map((kind) => (
+            <SegmentedControlItem
+              key={kind}
+              value={kind}
+              label={CMS_PROJECT_MESSAGES.kinds[kind]}
+            />
+          ))}
+        </SegmentedControl>
+      </HStack>
+      <ProjectsList
+        rows={shown}
+        allRows={rows}
+        openKey={isRemoving ? null : openKey}
+        onOpen={setOpenKey}
       />
-      {problem !== null && (
-        <Banner
-          status="error"
-          title={
-            problem === 'failed'
-              ? LIST_COPY.createFailed
-              : LIST_COPY.limitReached
-          }
+      <Text type="supporting" color="secondary">
+        {`${LIST_COPY.homeNoteLead} `}
+        <Link href={`${CMS_PATHNAME}/pagine`} type="supporting" hasUnderline>
+          {LIST_COPY.homeNoteLink}
+        </Link>
+        .
+      </Text>
+      {open !== undefined && isRemoving && (
+        <RemoveProjectDialog
+          projectKey={open.key}
+          title={toRowTitle(open)}
+          onClose={() => {
+            setIsRemoving(false)
+          }}
+          onRemoved={() => {
+            setIsRemoving(false)
+            setOpenKey(null)
+          }}
         />
       )}
-    </VStack>
+      {open !== undefined && !isRemoving && (
+        <ProjectPanel
+          row={open}
+          rows={rows}
+          mark={toOrderMark(rows, open.key)}
+          isReorderEnabled={shown.length === rows.length}
+          onClose={() => {
+            setOpenKey(null)
+          }}
+          onRemove={() => {
+            setIsRemoving(true)
+          }}
+        />
+      )}
+    </>
   )
 }

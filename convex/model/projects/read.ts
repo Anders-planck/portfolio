@@ -21,7 +21,7 @@ export async function readPublishedProjects(
  * The rendering of the published projects in the asked locales: every metric
  * their prose references, or their AI share counts, is read once (ADR 0004).
  */
-async function readProjectRendering(
+export async function readProjectRendering(
   ctx: QueryCtx,
   projects: readonly SnapshotOf<'project'>[],
   locales: HomeRendering['locales'],

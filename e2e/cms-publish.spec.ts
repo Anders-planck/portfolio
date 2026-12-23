@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { findProjectRow, removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
@@ -134,11 +135,8 @@ test('a deleted project draft waits in Cestino and comes back as a draft', async
   ).toBeVisible()
 
   await ownerPage.goto('/cms/progetti')
-  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
-  await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toHaveCount(0)
+  await removeProject(ownerPage, title)
+  await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 
   await ownerPage.goto('/cms/cestino')
   await expect(ownerPage.getByText(title)).toBeVisible()
@@ -148,11 +146,8 @@ test('a deleted project draft waits in Cestino and comes back as a draft', async
 
   // Leave the drafts as they were: delete the restored project again.
   await ownerPage.goto('/cms/progetti')
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toBeVisible()
-  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
-  await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
+  await expect(findProjectRow(ownerPage, title)).toBeVisible()
+  await removeProject(ownerPage, title)
 })
 
 test('Panoramica, Attività and Accessi show the state of the site and the access, with no axe violations', async ({

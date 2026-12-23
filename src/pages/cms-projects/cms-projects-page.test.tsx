@@ -50,12 +50,12 @@ test('the list shows every project and filters by kind', async () => {
   renderList(PROJECT_ROWS)
 
   expect(
-    await screen.findByRole('link', { name: 'SDK e-receipts' }),
+    await screen.findByRole('button', { name: /SDK e-receipts/ }),
   ).toBeDefined()
   fireEvent.click(screen.getByRole('radio', { name: 'Lavoro' }))
 
-  expect(screen.queryByRole('link', { name: 'SDK e-receipts' })).toBeNull()
-  expect(screen.getByRole('link', { name: 'Gestionale' })).toBeDefined()
+  expect(screen.queryByRole('button', { name: /SDK e-receipts/ })).toBeNull()
+  expect(screen.getByRole('button', { name: /Gestionale/ })).toBeDefined()
 })
 
 test('with no projects yet the list says so', async () => {

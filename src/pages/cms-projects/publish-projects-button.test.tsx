@@ -4,8 +4,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { PROJECT_ROWS } from '../../entities/project/project.fixture'
 import type { ProjectRow } from '../../entities/project/project-draft'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import { usePublishSelection } from '../../entities/release/use-publish-selection'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
-import { PublishProjectsButton } from './publish-projects-button'
+import {
+  LeftOutProjects,
+  PublishProjectsButton,
+} from './publish-projects-button'
 
 const publish = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => publish }))
@@ -15,11 +20,23 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+/** The button with what the page puts around it. */
+function Publishing({ rows }: { rows: readonly ProjectRow[] }) {
+  const { publishState, publishSelection } = usePublishSelection()
+  return (
+    <>
+      <PublishProjectsButton rows={rows} publishSelection={publishSelection} />
+      <LeftOutProjects rows={rows} />
+      <PublishOutcomeBanner publishState={publishState} />
+    </>
+  )
+}
+
 const CLEAN_ROWS = PROJECT_ROWS.map((row) => ({ ...row, blockCount: 0 }))
 
 test('it publishes the projects not live, each at the revision the list shows', async () => {
   publish.mockResolvedValue({ status: 'published' })
-  renderAtPath(<PublishProjectsButton rows={CLEAN_ROWS} />, '/cms/progetti')
+  renderAtPath(<Publishing rows={CLEAN_ROWS} />, '/cms/progetti')
 
   fireEvent.click(
     await screen.findByRole('button', { name: 'Pubblica le modifiche · 1' }),
@@ -37,7 +54,7 @@ test('it publishes the projects not live, each at the revision the list shows', 
 
 test('when everything is live there is nothing to publish', async () => {
   renderAtPath(
-    <PublishProjectsButton
+    <Publishing
       rows={PROJECT_ROWS.map((row) => ({ ...row, publication: 'published' }))}
     />,
     '/cms/progetti',
@@ -57,6 +74,10 @@ test('a blocked draft does not hold back the others, and is listed with its prob
     stage: 'production',
     visibility: 'public',
     isHidden: false,
+    colorToken: 'teal',
+    startedOn: { year: 2026, month: null },
+    endedOn: null,
+    proof: [],
     locales: ['it'],
     publication: 'draft',
     revision: 9,
@@ -64,7 +85,7 @@ test('a blocked draft does not hold back the others, and is listed with its prob
     warnCount: 0,
   }
   const rows = [...CLEAN_ROWS, rotto]
-  renderAtPath(<PublishProjectsButton rows={rows} />, '/cms/progetti')
+  renderAtPath(<Publishing rows={rows} />, '/cms/progetti')
 
   expect(
     await screen.findByRole('link', { name: 'Rotto · 2 da correggere' }),

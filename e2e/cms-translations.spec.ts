@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
@@ -31,8 +32,7 @@ async function createProject(page: Page, title: string) {
 
 async function deleteProject(page: Page, title: string) {
   await page.goto('/cms/progetti')
-  await page.getByRole('button', { name: `Elimina ${title}` }).click()
-  await page.getByRole('button', { name: 'Elimina il progetto' }).click()
+  await removeProject(page, title)
   await expect(
     page.getByRole('link', { name: title, exact: true }),
   ).toHaveCount(0)

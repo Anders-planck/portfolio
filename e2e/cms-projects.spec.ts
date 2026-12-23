@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { findProjectRow, removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 
 // These tests create, move, hide and delete project drafts and put them
@@ -26,10 +27,8 @@ test('Progetti lists the nine seeded projects in order, with no axe violations',
 }) => {
   await openList(ownerPage)
 
-  await expect(ownerPage.getByRole('link', { name: 'Madisoft' })).toBeVisible()
-  await expect(
-    ownerPage.getByRole('link', { name: 'SDK e-receipts' }),
-  ).toBeVisible()
+  await expect(findProjectRow(ownerPage, 'Madisoft')).toBeVisible()
+  await expect(findProjectRow(ownerPage, 'SDK e-receipts')).toBeVisible()
   await expect(ownerPage.getByText('Riservato').first()).toBeVisible()
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
@@ -63,31 +62,37 @@ test('a new project is created, edited in its six tabs, hidden and deleted', asy
   await expectSaved(ownerPage)
 
   await openList(ownerPage)
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toBeVisible()
-  await ownerPage.getByRole('button', { name: `Nascondi ${title}` }).click()
-  await expect(
-    ownerPage.getByRole('button', { name: `Mostra ${title}` }),
-  ).toBeVisible()
+  await expect(findProjectRow(ownerPage, title)).toBeVisible()
+  await findProjectRow(ownerPage, title).click()
+  const visible = ownerPage.getByRole('switch', { name: 'Visibile sul sito' })
+  await visible.press('Space')
+  await expect(visible).not.toBeChecked()
+  await ownerPage.getByRole('button', { name: 'Chiudi' }).click()
 
-  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
-  await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toHaveCount(0)
+  await removeProject(ownerPage, title)
+  await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 })
 
 test('a project moves up and down with the keyboard, and goes back', async ({
   ownerPage,
 }) => {
   await openList(ownerPage)
-  const titles = () =>
-    ownerPage
-      .getByRole('link', { name: /^(Madisoft|SDK e-receipts)$/ })
+  // The first two rows, by the project each one names.
+  const titles = async () => {
+    const rows = await ownerPage
+      .getByRole('list', { name: 'Progetti' })
+      .getByRole('listitem')
       .allTextContents()
+    return rows
+      .slice(0, 2)
+      .map((row) => /Madisoft|SDK e-receipts/.exec(row)?.[0])
+  }
 
   await expect.poll(titles).toEqual(['Madisoft', 'SDK e-receipts'])
+  await findProjectRow(ownerPage, 'Madisoft').press('Enter')
+  expect(
+    (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
+  ).toEqual([])
   const moveDown = ownerPage.getByRole('button', {
     name: 'Sposta giù Madisoft',
   })
@@ -118,9 +123,6 @@ test('a draft that breaks a rule is blocked at publish and says why', async ({
   ).toBeVisible()
 
   await openList(ownerPage)
-  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
-  await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toHaveCount(0)
+  await removeProject(ownerPage, title)
+  await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 })

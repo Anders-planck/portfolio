@@ -527,3 +527,16 @@ describe('notes and the projects they link', () => {
     }
   })
 })
+
+test('a row carries what the preview of its slab shows', async () => {
+  const backend = await createSeededBackend()
+
+  const [first] = await backend.query(api.projects.listProjects, {})
+
+  expect(first).toMatchObject({
+    colorToken: expect.any(String) as string,
+    startedOn: { year: 2026, month: 3 },
+    endedOn: null,
+  })
+  expect(JSON.stringify(first?.proof)).toContain(' PR')
+})
