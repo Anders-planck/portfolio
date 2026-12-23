@@ -287,8 +287,29 @@ export const LOOK_COMPONENTS = {
   },
 };
 
+/**
+ * A date field's calendar button and input, 44px under a finger. The negative
+ * margins give the room back, so the field keeps its height and layout.
+ */
+const TOUCH_DATE = {
+  base: {
+    ':where(*) button': {
+      position: 'relative',
+      zIndex: '1',
+      minWidth: '44px',
+      minHeight: '44px',
+      margin: '-14px',
+    },
+    ':where(*) input': {minHeight: '44px', marginBlock: '-12px'},
+  },
+};
+
 const TOUCH = {
   tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
+  components: {
+    'date-input': TOUCH_DATE,
+    'date-time-input-date-segment': TOUCH_DATE,
+  },
 };
 
 /** At and under 820px, and under a finger, every control is 44px. */

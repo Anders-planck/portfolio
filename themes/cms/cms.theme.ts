@@ -94,13 +94,13 @@ const CMS_COMPONENTS = {
   },
   // The editor sets the selector and the text fields as one group, with the
   // mockups' `.input` padding; a select keeps its own inset and arrow room.
-  // A `.in` select is 40px everywhere, phones too.
+  // A `.in` select is 40px, and 44px under a finger like every control.
   selector: {
     base: {
       paddingInlineStart: '16px',
       paddingInlineEnd: '1px',
-      height: '40px',
-      minHeight: '40px',
+      height: 'max(40px, var(--size-element-md))',
+      minHeight: 'max(40px, var(--size-element-md))',
     },
   },
   // The mockups tint a hovered row's cells, under their borders, not the row.

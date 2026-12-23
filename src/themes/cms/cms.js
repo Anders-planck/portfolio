@@ -693,13 +693,13 @@ export const cmsTheme = {
     },
     "selector": {
       "base": {
-        "minHeight": "40px",
+        "minHeight": "max(40px, var(--size-element-md))",
         "border": "1px solid var(--color-border-emphasized)",
         "paddingBlock": "7px",
         "lineHeight": "normal",
         "paddingInlineStart": "16px",
         "paddingInlineEnd": "1px",
-        "height": "40px"
+        "height": "max(40px, var(--size-element-md))"
       }
     },
     "multi-selector": {
@@ -1089,6 +1089,38 @@ export const cmsTheme = {
           "tokens": {
             "--size-element-sm": "44px",
             "--size-element-md": "44px"
+          },
+          "components": {
+            "date-input": {
+              "base": {
+                ":where(*) button": {
+                  "position": "relative",
+                  "zIndex": "1",
+                  "minWidth": "44px",
+                  "minHeight": "44px",
+                  "margin": "-14px"
+                },
+                ":where(*) input": {
+                  "minHeight": "44px",
+                  "marginBlock": "-12px"
+                }
+              }
+            },
+            "date-time-input-date-segment": {
+              "base": {
+                ":where(*) button": {
+                  "position": "relative",
+                  "zIndex": "1",
+                  "minWidth": "44px",
+                  "minHeight": "44px",
+                  "margin": "-14px"
+                },
+                ":where(*) input": {
+                  "minHeight": "44px",
+                  "marginBlock": "-12px"
+                }
+              }
+            }
           }
         }
       },
@@ -1100,6 +1132,38 @@ export const cmsTheme = {
           "tokens": {
             "--size-element-sm": "44px",
             "--size-element-md": "44px"
+          },
+          "components": {
+            "date-input": {
+              "base": {
+                ":where(*) button": {
+                  "position": "relative",
+                  "zIndex": "1",
+                  "minWidth": "44px",
+                  "minHeight": "44px",
+                  "margin": "-14px"
+                },
+                ":where(*) input": {
+                  "minHeight": "44px",
+                  "marginBlock": "-12px"
+                }
+              }
+            },
+            "date-time-input-date-segment": {
+              "base": {
+                ":where(*) button": {
+                  "position": "relative",
+                  "zIndex": "1",
+                  "minWidth": "44px",
+                  "minHeight": "44px",
+                  "margin": "-14px"
+                },
+                ":where(*) input": {
+                  "minHeight": "44px",
+                  "marginBlock": "-12px"
+                }
+              }
+            }
           }
         }
       }

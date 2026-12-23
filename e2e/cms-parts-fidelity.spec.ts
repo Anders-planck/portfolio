@@ -137,13 +137,6 @@ for (const board of ['Progetto', 'TProgettoD']) {
 
 /** Each control against the first board that draws it, at 1440 and 390. */
 const CONTROLS = [
-  // Unchecked: a checked one differs by Chromium's own antialiasing of its tick.
-  { name: 'checkbox', board: 'Nota', drawn: '[type="checkbox"]:not(:checked)' },
-  {
-    name: 'checkbox',
-    board: 'TNotaD',
-    drawn: '[type="checkbox"]:not(:checked)',
-  },
   { name: 'switch-on', board: 'Pagine', drawn: '.sw[aria-checked="true"]' },
   { name: 'switch-off', board: 'Progetto', drawn: '.sw[aria-checked="false"]' },
   { name: 'locale', board: 'Pagine', drawn: '.hd .seg' },
@@ -163,8 +156,6 @@ for (const { name, board, drawn } of CONTROLS) {
   }) => {
     await openParts(ownerPage, board)
     const live = {
-      // The row, hidden label: pinning repaints the piece it takes white.
-      checkbox: ownerPage.locator('.astryx-checkbox-input').first(),
       'switch-on': ownerPage.locator('.astryx-switch[data-checked]').first(),
       'switch-off': ownerPage
         .locator('.astryx-switch:not([data-checked])')
@@ -228,6 +219,18 @@ test('a list in a sheet keeps its height while the body scrolls', async ({
   })
 
   expect(after).toBe(before)
+})
+
+// The boards draw the browser's own box, whose greys differ between macOS and
+// Linux: the theme's is checked by its measures, not against a picture.
+test('the checkbox is the boards’ native box', async ({ ownerPage }) => {
+  await openParts(ownerPage, 'Progetto')
+  const box = ownerPage.locator('.astryx-checkbox-indicator').first()
+
+  await expect(box).toHaveCSS('width', '18px')
+  await expect(box).toHaveCSS('height', '18px')
+  await expect(box).toHaveCSS('border-radius', '2.5px')
+  await expect(box).toHaveCSS('border-color', 'rgb(118, 118, 118)')
 })
 
 for (const board of ['ProgettiElimina', 'TProgettiElimina']) {
