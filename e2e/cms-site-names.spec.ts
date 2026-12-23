@@ -73,6 +73,9 @@ for (const path of [
       await ownerPage.goto(path)
       const rows = ownerPage.getByRole('main').getByRole('listitem')
       await expect(rows.getByRole('button').first()).toBeVisible()
+      // Words are measured in the page's own font, not its fallback.
+      await ownerPage.evaluate(() => document.fonts.ready)
+      await waitForStillness(ownerPage)
       const problems: Record<string, string[]> = {}
       const closed = await findCut(ownerPage)
       if (closed.length > 0) {
