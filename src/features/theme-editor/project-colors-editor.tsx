@@ -18,8 +18,8 @@ import {
   type ProjectChoice,
   projectChoicesQueryOptions,
 } from '../../entities/project/project-choices-query-options'
-import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
 import { ProjectColorCells } from './project-color-cells'
 
 const COPY = CMS_THEME_MESSAGES

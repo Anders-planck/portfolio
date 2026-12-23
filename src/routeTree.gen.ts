@@ -22,6 +22,7 @@ import { Route as CmsFontiRouteImport } from './routes/cms/fonti'
 import { Route as CmsMediaRouteImport } from './routes/cms/media'
 import { Route as CmsNavigazioneRouteImport } from './routes/cms/navigazione'
 import { Route as CmsPagineRouteImport } from './routes/cms/pagine'
+import { Route as CmsPartiRouteImport } from './routes/cms/parti'
 import { Route as CmsProfiloRouteImport } from './routes/cms/profilo'
 import { Route as CmsPubblicaRouteImport } from './routes/cms/pubblica'
 import { Route as CmsRegoleRouteImport } from './routes/cms/regole'
@@ -109,6 +110,11 @@ const CmsNavigazioneRoute = CmsNavigazioneRouteImport.update({
 const CmsPagineRoute = CmsPagineRouteImport.update({
   id: '/pagine',
   path: '/pagine',
+  getParentRoute: () => CmsRouteRoute,
+} as any)
+const CmsPartiRoute = CmsPartiRouteImport.update({
+  id: '/parti',
+  path: '/parti',
   getParentRoute: () => CmsRouteRoute,
 } as any)
 const CmsProfiloRoute = CmsProfiloRouteImport.update({
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/cms/media': typeof CmsMediaRoute
   '/cms/navigazione': typeof CmsNavigazioneRoute
   '/cms/pagine': typeof CmsPagineRoute
+  '/cms/parti': typeof CmsPartiRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/pubblica': typeof CmsPubblicaRoute
   '/cms/regole': typeof CmsRegoleRoute
@@ -280,6 +287,7 @@ export interface FileRoutesByTo {
   '/cms/media': typeof CmsMediaRoute
   '/cms/navigazione': typeof CmsNavigazioneRoute
   '/cms/pagine': typeof CmsPagineRoute
+  '/cms/parti': typeof CmsPartiRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/pubblica': typeof CmsPubblicaRoute
   '/cms/regole': typeof CmsRegoleRoute
@@ -318,6 +326,7 @@ export interface FileRoutesById {
   '/cms/media': typeof CmsMediaRoute
   '/cms/navigazione': typeof CmsNavigazioneRoute
   '/cms/pagine': typeof CmsPagineRoute
+  '/cms/parti': typeof CmsPartiRoute
   '/cms/profilo': typeof CmsProfiloRoute
   '/cms/pubblica': typeof CmsPubblicaRoute
   '/cms/regole': typeof CmsRegoleRoute
@@ -357,6 +366,7 @@ export interface FileRouteTypes {
     | '/cms/media'
     | '/cms/navigazione'
     | '/cms/pagine'
+    | '/cms/parti'
     | '/cms/profilo'
     | '/cms/pubblica'
     | '/cms/regole'
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/cms/media'
     | '/cms/navigazione'
     | '/cms/pagine'
+    | '/cms/parti'
     | '/cms/profilo'
     | '/cms/pubblica'
     | '/cms/regole'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/cms/media'
     | '/cms/navigazione'
     | '/cms/pagine'
+    | '/cms/parti'
     | '/cms/profilo'
     | '/cms/pubblica'
     | '/cms/regole'
@@ -552,6 +564,13 @@ declare module '@tanstack/react-router' {
       path: '/pagine'
       fullPath: '/cms/pagine'
       preLoaderRoute: typeof CmsPagineRouteImport
+      parentRoute: typeof CmsRouteRoute
+    }
+    '/cms/parti': {
+      id: '/cms/parti'
+      path: '/parti'
+      fullPath: '/cms/parti'
+      preLoaderRoute: typeof CmsPartiRouteImport
       parentRoute: typeof CmsRouteRoute
     }
     '/cms/profilo': {
@@ -720,6 +739,7 @@ interface CmsRouteRouteChildren {
   CmsMediaRoute: typeof CmsMediaRoute
   CmsNavigazioneRoute: typeof CmsNavigazioneRoute
   CmsPagineRoute: typeof CmsPagineRoute
+  CmsPartiRoute: typeof CmsPartiRoute
   CmsProfiloRoute: typeof CmsProfiloRoute
   CmsPubblicaRoute: typeof CmsPubblicaRoute
   CmsRegoleRoute: typeof CmsRegoleRoute
@@ -744,6 +764,7 @@ const CmsRouteRouteChildren: CmsRouteRouteChildren = {
   CmsMediaRoute: CmsMediaRoute,
   CmsNavigazioneRoute: CmsNavigazioneRoute,
   CmsPagineRoute: CmsPagineRoute,
+  CmsPartiRoute: CmsPartiRoute,
   CmsProfiloRoute: CmsProfiloRoute,
   CmsPubblicaRoute: CmsPubblicaRoute,
   CmsRegoleRoute: CmsRegoleRoute,

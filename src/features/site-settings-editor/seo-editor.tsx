@@ -16,8 +16,8 @@ import type {
   SiteSettingsContent,
   SiteSettingsLimits,
 } from '../../entities/site-settings/site-settings-draft'
-import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
 import { SeoDialog } from './seo-dialog'
 import {
   type BuiltInSeo,

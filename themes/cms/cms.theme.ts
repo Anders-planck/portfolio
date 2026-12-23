@@ -24,6 +24,7 @@ const CMS_TOKENS: Record<string, string> = {
   '--cms-changed-color': '#ffce2f',
   '--cms-panel-ease': 'cubic-bezier(.2,.8,.2,1)',
   '--cms-dialog-width': '28.75rem',
+  '--cms-editor-columns': 'minmax(0, 1fr) minmax(0, 1.02fr)',
   '--cms-figure-narrow-size': '1.75rem',
   '--cms-states-columns': 'repeat(auto-fit, minmax(340px, 1fr))',
   // The brand's and the tile figures' own line and tracking.

@@ -1,0 +1,118 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Center } from '@astryxdesign/core/Center'
+import { Grid } from '@astryxdesign/core/Grid'
+import { Text } from '@astryxdesign/core/Text'
+import { TextArea } from '@astryxdesign/core/TextArea'
+import { TextInput } from '@astryxdesign/core/TextInput'
+import { Token } from '@astryxdesign/core/Token'
+import { type ReactNode, useState } from 'react'
+
+import { CMS_PARTS_MESSAGES as COPY } from '../../shared/i18n/cms-parts-messages'
+import { CmsAiBox } from '../../shared/ui/cms/cms-box'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { type CmsSection, CmsSections } from '../../shared/ui/cms/cms-sections'
+import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
+import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+
+const keep = () => undefined
+
+// Built when the page shows: nothing at module level, so a build without the
+// page carries none of its words.
+function toSections(): CmsSection[] {
+  const marks: Record<string, ReactNode> = {
+    'Lastra 3D': (
+      <Center className="bg-accent-bg text-on-accent size-10 rounded-md">
+        <Text type="body" size="xsm" weight="semibold" color="inherit">
+          03
+        </Text>
+      </Center>
+    ),
+    Controlli: <CmsToneIcon tone="warn" />,
+  }
+
+  const fields = (
+    <>
+      <TextInput
+        label={COPY.fieldTitle}
+        value={COPY.titleValue}
+        onChange={keep}
+      />
+      <TextArea
+        label={COPY.fieldSummary}
+        value={COPY.summaryValue}
+        rows={3}
+        onChange={keep}
+      />
+      <CmsAiBox>
+        <Text type="supporting" color="secondary" as="p">
+          {COPY.assistantDetail}
+        </Text>
+        <Button
+          icon={<CmsIcon name="assistant" />}
+          label={COPY.rewrite}
+          className="bg-surface"
+        />
+      </CmsAiBox>
+    </>
+  )
+
+  return COPY.sections.map(([mark, title, summary, description]) => ({
+    id: title,
+    mark: marks[title] ?? mark,
+    title,
+    summary,
+    description,
+    hasDraftChange: title === 'Scheda',
+    badge:
+      title === 'Limiti e lezioni' ? (
+        <Token color="yellow" label={COPY.empty} />
+      ) : undefined,
+    fields,
+  }))
+}
+
+/** The reference page of the panel, the section rows and the confirmation. */
+export function CmsPartsPage() {
+  const isPhone = useIsPhoneCms()
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [isConfirming, setIsConfirming] = useState(false)
+  const close = () => {
+    setIsConfirming(false)
+  }
+  return (
+    <>
+      <CmsPageHeader title={COPY.title} description={COPY.description} />
+      <Grid
+        gap={4}
+        align="start"
+        className={isPhone ? 'grid-cols-1' : 'grid-cols-(--cms-editor-columns)'}
+      >
+        <CmsSections
+          label={COPY.label}
+          sections={toSections()}
+          openId={openId}
+          onOpenChange={setOpenId}
+        />
+        <Button
+          label={COPY.openDialog}
+          onClick={() => {
+            setIsConfirming(true)
+          }}
+        />
+      </Grid>
+      {isConfirming && (
+        <ConfirmDialog
+          title={COPY.confirm.title}
+          description={COPY.confirm.description}
+          confirmLabel={COPY.confirm.action}
+          cancelLabel={COPY.confirm.cancel}
+          isDestructive
+          onConfirm={() => Promise.resolve()}
+          onClose={close}
+        />
+      )}
+    </>
+  )
+}

@@ -15,8 +15,8 @@ import type {
   SiteLabels,
   SiteSettingsFields,
 } from '../../entities/site-settings/site-settings-draft'
-import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
 import { LabelField } from './label-field'
 import { ReorderHandle } from './reorder-handle'
 import { toMenuMovedTo } from './to-menu-moved-to'

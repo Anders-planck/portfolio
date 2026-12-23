@@ -3,8 +3,8 @@ import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { SiteSettingsFields } from '../../entities/site-settings/site-settings-draft'
-import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 

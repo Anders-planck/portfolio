@@ -192,6 +192,7 @@ test('a problem online names the document and the field, and what happens next',
             locale: 'de',
             rule: 'translation-coverage',
             severity: 'warn',
+            message: '',
           },
         ],
       }}

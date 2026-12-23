@@ -13,7 +13,9 @@ and behaviour. The shell (menu, white surface, drafts notice) is
 | `CmsToneIcon` | The round sign of a blocking problem or a warning, as a row's `lead` |
 | `CmsPanel` | The detail beside a list; a bottom sheet on phones |
 | `CmsSections` | An editor split into rows, one section open in the panel |
-| `CmsNotice` | A message that stays on the screen |
+| `CmsNotice`, `CmsNoticeLink` | A message that stays on the screen (`lead` is its bold start), and the link that ends it |
+| `CmsBox`, `CmsAiBox` | The grey box of a form; the assistant's, with its name and rule |
+| `CmsCard`, `CmsSplit`, `RangeField` | Cards, two columns and sliders of the screens not redone yet |
 | `CmsLoading`, `CmsEmpty` | Data on the way; a list with nothing in it |
 | `CmsIcon` | The boards' line icons |
 | `useIsPhoneCms`, `useIsNarrowCms` | The boards' 820px and 1100px breakpoints |
@@ -83,6 +85,11 @@ and behaviour. The shell (menu, white surface, drafts notice) is
 ```
 
 ## Rules
+
+- The shell spaces a screen's children: a screen returns a fragment, without a
+  stack of its own around header and content.
+- `/cms/stati` and `/cms/parti` are reference screens for the boards, with
+  sample text: development and e2e only (`VITE_CMS_REFERENCE`).
 
 - Astryx `Link` keeps its own display: lay out its content with an `HStack` or
   `VStack` inside it, not with classes on the link.

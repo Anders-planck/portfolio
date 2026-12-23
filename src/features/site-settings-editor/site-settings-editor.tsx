@@ -7,7 +7,7 @@ import type {
   SiteSettingsFields,
   SiteSettingsLimits,
 } from '../../entities/site-settings/site-settings-draft'
-import { CmsSplit } from '../../shared/cms-page/cms-split'
+import { CmsSplit } from '../../shared/ui/cms/cms-split'
 import { IndexingEditor } from './indexing-editor'
 import { LanguagesEditor } from './languages-editor'
 import { MenuEditor } from './menu-editor'

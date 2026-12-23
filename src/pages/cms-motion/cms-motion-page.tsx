@@ -15,9 +15,9 @@ import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { useHomePreviewLink } from '../../features/home-preview/home-preview-link'
 import { MotionEditor } from '../../features/motion-editor/motion-editor'
-import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE } from '../../shared/i18n/locale'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
 const COPY = CMS_MOTION_MESSAGES

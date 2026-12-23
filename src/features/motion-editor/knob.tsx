@@ -1,4 +1,4 @@
-import { RangeField } from '../../shared/cms-page/range-field'
+import { RangeField } from '../../shared/ui/cms/range-field'
 
 export interface Range {
   min: number

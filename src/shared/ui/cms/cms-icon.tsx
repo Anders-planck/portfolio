@@ -5,6 +5,7 @@ const PATHS = {
   external: 'M9 5h10v10M19 5 6 18',
   publish: 'M12 19V6M6 11l6-6 6 6',
   plus: 'M12 5v14M5 12h14',
+  assistant: 'M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z',
   chevron: 'm9 6 6 6-6 6',
   previous: 'm15 6-6 6 6 6',
   check: 'm5 12.5 4.5 4.5L19 7.5',

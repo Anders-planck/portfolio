@@ -19,11 +19,11 @@ import {
 import { AiAssist } from '../../features/ai-assist/ai-assist'
 import type { ImageChoices } from '../../features/site-settings-editor/seo-types'
 import { SiteSettingsEditor } from '../../features/site-settings-editor/site-settings-editor'
-import { CmsPageHeader } from '../../shared/cms-page/cms-page-header'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { BUILT_IN_SEO } from '../../shared/i18n/to-built-in-seo'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES

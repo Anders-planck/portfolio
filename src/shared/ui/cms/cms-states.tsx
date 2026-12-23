@@ -28,16 +28,20 @@ export function CmsLoading() {
             className="gap-3.5 min-h-14.5 px-3.5 py-2.25"
           >
             <Skeleton
-              width="2.5rem"
-              height="2.5rem"
+              width="var(--spacing-10)"
+              height="var(--spacing-10)"
               index={index}
               className="bg-muted rounded-sm"
             />
             <VStack gap={2} className="flex-1">
-              <Skeleton width={title} height="0.625rem" index={index} />
+              <Skeleton
+                width={title}
+                height="calc(var(--spacing-2) + var(--spacing-0-5))"
+                index={index}
+              />
               <Skeleton
                 width={line}
-                height="0.5rem"
+                height="var(--spacing-2)"
                 index={index}
                 className="bg-muted rounded-sm"
               />

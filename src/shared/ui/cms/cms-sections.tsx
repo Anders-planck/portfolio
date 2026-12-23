@@ -3,6 +3,7 @@ import { Center } from '@astryxdesign/core/Center'
 import { HStack } from '@astryxdesign/core/Stack'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
+import { Token } from '@astryxdesign/core/Token'
 import type { ReactNode } from 'react'
 
 import { CmsIcon } from './cms-icon'
@@ -69,7 +70,13 @@ export function CmsSections({
           isOpen
           title={open.title}
           description={open.description}
-          badge={open.badge}
+          badge={
+            open.hasDraftChange === true ? (
+              <Token color="blue" label={CMS_UI_MESSAGES.sectionChanged} />
+            ) : (
+              open.badge
+            )
+          }
           onClose={() => {
             onOpenChange(null)
           }}

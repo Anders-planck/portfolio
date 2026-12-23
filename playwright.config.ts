@@ -197,7 +197,8 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
     {
       // Production build served by workerd, the Cloudflare Workers runtime.
       command: `bun run build && bunx vite preview --port ${APP_PORT} --strictPort`,
-      env: { VITE_CONVEX_URL: convexUrl },
+      // The reference screens of the boards are not in the deployed build.
+      env: { VITE_CONVEX_URL: convexUrl, VITE_CMS_REFERENCE: 'true' },
       url: `http://localhost:${APP_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

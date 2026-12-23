@@ -32,3 +32,20 @@ test('without actions the header has no buttons', () => {
 
   expect(screen.queryByRole('button')).toBeNull()
 })
+
+test('a description of elements is not forced into a paragraph', () => {
+  const { container } = render(
+    <CmsPageHeader
+      title="Expo"
+      description={
+        <>
+          <a href="/cms/progetti">Tutti i progetti</a>
+          <div>Salvato</div>
+        </>
+      }
+    />,
+  )
+
+  expect(container.querySelector('p div')).toBeNull()
+  expect(screen.getByRole('link', { name: 'Tutti i progetti' })).toBeDefined()
+})

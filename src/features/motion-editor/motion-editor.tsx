@@ -12,9 +12,9 @@ import type {
   AppearanceLimits,
   MotionFields,
 } from '../../entities/appearance/appearance-draft'
-import { CmsCard } from '../../shared/cms-page/cms-card'
-import { CmsSplit } from '../../shared/cms-page/cms-split'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
+import { CmsSplit } from '../../shared/ui/cms/cms-split'
 import { CursorCard } from './cursor-card'
 import { Knob } from './knob'
 import { MotionTokensTable } from './motion-tokens-table'

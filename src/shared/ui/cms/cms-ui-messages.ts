@@ -4,7 +4,10 @@
  */
 export const CMS_UI_MESSAGES = {
   close: 'Chiudi',
+  assistant: 'Assistente AI',
+  assistantRule: 'propone · decidi tu',
   changed: 'Modificato in bozza',
+  sectionChanged: 'Modificata',
   loading: 'Caricamento del CMS…',
   severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
 } as const

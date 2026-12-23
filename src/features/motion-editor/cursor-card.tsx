@@ -4,8 +4,8 @@ import type {
   AppearanceLimits,
   MotionFields,
 } from '../../entities/appearance/appearance-draft'
-import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
 import { CursorLabelsTable } from './cursor-labels-table'
 import { Knob } from './knob'
 

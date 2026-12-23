@@ -15,8 +15,8 @@ import {
   OLD_PROJECTS_ANCHOR,
 } from '../../entities/redirect/redirect-rule'
 import type { SiteRedirect } from '../../entities/site-settings/site-settings-draft'
-import { CmsCard } from '../../shared/cms-page/cms-card'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { CmsCard } from '../../shared/ui/cms/cms-card'
 import { RedirectDialog } from './redirect-dialog'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
