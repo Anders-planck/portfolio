@@ -41,8 +41,7 @@ jobs:
       - run: bunx playwright install --with-deps chromium
       # Playwright starts an anonymous local Convex backend (no account or
       # secrets) and the production build on workerd; see playwright.config.ts.
-      # TEMPORARY: the font diagnostic only; removed before the final commit.
-      - run: bunx playwright test --project=chromium --no-deps zz-font --reporter=line
+      - run: bun run e2e
         env:
           CI: true
       - uses: actions/upload-artifact@v4

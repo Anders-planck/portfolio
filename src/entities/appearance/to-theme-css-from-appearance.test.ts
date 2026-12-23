@@ -95,6 +95,16 @@ test('fonts set the family tokens, with fallbacks', () => {
   expect(readTokenValue(css, '--font-family-code')).toMatch(/^Menlo, /)
 })
 
+test('only Figtree has stand-ins of its own widths while it loads', () => {
+  const css = renderCss({
+    theme: { fonts: { body: 'Figtree', heading: 'Inter', code: 'Menlo' } },
+  })
+  expect(readTokenValue(css, '--font-family-body')).toMatch(
+    /^Figtree, "Figtree Fallback", "Figtree Fallback DejaVu", /,
+  )
+  expect(readTokenValue(css, '--font-family-heading')).not.toContain('Fallback')
+})
+
 test('touch pointers get the published fonts too', () => {
   const css = renderCss({
     theme: { fonts: { body: 'Figtree', heading: 'Figtree', code: 'Menlo' } },

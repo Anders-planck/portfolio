@@ -22,12 +22,14 @@ const SIZES = [
 const BLOCK = '[data-block]'
 /** Time enough for a painted frame before the scripts arrive. */
 const LATE_SCRIPTS_MS = 500
+/** Time enough for the page to be painted before its web font arrives. */
+const LATE_FONTS_MS = 1000
 /**
- * The page is not painted before its scene has arrived, so only late fonts
- * move anything (0.002 measured). A half-arrived scene shifted up to 0.02, the
- * header and the offsets this spec also guards against 0.06 and more.
+ * The page is not painted before its scene has arrived, and the font that
+ * stands in for Figtree has its widths: at most 0.0002 measured with late
+ * fonts. Without it /percorso shifted 0.0014 (macOS) and 0.0260 (Linux).
  */
-const MAX_LAYOUT_SHIFT = 0.005
+const MAX_LAYOUT_SHIFT = 0.001
 /** Longer than the Block's longest transition. */
 const SETTLE_MS = 800
 /** The Block once the drive has it: its drag area becomes a group then. */
@@ -90,7 +92,12 @@ for (const path of PAGES) {
       page,
     }) => {
       await page.setViewportSize(size)
+      await page.route(/\.woff2$/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, LATE_FONTS_MS))
+        await route.continue()
+      })
       const frames = await loadFrames(page, path)
+      await page.evaluate(() => document.fonts.ready)
       expect(frames).toHaveLength(1)
       expect(await page.evaluate(() => window.layoutShift)).toBeLessThan(
         MAX_LAYOUT_SHIFT,
