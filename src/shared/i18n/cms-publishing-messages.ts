@@ -127,6 +127,8 @@ export const CMS_PUBLISHING_MESSAGES = {
       rolledBackTo: (when: string) => `Il sito com’era dopo il ${when}`,
       rolledBackToUnknown: 'Un’altra pubblicazione',
       warnings: (count: string) => counted(count, 'avviso', 'avvisi'),
+      andMore: (names: string, others: number) =>
+        `${names} e ${others === 1 ? 'un altro' : `altri ${String(others)}`}`,
     },
     rollback: {
       action: 'Torna qui',

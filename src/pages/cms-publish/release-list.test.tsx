@@ -3,7 +3,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import type { Id } from '../../../convex/_generated/dataModel'
-import { type ReleaseEntry, ReleaseList } from './release-list'
+import {
+  type ReleaseEntry,
+  ReleaseList,
+  toReleaseSummary,
+} from './release-list'
 
 afterEach(cleanup)
 
@@ -94,4 +98,18 @@ test('one warning is said in the singular', () => {
   )
 
   expect(screen.getByText(/· 1 avviso$/)).toBeDefined()
+})
+
+test.each([
+  [2, 'Nota · N1, Nota · N2'],
+  [3, 'Nota · N1, Nota · N2 e un altro'],
+  [9, 'Nota · N1, Nota · N2 e altri 7'],
+])('a release of %i documents names two at most', (count, summary) => {
+  const documents = Array.from({ length: count }, (_, index) => ({
+    collection: 'note' as const,
+    key: `n${String(index + 1)}`,
+    title: `N${String(index + 1)}`,
+  }))
+
+  expect(toReleaseSummary(release({ documents }), [])).toBe(summary)
 })

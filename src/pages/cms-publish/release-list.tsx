@@ -19,6 +19,9 @@ export type ReleaseEntry = FunctionReturnType<
 const COPY = CMS_PUBLISHING_MESSAGES.publish.releases
 const ROLLBACK_COPY = CMS_PUBLISHING_MESSAGES.publish.rollback
 
+/** A longer list is a tall column of names on a phone. */
+const NAMED_DOCUMENTS = 2
+
 /** What a release did, in the owner's words. */
 export function toReleaseSummary(
   release: ReleaseEntry,
@@ -32,11 +35,15 @@ export function toReleaseSummary(
       ? COPY.rolledBackToUnknown
       : COPY.rolledBackTo(formatCmsDateTime(restored.at))
   }
-  return release.documents.length === 0
-    ? COPY.kinds.publish
-    : release.documents
-        .map((document) => toKindAndTitle(document.collection, document.title))
-        .join(', ')
+  if (release.documents.length === 0) {
+    return COPY.kinds.publish
+  }
+  const names = release.documents
+    .slice(0, NAMED_DOCUMENTS)
+    .map((document) => toKindAndTitle(document.collection, document.title))
+    .join(', ')
+  const others = release.documents.length - NAMED_DOCUMENTS
+  return others > 0 ? COPY.andMore(names, others) : names
 }
 
 function toStatus(release: ReleaseEntry) {
