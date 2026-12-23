@@ -68,21 +68,33 @@ export function ProjectHeader({
       title={title === '' ? EDITOR_COPY.untitled : title}
       badge={<StatusBadge projectKey={projectKey} />}
       description={
-        <HStack align="center" wrap="wrap" className="pt-px">
-          <Text type="body" size="sm" color="secondary">
+        // One line of text, as the profile's header: the save state sits 3px
+        // under its baseline, without a length of our own.
+        <>
+          <Text type="body" size="sm">
             <Link
               href={`${CMS_PATHNAME}/progetti`}
               type="body"
               size="sm"
-              color="primary"
+              color="accent"
               hasUnderline
+              className="inline"
             >
               {EDITOR_COPY.back}
             </Link>
-            {' · '}
           </Text>
-          <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
-        </HStack>
+          {' · '}
+          <Text
+            type="body"
+            size="sm"
+            color="secondary"
+            className="inline-block"
+          >
+            <HStack as="span" className="relative top-0.75 -mt-0.75">
+              <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+            </HStack>
+          </Text>
+        </>
       }
       actions={
         <>

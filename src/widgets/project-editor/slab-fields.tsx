@@ -39,7 +39,7 @@ function SlabCard({ fields, content, metricChoices }: ProjectTabProps) {
       justify="between"
       role="img"
       aria-label={FIELD_COPY.slabPreview}
-      className={`border-border h-45 shrink-0 rounded-lg border p-4 ${PROJECT_COLOR_CLASSES[fields.colorToken]}`}
+      className={`h-45 shrink-0 rounded-lg border border-black/10 p-4 ${PROJECT_COLOR_CLASSES[fields.colorToken]}`}
     >
       <HStack justify="between">
         {[toSlabNumber(fields.order), String(fields.startedOn.year)].map(

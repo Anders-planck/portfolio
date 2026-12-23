@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest'
 
 import {
   PROJECT_CONTENT,
@@ -17,6 +17,21 @@ import { ProjectEditor } from './project-editor'
 import type { ProjectTabProps } from './project-tab-props'
 import type { ProjectSectionId } from './to-project-sections'
 
+// happy-dom rejects the `finished` promise of the animations a
+// SegmentedControl cancels on unmount; without Web Animations it does not
+// animate.
+const animate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
+beforeAll(() => {
+  Object.defineProperty(Element.prototype, 'animate', {
+    value: undefined,
+    configurable: true,
+  })
+})
+afterAll(() => {
+  if (animate !== undefined) {
+    Object.defineProperty(Element.prototype, 'animate', animate)
+  }
+})
 afterEach(cleanup)
 
 const CHECKS = {

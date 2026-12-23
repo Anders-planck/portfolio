@@ -66,7 +66,7 @@ function toAiSummary({ fields, content, metricChoices }: ProjectTabProps) {
 function SlabMark({ fields }: ProjectTabProps) {
   return (
     <Center
-      className={`size-10 rounded-md border border-border ${PROJECT_COLOR_CLASSES[fields.colorToken]}`}
+      className={`size-10 rounded-md border border-black/10 ${PROJECT_COLOR_CLASSES[fields.colorToken]}`}
     >
       <Text type="body" size="xsm" weight="semibold" color="inherit">
         {toSlabNumber(fields.order)}

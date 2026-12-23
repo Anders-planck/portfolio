@@ -93,6 +93,10 @@ export const CMS_PROJECT_EDITOR_MESSAGES = {
     block: 'Il blocco con Problema, Architettura, AI, Limiti',
     faces: ['Problema', 'Architettura', 'AI', 'Limiti'],
     chapter: '01 · Problema',
+    cover: 'La lastra con riga e numero del progetto',
+    format: 'Formato',
+    desktop: 'Computer',
+    phone: 'Telefono',
   },
   checksFailed: 'Non riesco a leggere i controlli',
   findingFields: {

@@ -382,17 +382,40 @@ async function writeExtras(mockup: Page, state: number) {
   )
 }
 
-/** What the screen says differently from the board, state by state. */
-async function writeProgetto(mockup: Page, state: number) {
-  // The preview is drawn from the draft: the backend has no project page
-  // preview, so there is no phone frame to switch to.
-  await mockup.evaluate(() => {
-    for (const node of document.querySelectorAll('.seg')) {
-      if (node.textContent.includes('Telefono')) {
-        node.remove()
+/** The approved CMS theme's ink on the project colours is not the boards'. */
+const THEME_INKS: Record<string, string> = {
+  'rgb(0, 49, 111)': '#003978',
+  'rgb(92, 35, 0)': '#622700',
+  'rgb(74, 55, 0)': '#4b3900',
+  'rgb(8, 57, 67)': '#00463d',
+  'rgb(77, 11, 92)': '#5c0e6c',
+}
+
+/**
+ * The sketch wears the public page's colours: an accent project has its third
+ * face teal, the boards' example draws it blue.
+ */
+async function writePreview(mockup: Page) {
+  await mockup.evaluate((inks) => {
+    for (const face of document.querySelectorAll<HTMLElement>(
+      '[role="img"] div[style*="backface-visibility"]',
+    )) {
+      if (face.style.background === 'rgb(185, 215, 255)') {
+        face.style.background = '#a9e2d6'
+        face.style.color = '#083943'
       }
     }
-  })
+    for (const element of document.querySelectorAll<HTMLElement>(
+      '[style*="color"]',
+    )) {
+      element.style.color = inks[element.style.color] ?? element.style.color
+    }
+  }, THEME_INKS)
+}
+
+/** What the screen says differently from the board, state by state. */
+async function writeProgetto(mockup: Page, state: number) {
+  await writePreview(mockup)
   // The row says each number with its own label.
   await writeBoardTexts(mockup, [
     [
