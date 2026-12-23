@@ -40,7 +40,7 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               key={row.key}
               lead={
                 <HStack
-                  className={`min-w-22 sm:w-26 @max-xl:w-auto ${row.display === null ? 'max-sm:w-22' : ''}`}
+                  className={`min-w-22 sm:w-26 sm:@max-xl:w-auto ${row.display === null ? 'max-sm:w-22' : ''}`}
                 >
                   <Text
                     size="xl"
@@ -58,7 +58,7 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               meta={<Token label={view.kind} className="@max-xl:hidden" />}
               end={
                 <HStack
-                  className={`sm:min-w-29.5 @max-xl:min-w-0 ${failing ? 'max-sm:max-w-24 max-sm:[&_*]:whitespace-normal' : ''}`}
+                  className={`sm:min-w-29.5 sm:@max-xl:min-w-0 ${failing ? 'max-sm:max-w-24 max-sm:[&_*]:whitespace-normal' : ''}`}
                 >
                   <CmsStatus
                     tone={view.status.tone}
