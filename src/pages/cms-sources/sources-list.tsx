@@ -35,7 +35,11 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               key={row.key}
               lead={
                 <HStack className="min-w-22 sm:w-26">
-                  <Text size="xl" weight="semibold">
+                  <Text
+                    size="xl"
+                    weight="semibold"
+                    className="tracking-(--cms-figure-tracking)"
+                  >
                     {view.value}
                   </Text>
                 </HStack>

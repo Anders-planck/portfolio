@@ -85,7 +85,7 @@ export function SourcesSettings({
 function SettingName({ title, body }: { title: string; body: string }) {
   return (
     <VStack className="min-w-0">
-      <Heading level={2} className="text-sm">
+      <Heading level={2} className="text-(length:--font-size-base) leading-(--text-body-leading)">
         {title}
       </Heading>
       <Text type="supporting" color="secondary">

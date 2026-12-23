@@ -110,6 +110,21 @@ async function settle(page: Page) {
 const STICKY_PANEL_CSS =
   'aside.dr { position: sticky; top: 0; align-self: flex-start; height: 100vh }'
 
+/** A phone's controls are 44px to the touch here; its boards draw 40. */
+const PHONE_TARGETS_CSS = 'select.in, aside input.in { min-height: 44px }'
+
+/** A board compared whole, with its controls at the height of ours. */
+const expectBoard: typeof expectToOverlayCmsBoard = (options) =>
+  expectToOverlayCmsBoard({
+    ...options,
+    prepare: async (mockup) => {
+      if (isPhone(options.board)) {
+        await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
+      }
+      await options.prepare?.(mockup)
+    },
+  })
+
 /** The boards' component state: which panel is open. */
 const toBoardState = (panel: number) => Object.fromEntries([['i', panel]])
 
@@ -123,12 +138,10 @@ async function expectPanelToOverlay(options: {
   prepare: (mockup: Page) => Promise<void>
 }) {
   const { page, browser, board, panel, prepare } = options
-  // Phone fields are 44px to the touch here, 40 on the board.
-  const drawnCss = 'aside input.in { min-height: 44px }'
   const state = toBoardState(options.state)
   await settle(page)
   if (!isPhone(board)) {
-    await expectToOverlayCmsBoard({
+    await expectBoard({
       page,
       browser,
       board,
@@ -154,7 +167,7 @@ async function expectPanelToOverlay(options: {
     state,
     live: panel,
     drawn: (mockup) => mockup.locator('aside.dr:visible'),
-    style: { live: '', drawn: drawnCss },
+    style: { live: '', drawn: PHONE_TARGETS_CSS },
   })
 }
 
@@ -168,7 +181,7 @@ for (const board of ['Fonti', 'TFonti']) {
     await openSources(ownerPage, board)
     await expect(ownerPage.getByText('9.987')).toBeVisible()
 
-    await expectToOverlayCmsBoard({
+    await expectBoard({
       page: ownerPage,
       browser,
       board,
@@ -312,7 +325,7 @@ for (const board of ['Regole', 'TRegole']) {
       .filter({ hasText: 'Segnalare frasi da verificare' })
       .evaluate((item: HTMLElement) => (item.style.display = 'none'))
 
-    await expectToOverlayCmsBoard({
+    await expectBoard({
       page: ownerPage,
       browser,
       board,
@@ -362,7 +375,7 @@ for (const board of ['Traduzioni', 'TTraduzioni']) {
     await openTranslationsScreen(ownerPage, board)
     await expect(ownerPage.getByText('4 termini')).toBeVisible()
 
-    await expectToOverlayCmsBoard({
+    await expectBoard({
       page: ownerPage,
       browser,
       board,
