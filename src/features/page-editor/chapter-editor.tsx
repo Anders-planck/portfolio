@@ -14,8 +14,8 @@ import type {
   ChapterSource,
 } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
-import { FieldHint } from '../../shared/ui/field-hint'
 import { RangeField } from '../../shared/ui/cms/range-field'
+import { FieldHint } from '../../shared/ui/field-hint'
 import { CtaListEditor } from './cta-list-editor'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 

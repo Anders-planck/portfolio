@@ -1,5 +1,3 @@
-import { Center } from '@astryxdesign/core/Center'
-import { Text } from '@astryxdesign/core/Text'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { useState } from 'react'
 
@@ -15,17 +13,11 @@ import {
   toEmptyChapterCopy,
 } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
-import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
-import { CmsStatus } from '../../shared/ui/cms/cms-status'
-import {
-  ChapterEditor,
-  type ChapterLimits,
-  toSourceLabel,
-} from './chapter-editor'
+import { ChapterEditor, type ChapterLimits } from './chapter-editor'
 import { ChapterPanel } from './chapter-panel'
+import { ChapterRows } from './chapter-rows'
 import { ChapterStrip } from './chapter-strip'
-import { toChapterToneClasses } from './chapter-tones'
 import { toMovedItems } from './to-moved-items'
 import { toScrollRangePercents } from './to-scroll-range-percents'
 
@@ -135,41 +127,13 @@ export function PageEditor({
         }))}
         onOpen={setOpenKey}
       />
-      <CmsList label={PAGES_COPY.listLabel}>
-        {rows.map(({ chapter, copy, name, number }, chapterIndex) => (
-          <CmsRow
-            key={chapter.key}
-            lead={
-              <Center
-                className={`size-10 rounded-md border border-border ${toChapterToneClasses(chapterIndex)}`}
-              >
-                <Text type="body" size="xsm" weight="semibold" color="inherit">
-                  {number}
-                </Text>
-              </Center>
-            }
-            title={name}
-            description={chapter.source === 'profile' ? heroTitle : copy.title}
-            meta={
-              <Text type="supporting" color="secondary">
-                {chapter.source === 'page'
-                  ? PAGES_COPY.pageRowSource
-                  : toSourceLabel(chapter.source, limits.slabCount)}
-              </Text>
-            }
-            end={
-              !chapter.isVisible && (
-                <CmsStatus tone="muted" label={PAGES_COPY.hidden} />
-              )
-            }
-            hasChevron
-            isSelected={chapter.key === openKey}
-            onClick={() => {
-              setOpenKey(chapter.key)
-            }}
-          />
-        ))}
-      </CmsList>
+      <ChapterRows
+        rows={rows}
+        openKey={openKey}
+        heroTitle={heroTitle}
+        slabCount={limits.slabCount}
+        onOpen={setOpenKey}
+      />
       <VisuallyHidden as="p">
         <span role="status">{movedAnnouncement}</span>
       </VisuallyHidden>

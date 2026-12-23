@@ -30,10 +30,11 @@ export function CmsPagesPage() {
   const draft = useQuery(homePageDraftQueryOptions(locale))
   const limits = useQuery(homeEditorLimitsQueryOptions())
   const profile = useQuery(profileDraftQueryOptions(locale))
-  const isError = draft.isError || limits.isError || profile.isError
+  const isError = draft.isError || limits.isError
 
-  if (draft.isSuccess && limits.isSuccess && profile.isSuccess) {
-    const { titleLine1 = '', titleLine2 = '' } = profile.data.content
+  // The profile only names the hero: without it the chapters still open.
+  if (draft.isSuccess && limits.isSuccess && !profile.isPending) {
+    const { titleLine1 = '', titleLine2 = '' } = profile.data?.content ?? {}
     return (
       // Keyed by locale: each locale opens with its own saved values.
       <PageDraftWorkspace

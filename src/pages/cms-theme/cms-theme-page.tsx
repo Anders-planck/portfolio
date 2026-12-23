@@ -1,5 +1,5 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 
@@ -9,14 +9,12 @@ import {
   type EditableAppearanceDraft,
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
-import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import { useHomePreviewLink } from '../../features/home-preview/home-preview-link'
 import { ThemeEditor } from '../../features/theme-editor/theme-editor'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE } from '../../shared/i18n/locale'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const COPY = CMS_THEME_MESSAGES
 
@@ -50,45 +48,25 @@ function ThemeWorkspace({ draft }: { draft: EditableAppearanceDraft }) {
     draft.savedAt,
     toDraftEditFromAppearanceEdit,
   )
-  const preview = useHomePreviewLink({
-    document: APPEARANCE_DOCUMENT,
-    locale: DEFAULT_LOCALE,
-    isDisabled: saveState.kind !== 'saved',
-  })
   return (
     <VStack gap={5}>
-      <VStack gap={3}>
-        <CmsPageHeader
-          title={COPY.title}
-          description={COPY.description}
-          actions={
-            <HStack gap={2} align="center">
-              {preview.button}
-              <SaveStatus saveState={saveState} onRetry={retry} />
-            </HStack>
-          }
-        />
-        {/* A row of its own, so the header's actions never move. */}
-        {preview.notice === null ? null : (
-          <HStack gap={3} align="center" wrap="wrap" className="xl:justify-end">
-            {preview.link}
-            {preview.notice}
-          </HStack>
-        )}
-      </VStack>
+      <DraftHeader
+        title={COPY.title}
+        description={COPY.description}
+        document={APPEARANCE_DOCUMENT}
+        revision={draft.revision}
+        saveState={saveState}
+        onRetry={retry}
+        preview={{
+          document: APPEARANCE_DOCUMENT,
+          locale: DEFAULT_LOCALE,
+        }}
+      />
       <ThemeEditor
         initialTheme={draft.fields.theme}
         onChange={(theme) => {
           queueEdit({ fields: { theme } })
         }}
-      />
-      <DraftToolbar
-        isCompact
-        saveState={saveState}
-        document={APPEARANCE_DOCUMENT}
-        locale={DEFAULT_LOCALE}
-        revision={draft.revision}
-        onRetry={retry}
       />
     </VStack>
   )

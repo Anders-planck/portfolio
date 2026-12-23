@@ -9,12 +9,13 @@ import {
   type EditablePageDraft,
   homePageDraftQueryOptions,
 } from '../../entities/page/page-draft'
+import { PUBLISHED_PROFILE } from '../../entities/profile/profile.fixture'
+import type { EditableProfileDraft } from '../../entities/profile/profile-draft'
+import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import {
   PAGE_CONTENT,
   PAGE_FIELDS,
 } from '../../features/page-editor/page-editor.fixture'
-import { PUBLISHED_PROFILE } from '../../entities/profile/profile.fixture'
-import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsPagesPage } from './cms-pages-page'
 
@@ -43,6 +44,8 @@ function renderPage(seed: (queryClient: QueryClient) => void) {
   )
 }
 
+const PAGE_CONTENT_HERO = { titleLine1: 'Sviluppo', titleLine2: 'con cura' }
+
 test('Pagine e capitoli opens on Home’s saved chapters, with when they were saved', () => {
   renderPage((queryClient) => {
     queryClient.setQueryData(
@@ -58,7 +61,9 @@ test('Pagine e capitoli opens on Home’s saved chapters, with when they were sa
       revision: 1,
       savedAt: SAVED_DRAFT.savedAt,
       fields: PUBLISHED_PROFILE.fields,
-      content: PUBLISHED_PROFILE.content,
+      content: {
+        ...PAGE_CONTENT_HERO,
+      } as EditableProfileDraft['content'],
     })
   })
 
