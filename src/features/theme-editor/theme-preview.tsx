@@ -42,16 +42,25 @@ export function ThemePreview({
   basePx: number
   ratio: number
 }) {
-  const theme = useMemo(
-    () =>
-      defineTheme({
-        extends: cmsTheme,
-        // Its own name: the sizes must not reach the rest of the CMS.
-        name: 'cms-scale-preview',
-        tokens: toExactFontSizeTokens(basePx, ratio),
-      }),
-    [basePx, ratio],
-  )
+  const theme = useMemo(() => {
+    const tokens = toExactFontSizeTokens(basePx, ratio)
+    return defineTheme({
+      extends: cmsTheme,
+      // Its own name: the sizes must not reach the rest of the CMS.
+      name: 'cms-scale-preview',
+      tokens,
+      // A finger has a scale of its own in the CMS; the sizes on show are the
+      // site's, the same on every pointer (ADR 0010).
+      adaptations: {
+        rules: [
+          {
+            when: { pointer: 'coarse', width: { below: 'lg' } },
+            value: { tokens },
+          },
+        ],
+      },
+    })
+  }, [basePx, ratio])
   return (
     <CmsBox>
       <VStack gap={3} className="w-full flex-1">

@@ -192,30 +192,18 @@ for (const [board, label, state, row] of [
         await writeTouchFields(mockup)
       }
       drawn = await readDrawnSliders(mockup, ranges)
-      if (chosen) {
-        drawnRadio = await mockup
-          .locator('input[type=radio]:checked')
-          .boundingBox()
-      }
+      // Lay the native radios out again, so they are painted where they end up.
+      await mockup
+        .locator('input[type=radio]')
+        .evaluateAll((radios: HTMLInputElement[]) => {
+          for (const radio of radios) {
+            radio.style.display = 'none'
+            radio.getBoundingClientRect()
+            radio.style.display = ''
+          }
+        })
     }
-    // The boards' chosen font is a native radio, ours Astryx's: the same ring,
-    // the dot inside drawn apart. Its box is compared by number below.
-    const radio = ownerPage.locator('.astryx-radio-indicator').first()
-    const chosen = row === 'Font Figtree' ? await radio.boundingBox() : null
-    let drawnRadio: typeof chosen = null
-    const masks = [
-      ...toSliderMasks(live.boxes),
-      ...(chosen
-        ? [
-            {
-              left: chosen.x,
-              top: chosen.y,
-              width: chosen.width,
-              height: chosen.height,
-            },
-          ]
-        : []),
-    ]
+    const masks = toSliderMasks(live.boxes)
     if (isSheet) {
       await expectSheetScreenToOverlay(
         { page: ownerPage, browser },
@@ -235,9 +223,22 @@ for (const [board, label, state, row] of [
       })
     }
     expectSliders(live, drawn, shares)
-    expect(drawnRadio).toEqual(chosen)
   })
 }
+
+test('under a finger the preview keeps the computed sizes', async ({
+  ownerPage,
+}) => {
+  const session = await ownerPage.context().newCDPSession(ownerPage)
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  await ownerPage.setViewportSize({ width: 390, height: 844 })
+  await ownerPage.goto('/cms/tema')
+
+  await expect(toSample(ownerPage, 'Titoli di sezione')).toHaveCSS(
+    'font-size',
+    '48.832px',
+  )
+})
 
 test('the preview is drawn at the computed sizes', async ({ ownerPage }) => {
   await openBoard(ownerPage, 'Tema')
