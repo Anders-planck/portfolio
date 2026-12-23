@@ -16,7 +16,7 @@ export function ProjectSlabPreview({
   return (
     <VStack
       justify="between"
-      className={`h-37.5 shrink-0 rounded-lg border border-black/10 p-4 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
+      className={`h-37.5 shrink-0 rounded-lg border border-rim p-4 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
     >
       <HStack justify="between">
         {[mark, String(row.startedOn.year)].map((text, index) => (

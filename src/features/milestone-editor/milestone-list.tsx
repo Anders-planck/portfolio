@@ -120,7 +120,7 @@ function FaceMark({ faceNumber }: { faceNumber: number }) {
   return (
     <Center
       aria-hidden
-      className={`border-black/10 size-10 rounded-md border ${FACE_CLASSES[faceNumber - 1] ?? FACE_CLASSES[0]}`}
+      className={`border-rim size-10 rounded-md border ${FACE_CLASSES[faceNumber - 1] ?? FACE_CLASSES[0]}`}
     >
       <Text type="body" size="xsm" weight="semibold" color="inherit">
         {String(faceNumber)}

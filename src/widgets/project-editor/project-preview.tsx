@@ -16,7 +16,7 @@ const EDITOR_COPY = CMS_PROJECT_MESSAGES.editor
 const PREVIEW_COPY = EDITOR_COPY.preview
 
 const FACE =
-  'absolute inset-0 justify-between rounded-sm border border-black/12 p-3 backface-hidden translate-z-14.75'
+  'absolute inset-0 justify-between rounded-sm border border-rim-face p-3 backface-hidden translate-z-14.75'
 
 /**
  * The faces of the project page's Block: the first wears the project's colour,
@@ -69,7 +69,7 @@ function BlockSketch({
           </VStack>
         ))}
         <VStack className="absolute inset-x-0 top-6.75 h-29.5 transform-3d rotate-x-90">
-          <VStack className="bg-gray-subtle size-full translate-z-21.5 rounded-sm border border-black/8">
+          <VStack className="bg-gray-subtle size-full translate-z-21.5 rounded-sm border border-rim-faint">
             {null}
           </VStack>
         </VStack>

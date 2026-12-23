@@ -125,7 +125,7 @@ export function useMediaUploadParts({
     dropZone: (
       <VStack
         align="center"
-        className={`rounded-lg border border-dashed border-black/46 px-5 py-5 text-center ${isDisabled ? 'opacity-50' : ''}`}
+        className={`rounded-lg border border-dashed border-rim-drop px-5 py-5 text-center ${isDisabled ? 'opacity-50' : ''}`}
         onDragOver={(event) => {
           // Without this the browser opens the dropped file instead.
           event.preventDefault()

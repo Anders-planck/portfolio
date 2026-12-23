@@ -21,7 +21,7 @@ const SWATCHES: readonly ProjectColorToken[] = [
 ]
 
 const SWATCH =
-  'size-11 min-w-11 rounded-full border border-black/15 p-0 aria-pressed:outline-2 aria-pressed:outline-offset-3 aria-pressed:outline-primary'
+  'size-11 min-w-11 rounded-full border border-rim-choice p-0 aria-pressed:outline-2 aria-pressed:outline-offset-3 aria-pressed:outline-primary'
 
 /**
  * One of the project colours, as round swatches. `others` are the choices

@@ -19,7 +19,7 @@ function Lead({ preview }: { preview: MediaEntry['preview'] }) {
   const isPhone = useIsPhoneCms()
   return (
     <Center
-      className={`border-black/10 shrink-0 overflow-hidden rounded-md border ${isPhone ? 'h-11 w-13' : 'h-14 w-21'}`}
+      className={`border-rim shrink-0 overflow-hidden rounded-md border ${isPhone ? 'h-11 w-13' : 'h-14 w-21'}`}
     >
       {preview === null ? (
         <Text type="supporting" weight="semibold">
