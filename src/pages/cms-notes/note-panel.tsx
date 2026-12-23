@@ -106,10 +106,12 @@ function EmptyNote({ row, draft }: { row: NoteRow; draft: EditableNote }) {
         <Fact label={COPY.projects}>{projects}</Fact>
       </VStack>
       <CmsBox>
-        <Heading level={3}>{COPY.stillToWrite}</Heading>
-        <Text type="body" color="secondary">
-          {COPY.stillToWriteHint}
-        </Text>
+        <VStack gap={3}>
+          <Heading level={3}>{COPY.stillToWrite}</Heading>
+          <Text type="body" color="secondary">
+            {COPY.stillToWriteHint}
+          </Text>
+        </VStack>
       </CmsBox>
     </>
   )

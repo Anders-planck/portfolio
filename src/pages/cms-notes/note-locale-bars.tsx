@@ -27,8 +27,8 @@ const BAR_CLASSES = {
   missing: 'border-border-strong',
   review: 'border-(--cms-changed-color)',
   unpublished: 'border-(--cms-changed-color)',
-  published: 'border-primary',
-  written: 'border-primary',
+  published: 'border-accent',
+  written: 'border-accent',
 } as const
 
 /** Where each language of a note stands, from the drafts and the site. */
@@ -88,7 +88,11 @@ export function NoteLocaleBars({ row }: { row: NoteRow }) {
               <Text type="body" weight="semibold">
                 {CMS_MESSAGES.locale.names[locale]}
               </Text>
-              <Text type="supporting" color="secondary">
+              <Text
+                type="supporting"
+                color="secondary"
+                className="leading-snug"
+              >
                 {COPY.locale[state]}
               </Text>
             </VStack>

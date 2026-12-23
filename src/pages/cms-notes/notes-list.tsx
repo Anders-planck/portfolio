@@ -51,20 +51,26 @@ export function NotesList({
     <CmsList label={NOTES_COPY.title}>
       {rows.map((row) => {
         const status = toNoteStatus(row.publication)
+        // Every row is 64px, its divider included; the last one has none.
+        const height = row === rows.at(-1) ? 'min-h-11.5' : 'min-h-11.25'
         return (
           <CmsRow
             key={row.key}
             title={toRowTitle(row)}
             description={toRowFacts(row)}
             meta={
-              <Text type="supporting" color="secondary">
+              <Text
+                type="supporting"
+                color="secondary"
+                className="leading-snug"
+              >
                 {toLocaleCodes(row)}
               </Text>
             }
             end={
               <HStack
                 align="center"
-                className={`min-h-11.5 ${isPhone ? '' : 'w-23'}`}
+                className={`${height} ${isPhone ? '' : 'w-23'}`}
               >
                 <CmsStatus tone={status.tone} label={status.label} />
               </HStack>

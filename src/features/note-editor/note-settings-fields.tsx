@@ -65,7 +65,7 @@ function LinkedProjects({
           ))}
         </CmsList>
       )}
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" color="secondary" className="leading-snug">
         {FIELD_COPY.linkedProjectsHelp}
       </Text>
     </VStack>
@@ -84,7 +84,7 @@ export function NoteSettingsFields({
   const seoSlugHelp = useId()
   return (
     <>
-      <VStack gap={1}>
+      <VStack gap={1.5}>
         <TextInput
           label={FIELD_COPY.slug}
           aria-describedby={slugHelp}
@@ -93,11 +93,16 @@ export function NoteSettingsFields({
             editFields({ slug })
           }}
         />
-        <Text id={slugHelp} type="supporting" color="secondary">
+        <Text
+          id={slugHelp}
+          type="supporting"
+          color="secondary"
+          className="leading-snug"
+        >
           {CMS_NOTE_MESSAGES.editor.slugHelp(fields.slug)}
         </Text>
       </VStack>
-      <VStack gap={1}>
+      <VStack gap={1.5}>
         <TextInput
           label={FIELD_COPY.seoSlug}
           aria-describedby={seoSlugHelp}
@@ -106,7 +111,12 @@ export function NoteSettingsFields({
             editContent({ seoSlug })
           }}
         />
-        <Text id={seoSlugHelp} type="supporting" color="secondary">
+        <Text
+          id={seoSlugHelp}
+          type="supporting"
+          color="secondary"
+          className="leading-snug"
+        >
           {FIELD_COPY.seoSlugHelp}
         </Text>
       </VStack>

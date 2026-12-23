@@ -8,7 +8,6 @@ import { flushSync } from 'react-dom'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
-import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import {
   insertMarkdown,
   MARKDOWN_TOOLS,
@@ -86,11 +85,10 @@ export function NoteTextFields({
   const { content, editContent } = form
   const textarea = useRef<HTMLTextAreaElement>(null)
   const insert = useMarkdownInsert(textarea, form)
-  const isPhone = useIsPhoneCms()
   const summaryHelp = useId()
   const bodyHelp = useId()
   return (
-    <VStack className="gap-3.5">
+    <>
       <HStack gap={2} align="center" justify="between" wrap="wrap">
         {preview === null ? <MarkdownToolbar onInsert={insert} /> : <HStack />}
         {viewSwitch}
@@ -104,7 +102,7 @@ export function NoteTextFields({
               editContent({ title })
             }}
           />
-          <VStack gap={1}>
+          <VStack gap={1.5}>
             <TextArea
               label={FIELD_COPY.summary}
               aria-describedby={summaryHelp}
@@ -114,27 +112,41 @@ export function NoteTextFields({
                 editContent({ summary })
               }}
             />
-            <Text id={summaryHelp} type="supporting" color="secondary">
+            <Text
+              id={summaryHelp}
+              type="supporting"
+              color="secondary"
+              className="leading-snug"
+            >
               {FIELD_COPY.summaryHelp}
             </Text>
           </VStack>
-          <VStack gap={1}>
+          <VStack gap={1.5} className="flex-1">
             <TextArea
               ref={textarea}
               label={FIELD_COPY.body}
               aria-describedby={bodyHelp}
               value={content.body}
-              rows={isPhone ? 15 : 20}
+              // Its least height; it takes the rest of the screen.
+              rows={15}
+              // The field wraps its box twice; each layer passes the height down.
+              containerClassName="flex-1 *:last:flex *:last:flex-1 *:last:flex-col"
+              controlClassName="flex! flex-1 flex-col *:flex-1"
               onChange={(body) => {
                 editContent({ body })
               }}
             />
-            <Text id={bodyHelp} type="supporting" color="secondary">
+            <Text
+              id={bodyHelp}
+              type="supporting"
+              color="secondary"
+              className="leading-snug"
+            >
               {FIELD_COPY.bodyHelp}
             </Text>
           </VStack>
         </>
       )}
-    </VStack>
+    </>
   )
 }
