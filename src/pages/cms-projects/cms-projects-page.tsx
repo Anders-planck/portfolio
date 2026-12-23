@@ -99,6 +99,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
   // `leaving` takes the confirmation away while the panel is still closed.
   const [removal, setRemoval] = useState<'asking' | 'leaving' | null>(null)
   const openedFrom = useRef<Element | null>(null)
+  const removeButton = useRef<HTMLButtonElement>(null)
   const kinds = toKindsOfRows(rows, PROJECT_KINDS)
   // A kind whose last project went away while open counts as all.
   const activeFilter =
@@ -163,7 +164,11 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
             if (openedFrom.current instanceof HTMLElement) {
               openedFrom.current.focus()
             }
-            setRemoval(null)
+            // Then back to the button that asked, in the reopened panel.
+            flushSync(() => {
+              setRemoval(null)
+            })
+            removeButton.current?.focus()
           }}
           onRemoved={() => {
             setRemoval(null)
@@ -175,6 +180,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
       {open !== undefined && (
         <ProjectPanel
           isOpen={removal === null}
+          removeRef={removeButton}
           row={open}
           rows={rows}
           mark={toOrderMark(rows, open.key)}

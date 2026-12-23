@@ -223,7 +223,9 @@ test('a draft that breaks a rule is blocked at publish and says why', async ({
     ownerPage.getByRole('dialog', { name: `Eliminare ${title}?` }),
   ).toBeHidden()
   await expect(panel).toBeVisible()
-  await expect(panel.locator(':focus')).toHaveCount(1)
+  await expect(
+    panel.getByRole('button', { name: `Elimina ${title}` }),
+  ).toBeFocused()
   await ownerPage.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(findProjectRow(ownerPage, title)).toBeFocused()
@@ -239,7 +241,9 @@ test('a draft that breaks a rule is blocked at publish and says why', async ({
   await expect(confirm).toBeVisible()
   await ownerPage.keyboard.press('Escape')
   await expect(confirm).toBeHidden()
-  await expect(sheet.locator(':focus')).toHaveCount(1)
+  await expect(
+    sheet.getByRole('button', { name: `Elimina ${title}` }),
+  ).toBeFocused()
   await ownerPage.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
   await expect(findProjectRow(ownerPage, title)).toBeFocused()

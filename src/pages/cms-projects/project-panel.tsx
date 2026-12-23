@@ -3,6 +3,7 @@ import { Grid } from '@astryxdesign/core/Grid'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Token } from '@astryxdesign/core/Token'
+import type { Ref } from 'react'
 
 import type { ProjectRow } from '../../entities/project/project-draft'
 import { toRowStatus } from '../../entities/project/to-row-status'
@@ -42,6 +43,7 @@ export function ProjectPanel({
   isReorderEnabled,
   onClose,
   onRemove,
+  removeRef,
 }: {
   isOpen?: boolean
   row: ProjectRow
@@ -53,6 +55,8 @@ export function ProjectPanel({
   onClose: () => void
   /** Asks to delete the project; the confirmation is the page's. */
   onRemove: () => void
+  /** The «Elimina» button: a cancelled removal gives it the focus back. */
+  removeRef?: Ref<HTMLButtonElement>
 }) {
   const { problem, move, changeVisibility } = useProjectRowChanges(row)
   const index = rows.findIndex((entry) => entry.key === row.key)
@@ -71,6 +75,7 @@ export function ProjectPanel({
         <>
           {row.publication === 'draft' && (
             <Button
+              ref={removeRef ?? null}
               size="lg"
               label={LIST_COPY.removeShort}
               aria-label={LIST_COPY.remove(title)}
