@@ -62,6 +62,14 @@ test('the text on a categorical ground is the boards’ and readable', async ({
 })
 
 for (const board of ['Stati', 'TStati']) {
+  test(`the large text is 20px on ${board}`, async ({ ownerPage: page }) => {
+    await openForBoard(page, board, '/cms/stati')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+    const probe = await readProbe(page, 'font-size: var(--font-size-xl)')
+    expect(probe.fontSize).toBe('20px')
+  })
+
   test(`a switch that is on keeps inside its track on ${board}`, async ({
     ownerPage: page,
   }) => {

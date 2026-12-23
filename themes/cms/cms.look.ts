@@ -58,6 +58,7 @@ export const LOOK_TOKENS = {
   '--font-size-sm': '13px',
   '--font-size-base': '14px',
   '--font-size-lg': '16px',
+  '--font-size-xl': '20px',
   '--text-body-size': '14px',
   '--text-label-size': '14px',
   '--text-supporting-size': '12.5px',
