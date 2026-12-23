@@ -124,16 +124,16 @@ const PHONE_CAPPED_SHEET_CSS = `${PHONE_TARGETS_CSS}
   aside.dr .df { position: static }`
 
 /**
- * Chromium on Linux draws a native select's arrow its own way (as in
- * `tema-fidelity`): there the arrow's strip is cut out of both pictures. The
+ * Chromium on Linux draws a native select its own way (as in `tema-fidelity`):
+ * there its right end, arrow and corners, is cut out of both pictures. The
  * boxes are still compared, and measured where `Values` names them.
  */
-const ARROWS_CSS =
-  process.platform === 'linux'
-    ? `select, .astryx-selector {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), #0000 0 calc(100% - 4px), #000 0) !important
+const IS_LINUX = process.platform === 'linux'
+const ARROWS_CSS = IS_LINUX
+  ? `select, .astryx-selector {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), #0000 0) !important
 }`
-    : ''
+  : ''
 
 /** Where something sits in `root`, what it says and in what type. */
 async function readDrawn(piece: Locator, root: Locator) {
@@ -208,6 +208,18 @@ const squareCorners = (list: Locator) =>
     element.style.setProperty('border-radius', '0', 'important')
   })
 
+/** There it also sizes one to its words a pixel off the Selector. */
+async function fitWidths(selects: Locator, widths: number[]) {
+  for (const [index, select] of (await selects.all()).entries()) {
+    const width = widths[index] ?? 0
+    const own = await select.evaluate((el) => el.getBoundingClientRect().width)
+    expect(Math.abs(own - width)).toBeLessThan(1.5)
+    await select.evaluate((el: HTMLElement, px) => {
+      el.style.width = `${String(px)}px`
+    }, width)
+  }
+}
+
 /** A board compared whole, with its controls at the height of ours. */
 async function expectBoard({
   values,
@@ -229,6 +241,12 @@ async function expectBoard({
       await prepare?.(mockup)
       if (values) {
         const drawn = values.drawn(mockup)
+        if (IS_LINUX) {
+          await fitWidths(
+            drawn,
+            (shown ?? []).map(({ box }) => box[2] ?? 0),
+          )
+        }
         expect(shown).toEqual(await readAll(drawn, mockup.locator('body')))
         await blankText(drawn)
       }
