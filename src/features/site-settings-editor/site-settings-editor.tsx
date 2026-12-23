@@ -11,7 +11,12 @@ import type {
 import { MenuEditor } from './menu-editor'
 import { NEW_REDIRECT } from './redirects-editor'
 import { SeoRows } from './seo-rows'
-import type { BuiltInSeo, ImageChoices, SeoAssistRequest } from './seo-types'
+import type {
+  BuiltInSeo,
+  ImageChoices,
+  SeoAssistRequest,
+  SeoExamples,
+} from './seo-types'
 import { SettingsPanel } from './settings-panel'
 import { type SettingsPanelKey, toSeoPage } from './settings-panel-keys'
 import { SiteRows } from './site-rows'
@@ -58,6 +63,7 @@ export function SiteSettingsEditor({
   imageChoices,
   isCvMissing,
   isPublishable,
+  examples,
   renderAssistant,
   onPublish,
   onEdit,
@@ -72,6 +78,7 @@ export function SiteSettingsEditor({
   isCvMissing: boolean
   /** Everything typed is saved, so publishing sends what is on screen. */
   isPublishable: boolean
+  examples?: SeoExamples
   /** The assistant for one SEO text; the page wires it. */
   renderAssistant?: (request: SeoAssistRequest) => ReactNode
   onPublish: () => Promise<void>
@@ -87,7 +94,7 @@ export function SiteSettingsEditor({
   const labels = content.labels ?? NO_LABELS
 
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <MenuEditor
         menu={fields.menu}
         labels={labels}
@@ -119,6 +126,7 @@ export function SiteSettingsEditor({
         fields={fields}
         content={content}
         builtIn={builtIn.seo}
+        examples={examples}
         localeName={localeName}
         limits={limits}
         imageChoices={imageChoices}

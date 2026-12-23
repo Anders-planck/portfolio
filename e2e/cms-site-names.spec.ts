@@ -63,6 +63,7 @@ for (const path of [
   '/cms/scena',
   '/cms/animazioni',
   '/cms/tema',
+  '/cms/navigazione',
 ]) {
   for (const width of [320, 390, 768, 1024, 1180, 1440]) {
     test(`${path} keeps its names at ${String(width)}px`, async ({

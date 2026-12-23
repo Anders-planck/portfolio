@@ -46,7 +46,7 @@ export function SiteRows({
   onOpen: (key: SettingsPanelKey) => void
 }) {
   return (
-    <VStack gap={2} className="gap-2.5">
+    <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>
         {COPY.siteSection}
       </Heading>

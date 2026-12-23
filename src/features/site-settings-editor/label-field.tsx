@@ -1,5 +1,4 @@
 import { VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
@@ -11,7 +10,7 @@ import { useState } from 'react'
 export function LabelField({
   label,
   isLabelHidden = false,
-  help,
+  description,
   stored,
   builtIn,
   maxLength,
@@ -19,7 +18,7 @@ export function LabelField({
 }: {
   label: string
   isLabelHidden?: boolean
-  help?: string
+  description?: string
   stored: string
   builtIn: string
   maxLength: number
@@ -31,6 +30,7 @@ export function LabelField({
       <TextInput
         label={label}
         isLabelHidden={isLabelHidden}
+        {...(description !== undefined && { description })}
         placeholder={builtIn}
         // As the mockup's input: the column sets its width, not the input.
         containerClassName="[&_input]:w-full"
@@ -41,11 +41,6 @@ export function LabelField({
           onChange(next === builtIn ? '' : next)
         }}
       />
-      {help === undefined ? null : (
-        <Text type="supporting" as="p">
-          {help}
-        </Text>
-      )}
     </VStack>
   )
 }

@@ -9,19 +9,16 @@ import type { SiteSettingsFields } from '../../entities/site-settings/site-setti
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
-import { RowMark } from '../../shared/ui/row-mark'
 import { SwitchLine } from './indexing-editor'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 const OPTIONAL_LOCALES = ['en', 'fr', 'de'] as const
 
 function LocaleLine({
-  mark,
   name,
   detail,
   children,
 }: {
-  mark: string
   name: string
   detail: string
   children: ReactNode
@@ -30,14 +27,13 @@ function LocaleLine({
     <HStack
       as="li"
       align="center"
-      className="bg-surface gap-3.5 px-3.5 py-2.25"
+      className="bg-surface gap-3.5 min-h-14.5 px-3.5 py-2.25"
     >
-      <RowMark mark={mark} tone="bg-muted text-primary border-transparent" />
       <VStack className="min-w-0 flex-1">
         <Text type="body" weight="semibold">
           {name}
         </Text>
-        <Text type="body" size="xsm" color="secondary">
+        <Text type="supporting" color="secondary">
           {detail}
         </Text>
       </VStack>
@@ -64,19 +60,14 @@ export function LanguagesEditor({
   onKeepsPageChange: (keepsPage: boolean) => void
 }) {
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <CmsList label={COPY.localesSection}>
-        <LocaleLine
-          mark="IT"
-          name={COPY.localeNames.it}
-          detail={COPY.localeMain}
-        >
+        <LocaleLine name={COPY.localeNames.it} detail={COPY.localeMain}>
           <Token label={COPY.localeFixed} />
         </LocaleLine>
         {OPTIONAL_LOCALES.map((locale) => (
           <LocaleLine
             key={locale}
-            mark={locale.toUpperCase()}
             name={COPY.localeNames[locale]}
             detail={`/${locale}`}
           >
@@ -91,7 +82,7 @@ export function LanguagesEditor({
           </LocaleLine>
         ))}
       </CmsList>
-      <Text type="supporting" color="secondary" as="p">
+      <Text type="body" size="xsm" color="secondary" as="p">
         {COPY.localePrefix}
       </Text>
       <SwitchLine
@@ -99,7 +90,7 @@ export function LanguagesEditor({
         value={keepsPage}
         onChange={onKeepsPageChange}
       />
-      <CmsNotice tone="info" isTopAligned>
+      <CmsNotice tone="info" isTopAligned lead={COPY.missingTranslationLead}>
         {COPY.missingTranslationRule}
       </CmsNotice>
     </VStack>

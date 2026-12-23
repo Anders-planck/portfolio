@@ -6,7 +6,9 @@ import { useState } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
+import { noteRowsQueryOptions } from '../../entities/note/note-draft'
 import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
+import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import {
@@ -67,7 +69,7 @@ function toBuiltInCopy(locale: Locale) {
 }
 
 /**
- * `/cms/navigazione` (cms-navigazione): menu, languages, SEO per page and
+ * `/cms/navigazione` (Navigazione board): menu, languages, SEO per page and
  * language, and redirects, saved as you type and published as one document.
  */
 export function CmsNavigationPage() {
@@ -78,7 +80,7 @@ export function CmsNavigationPage() {
   const isError = draft.isError || limits.isError
 
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       {draft.isSuccess && limits.isSuccess ? (
         // Keyed by locale: each locale opens with its own saved SEO texts.
         <SiteSettingsWorkspace
@@ -122,6 +124,8 @@ function SiteSettingsWorkspace({
   )
   const { publishState, publishDraft } = usePublishDraft(SITE_SETTINGS_DOCUMENT)
   const profile = useQuery(profileDraftQueryOptions(locale))
+  const projects = useQuery(projectChoicesQueryOptions())
+  const notes = useQuery(noteRowsQueryOptions())
   return (
     <>
       <DraftHeader
@@ -141,6 +145,10 @@ function SiteSettingsWorkspace({
         localeName={COPY.languageNames[locale]}
         limits={limits}
         imageChoices={imageChoices}
+        examples={{
+          ...(projects.data?.[0]?.title && { project: projects.data[0].title }),
+          ...(notes.data?.[0]?.title && { note: notes.data[0].title }),
+        }}
         // Said only once Profilo is read.
         isCvMissing={profile.data?.fields.cvMediaId === null}
         isPublishable={saveState.kind === 'saved' && draft.revision !== null}

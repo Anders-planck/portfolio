@@ -14,7 +14,12 @@ import { IndexingEditor } from './indexing-editor'
 import { LanguagesEditor } from './languages-editor'
 import { RedirectsEditor } from './redirects-editor'
 import { SeoPanelBody } from './seo-panel'
-import type { BuiltInSeo, ImageChoices, SeoAssistRequest } from './seo-types'
+import type {
+  BuiltInSeo,
+  ImageChoices,
+  SeoAssistRequest,
+  SeoExamples,
+} from './seo-types'
 import {
   SETTINGS_PANELS,
   type SettingsPanelKey,
@@ -28,6 +33,7 @@ interface BodyProps {
   fields: SiteSettingsFields
   content: SiteSettingsContent
   builtIn: BuiltInSeo
+  examples?: SeoExamples | undefined
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
   added: SiteRedirect
@@ -81,6 +87,7 @@ function PanelBody({
       page={panelKey}
       entry={content.seo[panelKey]}
       builtIn={rest.builtIn}
+      examples={rest.examples}
       limits={rest.limits}
       imageChoices={rest.imageChoices}
       renderAssistant={rest.renderAssistant}
@@ -143,7 +150,10 @@ export function SettingsPanel({
     return key === undefined
       ? undefined
       : {
-          name: toHeading(key, localeName).title,
+          name:
+            key === 'redirects'
+              ? COPY.redirectsShort
+              : toHeading(key, localeName).title,
           open: () => {
             onOpenChange(key)
           },

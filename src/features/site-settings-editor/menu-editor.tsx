@@ -41,7 +41,7 @@ function MenuLine({
     <HStack
       as="li"
       align="center"
-      className="bg-surface min-h-13 gap-3 px-3.5 py-1.5"
+      className="bg-surface min-h-13 gap-3.5 py-1.5 pr-3.5 pl-2"
       {...(onDrop && {
         onDragEnd,
         onDragOver: accept,
@@ -52,7 +52,7 @@ function MenuLine({
       })}
     >
       {/* The CV has no handle; its word lines up with the others. */}
-      <HStack className="w-6 shrink-0" justify="center">
+      <HStack className="w-7 shrink-0" justify="center">
         {handle}
       </HStack>
       <VStack className="min-w-0 flex-1">{name}</VStack>
@@ -164,7 +164,7 @@ export function MenuEditor({
 }) {
   const [dragged, setDragged] = useState<string | null>(null)
   return (
-    <VStack gap={2} className="gap-2.5">
+    <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>
         {COPY.menuSection}
       </Heading>
@@ -218,7 +218,7 @@ export function MenuEditor({
           />
         </MenuLine>
       </CmsList>
-      <Text type="supporting" color="secondary" as="p">
+      <Text type="body" size="xsm" color="secondary" as="p">
         {COPY.cvButtonHint}
       </Text>
     </VStack>

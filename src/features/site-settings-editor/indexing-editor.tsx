@@ -20,7 +20,7 @@ export function SwitchLine({
   onChange: (value: boolean) => void
 }) {
   return (
-    <HStack align="center" justify="between" gap={3}>
+    <HStack align="center" justify="between" gap={3} className="h-6">
       <Text type="body" weight="semibold">
         {title}
       </Text>
@@ -41,7 +41,7 @@ export function IndexingEditor({
   onChange: (edit: Partial<SiteSettingsFields>) => void
 }) {
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <SwitchLine
         title={COPY.sitemap}
         value={fields.isSitemapEnabled}

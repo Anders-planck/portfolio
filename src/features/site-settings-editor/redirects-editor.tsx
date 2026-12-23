@@ -41,50 +41,52 @@ function RedirectForm({
 }) {
   const toAddress = (value: string) => value.slice(0, limits.redirectAddress)
   return (
-    <CmsBox>
-      <Heading level={4} accessibilityLevel={3}>
-        {COPY.redirectNewSection}
-      </Heading>
-      <VStack gap={3} className="w-full">
-        <TextInput
-          label={COPY.redirectFrom}
-          placeholder={COPY.redirectFromExample}
-          value={redirect.from}
-          onChange={(from) => {
-            onChange({ ...redirect, from: toAddress(from) })
-          }}
-        />
-        <TextInput
-          label={COPY.redirectTo}
-          placeholder={COPY.redirectToExample}
-          description={COPY.redirectTargetHint}
-          value={redirect.to}
-          onChange={(to) => {
-            onChange({ ...redirect, to: toAddress(to) })
-          }}
-        />
-        <Selector
-          label={COPY.redirectStatus}
-          value={String(redirect.status)}
-          options={STATUSES.map((status) => ({
-            value: status,
-            label: COPY.statuses[toStatus(status)],
-          }))}
-          onChange={(status) => {
-            onChange({ ...redirect, status: toStatus(status) })
-          }}
-        />
-        <Text type="supporting" color="secondary" as="p">
-          {isFull ? COPY.redirectsFull(limits.redirects) : COPY.redirectsHint}
-        </Text>
-      </VStack>
-      <Button
-        variant="primary"
-        label={COPY.redirectAdd}
-        isDisabled={isFull || redirect.from === '' || redirect.to === ''}
-        onClick={onAdd}
-      />
-    </CmsBox>
+    <>
+      <CmsBox>
+        <VStack gap={3} className="w-full">
+          <Heading level={3} accessibilityLevel={3}>
+            {COPY.redirectNewSection}
+          </Heading>
+          <TextInput
+            label={COPY.redirectFrom}
+            placeholder={COPY.redirectFromExample}
+            value={redirect.from}
+            onChange={(from) => {
+              onChange({ ...redirect, from: toAddress(from) })
+            }}
+          />
+          <TextInput
+            label={COPY.redirectTo}
+            placeholder={COPY.redirectToExample}
+            description={COPY.redirectTargetHint}
+            value={redirect.to}
+            onChange={(to) => {
+              onChange({ ...redirect, to: toAddress(to) })
+            }}
+          />
+          <Selector
+            label={COPY.redirectStatus}
+            value={String(redirect.status)}
+            options={STATUSES.map((status) => ({
+              value: status,
+              label: COPY.statuses[toStatus(status)],
+            }))}
+            onChange={(status) => {
+              onChange({ ...redirect, status: toStatus(status) })
+            }}
+          />
+          <Button
+            variant="primary"
+            label={COPY.redirectAdd}
+            isDisabled={isFull || redirect.from === '' || redirect.to === ''}
+            onClick={onAdd}
+          />
+        </VStack>
+      </CmsBox>
+      <Text type="body" size="xsm" color="secondary" as="p">
+        {isFull ? COPY.redirectsFull(limits.redirects) : COPY.redirectsHint}
+      </Text>
+    </>
   )
 }
 
@@ -109,13 +111,17 @@ export function RedirectsEditor({
   const [editing, setEditing] = useState<number | null>(null)
   const edited = editing === null ? undefined : redirects[editing]
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <CmsList label={COPY.redirectsSection}>
         {BUILT_IN_REDIRECTS.map(({ from, to }) => (
           <CmsRow
             key={from}
-            title={<Text type="code">{from}</Text>}
-            description={<Text type="code">{`→ ${to}`}</Text>}
+            title={
+              <Text type="code" size="base" weight="semibold">
+                {from}
+              </Text>
+            }
+            description={<Text type="code" color="secondary">{`→ ${to}`}</Text>}
             end={<Token label={COPY.redirectFixed} />}
           />
         ))}
@@ -123,9 +129,16 @@ export function RedirectsEditor({
           // A row has no id of its own: the list is edited by position.
           <CmsRow
             key={index}
-            title={<Text type="code">{from || COPY.redirectBlank}</Text>}
+            title={
+              <Text type="code" size="base" weight="semibold">
+                {from || COPY.redirectBlank}
+              </Text>
+            }
             description={
-              <Text type="code">{`→ ${to || COPY.redirectBlank}`}</Text>
+              <Text
+                type="code"
+                color="secondary"
+              >{`→ ${to || COPY.redirectBlank}`}</Text>
             }
             end={<Token label={String(status)} />}
             hasChevron

@@ -1,7 +1,6 @@
 import { Selector } from '@astryxdesign/core/Selector'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
-import { TextInput } from '@astryxdesign/core/TextInput'
 import { VStack } from '@astryxdesign/core/VStack'
 import type { ReactNode } from 'react'
 
@@ -12,47 +11,62 @@ import type {
 } from '../../entities/site-settings/site-settings-draft'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
-import {
-  ASSISTED_PAGES,
-  type BuiltInSeo,
-  type ImageChoices,
-  type SeoAssistRequest,
+import { LabelField } from './label-field'
+import type {
+  BuiltInSeo,
+  ImageChoices,
+  SeoAssistRequest,
+  SeoExamples,
 } from './seo-types'
+import { ASSISTED_PAGES } from './seo-types'
 import { toSeoTitle } from './to-seo-title'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 
 type Entry = SiteSettingsContent['seo'][SeoPageKey]
 
+/** Where a template page's description comes from while none is written. */
+const FROM_DOCUMENT: Partial<Record<SeoPageKey, string>> = {
+  project: COPY.seoFromSubtitle,
+  note: COPY.seoFromSummary,
+}
+
 /** The page as a search result would show it. */
 function SearchResult({
   page,
   entry,
   builtInTitle,
+  example,
 }: {
   page: SeoPageKey
   entry: Entry
   builtInTitle: string
+  example: string | undefined
 }) {
-  const fromDocument = {
-    project: COPY.seoFromSubtitle,
-    note: COPY.seoFromSummary,
-  } as Partial<Record<SeoPageKey, string>>
   const written = entry.description.trim()
-  const description = written === '' ? fromDocument[page] : written
+  const description = written === '' ? FROM_DOCUMENT[page] : written
   return (
     <CmsBox>
       <VStack gap={1}>
-        <Text type="body" size="xsm">
+        <Text type="body" size="xsm" color="secondary">
           {COPY.seoBreadcrumb(COPY.seoPaths[page])}
-        </Text>
-        <Text type="large" className="text-on-info-muted">
-          {toSeoTitle(entry.title, builtInTitle)}
         </Text>
         <Text
           type="body"
-          size="sm"
-          {...(description === undefined && { className: 'text-on-warning-muted' })}
+          size="xl"
+          className="text-on-info-muted leading-tight wrap-anywhere"
+        >
+          {toSeoTitle(entry.title, builtInTitle, example)}
+        </Text>
+        <Text
+          type="body"
+          size="base"
+          color="secondary"
+          className={
+            description === undefined
+              ? 'text-on-warning-muted wrap-anywhere'
+              : 'wrap-anywhere'
+          }
         >
           {description ?? COPY.seoNoDescription}
         </Text>
@@ -74,11 +88,22 @@ function toTitleHint(
   return isTemplate ? `${COPY.seoTemplateHint} · ${advised}` : advised
 }
 
-function toDescriptionHint(length: number, limits: SiteSettingsLimits) {
-  return length === 0
-    ? COPY.descriptionEmpty(limits.seoDescription, limits.advisedDescription)
-    : COPY.descriptionCount(length, limits.advisedDescription)
+function toDescriptionHint(
+  length: number,
+  page: SeoPageKey,
+  limits: SiteSettingsLimits,
+) {
+  if (length > 0) {
+    return COPY.descriptionCount(length, limits.advisedDescription)
+  }
+  return (
+    FROM_DOCUMENT[page] ??
+    COPY.descriptionEmpty(limits.seoDescription, limits.advisedDescription)
+  )
 }
+
+/** The select's value for a page with no image of its own. */
+const NO_IMAGE = 'none'
 
 function ImageSelector({
   entry,
@@ -90,27 +115,32 @@ function ImageSelector({
   onChange: (ogMediaId: string | null) => void
 }) {
   const choices = imageChoices.kind === 'ready' ? imageChoices.choices : []
+  const hasNone = imageChoices.kind === 'ready' && choices.length === 0
   return (
     <Selector
       label={COPY.seoImage}
-      description={COPY.seoImageHint}
-      placeholder={
-        imageChoices.kind === 'loading'
-          ? COPY.seoImageLoading
-          : COPY.seoImagePlaceholder
-      }
-      emptyText={COPY.seoImageEmpty}
-      options={choices.map(({ mediaId, fileName }) => ({
-        value: mediaId,
-        label: fileName,
-      }))}
-      value={entry.ogMediaId}
-      hasClear
+      description={hasNone ? COPY.seoImageEmpty : COPY.seoImageHint}
+      options={[
+        {
+          value: NO_IMAGE,
+          label:
+            imageChoices.kind === 'loading'
+              ? COPY.seoImageLoading
+              : COPY.seoImagePlaceholder,
+        },
+        ...choices.map(({ mediaId, fileName }) => ({
+          value: mediaId,
+          label: fileName,
+        })),
+      ]}
+      value={entry.ogMediaId ?? NO_IMAGE}
       isDisabled={imageChoices.kind !== 'ready'}
       {...(imageChoices.kind === 'failed' && {
         disabledMessage: COPY.seoImageFailed,
       })}
-      onChange={onChange}
+      onChange={(value) => {
+        onChange(value === NO_IMAGE ? null : value)
+      }}
     />
   )
 }
@@ -124,6 +154,7 @@ export function SeoPanelBody({
   page,
   entry,
   builtIn,
+  examples,
   limits,
   imageChoices,
   renderAssistant,
@@ -132,6 +163,7 @@ export function SeoPanelBody({
   page: SeoPageKey
   entry: Entry
   builtIn: BuiltInSeo
+  examples?: SeoExamples | undefined
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
   renderAssistant?: ((request: SeoAssistRequest) => ReactNode) | undefined
@@ -148,28 +180,32 @@ export function SeoPanelBody({
       },
     })
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <SearchResult
         page={page}
         entry={entry}
         builtInTitle={builtIn[page].title}
+        example={examples?.[page]}
       />
-      <TextInput
+      <LabelField
+        key={page}
         label={COPY.seoTitle}
         description={toTitleHint(
-          entry.title.length,
+          (entry.title || builtIn[page].title).length,
           page === 'project' || page === 'note',
           limits,
         )}
-        value={entry.title}
+        stored={entry.title}
+        builtIn={builtIn[page].title}
+        maxLength={limits.seoTitle}
         onChange={(title) => {
-          onChange({ title: title.slice(0, limits.seoTitle) })
+          onChange({ title })
         }}
       />
       {assist('title')}
       <TextArea
         label={COPY.seoDescription}
-        description={toDescriptionHint(entry.description.length, limits)}
+        description={toDescriptionHint(entry.description.length, page, limits)}
         value={entry.description}
         onChange={(description) => {
           onChange({

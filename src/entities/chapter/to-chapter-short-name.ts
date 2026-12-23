@@ -1,5 +1,5 @@
 /**
- * A chapter's short name (cms-pagine, column "Capitolo"): its index label,
+ * A chapter's short name (the Pagine board, column "Capitolo"): its index label,
  * else its eyebrow.
  */
 export function toChapterShortName({

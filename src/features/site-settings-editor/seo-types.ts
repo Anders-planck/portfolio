@@ -12,6 +12,9 @@ export const SEO_PAGES: readonly SeoPageKey[] = [
 ]
 
 /** The pages with published words the assistant can write from. */
+/** A document's own title for each template, to preview the template with. */
+export type SeoExamples = Partial<Record<SeoPageKey, string>>
+
 export const ASSISTED_PAGES: readonly SeoPageKey[] = [
   'home',
   'projects',

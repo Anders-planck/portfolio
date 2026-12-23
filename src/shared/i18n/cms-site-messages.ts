@@ -207,7 +207,7 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   seoBreadcrumb: (path: string) => `anders/planck › ${path}`,
   seoNoDescription: 'Senza descrizione Google sceglie una frase dalla pagina.',
   seoTemplateHint: '{title} diventa il titolo della pagina',
-  seoTitlePlaceholder: '{titolo}',
+  seoTitlePlaceholder: 'Titolo',
   seoTitle: 'Titolo',
   seoDescription: 'Descrizione',
   seoImage: 'Immagine',
@@ -242,11 +242,13 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   },
   localeMain: 'Principale, sempre attiva',
   localeFixed: 'Fissa',
+  missingTranslationLead: 'Se manca una traduzione',
   missingTranslationRule:
-    'Se manca una traduzione il sito mostra l’inglese o l’italiano, campo per campo.',
+    'il sito mostra l’inglese o l’italiano, campo per campo.',
   keepsPageOnSwitch: 'Cambiando lingua resta sulla stessa pagina',
   localePrefix: 'Prefisso lingua (/en/…) per tutte, tranne l’italiano',
   redirectsSection: 'Indirizzi cambiati',
+  redirectsShort: 'Indirizzi',
   redirectsSubtitle: 'I vecchi link continuano a funzionare',
   redirectsSummary: (fixed: number, own: number) => {
     const owned =
