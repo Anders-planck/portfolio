@@ -188,11 +188,43 @@ const relayoutSelects = (mockup: Page) =>
     }
   })
 
+/**
+ * Selects as wide as their words. Chromium on Linux sizes the board's native
+ * one a pixel off the Selector: within that pixel it takes the screen's width.
+ */
+interface Widths {
+  live: Locator
+  drawn: (mockup: Page) => Locator
+}
+
+const readWidths = (selects: Locator) =>
+  selects.evaluateAll((elements) =>
+    elements.map((element) =>
+      Math.round(element.getBoundingClientRect().width),
+    ),
+  )
+
+async function fitWidths(selects: Locator, widths: number[]) {
+  const drawn = await readWidths(selects)
+  expect(drawn).toHaveLength(widths.length)
+  for (const [index, width] of widths.entries()) {
+    expect(Math.abs((drawn[index] ?? 0) - width)).toBeLessThan(1.5)
+    if (process.platform === 'linux') {
+      await selects.nth(index).evaluate((select: HTMLElement, px) => {
+        select.style.width = `${String(px)}px`
+      }, width)
+    }
+  }
+}
+
 /** A board compared whole, with its controls at the height of ours. */
 async function expectBoard({
   prepare,
+  widths,
   ...options
-}: Parameters<typeof expectToOverlayCmsBoard>[0]) {
+}: Parameters<typeof expectToOverlayCmsBoard>[0] & { widths?: Widths }) {
+  await waitForEntrances(options.page)
+  const shown = widths && (await readWidths(widths.live))
   await expectToOverlayCmsBoard({
     ...options,
     prepare: async (mockup) => {
@@ -201,9 +233,21 @@ async function expectBoard({
       }
       await prepare?.(mockup)
       await relayoutSelects(mockup)
+      if (widths && shown) {
+        await fitWidths(widths.drawn(mockup), shown)
+      }
     },
   })
 }
+
+/** Under the Fonti's list, and behind their panels. */
+const toSeparatorWidths = (page: Page): Widths => ({
+  live: page
+    .locator('main .astryx-selector')
+    .filter({ hasText: 'Mostra il numero esatto' }),
+  drawn: (mockup) =>
+    mockup.locator('select').filter({ hasText: 'Mostra il numero esatto' }),
+})
 
 /** The boards' component state: which panel is open. */
 const toBoardState = (panel: number) => Object.fromEntries([['i', panel]])
@@ -218,8 +262,9 @@ async function expectPanelToOverlay(options: {
   prepare: (mockup: Page) => Promise<void>
   /** A phone sheet that needs more than the taller controls. */
   drawnCss?: string
+  widths?: Widths
 }) {
-  const { page, browser, board, panel, prepare } = options
+  const { page, browser, board, panel, prepare, widths } = options
   const state = toBoardState(options.state)
   await settle(page)
   if (!isPhone(board)) {
@@ -228,6 +273,7 @@ async function expectPanelToOverlay(options: {
       browser,
       board,
       state,
+      ...(widths && { widths }),
       // The board's panel stretches with the page; ours stays in the window.
       prepare: async (mockup) => {
         await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
@@ -296,6 +342,7 @@ for (const board of ['Fonti', 'TFonti']) {
       // The board's first state has the detail open; the page opens closed.
       state: toBoardState(-1),
       prepare: writeFontiTexts,
+      widths: toSeparatorWidths(ownerPage),
     })
   })
 }
@@ -326,6 +373,7 @@ for (const board of ['Fonti', 'TFontiD']) {
       board,
       panel,
       state: 0,
+      ...(!isPhone(board) && { widths: toSeparatorWidths(ownerPage) }),
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [
@@ -371,6 +419,7 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
       board,
       panel,
       state: 1,
+      ...(!isPhone(board) && { widths: toSeparatorWidths(ownerPage) }),
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [['750+ file di test', '750+']])
@@ -394,6 +443,7 @@ for (const board of ['FontiNuova', 'TFontiNuova']) {
       board,
       panel,
       state: 2,
+      ...(!isPhone(board) && { widths: toSeparatorWidths(ownerPage) }),
       prepare: writeFontiTexts,
       drawnCss: PHONE_CAPPED_SHEET_CSS,
     })
@@ -438,6 +488,10 @@ for (const board of ['Regole', 'TRegole']) {
       page: ownerPage,
       browser,
       board,
+      widths: {
+        live: ownerPage.locator('main .astryx-selector'),
+        drawn: (mockup) => mockup.locator('select'),
+      },
       // No save has happened yet, so no time to show.
       prepare: async (mockup) => {
         await mockup.getByLabel('Termine').fill('esempio')
