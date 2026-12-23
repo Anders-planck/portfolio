@@ -1,8 +1,7 @@
 /**
  * Copy of the CMS screens that set the site's look and wiring: Tema e
- * tipografia, Animazioni e cursore, Navigazione e SEO (mockups `cms-tema`,
- * `cms-animazioni`, `cms-navigazione`). The CMS is in Italian, see
- * `cms-messages.ts`.
+ * tipografia, Animazioni e cursore, Navigazione e SEO (boards `Tema`,
+ * `Animazioni`, `Navigazione`). The CMS is in Italian, see `cms-messages.ts`.
  */
 
 const SHARED = {
@@ -92,6 +91,7 @@ export const CMS_MOTION_MESSAGES = {
   msValue: (value: number) => `${String(value)} ms`,
   inertiaValue: (value: number) => value.toFixed(2).replace('.', ','),
   strengthValue: (value: number) => `${String(Math.round(value * 100))}%`,
+  tiltValues: (pitch: string, yaw: string) => `${pitch} e ${yaw}`,
   degValue: (value: number) => `${String(value)}°`,
   title: 'Animazioni e cursore',
   description: 'Due manopole muovono tutto il sito',

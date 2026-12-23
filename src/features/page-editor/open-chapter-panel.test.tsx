@@ -15,7 +15,7 @@ const ROWS = PAGE_CONTENT.chapters.flatMap((copy, index) => {
     : [{ chapter, copy, name: copy.eyebrow, number: `0${String(index)}` }]
 })
 
-test('the neighbours of the last chapter go round to the first', () => {
+test('with two chapters one button leads to the other', () => {
   const onOpen = vi.fn()
   render(
     <OpenChapterPanel
@@ -30,7 +30,7 @@ test('the neighbours of the last chapter go round to the first', () => {
     />,
   )
 
-  const [, next] = screen.getAllByRole('button', { name: 'Hero' })
-  fireEvent.click(next ?? document.body)
+  // The way back and the way on would both be the Hero.
+  fireEvent.click(screen.getByRole('button', { name: 'Hero' }))
   expect(onOpen).toHaveBeenCalledWith('hero')
 })

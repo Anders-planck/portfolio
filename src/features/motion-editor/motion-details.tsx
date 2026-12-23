@@ -56,7 +56,10 @@ export function toDetails(section: MotionSectionProps): MotionDetail[] {
       summary: [
         COPY.pxValue(magnetic.radiusPx),
         COPY.strengthValue(magnetic.strength),
-        `${COPY.degValue(cardTilt.pitchDeg)} e ${COPY.degValue(cardTilt.yawDeg)}`,
+        COPY.tiltValues(
+          COPY.degValue(cardTilt.pitchDeg),
+          COPY.degValue(cardTilt.yawDeg),
+        ),
       ].join(' · '),
       body: <MagnetPanel {...section} />,
     },

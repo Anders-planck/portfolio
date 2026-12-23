@@ -7,7 +7,6 @@ export const CMS_HOME_MESSAGES = {
   pages: {
     title: 'Pagine e capitoli',
     description: 'I capitoli della home, nell’ordine dello scroll',
-    loading: 'Caricamento della bozza…',
     errorTitle: 'Non riesco a leggere la bozza',
     empty: 'La pagina non ha ancora capitoli.',
     listLabel: 'Capitoli della home',
@@ -15,7 +14,7 @@ export const CMS_HOME_MESSAGES = {
     unnamed: (chapterNumber: string) => `capitolo ${chapterNumber} senza nome`,
     // An unnamed chapter's name already says its number.
     chapterHeading: (chapterNumber: string, name: string) =>
-      name === `capitolo ${chapterNumber} senza nome`
+      name === CMS_HOME_MESSAGES.pages.unnamed(chapterNumber)
         ? name
         : `${chapterNumber} · ${name}`,
     panelDescription: (chapterNumber: string) =>

@@ -48,7 +48,8 @@ export function OpenChapterPanel({
       itemKey={open.chapter.key}
       title={open.name}
       description={PAGES_COPY.panelDescription(open.number)}
-      previous={toStep(-1)}
+      // With two chapters both ways lead to the other one: one button.
+      previous={rows.length > 2 ? toStep(-1) : undefined}
       next={toStep(1)}
       onClose={() => {
         onOpen(null)

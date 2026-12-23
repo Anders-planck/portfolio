@@ -25,7 +25,7 @@ const WEIGHTS = '400;500;600;700'
 /**
  * The Google Fonts stylesheet for the families the theme chose, or none when
  * none of them comes from Google: Astryx does not load fonts, the site does
- * (cms-tema), with `display=swap` so text shows at once.
+ * (board Tema), with `display=swap` so text shows at once.
  */
 export function toFontsHref(fonts: {
   heading: string
