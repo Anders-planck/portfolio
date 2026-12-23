@@ -267,8 +267,7 @@ async function writeAiBoxes(mockup: Page, boxes: readonly AiBox[]) {
           drawn.remove()
         }
       }
-      const small = (text: string) =>
-        `<p class="k" style="font-size:12.5px">${text}</p>`
+      const small = (text: string) => `<p class="k" >${text}</p>`
       for (const { after, hint, modes } of list) {
         const buttons = modes
           .map(
@@ -315,23 +314,41 @@ async function writeExtras(mockup: Page, state: number) {
       if (panel === 0) {
         // Hiding says what it does, and the period can be said in words.
         const hidden = find('.dr span, .dr b', 'Nascosto dal sito')
-        add(hidden, 'span', copy.isHiddenHelp).setAttribute(
-          'style',
-          'display:block;font-weight:400',
-        )
+        add(hidden.closest('.t') ?? hidden, 'small', copy.isHiddenHelp, '')
         const field = add(body, 'label', '', 'f')
         add(field, 'span', copy.whenText, '')
         const input = add(field, 'input', '', 'in') as HTMLInputElement
         input.placeholder = copy.whenTextHelp
-        add(body, 'p', copy.nextNote)
+        // The arrow falls back to the app's own font.
+        add(body, 'p', copy.nextNote).style.fontFamily =
+          'Figtree, system-ui, sans-serif'
       }
       if (panel === 2) {
         // The assistant shows the text it starts from, what the run cost, the
         // other requests and the month's budget.
         const box = document.querySelector('.dr section.grey') ?? document.body
         const proposal = find('.dr section.grey *', 'Proposta')
-        add(box, 'p', 'Proposta pronta: decidi tu.')
-        add(box, 'p', 'sonnet-5-5 · costo stimato 0,002 USD')
+        // Two lines that belong together sit 4px apart, as on the screen.
+        const pair = (first: string, second: string) => {
+          const group = document.createElement('div')
+          group.setAttribute(
+            'style',
+            'display:flex;flex-direction:column;gap:4px',
+          )
+          add(group, 'p', first)
+          add(group, 'p', second)
+          return group
+        }
+        const current = pair('Testo attuale', copy.before)
+        const before = current.lastElementChild as HTMLElement
+        before.style.textDecoration = 'line-through'
+        proposal.before(current)
+        box.append(
+          pair(
+            'Proposta pronta: decidi tu.',
+            'sonnet-5-5 · costo stimato 0,002 USD',
+          ),
+        )
         const requests = add(box, 'div', '', '')
         requests.setAttribute('style', 'display:flex;flex-wrap:wrap;gap:8px')
         for (const mode of copy.modes) {
@@ -339,15 +356,7 @@ async function writeExtras(mockup: Page, state: number) {
           button.style.background = '#fff'
           button.innerHTML = copy.sparkle + mode
         }
-        add(box, 'p', copy.footnote)
-        add(box, 'p', 'Questo mese 0,00 USD su 10,00 USD')
-        const before = document.createElement('div')
-        add(before, 'p', 'Testo attuale')
-        add(before, 'p', copy.before).style.textDecoration = 'line-through'
-        proposal.before(...before.children)
-        for (const line of box.querySelectorAll<HTMLElement>(':scope > p.k')) {
-          line.style.fontSize = '12.5px'
-        }
+        box.append(pair(copy.footnote, 'Questo mese 0,00 USD su 10,00 USD'))
       }
       if (panel === 6) {
         // Nothing computes the contrast of a slab's text.
@@ -360,7 +369,7 @@ async function writeExtras(mockup: Page, state: number) {
       if (panel === 3) {
         // A tag may also follow the slab or wear the neutral veil.
         const row = add(body, 'div', '', '')
-        row.setAttribute('style', 'display:flex;gap:8px;margin-top:-10px')
+        row.setAttribute('style', 'display:flex;gap:8px;margin-top:-12px')
         add(row, 'button', 'Come la lastra', 'btn')
         add(row, 'button', 'Velo neutro', 'btn')
       }
@@ -416,6 +425,14 @@ async function writePreview(mockup: Page) {
 /** What the screen says differently from the board, state by state. */
 async function writeProgetto(mockup: Page, state: number) {
   await writePreview(mockup)
+  // The screen's panel is as tall as the window with its footer pinned: the
+  // boards' one grows with its fields and ends between two pixels.
+  if ((mockup.viewportSize()?.width ?? 0) > 500) {
+    await mockup.addStyleTag({
+      content:
+        '.dr.dr { height: 100vh } .dr .db.db { flex: 1 1 0; min-height: 0; overflow: hidden } .dr .db.db > * { flex-shrink: 0 }',
+    })
+  }
   // The row says each number with its own label.
   await writeBoardTexts(mockup, [
     [

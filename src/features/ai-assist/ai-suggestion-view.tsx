@@ -57,7 +57,7 @@ function ReadyActions({
   return (
     <VStack gap={2}>
       {isStale ? (
-        <Text type="supporting" color="secondary" role="status">
+        <Text type="supporting" size="xsm" color="secondary" role="status">
           {COPY.stale}
         </Text>
       ) : null}
@@ -122,7 +122,7 @@ function AcceptedActions({
     <HStack gap={2} wrap="wrap" align="center">
       {place === 'waiting' ? (
         <>
-          <Text type="supporting" color="secondary">
+          <Text type="supporting" size="xsm" color="secondary">
             {COPY.notApplied}
           </Text>
           <Button
@@ -133,7 +133,7 @@ function AcceptedActions({
         </>
       ) : null}
       {needsReview ? (
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {COPY.reviewHint}
         </Text>
       ) : null}
@@ -181,7 +181,7 @@ function SuggestionBody({
       )
     case 'ready':
       return (
-        <VStack gap={3}>
+        <VStack className="gap-2.5">
           <Proposal suggestion={suggestion} />
           <ReadyActions
             isStale={currentText !== suggestion.before}
@@ -205,7 +205,7 @@ function SuggestionBody({
       )
     case 'rejected':
       return (
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {COPY.rejectedWith(suggestion.rejectReason ?? '')}
         </Text>
       )
@@ -274,11 +274,11 @@ export function AiSuggestionView(props: AiSuggestionViewProps) {
       <VStack gap={1}>
         {/* A running proposal says so above, over its progress. */}
         {suggestion.status === 'running' ? null : (
-          <Text type="supporting" color="secondary">
+          <Text type="supporting" size="xsm" color="secondary">
             {COPY.status[suggestion.status]}
           </Text>
         )}
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {cost}
         </Text>
       </VStack>

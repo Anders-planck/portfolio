@@ -142,7 +142,7 @@ function StatRow({
     <CmsRow
       title={name}
       description={
-        <Text type="code" size="xsm">
+        <Text type="code" color="secondary">
           {stat.value}
         </Text>
       }

@@ -115,7 +115,7 @@ export function AiAssistPanel({
     <CmsAiBox>
       {suggestion === undefined ? (
         hint === undefined ? null : (
-          <Text as="p" type="supporting" color="secondary">
+          <Text as="p" type="supporting" size="xsm" color="secondary">
             {hint}
           </Text>
         )
@@ -140,11 +140,11 @@ export function AiAssistPanel({
       />
       {notice === '' ? null : <Text color="secondary">{notice}</Text>}
       <VStack gap={1}>
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {COPY.footnote}
         </Text>
         {suggestion === undefined ? null : (
-          <Text type="supporting" color="secondary">
+          <Text type="supporting" size="xsm" color="secondary">
             {COPY.monthLine(
               toCostLabel(status.spentUsd),
               toCostLabel(status.budgetUsd),

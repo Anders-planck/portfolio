@@ -77,6 +77,8 @@ function StepBox({
           labelPosition="start"
           labelSpacing="spread"
           width="100%"
+          // The row is the switch’s own height, as on the board.
+          className="min-h-0"
           value={step.isEmphasis}
           onChange={(isEmphasis) => {
             onChange({ ...step, isEmphasis })

@@ -11,22 +11,22 @@ export function Proposal({ suggestion }: { suggestion: AiSuggestion }) {
   return (
     <VStack className="gap-2.5">
       <VStack gap={1}>
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {COPY.steps.before}
         </Text>
-        <Text type="supporting" color="secondary" hasStrikethrough>
+        <Text type="supporting" size="xsm" color="secondary" hasStrikethrough>
           {suggestion.before === '' ? COPY.noBefore : suggestion.before}
         </Text>
       </VStack>
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" size="xsm" color="secondary">
         {COPY.steps.after}
       </Text>
       <VStack className="bg-surface rounded-md px-3 py-2.5">
-        <Text>{suggestion.after}</Text>
+        <Text className="leading-normal">{suggestion.after}</Text>
       </VStack>
       {suggestion.rationale === '' ? null : (
-        <Text type="supporting" color="secondary">
-          <Text type="supporting" weight="semibold">
+        <Text type="supporting" size="xsm" color="secondary">
+          <Text type="supporting" size="xsm" weight="semibold" color="primary">
             {`${COPY.steps.why}.`}
           </Text>{' '}
           {suggestion.rationale}

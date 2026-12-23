@@ -110,6 +110,8 @@ function PeriodFields(props: ProjectTabProps) {
         labelPosition="start"
         labelSpacing="spread"
         width="100%"
+        // The scrolling panel would squeeze it under its two lines.
+        className="shrink-0"
         value={fields.endedOn === null}
         onChange={(isOngoing) => {
           onFieldsChange({ endedOn: isOngoing ? null : fields.startedOn })
