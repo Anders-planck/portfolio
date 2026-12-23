@@ -10,6 +10,7 @@ import { PROJECTS } from './project-mockup.fixture'
 declare global {
   interface Window {
     blockFrames: string[]
+    laterObservers: number
     layoutShift: number
   }
 }
@@ -299,10 +300,13 @@ for (const [path, id] of [
  * paint: a mark resized at every frame calls it once per frame. (A task posted
  * from a frame callback runs after the paint, but it may follow React's commit,
  * which the drive's next frame callback places before that frame is painted.)
+ * Observers run in the order they were made, so one made later could still
+ * move the Block after the reading: `laterObservers` counts them.
  */
 async function recordPainted(page: Page) {
   await page.evaluate((selector) => {
     window.blockFrames = []
+    window.laterObservers = 0
     const mark = document.createElement('i')
     mark.style.cssText = 'position:fixed;width:1px;height:1px;visibility:hidden'
     document.documentElement.append(mark)
@@ -316,6 +320,13 @@ async function recordPainted(page: Page) {
         )
       }
     }).observe(mark)
+    const Observer = window.ResizeObserver
+    window.ResizeObserver = class extends Observer {
+      constructor(callback: ResizeObserverCallback) {
+        super(callback)
+        window.laterObservers += 1
+      }
+    }
     const resize = () => {
       mark.style.width = mark.style.width === '1px' ? '2px' : '1px'
       requestAnimationFrame(resize)
@@ -324,26 +335,69 @@ async function recordPainted(page: Page) {
   }, BLOCK)
 }
 
+/** Paints the Block's first frame 50px to the right, once: the recorder must see it. */
+async function misplaceFirstFrame(page: Page) {
+  await page.evaluate((selector) => {
+    const watch = () => {
+      const block = document.querySelector<HTMLElement>(selector)
+      if (block === null) {
+        requestAnimationFrame(watch)
+        return
+      }
+      block.style.translate = '50px 0'
+      requestAnimationFrame(() => {
+        block.style.translate = ''
+      })
+    }
+    requestAnimationFrame(watch)
+  }, BLOCK)
+}
+
+async function goBackToHome(page: Page, id: string) {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await readChapter(page, id)
+  const settled = toCentre(await readBlockBox(page))
+  await page.getByRole('link', { name: 'Note', exact: true }).first().click()
+  await expect(page.locator(BLOCK)).toHaveCount(0)
+  return [settled.left, settled.top].map(Math.round).join(',')
+}
+
+async function readPaintedAfterBack(page: Page) {
+  await page.goBack()
+  await expect(page.locator(DRIVEN)).toBeAttached()
+  await page.waitForTimeout(SETTLE_MS)
+  return page.evaluate(() => ({
+    frames: [...new Set(window.blockFrames)],
+    laterObservers: window.laterObservers,
+  }))
+}
+
 for (const id of ['discipline', 'ai']) {
   test(`Back to Home in "${id}": the first painted frame is in place`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/')
-    await readChapter(page, id)
-    const settled = toCentre(await readBlockBox(page))
-    await page.getByRole('link', { name: 'Note', exact: true }).first().click()
-    await expect(page.locator(BLOCK)).toHaveCount(0)
+    const settled = await goBackToHome(page, id)
     await recordPainted(page)
-    await page.goBack()
-    await expect(page.locator(DRIVEN)).toBeAttached()
-    await page.waitForTimeout(SETTLE_MS)
-    const frames = await page.evaluate(() => window.blockFrames)
-    expect([...new Set(frames)]).toEqual([
-      [settled.left, settled.top].map(Math.round).join(','),
-    ])
+
+    expect(await readPaintedAfterBack(page)).toEqual({
+      frames: [settled],
+      laterObservers: 0,
+    })
   })
 }
+
+test('Back to Home: a first frame painted out of place is recorded', async ({
+  page,
+}) => {
+  const settled = await goBackToHome(page, 'discipline')
+  await recordPainted(page)
+  await misplaceFirstFrame(page)
+
+  const { frames } = await readPaintedAfterBack(page)
+  expect(frames).toContain(settled)
+  expect(frames.length).toBeGreaterThan(1)
+})
 
 test('after the first frame the Block eases again', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
