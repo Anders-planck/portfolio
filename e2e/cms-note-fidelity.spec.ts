@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test'
 
 import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
+import { expectSameCheckboxes, toCheckboxMasks } from './checkboxes'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
 import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
@@ -381,6 +382,11 @@ for (const { board, state } of EDITOR_SCREENS) {
     const prepare = async (mockup: Page) => {
       await writeNota(mockup, state)
       await relayoutSelects(mockup)
+      // The settings' ticked boxes: the theme's corners and tick are not the
+      // browser's to the pixel, so they are masked and measured instead.
+      if (board === 'TNotaD') {
+        await expectSameCheckboxes(page, mockup)
+      }
     }
     const height = await toBoardWindow(page, {
       browser,
@@ -394,6 +400,7 @@ for (const { board, state } of EDITOR_SCREENS) {
       board,
       label: `${board}-${String(state)}`,
       state: Object.fromEntries([['i', state]]),
+      masks: board === 'TNotaD' ? await toCheckboxMasks(page) : [],
       prepare: async (mockup) => {
         const width = mockup.viewportSize()?.width ?? 0
         await mockup.setViewportSize({ width, height })
@@ -431,3 +438,35 @@ for (const width of WIDTHS) {
     }
   })
 }
+
+test('a release date spoilt after it was typed is not scheduled', async ({
+  ownerPage: page,
+}) => {
+  const mutations: string[] = []
+  page.on('websocket', (socket) => {
+    socket.on('framesent', ({ payload }) => {
+      if (String(payload).includes('"type":"Mutation"')) {
+        mutations.push(String(payload))
+      }
+    })
+  })
+  await openEditor(page, 'NotaPubblica', 1)
+  const field = page.getByLabel(CMS_NOTE_MESSAGES.editor.dateAndTime)
+
+  // Month, day, year and time, as the keyboard fills the browser's field.
+  await field.click({ position: { x: 16, y: 16 } })
+  await page.keyboard.type('12122099')
+  await page.keyboard.press('Tab')
+  await page.keyboard.type('1000a')
+  await expect(field).toHaveValue(/^2099-/)
+  // One part is deleted: the field no longer holds a time.
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Backspace')
+  await expect(field).toHaveValue('')
+  await page.getByRole('button', { name: 'Programma', exact: true }).click()
+
+  await expect(
+    page.getByText(CMS_MESSAGES.release.schedulePast).first(),
+  ).toBeVisible()
+  expect(mutations.filter((sent) => sent.includes('publish'))).toEqual([])
+})
