@@ -32,6 +32,8 @@ export function PublishOutcomeBanner({
       return <Banner status="success" title={PUBLISH_COPY.published} />
     case 'scheduled':
       return <Banner status="info" title={PUBLISH_COPY.scheduled} />
+    case 'past':
+      return <Banner status="error" title={CMS_MESSAGES.release.schedulePast} />
     case 'stale':
       return <Banner status="warning" title={PUBLISH_COPY.stale} />
     case 'blocked':

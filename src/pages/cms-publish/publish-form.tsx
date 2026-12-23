@@ -29,12 +29,34 @@ export interface PublishFormProps {
 export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
   const [note, setNote] = useState('')
   const [dateTime, setDateTime] = useState('')
-  const [hasAskedWithoutTime, setHasAskedWithoutTime] = useState(false)
+  /** When "Programma" was last pressed without a future time. */
+  const [refusedAt, setRefusedAt] = useState<number | null>(null)
+  /** The button whose request is running; both wait for it. */
+  const [sending, setSending] = useState<'now' | 'schedule' | null>(null)
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
   const isEmpty = selectedCount === 0
   const needsFutureTime =
     scheduledAt.kind === 'past' ||
-    (hasAskedWithoutTime && scheduledAt.kind === 'none')
+    (refusedAt !== null && scheduledAt.kind === 'none')
+
+  const send = async (button: 'now' | 'schedule', options: ReleaseOptions) => {
+    setSending(button)
+    try {
+      await onPublish(options)
+    } finally {
+      setSending(null)
+    }
+  }
+  const schedule = () => {
+    // Read again at the press: the time may have passed since it was typed.
+    const now = Date.now()
+    const asked = toScheduledAtFromDateTime(dateTime, now)
+    if (asked.kind !== 'future') {
+      setRefusedAt(now)
+      return
+    }
+    void send('schedule', { note, scheduledAt: asked.scheduledAt })
+  }
 
   return (
     <VStack gap={3} className="bg-muted rounded-lg p-4">
@@ -55,12 +77,19 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
           size="lg"
           variant="primary"
           label={COPY.publishNow}
-          icon={<CmsIcon name="publish" />}
-          // Astryx gives an icon a 20px slot; the board draws it at its 16px.
-          className="grow basis-50 [&_span:has(>svg)]:w-4"
-          isDisabled={isEmpty}
-          clickAction={() => onPublish({ note })}
-        />
+          className="grow basis-50"
+          isDisabled={isEmpty || sending !== null}
+          isLoading={sending === 'now'}
+          onClick={() => {
+            void send('now', { note })
+          }}
+        >
+          {/* The icon is a child: the `icon` slot is wider than the board's. */}
+          <HStack gap={2} align="center">
+            <CmsIcon name="publish" />
+            {COPY.publishNow}
+          </HStack>
+        </Button>
         <HStack gap={2} align="start" className="min-w-0 grow basis-65">
           <ScheduleField
             label={COPY.scheduleAt}
@@ -73,14 +102,9 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
             size="lg"
             label={COPY.schedule}
             className="bg-surface"
-            isDisabled={isEmpty}
-            clickAction={() => {
-              if (scheduledAt.kind !== 'future') {
-                setHasAskedWithoutTime(true)
-                return Promise.resolve()
-              }
-              return onPublish({ note, scheduledAt: scheduledAt.scheduledAt })
-            }}
+            isDisabled={isEmpty || sending !== null}
+            isLoading={sending === 'schedule'}
+            onClick={schedule}
           />
         </HStack>
       </HStack>

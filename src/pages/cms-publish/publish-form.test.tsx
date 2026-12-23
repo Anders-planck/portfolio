@@ -9,6 +9,7 @@ import { PublishForm } from './publish-form'
 afterEach(() => {
   cleanup()
   vi.unstubAllEnvs()
+  vi.useRealTimers()
 })
 
 function isOff(button: HTMLElement) {
@@ -38,6 +39,19 @@ test('with no document chosen nothing can be sent and it says so', () => {
   expect(screen.getByText('Scegli almeno un documento.')).toBeDefined()
 })
 
+test('while one request runs neither button can be pressed again', () => {
+  const onPublish = vi.fn(() => new Promise<void>(() => undefined))
+  render(<PublishForm selectedCount={1} onPublish={onPublish} />)
+  fireEvent.change(screen.getByLabelText('Programma per'), {
+    target: { value: '2999-05-04T10:30' },
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: /Pubblica ora/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Programma/ }))
+
+  expect(onPublish).toHaveBeenCalledOnce()
+})
+
 test('a future time is sent as the instant typed', () => {
   const onPublish = vi.fn(() => Promise.resolve())
   render(<PublishForm selectedCount={1} onPublish={onPublish} />)
@@ -60,6 +74,22 @@ test('a past time is refused', async () => {
   fireEvent.change(screen.getByLabelText('Programma per'), {
     target: { value: '2001-05-04T10:30' },
   })
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  expect(onPublish).not.toHaveBeenCalled()
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+})
+
+test('a time that passed while the form was open is not published', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2999-05-04T10:00'))
+  const onPublish = vi.fn(() => Promise.resolve())
+  render(<PublishForm selectedCount={1} onPublish={onPublish} />)
+  fireEvent.change(screen.getByLabelText('Programma per'), {
+    target: { value: '2999-05-04T10:30' },
+  })
+
+  vi.setSystemTime(new Date('2999-05-04T10:31'))
   fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
 
   expect(onPublish).not.toHaveBeenCalled()

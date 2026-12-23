@@ -370,7 +370,7 @@ describe('scheduled publish', () => {
     expect(await readPublishedSubtitle(backend)).toBe('Domani')
   })
 
-  test('a time in the past publishes now', async () => {
+  test('a time already past is refused: scheduling never publishes at once', async () => {
     const backend = await createOwnerBackend()
     const { revision } = await saveSubtitleDraft(backend, 'Subito')
 
@@ -379,8 +379,8 @@ describe('scheduled publish', () => {
       scheduledAt: Date.now() - 1000,
     })
 
-    expect(outcome.status).toBe('published')
-    expect(await readPublishedSubtitle(backend)).toBe('Subito')
+    expect(outcome).toEqual({ status: 'past' })
+    expect(await readPublishedSubtitle(backend)).toBeUndefined()
   })
 
   test('a later publish wins: the scheduled release fails with a conflict and applies nothing', async () => {
