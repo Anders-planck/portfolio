@@ -53,14 +53,15 @@
  * The sticky header's height, which AppShell measures onto its element
  * (`--_app-shell-header-height`), as a spacing token: `pt-header`,
  * `scroll-mt-header`. Inline, so it resolves where it is used, under the
- * shell. The fallback holds until AppShell measures; from 1024px it is the
- * header's height in this theme, so nothing moves then. No public Astryx token
- * exists (ADR 0012).
+ * shell. The fallback holds until AppShell measures, and an anchor lands by it
+ * before then: it is the header's height in this theme, so nothing moves. Under
+ * 1024px that is the phone's header (mobile boards): `--spacing-3` above and
+ * below a 44px row and a 1px line. No public Astryx token exists (ADR 0012).
  */
 @theme inline {
   --spacing-header: var(
     --_app-shell-header-height,
-    var(--header-height-unmeasured, 3.25rem)
+    var(--header-height-unmeasured, calc(var(--spacing-3) * 2 + 2.75rem + 1px))
   );
 }
 
