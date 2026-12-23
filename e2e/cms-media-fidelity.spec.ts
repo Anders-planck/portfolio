@@ -23,7 +23,7 @@ function toPicture(background: string, width: number, height: number) {
 
 /** The assistant's mark, for the board that has no box to take it from. */
 const SPARKLE =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>'
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>'
 
 const IT =
   'Il pannello di Comanda con la lista degli ordini e il dettaglio aperto a destra.'
