@@ -1,5 +1,4 @@
-import { useState } from 'react'
-
+import { useFollowedDraft } from '../../entities/draft/use-followed-draft'
 import type {
   ProfileContent,
   ProfileEdit,
@@ -14,18 +13,19 @@ export function useProfileForm(
   initialFields: ProfileFields,
   initialContent: ProfileContent,
   onEdit: (edit: ProfileEdit) => void,
+  isSaved = true,
 ) {
-  const [fields, setFields] = useState(initialFields)
-  const [content, setContent] = useState(initialContent)
+  const [fields, setFields] = useFollowedDraft(initialFields, isSaved)
+  const [content, setContent] = useFollowedDraft(initialContent, isSaved)
   return {
     fields,
     content,
     editFields: (edit: Partial<ProfileFields>) => {
-      setFields((current) => ({ ...current, ...edit }))
+      setFields(edit)
       onEdit({ fields: edit })
     },
     editContent: (edit: Partial<ProfileContent>) => {
-      setContent((current) => ({ ...current, ...edit }))
+      setContent(edit)
       onEdit({ content: edit })
     },
   }

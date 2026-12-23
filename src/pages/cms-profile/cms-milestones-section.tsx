@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { type ComponentProps, type ReactNode, useState } from 'react'
 
 import { toSwapNeighbour } from '../../entities/milestone/to-face-swap'
 import {
@@ -10,10 +10,11 @@ import { toDocumentsSignature } from '../../entities/release/use-publish-drafts'
 import { MilestoneList } from '../../features/milestone-editor/milestone-list'
 import { PublishDraftsButton } from '../../features/publish-draft/publish-drafts-button'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
+import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { MilestoneWorkspace } from './milestone-workspace'
-import { useMilestoneChanges } from './use-milestone-changes'
+import { type SwappedPair, useMilestoneChanges } from './use-milestone-changes'
 import type { SaveReport } from './use-reported-save'
 
 const COPY = CMS_PERCORSO_MESSAGES.milestones
@@ -30,6 +31,64 @@ function toUnreadNotice(isListUnread: boolean, areLimitsUnread: boolean) {
  * "add", the editor of the open step, and the pair a face swap leaves to
  * publish.
  */
+/** Without the steps the header row stays: it does not depend on them. */
+function UnreadSteps({
+  problem,
+  headerRow,
+}: {
+  problem: string | null
+  headerRow: ReactNode
+}) {
+  if (problem === null) {
+    return <CmsLoading />
+  }
+  return (
+    <>
+      <CmsNotice tone="err">{problem}</CmsNotice>
+      <CmsList label={COPY.listLabel}>{headerRow}</CmsList>
+    </>
+  )
+}
+
+/** A move or add that failed, and a step left with its changes unsaved. */
+function StepProblems({
+  failure,
+  lost,
+}: {
+  failure: string | null
+  lost: { title: string } | undefined
+}) {
+  return (
+    <>
+      {failure !== null && <CmsNotice tone="err">{failure}</CmsNotice>}
+      {lost !== undefined && (
+        <CmsNotice tone="err">
+          {COPY.saveLost(lost.title === '' ? COPY.untitled : lost.title)}
+        </CmsNotice>
+      )}
+    </>
+  )
+}
+
+/** Offers to publish together the two steps that swapped faces. */
+function PublishPairNotice({ pair }: { pair: SwappedPair }) {
+  return (
+    <CmsNotice
+      isTopAligned
+      action={
+        <PublishDraftsButton
+          // A new pair of revisions is a new publish, with its own request.
+          key={toDocumentsSignature(pair.documents)}
+          documents={pair.documents}
+          label={COPY.pair.action}
+        />
+      }
+    >
+      {COPY.pair.title}
+    </CmsNotice>
+  )
+}
+
 export function CmsMilestonesSection({
   headerRow,
   openKey,
@@ -46,6 +105,10 @@ export function CmsMilestonesSection({
   isStepSaved: boolean
   report: SaveReport
 }) {
+  const [keptTexts] = useState<
+    ComponentProps<typeof MilestoneWorkspace>['keptTexts']
+  >(() => new Map())
+  const [lostKey, setLostKey] = useState<string | null>(null)
   const rows = useQuery(milestoneListQueryOptions())
   const limits = useQuery(percorsoEditorLimitsQueryOptions())
   const { announcement, failure, swapped, moveMilestone, addMilestone } =
@@ -59,12 +122,13 @@ export function CmsMilestonesSection({
       onAdded: onOpenChange,
     })
 
-  const unread = toUnreadNotice(rows.isError, limits.isError)
-  if (unread !== null) {
-    return <CmsNotice tone="err">{unread}</CmsNotice>
-  }
   if (rows.data === undefined || limits.data === undefined) {
-    return <CmsLoading />
+    return (
+      <UnreadSteps
+        problem={toUnreadNotice(rows.isError, limits.isError)}
+        headerRow={headerRow}
+      />
+    )
   }
   const openIndex = rows.data.findIndex((row) => row.key === openKey)
   const open = rows.data[openIndex]
@@ -79,7 +143,10 @@ export function CmsMilestonesSection({
 
   return (
     <>
-      {failure !== null && <CmsNotice tone="err">{failure}</CmsNotice>}
+      <StepProblems
+        failure={failure}
+        lost={rows.data.find(({ key }) => key === lostKey && key !== openKey)}
+      />
       <MilestoneList
         rows={rows.data}
         headerRow={headerRow}
@@ -87,26 +154,15 @@ export function CmsMilestonesSection({
         changedKeys={changedKeys}
         canAdd={rows.data.length < limits.data.maxMilestones}
         announcement={announcement}
-        onSelect={onOpenChange}
+        onSelect={(key) => {
+          setLostKey((current) => (current === key ? null : current))
+          onOpenChange(key)
+        }}
         onAdd={() => {
           void addMilestone(rows.data)
         }}
       />
-      {swapped !== null && (
-        <CmsNotice
-          isTopAligned
-          action={
-            <PublishDraftsButton
-              // A new swap is a new pair: its own request and outcome.
-              key={toDocumentsSignature(swapped.documents)}
-              documents={swapped.documents}
-              label={COPY.pair.action}
-            />
-          }
-        >
-          {COPY.pair.title}
-        </CmsNotice>
-      )}
+      {swapped !== null && <PublishPairNotice pair={swapped} />}
       {openKey !== null && (
         <MilestoneWorkspace
           key={openKey}
@@ -117,6 +173,8 @@ export function CmsMilestonesSection({
           limits={limits.data}
           swaps={{ name: openName, up: toSwap(-1), down: toSwap(1) }}
           report={report}
+          keptTexts={keptTexts}
+          onSaveLost={setLostKey}
           onClose={() => {
             onOpenChange(null)
           }}

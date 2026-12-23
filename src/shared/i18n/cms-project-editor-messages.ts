@@ -116,5 +116,15 @@ export const CMS_PROJECT_EDITOR_MESSAGES = {
     'links.repo': 'Repository',
     'links.npm': 'Pacchetto npm',
     'links.live': 'Sito online',
+    content: 'Tutti i testi',
   } as Readonly<Record<string, string>>,
+  /** A finding inside a list, by the list and the part of the item. */
+  findingItems: {
+    'stats.label': (position: string) => `Numero ${position}, etichetta`,
+    'stats.value': (position: string) => `Numero ${position}, valore`,
+    'architecture.title': (position: string) => `Passo ${position}, titolo`,
+    'architecture.detail': (position: string) => `Passo ${position}, dettaglio`,
+    'limits.': (position: string) => `Limite ${position}`,
+  } as Readonly<Record<string, (position: string) => string>>,
+  otherField: 'Altro campo',
 } as const

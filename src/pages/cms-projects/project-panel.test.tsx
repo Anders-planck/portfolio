@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { PROJECT_ROWS } from '../../entities/project/project.fixture'
@@ -138,4 +139,43 @@ test('deleting a draft is asked of the page', async () => {
   await click('Elimina SDK e-receipts')
 
   expect(onRemove).toHaveBeenCalled()
+})
+
+test('what went wrong on a project is not shown on the next one', async () => {
+  mutation.mockRejectedValue(new Error('offline'))
+  const [first, second] = PROJECT_ROWS
+  if (first === undefined || second === undefined) {
+    throw new Error('No such fixture row')
+  }
+  const Panel = () => {
+    const [row, setRow] = useState(first)
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            setRow(second)
+          }}
+        >
+          Altro
+        </button>
+        <ProjectPanel
+          row={row}
+          rows={PROJECT_ROWS}
+          mark="01"
+          isReorderEnabled
+          onClose={vi.fn()}
+          onRemove={vi.fn()}
+        />
+      </>
+    )
+  }
+  renderAtPath(<Panel />, '/cms/progetti')
+
+  await click('Sposta giù SDK e-receipts')
+  const problem = 'Non riesco a spostare il progetto: riprova.'
+  expect(await screen.findByText(problem)).toBeDefined()
+  await click('Altro')
+
+  expect(screen.queryByText(problem)).toBeNull()
 })

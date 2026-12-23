@@ -49,6 +49,8 @@ export const CMS_PERCORSO_MESSAGES = {
     untitled: 'tappa senza titolo',
     /** The end of a step that is still going on. */
     ongoing: 'oggi',
+    saveLost: (name: string) =>
+      `Le ultime modifiche di «${name}» non sono state salvate: riaprila e riscrivile.`,
     listLabel: 'Tappe del percorso, in ordine di faccia',
     faceBadge: (faceNumber: string) => `Faccia ${faceNumber}`,
     panelDescription: (faceNumber: string) =>

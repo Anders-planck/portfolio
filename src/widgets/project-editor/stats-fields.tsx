@@ -10,6 +10,7 @@ import { useState } from 'react'
 import type { ProjectStat } from '../../entities/project/project-draft'
 import { MAX_PROJECT_LIST_ITEMS } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { toMetricReference, toPreviewText } from './metric-text'
@@ -48,36 +49,40 @@ function NewStatBox({
     })),
   ]
   return (
-    <VStack gap={3} className="bg-muted rounded-lg p-4">
-      <Heading level={3}>{FIELD_COPY.addStat}</Heading>
-      <TextInput
-        label={FIELD_COPY.statLabel}
-        width="100%"
-        value={stat.label}
-        onChange={(label) => {
-          onChange({ ...stat, label })
-        }}
-      />
-      <Selector
-        label={FIELD_COPY.statValue}
-        description={FIELD_COPY.statsHelp}
-        width="100%"
-        options={options}
-        value={stat.value || NO_METRIC}
-        onChange={(value) => {
-          onChange({ ...stat, value: value === NO_METRIC ? '' : value })
-        }}
-      />
-      <Button
-        className="self-start"
-        icon={<CmsIcon name="plus" />}
-        label={FIELD_COPY.addStat}
-        onClick={() => {
-          onAdd(stat)
-          onChange(EMPTY_STAT)
-        }}
-      />
-    </VStack>
+    <CmsBox>
+      <VStack gap={3} width="100%">
+        <Heading level={3}>{FIELD_COPY.addStat}</Heading>
+        <TextInput
+          label={FIELD_COPY.statLabel}
+          aria-label={FIELD_COPY.newStatLabel}
+          width="100%"
+          value={stat.label}
+          onChange={(label) => {
+            onChange({ ...stat, label })
+          }}
+        />
+        <Selector
+          label={FIELD_COPY.statValue}
+          aria-label={FIELD_COPY.newStatValue}
+          description={FIELD_COPY.statsHelp}
+          width="100%"
+          options={options}
+          value={stat.value || NO_METRIC}
+          onChange={(value) => {
+            onChange({ ...stat, value: value === NO_METRIC ? '' : value })
+          }}
+        />
+        <Button
+          className="self-start"
+          icon={<CmsIcon name="plus" />}
+          label={FIELD_COPY.addStat}
+          onClick={() => {
+            onAdd(stat)
+            onChange(EMPTY_STAT)
+          }}
+        />
+      </VStack>
+    </CmsBox>
   )
 }
 
@@ -98,6 +103,7 @@ function StatEditor({
     >
       <TextInput
         label={FIELD_COPY.statLabel}
+        aria-label={FIELD_COPY.openStatLabel}
         width="100%"
         value={stat.label}
         onChange={(label) => {
@@ -106,6 +112,7 @@ function StatEditor({
       />
       <TextInput
         label={FIELD_COPY.statValue}
+        aria-label={FIELD_COPY.openStatValue}
         width="100%"
         value={stat.value}
         onChange={(value) => {

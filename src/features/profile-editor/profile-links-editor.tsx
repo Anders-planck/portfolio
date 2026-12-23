@@ -62,6 +62,7 @@ export function ProfileLinksEditor({
             <Grid columns={2} gap={3} className="w-full">
               <TextInput
                 label={LINKS_COPY.label}
+                aria-label={LINKS_COPY.labelOf(index + 1)}
                 value={link.label}
                 onChange={(label) => {
                   replaceLink(index, { ...link, label })
@@ -70,6 +71,7 @@ export function ProfileLinksEditor({
               <TextInput
                 type="url"
                 label={LINKS_COPY.href}
+                aria-label={LINKS_COPY.hrefOf(index + 1)}
                 value={link.href}
                 onChange={(href) => {
                   replaceLink(index, { ...link, href })

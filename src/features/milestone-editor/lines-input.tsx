@@ -16,6 +16,12 @@ function toFilledLines(text: string): string[] {
  * limit error, and the last valid items stay the saved ones until it fits.
  * The hint (the limits) describes the field, so it is read with it.
  */
+/** Typed lists not saved yet, each with the saved list it started from. */
+export interface KeptTexts {
+  store: Map<string, { base: string; text: string }>
+  id: string
+}
+
 export function LinesInput({
   label,
   lines,
@@ -23,6 +29,7 @@ export function LinesInput({
   maxLength,
   rows,
   onChange,
+  keep,
 }: {
   label: string
   lines: readonly string[]
@@ -30,8 +37,19 @@ export function LinesInput({
   maxLength: number
   rows?: number
   onChange: (lines: string[]) => void
+  keep?: KeptTexts | undefined
 }) {
-  const [text, setText] = useState(() => lines.join('\n'))
+  const saved = lines.join('\n')
+  const [state, setState] = useState(() => {
+    const kept = keep?.store.get(keep.id)
+    return { seen: saved, text: kept?.base === saved ? kept.text : saved }
+  })
+  // Saved elsewhere, not the echo of what is typed here: show it.
+  if (state.seen !== saved) {
+    const isEcho = toFilledLines(state.text).join('\n') === saved
+    setState({ seen: saved, text: isEcho ? state.text : saved })
+  }
+  const { text } = state
   const filled = toFilledLines(text)
   const isOverLimits =
     filled.length > maxLines || filled.some((line) => line.length > maxLength)
@@ -56,13 +74,16 @@ export function LinesInput({
             },
           })}
           onChange={(value) => {
-            setText(value)
+            setState({ seen: saved, text: value })
             const next = toFilledLines(value)
             if (
               next.length <= maxLines &&
               next.every((line) => line.length <= maxLength)
             ) {
+              keep?.store.delete(keep.id)
               onChange(next)
+            } else {
+              keep?.store.set(keep.id, { base: saved, text: value })
             }
           }}
         />

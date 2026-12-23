@@ -1,6 +1,6 @@
 import { HStack } from '@astryxdesign/core/Stack'
 import { Token } from '@astryxdesign/core/Token'
-import { useEffect, useState } from 'react'
+import { type ComponentProps, useEffect, useState } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
@@ -27,7 +27,11 @@ export function MilestoneWorkspace({
   swaps,
   report,
   onClose,
+  keptTexts,
+  onSaveLost,
 }: {
+  keptTexts: ComponentProps<typeof MilestoneDraft>['keptTexts']
+  onSaveLost: (milestoneKey: string) => void
   milestoneKey: string
   /** The step as the list names it, until its draft is read. */
   name: string
@@ -104,6 +108,8 @@ export function MilestoneWorkspace({
         limits={limits}
         report={ownReport}
         onTitleChange={setTypedTitle}
+        keptTexts={keptTexts}
+        onSaveLost={onSaveLost}
       />
       <PublishOutcomeBanner publishState={publishState} />
     </CmsPanel>

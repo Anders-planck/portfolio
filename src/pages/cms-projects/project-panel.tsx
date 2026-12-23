@@ -35,6 +35,7 @@ const BADGE_COLORS = {
  * them live. Only a project never published can be deleted.
  */
 export function ProjectPanel({
+  isOpen = true,
   row,
   rows,
   mark,
@@ -42,6 +43,7 @@ export function ProjectPanel({
   onClose,
   onRemove,
 }: {
+  isOpen?: boolean
   row: ProjectRow
   /** The whole list, whose order the moves change. */
   rows: readonly ProjectRow[]
@@ -59,7 +61,7 @@ export function ProjectPanel({
 
   return (
     <CmsPanel
-      isOpen
+      isOpen={isOpen}
       itemKey={row.key}
       title={title}
       description={`${CMS_PROJECT_MESSAGES.kinds[row.kind]} · ${toRowPeriod(row)}`}

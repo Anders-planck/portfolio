@@ -3,6 +3,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import type { AiShareFigures } from './metric-text'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
@@ -15,31 +16,33 @@ const PERCENT = new Intl.NumberFormat('it-IT', {
 /** The share of work made with an agent, as the project page draws it. */
 export function AiSharePreview({ share }: { share: AiShareFigures | null }) {
   return (
-    <VStack gap={3} className="bg-muted rounded-lg p-4">
-      {share === null ? (
-        <Text type="supporting" size="xsm" color="secondary">
-          {FIELD_COPY.aiShareEmpty}
-        </Text>
-      ) : (
-        <>
-          <HStack justify="between" align="center">
-            <Text type="large" weight="semibold" className="text-3xl">
-              {PERCENT.format(share.ratio)}
-            </Text>
-            <Text type="supporting" size="xsm" color="secondary">
-              {`${share.countText} / ${String(share.total)}`}
-            </Text>
-          </HStack>
-          <ProgressBar
-            label={FIELD_COPY.aiShareCount}
-            isLabelHidden
-            value={share.ratio * 100}
-          />
+    <CmsBox>
+      <VStack gap={3} width="100%">
+        {share === null ? (
           <Text type="supporting" size="xsm" color="secondary">
-            {FIELD_COPY.aiShareHelp}
+            {FIELD_COPY.aiShareEmpty}
           </Text>
-        </>
-      )}
-    </VStack>
+        ) : (
+          <>
+            <HStack justify="between" align="center">
+              <Text type="large" weight="semibold" className="text-3xl">
+                {PERCENT.format(share.ratio)}
+              </Text>
+              <Text type="supporting" size="xsm" color="secondary">
+                {`${share.countText} / ${String(share.total)}`}
+              </Text>
+            </HStack>
+            <ProgressBar
+              label={FIELD_COPY.aiShareCount}
+              isLabelHidden
+              value={share.ratio * 100}
+            />
+            <Text type="supporting" size="xsm" color="secondary">
+              {FIELD_COPY.aiShareHelp}
+            </Text>
+          </>
+        )}
+      </VStack>
+    </CmsBox>
   )
 }

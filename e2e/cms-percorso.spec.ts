@@ -122,6 +122,8 @@ test('a step swaps faces with its neighbour with the keyboard, and the pair is p
       `${MADISOFT}: ora sulla faccia 2, scambiata con ${A_CUBE}`,
     ),
   ).toBeVisible()
+  // The panel closed with the move: focus is back on the step that moved.
+  await expect(findRow(ownerPage, MADISOFT)).toBeFocused()
   await ownerPage
     .getByRole('button', { name: 'Pubblica le due tappe', exact: true })
     .click()
@@ -146,6 +148,26 @@ test('a step swaps faces with its neighbour with the keyboard, and the pair is p
   await expect(
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
+})
+
+test('Escape closes the swap menu first, then the step, and focus returns', async ({
+  ownerPage,
+}) => {
+  await openProfile(ownerPage)
+  await findRow(ownerPage, MADISOFT).press('Enter')
+  const panel = findStep(ownerPage, MADISOFT)
+  const swap = panel.getByRole('button', { name: 'Scambia faccia' })
+  await swap.press('Enter')
+  await expect(ownerPage.getByRole('menu')).toBeVisible()
+
+  await ownerPage.keyboard.press('Escape')
+  await expect(ownerPage.getByRole('menu')).toBeHidden()
+  await expect(panel).toBeVisible()
+  await expect(swap).toBeFocused()
+
+  await ownerPage.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(findRow(ownerPage, MADISOFT)).toBeFocused()
 })
 
 test('a step edit stays off Percorso until it is published, then shows there', async ({

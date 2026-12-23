@@ -6,6 +6,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { MESSAGES_IT } from '../../shared/i18n/messages-it'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { toPreviewText } from './metric-text'
 import { SEO_DESCRIPTION_MODES, SEO_TITLE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
@@ -33,22 +34,24 @@ function SearchSnippet({
   ]
   const title = content.seoTitle === '' ? content.title : content.seoTitle
   return (
-    <VStack gap={1} className="bg-muted rounded-lg p-4">
-      <Text type="supporting" size="xsm" color="secondary">
-        {path.join(' › ')}
-      </Text>
-      <Text type="large" className="text-blue-vivid">
-        {`${toPreviewText(title, metricChoices)} · ${MESSAGES_IT.site.name}`}
-      </Text>
-      <Text type="body" size="sm" color="secondary">
-        {toPreviewText(
-          content.seoDescription === ''
-            ? content.subtitle
-            : content.seoDescription,
-          metricChoices,
-        )}
-      </Text>
-    </VStack>
+    <CmsBox>
+      <VStack gap={1} width="100%">
+        <Text type="supporting" size="xsm" color="secondary">
+          {path.join(' › ')}
+        </Text>
+        <Text type="large" className="text-blue-vivid">
+          {`${toPreviewText(title, metricChoices)} · ${MESSAGES_IT.site.name}`}
+        </Text>
+        <Text type="body" size="sm" color="secondary">
+          {toPreviewText(
+            content.seoDescription === ''
+              ? content.subtitle
+              : content.seoDescription,
+            metricChoices,
+          )}
+        </Text>
+      </VStack>
+    </CmsBox>
   )
 }
 

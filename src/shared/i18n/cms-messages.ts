@@ -118,6 +118,8 @@ export const CMS_MESSAGES = {
       title: 'Link social',
       label: 'Etichetta',
       href: 'Indirizzo',
+      labelOf: (position: number) => `Etichetta del link ${String(position)}`,
+      hrefOf: (position: number) => `Indirizzo del link ${String(position)}`,
       add: 'Aggiungi link',
       remove: (label: string) => `Rimuovi ${label}`,
       moveUp: (label: string) => `Sposta su ${label}`,
@@ -136,6 +138,7 @@ export const CMS_MESSAGES = {
     findingFields: {
       cvMediaId: 'CV',
       links: 'Link social',
+      stats: 'Numeri',
       content: 'Tutti i testi',
     },
   },

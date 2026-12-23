@@ -1,8 +1,8 @@
 import { Grid } from '@astryxdesign/core/Grid'
 import { Selector } from '@astryxdesign/core/Selector'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { useState } from 'react'
 
+import { useFollowedDraft } from '../../entities/draft/use-followed-draft'
 import {
   FACE_NUMBERS,
   type MilestoneContent,
@@ -12,7 +12,7 @@ import {
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { FieldHint } from '../../shared/ui/field-hint'
-import { LinesInput } from './lines-input'
+import { type KeptTexts, LinesInput } from './lines-input'
 import { MilestonePeriodFields } from './milestone-period-fields'
 
 const EDITOR_COPY = CMS_PERCORSO_MESSAGES.editor
@@ -34,6 +34,8 @@ export function MilestoneEditor({
   limits,
   onEdit,
   onTitleChange,
+  isSaved = true,
+  keptTexts,
 }: {
   initialFields: MilestoneFields
   initialContent: MilestoneContent
@@ -41,16 +43,20 @@ export function MilestoneEditor({
   onEdit: (edit: MilestoneEdit) => void
   /** The title as it is typed: the panel is headed with it. */
   onTitleChange?: (title: string) => void
+  /** Nothing typed here is waiting: take what was saved elsewhere. */
+  isSaved?: boolean
+  /** Where lists over their limits wait while another step is open. */
+  keptTexts?: KeptTexts | undefined
 }) {
-  const [fields, setFields] = useState(initialFields)
-  const [content, setContent] = useState(initialContent)
+  const [fields, setFields] = useFollowedDraft(initialFields, isSaved)
+  const [content, setContent] = useFollowedDraft(initialContent, isSaved)
 
   const editFields = (edit: Partial<MilestoneFields>) => {
-    setFields((current) => ({ ...current, ...edit }))
+    setFields(edit)
     onEdit({ fields: edit })
   }
   const editContent = (edit: Partial<MilestoneContent>) => {
-    setContent((current) => ({ ...current, ...edit }))
+    setContent(edit)
     onEdit({ content: edit })
     if (edit.title !== undefined) {
       onTitleChange?.(edit.title)
@@ -101,6 +107,7 @@ export function MilestoneEditor({
         content={content}
         limits={limits}
         onContentChange={editContent}
+        keptTexts={keptTexts}
       />
     </>
   )
@@ -111,7 +118,9 @@ function MilestoneCopyFields({
   content,
   limits,
   onContentChange,
+  keptTexts,
 }: {
+  keptTexts: KeptTexts | undefined
   content: MilestoneContent
   limits: PercorsoEditorLimits
   onContentChange: (edit: Partial<MilestoneContent>) => void
@@ -140,6 +149,7 @@ function MilestoneCopyFields({
         maxLines={limits.bullets}
         maxLength={limits.itemLength}
         rows={3}
+        keep={keptTexts && { ...keptTexts, id: `${keptTexts.id}:bullets` }}
         onChange={(bullets) => {
           onContentChange({ bullets })
         }}
@@ -150,6 +160,7 @@ function MilestoneCopyFields({
         maxLines={limits.tags}
         maxLength={limits.itemLength}
         rows={2}
+        keep={keptTexts && { ...keptTexts, id: `${keptTexts.id}:tags` }}
         onChange={(tags) => {
           onContentChange({ tags })
         }}

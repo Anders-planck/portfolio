@@ -24,7 +24,7 @@ test('a row shows order, title, kind, proof, checks, languages and status', asyn
     await screen.findByText('Open source · 12.000 download/anno'),
   ).toBeDefined()
   expect(
-    screen.getByText('Lavoro · Nessun numero · 1 da correggere'),
+    screen.getByText('Lavoro · 1 da correggere · Nessun numero'),
   ).toBeDefined()
   expect(screen.getByText('01')).toBeDefined()
   expect(screen.getByText('IT · EN')).toBeDefined()

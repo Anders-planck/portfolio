@@ -164,7 +164,7 @@ async function writeProgetti(mockup: Page, state: number) {
     ['Pubblica le modifiche · 1', 'Pubblica le modifiche · 2'],
     [
       'Open source · 2.415 download/anno',
-      'Open source · 2.415 download/anno · 1 avviso',
+      'Open source · 1 avviso · 2.415 download/anno',
     ],
   ])
   // The findings as the checks word them: the rule, and its language.

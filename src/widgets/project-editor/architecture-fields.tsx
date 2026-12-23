@@ -9,6 +9,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import type { ProjectArchitectureStep } from '../../entities/project/project-draft'
 import { MAX_PROJECT_LIST_ITEMS } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { ColorChoice } from './color-choice'
 import type { ProjectTabProps } from './project-tab-props'
@@ -35,49 +36,54 @@ function StepBox({
   onRemove: () => void
 }) {
   return (
-    <VStack
-      className="bg-muted shrink-0 gap-2.5 rounded-lg p-4"
-      role="group"
-      aria-label={FIELD_COPY.stepNumber(position)}
-    >
-      <HStack justify="between" align="center">
-        <Text type="body" size="sm" weight="semibold">
-          {FIELD_COPY.stepNumber(position)}
-        </Text>
-        <RemoveButton
-          label={FIELD_COPY.removeStep(
-            step.title === '' ? FIELD_COPY.untitledStep : step.title,
-          )}
-          onClick={onRemove}
-        />
-      </HStack>
-      <Grid columns={2} gap={3}>
-        <TextInput
-          label={FIELD_COPY.stepTitle}
-          value={step.title}
-          onChange={(title) => {
-            onChange({ ...step, title })
-          }}
-        />
-        <TextInput
-          label={FIELD_COPY.stepDetail}
-          value={step.detail}
-          onChange={(detail) => {
-            onChange({ ...step, detail })
-          }}
-        />
-      </Grid>
-      <Switch
-        label={FIELD_COPY.stepEmphasis}
-        labelPosition="start"
-        labelSpacing="spread"
+    <CmsBox>
+      <VStack
+        className="gap-2.5"
         width="100%"
-        value={step.isEmphasis}
-        onChange={(isEmphasis) => {
-          onChange({ ...step, isEmphasis })
-        }}
-      />
-    </VStack>
+        role="group"
+        aria-label={FIELD_COPY.stepNumber(position)}
+      >
+        <HStack justify="between" align="center">
+          <Text type="body" size="sm" weight="semibold">
+            {FIELD_COPY.stepNumber(position)}
+          </Text>
+          <RemoveButton
+            label={FIELD_COPY.removeStep(
+              step.title === '' ? FIELD_COPY.untitledStep : step.title,
+            )}
+            onClick={onRemove}
+          />
+        </HStack>
+        <Grid columns={2} gap={3}>
+          <TextInput
+            label={FIELD_COPY.stepTitle}
+            aria-label={FIELD_COPY.stepNumber(position)}
+            value={step.title}
+            onChange={(title) => {
+              onChange({ ...step, title })
+            }}
+          />
+          <TextInput
+            label={FIELD_COPY.stepDetail}
+            aria-label={FIELD_COPY.stepDetailOf(position)}
+            value={step.detail}
+            onChange={(detail) => {
+              onChange({ ...step, detail })
+            }}
+          />
+        </Grid>
+        <Switch
+          label={FIELD_COPY.stepEmphasis}
+          labelPosition="start"
+          labelSpacing="spread"
+          width="100%"
+          value={step.isEmphasis}
+          onChange={(isEmphasis) => {
+            onChange({ ...step, isEmphasis })
+          }}
+        />
+      </VStack>
+    </CmsBox>
   )
 }
 

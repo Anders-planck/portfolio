@@ -52,8 +52,9 @@ export function ProjectsList({
           title={toRowTitle(row)}
           description={[
             CMS_PROJECT_MESSAGES.kinds[row.kind],
-            toRowProof(row),
+            // Before the number: a long line is cut at its end.
             toRowChecks(row),
+            toRowProof(row),
           ]
             .filter((part) => part !== null)
             .join(LIST_COPY.localeSeparator)}

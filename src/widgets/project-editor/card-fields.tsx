@@ -13,6 +13,7 @@ import {
   PROJECT_STAGES,
 } from '../../entities/project/project-options'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { MonthYearField } from './month-year-field'
 import { PROSE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
@@ -120,30 +121,32 @@ function PeriodFields(props: ProjectTabProps) {
 
 function VisibilityFields({ fields, onFieldsChange }: ProjectTabProps) {
   return (
-    <VStack gap={3} className="bg-muted rounded-lg p-4">
-      <Switch
-        label={FIELD_COPY.isReserved}
-        description={FIELD_COPY.isReservedHelp}
-        labelPosition="start"
-        labelSpacing="spread"
-        width="100%"
-        value={fields.visibility === 'reserved'}
-        onChange={(isReserved) => {
-          onFieldsChange({ visibility: isReserved ? 'reserved' : 'public' })
-        }}
-      />
-      <Switch
-        label={FIELD_COPY.isHidden}
-        description={FIELD_COPY.isHiddenHelp}
-        labelPosition="start"
-        labelSpacing="spread"
-        width="100%"
-        value={fields.isHidden}
-        onChange={(isHidden) => {
-          onFieldsChange({ isHidden })
-        }}
-      />
-    </VStack>
+    <CmsBox>
+      <VStack gap={3} width="100%">
+        <Switch
+          label={FIELD_COPY.isReserved}
+          description={FIELD_COPY.isReservedHelp}
+          labelPosition="start"
+          labelSpacing="spread"
+          width="100%"
+          value={fields.visibility === 'reserved'}
+          onChange={(isReserved) => {
+            onFieldsChange({ visibility: isReserved ? 'reserved' : 'public' })
+          }}
+        />
+        <Switch
+          label={FIELD_COPY.isHidden}
+          description={FIELD_COPY.isHiddenHelp}
+          labelPosition="start"
+          labelSpacing="spread"
+          width="100%"
+          value={fields.isHidden}
+          onChange={(isHidden) => {
+            onFieldsChange({ isHidden })
+          }}
+        />
+      </VStack>
+    </CmsBox>
   )
 }
 

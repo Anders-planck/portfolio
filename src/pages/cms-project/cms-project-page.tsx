@@ -29,10 +29,10 @@ export function CmsProjectPage({ projectKey }: { projectKey: string }) {
   const [openId, setOpenId] = useState<ProjectSectionId | null>(null)
   const rows = useQuery(projectRowsQueryOptions())
   const draft = useQuery(projectDraftQueryOptions(projectKey, locale))
-  const exists =
-    rows.isSuccess && rows.data.some((row) => row.key === projectKey)
-
-  if (draft.isSuccess && exists) {
+  const exists = rows.data?.some((row) => row.key === projectKey) === true
+  const hasFailed = draft.isError || rows.isError
+  // A later read that fails leaves the editor, and what is typed in it.
+  if (draft.data !== undefined && exists) {
     return (
       // Keyed by locale: each locale opens with its own saved values.
       <ProjectWorkspace
@@ -50,14 +50,12 @@ export function CmsProjectPage({ projectKey }: { projectKey: string }) {
   return (
     <VStack gap={6}>
       <Link href={`${CMS_PATHNAME}/progetti`}>{EDITOR_COPY.back}</Link>
-      {(draft.isPending || rows.isPending) && (
+      {!hasFailed && (draft.isPending || rows.isPending) && (
         <Text type="body" role="status">
           {EDITOR_COPY.loading}
         </Text>
       )}
-      {(draft.isError || rows.isError) && (
-        <Banner status="error" title={EDITOR_COPY.errorTitle} />
-      )}
+      {hasFailed && <Banner status="error" title={EDITOR_COPY.errorTitle} />}
       {rows.isSuccess && !exists && (
         <EmptyState title={EDITOR_COPY.notFoundTitle} headingLevel={1} />
       )}

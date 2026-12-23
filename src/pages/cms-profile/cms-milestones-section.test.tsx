@@ -7,9 +7,10 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { milestoneDraftQueryOptions } from '../../entities/milestone/milestone-draft'
 import {
   milestoneListQueryOptions,
   type MilestoneRow,
@@ -76,13 +77,33 @@ const SECOND: MilestoneRow = {
   revision: 5,
 }
 
+const STEP_DRAFT = {
+  collection: 'milestone',
+  revision: 3,
+  savedAt: 1,
+  fields: {
+    startedOn: { year: 2026, month: null },
+    endedOn: null,
+    faceNumber: 1,
+  },
+  content: {
+    title: '',
+    faceLabel: '',
+    indexLabel: '',
+    percorsoTitle: '',
+    note: '',
+    bullets: [],
+    tags: [],
+  },
+}
+
 /** The section as the page holds it: which step is open, and its saving. */
-function Section() {
+function Section({ headerRow }: { headerRow?: ReactNode }) {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const { report } = useReportedSave()
   return (
     <CmsMilestonesSection
-      headerRow={null}
+      headerRow={headerRow}
       openKey={openKey}
       onOpenChange={setOpenKey}
       changedKeys={new Set()}
@@ -92,12 +113,16 @@ function Section() {
   )
 }
 
-function renderSection(rows: MilestoneRow[]) {
+function renderSection(
+  rows: MilestoneRow[],
+  seed?: (queryClient: QueryClient) => void,
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   queryClient.setQueryData(milestoneListQueryOptions().queryKey, rows)
   queryClient.setQueryData(percorsoEditorLimitsQueryOptions().queryKey, LIMITS)
+  seed?.(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
       <Section />
@@ -218,4 +243,54 @@ test('a failed add says so', async () => {
   expect(
     await screen.findByText('Non riesco ad aggiungere la tappa: riprova.'),
   ).toBeDefined()
+})
+
+test('a save that fails after another step is opened is told by name', async () => {
+  mutations.saveDraft.mockRejectedValue(new Error('refused'))
+  renderSection([FIRST, SECOND], (queryClient) => {
+    for (const { key, title } of [FIRST, SECOND]) {
+      // Untagged: the options type every collection's draft at once.
+      const draftKey: readonly unknown[] = milestoneDraftQueryOptions(
+        key,
+        'it',
+      ).queryKey
+      queryClient.setQueryData(draftKey, {
+        ...STEP_DRAFT,
+        content: { ...STEP_DRAFT.content, title },
+      })
+    }
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: /Madisoft/ }))
+  fireEvent.change(screen.getByLabelText('Ruolo e azienda'), {
+    target: { value: 'Nuovo' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: /A-Cube/ }))
+
+  expect(
+    await screen.findByText(
+      'Le ultime modifiche di «Madisoft» non sono state salvate: riaprila e riscrivile.',
+    ),
+  ).toBeDefined()
+})
+
+test('steps that cannot be read leave the header row', async () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  await queryClient
+    .query({
+      queryKey: milestoneListQueryOptions().queryKey,
+      queryFn: () => Promise.reject(new Error('down')),
+    })
+    .catch(() => undefined)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <Section headerRow={<li>Intestazione</li>} />
+    </QueryClientProvider>,
+  )
+
+  expect(await screen.findByRole('alert')).toBeDefined()
+  expect(screen.getByText('Intestazione')).toBeDefined()
+  expect(screen.queryByText('Caricamento del CMS…')).toBeNull()
 })

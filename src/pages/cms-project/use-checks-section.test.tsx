@@ -102,3 +102,25 @@ test('one warning is counted in the singular', async () => {
 
   expect(await screen.findByText('Un avviso, nessun blocco')).toBeDefined()
 })
+
+test('a finding inside a list is named by its item, never by its key', async () => {
+  const finding = {
+    collection: 'project',
+    key: 'expo',
+    rule: 'free-numeral',
+    severity: 'block',
+    locale: null,
+    message: 'x',
+  } as const
+  renderChecks([
+    { ...finding, field: 'stats.1.value' },
+    { ...finding, field: 'limits.0' },
+    { ...finding, field: 'unnamed field' },
+  ])
+
+  const where = (label: string) =>
+    `Blocca la pubblicazione · ${label} · tutte le lingue`
+  expect(await screen.findByText(where('Numero 2, valore'))).toBeDefined()
+  expect(screen.getByText(where('Limite 1'))).toBeDefined()
+  expect(screen.getByText(where('Altro campo'))).toBeDefined()
+})

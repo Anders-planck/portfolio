@@ -62,10 +62,12 @@ export function CmsProfilePage() {
   }
   const openSection = open?.kind === 'section' ? open.section : null
   // The header speaks for what is being edited: the open step, else the Profile.
+  // A save of the Profile still not through is never hidden by a saved step.
   const header =
-    step.saveState === null
-      ? { saveState, retry: profile.retry }
-      : { saveState: step.saveState, retry: step.retry }
+    step.saveState !== null &&
+    (step.saveState.kind !== 'saved' || saveState.kind === 'saved')
+      ? { saveState: step.saveState, retry: step.retry }
+      : { saveState, retry: profile.retry }
   return (
     <>
       <ProfileHeader
@@ -160,11 +162,13 @@ function ProfileParts({
   publish: ReturnType<typeof useProfilePublishing>['publishButtonProps']
 }) {
   const limits = useQuery(percorsoEditorLimitsQueryOptions())
-  if (draft.isError) {
-    return <CmsNotice tone="err">{COPY.errorTitle}</CmsNotice>
-  }
+  // A later read that fails leaves the form, and what is typed in it.
   if (draft.data === undefined) {
-    return <CmsLoading />
+    return draft.isError ? (
+      <CmsNotice tone="err">{COPY.errorTitle}</CmsNotice>
+    ) : (
+      <CmsLoading />
+    )
   }
   return (
     // Keyed by locale: each locale opens with its own saved values.

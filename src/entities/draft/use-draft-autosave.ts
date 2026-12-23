@@ -19,6 +19,8 @@ export interface DraftAutosaveOptions<Edit> {
   /** Folds a newer edit into the one still waiting. */
   mergeEdits: (pending: Edit | null, next: Edit) => Edit
   lastSavedAt: number | null
+  /** Told of a failed save; it can arrive after the editor is gone. */
+  onError?: (() => void) | undefined
 }
 
 /**
@@ -31,6 +33,7 @@ export function useDraftAutosave<Edit>({
   saveEdit,
   mergeEdits,
   lastSavedAt,
+  onError,
 }: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
@@ -64,8 +67,9 @@ export function useDraftAutosave<Edit>({
       const waiting = readPendingEdit(pendingEdit)
       pendingEdit.current = waiting === null ? edit : mergeEdits(edit, waiting)
       setSaveState({ kind: 'failed' })
+      onError?.()
     }
-  }, [saveEdit, mergeEdits])
+  }, [saveEdit, mergeEdits, onError])
 
   const queueEdit = useCallback(
     (edit: Edit) => {

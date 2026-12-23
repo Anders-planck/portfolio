@@ -17,7 +17,14 @@ export function useProjectRowChanges(
 ) {
   const moveProject = useMutation(api.projects.moveProject)
   const saveDraft = useMutation(api.content.saveDraft)
-  const [problem, setProblem] = useState<string | null>(null)
+  // Kept with its row: the panel moves to another one without remounting.
+  const [failure, setFailure] = useState<{ key: string; text: string } | null>(
+    null,
+  )
+  const problem = failure?.key === row.key ? failure.text : null
+  const setProblem = (text: string | null) => {
+    setFailure(text === null ? null : { key: row.key, text })
+  }
 
   const move = async (step: -1 | 1) => {
     setProblem(null)

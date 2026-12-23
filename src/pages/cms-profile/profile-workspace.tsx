@@ -47,6 +47,37 @@ const PANELS: Record<ProfileSectionId, { title: string; description: string }> =
  * "Chi sei" and the panel of the Profile's parts in one locale, saved as
  * the owner types. Mounted again per locale.
  */
+/** The Profile's sections as rows, each with what it holds. */
+function toSectionRows(
+  fields: EditableProfileDraft['fields'],
+  content: EditableProfileDraft['content'],
+) {
+  const contacts = [
+    ...(fields.email === '' ? [] : [COPY.fields.email]),
+    ...fields.links.map(({ label }) => label).filter((label) => label !== ''),
+  ].join(', ')
+  return [
+    {
+      id: 'hero',
+      mark: 'Aa',
+      summary: COPY.heroSummary(
+        `${content.titleLine1} ${content.titleLine2}`.trim(),
+        fields.isAvailable,
+      ),
+    },
+    {
+      id: 'contacts',
+      mark: '@',
+      summary: contacts === '' ? COPY.noContacts : contacts,
+      badge:
+        (fields.cvMediaId ?? null) === null ? (
+          <Token color="yellow" label={COPY.noCv} />
+        ) : undefined,
+    },
+    { id: 'skills', mark: '{ }', summary: COPY.skillsSummary },
+  ] as const
+}
+
 export function ProfileWorkspace({
   draft,
   locale,
@@ -77,36 +108,17 @@ export function ProfileWorkspace({
     toDraftEditFromProfileEdit,
   )
   useReportSave(report, saveState, retry)
-  const form = useProfileForm(draft.fields, draft.content, queueEdit)
+  const form = useProfileForm(
+    draft.fields,
+    draft.content,
+    queueEdit,
+    saveState.kind === 'saved',
+  )
   const cvChoices = useCvChoices()
   const metricDisplays = useMetricDisplays()
   const { fields, content } = form
 
-  const contacts = [
-    ...(fields.email === '' ? [] : [COPY.fields.email]),
-    ...fields.links.map(({ label }) => label).filter((label) => label !== ''),
-  ].join(', ')
-  const rows = [
-    {
-      id: 'hero',
-      mark: 'Aa',
-      summary: COPY.heroSummary(
-        `${content.titleLine1} ${content.titleLine2}`.trim(),
-        fields.isAvailable,
-      ),
-    },
-    {
-      id: 'contacts',
-      mark: '@',
-      summary: contacts === '' ? COPY.noContacts : contacts,
-      badge:
-        (fields.cvMediaId ?? null) === null ? (
-          <Token color="yellow" label={COPY.noCv} />
-        ) : undefined,
-    },
-    { id: 'skills', mark: '{ }', summary: COPY.skillsSummary },
-  ] as const
-
+  const rows = toSectionRows(fields, content)
   return (
     <VStack as="section" gap={3}>
       <Heading level={3} accessibilityLevel={2}>

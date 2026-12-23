@@ -95,6 +95,7 @@ export function ProjectWorkspace({
         initialFields={draft.fields}
         initialContent={draft.content}
         onEdit={queueEdit}
+        isSaved={saveState.kind === 'saved'}
         metricChoices={metrics.data?.metrics ?? []}
         address={{ projectKey, locale }}
         openId={openId}

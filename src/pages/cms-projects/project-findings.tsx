@@ -59,8 +59,15 @@ export function ProjectFindings({ projectKey }: { projectKey: string }) {
             key={position}
             lead={<CmsToneIcon tone={finding.severity} />}
             title={
-              FINDING_COPY[finding.rule] ??
-              CHECKS_COPY.otherFinding(finding.rule)
+              // Wraps: nothing else holds the whole sentence.
+              <Text
+                display="block"
+                weight="semibold"
+                className="whitespace-normal"
+              >
+                {FINDING_COPY[finding.rule] ??
+                  CHECKS_COPY.otherFinding(finding.rule)}
+              </Text>
             }
             description={
               finding.locale === null

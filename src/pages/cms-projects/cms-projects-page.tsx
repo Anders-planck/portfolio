@@ -152,8 +152,10 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
           }}
         />
       )}
-      {open !== undefined && !isRemoving && (
+      {/* Stays mounted under the confirmation, to remember its row. */}
+      {open !== undefined && (
         <ProjectPanel
+          isOpen={!isRemoving}
           row={open}
           rows={rows}
           mark={toOrderMark(rows, open.key)}

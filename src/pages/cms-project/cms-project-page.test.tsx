@@ -14,8 +14,11 @@ import {
   projectDraftQueryOptions,
   projectRowsQueryOptions,
 } from '../../entities/project/project-draft'
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { CmsProjectPage } from './cms-project-page'
+
+runWithoutWebAnimations()
 
 const mutation = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => mutation }))
@@ -108,4 +111,27 @@ test('a text typed just before closing the panel is still saved', async () => {
       localeEdit: { locale: 'it', content: { problem: 'Scritto e chiuso.' } },
     },
   })
+})
+
+test('a list that cannot be read says so, without a loading left under it', async () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, retryOnMount: false } },
+  })
+  await queryClient
+    .query({
+      queryKey: projectRowsQueryOptions().queryKey,
+      queryFn: () => Promise.reject(new Error('down')),
+    })
+    .catch(() => undefined)
+  queryClient.setQueryDefaults(projectDraftQueryOptions('sdk', 'it').queryKey, {
+    enabled: false,
+  })
+  renderAtPath(
+    <CmsProjectPage projectKey="sdk" />,
+    '/cms/progetti/sdk',
+    queryClient,
+  )
+
+  expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
+  expect(screen.queryByText('Caricamento della bozza…')).toBeNull()
 })

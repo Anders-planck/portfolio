@@ -24,6 +24,8 @@ const PROPS = {
     retryRef: { current: () => undefined },
   },
   onTitleChange: () => undefined,
+  keptTexts: new Map(),
+  onSaveLost: () => undefined,
 } as const
 
 test('a draft on the way says so', () => {

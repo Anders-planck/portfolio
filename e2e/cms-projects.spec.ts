@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import { openProjectSection, settleAnimations } from './cms-editor'
 import { findProjectRow, removeProject } from './cms-project-rows'
@@ -15,6 +15,19 @@ async function openList(page: Page) {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Progetti' }),
   ).toBeVisible()
+}
+
+/** The texts a line cut hides: wider than the box that clips them. */
+function findCutTexts(scope: Locator) {
+  return scope.evaluate((root) =>
+    [...root.querySelectorAll<HTMLElement>('*')]
+      .filter(
+        (element) =>
+          getComputedStyle(element).textOverflow === 'ellipsis' &&
+          element.scrollWidth > element.clientWidth,
+      )
+      .map((element) => element.textContent),
+  )
 }
 
 async function expectSaved(page: Page) {
@@ -130,8 +143,54 @@ test('a draft that breaks a rule is blocked at publish and says why', async ({
   ).toBeVisible()
 
   await openList(ownerPage)
+  await findProjectRow(ownerPage, title).press('Enter')
+  const panel = ownerPage.getByRole('complementary', { name: title })
+  await expect(panel.getByRole('list', { name: 'Controlli' })).toBeVisible()
+  // Above 1100px rows cut their lines: a finding has to wrap instead.
+  expect(
+    await findCutTexts(panel.getByRole('list', { name: 'Controlli' })),
+  ).toEqual([])
+
+  // Escape leaves the confirmation first, then the panel.
+  await panel.getByRole('button', { name: `Elimina ${title}` }).press('Enter')
+  await expect(
+    ownerPage.getByRole('dialog', { name: `Eliminare ${title}?` }),
+  ).toBeVisible()
+  await ownerPage.keyboard.press('Escape')
+  await expect(
+    ownerPage.getByRole('dialog', { name: `Eliminare ${title}?` }),
+  ).toBeHidden()
+  await expect(panel).toBeVisible()
+  await expect(panel.locator(':focus')).toHaveCount(1)
+  await ownerPage.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(findProjectRow(ownerPage, title)).toBeFocused()
+
   await removeProject(ownerPage, title)
   await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
+})
+
+test('in the editor Escape closes a list of choices, then the section', async ({
+  ownerPage,
+}) => {
+  await ownerPage.goto('/cms/progetti/madisoft')
+  const row = ownerPage
+    .getByRole('list', { name: 'Sezioni del progetto' })
+    .getByRole('button', { name: /Scheda/ })
+  await row.press('Enter')
+  const panel = ownerPage.getByRole('complementary', { name: 'Scheda' })
+  const kind = panel.getByRole('combobox', { name: 'Tipo' })
+  await kind.press('Enter')
+  await expect(ownerPage.getByRole('listbox')).toBeVisible()
+
+  await ownerPage.keyboard.press('Escape')
+  await expect(ownerPage.getByRole('listbox')).toBeHidden()
+  await expect(panel).toBeVisible()
+  await expect(kind).toBeFocused()
+
+  await ownerPage.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(row).toBeFocused()
 })
 
 test('a text typed just before changing section, locale or page is saved', async ({

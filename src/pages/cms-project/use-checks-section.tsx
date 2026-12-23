@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
+import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { useQuery } from '@tanstack/react-query'
@@ -64,6 +65,17 @@ function usePassedChecks(findings: readonly ProjectFinding[]) {
  * worded for the owner: what blocks the publish and what only warns, then
  * what passes.
  */
+/** The editor's name for a field path; a list's carries the position. */
+function toProjectFieldLabel(field: string): string {
+  const [list = '', position, part = ''] = field.split('.')
+  const toItemLabel = EDITOR_COPY.findingItems[`${list}.${part}`]
+  return (
+    EDITOR_COPY.findingFields[field] ??
+    toItemLabel?.(String(Number(position) + 1)) ??
+    EDITOR_COPY.otherField
+  )
+}
+
 function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
   const passed = usePassedChecks(findings)
   return (
@@ -73,16 +85,33 @@ function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
           // Findings are recomputed on every save; their order is stable.
           key={position}
           lead={<CmsToneIcon tone={finding.severity} />}
+          // Both wrap: nothing else holds these sentences whole.
           title={
-            FINDING_COPY[finding.rule] ?? CHECKS_COPY.otherFinding(finding.rule)
+            <Text
+              display="block"
+              weight="semibold"
+              className="whitespace-normal"
+            >
+              {FINDING_COPY[finding.rule] ??
+                CHECKS_COPY.otherFinding(finding.rule)}
+            </Text>
           }
-          description={[
-            CHECKS_COPY.severities[finding.severity],
-            EDITOR_COPY.findingFields[finding.field] ?? finding.field,
-            finding.locale === null
-              ? CHECKS_COPY.sharedField
-              : CMS_MESSAGES.locale.names[finding.locale],
-          ].join(' · ')}
+          description={
+            <Text
+              display="block"
+              type="supporting"
+              color="secondary"
+              className="whitespace-normal"
+            >
+              {[
+                CHECKS_COPY.severities[finding.severity],
+                toProjectFieldLabel(finding.field),
+                finding.locale === null
+                  ? CHECKS_COPY.sharedField
+                  : CMS_MESSAGES.locale.names[finding.locale],
+              ].join(' · ')}
+            </Text>
+          }
         />
       ))}
       {passed.map(([key]) => (
@@ -114,6 +143,14 @@ function toBadge(blocks: number, warnings: number) {
 }
 
 /** The editor's last section: what the rules say and publishing the project. */
+/** The green sign only once the checks have answered and passed. */
+function toChecksMark(isRead: boolean, count: number, tone: 'block' | 'warn') {
+  if (count > 0) {
+    return <CmsToneIcon tone={tone} />
+  }
+  return isRead ? <PassedIcon /> : '…'
+}
+
 export function useChecksSection({
   projectKey,
   isPublishDisabled,
@@ -133,7 +170,7 @@ export function useChecksSection({
   const tone = blocks > 0 ? 'block' : 'warn'
   return {
     id: 'checks',
-    mark: findings.length > 0 ? <CmsToneIcon tone={tone} /> : <PassedIcon />,
+    mark: toChecksMark(checks.isSuccess, findings.length, tone),
     title: COPY.title,
     step: COPY.title,
     summary: checks.isError

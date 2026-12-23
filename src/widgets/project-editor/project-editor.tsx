@@ -1,6 +1,7 @@
 import { Grid } from '@astryxdesign/core/Grid'
 import { useState } from 'react'
 
+import { useFollowedDraft } from '../../entities/draft/use-followed-draft'
 import type {
   ProjectContent,
   ProjectEdit,
@@ -28,6 +29,7 @@ export function ProjectEditor({
   initialFields,
   initialContent,
   onEdit,
+  isSaved = true,
   renderAssistant,
   metricChoices,
   address,
@@ -40,6 +42,8 @@ export function ProjectEditor({
   initialFields: ProjectFields
   initialContent: ProjectContent
   onEdit: (edit: ProjectEdit) => void
+  /** Nothing typed here is waiting: take what was saved elsewhere. */
+  isSaved?: boolean
   /** The AI assistant for a text field, shown under it. */
   renderAssistant?: ProjectTabProps['renderAssistant']
   address: PageAddress
@@ -50,8 +54,8 @@ export function ProjectEditor({
   /** The last section, which the screen fills: the rules and publish. */
   checks: ProjectSection
 }) {
-  const [fields, setFields] = useState(initialFields)
-  const [content, setContent] = useState(initialContent)
+  const [fields, setFields] = useFollowedDraft(initialFields, isSaved)
+  const [content, setContent] = useFollowedDraft(initialContent, isSaved)
   const [newStat, setNewStat] = useState(EMPTY_STAT)
   const isPhone = useIsPhoneCms()
 
@@ -60,11 +64,11 @@ export function ProjectEditor({
     content,
     metricChoices,
     onFieldsChange: (edit) => {
-      setFields((current) => ({ ...current, ...edit }))
+      setFields(edit)
       onEdit({ fields: edit })
     },
     onContentChange: (edit) => {
-      setContent((current) => ({ ...current, ...edit }))
+      setContent(edit)
       onEdit({ content: edit })
     },
     ...(renderAssistant === undefined ? {} : { renderAssistant }),

@@ -57,3 +57,48 @@ test('lines past the limits are kept as typed, not saved, and the error shows', 
   expect(onChange).toHaveBeenLastCalledWith(['React', 'PHP'])
   expect(screen.queryByText(/Troppo lungo/)).toBeNull()
 })
+
+test('lines over the limit are still there when the field comes back', () => {
+  const keep = { store: new Map(), id: 'a:tags' }
+  const field = (lines: string[]) => (
+    <LinesInput
+      label="Tag"
+      lines={lines}
+      maxLines={1}
+      maxLength={8}
+      keep={keep}
+      onChange={vi.fn()}
+    />
+  )
+  const { unmount } = render(field(['React']))
+  fireEvent.change(screen.getByLabelText('Tag'), {
+    target: { value: 'React\nDocker' },
+  })
+  unmount()
+
+  render(field(['React']))
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Tag').value).toBe(
+    'React\nDocker',
+  )
+})
+
+test('lines saved elsewhere replace the old text', () => {
+  const keep = { store: new Map(), id: 'a:tags' }
+  keep.store.set('a:tags', { base: 'React', text: 'React\nDocker' })
+  const field = (lines: string[]) => (
+    <LinesInput
+      label="Tag"
+      lines={lines}
+      maxLines={1}
+      maxLength={8}
+      keep={keep}
+      onChange={vi.fn()}
+    />
+  )
+  const { rerender } = render(field(['Laravel']))
+  const input = screen.getByLabelText<HTMLTextAreaElement>('Tag')
+  expect(input.value).toBe('Laravel')
+
+  rerender(field(['PHP']))
+  expect(input.value).toBe('PHP')
+})

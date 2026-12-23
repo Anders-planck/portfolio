@@ -22,6 +22,7 @@ export function useContentDraftAutosave<Fields, Content>(
     edit: DraftEdit<Fields, Content>,
     locale: Locale,
   ) => SaveDraftEdit,
+  onError?: () => void,
 ) {
   const saveDraft = useMutation(api.content.saveDraft)
   const saveEdit = useCallback(
@@ -33,5 +34,6 @@ export function useContentDraftAutosave<Fields, Content>(
     saveEdit,
     mergeEdits: mergeDraftEdits<Fields, Content>,
     lastSavedAt,
+    onError,
   })
 }
