@@ -72,7 +72,7 @@ export function MilestoneEditor({
           editContent({ title })
         }}
       />
-      <Grid columns={2} gap={3}>
+      <Grid columns={2} gap={3} className="grid-cols-2">
         <TextInput
           label={EDITOR_COPY.fields.faceLabel}
           value={content.faceLabel}
@@ -165,7 +165,7 @@ function MilestoneCopyFields({
           onContentChange({ tags })
         }}
       />
-      <Grid columns={2} gap={3}>
+      <Grid columns={2} gap={3} className="grid-cols-2">
         {INDEX_FIELDS.map(([field, hint]) => (
           <FieldHint key={field} hint={EDITOR_COPY[hint]}>
             {() => (

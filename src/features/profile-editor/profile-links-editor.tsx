@@ -61,7 +61,7 @@ export function ProfileLinksEditor({
                 }}
               />
             </HStack>
-            <Grid columns={2} gap={3} className="w-full">
+            <Grid columns={2} gap={3} className="w-full grid-cols-2">
               <TextInput
                 label={LINKS_COPY.label}
                 aria-label={LINKS_COPY.labelOf(index + 1)}

@@ -89,7 +89,7 @@ function HeroFields({
       />
       {field('statusLabel')}
       {field('availabilityLabel')}
-      <Grid columns={2} gap={3}>
+      <Grid columns={2} gap={3} className="grid-cols-2">
         {field('titleLine1')}
         {field('titleLine2')}
       </Grid>

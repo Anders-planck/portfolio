@@ -48,7 +48,7 @@ export function ProfilePercorsoSection({
           onContentChange({ percorsoLead })
         }}
       />
-      <Grid columns={2} gap={3}>
+      <Grid columns={2} gap={3} className="grid-cols-2">
         {INDEX_FIELDS.map(([label, field]) => (
           <FieldHint key={field} hint={HEADER_COPY.emptyIndexHint}>
             {() => (

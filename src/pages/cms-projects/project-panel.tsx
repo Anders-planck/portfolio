@@ -88,7 +88,7 @@ export function ProjectPanel({
       }
     >
       <ProjectSlabPreview row={row} mark={mark} />
-      <Grid columns={2} gap={3}>
+      <Grid columns={2} gap={3} className="grid-cols-2">
         <Button
           size="md"
           // The boards fade a move that has nowhere to go a little more.

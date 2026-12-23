@@ -78,7 +78,7 @@ export function MilestonePeriodFields({
 }) {
   return (
     <>
-      <Grid columns={2} gap={3}>
+      <Grid columns={2} gap={3} className="grid-cols-2">
         <MonthOfYearFields
           yearLabel={FIELDS.startYear}
           monthLabel={FIELDS.startMonth}
