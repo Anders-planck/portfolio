@@ -38,12 +38,10 @@ export function CmsShell({
 
   return (
     <CmsPanelSlot value={panelSlot}>
-      <Link href={`#${CONTENT_ID}`} className="sr-only focus:not-sr-only">
-        {COPY.skipToContent}
-      </Link>
       <HStack
         align="stretch"
-        {...(isNarrow ? { wrap: 'wrap' as const } : {})}
+        // A wrapping column would grow to its widest content, past the phone.
+        {...(isNarrow && !isPhone ? { wrap: 'wrap' as const } : {})}
         className={`bg-body min-h-dvh tabular-nums ${isPhone ? 'flex-col' : ''}`}
       >
         {isPhone ? (
@@ -54,6 +52,7 @@ export function CmsShell({
             aria-label={CMS_MESSAGES.brand}
             className="sticky top-0 h-dvh w-62 shrink-0 self-start overflow-y-auto p-3"
           >
+            <SkipLink />
             <CmsMenu counts={counts} ownerName={ownerName} />
           </VStack>
         )}
@@ -64,8 +63,9 @@ export function CmsShell({
           className={`min-w-0 flex-1 ${isPhone ? 'p-2' : 'basis-140 py-2 pr-2'}`}
         >
           {pendingCount > 0 && <DraftsNotice count={pendingCount} />}
+          {/* A screen wider than the phone scrolls here, not the page. */}
           <VStack
-            className={`gap-4.5 bg-surface min-w-0 flex-1 shadow-md ${isPhone ? 'rounded-3xl px-4 py-5' : 'rounded-xl px-7 pt-6 pb-7'}`}
+            className={`gap-4.5 bg-surface min-w-0 flex-1 overflow-x-auto shadow-md ${isPhone ? 'rounded-3xl px-4 py-5' : 'rounded-xl px-7 pt-6 pb-7'}`}
           >
             {children}
           </VStack>
@@ -73,6 +73,15 @@ export function CmsShell({
         <HStack ref={setPanelSlot} className="contents" />
       </HStack>
     </CmsPanelSlot>
+  )
+}
+
+/** First in the menu or the phone header, so it sits inside a landmark. */
+function SkipLink() {
+  return (
+    <Link href={`#${CONTENT_ID}`} className="sr-only focus:not-sr-only">
+      {COPY.skipToContent}
+    </Link>
   )
 }
 
@@ -86,7 +95,8 @@ function PhoneHeader({
     setIsOpen(false)
   }
   return (
-    <HStack align="center" justify="between" className="px-3 pt-2">
+    <HStack as="header" align="center" justify="between" className="px-3 pt-2">
+      <SkipLink />
       <CmsBrand />
       <Button
         isIconOnly
