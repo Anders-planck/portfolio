@@ -36,6 +36,8 @@ export interface AiAssistPanelProps {
   onApply: (text: string) => void
   /** What the assistant does here, said while nothing has been asked. */
   hint?: string
+  /** Which text it is on, always said. */
+  subject?: string
   /** The words of the buttons, where the screen has its own. */
   modeLabels?: Partial<Record<AiMode, string>>
 }
@@ -86,6 +88,7 @@ export function AiAssistPanel({
   commands,
   onApply,
   hint,
+  subject,
   modeLabels,
 }: AiAssistPanelProps) {
   const [notice, setNotice] = useState('')
@@ -113,6 +116,11 @@ export function AiAssistPanel({
     })
   return (
     <CmsAiBox>
+      {subject === undefined ? null : (
+        <Text as="p" type="supporting" size="xsm" weight="semibold">
+          {subject}
+        </Text>
+      )}
       {suggestion === undefined ? (
         hint === undefined ? null : (
           <Text as="p" type="supporting" size="xsm" color="secondary">

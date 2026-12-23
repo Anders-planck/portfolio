@@ -1,42 +1,41 @@
 import { VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 
 import { AiAssist } from '../../features/ai-assist/ai-assist'
 import type { AiMode } from '../../features/ai-assist/ai-assist-types'
+import type { NoteTextField } from '../../features/note-editor/note-text-fields'
 import type { NoteForm } from '../../features/note-editor/use-note-form'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import type { Locale } from '../../shared/i18n/locale'
 
 const COPY = CMS_NOTE_MESSAGES.editor.assistant
+const FIELD_NAMES = CMS_MESSAGES.notes.editor.fields
 
-const ASSISTED_FIELDS = ['body', 'summary', 'title'] as const
-
-const MODES: Readonly<
-  Record<(typeof ASSISTED_FIELDS)[number], readonly AiMode[]>
-> = {
+const MODES: Readonly<Record<NoteTextField, readonly AiMode[]>> = {
   body: ['rewrite', 'clarity', 'repetitions', 'verify-claims'],
   summary: ['rewrite', 'shorten', 'clarity'],
   title: ['title'],
 }
 
-/** The AI assistant of the note's three texts, in the locale being edited. */
+/**
+ * The note's one AI assistant, on the text the owner is writing in. Keyed by
+ * field: a request and its decision stay with the text they were asked for.
+ */
 export function NoteAssistants({
   noteKey,
   locale,
+  field,
   form: { content, editContent },
 }: {
   noteKey: string
   locale: Locale
+  field: NoteTextField
   form: NoteForm
 }) {
-  return ASSISTED_FIELDS.map((field) => (
-    <VStack key={field} gap={1.5} role="group" aria-label={COPY[field]}>
-      {field === 'body' ? null : (
-        <Text type="body" size="sm" weight="semibold">
-          {COPY[field]}
-        </Text>
-      )}
+  return (
+    <VStack role="group" aria-label={COPY[field]}>
       <AiAssist
+        key={field}
         target={{
           kind: 'field',
           collection: 'note',
@@ -49,9 +48,10 @@ export function NoteAssistants({
         onApply={(text) => {
           editContent({ [field]: text })
         }}
-        {...(field === 'body' ? { hint: COPY.bodyHint } : {})}
+        subject={COPY.field(FIELD_NAMES[field])}
+        hint={COPY.hint}
         {...(field === 'summary' ? { modeLabels: COPY.summaryModes } : {})}
       />
     </VStack>
-  ))
+  )
 }

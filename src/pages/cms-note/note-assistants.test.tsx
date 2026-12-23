@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { EDITABLE_NOTE } from '../../entities/note/note-draft.fixture'
+import type { NoteTextField } from '../../features/note-editor/note-text-fields'
 import { NoteAssistants } from './note-assistants'
 
 vi.mock('../../features/ai-assist/ai-assist', () => ({
@@ -25,12 +26,12 @@ vi.mock('../../features/ai-assist/ai-assist', () => ({
 
 afterEach(cleanup)
 
-test('each text has its assistant, in the locale edited, and takes its text', () => {
-  const editContent = vi.fn()
+function renderAssistant(field: NoteTextField, editContent = vi.fn()) {
   render(
     <NoteAssistants
       noteKey="cosa-cerco"
       locale="fr"
+      field={field}
       form={{
         fields: EDITABLE_NOTE.fields,
         content: EDITABLE_NOTE.content,
@@ -39,15 +40,29 @@ test('each text has its assistant, in the locale edited, and takes its text', ()
       }}
     />,
   )
+  return editContent
+}
 
+test('one assistant, on one text in the locale edited, with its requests', () => {
+  renderAssistant('summary')
+
+  expect(screen.getAllByRole('button')).toHaveLength(1)
   expect(
     screen.getByRole('button', {
       name: 'cosa-cerco fr summary rewrite,shorten,clarity Errori tipici.',
     }),
   ).toBeDefined()
   expect(
-    screen.getByRole('group', { name: 'Assistente per il titolo' }),
+    screen.getByRole('group', { name: 'Assistente per la sintesi' }),
   ).toBeDefined()
+})
+
+test('each text keeps its requests, and takes its own proposal', () => {
+  renderAssistant('title')
+  expect(screen.getByRole('button', { name: /fr title title / })).toBeDefined()
+  cleanup()
+
+  const editContent = renderAssistant('body')
   fireEvent.click(
     screen.getByRole('button', {
       name: /body rewrite,clarity,repetitions,verify-claims/,

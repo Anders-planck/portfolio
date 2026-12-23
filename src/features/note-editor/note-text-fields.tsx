@@ -28,13 +28,24 @@ function MarkdownToolbar({
   onInsert: (tool: MarkdownTool) => void
 }) {
   return (
-    <HStack role="toolbar" aria-label={COPY.toolbar} gap={0.5} wrap="wrap">
+    <HStack
+      role="toolbar"
+      aria-label={COPY.toolbar}
+      gap={0.5}
+      align="center"
+      wrap="wrap"
+    >
       {MARKDOWN_TOOLS.map((tool) => (
+        // As the board draws them: the signs square, the inserts small.
         <Button
           key={tool}
           variant={tool in INSERTS ? 'secondary' : 'ghost'}
-          size="sm"
-          className="min-w-9"
+          size={tool in INSERTS ? 'sm' : 'md'}
+          className={
+            tool in INSERTS
+              ? 'min-w-9 pointer-fine:pt-0 pointer-fine:pb-px'
+              : 'w-9 min-w-9 px-0 pointer-coarse:w-11'
+          }
           label={COPY.tools[tool].sign}
           aria-label={COPY.tools[tool].name}
           onClick={() => {
@@ -69,6 +80,8 @@ function useMarkdownInsert(
   }
 }
 
+export type NoteTextField = 'title' | 'summary' | 'body'
+
 /**
  * The note's texts in one locale: the toolbar beside the view switch, then
  * title, summary and Markdown body. `preview` takes the fields' place.
@@ -77,7 +90,9 @@ export function NoteTextFields({
   form,
   viewSwitch,
   preview,
+  onFocusField,
 }: {
+  onFocusField: (field: NoteTextField) => void
   form: NoteForm
   viewSwitch: ReactNode
   preview: ReactNode
@@ -97,6 +112,9 @@ export function NoteTextFields({
         <>
           <TextInput
             label={FIELD_COPY.title}
+            onFocus={() => {
+              onFocusField('title')
+            }}
             value={content.title}
             onChange={(title) => {
               editContent({ title })
@@ -105,6 +123,9 @@ export function NoteTextFields({
           <VStack gap={1.5}>
             <TextArea
               label={FIELD_COPY.summary}
+              onFocus={() => {
+                onFocusField('summary')
+              }}
               aria-describedby={summaryHelp}
               value={content.summary}
               rows={2}
@@ -115,8 +136,8 @@ export function NoteTextFields({
             <Text
               id={summaryHelp}
               type="supporting"
+              size="xsm"
               color="secondary"
-              className="leading-snug"
             >
               {FIELD_COPY.summaryHelp}
             </Text>
@@ -125,23 +146,21 @@ export function NoteTextFields({
             <TextArea
               ref={textarea}
               label={FIELD_COPY.body}
+              onFocus={() => {
+                onFocusField('body')
+              }}
               aria-describedby={bodyHelp}
               value={content.body}
-              // Its least height; it takes the rest of the screen.
-              rows={15}
+              // Its least height, 330px; it takes the rest of the screen.
+              rows={14}
               // The field wraps its box twice; each layer passes the height down.
-              containerClassName="flex-1 *:last:flex *:last:flex-1 *:last:flex-col"
+              containerClassName="flex-1 *:last:flex *:last:flex-1 *:last:flex-col *:last:min-h-82.5"
               controlClassName="flex! flex-1 flex-col *:flex-1"
               onChange={(body) => {
                 editContent({ body })
               }}
             />
-            <Text
-              id={bodyHelp}
-              type="supporting"
-              color="secondary"
-              className="leading-snug"
-            >
+            <Text id={bodyHelp} type="supporting" size="xsm" color="secondary">
               {FIELD_COPY.bodyHelp}
             </Text>
           </VStack>

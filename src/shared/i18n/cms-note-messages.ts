@@ -52,8 +52,8 @@ export const CMS_NOTE_MESSAGES = {
       body: 'Assistente per il testo',
       summary: 'Assistente per la sintesi',
       title: 'Assistente per il titolo',
-      bodyHint:
-        'Riscrive, chiarisce, trova ripetizioni o verifica il testo della nota.',
+      field: (name: string) => `Campo: ${name}`,
+      hint: 'Riscrive, chiarisce, trova ripetizioni o verifica il campo in cui stai scrivendo.',
       summaryModes: {
         rewrite: 'Riscrivi la sintesi',
         shorten: 'Accorcia la sintesi',

@@ -17,6 +17,8 @@ export interface AiAssistProps {
   /** Puts a text into the field being edited; that editor saves it. */
   onApply: (text: string) => void
   hint?: string
+  /** Which text the assistant is on, where the screen does not say it. */
+  subject?: string
   modeLabels?: Partial<Record<AiMode, string>>
 }
 

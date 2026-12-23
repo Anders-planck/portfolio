@@ -12,6 +12,7 @@ import { toLongDate, toNoteStatus } from '../../entities/note/note-status'
 import { toPublicationLabel } from '../../entities/note/to-publication-label'
 import { projectChoicesQueryOptions } from '../../entities/project/project-draft'
 import { NoteSettingsFields } from '../../features/note-editor/note-settings-fields'
+import type { NoteTextField } from '../../features/note-editor/note-text-fields'
 import type { NoteForm } from '../../features/note-editor/use-note-form'
 import { PublishNoteControls } from '../../features/publish-note/publish-note-controls'
 import type { NotePublishing } from '../../features/publish-note/use-note-publishing'
@@ -39,12 +40,14 @@ export function NoteSettingsPanel({
   locale,
   draft: { preview },
   form,
+  assistedField,
   onPublication,
   onClose,
 }: NotePanelProps & {
   noteKey: string
   locale: Locale
   form: NoteForm
+  assistedField: NoteTextField
   onPublication: () => void
 }) {
   const projects = useQuery(projectChoicesQueryOptions())
@@ -76,7 +79,7 @@ export function NoteSettingsPanel({
           <Text type="body" size="sm" weight="semibold">
             {EDITOR_COPY.structureSection}
           </Text>
-          <Text type="supporting" color="secondary">
+          <Text type="supporting" size="xsm" color="secondary">
             {EDITOR_COPY.readingSummary(
               formatNoteCount(preview.readingMinutes, 'it'),
               formatNoteCount(preview.wordCount, 'it'),
@@ -85,7 +88,12 @@ export function NoteSettingsPanel({
         </HStack>
         <NoteOutlineList outline={preview.outline} isCompact />
       </VStack>
-      <NoteAssistants noteKey={noteKey} locale={locale} form={form} />
+      <NoteAssistants
+        noteKey={noteKey}
+        locale={locale}
+        field={assistedField}
+        form={form}
+      />
     </CmsPanel>
   )
 }

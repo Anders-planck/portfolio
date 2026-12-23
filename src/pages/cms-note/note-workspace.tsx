@@ -8,7 +8,10 @@ import { useState } from 'react'
 
 import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
-import { NoteTextFields } from '../../features/note-editor/note-text-fields'
+import {
+  type NoteTextField,
+  NoteTextFields,
+} from '../../features/note-editor/note-text-fields'
 import { useNoteAutosave } from '../../features/note-editor/use-note-autosave'
 import { useNoteForm } from '../../features/note-editor/use-note-form'
 import type { NotePublishing } from '../../features/publish-note/use-note-publishing'
@@ -89,6 +92,8 @@ export function NoteWorkspace({
   )
   const form = useNoteForm({ draft, saveState, queueEdit })
   const [isPreview, setIsPreview] = useState(false)
+  // The text last written in, which the assistant works on.
+  const [assistedField, setAssistedField] = useState<NoteTextField>('body')
   const close = () => {
     onPanelChange(null)
   }
@@ -106,6 +111,7 @@ export function NoteWorkspace({
       />
       <NoteTextFields
         form={form}
+        onFocusField={setAssistedField}
         viewSwitch={
           <ViewSwitch isPreview={isPreview} onChange={setIsPreview} />
         }
@@ -121,6 +127,7 @@ export function NoteWorkspace({
           locale={locale}
           draft={draft}
           form={form}
+          assistedField={assistedField}
           onPublication={() => {
             onPanelChange('publication')
           }}
