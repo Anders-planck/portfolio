@@ -190,6 +190,10 @@
     both;
   /* The AI assistant's buttons and hint (mockup AiAssist). */
   --text-assist: 0.8125rem;
+  /* A result’s title as a search engine shows it (board Progetto, SEO). */
+  --color-serp-title: #0b3fa8;
+  --text-serp: 1.1875rem;
+  --color-serp-warning: #6a4b00;
   /* The word in the cursor ring (mockup Home). */
   --text-cursor-label: 0.8rem;
   /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */

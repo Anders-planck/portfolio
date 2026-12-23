@@ -52,9 +52,9 @@ function SearchResult({
           {COPY.seoBreadcrumb(COPY.seoPaths[page])}
         </Text>
         <Text
-          type="body"
-          size="xl"
-          className="text-on-info-muted leading-tight wrap-anywhere"
+          type="large"
+          weight="normal"
+          className="text-serp-title text-serp leading-figure wrap-anywhere"
         >
           {toSeoTitle(entry.title, builtInTitle, example)}
         </Text>
@@ -64,7 +64,7 @@ function SearchResult({
           color="secondary"
           className={
             description === undefined
-              ? 'text-on-warning-muted wrap-anywhere'
+              ? 'text-serp-warning wrap-anywhere'
               : 'wrap-anywhere'
           }
         >
