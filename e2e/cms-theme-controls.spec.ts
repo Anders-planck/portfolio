@@ -1,3 +1,4 @@
+/* eslint-disable id-length -- A screenshot's clip and a pixel are x and y. */
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 

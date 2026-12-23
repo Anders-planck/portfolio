@@ -32,6 +32,7 @@ import { type CmsSection, CmsSections } from '../../shared/ui/cms/cms-sections'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import { CmsPartsMarks } from './cms-parts-marks'
 
 const keep = () => undefined
 
@@ -168,39 +169,8 @@ function Controls() {
           <SegmentedControlItem key={code} value={code} label={code} />
         ))}
       </SegmentedControl>
-      <Marks />
+      <CmsPartsMarks />
     </HStack>
-  )
-}
-
-/** Every state of the box and the radio, against the browser's own. */
-function Marks() {
-  const [first, second] = COPY.choices
-  return (
-    <>
-      {[
-        { label: COPY.boxOn, value: true, isDisabled: false },
-        { label: COPY.boxOff, value: false, isDisabled: true },
-        { label: COPY.boxOffOn, value: true, isDisabled: true },
-      ].map((box) => (
-        <CheckboxInput key={box.label} {...box} isLabelHidden onChange={keep} />
-      ))}
-      {[
-        { label: COPY.choiceOn, isDisabled: false },
-        { label: COPY.choicesOff, isDisabled: true },
-      ].map((group) => (
-        <RadioList
-          key={group.label}
-          {...group}
-          isLabelHidden
-          value={first}
-          onChange={keep}
-        >
-          <RadioListItem value={first} label={`${group.label}: ${first}`} />
-          <RadioListItem value={second} label={`${group.label}: ${second}`} />
-        </RadioList>
-      ))}
-    </>
   )
 }
 
