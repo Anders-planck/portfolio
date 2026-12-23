@@ -33,17 +33,13 @@ function CursorDrawing({ motion }: { motion: MotionFields }) {
           {null}
         </Center>
       </Center>
+      {/* The ring over a slab, a pill as on the site when the word is long.
+          The board draws its word in body sm semibold, not the site's. */}
       <Center
-        className="bg-accent text-on-accent overflow-hidden rounded-(--radius-full) px-1.5"
+        className="cursor-pill bg-accent text-on-accent rounded-(--radius-full)"
         style={{ width: label, height: label }}
       >
-        <Text
-          type="body"
-          size="sm"
-          weight="semibold"
-          color="inherit"
-          maxLines={1}
-        >
+        <Text type="body" size="sm" weight="semibold" color="inherit">
           {motion.cursorLabels.slab || SITE_WORDS.slab}
         </Text>
       </Center>

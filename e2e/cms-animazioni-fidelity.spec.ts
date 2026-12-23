@@ -297,33 +297,50 @@ test('no axe violations with a panel open', async ({ ownerPage }) => {
   ).toEqual([])
 })
 
-test('the longest word stays inside its drawn circle', async ({
-  ownerPage,
-}) => {
-  await keepDraft(ownerPage)
-  await ownerPage.goto('/cms/animazioni')
-  await ownerPage.getByRole('button', { name: /^.?Cursore/ }).click()
-  const word = 'W'.repeat(APPEARANCE_LIMITS.cursorLabelLength.max)
-  await ownerPage
-    .getByRole('textbox', { name: 'Scritta su Lastre e schede progetto' })
-    .fill(word)
-  const drawn = ownerPage.getByRole('img', { name: /Punto/ }).getByText(word)
-  // What is painted: the word's own run, or its box where the box clips it.
-  const spill = await drawn.evaluate((text) => {
-    const run = document.createRange()
-    run.selectNodeContents(text)
-    const painted =
-      getComputedStyle(text).overflowX === 'visible'
-        ? run.getBoundingClientRect()
-        : text.getBoundingClientRect()
-    const circle = text.parentElement?.getBoundingClientRect()
-    return Math.max(
-      (circle?.left ?? 0) - painted.left,
-      painted.right - (circle?.right ?? 0),
+/** The margin «Trascina» has in the site's 84px ring (globals.css `cursor-pill`). */
+const CURSOR_MARGIN_PX = 17.47
+/** The preview's label circle, the ring over a slab (board Animazioni). */
+const LABEL_DIAMETER_PX = 92
+
+for (const letter of ['M', 'i']) {
+  test(`the longest word of ${letter} is a pill as on the site`, async ({
+    ownerPage,
+  }) => {
+    await keepDraft(ownerPage)
+    await ownerPage.goto('/cms/animazioni')
+    await ownerPage.getByRole('button', { name: /^.?Cursore/ }).click()
+    const word = letter.repeat(APPEARANCE_LIMITS.cursorLabelLength.max)
+    await ownerPage
+      .getByRole('textbox', { name: 'Scritta su Lastre e schede progetto' })
+      .fill(word)
+    const drawn = ownerPage.getByRole('img', { name: /Punto/ }).getByText(word)
+    const shown = await drawn.evaluate((text) => {
+      const run = document.createRange()
+      run.selectNodeContents(text)
+      const painted = run.getBoundingClientRect()
+      const pill = text.parentElement?.getBoundingClientRect()
+      return {
+        lines: run.getClientRects().length,
+        textWidth: painted.width,
+        width: pill?.width ?? 0,
+        height: pill?.height ?? 0,
+        left: painted.left - (pill?.left ?? 0),
+        right: (pill?.right ?? 0) - painted.right,
+      }
+    })
+    expect(shown.lines).toBe(1)
+    expect(shown.height).toBeCloseTo(LABEL_DIAMETER_PX, 1)
+    expect(
+      Math.abs(
+        shown.width -
+          Math.max(LABEL_DIAMETER_PX, shown.textWidth + 2 * CURSOR_MARGIN_PX),
+      ),
+    ).toBeLessThan(0.5)
+    expect(Math.min(shown.left, shown.right)).toBeGreaterThan(
+      CURSOR_MARGIN_PX - 0.5,
     )
   })
-  expect(spill).toBeLessThanOrEqual(0.5)
-})
+}
 
 test.describe('on touch', () => {
   test.use({ hasTouch: true })
