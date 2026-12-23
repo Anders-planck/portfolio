@@ -26,12 +26,12 @@ export function ProjectLocaleBars({
           return (
             <VStack
               key={locale}
-              className={`border-t-4 pt-1.75 ${isReady ? 'border-primary' : 'border-border-strong'}`}
+              className={`border-t-4 pt-1.75 ${isReady ? 'border-accent' : 'border-border-strong'}`}
             >
               <Text type="body" weight="semibold">
                 {CMS_MESSAGES.locale.names[locale]}
               </Text>
-              <Text type="supporting" color="secondary">
+              <Text type="supporting" size="xsm" color="secondary">
                 {isReady ? LIST_COPY.localeReady : LIST_COPY.localeMissing}
               </Text>
             </VStack>

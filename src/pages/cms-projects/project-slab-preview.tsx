@@ -16,28 +16,36 @@ export function ProjectSlabPreview({
   return (
     <VStack
       justify="between"
-      className={`border-border h-37.5 shrink-0 rounded-lg border p-4 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
+      className={`h-37.5 shrink-0 rounded-lg border border-black/10 p-4 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
     >
       <HStack justify="between">
         {[mark, String(row.startedOn.year)].map((text, index) => (
-          <Text key={index} type="supporting" weight="semibold" color="inherit">
+          <Text
+            key={index}
+            type="supporting"
+            size="xsm"
+            weight="semibold"
+            color="inherit"
+          >
             {text}
           </Text>
         ))}
       </HStack>
-      <VStack>
+      {/* The proof sits on a body line, as the slab's does on the board. */}
+      <Text type="body" color="inherit" display="block">
         <Text
           type="large"
+          display="block"
           weight="semibold"
           color="inherit"
-          className="text-xl leading-tight"
+          className="text-slab-preview leading-layer"
         >
           {toRowTitle(row)}
         </Text>
-        <Text type="supporting" color="inherit">
+        <Text type="supporting" size="xsm" color="inherit">
           {toRowProof(row)}
         </Text>
-      </VStack>
+      </Text>
     </VStack>
   )
 }

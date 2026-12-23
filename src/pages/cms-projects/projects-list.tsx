@@ -42,7 +42,7 @@ export function ProjectsList({
           key={row.key}
           lead={
             <Center
-              className={`border-border size-10 rounded-md border ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
+              className={`size-10 rounded-md border border-black/10 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
             >
               <Text type="body" size="xsm" weight="semibold" color="inherit">
                 {toOrderMark(allRows, row.key)}

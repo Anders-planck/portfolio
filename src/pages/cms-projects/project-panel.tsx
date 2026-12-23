@@ -91,6 +91,8 @@ export function ProjectPanel({
       <Grid columns={2} gap={3}>
         <Button
           size="md"
+          // The boards fade a move that has nowhere to go a little more.
+          className="aria-disabled:opacity-45! disabled:opacity-45!"
           icon={<CmsIcon name="publish" />}
           label={LIST_COPY.up}
           aria-label={LIST_COPY.moveUp(title)}
@@ -99,6 +101,7 @@ export function ProjectPanel({
         />
         <Button
           size="md"
+          className="aria-disabled:opacity-45! disabled:opacity-45!"
           icon={
             <HStack className="rotate-180">
               <CmsIcon name="publish" />

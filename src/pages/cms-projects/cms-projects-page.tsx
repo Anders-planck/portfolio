@@ -132,9 +132,14 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
         openKey={isRemoving ? null : openKey}
         onOpen={setOpenKey}
       />
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" size="xsm" color="secondary">
         {`${LIST_COPY.homeNoteLead} `}
-        <Link href={`${CMS_PATHNAME}/pagine`} type="supporting" hasUnderline>
+        <Link
+          href={`${CMS_PATHNAME}/pagine`}
+          size="xsm"
+          hasUnderline
+          className="inline whitespace-normal"
+        >
           {LIST_COPY.homeNoteLink}
         </Link>
         .
