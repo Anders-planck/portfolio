@@ -20,6 +20,33 @@ export function toOrderMark(rows: readonly ProjectRow[], key: string) {
 }
 
 /**
+ * On the desktop a fixed column: a longer state overflows it, as on the board,
+ * where «Mai pubblicato» is long enough to squeeze its dot away.
+ */
+function RowState({ row, isPhone }: { row: ProjectRow; isPhone: boolean }) {
+  const status = toRowStatus(row)
+  if (isPhone) {
+    return <CmsStatus {...status} />
+  }
+  return (
+    <HStack className="w-23 shrink-0">
+      {status.label === LIST_COPY.statuses.draft ? (
+        <Text
+          type="body"
+          size="sm"
+          weight="medium"
+          className="pl-1.75 whitespace-nowrap"
+        >
+          {status.label}
+        </Text>
+      ) : (
+        <CmsStatus {...status} />
+      )}
+    </HStack>
+  )
+}
+
+/**
  * The projects as rows, in project order. `rows` are the rows shown;
  * `allRows` is the whole list the numbers belong to.
  */
@@ -65,11 +92,7 @@ export function ProjectsList({
                 .join(LIST_COPY.localeSeparator) || LIST_COPY.noLocales}
             </Text>
           }
-          end={
-            <HStack className={isPhone ? '' : 'min-w-23'}>
-              <CmsStatus {...toRowStatus(row)} />
-            </HStack>
-          }
+          end={<RowState row={row} isPhone={isPhone} />}
           isSelected={openKey === row.key}
           onClick={() => {
             onOpen(row.key)
