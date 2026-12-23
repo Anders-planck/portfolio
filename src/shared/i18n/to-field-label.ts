@@ -1,6 +1,9 @@
 import { CMS_FIELD_MESSAGES } from './cms-field-messages'
 
 const { fieldNames: FIELD_NAMES } = CMS_FIELD_MESSAGES
+const KEY_NAMES: Readonly<
+  Record<string, Readonly<Record<string, string>> | undefined>
+> = CMS_FIELD_MESSAGES.keyNames
 
 type FieldName = keyof typeof FIELD_NAMES
 
@@ -10,11 +13,15 @@ function isFieldName(segment: string): segment is FieldName {
 
 /**
  * How the owner reads a field path (pure): `chapters.hero.title` is
- * "Capitolo · hero · Titolo" and `stats.0.label` is "Numero · 1 · Etichetta".
- * A word with no name here (a chapter key, a skill area) is shown as it is.
+ * "Capitolo · Hero · Titolo" and `stats.0.label` is "Numero · 1 · Etichetta".
+ * A word with no name here (a key no list here knows) is shown as it is.
  */
 export function toFieldLabel(field: string): string {
-  const parts = field.split('.').map((segment) => {
+  const parts = field.split('.').map((segment, index, path) => {
+    const keyName = KEY_NAMES[path[index - 1] ?? '']?.[segment]
+    if (keyName !== undefined) {
+      return keyName
+    }
     if (/^\d+$/.test(segment)) {
       return String(Number(segment) + 1)
     }

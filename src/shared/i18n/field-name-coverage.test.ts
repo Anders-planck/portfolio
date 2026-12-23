@@ -11,7 +11,12 @@ import {
   type Snapshot,
   snapshotValidator,
 } from '../../../convex/model/content/snapshot'
+import { SEED_PAGE, SEED_SCENE } from '../../../convex/model/home/seed'
 import { toTranslationFields } from '../../../convex/model/translations/fields'
+import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
+import { CMS_HOME_MESSAGES } from './cms-home-messages'
+import { CMS_MESSAGES } from './cms-messages'
+import { CMS_PROJECT_MESSAGES } from './cms-project-messages'
 import { toFieldLabel } from './to-field-label'
 import { findValueName } from './to-value-label'
 
@@ -192,4 +197,38 @@ test('every value of every choice field has a name', () => {
   expect(
     fields.filter(({ kind, path }) => kind === 'choice' && texts.has(path)),
   ).toEqual([])
+})
+
+// A path names a chapter and a face of the home by their keys, which are the
+// ones the seed writes: the editor adds neither.
+test('a finding says which chapter and which face it is about', () => {
+  for (const chapter of SEED_PAGE.localeEdit.content.chapters) {
+    const name = toChapterShortName(chapter)
+    expect(toFieldLabel(`chapters.${chapter.chapterKey}.title`)).toBe(
+      `Capitolo · ${name} · Titolo`,
+    )
+    expect(toFieldLabel(`chapterMotion.${chapter.chapterKey}`)).toBe(
+      `Movimento tra capitoli · ${name}`,
+    )
+  }
+  for (const { faceKey } of SEED_SCENE.localeEdit.content.faces) {
+    expect(toFieldLabel(`faces.${faceKey}.label`)).not.toContain(` ${faceKey} `)
+  }
+})
+
+test('a field is named as its editor names it', () => {
+  const { fields, ctas } = CMS_HOME_MESSAGES.pages
+  expect(toFieldLabel('chapters.hero.eyebrow')).toBe(
+    `Capitolo · Hero · ${fields.eyebrow}`,
+  )
+  expect(toFieldLabel('chapters.lavori.ctas.0.href')).toBe(
+    `Capitolo · Lavori · Invito · 1 · ${ctas.href}`,
+  )
+  expect(toFieldLabel('links.0.href')).toBe(
+    `Link · 1 · ${CMS_MESSAGES.profile.links.href}`,
+  )
+  const { linkRepo, linkNpm, linkLive } = CMS_PROJECT_MESSAGES.fields
+  expect(['links.repo', 'links.npm', 'links.live'].map(toFieldLabel)).toEqual(
+    [linkRepo, linkNpm, linkLive].map((name) => `Link · ${name}`),
+  )
 })

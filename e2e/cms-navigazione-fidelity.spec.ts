@@ -115,6 +115,17 @@ async function openBoard(page: Page, board: string) {
 async function openRow(page: Page, title: string) {
   await page.getByRole('button', { name: new RegExp(`^.?.?${title} `) }).click()
   await page.mouse.move(0, 0)
+  // The picture waits for the panel itself: nothing else says it is there yet.
+  const panel = page.getByRole('complementary').or(page.getByRole('dialog'))
+  await expect(panel.getByRole('heading').first()).toBeVisible()
+  let box = ''
+  await expect
+    .poll(async () => {
+      const previous = box
+      box = JSON.stringify(await panel.boundingBox())
+      return box === previous
+    })
+    .toBe(true)
   // A page's panel offers Media's images once they are read.
   for (const select of await page.locator('select').all()) {
     await expect(select).toBeEnabled()
@@ -326,6 +337,41 @@ for (const [board, title] of [
   })
 }
 
+/** The menu's words that are wider than the room their field gives them. */
+function readCutWords() {
+  const fields = [
+    ...document.querySelectorAll<HTMLInputElement>('main li input[type=text]'),
+  ]
+  if (fields.length !== 4) {
+    return [`${String(fields.length)} menu fields`]
+  }
+  return fields.flatMap((input) => {
+    const style = getComputedStyle(input)
+    const word = document.createElement('span')
+    for (const property of [
+      'fontFamily',
+      'fontSize',
+      'fontWeight',
+      'fontStyle',
+      'letterSpacing',
+      'fontFeatureSettings',
+      'fontVariationSettings',
+    ] as const) {
+      word.style[property] = style[property]
+    }
+    word.style.whiteSpace = 'pre'
+    word.textContent = input.value || input.placeholder
+    document.body.append(word)
+    const needed = Math.ceil(word.getBoundingClientRect().width)
+    word.remove()
+    const room =
+      input.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight)
+    return needed > room ? [`${word.textContent} ${String(needed - room)}`] : []
+  })
+}
+
 async function openScreen(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto('/cms/navigazione')
@@ -385,27 +431,40 @@ for (const [, title] of PANELS) {
   })
 }
 
+// 349px is the first width where every language's words fit beside their
+// address or warning: German's «Werdegang» is the last to.
+for (const locale of ['IT', 'EN', 'FR', 'DE']) {
+  test(`menu words are whole from 320 to 400px, ${locale}`, async ({
+    ownerPage,
+  }) => {
+    // No CV: the warning leaves its word the least room.
+    await openBoard(ownerPage, 'TNavigazione')
+    await ownerPage.getByRole('radio', { name: locale }).click()
+    await expect(ownerPage.getByText('Nessun CV')).toBeVisible()
+    await ownerPage.evaluate(() => document.fonts.ready)
+
+    const cut: string[] = []
+    for (let width = 320; width <= 400; width++) {
+      await ownerPage.setViewportSize({ width, height: 900 })
+      cut.push(
+        ...(await ownerPage.evaluate(readCutWords)).map(
+          (word) => `${String(width)}px ${word}`,
+        ),
+      )
+    }
+    expect(cut).toEqual([])
+  })
+}
+
 for (const [width, isUnder] of [
-  [320, true],
-  [339, true],
-  [340, false],
-  [390, false],
+  [348, true],
+  [349, false],
 ] as const) {
-  test(`menu words are whole at ${String(width)}px`, async ({ ownerPage }) => {
+  test(`a menu address is under its word at ${String(width)}px: ${String(isUnder)}`, async ({
+    ownerPage,
+  }) => {
     await openScreen(ownerPage, width)
 
-    // From 340 to 342px the CV's word is 3px short beside «Nessun CV», as
-    // it was before: those widths keep their layout.
-    const words = ['Lavori', 'Note', 'Percorso', 'Bottone a destra']
-    for (const word of words.slice(0, width === 340 ? 3 : 4)) {
-      const field = ownerPage.getByRole('main').getByRole('textbox', {
-        name: new RegExp(`${word}$`),
-      })
-      expect(
-        await field.evaluate((input) => input.scrollWidth - input.clientWidth),
-        word,
-      ).toBeLessThanOrEqual(0)
-    }
     const field = await ownerPage
       .getByRole('main')
       .getByRole('textbox', { name: /Lavori/ })
