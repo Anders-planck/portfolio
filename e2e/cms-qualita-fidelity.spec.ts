@@ -125,23 +125,27 @@ const PHONE_CAPPED_SHEET_CSS = `${PHONE_TARGETS_CSS}
 
 /** Where something sits in `root`, what it says and in what type. */
 async function readDrawn(piece: Locator, root: Locator) {
-  const origin = await root.boundingBox()
-  const box = await piece.boundingBox()
-  expect(box).not.toBeNull()
-  const from = origin ?? { x: 0, y: 0 }
-  const at = box ?? { x: 0, y: 0, width: 0, height: 0 }
-  return {
-    box: [at.x - from.x, at.y - from.y, at.width, at.height].map(Math.round),
-    ...(await piece.evaluate((element) => {
-      const text =
-        element instanceof HTMLSelectElement
-          ? (element.selectedOptions[0]?.text ?? '')
-          : element.textContent.trim()
-      const worded = element.querySelector('[role="combobox"] span') ?? element
-      const { fontSize, fontWeight, color } = getComputedStyle(worded)
-      return { text, type: text === '' ? [] : [fontSize, fontWeight, color] }
-    })),
-  }
+  const from = await root.elementHandle()
+  return piece.evaluate((element, base) => {
+    const own = element.getBoundingClientRect()
+    const origin = (base as Element).getBoundingClientRect()
+    const text =
+      element instanceof HTMLSelectElement
+        ? (element.selectedOptions[0]?.text ?? '')
+        : element.textContent.trim()
+    const worded = element.querySelector('[role="combobox"] span') ?? element
+    const { fontSize, fontWeight, color } = getComputedStyle(worded)
+    return {
+      box: [
+        own.left - origin.left,
+        own.top - origin.top,
+        own.width,
+        own.height,
+      ].map(Math.round),
+      text,
+      type: text === '' ? [] : [fontSize, fontWeight, color],
+    }
+  }, from)
 }
 
 async function readAll(pieces: Locator, root: Locator) {
