@@ -96,6 +96,13 @@ const NATIVE_BOX = {
   border: '1px solid #767676',
 };
 
+/** The same box or ring switched off, not the accent state faded. */
+const NATIVE_OFF = {
+  opacity: '1',
+  borderColor: '#d1d1d1',
+  backgroundColor: '#f8f8f8',
+};
+
 /** Chromium's tick: the points and stroke it draws in an 18px box. */
 const NATIVE_TICK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M3.6 9l3.6 3.6 7-9.1'/%3E%3C/svg%3E")`;
 
@@ -279,6 +286,8 @@ export const LOOK_COMPONENTS = {
       backgroundOrigin: 'border-box',
     },
     'checked:indeterminate': {borderColor: 'var(--color-accent)'},
+    'disabled:disabled': NATIVE_OFF,
+    'disabled:disabled+checked:checked': {backgroundColor: '#d1d1d1'},
   },
   'checkbox-indicator-check': {base: {visibility: 'hidden'}},
   'checkbox-label': {base: {fontSize: '14px', fontWeight: '500'}},
@@ -286,15 +295,16 @@ export const LOOK_COMPONENTS = {
   'radio-indicator': {
     base: NATIVE_BOX,
     checked: {
-      border: '2px solid var(--color-accent)',
+      borderColor: 'var(--color-accent)',
       backgroundColor: 'var(--color-background-surface)',
     },
+    'disabled:disabled': {...NATIVE_OFF, '--cms-radio-dot': '#d1d1d1'},
   },
   'radio-indicator-dot': {
     base: {
       width: '10px',
       height: '10px',
-      backgroundColor: 'var(--color-accent)',
+      backgroundColor: 'var(--cms-radio-dot, var(--color-accent))',
     },
   },
   // The boards' native range: the thumb travels edge to edge of the field. The

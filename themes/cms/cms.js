@@ -1045,6 +1045,14 @@ export const cmsTheme = {
       },
       "checked:indeterminate": {
         "borderColor": "var(--color-accent)"
+      },
+      "disabled:disabled": {
+        "opacity": "1",
+        "borderColor": "#d1d1d1",
+        "backgroundColor": "#f8f8f8"
+      },
+      "disabled:disabled+checked:checked": {
+        "backgroundColor": "#d1d1d1"
       }
     },
     "checkbox-indicator-check": {
@@ -1065,15 +1073,21 @@ export const cmsTheme = {
         "border": "1px solid #767676"
       },
       "checked": {
-        "border": "2px solid var(--color-accent)",
+        "borderColor": "var(--color-accent)",
         "backgroundColor": "var(--color-background-surface)"
+      },
+      "disabled:disabled": {
+        "opacity": "1",
+        "borderColor": "#d1d1d1",
+        "backgroundColor": "#f8f8f8",
+        "--cms-radio-dot": "#d1d1d1"
       }
     },
     "radio-indicator-dot": {
       "base": {
         "width": "10px",
         "height": "10px",
-        "backgroundColor": "var(--color-accent)"
+        "backgroundColor": "var(--cms-radio-dot, var(--color-accent))"
       }
     },
     "dialog": {

@@ -1181,6 +1181,16 @@
     border-color: var(--color-accent);
   }
 
+  .astryx-checkbox-indicator[data-disabled="disabled"] {
+    opacity: 1;
+    border-color: #d1d1d1;
+    background-color: #f8f8f8;
+  }
+
+  .astryx-checkbox-indicator[data-disabled="disabled"][data-checked="checked"] {
+    background-color: #d1d1d1;
+  }
+
   .astryx-checkbox-indicator-check {
     visibility: hidden;
   }
@@ -1197,14 +1207,21 @@
   }
 
   .astryx-radio-indicator[data-checked="checked"] {
-    border: 2px solid var(--color-accent);
+    border-color: var(--color-accent);
     background-color: var(--color-background-surface);
+  }
+
+  .astryx-radio-indicator[data-disabled="disabled"] {
+    opacity: 1;
+    border-color: #d1d1d1;
+    background-color: #f8f8f8;
+    --cms-radio-dot: #d1d1d1;
   }
 
   .astryx-radio-indicator-dot {
     width: 10px;
     height: 10px;
-    background-color: var(--color-accent);
+    background-color: var(--cms-radio-dot, var(--color-accent));
   }
 
   .astryx-dialog {
