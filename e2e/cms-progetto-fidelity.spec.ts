@@ -323,9 +323,7 @@ async function writeExtras(mockup: Page, state: number) {
         add(field, 'span', copy.whenText, '')
         const input = add(field, 'input', '', 'in') as HTMLInputElement
         input.placeholder = copy.whenTextHelp
-        // The arrow falls back to the app's own font.
-        add(body, 'p', copy.nextNote).style.fontFamily =
-          'Figtree, system-ui, sans-serif'
+        add(body, 'p', copy.nextNote)
       }
       if (panel === 2) {
         // The assistant shows the text it starts from, what the run cost, the
@@ -364,7 +362,8 @@ async function writeExtras(mockup: Page, state: number) {
         box.append(pair(copy.footnote, 'Questo mese 0,00 USD su 10,00 USD'))
       }
       if (panel === 7) {
-        add(body, 'p', copy.seoSlugHelp).style.marginTop = '-12px'
+        // Help sits inside its field, as the board places its own.
+        add(body.lastElementChild ?? body, 'small', copy.seoSlugHelp, '')
       }
       if (panel === 8) {
         // The app's finding is a sentence, with its full stop.
@@ -372,8 +371,8 @@ async function writeExtras(mockup: Page, state: number) {
       }
       if (panel === 3) {
         // A tag may also follow the slab or wear the neutral veil.
-        const row = add(body, 'div', '', '')
-        row.setAttribute('style', 'display:flex;gap:8px;margin-top:-12px')
+        const row = add(body.lastElementChild ?? body, 'div', '', '')
+        row.setAttribute('style', 'display:flex;gap:8px')
         add(row, 'button', 'Come la lastra', 'btn')
         add(row, 'button', 'Velo neutro', 'btn')
       }
