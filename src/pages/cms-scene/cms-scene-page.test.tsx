@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
@@ -37,7 +43,7 @@ function renderPage(seed: (queryClient: QueryClient) => void) {
   )
 }
 
-test('Scena 3D opens on the saved scene, its motion rows named by the page chapters', () => {
+test('Scena 3D opens on the saved scene, its chapters named by the page chapters', () => {
   renderPage((queryClient) => {
     queryClient.setQueryData(homeSceneDraftQueryOptions('it').queryKey, {
       collection: 'scene',
@@ -64,9 +70,13 @@ test('Scena 3D opens on the saved scene, its motion rows named by the page chapt
     screen.getByRole('heading', { level: 1, name: 'Scena 3D' }),
   ).toBeDefined()
   expect(screen.getByText('Salvato · 08:15')).toBeDefined()
-  expect(screen.getByLabelText('Rotazione · Come uso l’AI (°)')).toBeDefined()
+  fireEvent.click(
+    screen.getByRole('button', { name: /Movimento per capitolo/ }),
+  )
+  const panel = within(screen.getByRole('complementary'))
+  expect(panel.getByRole('radio', { name: 'Come uso l’AI' })).toBeDefined()
   // A chapter with no eyebrow in the locale is named by its anchor.
-  expect(screen.getByLabelText('Rotazione · contatti (°)')).toBeDefined()
+  expect(panel.getByRole('radio', { name: 'contatti' })).toBeDefined()
 })
 
 test('while the drafts load the page says so', () => {

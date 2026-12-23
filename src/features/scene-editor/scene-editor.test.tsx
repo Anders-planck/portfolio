@@ -21,8 +21,9 @@ import {
 afterEach(cleanup)
 runWithoutWebAnimations()
 
-function renderEditor() {
+function renderEditor({ isPublishable = true } = {}) {
   const onEdit = vi.fn()
+  const onPublish = vi.fn(() => Promise.resolve())
   render(
     <SceneEditor
       initialFields={SCENE_FIELDS}
@@ -30,21 +31,26 @@ function renderEditor() {
       projects={PROJECTS}
       chapters={CHAPTERS}
       limits={HOME_EDITOR_LIMITS.scene}
+      isPublishable={isPublishable}
+      onPublish={onPublish}
       onEdit={onEdit}
     />,
   )
-  return onEdit
+  return { onEdit, onPublish }
+}
+
+const openRow = (name: RegExp) => {
+  fireEvent.click(screen.getByRole('button', { name }))
+  return within(screen.getByRole('complementary'))
 }
 
 test('a face label edit hands on the labels of all four faces in the locale', () => {
-  const onEdit = renderEditor()
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Faccia 03/)
 
-  fireEvent.change(
-    within(screen.getByRole('region', { name: 'Faccia 03' })).getByLabelText(
-      'Etichetta (disciplina)',
-    ),
-    { target: { value: 'Mobile nativo' } },
-  )
+  fireEvent.change(panel.getByLabelText('Etichetta (disciplina)'), {
+    target: { value: 'Mobile nativo' },
+  })
 
   expect(onEdit).toHaveBeenLastCalledWith({
     content: {
@@ -58,30 +64,75 @@ test('a face label edit hands on the labels of all four faces in the locale', ()
   })
 })
 
-test('a face shows the colour of its project, which is set on the project', () => {
-  renderEditor()
+test('the panel is named by what is typed, and the field keeps the focus', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Backend/)
+  const field = panel.getByLabelText('Etichetta (disciplina)')
+  field.focus()
 
-  expect(
-    within(screen.getByRole('region', { name: 'Faccia 02' })).getByText(
-      'Colore dal progetto: blu',
-    ),
-  ).toBeDefined()
+  fireEvent.change(field, { target: { value: 'Server' } })
+  fireEvent.change(field, { target: { value: 'Server e API' } })
+
+  expect(panel.getByRole('heading', { name: 'Server e API' })).toBeDefined()
+  expect(document.activeElement).toBe(field)
+  expect(onEdit).toHaveBeenLastCalledWith({
+    content: {
+      faces: [
+        { faceKey: 'frontend', label: 'Frontend' },
+        { faceKey: 'backend', label: 'Server e API' },
+        { faceKey: 'mobile', label: '' },
+        { faceKey: 'ai', label: '' },
+      ],
+    },
+  })
 })
 
-test('every chapter of the page gets a motion row, still until set', () => {
-  const onEdit = renderEditor()
+test('a face shows the colour of its project, which is set in Tema', () => {
+  renderEditor()
+  const panel = openRow(/Backend/)
 
-  fireEvent.change(screen.getByLabelText('Rotazione · Discipline (°)'), {
-    target: { value: '85' },
+  expect(panel.getByText('Dal progetto')).toBeDefined()
+  expect(
+    panel.getByRole('link', { name: 'Cambia in Tema' }).getAttribute('href'),
+  ).toBe('/cms/tema')
+})
+
+test('every chapter of the page has a motion, still until set', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Movimento per capitolo/)
+
+  fireEvent.keyDown(panel.getByRole('slider', { name: 'Rotazione' }), {
+    key: 'ArrowRight',
   })
-  fireEvent.blur(screen.getByLabelText('Rotazione · Discipline (°)'))
 
   expect(onEdit).toHaveBeenLastCalledWith({
     fields: {
       chapterMotion: [
         { chapterKey: 'hero', turnDeg: 120, scale: 1 },
-        { chapterKey: 'discipline', turnDeg: 85, scale: 1 },
+        { chapterKey: 'discipline', turnDeg: 5, scale: 1 },
       ],
     },
   })
+})
+
+test('the last panel publishes the scene, once everything is saved', () => {
+  const { onPublish } = renderEditor()
+  const panel = openRow(/Interazione/)
+
+  fireEvent.click(panel.getByRole('button', { name: 'Pubblica la scena' }))
+
+  expect(onPublish).toHaveBeenCalledOnce()
+})
+
+test('the buttons at the foot walk the panels', () => {
+  renderEditor()
+  const panel = openRow(/Backend/)
+
+  fireEvent.click(panel.getByRole('button', { name: 'Faccia 03' }))
+
+  expect(
+    within(screen.getByRole('complementary')).getByRole('heading', {
+      name: 'Faccia 03',
+    }),
+  ).toBeDefined()
 })

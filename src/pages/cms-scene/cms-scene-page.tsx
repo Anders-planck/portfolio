@@ -1,6 +1,4 @@
 import { Banner } from '@astryxdesign/core/Banner'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -20,6 +18,8 @@ import {
   type ProjectChoice,
   projectChoicesQueryOptions,
 } from '../../entities/project/project-choices-query-options'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import {
   type EditableSceneDraft,
   HOME_SCENE_DOCUMENT,
@@ -32,7 +32,8 @@ import {
 } from '../../features/scene-editor/scene-editor'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
@@ -62,36 +63,36 @@ export function CmsScenePage() {
   const isPending = reads.some((read) => read.isPending)
   const isError = reads.some((read) => read.isError)
 
-  return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{SCENE_COPY.title}</Heading>
-        <Text type="body" as="p">
-          {SCENE_COPY.description}
-        </Text>
-      </VStack>
-      {isPending && !isError && (
-        <Text type="body" role="status">
-          {SCENE_COPY.loading}
-        </Text>
-      )}
-      {isError && <Banner status="error" title={SCENE_COPY.errorTitle} />}
-      {scene.isSuccess &&
-        page.isSuccess &&
-        projects.isSuccess &&
-        limits.isSuccess && (
-          // Keyed by locale: each locale opens with its own saved values.
-          <SceneDraftWorkspace
-            key={locale}
-            draft={scene.data}
-            chapters={toSceneChaptersFromPage(page.data)}
-            projects={projects.data}
-            limits={limits.data.scene}
-            locale={locale}
-            onLocaleChange={setLocale}
-          />
-        )}
-    </VStack>
+  const header = { title: SCENE_COPY.title }
+  if (isError) {
+    return (
+      <>
+        <CmsPageHeader {...header} description={SCENE_COPY.description} />
+        <Banner status="error" title={SCENE_COPY.errorTitle} />
+      </>
+    )
+  }
+  return scene.isSuccess &&
+    page.isSuccess &&
+    projects.isSuccess &&
+    limits.isSuccess ? (
+    // Keyed by locale: each locale opens with its own saved values.
+    <SceneDraftWorkspace
+      key={locale}
+      draft={scene.data}
+      chapters={toSceneChaptersFromPage(page.data)}
+      projects={projects.data}
+      limits={limits.data.scene}
+      locale={locale}
+      onLocaleChange={setLocale}
+    />
+  ) : (
+    <>
+      <CmsPageHeader {...header} description={SCENE_COPY.description} />
+      <Text type="body" role="status">
+        {isPending ? SCENE_COPY.loading : ''}
+      </Text>
+    </>
   )
 }
 
@@ -116,24 +117,35 @@ function SceneDraftWorkspace({
     toDraftEditFromSceneEdit,
   )
 
+  const { publishState, publishDraft } = usePublishDraft(HOME_SCENE_DOCUMENT)
+
   return (
-    <VStack gap={6}>
-      <DraftToolbar
+    <>
+      <DraftHeader
+        title={SCENE_COPY.title}
+        description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
-        locale={locale}
         revision={draft.revision}
         saveState={saveState}
-        onLocaleChange={onLocaleChange}
         onRetry={retry}
+        locale={{ value: locale, onChange: onLocaleChange }}
+        preview={{ document: HOME_SCENE_DOCUMENT, locale }}
       />
+      <PublishOutcomeBanner publishState={publishState} />
       <SceneEditor
         initialFields={draft.fields}
         initialContent={draft.content}
         projects={projects}
         chapters={chapters}
         limits={limits}
+        isPublishable={saveState.kind === 'saved' && draft.revision !== null}
+        onPublish={async () => {
+          if (draft.revision !== null) {
+            await publishDraft(draft.revision)
+          }
+        }}
         onEdit={queueEdit}
       />
-    </VStack>
+    </>
   )
 }

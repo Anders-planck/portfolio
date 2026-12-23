@@ -2,16 +2,16 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { ChapterPanel } from './chapter-panel'
+import { StepPanel } from './step-panel'
 
 afterEach(cleanup)
 
-test('the panel is named after its chapter and steps to its neighbours', () => {
+test('the panel is named after its section and steps to its neighbours', () => {
   const openPrevious = vi.fn()
   const openNext = vi.fn()
   render(
-    <ChapterPanel
-      chapterKey="works"
+    <StepPanel
+      itemKey="works"
       title="Lavori"
       description="Capitolo 02 della home"
       previous={{ name: 'Discipline', open: openPrevious }}
@@ -19,7 +19,7 @@ test('the panel is named after its chapter and steps to its neighbours', () => {
       onClose={vi.fn()}
     >
       <p>Campi</p>
-    </ChapterPanel>,
+    </StepPanel>,
   )
 
   expect(screen.getByRole('complementary', { name: 'Lavori' })).toBeDefined()

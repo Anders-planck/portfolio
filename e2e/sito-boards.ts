@@ -128,6 +128,75 @@ export const BOARD_PROFILE_DRAFT = {
   content: { titleLine1: 'Software', titleLine2: 'Engineer.' },
 }
 
+const motion = (
+  chapterKey: string,
+  [turnDeg, scale, xRem]: [number, number, number],
+  arrangement = 'block',
+) => ({
+  chapterKey,
+  turnDeg,
+  scale,
+  stageOffset: { xRem, yRem: 0 },
+  arrangement,
+  turnEasing: 'linear',
+})
+
+/**
+ * Home's scene as `Scena` draws it. The hero's turn shows nowhere but in the
+ * drawing, so it is the one that leaves the Block at the board's -52°; the tilt
+ * is the drawing's 12° (the board's own field says 14°).
+ */
+export const BOARD_SCENE_DRAFT = {
+  collection: 'scene',
+  revision: 5,
+  savedAt: BOARD_SAVED_AT,
+  fields: {
+    faces: [
+      { key: 'frontend', year: 2026, projectKey: 'madisoft' },
+      { key: 'backend', year: 2026, projectKey: 'sdk' },
+      { key: 'mobile', year: 2025, projectKey: 'expo' },
+      { key: 'ai', year: 2026, projectKey: 'pizzeria' },
+    ],
+    size: 'medium',
+    perspective: 'midrange',
+    tiltDeg: 12,
+    chapterMotion: [
+      motion('hero', [-114.5, 1, 16]),
+      motion('discipline', [85, 0.82, 16], 'disassemble'),
+      motion('lavori', [0, 1, 0], 'gallery'),
+      motion('ai', [70, 0.62, 22]),
+      motion('percorso', [70, 0.62, 22]),
+      motion('contatti', [50, 0.75, 16]),
+    ],
+    drag: { isEnabled: true, pitchLimitDeg: 20 },
+    pointerFollow: {
+      isEnabled: true,
+      yawDeg: 30,
+      pitchDeg: 10,
+      afterTurnDeg: 6,
+    },
+  },
+  content: {
+    faces: [
+      { faceKey: 'frontend', label: 'Frontend' },
+      { faceKey: 'backend', label: 'Backend' },
+      { faceKey: 'mobile', label: 'Mobile nativo' },
+      { faceKey: 'ai', label: 'AI controllata' },
+    ],
+  },
+}
+
+export const BOARD_SCENE_PROJECTS = [
+  { key: 'madisoft', title: 'Madisoft', colorToken: 'surface' },
+  { key: 'sdk', title: 'SDK e-receipts', colorToken: 'blue' },
+  { key: 'expo', title: 'Expo Mutual TLS', colorToken: 'accent' },
+  {
+    key: 'pizzeria',
+    title: 'Ordini da QR per una pizzeria',
+    colorToken: 'orange',
+  },
+]
+
 /**
  * The boards' phone fields are 40px; under a finger ours are 44px, as every
  * control is (the theme's touch rule). A select is a field too.

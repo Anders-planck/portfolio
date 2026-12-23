@@ -1,7 +1,7 @@
 import type { ChapterCopy, ChapterFields } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { ChapterEditor, type ChapterLimits } from './chapter-editor'
-import { ChapterPanel } from './chapter-panel'
+import { StepPanel } from '../../shared/ui/step-panel'
 import type { ChapterRow } from './chapter-rows'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 
@@ -44,8 +44,8 @@ export function OpenChapterPanel({
       : undefined
   }
   return (
-    <ChapterPanel
-      chapterKey={open.chapter.key}
+    <StepPanel
+      itemKey={open.chapter.key}
       title={open.name}
       description={PAGES_COPY.panelDescription(open.number)}
       previous={toStep(-1)}
@@ -73,6 +73,6 @@ export function OpenChapterPanel({
           onMove(position, step, open.name)
         }}
       />
-    </ChapterPanel>
+    </StepPanel>
   )
 }

@@ -136,7 +136,12 @@ async function publishAiFaceLabel(page: Page, label: string) {
     page.getByRole('heading', { level: 1, name: 'Scena 3D' }),
   ).toBeVisible()
   await page
-    .getByRole('region', { name: 'Faccia 04' })
+    .getByRole('list', { name: 'Facce' })
+    .getByRole('button')
+    .nth(3)
+    .click()
+  await page
+    .getByRole('complementary')
     .getByLabel('Etichetta (disciplina)')
     .fill(label)
   await expectSaved(page)
@@ -244,6 +249,7 @@ async function publishBlockSize(page: Page, size: 'Medio' | 'Grande') {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Scena 3D' }),
   ).toBeVisible()
+  await page.getByRole('button', { name: /Misure/ }).click()
   await page
     .getByRole('radiogroup', { name: 'Grandezza' })
     .getByRole('radio', { name: size })

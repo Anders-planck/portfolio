@@ -1,21 +1,22 @@
-import { VStack } from '@astryxdesign/core/Stack'
 import { useState } from 'react'
 
+import { toFaceNumber } from '../../entities/block/to-face-number'
 import type { HomeEditorLimits } from '../../entities/home/home-query-options'
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
-import {
-  type ChapterMotion,
-  findFaceLabel,
-  type SceneContent,
-  type SceneEdit,
-  type SceneFace,
-  type SceneFields,
+import type {
+  ChapterMotion,
+  SceneContent,
+  SceneEdit,
+  SceneFields,
 } from '../../entities/scene/scene-draft'
-import { SceneBlockSettingsEditor } from './scene-block-settings-editor'
-import { SceneFacesEditor } from './scene-faces-editor'
-import { SceneMotionEditor } from './scene-motion-editor'
+import { CmsSplit } from '../../shared/ui/cms/cms-split'
+import { BlockPreview } from './block-preview'
+import type { PreviewFace } from './face-tone'
+import { ScenePanel } from './scene-panel'
+import { SceneRows, toBehaviourRows } from './scene-rows'
+import { useSceneValues } from './use-scene-values'
 
-/** A chapter of the page, as the motion rows name it. */
+/** A chapter of the page, as the preview and the motion panel name it. */
 export interface SceneChapter {
   key: string
   name: string
@@ -36,11 +37,30 @@ function toChapterMotions(
   )
 }
 
+/** The Block's rest turn: a little away from square, so its side shows. */
+const REST_TURN_DEG = 20
+
+/** How far the Block has turned halfway through a chapter. */
+function toMidTurnDeg(
+  motions: readonly ChapterMotion[],
+  chapterKey: string,
+): number {
+  const index = motions.findIndex((motion) => motion.chapterKey === chapterKey)
+  const before = motions
+    .slice(0, Math.max(index, 0))
+    .reduce((turned, motion) => turned + motion.turnDeg, 0)
+  return REST_TURN_DEG + before + (motions[index]?.turnDeg ?? 0) / 2
+}
+
+/** The chapter the preview opens on: the first with a turn of its own. */
+const FIRST_PREVIEW_CHAPTER = 1
+
 /**
- * Home's scene in one locale (cms-scena): faces, motion per chapter,
- * measures and interaction. It owns the values being typed (LEN-05) and
- * hands each change to `onEdit`, which the autosave saves; the CMS keys it
- * by locale. Face labels are the locale's; everything else is shared.
+ * Home's scene in one locale (boards Scena): the faces and the behaviour as
+ * rows, the Block drawn beside them, one panel for the row opened. It owns the
+ * values being typed (LEN-05) and hands each change to `onEdit`, which the
+ * autosave saves; the CMS keys it by locale. Face labels are the locale's;
+ * everything else is shared.
  */
 export function SceneEditor({
   initialFields,
@@ -48,6 +68,8 @@ export function SceneEditor({
   projects,
   chapters,
   limits,
+  isPublishable,
+  onPublish,
   onEdit,
 }: {
   initialFields: SceneFields
@@ -56,74 +78,76 @@ export function SceneEditor({
   chapters: readonly SceneChapter[]
   /** The limits saving checks (`home.getEditorLimits`). */
   limits: HomeEditorLimits['scene']
+  /** Everything typed is saved, so publishing sends what is on screen. */
+  isPublishable: boolean
+  onPublish: () => Promise<void>
   onEdit: (edit: SceneEdit) => void
 }) {
-  const [fields, setFields] = useState(initialFields)
-  const [labels, setLabels] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      initialFields.faces.map((face) => [
-        face.key,
-        findFaceLabel(initialContent, face.key),
-      ]),
-    ),
+  const values = useSceneValues(initialFields, initialContent, onEdit)
+  const { fields, labels, editFields } = values
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [chapterKey, setChapterKey] = useState(
+    () => (chapters[FIRST_PREVIEW_CHAPTER] ?? chapters[0])?.key ?? '',
   )
   const motions = toChapterMotions(chapters, fields.chapterMotion)
+  const motion = motions.find((entry) => entry.chapterKey === chapterKey)
+  const faces: PreviewFace[] = fields.faces.map((face, faceIndex) => ({
+    key: face.key,
+    number: toFaceNumber(faceIndex),
+    label: labels[face.key] ?? '',
+    project: projects.find((project) => project.key === face.projectKey),
+  }))
 
-  const editFields = (edit: Partial<SceneFields>) => {
-    setFields((current) => ({ ...current, ...edit }))
-    onEdit({ fields: edit })
-  }
-  const editFace = (faceKey: string, edit: Partial<SceneFace>) => {
+  const editMotion = (edit: Partial<ChapterMotion>) => {
     editFields({
-      faces: fields.faces.map((face) =>
-        face.key === faceKey ? { ...face, ...edit } : face,
+      chapterMotion: motions.map((entry) =>
+        entry.chapterKey === chapterKey ? { ...entry, ...edit } : entry,
       ),
-    })
-  }
-  const editLabel = (faceKey: string, label: string) => {
-    const next = { ...labels, [faceKey]: label }
-    setLabels(next)
-    onEdit({
-      content: {
-        faces: fields.faces.map((face) => ({
-          faceKey: face.key,
-          label: next[face.key] ?? '',
-        })),
-      },
     })
   }
 
   return (
-    <VStack gap={8}>
-      <SceneFacesEditor
-        faces={fields.faces}
-        labels={labels}
+    <>
+      <CmsSplit
+        wide={
+          <SceneRows
+            faces={faces}
+            behaviours={toBehaviourRows(fields, chapters.length)}
+            openKey={openKey}
+            onOpen={setOpenKey}
+          />
+        }
+        narrow={
+          <BlockPreview
+            faces={faces}
+            size={fields.size}
+            perspective={fields.perspective}
+            tiltDeg={fields.tiltDeg}
+            turnDeg={toMidTurnDeg(motions, chapterKey)}
+            // The board's preview stops before the contacts, which the
+            // motion panel can still open.
+            chapters={chapters.filter(
+              ({ key }) => key !== 'contatti' || chapterKey === key,
+            )}
+            chapterKey={chapterKey}
+            onChapterChange={setChapterKey}
+          />
+        }
+      />
+      <ScenePanel
+        openKey={openKey}
+        onOpenChange={setOpenKey}
+        isPublishable={isPublishable}
+        onPublish={onPublish}
+        faces={faces}
+        values={values}
         projects={projects}
-        yearLimits={limits.year}
-        onFaceChange={editFace}
-        onLabelChange={editLabel}
-      />
-      <SceneMotionEditor
-        motions={motions}
+        chapters={chapters}
+        motion={motion}
         limits={limits}
-        chapterNames={Object.fromEntries(
-          chapters.map((chapter) => [chapter.key, chapter.name]),
-        )}
-        onMotionChange={(chapterKey, edit) => {
-          editFields({
-            chapterMotion: motions.map((motion) =>
-              motion.chapterKey === chapterKey
-                ? { ...motion, ...edit }
-                : motion,
-            ),
-          })
-        }}
+        onChapterOpen={setChapterKey}
+        onMotionChange={editMotion}
       />
-      <SceneBlockSettingsEditor
-        settings={fields}
-        limits={limits}
-        onChange={editFields}
-      />
-    </VStack>
+    </>
   )
 }
