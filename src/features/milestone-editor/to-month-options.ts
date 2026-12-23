@@ -3,14 +3,14 @@ export const WHOLE_YEAR_VALUE = 'year'
 
 /**
  * The choices of a month Selector (pure): the whole year first, then the
- * twelve months named in `locale` by `Intl`.
+ * twelve months, short as in the rows, named in `locale` by `Intl`.
  */
 export function toMonthOptions(
   wholeYearLabel: string,
   locale: string,
 ): { value: string; label: string }[] {
   const formatter = new Intl.DateTimeFormat(locale, {
-    month: 'long',
+    month: 'short',
     timeZone: 'UTC',
   })
   return [

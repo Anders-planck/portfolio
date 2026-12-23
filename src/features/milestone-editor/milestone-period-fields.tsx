@@ -102,6 +102,8 @@ export function MilestonePeriodFields({
         labelPosition="start"
         labelSpacing="spread"
         width="100%"
+        // The row is as tall as its toggle, as the boards draw it.
+        className="-my-1.5"
         value={endedOn === null}
         onChange={(isOngoing) => {
           onChange({ startedOn, endedOn: isOngoing ? null : { ...startedOn } })

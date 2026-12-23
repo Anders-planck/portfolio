@@ -11,8 +11,8 @@ test('the whole year comes first, then the twelve months in the language asked',
 
   expect(options).toHaveLength(13)
   expect(options[0]).toEqual({ value: WHOLE_YEAR_VALUE, label: 'Solo l’anno' })
-  expect(options[1]).toEqual({ value: '1', label: 'gennaio' })
-  expect(options[12]).toEqual({ value: '12', label: 'dicembre' })
+  expect(options[1]).toEqual({ value: '1', label: 'gen' })
+  expect(options[12]).toEqual({ value: '12', label: 'dic' })
 })
 
 test('a month value names its month and the whole year names none', () => {
