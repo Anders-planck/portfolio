@@ -32,7 +32,7 @@ export async function toFitHeight(page: Page): Promise<number> {
   }
   // A board's own height ends between two pixels: a little air lets both
   // panels pin their footer to the same window edge.
-  if (height > size.height) {
+  if (height > size.height && size.width >= 768) {
     height += 2
     await page.setViewportSize({ width: size.width, height })
   }
