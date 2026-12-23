@@ -44,13 +44,7 @@ export const CMS_PROJECT_MESSAGES = {
     allKinds: 'Tutti',
     filterOption: (label: string, count: string) => `${label} · ${count}`,
     columns: {
-      order: 'Ordine',
-      project: 'Progetto',
-      kind: 'Tipo',
-      status: 'Stato',
       checks: 'Controlli',
-      locales: 'Lingue',
-      actions: 'Azioni',
     },
     untitled: 'Progetto senza titolo',
     localeSeparator: ' · ',
@@ -66,8 +60,6 @@ export const CMS_PROJECT_MESSAGES = {
     warns: (count: string) => (count === '1' ? '1 avviso' : `${count} avvisi`),
     moveUp: (title: string) => `Sposta su ${title}`,
     moveDown: (title: string) => `Sposta giù ${title}`,
-    hide: (title: string) => `Nascondi ${title}`,
-    show: (title: string) => `Mostra ${title}`,
     remove: (title: string) => `Elimina ${title}`,
     removeConfirmTitle: (title: string) => `Eliminare ${title}?`,
     removeConfirmDescription:

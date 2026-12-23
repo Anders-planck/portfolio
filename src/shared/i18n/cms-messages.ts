@@ -75,7 +75,6 @@ export const CMS_MESSAGES = {
   profile: {
     title: 'Profilo',
     description: 'Alimenta Home, Percorso e CV',
-    loading: 'Caricamento della bozza…',
     whoSection: 'Chi sei',
     publish: 'Pubblica il profilo',
     heroSummary: (title: string, isAvailable: boolean) =>
@@ -116,7 +115,6 @@ export const CMS_MESSAGES = {
       placeholder: 'Nessun CV',
       loading: 'Caricamento dei PDF…',
       loadFailed: 'Non riesco a leggere i PDF in Media: ricarica la pagina.',
-      empty: 'Nessun PDF in Media: caricalo lì.',
     },
     links: {
       title: 'Link social',
@@ -172,7 +170,6 @@ export const CMS_MESSAGES = {
     create: 'Nuova nota',
     createFailed: 'Non riesco a creare la nota: riprova.',
     limitReached: 'Hai raggiunto il numero massimo di note.',
-    loading: 'Caricamento delle note…',
     errorTitle: 'Non riesco a leggere le note',
     emptyTitle: 'Ancora nessuna nota',
     emptyFilterTitle: 'Nessuna nota in questo stato',
@@ -198,10 +195,8 @@ export const CMS_MESSAGES = {
     editor: {
       back: 'Tutte le note',
       notFoundTitle: 'Questa nota non esiste',
-      loading: 'Caricamento della bozza…',
       errorTitle: 'Non riesco a leggere la bozza',
       localeLabel: 'Lingua dei testi',
-      contentSection: 'Testo',
       fields: {
         title: 'Titolo',
         summary: 'Sintesi',
@@ -211,8 +206,6 @@ export const CMS_MESSAGES = {
         bodyHelp:
           'Titoli ## e ###, elenchi, citazioni, codice. Direttive: :::case{title="…"} … :::, ::metric[etichetta]{key="…"}, ::figure[didascalia]{media="…"}. Ogni numero è un riferimento {{m:chiave}}.',
         slug: 'Slug',
-        slugHelp:
-          'L’indirizzo della nota: /note/slug, quello della versione italiana.',
         seoSlug: 'Indirizzo in questa lingua',
         seoSlugHelp:
           'L’ultima parte dell’indirizzo della nota in questa lingua, ad esempio /en/note/first. Vuoto: vale lo slug della nota.',

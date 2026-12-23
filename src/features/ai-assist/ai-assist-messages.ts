@@ -2,8 +2,6 @@ import type { AiMode, AiSuggestion } from './ai-assist-types'
 
 /** The copy of the AI assistant panel (ADR 0013: the CMS is Italian only). */
 export const AI_ASSIST_MESSAGES = {
-  title: 'Assistente AI',
-  badge: 'propone · decidi tu',
   loading: 'Sto controllando l’assistente…',
   loadFailed: 'Non riesco a leggere l’assistente: ricarica la pagina.',
   noBefore: '—',

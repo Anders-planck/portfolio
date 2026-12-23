@@ -33,9 +33,7 @@ export const CMS_PERCORSO_MESSAGES = {
   },
   milestones: {
     section: 'Percorso',
-    loading: 'Caricamento delle tappe…',
     errorTitle: 'Non riesco a leggere le tappe',
-    limitsLoading: 'Caricamento dei limiti…',
     limitsErrorTitle: 'Non riesco a leggere i limiti dell’editor',
     empty: 'Nessuna tappa: aggiungine una.',
     add: 'Aggiungi tappa',
@@ -69,7 +67,6 @@ export const CMS_PERCORSO_MESSAGES = {
     },
   },
   editor: {
-    loading: 'Caricamento della bozza…',
     errorTitle: 'Non riesco a leggere la bozza',
     periodSection: 'Periodo e faccia',
     copySection: 'Testi',

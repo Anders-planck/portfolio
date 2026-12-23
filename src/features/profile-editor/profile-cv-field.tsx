@@ -51,7 +51,6 @@ export function ProfileCvField({
                 ? CV_COPY.loading
                 : CV_COPY.placeholder
             }
-            emptyText={CV_COPY.empty}
             options={[
               { value: NO_CV, label: CV_COPY.placeholder },
               ...choices.map(({ mediaId, fileName }) => ({
