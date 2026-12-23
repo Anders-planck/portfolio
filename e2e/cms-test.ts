@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
 
 import { type Page, test as base } from '@playwright/test'
+import { ConvexHttpClient } from 'convex/browser'
+import { makeFunctionReference } from 'convex/server'
 
 /** Set in playwright.config.ts (e2e code does not read the environment). */
 export interface CmsTestOptions {
@@ -28,8 +30,21 @@ export const test = base.extend<CmsTestOptions & { ownerPage: Page }>({
       tokens,
     })
     await use(page)
+    // Past 99 sessions every sign-in reads the refresh tokens of all the
+    // owner's sessions to evict one, and the browsers' refreshes make it fail
+    // with OptimisticConcurrencyControlFailure. Signing out keeps them few.
+    await new ConvexHttpClient(convexUrl).mutation(signOut, {
+      refreshToken: tokens.refreshToken,
+    })
   },
 })
+
+// The app's sign-out (convex/auth.ts); e2e code may not import convex/.
+const signOut = makeFunctionReference<
+  'mutation',
+  { refreshToken: string },
+  null
+>('auth:signOut')
 
 function signInAsTestOwner(secret: string): SessionTokens {
   const output = execFileSync(
