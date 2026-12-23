@@ -71,11 +71,16 @@ function toLayerYRem(css: string, share: number, layerIndex: number) {
     '--layer-count': '4',
   }
   const fill = (value: string): string =>
-    value.replace(/var\((--[a-z-]+)\)/g, (_, name: string) =>
-      `(${known[name] ?? fill(declarations[name] ?? 'NaN')})`,
+    value.replace(
+      /var\((--[a-z-]+)\)/g,
+      (_, name: string) =>
+        `(${known[name] ?? fill(declarations[name] ?? 'NaN')})`,
     )
   const transform = fill(declarations.transform ?? '')
-  const yExpression = /^translateY\(calc\((.*) \* 1rem\)\) translateZ\(0rem\)$/.exec(transform)?.[1] ?? 'NaN'
+  const yExpression =
+    /^translateY\(calc\((.*) \* 1rem\)\) translateZ\(0rem\)$/.exec(
+      transform,
+    )?.[1] ?? 'NaN'
   return Number(
     runInNewContext(yExpression, {
       clamp: (low: number, value: number, high: number) =>
@@ -85,7 +90,7 @@ function toLayerYRem(css: string, share: number, layerIndex: number) {
   )
 }
 
-test('the CSS of a layer opening in its chapter is the drive\'s, anywhere in it', () => {
+test("the CSS of a layer opening in its chapter is the drive's, anywhere in it", () => {
   const css = toOpeningLayerCss()
   for (const share of [0, 0.05, 0.13, 0.25, 0.5, 0.84, 0.95, 1]) {
     frameAt(share).layerTransforms.forEach((transform, layerIndex) => {
