@@ -43,12 +43,14 @@ export function MotionDurations({ motion }: { motion: MotionFields }) {
               >
                 {token}
               </Text>
+              {/* A curve is too long for the figures' column on a phone. */}
+              {ms === undefined && (
+                <Text type="code" size="xsm">
+                  {value}
+                </Text>
+              )}
             </VStack>
-            {ms === undefined ? (
-              <Text type="code" className="col-span-2 text-right">
-                {value}
-              </Text>
-            ) : (
+            {ms !== undefined && (
               <>
                 {/* The boards' bar; the figure beside it says the value. */}
                 <VStack

@@ -180,7 +180,9 @@ function findCut(page: Page) {
   return page.evaluate(() => {
     const boxes = [
       document.documentElement,
-      ...document.querySelectorAll('main, dialog, dialog div'),
+      ...document.querySelectorAll(
+        'main, main ul, main li, dialog, dialog div',
+      ),
       ...document.querySelectorAll('.astryx-segmented-control-item span'),
     ]
     return boxes
