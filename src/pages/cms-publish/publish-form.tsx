@@ -57,6 +57,7 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
         />
         <DateTimeInput
           label={COPY.scheduleAt}
+          weekStartsOn="mon"
           value={dateTime}
           onChange={setDateTime}
           {...(scheduledAt.kind === 'past'

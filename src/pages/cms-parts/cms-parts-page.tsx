@@ -91,7 +91,12 @@ function toSections(): CmsSection[] {
 function NumberFields() {
   return (
     <>
-      <DateInput label={COPY.fieldDate} value={undefined} onChange={keep} />
+      <DateInput
+        label={COPY.fieldDate}
+        weekStartsOn="mon"
+        value={undefined}
+        onChange={keep}
+      />
       <Button label={COPY.refresh} tooltip={COPY.refreshHint} />
       <NumberInput label={COPY.fieldCount} value={3} onChange={keep} />
       <TextInput
@@ -102,6 +107,7 @@ function NumberFields() {
       />
       <DateTimeInput
         label={COPY.fieldMoment}
+        weekStartsOn="mon"
         value={undefined}
         onChange={keep}
       />

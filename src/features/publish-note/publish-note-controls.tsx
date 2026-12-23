@@ -48,6 +48,7 @@ export function PublishNoteControls({
       <HStack gap={2} align="end" wrap="wrap">
         <DateTimeInput
           label={RELEASE_COPY.scheduleAt}
+          weekStartsOn="mon"
           value={dateTime}
           onChange={setDateTime}
           {...(scheduledAt.kind === 'past'

@@ -63,6 +63,7 @@ export function CountFields({
       <InternationalizationProvider locale="it">
         <DateInput
           label={MESSAGES.countedOn}
+          weekStartsOn="mon"
           description={MESSAGES.countedOnHint}
           format={formatItalianDay}
           value={count.countedOn}
