@@ -80,6 +80,8 @@ function HeroFields({
         labelPosition="start"
         labelSpacing="spread"
         width="100%"
+        // The row is as tall as its toggle, as the boards draw it.
+        className="-my-1.5"
         value={fields.isAvailable}
         onChange={(isAvailable) => {
           editFields({ isAvailable })
@@ -116,7 +118,7 @@ function HeroPreview({
       <Text type="supporting" size="xsm" color="secondary">
         {PROFILE_COPY.heroPreview}
       </Text>
-      <HStack align="center" gap={1.5}>
+      <HStack align="center" gap={1.5} className="my-0.5">
         {isAvailable && (
           <StackItem aria-hidden className="bg-success size-2 rounded-full" />
         )}
@@ -129,7 +131,7 @@ function HeroPreview({
           <Text
             key={index}
             weight="bold"
-            className="text-5xl leading-none tracking-section-title"
+            className="text-(length:--spacing-10) leading-none tracking-section-title"
           >
             {line}
           </Text>
