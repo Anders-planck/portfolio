@@ -42,9 +42,11 @@ export function ProfileStatsEditor({
     stat.label === '' ? STATS_COPY.untitled : stat.label
 
   return (
-    <VStack gap={3}>
+    <VStack gap={2}>
       <HStack justify="between" align="center">
-        <Text type="label">{STATS_COPY.title}</Text>
+        <Text type="body" size="sm" weight="semibold">
+          {STATS_COPY.title}
+        </Text>
         <Text type="supporting" size="xsm" color="secondary">
           {STATS_COPY.max(maxStats)}
         </Text>
@@ -58,7 +60,11 @@ export function ProfileStatsEditor({
             <CmsRow
               key={index}
               title={toName(stat)}
-              description={<Text type="code">{stat.value}</Text>}
+              description={
+                <Text type="code" color="secondary">
+                  {stat.value}
+                </Text>
+              }
               isSelected={index === openIndex}
               hasChevron={false}
               onClick={() => {
@@ -71,7 +77,7 @@ export function ProfileStatsEditor({
                   </Text>
                   <Button
                     isIconOnly
-                    icon={<CmsIcon name="close" size="md" />}
+                    icon={<CmsIcon name="close" />}
                     label={STATS_COPY.remove(toName(stat))}
                     onClick={() => {
                       setOpenIndex(null)
