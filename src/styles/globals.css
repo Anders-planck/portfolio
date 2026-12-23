@@ -197,6 +197,9 @@
   /* A result’s title as a search engine shows it (board Progetto, SEO). */
   --color-serp-title: #0b3fa8;
   --text-serp: 1.1875rem;
+  /* A note's Markdown field (board Nota). */
+  --text-note-source: 0.84375rem;
+  --text-note-source--line-height: 1.7;
   /* How far the viewer is from the Block in the editor's preview. */
   --perspective-preview: 68.75rem;
   /* The word in the cursor ring (mockup Home). */

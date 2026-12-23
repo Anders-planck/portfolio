@@ -48,7 +48,7 @@ function LinkedProjects({
               as="li"
               key={project.key}
               align="center"
-              className="bg-surface min-h-11 px-3.5 pointer-coarse:*:-mb-px pointer-coarse:last:*:mb-0"
+              className="bg-surface min-h-11 px-3.5 pointer-coarse:*:-my-px pointer-coarse:last:*:my-0"
             >
               <CheckboxInput
                 label={project.title}

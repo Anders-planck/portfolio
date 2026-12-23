@@ -28,9 +28,9 @@ export function BackToNotes() {
       href={`${CMS_PATHNAME}/note`}
       type="body"
       size="sm"
+      color="accent"
       hasUnderline
-      // Where the board's link and its underline fall.
-      className="pointer-fine:relative pointer-fine:top-px pointer-fine:underline-offset-0"
+      className="inline"
     >
       {NOTES_COPY.editor.back}
     </Link>
@@ -75,21 +75,29 @@ export function NoteHeader({
       title={title === '' ? NOTES_COPY.untitled : title}
       badge={<Token color={status.color} label={status.label} />}
       description={
-        <HStack align="center" wrap="wrap" className="pointer-fine:pb-px">
-          <Text type="body" size="sm" color="secondary">
+        // One line of text, as the project's header: the save state sits 3px
+        // under its baseline, without a length of our own.
+        <>
+          <Text type="body" size="sm">
             <BackToNotes />
-            {/* Real spaces, as wide as the board's own. */}
-            {'\u00a0·\u00a0'}
           </Text>
-          <HStack align="center">
-            <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
-            {found !== '' && (
-              <Text type="body" size="sm" color="secondary">
-                {`\u00a0· ${found}`}
-              </Text>
-            )}
-          </HStack>
-        </HStack>
+          {' · '}
+          <Text
+            type="body"
+            size="sm"
+            color="secondary"
+            className="inline-block"
+          >
+            <HStack as="span" className="relative top-0.75 -mt-0.75">
+              <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+              {found !== '' && (
+                <Text type="body" size="sm" color="secondary">
+                  {`\u00a0· ${found}`}
+                </Text>
+              )}
+            </HStack>
+          </Text>
+        </>
       }
       actions={
         <>

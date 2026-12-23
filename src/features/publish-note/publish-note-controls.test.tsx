@@ -156,3 +156,12 @@ test('scheduling with no time picked asks for one, and sends nothing', async () 
   expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
   expect(publish).not.toHaveBeenCalled()
 })
+
+test('a time the server finds past says to pick a future date', async () => {
+  publish.mockResolvedValue({ status: 'past' })
+  renderControls()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+})

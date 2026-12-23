@@ -42,9 +42,7 @@ function MarkdownToolbar({
           variant={tool in INSERTS ? 'secondary' : 'ghost'}
           size={tool in INSERTS ? 'sm' : 'md'}
           className={
-            tool in INSERTS
-              ? 'min-w-9 pointer-fine:pt-0 pointer-fine:pb-px'
-              : 'w-9 min-w-9 px-0 pointer-coarse:w-11'
+            tool in INSERTS ? 'min-w-9' : 'w-9 min-w-9 px-0 pointer-coarse:w-11'
           }
           label={COPY.tools[tool].sign}
           aria-label={COPY.tools[tool].name}
@@ -152,10 +150,10 @@ export function NoteTextFields({
               aria-describedby={bodyHelp}
               value={content.body}
               // Its least height, 330px; it takes the rest of the screen.
-              rows={14}
+              rows={13}
               // The field wraps its box twice; each layer passes the height down.
               containerClassName="flex-1 *:last:flex *:last:flex-1 *:last:flex-col *:last:min-h-82.5"
-              controlClassName="flex! flex-1 flex-col *:flex-1"
+              controlClassName="flex! flex-1 flex-col *:flex-1 *:text-note-source"
               onChange={(body) => {
                 editContent({ body })
               }}
