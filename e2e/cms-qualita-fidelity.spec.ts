@@ -123,18 +123,6 @@ const PHONE_CAPPED_SHEET_CSS = `${PHONE_TARGETS_CSS}
   aside.dr .db { min-height: 0 }
   aside.dr .df { position: static }`
 
-/**
- * Chromium on Linux draws a native select its own way (as in `tema-fidelity`):
- * there its right end, arrow and corners, is cut out of both pictures. The
- * boxes are still compared, and measured where `Values` names them.
- */
-const IS_LINUX = process.platform === 'linux'
-const ARROWS_CSS = IS_LINUX
-  ? `select, .astryx-selector {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), #0000 0) !important
-}`
-  : ''
-
 /** Where something sits in `root`, what it says and in what type. */
 async function readDrawn(piece: Locator, root: Locator) {
   const from = await root.elementHandle()
@@ -166,28 +154,6 @@ async function readAll(pieces: Locator, root: Locator) {
   return Promise.all(all.map((piece) => readDrawn(piece, root)))
 }
 
-/** Its text stops being drawn; boxes, borders and arrows stay. */
-const blankText = (pieces: Locator) =>
-  pieces.evaluateAll((elements) => {
-    for (const element of elements) {
-      ;(element as HTMLElement).style.setProperty(
-        '-webkit-text-fill-color',
-        'transparent',
-        'important',
-      )
-    }
-  })
-
-/**
- * A value of a Selector against the same value of the board's native select:
- * Chromium rasterises the two a pixel apart at the same place. Its text is
- * blanked on both, after its box, words and type are checked to be the same.
- */
-interface Values {
-  live: Locator
-  drawn: (mockup: Page) => Locator
-}
-
 /**
  * The rounded corners of a list, which `overflow: hidden` antialiases a shade
  * differently at the same place: squared on both, after its box, radius and
@@ -208,60 +174,36 @@ const squareCorners = (list: Locator) =>
     element.style.setProperty('border-radius', '0', 'important')
   })
 
-/** There it also sizes one to its words a pixel off the Selector. */
-async function fitWidths(selects: Locator, widths: number[]) {
-  for (const [index, select] of (await selects.all()).entries()) {
-    const width = widths[index] ?? 0
-    const own = await select.evaluate((el) => el.getBoundingClientRect().width)
-    expect(Math.abs(own - width)).toBeLessThan(1.5)
-    await select.evaluate((el: HTMLElement, px) => {
-      el.style.width = `${String(px)}px`
-    }, width)
-  }
-}
+/**
+ * A native select first laid out before Figtree arrives is painted 1px high:
+ * laid out again, it paints as the screen's. As in `relayoutSelects` of ticket
+ * 34.
+ */
+const relayoutSelects = (mockup: Page) =>
+  mockup.evaluate(() => {
+    for (const select of document.querySelectorAll('select')) {
+      select.style.display = 'none'
+      select.getBoundingClientRect()
+      select.style.display = ''
+    }
+  })
 
 /** A board compared whole, with its controls at the height of ours. */
 async function expectBoard({
-  values,
   prepare,
   ...options
-}: Parameters<typeof expectToOverlayCmsBoard>[0] & { values?: Values }) {
-  const { page, board } = options
-  await waitForEntrances(page)
-  const shown = values && (await readAll(values.live, page.locator('body')))
-  await (values && blankText(values.live))
-  await page.addStyleTag({ content: ARROWS_CSS })
+}: Parameters<typeof expectToOverlayCmsBoard>[0]) {
   await expectToOverlayCmsBoard({
     ...options,
     prepare: async (mockup) => {
-      if (isPhone(board)) {
+      if (isPhone(options.board)) {
         await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
       }
-      await mockup.addStyleTag({ content: ARROWS_CSS })
       await prepare?.(mockup)
-      if (values) {
-        const drawn = values.drawn(mockup)
-        if (IS_LINUX) {
-          await fitWidths(
-            drawn,
-            (shown ?? []).map(({ box }) => box[2] ?? 0),
-          )
-        }
-        expect(shown).toEqual(await readAll(drawn, mockup.locator('body')))
-        await blankText(drawn)
-      }
+      await relayoutSelects(mockup)
     },
   })
 }
-
-/** Under the Fonti's list, and behind their panels. */
-const toSeparatorValue = (page: Page): Values => ({
-  live: page
-    .locator('main .astryx-selector')
-    .filter({ hasText: 'Mostra il numero esatto' }),
-  drawn: (mockup) =>
-    mockup.locator('select').filter({ hasText: 'Mostra il numero esatto' }),
-})
 
 /** The boards' component state: which panel is open. */
 const toBoardState = (panel: number) => Object.fromEntries([['i', panel]])
@@ -276,9 +218,8 @@ async function expectPanelToOverlay(options: {
   prepare: (mockup: Page) => Promise<void>
   /** A phone sheet that needs more than the taller controls. */
   drawnCss?: string
-  values?: Values
 }) {
-  const { page, browser, board, panel, prepare, values } = options
+  const { page, browser, board, panel, prepare } = options
   const state = toBoardState(options.state)
   await settle(page)
   if (!isPhone(board)) {
@@ -287,7 +228,6 @@ async function expectPanelToOverlay(options: {
       browser,
       board,
       state,
-      ...(values && { values }),
       // The board's panel stretches with the page; ours stays in the window.
       prepare: async (mockup) => {
         await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
@@ -301,7 +241,9 @@ async function expectPanelToOverlay(options: {
   await page.addStyleTag({
     content: 'dialog * { overflow: visible !important }',
   })
-  await page.addStyleTag({ content: ARROWS_CSS })
+  // `drawn` takes no promise: the relayout is sent before the shot, on the same
+  // connection, and awaited after.
+  const relayouts: Promise<void>[] = []
   await expectPartToOverlay({
     page,
     browser,
@@ -309,12 +251,16 @@ async function expectPanelToOverlay(options: {
     label: board,
     state,
     live: panel,
-    drawn: (mockup) => mockup.locator('aside.dr:visible'),
+    drawn: (mockup) => {
+      relayouts.push(relayoutSelects(mockup))
+      return mockup.locator('aside.dr:visible')
+    },
     style: {
       live: '',
-      drawn: `${options.drawnCss ?? PHONE_TARGETS_CSS} ${ARROWS_CSS}`,
+      drawn: options.drawnCss ?? PHONE_TARGETS_CSS,
     },
   })
+  await Promise.all(relayouts)
 }
 
 /** A phone board on its own, to measure what its sheet draws. */
@@ -350,7 +296,6 @@ for (const board of ['Fonti', 'TFonti']) {
       // The board's first state has the detail open; the page opens closed.
       state: toBoardState(-1),
       prepare: writeFontiTexts,
-      values: toSeparatorValue(ownerPage),
     })
   })
 }
@@ -381,7 +326,6 @@ for (const board of ['Fonti', 'TFontiD']) {
       board,
       panel,
       state: 0,
-      ...(!isPhone(board) && { values: toSeparatorValue(ownerPage) }),
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [
@@ -427,7 +371,6 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
       board,
       panel,
       state: 1,
-      ...(!isPhone(board) && { values: toSeparatorValue(ownerPage) }),
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [['750+ file di test', '750+']])
@@ -453,7 +396,6 @@ for (const board of ['FontiNuova', 'TFontiNuova']) {
       state: 2,
       prepare: writeFontiTexts,
       drawnCss: PHONE_CAPPED_SHEET_CSS,
-      ...(!isPhone(board) && { values: toSeparatorValue(ownerPage) }),
     })
   })
 }
@@ -496,10 +438,6 @@ for (const board of ['Regole', 'TRegole']) {
       page: ownerPage,
       browser,
       board,
-      values: {
-        live: ownerPage.locator('main .astryx-selector'),
-        drawn: (mockup) => mockup.locator('select'),
-      },
       // No save has happened yet, so no time to show.
       prepare: async (mockup) => {
         await mockup.getByLabel('Termine').fill('esempio')
@@ -734,14 +672,12 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
       await panel.getByRole('textbox', { name: label }).fill(value)
     }
 
-    // On the phone the chosen rule is blanked, as in `Values`.
+    // The rounded corners of the phone's list, which `overflow: hidden`
+    // antialiases a shade differently: squared on both, after its box, radius
+    // and border are checked to be the same.
     let drawnCss = PHONE_TARGETS_CSS
     if (isPhone(board)) {
-      const rule = panel.locator('.astryx-selector')
       const copy = await openSheet(browser, board, 1)
-      expect(await readAll(rule, panel)).toEqual(
-        await readAll(copy.locator('select'), copy.locator('aside.dr:visible')),
-      )
       const terms = panel.locator('ul')
       expect(await readFrame(terms, panel)).toEqual(
         await readFrame(
@@ -750,10 +686,8 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
         ),
       )
       await copy.context().close()
-      await blankText(rule)
       await squareCorners(terms)
-      drawnCss += ` select.in { -webkit-text-fill-color: transparent }
-        aside .list { border-radius: 0 !important }`
+      drawnCss += ' aside .list { border-radius: 0 !important }'
     }
 
     await expectPanelToOverlay({

@@ -131,12 +131,12 @@ const MANUAL_COUNTS = [
   {
     key: 'madisoft-prs',
     value: 282,
-    evidence: 'Mockup cms-fonti, al 23 nov 2026',
+    evidence: 'Mockup cms-fonti',
   },
   {
     key: 'leco-commits',
     value: 1072,
-    evidence: 'Mockup cms-fonti, al 23 nov 2026',
+    evidence: 'Mockup cms-fonti',
   },
   ...AI_SHARE_COUNTS.map(({ key, value, evidence }) => ({
     key,
