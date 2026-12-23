@@ -233,6 +233,9 @@
   --border-width-cursor-ring: 0.09375rem;
   /* The word in the cursor ring (mockup Home). */
   --text-cursor-label: 0.8rem;
+  /* Around a word that stretches the ring: «Trascina»'s in the 84px ring,
+     (84 − 49.06px) / 2 = 17.47px, measured once in the label's font. */
+  --spacing-cursor-label-margin: 1.0919rem;
   /* The mockup's entrances; `entrance-delay-*` staggers lines and entries. */
   --animate-rise: rise var(--duration-medium-max) var(--ease-entrance)
     var(--entrance-delay, 0ms) both;
@@ -357,15 +360,17 @@
 /*
  * A word wider than the cursor ring stretches it into a pill of the ring's
  * height: at least the word and, on each side, the margin «Trascina» has in
- * the 84px ring, (84 − 49.06px) / 2 = 17.47px, measured once in the label's
- * font. Every word the boards draw fits, so their rings stay circles. The
- * padding leaves out the element's own border (`--cursor-pill-border`), as
- * Chromium draws it: in whole device pixels, so the ring's 1.5px edge is 1px
- * at 1x (at 2x the margin grows by half a pixel).
+ * the 84px ring (`--spacing-cursor-label-margin`). Every word the boards
+ * draw fits, so their rings stay circles. The padding leaves out the
+ * element's own border (`--cursor-pill-border`) as Chromium draws it, in
+ * whole device pixels: the ring's 1.5px edge is 1px at 1x (at 2x the margin
+ * grows by half a pixel).
  */
 @utility cursor-pill {
   min-width: max-content;
-  padding-inline: calc(1.0919rem - var(--cursor-pill-border, 0rem));
+  padding-inline: calc(
+    var(--spacing-cursor-label-margin) - var(--cursor-pill-border, 0rem)
+  );
   white-space: nowrap;
 }
 

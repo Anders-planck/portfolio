@@ -237,14 +237,14 @@ for (const [path, copies] of Object.entries(ARRIVAL_COPIES)) {
     const before = await page.locator(copies).evaluateAll((elements) =>
       elements.map((element) => ({
         isHidden: element.closest('[aria-hidden="true"]') !== null,
-        reachable: element.querySelectorAll(
+        reachableCount: element.querySelectorAll(
           'a, button, h1, h2, h3, h4, h5, h6, [tabindex]',
         ).length,
       })),
     )
     expect(before.length).toBeGreaterThan(0)
     expect(new Set(before.map((copy) => JSON.stringify(copy)))).toEqual(
-      new Set([JSON.stringify({ isHidden: true, reachable: 0 })]),
+      new Set([JSON.stringify({ isHidden: true, reachableCount: 0 })]),
     )
     await expect(page.locator(DRIVEN)).toBeAttached()
     await page.waitForTimeout(SETTLE_MS)
@@ -368,7 +368,7 @@ async function misplaceFirstFrame(page: Page) {
   }, BLOCK)
 }
 
-async function goBackToHome(page: Page, id: string) {
+async function leaveHomeFromChapter(page: Page, id: string) {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
   await readChapter(page, id)
@@ -392,7 +392,7 @@ for (const id of ['discipline', 'ai']) {
   test(`Back to Home in "${id}": the first painted frame is in place`, async ({
     page,
   }) => {
-    const settled = await goBackToHome(page, id)
+    const settled = await leaveHomeFromChapter(page, id)
     await recordPainted(page)
 
     expect(await readPaintedAfterBack(page)).toEqual({
@@ -405,7 +405,7 @@ for (const id of ['discipline', 'ai']) {
 test('Back to Home: a first frame painted out of place is recorded', async ({
   page,
 }) => {
-  const settled = await goBackToHome(page, 'discipline')
+  const settled = await leaveHomeFromChapter(page, 'discipline')
   await recordPainted(page)
   await misplaceFirstFrame(page)
 

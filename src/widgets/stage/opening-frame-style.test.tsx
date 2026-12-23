@@ -4,12 +4,13 @@ import { afterEach, expect, test } from 'vitest'
 
 import { toHeldBlockPose } from '../../features/block/block-pose'
 import { DEFAULT_BLOCK_SETTINGS } from '../../features/block/block-settings'
+import { toOpeningLayerCss } from '../../features/block/to-layer-stack-frame'
 import { IMMERSIVE_MEDIA_QUERY } from './immersive-media-query'
 import { OpeningFrameStyle } from './opening-frame-style'
 
 afterEach(cleanup)
 
-function readCss() {
+function readCss(secondArrangement: 'block' | 'layers' = 'block') {
   const { container } = render(
     <OpeningFrameStyle
       sceneId="scene"
@@ -27,6 +28,7 @@ function readCss() {
           scrollRangeEnd: 1,
           blockPose: {
             ...toHeldBlockPose({ yawDeg: 90, scale: 0.5 }),
+            arrangement: secondArrangement,
             stageOffset: { xRem: 22, yRem: 2.5 },
           },
         },
@@ -60,5 +62,14 @@ test('places them for the chapter the page lands on', () => {
 test('nothing eases before the drive has placed the Block', () => {
   expect(readCss()).toContain(
     '[data-scene="scene"]:not(:has([data-driven])),[data-scene="scene"] [data-block]:not([data-driven]){transition:none}',
+  )
+})
+
+test('opens the layers only in the chapter that opens into them', () => {
+  const layers = `[data-layer]{${toOpeningLayerCss()}}`
+
+  expect(readCss()).not.toContain('[data-layer]')
+  expect(readCss('layers')).toContain(
+    `:has([id="second"]:target)) [data-scene="scene"] ${layers}`,
   )
 })

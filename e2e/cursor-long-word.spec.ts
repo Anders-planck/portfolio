@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
+import { expectPillAroundWord } from './cursor-pill.fixture'
 import { findBlock } from './immersive-stage.fixture'
 import { waitForStillness } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
@@ -7,26 +8,25 @@ import { scrollToProgress } from './visual/home-frame'
 /**
  * A word longer than the ring (the CMS allows 16 letters) stretches the ring
  * into a pill of the ring's height, keeping the margin «Trascina» has in the
- * 84px ring: (84 − 49.06) / 2, the word measured once in the site's font.
+ * 84px ring (`cursor-pill.fixture.ts`).
  */
-const MARGIN_PX = 17.47
 const RING = '[data-cursor-ring]'
 const WORDS = ['M'.repeat(16), 'i'.repeat(16)]
 const TOLERANCE_PX = 0.5
 
 const RINGS = [
-  { name: 'the Block', path: '/', diameter: 84, find: findBlock },
+  { name: 'the Block', path: '/', diameterPx: 84, find: findBlock },
   {
     name: 'a slab',
     path: '/',
-    diameter: 92,
+    diameterPx: 92,
     progress: 0.43,
     find: (page: Page) => page.locator('a[data-cursor-wide]').first(),
   },
   {
     name: 'the Block of Percorso',
     path: '/percorso',
-    diameter: 88,
+    diameterPx: 88,
     find: findBlock,
   },
 ]
@@ -57,7 +57,7 @@ function readRing(page: Page) {
       width: outer.width,
       height: outer.height,
       textWidth: text.width,
-      lines: label.getClientRects().length,
+      lineCount: label.getClientRects().length,
     }
   }, RING)
 }
@@ -95,7 +95,7 @@ async function showWord(
       const shown = await readRing(page)
       return (
         (word === undefined ? shown.text !== '' : shown.text === word) &&
-        Math.round(shown.height) === ring.diameter
+        Math.round(shown.height) === ring.diameterPx
       )
     })
     .toBe(true)
@@ -115,8 +115,8 @@ for (const ring of RINGS) {
     await showWord(page, ring, undefined)
 
     const shown = await readRing(page)
-    expect(shown.width).toBeCloseTo(ring.diameter, 1)
-    expect(shown.height).toBeCloseTo(ring.diameter, 1)
+    expect(shown.width).toBeCloseTo(ring.diameterPx, 1)
+    expect(shown.height).toBeCloseTo(ring.diameterPx, 1)
     expect(Math.abs(shown.left - shown.right)).toBeLessThan(TOLERANCE_PX)
   })
 
@@ -127,17 +127,7 @@ for (const ring of RINGS) {
       await showWord(page, ring, word)
 
       const shown = await readRing(page)
-      expect(shown.lines).toBe(1)
-      expect(shown.height).toBeCloseTo(ring.diameter, 0)
-      expect(
-        Math.abs(
-          shown.width -
-            Math.max(ring.diameter, shown.textWidth + 2 * MARGIN_PX),
-        ),
-      ).toBeLessThan(TOLERANCE_PX)
-      expect(Math.min(shown.left, shown.right)).toBeGreaterThan(
-        MARGIN_PX - TOLERANCE_PX,
-      )
+      expectPillAroundWord(shown, ring.diameterPx)
       expect(Math.min(shown.top, shown.bottom)).toBeGreaterThan(0)
     })
   }

@@ -45,7 +45,7 @@ function CursorShape({ ringInertia }: { ringInertia: number }) {
         ref={ringRef}
         aria-hidden="true"
         data-cursor-ring=""
-        className="group data-label:cursor-pill pointer-events-none fixed top-0 left-0 z-50 size-(--site-cursor-ring) -translate-1/2 rounded-full border-cursor-ring border-accent opacity-0 outline-2 outline-surface transition-[width,height,background-color,opacity] duration-(--duration-fast) ease-(--ease-move) data-active:opacity-100 data-label:size-(--site-cursor-label) data-label:data-page:size-(--site-cursor-page) data-label:bg-accent data-wide:size-(--site-cursor-wide) data-link:size-(--site-cursor-link) in-has-data-dragging:size-6! in-has-data-dragging:px-[0px]! in-has-data-dragging:bg-accent!"
+        className="group data-label:cursor-pill pointer-events-none fixed top-0 left-0 z-50 size-(--site-cursor-ring) -translate-1/2 rounded-full border-cursor-ring border-accent opacity-0 outline-2 outline-surface transition-[width,height,background-color,opacity] duration-(--duration-fast) ease-(--ease-move) data-active:opacity-100 data-label:size-(--site-cursor-label) data-label:data-page:size-(--site-cursor-page) data-label:bg-accent data-wide:size-(--site-cursor-wide) data-link:size-(--site-cursor-link) in-has-data-dragging:size-6! in-has-data-dragging:px-0! in-has-data-dragging:bg-accent!"
       >
         <Text
           ref={labelRef}

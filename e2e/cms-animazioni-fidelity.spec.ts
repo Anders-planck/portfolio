@@ -4,6 +4,7 @@ import { expect, type Page } from '@playwright/test'
 // eslint-disable-next-line boundaries/dependencies -- the server's limits are what the sliders are checked against
 import { APPEARANCE_LIMITS } from '../convex/model/appearance'
 import { test } from './cms-test'
+import { expectPillAroundWord } from './cursor-pill.fixture'
 import {
   BOARD_APPEARANCE_DRAFT,
   expectSheetScreenToOverlay,
@@ -297,8 +298,6 @@ test('no axe violations with a panel open', async ({ ownerPage }) => {
   ).toEqual([])
 })
 
-/** The margin «Trascina» has in the site's 84px ring (globals.css `cursor-pill`). */
-const CURSOR_MARGIN_PX = 17.47
 /** The preview's label circle, the ring over a slab (board Animazioni). */
 const LABEL_DIAMETER_PX = 92
 
@@ -320,7 +319,7 @@ for (const letter of ['M', 'i']) {
       const painted = run.getBoundingClientRect()
       const pill = text.parentElement?.getBoundingClientRect()
       return {
-        lines: run.getClientRects().length,
+        lineCount: run.getClientRects().length,
         textWidth: painted.width,
         width: pill?.width ?? 0,
         height: pill?.height ?? 0,
@@ -328,17 +327,7 @@ for (const letter of ['M', 'i']) {
         right: (pill?.right ?? 0) - painted.right,
       }
     })
-    expect(shown.lines).toBe(1)
-    expect(shown.height).toBeCloseTo(LABEL_DIAMETER_PX, 1)
-    expect(
-      Math.abs(
-        shown.width -
-          Math.max(LABEL_DIAMETER_PX, shown.textWidth + 2 * CURSOR_MARGIN_PX),
-      ),
-    ).toBeLessThan(0.5)
-    expect(Math.min(shown.left, shown.right)).toBeGreaterThan(
-      CURSOR_MARGIN_PX - 0.5,
-    )
+    expectPillAroundWord(shown, LABEL_DIAMETER_PX)
   })
 }
 
