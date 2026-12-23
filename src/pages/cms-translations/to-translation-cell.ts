@@ -27,26 +27,64 @@ export function toTranslationCell(tally: TranslationTally): TranslationCell {
   if (tally.missing > 0) {
     return {
       state: 'missing',
-      label: CELL_COPY.someMissing(String(tally.missing)),
+      label: CELL_COPY.someMissing(tally.missing),
     }
   }
   if (tally.stale > 0) {
-    return { state: 'stale', label: CELL_COPY.stale(String(tally.stale)) }
+    return { state: 'stale', label: CELL_COPY.stale(tally.stale) }
   }
   if (tally.toReview > 0) {
     return {
       state: 'to-review',
-      label: CELL_COPY.toReview(String(tally.toReview)),
+      label: CELL_COPY.toReview(tally.toReview),
     }
   }
   return { state: 'reviewed', label: CELL_COPY.allReviewed }
 }
 
-/** How the matrix and the editor name a document: its kind and Italian title. */
-export function toContentLabel({
+/** How urgent each state of a locale is shown: the same order as a cell. */
+export const STATE_COLORS = {
+  missing: 'default',
+  'to-review': 'yellow',
+  stale: 'blue',
+  reviewed: 'green',
+} as const
+
+/** A document's texts in one locale, counted by state. */
+export function toTally(rows: readonly TranslationRow[]): TranslationTally {
+  const count = (state: TranslationRow['state']) =>
+    rows.filter((row) => row.state === state).length
+  return {
+    total: rows.length,
+    missing: count('missing'),
+    toReview: count('to-review'),
+    stale: count('stale'),
+    reviewed: count('reviewed'),
+  }
+}
+
+/** What the panel says under a document's name: its most urgent texts. */
+export function toTallySummary(tally: TranslationTally): string {
+  const { summary } = TRANSLATIONS_MESSAGES
+  if (tally.missing > 0) {
+    return summary.missing(tally.missing)
+  }
+  if (tally.stale > 0) {
+    return summary.stale(tally.stale)
+  }
+  return tally.toReview > 0
+    ? summary.toReview(tally.toReview)
+    : summary.reviewed
+}
+
+/** A document's Italian title, and its kind where the title is its own. */
+export function toContentName({
   collection,
   title,
-}: Pick<TranslationOverviewRow, 'collection' | 'title'>): string {
+}: Pick<TranslationOverviewRow, 'collection' | 'title'>): {
+  name: string
+  kind: string | null
+} {
   const kind = MATRIX_COPY.collections[collection]
   switch (collection) {
     case 'profile':
@@ -54,10 +92,18 @@ export function toContentLabel({
     case 'scene':
     case 'appearance':
     case 'siteSettings':
-      return kind
+      return { name: kind, kind: null }
     case 'project':
     case 'note':
     case 'milestone':
-      return MATRIX_COPY.named(kind, title ?? MATRIX_COPY.untitled)
+      return { name: title ?? MATRIX_COPY.untitled, kind }
   }
+}
+
+/** How the matrix and the editor name a document: its kind and Italian title. */
+export function toContentLabel(
+  row: Pick<TranslationOverviewRow, 'collection' | 'title'>,
+): string {
+  const { name, kind } = toContentName(row)
+  return kind === null ? name : MATRIX_COPY.named(kind, name)
 }

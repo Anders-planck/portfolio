@@ -1,12 +1,16 @@
-import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
-import { VStack } from '@astryxdesign/core/Layout'
+import { Button } from '@astryxdesign/core/Button'
 import { Selector } from '@astryxdesign/core/Selector'
+import { VStack } from '@astryxdesign/core/Stack'
+import { Heading } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import type { FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
-import { SourceFormDialog } from './source-form-dialog'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import { SourceFacts } from './source-facts'
+import { SourceKindFields } from './source-kind-fields'
 import { SOURCES_MESSAGES } from './sources-messages'
 import {
   type Cadence,
@@ -20,7 +24,7 @@ import {
 type CreateOutcome = FunctionReturnType<typeof api.metrics.createMetric>
 type Problem = Extract<CreateOutcome, { kind: 'rejected' }>['problems'][number]
 
-export interface NewSourceDialogProps {
+export interface NewSourcePanelProps {
   onClose: () => void
   onCreateMetric: (definition: MetricDefinition) => Promise<CreateOutcome>
 }
@@ -50,96 +54,28 @@ function toProblemText(problem: Problem) {
     : MESSAGES.problems[problem.kind]
 }
 
-/** The fields only one source kind has. */
-function SourceKindFields({
-  form,
-  onEdit,
-}: {
-  form: NewSourceForm
-  onEdit: (edit: Partial<NewSourceForm>) => void
-}) {
-  const tokenField = (
-    <CheckboxInput
-      label={MESSAGES.needsToken}
-      value={form.needsToken}
-      onChange={(needsToken) => {
-        onEdit({ needsToken })
-      }}
-    />
+/** What the other kinds of source would ask, so the choice is not a guess. */
+function OtherKinds({ chosen }: { chosen: SourceKind }) {
+  return (
+    <VStack as="section" className="bg-muted gap-3 rounded-lg p-4">
+      <Heading level={3}>{MESSAGES.othersTitle}</Heading>
+      <SourceFacts
+        facts={KIND_OPTIONS.filter(({ value }) => value !== chosen).map(
+          ({ value }) => ({
+            term: MESSAGES.others[value][0],
+            value: MESSAGES.others[value][1],
+          }),
+        )}
+      />
+    </VStack>
   )
-  switch (form.kind) {
-    case 'npm': {
-      return (
-        <TextInput
-          label={MESSAGES.packageName}
-          value={form.packageName}
-          onChange={(packageName) => {
-            onEdit({ packageName })
-          }}
-        />
-      )
-    }
-    case 'github-commits': {
-      return (
-        <VStack gap={4}>
-          <TextInput
-            label={MESSAGES.repos}
-            value={form.repos}
-            onChange={(repos) => {
-              onEdit({ repos })
-            }}
-          />
-          <TextInput
-            label={MESSAGES.login}
-            value={form.login}
-            onChange={(login) => {
-              onEdit({ login })
-            }}
-          />
-          {tokenField}
-          <CheckboxInput
-            label={MESSAGES.showsTotal}
-            value={form.showsTotal}
-            onChange={(showsTotal) => {
-              onEdit({ showsTotal })
-            }}
-          />
-        </VStack>
-      )
-    }
-    case 'github-search': {
-      return (
-        <VStack gap={4}>
-          <TextInput
-            label={MESSAGES.query}
-            value={form.query}
-            onChange={(query) => {
-              onEdit({ query })
-            }}
-          />
-          {tokenField}
-        </VStack>
-      )
-    }
-    case 'manual': {
-      return (
-        <CheckboxInput
-          label={MESSAGES.isLowerBound}
-          value={form.isLowerBound}
-          onChange={(isLowerBound) => {
-            onEdit({ isLowerBound })
-          }}
-        />
-      )
-    }
-  }
 }
 
 /** Fonti "Nuova fonte": defines a metric and where it comes from. */
-export function NewSourceDialog({
+export function NewSourcePanel({
   onClose,
   onCreateMetric,
-}: NewSourceDialogProps) {
+}: NewSourcePanelProps) {
   const [form, setForm] = useState(EMPTY_NEW_SOURCE_FORM)
   const [problems, setProblems] = useState<Problem[]>([])
   const [hasFailed, setHasFailed] = useState(false)
@@ -167,28 +103,42 @@ export function NewSourceDialog({
   ]
 
   return (
-    <SourceFormDialog
+    <CmsPanel
+      isOpen
+      itemKey="new-source"
       title={MESSAGES.title}
-      cancelLabel={MESSAGES.cancel}
-      submitLabel={MESSAGES.submit}
-      errors={errors}
+      description={MESSAGES.description}
       onClose={onClose}
-      onSubmit={submitSource}
+      footer={
+        <>
+          <Button size="lg" label={MESSAGES.cancel} onClick={onClose} />
+          <Button
+            size="lg"
+            variant="primary"
+            className="flex-1"
+            label={MESSAGES.submit}
+            clickAction={submitSource}
+          />
+        </>
+      }
     >
+      {errors.map((error) => (
+        <CmsNotice key={error} tone="err" lead={error} />
+      ))}
+      <TextInput
+        label={MESSAGES.label}
+        value={form.label}
+        onChange={(label) => {
+          editForm({ label })
+        }}
+        isRequired
+      />
       <TextInput
         label={MESSAGES.key}
         description={MESSAGES.keyHint}
         value={form.key}
         onChange={(key) => {
           editForm({ key })
-        }}
-        isRequired
-      />
-      <TextInput
-        label={MESSAGES.label}
-        value={form.label}
-        onChange={(label) => {
-          editForm({ label })
         }}
         isRequired
       />
@@ -215,6 +165,7 @@ export function NewSourceDialog({
           }}
         />
       )}
-    </SourceFormDialog>
+      <OtherKinds chosen={form.kind} />
+    </CmsPanel>
   )
 }

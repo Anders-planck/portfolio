@@ -35,7 +35,7 @@ test('Fonti lists the metrics and the settings under one heading', () => {
     screen.getByRole('heading', { level: 1, name: 'Fonti dei numeri' }),
   ).toBeDefined()
   expect(screen.getByText('download/anno SDK e-receipts')).toBeDefined()
-  expect(screen.getByRole('heading', { name: 'Arrotondamenti' })).toBeDefined()
+  expect(screen.getByRole('heading', { name: 'Oltre diecimila' })).toBeDefined()
 })
 
 test('"Aggiorna ora" reads the sources and says so when it fails', async () => {
@@ -50,23 +50,19 @@ test('"Aggiorna ora" reads the sources and says so when it fails', async () => {
   expect(onRefreshNow).toHaveBeenCalledTimes(1)
 })
 
-test('a recorded manual count closes its dialog', async () => {
+test('a recorded manual count closes its panel', async () => {
   const props = renderPage()
 
-  fireEvent.click(
-    screen.getByRole('button', {
-      name: 'Registra conteggio: file di test in LECO',
-    }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: /file di test in LECO/ }))
   const value = await screen.findByRole('spinbutton', {
     name: /Valore contato/,
   })
   fireEvent.change(value, { target: { value: '760' } })
   fireEvent.blur(value)
-  fireEvent.click(screen.getByRole('button', { name: 'Registra' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Registra conteggio' }))
 
   await waitFor(() => {
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('complementary')).toBeNull()
   })
   expect(props.onRecordManualCount).toHaveBeenCalledWith(
     expect.objectContaining({ key: 'leco-test-files', value: 760 }),
@@ -79,4 +75,21 @@ test('"Nuova fonte" opens the source form', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Nuova fonte' }))
 
   expect(await screen.findByRole('textbox', { name: /Chiave/ })).toBeDefined()
+})
+
+test('a source that reads itself shows its text code and copies it', async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText)
+  renderPage()
+
+  fireEvent.click(
+    screen.getByRole('button', { name: /download\/anno SDK e-receipts/ }),
+  )
+  expect(screen.getByText('{{m:sdk-downloads}}')).toBeDefined()
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Copia il codice per i testi' }),
+  )
+
+  expect(await screen.findByText('Codice copiato.')).toBeDefined()
+  expect(writeText).toHaveBeenCalledWith('{{m:sdk-downloads}}')
 })

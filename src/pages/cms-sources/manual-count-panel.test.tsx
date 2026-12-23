@@ -8,20 +8,27 @@ import {
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { ManualCountDialog } from './manual-count-dialog'
+import { ManualCountPanel } from './manual-count-panel'
+import { SOURCES_OVERVIEW } from './sources.fixture'
 
 afterEach(cleanup)
 
 type RecordManualCount = Parameters<
-  typeof ManualCountDialog
+  typeof ManualCountPanel
 >[0]['onRecordManualCount']
 
-function renderDialog(onRecordManualCount: RecordManualCount) {
+const ROW = SOURCES_OVERVIEW.metrics.find(
+  ({ key }) => key === 'leco-test-files',
+)
+
+function renderPanel(onRecordManualCount: RecordManualCount) {
   const onClose = vi.fn()
+  if (ROW === undefined) {
+    throw new Error('the fixture has no manual source')
+  }
   render(
-    <ManualCountDialog
-      metricKey="leco-test-files"
-      metricLabel="file di test in LECO"
+    <ManualCountPanel
+      row={ROW}
       onClose={onClose}
       onRecordManualCount={onRecordManualCount}
     />,
@@ -35,17 +42,17 @@ function typeCount(text: string) {
   fireEvent.blur(input)
 }
 
-test('a count is recorded with its evidence and the dialog closes', async () => {
+test('a count is recorded with its evidence and the panel closes', async () => {
   const onRecordManualCount = vi.fn<RecordManualCount>(() =>
     Promise.resolve({ kind: 'recorded' }),
   )
-  const { onClose } = renderDialog(onRecordManualCount)
+  const { onClose } = renderPanel(onRecordManualCount)
 
   typeCount('750')
   fireEvent.change(screen.getByRole('textbox', { name: /Prova/ }), {
     target: { value: 'Conteggio a mano' },
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Registra' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Registra conteggio' }))
 
   await waitFor(() => {
     expect(onClose).toHaveBeenCalled()
@@ -59,17 +66,17 @@ test('a count is recorded with its evidence and the dialog closes', async () => 
   )
 })
 
-test('a refused count shows why and keeps the dialog open', async () => {
+test('a refused count shows why and keeps the panel open', async () => {
   const onRecordManualCount = vi.fn<RecordManualCount>(() =>
     Promise.resolve({
       kind: 'rejected',
       problems: [{ kind: 'missing-evidence' }],
     }),
   )
-  const { onClose } = renderDialog(onRecordManualCount)
+  const { onClose } = renderPanel(onRecordManualCount)
 
   typeCount('750')
-  fireEvent.click(screen.getByRole('button', { name: 'Registra' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Registra conteggio' }))
 
   expect(await screen.findByText('Scrivi come l’hai contato.')).toBeDefined()
   expect(onClose).not.toHaveBeenCalled()
@@ -77,9 +84,9 @@ test('a refused count shows why and keeps the dialog open', async () => {
 
 test('an empty count is refused before it is sent', async () => {
   const onRecordManualCount = vi.fn<RecordManualCount>()
-  renderDialog(onRecordManualCount)
+  renderPanel(onRecordManualCount)
 
-  fireEvent.click(screen.getByRole('button', { name: 'Registra' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Registra conteggio' }))
 
   expect(
     await screen.findByText('Serve un numero intero, zero o più.'),
@@ -91,12 +98,22 @@ test('a lost connection says the count was not saved', async () => {
   const onRecordManualCount = vi.fn<RecordManualCount>(() =>
     Promise.reject(new Error('connection lost')),
   )
-  renderDialog(onRecordManualCount)
+  renderPanel(onRecordManualCount)
 
   typeCount('750')
-  fireEvent.click(screen.getByRole('button', { name: 'Registra' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Registra conteggio' }))
 
   expect(
     await screen.findByText('Conteggio non salvato. Riprova.'),
   ).toBeDefined()
+})
+
+test('cancel closes the panel without recording', () => {
+  const onRecordManualCount = vi.fn<RecordManualCount>()
+  const { onClose } = renderPanel(onRecordManualCount)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+
+  expect(onClose).toHaveBeenCalled()
+  expect(onRecordManualCount).not.toHaveBeenCalled()
 })

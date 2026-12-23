@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -18,7 +19,9 @@ function renderEditor(overrides: Partial<TranslationEditorProps> = {}) {
   const props: TranslationEditorProps = {
     title: 'Progetto · Bussola · EN',
     locale: 'en',
-    language: 'EN',
+    itemKey: 'project/bussola/en',
+    description: 'Progetto',
+    onClose: vi.fn(),
     rows: ROWS,
     onSaveText: vi.fn(() =>
       Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
@@ -32,21 +35,28 @@ function renderEditor(overrides: Partial<TranslationEditorProps> = {}) {
   return props
 }
 
+function findTarget(field: string) {
+  return within(screen.getByRole('region', { name: field })).getByRole(
+    'textbox',
+    { name: 'Inglese' },
+  )
+}
+
 test('the Italian is read only beside the locale text of every field', () => {
   renderEditor()
 
-  const source = screen.getByLabelText('IT · originale · Sommario')
-  expect(source.getAttribute('readonly')).not.toBeNull()
-  expect(screen.getByLabelText('EN · Sommario').textContent).toBe(
-    'A compass for teams',
-  )
-  expect(screen.getByText('manca')).toBeDefined()
-  expect(screen.getByText('da rivedere')).toBeDefined()
+  const summary = within(screen.getByRole('region', { name: 'Sommario' }))
+  expect(summary.getByText('Una bussola per i team')).toBeDefined()
+  expect(summary.getAllByRole('textbox')).toHaveLength(1)
+  expect(findTarget('Sommario').textContent).toBe('A compass for teams')
+  const title = within(screen.getByRole('region', { name: 'Titolo' }))
+  expect(title.getByText('Manca')).toBeDefined()
+  expect(summary.getByText('Da rivedere')).toBeDefined()
 })
 
 test('leaving a field saves that field alone', async () => {
   const props = renderEditor()
-  const field = screen.getByLabelText('EN · Titolo')
+  const field = findTarget('Titolo')
 
   fireEvent.change(field, { target: { value: 'Compass' } })
   fireEvent.blur(field)
@@ -61,7 +71,7 @@ test('leaving a field saves that field alone', async () => {
 test('leaving a field unchanged saves nothing', () => {
   const props = renderEditor()
 
-  fireEvent.blur(screen.getByLabelText('EN · Sommario'))
+  fireEvent.blur(findTarget('Sommario'))
 
   expect(props.onSaveText).not.toHaveBeenCalled()
 })
@@ -70,7 +80,7 @@ test('a save for a document that changed says to try again', async () => {
   renderEditor({
     onSaveText: vi.fn(() => Promise.resolve({ kind: 'stale' } as const)),
   })
-  const field = screen.getByLabelText('EN · Titolo')
+  const field = findTarget('Titolo')
 
   fireEvent.change(field, { target: { value: 'Compass' } })
   fireEvent.blur(field)
@@ -82,7 +92,7 @@ test('a save for a document that changed says to try again', async () => {
 
 test('reviewing a field saves what was typed and then marks it', async () => {
   const props = renderEditor()
-  fireEvent.change(screen.getByLabelText('EN · Sommario'), {
+  fireEvent.change(findTarget('Sommario'), {
     target: { value: 'A compass for every team' },
   })
 

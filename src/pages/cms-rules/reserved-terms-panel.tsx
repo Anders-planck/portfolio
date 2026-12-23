@@ -1,13 +1,14 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
-import { HStack, VStack } from '@astryxdesign/core/Layout'
+import { Center } from '@astryxdesign/core/Center'
+import { Grid } from '@astryxdesign/core/Grid'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Heading, Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { RULES_MESSAGES } from './rules-messages'
 import type { TermAddOutcome, TermRemoveOutcome } from './rules-overview'
 
@@ -24,16 +25,16 @@ const MAX_MASKED_CHIPS = 24
 
 type OutcomeKey = keyof typeof TERMS_COPY.outcomes
 
-const OUTCOME_STATUS = {
-  added: 'success',
-  removed: 'success',
+const OUTCOME_TONES = {
+  added: 'ok',
+  removed: 'ok',
   'already-present': 'info',
-  'not-found': 'warning',
-  'limit-reached': 'warning',
-  empty: 'warning',
-  'too-short': 'warning',
-  'too-many-words': 'warning',
-  failed: 'error',
+  'not-found': 'warn',
+  'limit-reached': 'warn',
+  empty: 'warn',
+  'too-short': 'warn',
+  'too-many-words': 'warn',
+  failed: 'err',
 } as const satisfies Record<OutcomeKey, string>
 
 function toOutcomeKey(outcome: TermAddOutcome | TermRemoveOutcome): OutcomeKey {
@@ -71,56 +72,64 @@ export function ReservedTermsPanel({
   }
 
   return (
-    <Card>
-      <VStack gap={3}>
-        <Heading level={2}>{TERMS_COPY.title}</Heading>
+    <VStack as="section" className="bg-muted gap-3 rounded-lg p-4">
+      <HStack align="center" justify="between" gap={2}>
+        <Heading level={3} accessibilityLevel={2}>
+          {TERMS_COPY.title}
+        </Heading>
         {reservedTermCount > 0 && (
-          <HStack gap={2} wrap="wrap">
-            {Array.from(
-              { length: Math.min(reservedTermCount, MAX_MASKED_CHIPS) },
-              (_chip, position) => (
-                <Token key={position} label={TERMS_COPY.mask} size="sm" />
-              ),
-            )}
-          </HStack>
+          <Token label={TERMS_COPY.count(reservedTermCount)} />
         )}
-        <Text>
-          {reservedTermCount === 0
-            ? TERMS_COPY.none
-            : TERMS_COPY.count(String(reservedTermCount))}
-        </Text>
-        <Text type="supporting" color="secondary">
-          {TERMS_COPY.storage}
-        </Text>
-        <TextInput
-          type="password"
-          label={TERMS_COPY.fieldLabel}
-          description={TERMS_COPY.fieldDescription}
-          value={term}
-          onChange={setTerm}
-          autoComplete="off"
-          hasSpellCheck={false}
+      </HStack>
+      {reservedTermCount === 0 ? (
+        <Text color="secondary">{TERMS_COPY.none}</Text>
+      ) : (
+        <Grid columns={4} gap={2} aria-label={TERMS_COPY.masks} role="img">
+          {Array.from(
+            { length: Math.min(reservedTermCount, MAX_MASKED_CHIPS) },
+            (_chip, position) => (
+              <Center
+                key={position}
+                className="border-border bg-surface h-7.5 rounded-md border tracking-widest"
+              >
+                <Text color="secondary">{TERMS_COPY.mask}</Text>
+              </Center>
+            ),
+          )}
+        </Grid>
+      )}
+      <TextInput
+        type="password"
+        label={TERMS_COPY.fieldLabel}
+        placeholder={TERMS_COPY.fieldPlaceholder}
+        value={term}
+        onChange={setTerm}
+        autoComplete="off"
+        hasSpellCheck={false}
+      />
+      <HStack gap={2} className="*:flex-1">
+        <Button
+          label={TERMS_COPY.add}
+          variant="primary"
+          isDisabled={term.trim() === ''}
+          clickAction={() => submitTerm(onAddTerm)}
         />
-        <HStack gap={2}>
-          <Button
-            label={TERMS_COPY.add}
-            variant="primary"
-            isDisabled={term.trim() === ''}
-            clickAction={() => submitTerm(onAddTerm)}
-          />
-          <Button
-            label={TERMS_COPY.remove}
-            isDisabled={term.trim() === ''}
-            clickAction={() => submitTerm(onRemoveTerm)}
-          />
-        </HStack>
-        {outcomeKey !== null && (
-          <Banner
-            status={OUTCOME_STATUS[outcomeKey]}
-            title={TERMS_COPY.outcomes[outcomeKey]}
-          />
-        )}
-      </VStack>
-    </Card>
+        <Button
+          label={TERMS_COPY.remove}
+          className="bg-surface"
+          isDisabled={term.trim() === ''}
+          clickAction={() => submitTerm(onRemoveTerm)}
+        />
+      </HStack>
+      {outcomeKey !== null && (
+        <CmsNotice
+          tone={OUTCOME_TONES[outcomeKey]}
+          lead={TERMS_COPY.outcomes[outcomeKey]}
+        />
+      )}
+      <Text type="supporting" color="secondary">
+        {TERMS_COPY.storage}
+      </Text>
+    </VStack>
   )
 }

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { OVERVIEW } from './translations.fixture'
@@ -7,39 +7,36 @@ import { TranslationsPage } from './translations-page'
 
 afterEach(cleanup)
 
-const TARGET = {
-  document: { collection: 'project', key: 'bussola' },
-  locale: 'en',
-} as const
-
-test('before a cell is chosen the page says how to start, beside the glossary', () => {
+function renderPage(glossaryCount: number | undefined) {
+  const onOpenGlossary = vi.fn()
   render(
     <TranslationsPage
       overview={OVERVIEW}
       selected={null}
       onSelect={vi.fn()}
-      editor={<p>editor</p>}
-      glossary={<p>glossario</p>}
+      glossaryCount={glossaryCount}
+      isGlossaryOpen={false}
+      onOpenGlossary={onOpenGlossary}
+      panel={<p>pannello</p>}
     />,
   )
+  return onOpenGlossary
+}
+
+test('the page names the states and shows the panel it is given', () => {
+  renderPage(2)
 
   expect(screen.getByRole('heading', { name: 'Traduzioni' })).toBeDefined()
-  expect(screen.getByText(/Scegli un contenuto e una lingua/)).toBeDefined()
-  expect(screen.queryByText('editor')).toBeNull()
-  expect(screen.getByText('glossario')).toBeDefined()
+  const legend = screen.getByRole('list', { name: 'Stati di una traduzione' })
+  expect(legend.textContent).toBe('RivistaDa rivedereDa aggiornareManca')
+  expect(screen.getByText('pannello')).toBeDefined()
 })
 
-test('a chosen cell shows its document in place of the hint', () => {
-  render(
-    <TranslationsPage
-      overview={OVERVIEW}
-      selected={TARGET}
-      onSelect={vi.fn()}
-      editor={<p>editor</p>}
-      glossary={null}
-    />,
-  )
+test('the glossary row counts its terms and opens the glossary', () => {
+  const onOpenGlossary = renderPage(1)
 
-  expect(screen.getByText('editor')).toBeDefined()
-  expect(screen.queryByText(/Scegli un contenuto/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /Glossario del sito/ }))
+
+  expect(screen.getByText('1 termine')).toBeDefined()
+  expect(onOpenGlossary).toHaveBeenCalled()
 })

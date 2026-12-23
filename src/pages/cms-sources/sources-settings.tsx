@@ -1,12 +1,10 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Card } from '@astryxdesign/core/Card'
-import { Grid } from '@astryxdesign/core/Grid'
-import { HStack, VStack } from '@astryxdesign/core/Layout'
 import { Selector } from '@astryxdesign/core/Selector'
-import { StatusDot } from '@astryxdesign/core/StatusDot'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Heading, Text } from '@astryxdesign/core/Text'
+import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { SOURCES_MESSAGES } from './sources-messages'
 import type { SourcesOverview } from './to-source-row-view'
 
@@ -18,24 +16,20 @@ export interface SourcesSettingsProps {
   onChooseLargeNumberStyle: (style: LargeNumberStyle) => Promise<void>
 }
 
-const { token, rounding, whenSourceFails } = SOURCES_MESSAGES
+const { token, rounding } = SOURCES_MESSAGES
 
 const ROUNDING_OPTIONS = (['compact', 'exact'] as const).map((style) => ({
   value: style,
   label: rounding[style],
 }))
 
-// Grid takes its column width in px: three settings cards side by side on a
-// wide screen, one per line on a phone.
-const CARD_MIN_WIDTH_PX = 280
-
 function isLargeNumberStyle(value: string | null): value is LargeNumberStyle {
   return ROUNDING_OPTIONS.some((option) => option.value === value)
 }
 
 /**
- * Fonti, under the table: whether the GitHub token is set (never the token),
- * the rounding choice, and what the site does when a source fails.
+ * Fonti, under the list: whether the GitHub token is set (never the token),
+ * and the rounding choice.
  */
 export function SourcesSettings({
   isGithubTokenSet,
@@ -56,43 +50,39 @@ export function SourcesSettings({
   }
 
   return (
-    <Grid columns={{ minWidth: CARD_MIN_WIDTH_PX, max: 3 }} gap={4}>
-      <Card>
-        <VStack gap={2}>
-          <Heading level={2}>{token.title}</Heading>
-          <Text color="secondary">{token.body}</Text>
-          <HStack gap={2} vAlign="center">
-            <StatusDot
-              variant={isGithubTokenSet ? 'success' : 'warning'}
-              label={tokenStatus}
-            />
-            <Text>{tokenStatus}</Text>
-          </HStack>
-        </VStack>
-      </Card>
-      <Card>
-        <VStack gap={2}>
-          <Heading level={2}>{rounding.title}</Heading>
-          <Selector
-            label={rounding.label}
-            options={ROUNDING_OPTIONS}
-            value={largeNumberStyle}
-            changeAction={chooseRounding}
-          />
-          {hasSaveFailed && (
-            <Banner status="error" title={rounding.saveFailed} />
-          )}
-          <Text type="supporting" color="secondary">
-            {rounding.separator}
-          </Text>
-        </VStack>
-      </Card>
-      <Card>
-        <VStack gap={2}>
-          <Heading level={2}>{whenSourceFails.title}</Heading>
-          <Text color="secondary">{whenSourceFails.body}</Text>
-        </VStack>
-      </Card>
-    </Grid>
+    <VStack className="bg-muted gap-3 rounded-lg p-4">
+      <HStack gap={2} align="center" justify="between" wrap="wrap">
+        <SettingName title={rounding.title} body={rounding.body} />
+        <Selector
+          label={rounding.title}
+          isLabelHidden
+          options={ROUNDING_OPTIONS}
+          value={largeNumberStyle}
+          changeAction={chooseRounding}
+        />
+      </HStack>
+      {hasSaveFailed && <CmsNotice tone="err" lead={rounding.saveFailed} />}
+      <HStack gap={2} align="center" justify="between">
+        <SettingName title={token.title} body={token.body} />
+        <Token
+          label={tokenStatus}
+          color={isGithubTokenSet ? 'green' : 'yellow'}
+        />
+      </HStack>
+    </VStack>
+  )
+}
+
+/** A setting's name over what it does. */
+function SettingName({ title, body }: { title: string; body: string }) {
+  return (
+    <VStack className="min-w-0">
+      <Heading level={2} className="text-sm">
+        {title}
+      </Heading>
+      <Text type="supporting" color="secondary">
+        {body}
+      </Text>
+    </VStack>
   )
 }

@@ -1,34 +1,36 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import {
-  HStack,
-  Layout,
-  LayoutContent,
-  VStack,
-} from '@astryxdesign/core/Layout'
-import { Heading, Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import {
-  ManualCountDialog,
-  type ManualCountDialogProps,
-} from './manual-count-dialog'
-import { NewSourceDialog, type NewSourceDialogProps } from './new-source-dialog'
+  ManualCountPanel,
+  type ManualCountPanelProps,
+} from './manual-count-panel'
+import { NewSourcePanel, type NewSourcePanelProps } from './new-source-panel'
+import { SourcePanel } from './source-panel'
+import { SourcesList } from './sources-list'
 import { SOURCES_MESSAGES } from './sources-messages'
 import { SourcesSettings, type SourcesSettingsProps } from './sources-settings'
-import { SourcesTable } from './sources-table'
-import type { SourceRow, SourcesOverview } from './to-source-row-view'
+import type { SourcesOverview } from './to-source-row-view'
 
 export interface SourcesPageProps {
   overview: SourcesOverview
   onRefreshNow: () => Promise<void>
-  onCreateMetric: NewSourceDialogProps['onCreateMetric']
-  onRecordManualCount: ManualCountDialogProps['onRecordManualCount']
+  onCreateMetric: NewSourcePanelProps['onCreateMetric']
+  onRecordManualCount: ManualCountPanelProps['onRecordManualCount']
   onChooseLargeNumberStyle: SourcesSettingsProps['onChooseLargeNumberStyle']
 }
 
+/** Which panel is beside the list. */
+type OpenPanel =
+  { kind: 'closed' } | { kind: 'source'; key: string } | { kind: 'new-source' }
+
+const CLOSED: OpenPanel = { kind: 'closed' }
+
 /**
- * CMS Fonti (mockup `cms-fonti`): every metric with its source and status,
+ * CMS Fonti (boards `Fonti*`): every metric with its source and status,
  * "Aggiorna ora", "Nuova fonte", manual counts and how figures are rounded.
  * It renders data it is given; `cms-sources-page.tsx` wires the Convex
  * functions.
@@ -40,9 +42,15 @@ export function SourcesPage({
   onRecordManualCount,
   onChooseLargeNumberStyle,
 }: SourcesPageProps) {
-  const [manualRow, setManualRow] = useState<SourceRow | null>(null)
-  const [isNewSourceOpen, setIsNewSourceOpen] = useState(false)
+  const [openPanel, setOpenPanel] = useState(CLOSED)
   const [hasRefreshFailed, setHasRefreshFailed] = useState(false)
+  const openRow =
+    openPanel.kind === 'source'
+      ? overview.metrics.find(({ key }) => key === openPanel.key)
+      : undefined
+  const close = () => {
+    setOpenPanel(CLOSED)
+  }
 
   const refreshNow = async () => {
     setHasRefreshFailed(false)
@@ -52,62 +60,56 @@ export function SourcesPage({
   }
 
   return (
-    <Layout
-      content={
-        <LayoutContent padding={6}>
-          <VStack gap={6}>
-            <HStack gap={4} vAlign="center" hAlign="between" wrap="wrap">
-              <VStack gap={1}>
-                <Heading level={1}>{SOURCES_MESSAGES.title}</Heading>
-                <Text color="secondary">{SOURCES_MESSAGES.intro}</Text>
-              </VStack>
-              <HStack gap={2}>
-                <Button
-                  label={SOURCES_MESSAGES.refreshNow}
-                  clickAction={refreshNow}
-                />
-                <Button
-                  label={SOURCES_MESSAGES.newSource}
-                  variant="primary"
-                  onClick={() => {
-                    setIsNewSourceOpen(true)
-                  }}
-                />
-              </HStack>
-            </HStack>
-            {hasRefreshFailed && (
-              <Banner status="error" title={SOURCES_MESSAGES.refreshFailed} />
-            )}
-            <SourcesTable
-              rows={overview.metrics}
-              onOpenManualCount={setManualRow}
+    <>
+      <CmsPageHeader
+        title={SOURCES_MESSAGES.title}
+        description={SOURCES_MESSAGES.intro}
+        actions={
+          <>
+            <Button
+              label={SOURCES_MESSAGES.refreshNow}
+              clickAction={refreshNow}
             />
-            <SourcesSettings
-              isGithubTokenSet={overview.isGithubTokenSet}
-              largeNumberStyle={overview.largeNumberStyle}
-              onChooseLargeNumberStyle={onChooseLargeNumberStyle}
-            />
-          </VStack>
-          {manualRow !== null && (
-            <ManualCountDialog
-              metricKey={manualRow.key}
-              metricLabel={manualRow.label}
-              onClose={() => {
-                setManualRow(null)
+            <Button
+              label={SOURCES_MESSAGES.newSource}
+              icon={<CmsIcon name="plus" />}
+              variant="primary"
+              onClick={() => {
+                setOpenPanel({ kind: 'new-source' })
               }}
-              onRecordManualCount={onRecordManualCount}
             />
-          )}
-          {isNewSourceOpen && (
-            <NewSourceDialog
-              onClose={() => {
-                setIsNewSourceOpen(false)
-              }}
-              onCreateMetric={onCreateMetric}
-            />
-          )}
-        </LayoutContent>
-      }
-    />
+          </>
+        }
+      />
+      {hasRefreshFailed && (
+        <CmsNotice tone="err" lead={SOURCES_MESSAGES.refreshFailed} />
+      )}
+      <SourcesList
+        rows={overview.metrics}
+        selectedKey={openRow?.key ?? null}
+        onOpen={(key) => {
+          setOpenPanel({ kind: 'source', key })
+        }}
+      />
+      <SourcesSettings
+        isGithubTokenSet={overview.isGithubTokenSet}
+        largeNumberStyle={overview.largeNumberStyle}
+        onChooseLargeNumberStyle={onChooseLargeNumberStyle}
+      />
+      {openRow?.source.kind === 'manual' && (
+        <ManualCountPanel
+          key={openRow.key}
+          row={openRow}
+          onClose={close}
+          onRecordManualCount={onRecordManualCount}
+        />
+      )}
+      {openRow !== undefined && openRow.source.kind !== 'manual' && (
+        <SourcePanel key={openRow.key} row={openRow} onClose={close} />
+      )}
+      {openPanel.kind === 'new-source' && (
+        <NewSourcePanel onClose={close} onCreateMetric={onCreateMetric} />
+      )}
+    </>
   )
 }

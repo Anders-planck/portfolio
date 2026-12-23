@@ -2,15 +2,15 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { RuleChecksTable } from './rule-checks-table'
+import { RuleChecksList } from './rule-checks-list'
 import { RULES_OVERVIEW } from './rules.fixture'
 
 afterEach(cleanup)
 
-function renderTable() {
+function renderList() {
   const onChooseRuleSetting = vi.fn(() => Promise.resolve())
   render(
-    <RuleChecksTable
+    <RuleChecksList
       checks={RULES_OVERVIEW.checks}
       onChooseRuleSetting={onChooseRuleSetting}
     />,
@@ -19,7 +19,7 @@ function renderTable() {
 }
 
 test('always-on checks are text, configurable ones are controls', () => {
-  renderTable()
+  renderList()
 
   expect(screen.getAllByText('Blocca · sempre attivo')).toHaveLength(3)
   expect(screen.getAllByRole('switch')).toHaveLength(5)
@@ -32,7 +32,7 @@ test('always-on checks are text, configurable ones are controls', () => {
 })
 
 test('turning a check on saves it with its severity', () => {
-  const onChooseRuleSetting = renderTable()
+  const onChooseRuleSetting = renderList()
 
   fireEvent.click(
     screen.getByRole('switch', { name: 'Attivo: Immagini troppo pesanti' }),

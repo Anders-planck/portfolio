@@ -26,12 +26,12 @@ test('Regole shows the checks, the reserved terms and what the AI may do', () =>
     screen.getByRole('heading', { level: 1, name: 'Regole di pubblicazione' }),
   ).toBeDefined()
   expect(
-    screen.getByRole('table', { name: 'Controlli di pubblicazione' }),
+    screen.getByRole('list', { name: 'Controlli di pubblicazione' }),
   ).toBeDefined()
   expect(
     screen.getByRole('heading', { level: 2, name: 'Termini riservati' }),
   ).toBeDefined()
-  expect(screen.getByText('Pubblicare da sola')).toBeDefined()
+  expect(screen.getByText('Pubblicare')).toBeDefined()
 })
 
 test('a choice that does not save says so', async () => {

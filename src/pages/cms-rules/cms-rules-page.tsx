@@ -1,10 +1,10 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useMutation } from 'convex/react'
 
 import { api } from '../../../convex/_generated/api'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { RULES_MESSAGES } from './rules-messages'
 import { RulesPage } from './rules-page'
 
@@ -25,14 +25,10 @@ export function CmsRulesPage() {
   const removeTerm = useMutation(api.rules.removeTerm)
 
   if (overview.isError) {
-    return <Banner status="error" title={RULES_MESSAGES.loadFailed} />
+    return <CmsNotice tone="err" lead={RULES_MESSAGES.loadFailed} />
   }
   if (overview.isPending) {
-    return (
-      <Text type="body" role="status">
-        {RULES_MESSAGES.loading}
-      </Text>
-    )
+    return <CmsLoading />
   }
   return (
     <RulesPage

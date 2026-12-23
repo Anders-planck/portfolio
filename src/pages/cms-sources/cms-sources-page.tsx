@@ -1,10 +1,10 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useAction, useMutation } from 'convex/react'
 
 import { api } from '../../../convex/_generated/api'
 import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { SOURCES_MESSAGES } from './sources-messages'
 import { SourcesPage } from './sources-page'
 
@@ -21,14 +21,10 @@ export function CmsSourcesPage() {
   const chooseLargeNumberStyle = useMutation(api.metrics.chooseLargeNumberStyle)
 
   if (overview.isError) {
-    return <Banner status="error" title={SOURCES_MESSAGES.loadFailed} />
+    return <CmsNotice tone="err" lead={SOURCES_MESSAGES.loadFailed} />
   }
   if (overview.isPending) {
-    return (
-      <Text type="body" role="status">
-        {SOURCES_MESSAGES.loading}
-      </Text>
-    )
+    return <CmsLoading />
   }
   return (
     <SourcesPage

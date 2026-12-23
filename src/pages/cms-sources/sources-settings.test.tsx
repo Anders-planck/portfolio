@@ -32,7 +32,7 @@ test('whether the GitHub token is set is shown, never the token', () => {
     />,
   )
 
-  expect(screen.getByText('non configurato')).toBeDefined()
+  expect(screen.getByText('Non configurato')).toBeDefined()
 })
 
 test('the rounding choice is saved when the owner picks it', async () => {
