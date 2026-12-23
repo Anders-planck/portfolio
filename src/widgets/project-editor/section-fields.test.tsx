@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -270,6 +271,42 @@ test('SEO edits the title and the description', () => {
   expect(props.onContentChange).toHaveBeenCalledWith({
     seoDescription: 'Descrizione',
   })
+})
+
+test('an SEO title from the assistant shows in its field and takes typing', () => {
+  function Editor() {
+    const [content, setContent] = useState(createProps().content)
+    return (
+      <SeoFields
+        {...createProps()}
+        content={content}
+        onContentChange={(changes) => {
+          setContent((held) => ({ ...held, ...changes }))
+        }}
+        address={{ projectKey: 'mtls', locale: 'en' }}
+        renderAssistant={({ field, onApply }) =>
+          field === 'seoTitle' ? (
+            <button
+              type="button"
+              onClick={() => {
+                onApply('Proposta')
+              }}
+            >
+              Accetta
+            </button>
+          ) : null
+        }
+      />
+    )
+  }
+  render(<Editor />)
+  const title = screen.getByLabelText('Titolo per i motori di ricerca')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Accetta' }))
+  expect(title).toHaveProperty('value', 'Proposta')
+
+  fireEvent.change(title, { target: { value: 'Proposta!' } })
+  expect(title).toHaveProperty('value', 'Proposta!')
 })
 
 test('SEO edits the address of the project in the language', () => {

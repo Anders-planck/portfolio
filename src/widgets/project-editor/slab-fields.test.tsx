@@ -41,6 +41,13 @@ test('a slab whose text reads well says so', () => {
 
 test('a slab whose text is below AA warns', () => {
   renderOnColours('rgb(150, 150, 150)', 'rgb(185, 215, 255)')
-  expect(screen.getByText('Contrasto basso.')).toBeTruthy()
+  expect(screen.getByText('Contrasto basso.').parentElement?.textContent).toBe(
+    'Contrasto basso. Il testo si legge a fatica: scegli un altro colore.',
+  )
   expect(screen.queryByText('Contrasto ok.')).toBeNull()
+})
+
+test('a slab whose colours cannot be measured claims nothing', () => {
+  renderOnColours('', '')
+  expect(screen.queryByText(/Contrasto/)).toBeNull()
 })

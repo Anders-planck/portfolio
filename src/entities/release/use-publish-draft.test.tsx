@@ -69,3 +69,19 @@ test('scheduledAt is sent only when a time is given', async () => {
     expect.objectContaining({ scheduledAt: 1_900_000_000_000 }),
   )
 })
+
+// The header's button and the panel's share one hook: a press on each while
+// the first is on its way is one publication.
+test('a second button pressed while publishing sends the same request', async () => {
+  const { result } = renderPublish()
+
+  await act(() =>
+    Promise.all([
+      result.current.publishDraft(4),
+      result.current.publishDraft(4),
+    ]),
+  )
+
+  const [first, second] = readRequestIds()
+  expect(second).toBe(first)
+})

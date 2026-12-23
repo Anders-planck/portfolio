@@ -107,6 +107,21 @@ test('the owner uploads an image without its EXIF and writes its alt', async ({
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
+  // What the assistant applies stays under the next letter.
+  await panel.getByRole('button', { name: 'Descrivi l’immagine' }).click()
+  await panel.getByRole('button', { name: 'Accetta', exact: true }).click()
+  await expect(italianAlt).not.toHaveValue('Un rettangolo verde acqua')
+  const applied = await italianAlt.inputValue()
+  await italianAlt.evaluate((element: HTMLTextAreaElement) => {
+    element.focus()
+    element.setSelectionRange(element.value.length, element.value.length)
+  })
+  await ownerPage.keyboard.type('!')
+  await expect(italianAlt).toHaveValue(`${applied}!`)
+  await italianAlt.blur()
+  await expect(panel.getByText('Salvato', { exact: true })).toBeVisible()
+  await expect(italianAlt).toHaveValue(`${applied}!`)
+
   await panel.getByRole('button', { name: 'Chiudi' }).click()
   // One way out, and focus goes back to the row that opened it (UI-04).
   await expect(findRow(ownerPage, fileName).getByRole('button')).toBeFocused()
