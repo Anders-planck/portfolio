@@ -423,7 +423,7 @@ async function writeProgetto(mockup: Page, state: number) {
   if ((mockup.viewportSize()?.width ?? 0) < 500) {
     await mockup.addStyleTag({
       content:
-        '.dr.dr input.in, .dr.dr select.in, .dr.dr textarea.in[rows="1"] { height: 44px }',
+        '.dr.dr input.in, .dr.dr select.in, .dr.dr textarea.in[rows="1"] { min-height: 44px }',
     })
   }
   // The row says each number with its own label.
@@ -461,6 +461,69 @@ const SCREENS = [
   { board: 'TProgettoD', states: [...PANELS.keys()] },
 ]
 
+const CUT_SELECT = 'Fatti con un agente'
+
+/** Our selector with cut words: its box, and the area and state of its text. */
+const readCutSelect = (page: Page) =>
+  page.getByRole('combobox', { name: CUT_SELECT }).evaluate((button) => {
+    const toArea = (element: Element) => {
+      const { left, top, width, height } = element.getBoundingClientRect()
+      return { left, top, width, height }
+    }
+    const selector = button.closest('.astryx-selector')
+    const words = [...button.querySelectorAll('span')].find(
+      (span) => getComputedStyle(span).textOverflow === 'ellipsis',
+    )
+    const arrow = selector?.querySelector('.astryx-icon')
+    if (!selector || !words || !arrow) {
+      throw new Error('the selector lost its box, its words or its arrow')
+    }
+    return {
+      box: toArea(selector),
+      text: toArea(words),
+      arrowLeft: arrow.getBoundingClientRect().left,
+      words: words.textContent,
+      isCut: words.scrollWidth > words.clientWidth,
+    }
+  })
+
+/** The same select on the board: its box and the option it shows. */
+const readBoardSelect = (mockup: Page) =>
+  mockup.getByLabel(CUT_SELECT).evaluate((select: HTMLSelectElement) => {
+    const { left, top, width, height } = select.getBoundingClientRect()
+    return {
+      box: { left, top, width, height },
+      option: select.options[select.selectedIndex]?.text,
+    }
+  })
+
+/**
+ * A wanted difference: the board's native select cuts its words with no dots,
+ * ours ends them with «…». Only the words' area is left out of the pictures, so
+ * the box, the words and the area itself are checked against the board.
+ */
+function expectSameCutSelect(
+  ours: Awaited<ReturnType<typeof readCutSelect>>,
+  board: Awaited<ReturnType<typeof readBoardSelect>> | undefined,
+) {
+  if (!board) {
+    throw new Error('the board was not read')
+  }
+  for (const side of ['left', 'top', 'width', 'height'] as const) {
+    expect(ours.box[side], side).toBeCloseTo(board.box[side], 1)
+  }
+  // The same words, too long for the line: what shows is their start and «…».
+  expect(ours.words).toBe(board.option)
+  expect(ours.isCut).toBe(true)
+  // The area stays off the board's border and our arrow.
+  const { box } = board
+  const { text } = ours
+  expect(text.left).toBeGreaterThan(box.left + 1)
+  expect(text.top).toBeGreaterThan(box.top + 1)
+  expect(text.left + text.width).toBeLessThan(ours.arrowLeft)
+  expect(text.top + text.height).toBeLessThan(box.top + box.height - 1)
+}
+
 test.describe('the project editor overlays its boards', () => {
   test.beforeEach(async ({ ownerPage }) => {
     await stubConvexQueriesByArgs(ownerPage, DATA)
@@ -496,6 +559,12 @@ test.describe('the project editor overlays its boards', () => {
         })
         // The row just pressed would stay under the pointer.
         await ownerPage.mouse.move(0, 0)
+        // The AI panel on a phone: one selector's words are cut.
+        const cut =
+          board === 'TProgettoD' && PANELS[state] === 'AI'
+            ? await readCutSelect(ownerPage)
+            : undefined
+        let drawn: Awaited<ReturnType<typeof readBoardSelect>> | undefined
         await expectToOverlayCmsBoard({
           page: ownerPage,
           browser,
@@ -508,8 +577,15 @@ test.describe('the project editor overlays its boards', () => {
             const width = mockup.viewportSize()?.width ?? 0
             await mockup.setViewportSize({ width, height })
             await prepare(mockup)
+            if (cut) {
+              drawn = await readBoardSelect(mockup)
+            }
           },
+          masks: cut ? [cut.text] : [],
         })
+        if (cut) {
+          expectSameCutSelect(cut, drawn)
+        }
       })
     }
   }
