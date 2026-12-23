@@ -13,21 +13,33 @@ export function toRowStatus({
   tone: CmsTone
   label: string
 } {
-  // What is not live yet comes first: it is what the owner has to act on.
+  // Where it stands, then what keeps it, or part of it, off the site. A live
+  // one that is kept off says only that: its colour already says it is live.
+  const isLive = publication === 'published'
+  const words = [
+    ...(isLive ? [] : [LIST_COPY.statuses[publication]]),
+    ...(visibility === 'reserved' ? [LIST_COPY.reserved] : []),
+    ...(isHidden ? [LIST_COPY.hidden] : []),
+  ]
+  return {
+    tone: toTone(publication, visibility, isHidden),
+    label:
+      words.length === 0
+        ? LIST_COPY.statuses.published
+        : words.join(LIST_COPY.localeSeparator),
+  }
+}
+
+function toTone(
+  publication: ProjectRow['publication'],
+  visibility: ProjectRow['visibility'],
+  isHidden: boolean,
+): CmsTone {
   if (publication !== 'published') {
-    const label = LIST_COPY.statuses[publication]
-    return {
-      tone: publication === 'changed' ? 'info' : 'muted',
-      label:
-        visibility === 'reserved'
-          ? `${label}${LIST_COPY.localeSeparator}${LIST_COPY.reserved}`
-          : label,
-    }
+    return publication === 'changed' ? 'info' : 'muted'
   }
   if (isHidden) {
-    return { tone: 'muted', label: LIST_COPY.hidden }
+    return 'muted'
   }
-  return visibility === 'reserved'
-    ? { tone: 'warn', label: LIST_COPY.reserved }
-    : { tone: 'ok', label: LIST_COPY.statuses.published }
+  return visibility === 'reserved' ? 'warn' : 'ok'
 }

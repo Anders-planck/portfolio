@@ -3,16 +3,19 @@ import { expect, test } from 'vitest'
 import { toRowStatus } from '../../entities/project/to-row-status'
 import { toRowChecks, toRowPeriod } from './project-row-facts'
 
-test('what is not live comes before hidden and reserved', () => {
-  const row = { visibility: 'public', isHidden: true } as const
-
-  expect(toRowStatus({ ...row, publication: 'draft' }).label).toBe(
-    'Mai pubblicato',
-  )
-  expect(toRowStatus({ ...row, publication: 'published' }).label).toBe(
-    'Nascosto',
-  )
-})
+test.each([
+  ['draft', 'public', true, 'Mai pubblicato · Nascosto'],
+  ['changed', 'reserved', true, 'Modificato · Riservato · Nascosto'],
+  ['published', 'public', true, 'Nascosto'],
+  ['published', 'reserved', true, 'Riservato · Nascosto'],
+  ['published', 'reserved', false, 'Riservato'],
+  ['published', 'public', false, 'Pubblicato'],
+] as const)(
+  'a %s %s project (hidden: %s) says «%s»',
+  (publication, visibility, isHidden, label) => {
+    expect(toRowStatus({ publication, visibility, isHidden }).label).toBe(label)
+  },
+)
 
 test('a year alone stays a year, a month opens a period', () => {
   const startedOn = { year: 2026, month: null }
