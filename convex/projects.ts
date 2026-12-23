@@ -17,7 +17,11 @@ import {
   deleteProjectDraft,
   moveProjectDraft,
 } from './model/projects/manage'
-import { readProjectCards, readProjectPage } from './model/projects/read'
+import {
+  readAiSharePreview,
+  readProjectCards,
+  readProjectPage,
+} from './model/projects/read'
 import {
   projectListValidator,
   projectPageValidator,
@@ -61,6 +65,19 @@ export const listChoices = query({
   handler: async (ctx) => {
     await requireOwner(ctx)
     return listProjectChoices(ctx)
+  },
+})
+
+/** The editor's preview of the AI share, for the two metrics being picked. */
+export const previewAiShare = query({
+  args: { countMetricKey: v.string(), totalMetricKey: v.string() },
+  returns: v.union(
+    v.null(),
+    v.object({ count: v.string(), total: v.string(), ratio: v.number() }),
+  ),
+  handler: async (ctx, args) => {
+    await requireOwner(ctx)
+    return readAiSharePreview(ctx, args)
   },
 })
 

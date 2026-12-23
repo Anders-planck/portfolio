@@ -1,8 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
-import type { EditableProjectDraft } from '../../entities/project/project-draft'
+import { aiShareQueryOptions } from '../../entities/project/ai-share-query-options'
+import type {
+  EditableProjectDraft,
+  ProjectFields,
+} from '../../entities/project/project-draft'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import { AiAssist } from '../../features/ai-assist/ai-assist'
@@ -59,6 +64,11 @@ export function ProjectWorkspace({
   )
   const metrics = useQuery(METRICS_OVERVIEW_QUERY_OPTIONS)
   const changed = useChangedSections(projectKey)
+  // The two metrics as last picked: the preview does not wait for the save.
+  const [pickedShare, setPickedShare] = useState<ProjectFields['aiShare']>()
+  const aiShare = useQuery(
+    aiShareQueryOptions(pickedShare ?? draft.fields.aiShare),
+  )
   const { publishState, publishDraft } = usePublishDraft({
     collection: 'project',
     key: projectKey,
@@ -94,9 +104,15 @@ export function ProjectWorkspace({
       <ProjectEditor
         initialFields={draft.fields}
         initialContent={draft.content}
-        onEdit={queueEdit}
+        onEdit={(edit) => {
+          if (edit.fields?.aiShare) {
+            setPickedShare(edit.fields.aiShare)
+          }
+          queueEdit(edit)
+        }}
         isSaved={saveState.kind === 'saved'}
         metricChoices={metrics.data?.metrics ?? []}
+        aiShare={aiShare.data ?? null}
         address={{ projectKey, locale }}
         openId={openId}
         onOpenChange={onOpenChange}

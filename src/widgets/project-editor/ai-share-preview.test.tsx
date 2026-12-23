@@ -8,7 +8,7 @@ import { AiSharePreview } from './ai-share-preview'
 afterEach(cleanup)
 
 test('the share is shown as a percentage, with the counts and a bar', () => {
-  render(<AiSharePreview share={{ countText: '30', total: 40, ratio: 0.75 }} />)
+  render(<AiSharePreview share={{ count: '30', total: '40', ratio: 0.75 }} />)
 
   expect(screen.getByText('75%')).toBeDefined()
   expect(screen.getByText('30 / 40')).toBeDefined()

@@ -32,6 +32,7 @@ test('Telefono shows the page as a phone lays it out: the slab, no Block', () =>
       content={{ ...PROJECT_CONTENT, line: 'Una riga sola', proof: '8 commit' }}
       onFieldsChange={vi.fn()}
       onContentChange={vi.fn()}
+      aiShare={null}
       metricChoices={[]}
     />,
   )

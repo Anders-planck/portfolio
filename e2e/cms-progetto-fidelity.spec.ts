@@ -190,6 +190,8 @@ const DATA = {
     ],
     findings: [],
   },
+  // What the page's rule makes of those two metrics.
+  'projects:previewAiShare': { count: '0', total: '31', ratio: 0 },
   'ai:getStatus': {
     isConfigured: true,
     budgetUsd: 10,

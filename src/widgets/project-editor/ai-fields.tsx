@@ -5,7 +5,6 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { AiSharePreview } from './ai-share-preview'
-import { toAiShareFigures } from './metric-text'
 import { PROSE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
@@ -27,6 +26,7 @@ function AiShareFields({
   fields,
   content,
   metricChoices,
+  aiShare,
   onFieldsChange,
   onContentChange,
 }: ProjectTabProps) {
@@ -65,7 +65,7 @@ function AiShareFields({
           onContentChange({ aiShareLabel })
         }}
       />
-      <AiSharePreview share={toAiShareFigures(fields.aiShare, metricChoices)} />
+      <AiSharePreview share={aiShare} />
     </>
   )
 }

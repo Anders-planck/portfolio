@@ -27,6 +27,7 @@ function renderOnColours(color: string, backgroundColor: string) {
       content={PROJECT_CONTENT}
       onFieldsChange={vi.fn()}
       onContentChange={vi.fn()}
+      aiShare={null}
       metricChoices={[]}
     />,
   )

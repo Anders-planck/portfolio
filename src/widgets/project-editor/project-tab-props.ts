@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import type { AiSharePreviewFigures } from '../../entities/project/ai-share-query-options'
 import type {
   ProjectContent,
   ProjectFields,
@@ -40,6 +41,8 @@ export interface ProjectTabProps {
   onContentChange: (edit: Partial<ProjectContent>) => void
   /** The metrics the owner can pick from. */
   metricChoices: readonly MetricChoice[]
+  /** The AI share the page will show; null without both readings. */
+  aiShare: AiSharePreviewFigures
   /** The AI assistant for a field, shown under it; absent where there is none. */
   renderAssistant?: (request: ProjectAssistantRequest) => ReactNode
 }

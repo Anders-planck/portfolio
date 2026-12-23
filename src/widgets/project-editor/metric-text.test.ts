@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { toAiShareFigures, toPreviewText } from './metric-text'
+import { toPreviewText } from './metric-text'
 
 const METRICS = [
   {
@@ -22,19 +22,4 @@ test('a reference shows its figure, or stays while there is none', () => {
   expect(toPreviewText('{{m:agent}} su {{m:unread}}', METRICS)).toBe(
     '3 su {{m:unread}}',
   )
-})
-
-test('the share needs both readings and counts out of the total', () => {
-  expect(
-    toAiShareFigures(
-      { countMetricKey: 'agent', totalMetricKey: 'mine' },
-      METRICS,
-    ),
-  ).toEqual({ countText: '3', total: 12, ratio: 0.25 })
-  expect(
-    toAiShareFigures(
-      { countMetricKey: 'agent', totalMetricKey: 'unread' },
-      METRICS,
-    ),
-  ).toBeNull()
 })

@@ -31,6 +31,7 @@ function createProps() {
     content: PROJECT_CONTENT,
     onFieldsChange: vi.fn(),
     onContentChange: vi.fn(),
+    aiShare: null,
     metricChoices: [
       { key: 'sdk-commits', label: 'Commit dell’SDK', display: '157' },
     ],

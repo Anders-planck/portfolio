@@ -58,6 +58,7 @@ function Editor({
   const [openId, setOpenId] = useState<ProjectSectionId | null>(null)
   return (
     <ProjectEditor
+      aiShare={null}
       metricChoices={[]}
       initialFields={PROJECT_FIELDS}
       initialContent={content}

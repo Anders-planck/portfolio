@@ -9,7 +9,7 @@ import { AiFields } from './ai-fields'
 import { ArchitectureFields } from './architecture-fields'
 import { CardFields } from './card-fields'
 import { LimitsFields } from './limits-fields'
-import { toAiShareFigures, toPreviewText } from './metric-text'
+import { toPreviewText } from './metric-text'
 import { ProblemFields } from './problem-fields'
 import type { ProjectTabProps } from './project-tab-props'
 import { type PageAddress, SeoFields } from './seo-fields'
@@ -53,12 +53,11 @@ function toStatsSummary({ content, metricChoices }: ProjectTabProps): string {
         .join(' · ')
 }
 
-function toAiSummary({ fields, content, metricChoices }: ProjectTabProps) {
-  const share = toAiShareFigures(fields.aiShare, metricChoices)
+function toAiSummary({ content, aiShare: share }: ProjectTabProps) {
   if (share !== null) {
     return share.ratio === 0
       ? SUMMARY_COPY.noAgentShare
-      : SUMMARY_COPY.agentShare(share.countText, String(share.total))
+      : SUMMARY_COPY.agentShare(share.count, share.total)
   }
   return content.aiDev === '' && content.aiProduct === ''
     ? SUMMARY_COPY.aiEmpty

@@ -33,6 +33,7 @@ export function ProjectEditor({
   isSaved = true,
   renderAssistant,
   metricChoices,
+  aiShare,
   address,
   openId,
   onOpenChange,
@@ -40,6 +41,7 @@ export function ProjectEditor({
   checks,
 }: {
   metricChoices: ProjectTabProps['metricChoices']
+  aiShare: ProjectTabProps['aiShare']
   initialFields: ProjectFields
   initialContent: ProjectContent
   onEdit: (edit: ProjectEdit) => void
@@ -64,6 +66,7 @@ export function ProjectEditor({
     fields,
     content,
     metricChoices,
+    aiShare,
     onFieldsChange: (edit) => {
       setFields(edit)
       onEdit({ fields: edit })
