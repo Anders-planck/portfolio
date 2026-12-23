@@ -86,3 +86,11 @@ test('the panel says what the other kinds would ask', () => {
   expect(screen.getByText('Testo della ricerca, uso del token')).toBeDefined()
   expect(screen.queryByText('Nome del pacchetto')).toBeNull()
 })
+
+test('the fields a source cannot do without say so to a screen reader', () => {
+  renderPanel(vi.fn())
+
+  expect(
+    screen.getByLabelText(/Cosa misura/).getAttribute('aria-required'),
+  ).toBe('true')
+})

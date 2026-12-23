@@ -9,6 +9,7 @@ import { useState } from 'react'
 import type { api } from '../../../convex/_generated/api'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import { markRequired } from './mark-required'
 import { SourceFacts } from './source-facts'
 import { SourceKindFields } from './source-kind-fields'
 import { SOURCES_MESSAGES } from './sources-messages'
@@ -60,6 +61,7 @@ function OtherKinds({ chosen }: { chosen: SourceKind }) {
     <VStack as="section" className="bg-muted gap-3 rounded-lg p-4">
       <Heading level={3}>{MESSAGES.othersTitle}</Heading>
       <SourceFacts
+        isNarrow
         facts={KIND_OPTIONS.filter(({ value }) => value !== chosen).map(
           ({ value }) => ({
             term: MESSAGES.others[value][0],
@@ -131,7 +133,7 @@ export function NewSourcePanel({
         onChange={(label) => {
           editForm({ label })
         }}
-        isRequired
+        ref={markRequired}
       />
       <TextInput
         label={MESSAGES.key}
@@ -140,7 +142,7 @@ export function NewSourcePanel({
         onChange={(key) => {
           editForm({ key })
         }}
-        isRequired
+        ref={markRequired}
       />
       <Selector
         label={MESSAGES.kind}

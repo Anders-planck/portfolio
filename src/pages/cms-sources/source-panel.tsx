@@ -82,7 +82,12 @@ export function SourcePanel({ row, onClose }: SourcePanelProps) {
           </Text>
         ))}
       </VStack>
-      <Text type="supporting" role="status" color="secondary">
+      <Text
+        type="supporting"
+        role="status"
+        color="secondary"
+        className="empty:sr-only"
+      >
         {copyMessage}
       </Text>
     </CmsPanel>

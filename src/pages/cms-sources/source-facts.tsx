@@ -9,12 +9,19 @@ export interface SourceFact {
 }
 
 /** Term and value pairs of a panel, the terms in one column. */
-export function SourceFacts({ facts }: { facts: readonly SourceFact[] }) {
+export function SourceFacts({
+  facts,
+  isNarrow = false,
+}: {
+  facts: readonly SourceFact[]
+  /** The terms column of the board's aside notes: 96px instead of 128. */
+  isNarrow?: boolean
+}) {
   return (
     <VStack className="gap-2">
       {facts.map(({ term, value, isCode = false }) => (
         <HStack key={term} className="gap-3" align="start">
-          <HStack className="w-32 shrink-0">
+          <HStack className={`shrink-0 ${isNarrow ? 'w-24' : 'w-32'}`}>
             <Text color="secondary">{term}</Text>
           </HStack>
           <HStack className="min-w-0 flex-1">

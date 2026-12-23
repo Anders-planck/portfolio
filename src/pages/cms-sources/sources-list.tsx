@@ -44,7 +44,7 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               description={view.origin}
               meta={<Token label={view.kind} />}
               end={
-                <HStack className="min-w-29.5 justify-end sm:justify-start">
+                <HStack className="sm:min-w-29.5">
                   <CmsStatus
                     tone={view.status.tone}
                     label={view.status.label}

@@ -127,7 +127,7 @@ export function ReservedTermsPanel({
           lead={TERMS_COPY.outcomes[outcomeKey]}
         />
       )}
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" color="secondary" className="text-xs">
         {TERMS_COPY.storage}
       </Text>
     </VStack>

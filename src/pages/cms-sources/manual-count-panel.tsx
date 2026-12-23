@@ -11,6 +11,7 @@ import { useState } from 'react'
 import type { api } from '../../../convex/_generated/api'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import { markRequired } from './mark-required'
 import { SourceFacts } from './source-facts'
 import { SOURCE_BADGE_COLORS } from './source-panel'
 import { SOURCES_MESSAGES } from './sources-messages'
@@ -75,7 +76,7 @@ function CountFields({
         label={MESSAGES.value}
         value={count.value}
         onChange={onValueChange}
-        isRequired
+        ref={markRequired}
       />
       <InternationalizationProvider locale="it">
         <DateInput
@@ -87,7 +88,7 @@ function CountFields({
           onChange={(isoDate) => {
             onCountedOnChange(isoDate ?? today)
           }}
-          isRequired
+          ref={markRequired}
         />
       </InternationalizationProvider>
       <TextArea
@@ -95,7 +96,7 @@ function CountFields({
         description={MESSAGES.evidenceHint}
         value={count.evidence}
         onChange={onEvidenceChange}
-        isRequired
+        ref={markRequired}
       />
     </>
   )

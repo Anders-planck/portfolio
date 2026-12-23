@@ -79,23 +79,29 @@ function RuleCheckRow({
     check.kind === 'always-on' ? (
       <Token label={CHECKS_COPY.alwaysOn} />
     ) : (
-      <Selector
-        label={CHECKS_COPY.severityLabel(label)}
-        isLabelHidden
-        options={SEVERITY_OPTIONS}
-        value={check.severity}
-        changeAction={async (chosen) => {
-          if (isSeverity(chosen)) {
-            await onChooseRuleSetting({
-              ...toChoice(check),
-              severity: chosen,
-            })
-          }
-        }}
-      />
+      <HStack className="w-26 shrink-0">
+        <Selector
+          label={CHECKS_COPY.severityLabel(label)}
+          isLabelHidden
+          options={SEVERITY_OPTIONS}
+          width="100%"
+          value={check.severity}
+          changeAction={async (chosen) => {
+            if (isSeverity(chosen)) {
+              await onChooseRuleSetting({
+                ...toChoice(check),
+                severity: chosen,
+              })
+            }
+          }}
+        />
+      </HStack>
     )
   return (
-    <VStack as="li" className="min-h-15.5 justify-center gap-2 px-3.5 py-2.25">
+    <VStack
+      as="li"
+      className="min-h-15.5 justify-center gap-3.5 px-3.5 py-2.25"
+    >
       <HStack align="center" className="gap-3.5">
         <CmsToneIcon
           tone={check.kind === 'always-on' ? 'block' : check.severity}
@@ -107,6 +113,10 @@ function RuleCheckRow({
           </Text>
         </VStack>
         {!isPhone && severity}
+        {/* The board keeps the switch's room beside a check without one. */}
+        {isPhone && check.kind === 'always-on' && (
+          <HStack className="w-10 shrink-0" />
+        )}
         {check.kind === 'configurable' && (
           <Switch
             label={CHECKS_COPY.enabledLabel(label)}
@@ -118,7 +128,12 @@ function RuleCheckRow({
           />
         )}
       </HStack>
-      {isPhone && <HStack className="ps-11.5">{severity}</HStack>}
+      {/* As the board: the choice under the words, the pill under the icon. */}
+      {isPhone && (
+        <HStack className={check.kind === 'configurable' ? 'ps-11.5' : ''}>
+          {severity}
+        </HStack>
+      )}
     </VStack>
   )
 }

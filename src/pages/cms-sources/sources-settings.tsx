@@ -53,21 +53,26 @@ export function SourcesSettings({
     <VStack className="bg-muted gap-3 rounded-lg p-4">
       <HStack gap={2} align="center" justify="between" wrap="wrap">
         <SettingName title={rounding.title} body={rounding.body} />
-        <Selector
-          label={rounding.title}
-          isLabelHidden
-          options={ROUNDING_OPTIONS}
-          value={largeNumberStyle}
-          changeAction={chooseRounding}
-        />
+        <HStack className="w-52.5 shrink-0">
+          <Selector
+            label={rounding.title}
+            isLabelHidden
+            options={ROUNDING_OPTIONS}
+            value={largeNumberStyle}
+            changeAction={chooseRounding}
+            width="100%"
+          />
+        </HStack>
       </HStack>
       {hasSaveFailed && <CmsNotice tone="err" lead={rounding.saveFailed} />}
       <HStack gap={2} align="center" justify="between">
         <SettingName title={token.title} body={token.body} />
-        <Token
-          label={tokenStatus}
-          color={isGithubTokenSet ? 'green' : 'yellow'}
-        />
+        <HStack className="shrink-0">
+          <Token
+            label={tokenStatus}
+            color={isGithubTokenSet ? 'green' : 'yellow'}
+          />
+        </HStack>
       </HStack>
     </VStack>
   )

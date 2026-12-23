@@ -1,0 +1,141 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
+
+import {
+  DOCUMENT,
+  GLOSSARY,
+  openScreen,
+  OVERVIEW,
+  RULES,
+  SOURCES,
+} from './cms-qualita-data'
+import { test } from './cms-test'
+
+/**
+ * Fonti, Regole and Traduzioni at every width, with their panels open: nothing
+ * scrolls sideways, nothing is cut at 1024, what is touched is 44px and axe
+ * finds nothing. The data is the boards', so nothing is written.
+ */
+
+const QUERIES = {
+  'metrics:getSourcesOverview': SOURCES,
+  'rules:getRulesOverview': RULES,
+  'translations:getOverview': OVERVIEW,
+  'translations:listGlossaryTerms': GLOSSARY,
+  'translations:getDocument': DOCUMENT,
+}
+
+/** Each screen, and what opens each of its panels. */
+const SCREENS = [
+  { path: '/cms/fonti', opens: [null, /ereceipts-js-sdk/, /LECO.*Conteggio/] },
+  { path: '/cms/fonti', opens: ['Nuova fonte'] },
+  { path: '/cms/regole', opens: [null] },
+  {
+    path: '/cms/traduzioni',
+    opens: [null, /Review agenti in EN/, /Glossario del sito/],
+  },
+] as const
+
+const WIDTHS = [320, 390, 768, 1024] as const
+
+async function open(page: Page, path: string, name: string | RegExp | null) {
+  await openScreen(page, 'TFonti', path, QUERIES)
+  if (name !== null) {
+    await page.getByRole('button', { name }).first().click()
+    await page.getByRole('heading', { level: 2 }).first().waitFor()
+  }
+}
+
+/** Scrolled sideways: the page, its column or a sheet; and cut texts. */
+const findSideways = (page: Page) =>
+  page.evaluate(() =>
+    [
+      document.documentElement,
+      ...document.querySelectorAll<HTMLElement>('main, dialog, aside'),
+    ]
+      .filter((element) => element.scrollWidth > element.clientWidth + 1)
+      .map((element) => element.tagName),
+  )
+
+const findCutTexts = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main *, aside *')]
+      .filter(
+        (element) =>
+          getComputedStyle(element).textOverflow === 'ellipsis' &&
+          element.scrollWidth > element.clientWidth,
+      )
+      .map((element) => element.textContent),
+  )
+
+/** Controls a finger misses: less than 44px of them answer up and down. */
+const findSmallTargets = (page: Page) =>
+  page.evaluate(() => {
+    const scope = document.querySelector('dialog[open]') ?? document.body
+    const controls = scope.querySelectorAll<HTMLElement>(
+      'main button, main select, main input, main textarea, dialog button, dialog select, dialog input, dialog textarea',
+    )
+    return [...controls]
+      .filter((control) => {
+        // The whole row or field answers for what is drawn smaller inside it.
+        const target = control.closest('label') ?? control
+        if (!scope.contains(target) || target.offsetParent === null) {
+          return false
+        }
+        target.scrollIntoView({ block: 'center' })
+        const box = target.getBoundingClientRect()
+        if (box.width === 0 || box.height >= 44) {
+          return false
+        }
+        const across = box.x + box.width / 2
+        const middle = box.y + box.height / 2
+        return [-21, 21].some((offset) => {
+          const hit = document.elementFromPoint(across, middle + offset)
+          return !(hit && (target.contains(hit) || hit.contains(target)))
+        })
+      })
+      .map(
+        (control) => control.getAttribute('aria-label') ?? control.textContent,
+      )
+  })
+
+test.describe('by touch', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  for (const { path, opens } of SCREENS) {
+    for (const name of opens) {
+      test(`${path} ${String(name)}: fits and is touchable`, async ({
+        ownerPage,
+      }) => {
+        await open(ownerPage, path, name)
+
+        for (const width of WIDTHS) {
+          await ownerPage.setViewportSize({ width, height: 844 })
+          expect(await findSideways(ownerPage), String(width)).toEqual([])
+        }
+        expect(await findCutTexts(ownerPage), 'cut at 1024').toEqual([])
+        await ownerPage.setViewportSize({ width: 390, height: 844 })
+        expect(await findSmallTargets(ownerPage)).toEqual([])
+      })
+    }
+  }
+})
+
+for (const { path, opens } of SCREENS) {
+  for (const name of opens) {
+    test(`${path} ${String(name)}: no accessibility violations`, async ({
+      ownerPage,
+    }) => {
+      await open(ownerPage, path, name)
+
+      const { violations } = await new AxeBuilder({ page: ownerPage }).analyze()
+
+      expect(
+        violations.map(
+          ({ id, nodes }) =>
+            `${id}: ${nodes.map((node) => node.target).join(' ')}`,
+        ),
+      ).toEqual([])
+    })
+  }
+}

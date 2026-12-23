@@ -21,6 +21,7 @@ export function AiLimits() {
         entries={AI_COPY.cannot}
         icon="close"
         iconClass="text-(--color-error)"
+        className="mt-1.5"
       />
     </VStack>
   )
@@ -31,14 +32,16 @@ function LimitList({
   entries,
   icon,
   iconClass,
+  className = '',
 }: {
   title: string
   entries: readonly string[]
   icon: CmsIconName
   iconClass: string
+  className?: string
 }) {
   return (
-    <VStack className="gap-3">
+    <VStack className={`gap-3 ${className}`}>
       <Heading level={3} accessibilityLevel={2}>
         {title}
       </Heading>

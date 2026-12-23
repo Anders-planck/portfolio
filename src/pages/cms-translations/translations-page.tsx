@@ -53,6 +53,8 @@ export function TranslationsPage({
       <CmsPageHeader
         title={TRANSLATIONS_MESSAGES.title}
         description={TRANSLATIONS_MESSAGES.intro}
+        // No action here; the board keeps their (empty) line on phones.
+        actions={null}
       />
       <HStack
         as="ul"

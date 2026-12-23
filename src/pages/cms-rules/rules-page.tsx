@@ -75,7 +75,7 @@ export function RulesPage({
         title={RULES_MESSAGES.title}
         description={RULES_MESSAGES.intro}
         actions={
-          savedAt === null ? undefined : (
+          savedAt === null ? null : (
             <SaveStatus
               saveState={{ kind: 'saved', savedAt }}
               onRetry={() => undefined}

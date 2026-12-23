@@ -120,7 +120,7 @@ function LocaleCell({
     <Button
       variant="ghost"
       // 36px drawn, as the board; the touch area reaches 44px.
-      className={`relative h-auto min-h-9 w-full rounded-sm px-1 py-0.5 text-xs leading-tight whitespace-normal after:absolute after:inset-x-0 after:-inset-y-1 ${CELL_CLASSES[cell.state]} ${isSelected ? 'outline-2 outline-(--color-accent) outline-solid' : ''}`}
+      className={`relative h-auto min-h-9 w-full rounded-sm px-1 py-0.5 text-xs leading-tight whitespace-normal after:absolute after:inset-x-0 after:-inset-y-1 ${CELL_CLASSES[cell.state]} ${isSelected ? 'outline-2 outline-offset-2 outline-(--focus-outline-color) outline-solid' : ''}`}
       label={cell.label}
       aria-label={MATRIX_COPY.openCell(
         toContentLabel(row),

@@ -1,7 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { TextArea } from '@astryxdesign/core/TextArea'
 import { Token } from '@astryxdesign/core/Token'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
@@ -13,6 +12,7 @@ import {
   toSaveMessage,
   toSaveState,
 } from './field-save-state'
+import { SourceText, TargetText } from './field-texts'
 import { STATE_COLORS } from './to-translation-cell'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
@@ -24,19 +24,10 @@ import type {
 
 const { editor: EDITOR_COPY, states: STATE_COPY } = TRANSLATIONS_MESSAGES
 
-const SOURCE_LANGUAGE = 'it'
-
 const BODY_FIELD = 'body'
 /** A body is long Markdown; every other field is a line or a short paragraph. */
 const BODY_ROWS = 10
 const SHORT_FIELD_ROWS = 3
-
-/** The language a text is written in, for screen readers and spell checking. */
-function toLanguageRef(language: string) {
-  return (element: HTMLElement | null) => {
-    element?.setAttribute('lang', language)
-  }
-}
 
 function toRowCount(field: string) {
   return field === BODY_FIELD ? BODY_ROWS : SHORT_FIELD_ROWS
@@ -79,23 +70,6 @@ function useSaveOnLeave(save: (text: string) => Promise<boolean>) {
     [],
   )
   return unsent
-}
-
-/** The Italian a translation is written from, read only. */
-function SourceText({ text }: { text: string }) {
-  return (
-    <VStack
-      className="bg-muted rounded-lg px-3 py-2.5"
-      ref={toLanguageRef(SOURCE_LANGUAGE)}
-    >
-      <Text type="supporting" color="secondary">
-        {EDITOR_COPY.sourceCaption}
-      </Text>
-      <Text as="p" className="leading-normal whitespace-pre-wrap">
-        {text}
-      </Text>
-    </VStack>
-  )
 }
 
 function FieldActions({
@@ -200,18 +174,22 @@ export function TranslationFieldRow({
         <Token label={STATE_COPY[row.state]} color={STATE_COLORS[row.state]} />
       </HStack>
       <SourceText text={row.source} />
-      <TextArea
-        label={TRANSLATIONS_MESSAGES.languageNames[locale]}
-        value={draft}
+      <TargetText
+        locale={locale}
+        draft={draft}
         rows={toRowCount(row.field)}
-        onChange={(text) => {
+        onType={(text) => {
           unsent.current = text
           setDraft(text)
         }}
-        onBlur={() => void save(draft)}
-        ref={toLanguageRef(locale)}
+        onLeave={() => void save(draft)}
       />
-      <Text type="supporting" role="status" color="secondary">
+      <Text
+        type="supporting"
+        role="status"
+        color="secondary"
+        className="empty:sr-only"
+      >
         {toSaveMessage(saveState)}
       </Text>
       {renderAssistant?.({

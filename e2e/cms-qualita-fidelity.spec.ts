@@ -1,0 +1,473 @@
+import type { Browser, Locator, Page } from '@playwright/test'
+import { expect } from '@playwright/test'
+
+import {
+  DOCUMENT,
+  GLOSSARY,
+  GLOSSARY_FORM,
+  openScreen,
+  OVERVIEW,
+  RULES,
+  SHELL_DATA,
+  SOURCES,
+  TODAY,
+  toRule,
+} from './cms-qualita-data'
+import { test } from './cms-test'
+import {
+  expectPartToOverlay,
+  expectToOverlayCmsBoard,
+  openForBoard,
+  writeBoardTexts,
+} from './visual/cms-board'
+import { stubConvexQueries } from './visual/convex-stub'
+
+/**
+ * Fonti, Regole and Traduzioni against their boards. The data is the boards',
+ * answered on the wire. What differs on purpose is written into the board, or
+ * taken off the screen before the shot:
+ * - a source has one label and its origin, the board two lines of names;
+ * - the manual panel keeps the text code, and the AI box of the rules keeps
+ *   its fifth item: both are on screen today and on no board;
+ * - the assistant of a translated field belongs to ticket 33: it is taken off
+ *   both sides.
+ * Regole is drawn with the board's kinds and order; the real catalog has other
+ * always-on checks, and the screen shows whatever it is given.
+ */
+
+/** Hidden from the screen's picture only; the board draws no icon. */
+const DATE_ICON_CSS = '.astryx-date-input svg { display: none }'
+
+/** The second line of each row: the board's measure, then where it is read. */
+const SOURCE_ORIGINS = [
+  ['Download nell’ultimo anno', '@a-cube-io/ereceipts-js-sdk'],
+  ['Download nell’ultimo anno', 'example/expo-mtls'],
+  ['Commit miei', 'example/sdk'],
+  ['Commit miei', 'example/expo'],
+  ['Commit miei', 'example/leco'],
+  ['Commit con Claude', 'example/orders'],
+  ['Commit', 'example/bussola'],
+  ['Commit', 'example/comanda'],
+  ['Commit', 'example/parseur'],
+  ['PR mergiati', 'Ricerca del 23 nov 2026'],
+  ['File di test', 'Conteggio del 1 set 2026'],
+] as const
+
+const writeFontiTexts = (mockup: Page) =>
+  writeBoardTexts(mockup, [
+    ...SOURCE_ORIGINS,
+    [
+      'Come si scrivono i numeri grandi sul sito',
+      'Come si scrivono i numeri grandi sul sito. Il separatore segue la lingua della pagina.',
+    ],
+  ])
+
+/** `Traduzioni*` starts with a T too. */
+const isPhone = (board: string) => /^T(?!raduzioni)/.test(board)
+
+/** Phone: the sheet; computer: the column beside the screen. */
+const toPanel = (page: Page, board: string, name: string) =>
+  page.getByRole(isPhone(board) ? 'dialog' : 'complementary', { name })
+
+/** The pointer and the focus ring would light a button. */
+async function settle(page: Page) {
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+  })
+}
+
+const STICKY_PANEL_CSS =
+  'aside.dr { position: sticky; top: 0; align-self: flex-start; height: 100vh }'
+
+/** The boards' component state: which panel is open. */
+const toBoardState = (panel: number) => Object.fromEntries([['i', panel]])
+
+/** A computer board is one picture; a phone sheet is compared on its own. */
+async function expectPanelToOverlay(options: {
+  page: Page
+  browser: Browser
+  board: string
+  panel: Locator
+  state: number
+  prepare: (mockup: Page) => Promise<void>
+}) {
+  const { page, browser, board, panel, prepare } = options
+  // Phone fields are 44px to the touch here, 40 on the board.
+  const drawnCss = 'aside input.in { min-height: 44px }'
+  const state = toBoardState(options.state)
+  await settle(page)
+  if (!isPhone(board)) {
+    await expectToOverlayCmsBoard({
+      page,
+      browser,
+      board,
+      state,
+      // The board's panel stretches with the page; ours stays in the window.
+      prepare: async (mockup) => {
+        await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
+        await prepare(mockup)
+      },
+    })
+    return
+  }
+  await expectPartToOverlay({
+    page,
+    browser,
+    board,
+    label: board,
+    state,
+    live: panel,
+    drawn: (mockup) => mockup.locator('aside.dr:visible'),
+    style: { live: '', drawn: drawnCss },
+  })
+}
+
+const openSources = (page: Page, board: string) =>
+  openScreen(page, board, '/cms/fonti', {
+    'metrics:getSourcesOverview': SOURCES,
+  })
+
+for (const board of ['Fonti', 'TFonti']) {
+  test(`Fonti matches ${board}`, async ({ ownerPage, browser }) => {
+    await openSources(ownerPage, board)
+    await expect(ownerPage.getByText('9.987')).toBeVisible()
+
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      // The board's first state has the detail open; the page opens closed.
+      state: toBoardState(-1),
+      prepare: writeFontiTexts,
+    })
+  })
+}
+
+for (const board of ['Fonti', 'TFontiD']) {
+  test(`a source's detail matches ${board}`, async ({ ownerPage, browser }) => {
+    await openSources(ownerPage, board)
+    await ownerPage
+      .getByRole('button', { name: /SDK e-receipts.*ereceipts-js-sdk/ })
+      .click()
+    const panel = toPanel(ownerPage, board, '9.987')
+    // The sheet is shot on its own, with no text to write into the board:
+    // the board's two longer lines are written into the screen instead.
+    if (isPhone(board)) {
+      await panel
+        .getByRole('heading', { name: '9.987' })
+        .evaluate((title) => (title.textContent = '9.987 download'))
+      await panel
+        .getByText('SDK e-receipts', { exact: true })
+        .evaluate(
+          (line) => (line.textContent = 'SDK e-receipts · nell’ultimo anno'),
+        )
+    }
+
+    await expectPanelToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      panel,
+      state: 0,
+      prepare: async (mockup) => {
+        await writeFontiTexts(mockup)
+        await writeBoardTexts(mockup, [
+          ['9.987 download', '9.987'],
+          ['SDK e-receipts · nell’ultimo anno', 'SDK e-receipts'],
+        ])
+      },
+    })
+  })
+}
+
+for (const board of ['FontiConteggio', 'TFontiConteggio']) {
+  test(`a manual count matches ${board}`, async ({ ownerPage, browser }) => {
+    await openSources(ownerPage, board)
+    await ownerPage.getByRole('button', { name: /LECO.*Conteggio del/ }).click()
+    const panel = toPanel(ownerPage, board, '750+')
+    await panel.getByRole('spinbutton', { name: /Valore contato/ }).fill('750')
+    // Kept from today's screen, on no board: taken off the picture.
+    await panel
+      .getByText('Nei testi')
+      .locator('xpath=../../..')
+      .evaluate((list: HTMLElement) => (list.style.display = 'none'))
+
+    // The date keeps its calendar, wanted: the board's field has none.
+    await ownerPage.addStyleTag({ content: DATE_ICON_CSS })
+    if (isPhone(board)) {
+      await panel
+        .getByRole('heading', { name: '750+' })
+        .evaluate((title) => (title.textContent = '750+ file di test'))
+    }
+
+    await expectPanelToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      panel,
+      state: 1,
+      prepare: async (mockup) => {
+        await writeFontiTexts(mockup)
+        await writeBoardTexts(mockup, [['750+ file di test', '750+']])
+      },
+    })
+  })
+}
+
+for (const board of ['FontiNuova', 'TFontiNuova']) {
+  test(`a new source matches ${board}`, async ({ ownerPage, browser }) => {
+    await openSources(ownerPage, board)
+    await ownerPage.getByRole('button', { name: 'Nuova fonte' }).click()
+    const panel = toPanel(ownerPage, board, 'Nuova fonte')
+    await panel.getByLabel(/Cosa misura/).fill('Download di un pacchetto')
+    await panel.getByLabel(/Chiave/).fill('nuovo-pacchetto')
+    await panel.getByLabel(/Pacchetto npm/).fill('@nome/pacchetto')
+
+    await expectPanelToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      panel,
+      state: 2,
+      prepare: writeFontiTexts,
+    })
+  })
+}
+
+/** "✓ Salvato · 14:32": a real write, on a check the stub shows switched off. */
+async function saveOneChoice(page: Page, board: string) {
+  await stubConvexQueries(page, {
+    ...SHELL_DATA,
+    'rules:getRulesOverview': {
+      ...RULES,
+      checks: RULES.checks.map((check) =>
+        check.key === 'translation-coverage'
+          ? toRule(check.key, 'warn', false)
+          : check,
+      ),
+    },
+  })
+  await openForBoard(page, board, '/cms/regole')
+  // Turning it on writes the default the backend already has.
+  await page.getByRole('switch', { name: /Traduzioni/ }).click()
+  await expect(page.getByText('Salvato · 14:32')).toBeVisible()
+}
+
+for (const board of ['Regole', 'TRegole']) {
+  test(`Regole matches ${board}`, async ({ ownerPage, browser }) => {
+    await openScreen(ownerPage, board, '/cms/regole', {
+      'rules:getRulesOverview': RULES,
+    })
+    await expect(ownerPage.getByText('8 salvati')).toBeVisible()
+    // With nothing typed the two buttons are off; the board draws them on.
+    await ownerPage.getByLabel('Termine', { exact: true }).fill('esempio')
+    await settle(ownerPage)
+    // Kept from today's screen, on no board: taken off the picture.
+    await ownerPage
+      .getByRole('listitem')
+      .filter({ hasText: 'Segnalare frasi da verificare' })
+      .evaluate((item: HTMLElement) => (item.style.display = 'none'))
+
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      // No save has happened yet, so no time to show.
+      prepare: async (mockup) => {
+        await mockup.getByLabel('Termine').fill('esempio')
+        await mockup.getByLabel('Termine').blur()
+        await mockup
+          .getByText('Salvato · 14:32')
+          .evaluate((saved: HTMLElement) => (saved.style.display = 'none'))
+      },
+    })
+  })
+}
+
+test('a saved rule says when, where the board does', async ({ ownerPage }) => {
+  await ownerPage.clock.setFixedTime(TODAY)
+  await saveOneChoice(ownerPage, 'Regole')
+})
+
+const openTranslationsScreen = (page: Page, board: string) =>
+  openScreen(page, board, '/cms/traduzioni', {
+    'translations:getOverview': OVERVIEW,
+    'translations:listGlossaryTerms': GLOSSARY,
+    'translations:getDocument': DOCUMENT,
+  })
+
+const writeDocumentTexts = async (mockup: Page) => {
+  await writeBoardTexts(mockup, [
+    // The stub's document has one text left, in a field the CMS can name.
+    ['Nota · 2 testi da rivedere', 'Nota · 1 testo da rivedere'],
+    ['Paragrafo 2', 'Sommario'],
+  ])
+  await mockup.evaluate(() => {
+    const first = document.querySelector<HTMLElement>('aside .act > button')
+    if (first) first.style.visibility = 'hidden'
+    for (const box of document.querySelectorAll('aside section.grey')) {
+      if (box.textContent.includes('Assistente AI')) {
+        box.remove()
+      }
+    }
+  })
+}
+
+for (const board of ['Traduzioni', 'TTraduzioni']) {
+  test(`Traduzioni matches ${board}`, async ({ ownerPage, browser }) => {
+    await openTranslationsScreen(ownerPage, board)
+    await expect(ownerPage.getByText('4 termini')).toBeVisible()
+
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      state: toBoardState(-1),
+      // The board rings a cell even with nothing open.
+      prepare: (mockup) =>
+        mockup
+          .getByRole('button', { name: /Review agenti, EN/ })
+          .evaluate((cell: HTMLElement) => {
+            cell.style.outline = 'none'
+          }),
+    })
+  })
+}
+
+for (const board of ['Traduzioni']) {
+  test(`a translated document matches ${board}`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openTranslationsScreen(ownerPage, board)
+    await ownerPage.getByRole('button', { name: /Review agenti in EN/ }).click()
+    const panel = toPanel(ownerPage, board, 'Review agenti · EN')
+    await expect(panel.getByRole('textbox', { name: 'Inglese' })).toHaveCount(2)
+    // The board's button is on for a reviewed text; the screen keeps it off,
+    // as today: out of both pictures.
+    await panel
+      .getByRole('button', { name: 'Segna come rivista: Titolo' })
+      .evaluate((button: HTMLElement) => (button.style.visibility = 'hidden'))
+    if (isPhone(board)) {
+      await panel
+        .getByText('Nota · 1 testo da rivedere')
+        .evaluate((line) => (line.textContent = 'Nota · 2 testi da rivedere'))
+      await panel
+        .getByText('Sommario', { exact: true })
+        .evaluate((name) => (name.textContent = 'Paragrafo 2'))
+    }
+    // Ticket 33's assistant, between each field and its buttons.
+    await panel.getByRole('region').evaluateAll((regions) => {
+      for (const region of regions) {
+        const status = region.querySelector(':scope > [role="status"]')
+        let next = status?.nextElementSibling
+        while (next && next !== region.lastElementChild) {
+          ;(next as HTMLElement).style.display = 'none'
+          next = next.nextElementSibling
+        }
+      }
+    })
+
+    await expectPanelToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      panel,
+      state: 0,
+      prepare: writeDocumentTexts,
+    })
+  })
+}
+
+/**
+ * The phone sheet piece by piece: the board's holds the assistant of ticket
+ * 33, which a sheet shot as a whole cannot leave out.
+ */
+test('a translated document matches TTraduzioniD', async ({
+  ownerPage,
+  browser,
+}) => {
+  const board = 'TTraduzioniD'
+  await openTranslationsScreen(ownerPage, board)
+  await ownerPage.getByRole('button', { name: /Review agenti in EN/ }).click()
+  const panel = toPanel(ownerPage, board, 'Review agenti · EN')
+  const title = panel.getByRole('region', { name: 'Titolo' })
+  const summary = panel.getByRole('region', { name: 'Sommario' })
+  await expect(summary.getByRole('textbox')).toBeVisible()
+  // The sheet has no text to write into the board: the screen says its words.
+  await panel
+    .getByText('Nota · 1 testo da rivedere')
+    .evaluate((line) => (line.textContent = 'Nota · 2 testi da rivedere'))
+  await summary
+    .getByText('Sommario', { exact: true })
+    .evaluate((name) => (name.textContent = 'Paragrafo 2'))
+  await settle(ownerPage)
+
+  const head = panel
+    .getByRole('heading', { name: 'Review agenti · EN' })
+    .locator('xpath=../..')
+  const foot = panel
+    .getByRole('button', { name: 'Segna tutto come rivisto' })
+    .locator('xpath=..')
+  const pieces = [
+    ['head', head, 'aside .dh'],
+    [
+      'title-name',
+      title.locator(':scope > *').nth(0),
+      'aside .db>section>.spl',
+    ],
+    ['title-source', title.locator(':scope > *').nth(1), 'aside .db>section>p'],
+    [
+      'title-text',
+      title.locator(':scope > *').nth(2),
+      'aside .db>section>label',
+    ],
+    [
+      'summary-source',
+      summary.locator(':scope > *').nth(1),
+      'aside .db>section>p >> nth=1',
+    ],
+    [
+      'summary-actions',
+      summary.locator(':scope > :last-child'),
+      'aside .db>section>.act >> nth=1',
+    ],
+    ['foot', foot, 'aside .df'],
+  ] as const
+  for (const [name, live, drawn] of pieces) {
+    await expectPartToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      label: `${board}-${name}`,
+      state: toBoardState(0),
+      live,
+      drawn: (mockup) => mockup.locator(drawn).first(),
+    })
+  }
+})
+
+for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
+  test(`the glossary matches ${board}`, async ({ ownerPage, browser }) => {
+    await openTranslationsScreen(ownerPage, board)
+    await ownerPage.getByRole('button', { name: /Glossario del sito/ }).click()
+    const panel = toPanel(ownerPage, board, 'Glossario del sito')
+    await panel.getByRole('combobox', { name: 'Regola' }).click()
+    await ownerPage.getByRole('option', { name: 'Traduzioni' }).click()
+    for (const [label, value] of GLOSSARY_FORM) {
+      await panel.getByRole('textbox', { name: label }).fill(value)
+    }
+
+    await expectPanelToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      panel,
+      state: 1,
+      prepare: () => Promise.resolve(),
+    })
+  })
+}
