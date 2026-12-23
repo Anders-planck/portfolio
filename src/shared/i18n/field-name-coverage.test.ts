@@ -1,0 +1,132 @@
+/* eslint-disable boundaries/dependencies -- The one test that reads the
+   backend's rules from here: a field a rule can name must have a name the
+   owner reads, so the fields are taken from the rules and the stored shapes
+   themselves, never from a list kept by hand. */
+import type { GenericValidator } from 'convex/values'
+import { expect, test } from 'vitest'
+
+import { toRuleContext } from '../../../convex/model/content/rulecontext.fixture'
+import { PUBLISH_RULES } from '../../../convex/model/content/rules'
+import {
+  type Snapshot,
+  snapshotValidator,
+} from '../../../convex/model/content/snapshot'
+import { toFieldLabel } from './to-field-label'
+
+/** A text every text rule objects to, and a key no list knows. */
+const BAD = 'zz [da scrivere] 42 {{m:zz}}'
+const LOCALE_SETS = [['it'], ['it', 'en', 'fr', 'de']] as const
+
+/** A value of a stored shape with `text` in every string of it. */
+function toValue(shape: GenericValidator, text: string): unknown {
+  switch (shape.kind) {
+    case 'object':
+      return Object.fromEntries(
+        Object.entries(shape.fields).map(([name, field]) => [
+          name,
+          toValue(field as GenericValidator, text),
+        ]),
+      )
+    case 'array':
+      return [toValue(shape.element, text), toValue(shape.element, text)]
+    case 'union':
+      return toValue(shape.members[0] as GenericValidator, text)
+    case 'record':
+      return { [BAD]: toValue(shape.value as GenericValidator, text) }
+    case 'literal':
+      return shape.value
+    case 'float64':
+      return 999_999
+    case 'boolean':
+      return true
+    case 'string':
+    case 'id':
+      return text
+    default:
+      return null
+  }
+}
+
+/** Broken documents of every collection: bad texts, then empty ones. */
+function toBrokenSnapshots(): Snapshot[] {
+  return snapshotValidator.members.flatMap(({ fields }) =>
+    [BAD, ''].flatMap((text) =>
+      LOCALE_SETS.map((locales) => ({
+        collection: toValue(fields.collection, text),
+        key: 'key',
+        fields: toValue(fields.fields, text),
+        // Past Italian the copy is empty, so each field is missing there.
+        content: locales.map((locale) => ({
+          ...(toValue(
+            fields.content.element,
+            locale === 'it' ? text : '',
+          ) as object),
+          locale,
+        })),
+      })),
+    ),
+  ) as Snapshot[]
+}
+
+const CONTEXT = toRuleContext({
+  pageChapterKeys: new Map([['key', new Set<string>()]]),
+  milestoneFaces: new Map([['other', 1]]),
+  noteCount: 999_999,
+  reservedTerms: { hasTermIn: (text) => text.startsWith('zz') },
+  media: new Map([
+    [
+      BAD,
+      {
+        kind: 'image',
+        fileName: BAD,
+        bytes: 999_999_999,
+        altByLocale: new Map(),
+        unreviewedAltLocales: new Set(['it' as const]),
+      },
+    ],
+  ]),
+})
+
+/** Every name a path holds, but positions and the keys the documents chose. */
+function toNames(field: string) {
+  return field
+    .split('.')
+    .filter((name) => !/^\d+$/.test(name) && name !== BAD && name !== '')
+}
+
+function listStoredNames(shape: GenericValidator): string[] {
+  switch (shape.kind) {
+    case 'object':
+      return Object.entries(shape.fields).flatMap(([name, field]) => [
+        name,
+        ...listStoredNames(field as GenericValidator),
+      ])
+    case 'array':
+      return listStoredNames(shape.element)
+    case 'union':
+      return (shape.members as GenericValidator[]).flatMap(listStoredNames)
+    default:
+      return []
+  }
+}
+
+test('every field a rule or a stored shape names has an Italian name', () => {
+  const snapshots = toBrokenSnapshots()
+  const found = PUBLISH_RULES.map((rule) =>
+    snapshots.flatMap((snapshot) => rule(snapshot, CONTEXT)),
+  )
+  // A rule these documents do not break would name its fields unchecked.
+  expect(
+    PUBLISH_RULES.filter((_, index) => found[index]?.length === 0).map(
+      ({ name }) => name,
+    ),
+  ).toEqual([])
+  const names = new Set([
+    ...found.flat().flatMap(({ field }) => toNames(field)),
+    ...snapshotValidator.members.flatMap(({ fields }) => [
+      ...listStoredNames(fields.fields),
+      ...listStoredNames(fields.content.element),
+    ]),
+  ])
+  expect([...names].filter((name) => toFieldLabel(name) === name)).toEqual([])
+})
