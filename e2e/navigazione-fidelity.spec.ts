@@ -6,9 +6,8 @@ import { readMockupSource } from './visual/mockup-page'
 import { renderMockupFrame } from './visual/mockup-template'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 
-// Its board draws the old menu and theme, replaced by the shared shell: ticket
-// 34 removes the board and this spec.
-test.skip(true, 'old CMS board, removed by ticket 34')
+// The comparisons with its board are skipped: the board draws the old menu and
+// theme, and ticket 34 removes it. The behaviour tests run in the new shell.
 
 /**
  * Navigazione e SEO against cms-navigazione.dc.html, rendered in the same run
@@ -96,9 +95,7 @@ async function writeOwnerData(page: Page) {
 /** What the screen shows that the mockup cannot know. */
 function readLiveData(page: Page) {
   return page.evaluate(() => ({
-    navWidth:
-      document.querySelector('.astryx-layout-content')?.getBoundingClientRect()
-        .left ?? 0,
+    navWidth: document.querySelector('main')?.getBoundingClientRect().left ?? 0,
     saveStatus:
       document
         .querySelector('span.astryx-text[role="status"]')
@@ -294,9 +291,10 @@ const FRAMES = [
 
 for (const frame of FRAMES) {
   test(`${frame.name} overlays its mockup`, async ({ ownerPage, browser }) => {
+    test.skip(true, 'old CMS board, removed by ticket 34')
     await openNavigazione(ownerPage, frame.size)
     await ownerPage
-      .locator('.astryx-layout-content')
+      .locator('main')
       .first()
       .evaluate((content, top) => {
         content.scrollTop = top
@@ -359,7 +357,7 @@ test('a page name and "Aggiungi" open their dialogs from the keyboard', async ({
 function findBrokenWords(page: Page) {
   return page.evaluate(() => {
     const broken: string[] = []
-    const content = document.querySelector('.astryx-layout-content')
+    const content = document.querySelector('main')
     if (!content) {
       return ['no content']
     }

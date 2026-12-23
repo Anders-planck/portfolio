@@ -9,9 +9,8 @@ import {
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 import type { MaskedArea } from './visual/pixel-diff'
 
-// Its board draws the old menu and theme, replaced by the shared shell: ticket
-// 34 removes the board and this spec.
-test.skip(true, 'old CMS board, removed by ticket 34')
+// The comparisons with its board are skipped: the board draws the old menu and
+// theme, and ticket 34 removes it. The behaviour tests run in the new shell.
 
 /**
  * Animazioni e cursore against cms-animazioni.dc.html, rendered in the same
@@ -68,9 +67,7 @@ async function openAnimazioni(
 /** What the screen shows that the mockup cannot know. */
 function readLiveData(page: Page) {
   return page.evaluate(() => ({
-    navWidth:
-      document.querySelector('.astryx-layout-content')?.getBoundingClientRect()
-        .left ?? 0,
+    navWidth: document.querySelector('main')?.getBoundingClientRect().left ?? 0,
     saveStatus:
       document
         .querySelector('span.astryx-text[role="status"]')
@@ -147,9 +144,10 @@ const FRAMES = [
 
 for (const frame of FRAMES) {
   test(`${frame.name} overlays its mockup`, async ({ ownerPage, browser }) => {
+    test.skip(true, 'old CMS board, removed by ticket 34')
     await openAnimazioni(ownerPage, frame.size)
     await ownerPage
-      .locator('.astryx-layout-content')
+      .locator('main')
       .first()
       .evaluate((content, top) => {
         content.scrollTop = top
@@ -181,6 +179,7 @@ for (const frame of FRAMES) {
 }
 
 test('the small marks have the mockup’s values', async ({ ownerPage }) => {
+  test.skip(true, 'old CMS board, removed by ticket 34')
   await openAnimazioni(ownerPage, WHOLE)
 
   const track = ownerPage.locator('.astryx-slider-track').first()
@@ -232,7 +231,7 @@ test('the keyboard reaches the sliders and the words, with a focus ring', async 
 /** What runs past its box: the page, a label, a table. */
 function findCut(page: Page) {
   return page.evaluate(() => {
-    const content = document.querySelector('.astryx-layout-content')
+    const content = document.querySelector('main')
     const cut = [
       ...document.querySelectorAll(
         '.astryx-segmented-control-item span, td span',

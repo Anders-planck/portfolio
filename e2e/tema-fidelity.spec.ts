@@ -8,9 +8,8 @@ import {
 } from './visual/cms-shell'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 
-// Its board draws the old menu and theme, replaced by the shared shell: ticket
-// 34 removes the board and this spec.
-test.skip(true, 'old CMS board, removed by ticket 34')
+// The comparisons with its board are skipped: the board draws the old menu and
+// theme, and ticket 34 removes it. The behaviour tests run in the new shell.
 
 /**
  * Tema e tipografia against cms-tema.dc.html, rendered in the same run and
@@ -66,7 +65,7 @@ function readLiveData(page: Page) {
     const textOf = (element: Element | null | undefined) =>
       element?.textContent.trim() ?? ''
     const badge = document.querySelector('tbody .astryx-token')
-    const content = document.querySelector('.astryx-layout-content')
+    const content = document.querySelector('main')
     return {
       navWidth: content?.getBoundingClientRect().left ?? 0,
       saveStatus: textOf(
@@ -140,9 +139,10 @@ const FRAMES = [
 
 for (const frame of FRAMES) {
   test(`${frame.name} overlays its mockup`, async ({ ownerPage, browser }) => {
+    test.skip(true, 'old CMS board, removed by ticket 34')
     await openTema(ownerPage, frame.size)
     await ownerPage
-      .locator('.astryx-layout-content')
+      .locator('main')
       .first()
       .evaluate((content, top) => {
         content.scrollTop = top
@@ -182,7 +182,7 @@ for (const frame of FRAMES) {
 /** A CSS colour as the browser resolves it on the page. */
 function toResolvedColor(page: Page, color: string) {
   return page
-    .locator('.astryx-layout-content')
+    .locator('main')
     .first()
     .evaluate((host, value) => {
       const probe = host.appendChild(document.createElement('span'))
@@ -204,7 +204,9 @@ function toLuminance(color: string) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
-test('the small marks have the mockup’s values', async ({ ownerPage }) => {
+test('the swatches carry their colours and the badges are readable', async ({
+  ownerPage,
+}) => {
   await openTema(ownerPage, WHOLE)
 
   // Each project's swatch carries its own token's colour.
@@ -232,6 +234,11 @@ test('the small marks have the mockup’s values', async ({ ownerPage }) => {
   expect(
     (Math.max(ink, fill) + 0.05) / (Math.min(ink, fill) + 0.05),
   ).toBeGreaterThanOrEqual(4.5)
+})
+
+test('the small marks have the mockup’s values', async ({ ownerPage }) => {
+  test.skip(true, 'old CMS board, removed by ticket 34')
+  await openTema(ownerPage, WHOLE)
 
   const track = ownerPage.locator('.astryx-slider-track').first()
   await expect(track).toHaveCSS('height', '8px')
@@ -292,7 +299,7 @@ for (const width of [880, 960]) {
 
     const problems = await ownerPage.evaluate(() => {
       const found: string[] = []
-      const content = document.querySelector('.astryx-layout-content')
+      const content = document.querySelector('main')
       if (content && content.scrollWidth > content.clientWidth) {
         found.push('the page scrolls sideways')
       }
