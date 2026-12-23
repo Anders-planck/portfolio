@@ -4,17 +4,13 @@ import { Text } from '@astryxdesign/core/Text'
 
 import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import type { ProjectRow } from '../../entities/project/project-draft'
+import { toRowStatus } from '../../entities/project/to-row-status'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsStatus } from '../../shared/ui/cms/cms-status'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
-import {
-  toRowChecks,
-  toRowProof,
-  toRowStatus,
-  toRowTitle,
-} from './project-row-facts'
+import { toRowChecks, toRowProof, toRowTitle } from './project-row-facts'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 

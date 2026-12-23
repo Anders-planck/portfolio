@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { toRowChecks, toRowPeriod, toRowStatus } from './project-row-facts'
+import { toRowStatus } from '../../entities/project/to-row-status'
+import { toRowChecks, toRowPeriod } from './project-row-facts'
 
 test('what is not live comes before hidden and reserved', () => {
   const row = { visibility: 'public', isHidden: true } as const
