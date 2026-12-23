@@ -5,10 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import type { Id } from '../../../convex/_generated/dataModel'
 import { RefusalBoundary } from '../../shared/convex/refusal-boundary.fixture'
-import {
-  MediaUploadField,
-  type MediaUploadFieldProps,
-} from './media-upload-field'
+import { type MediaUploadProps, useMediaUploadParts } from './media-upload'
 
 const MEDIA_ID = 'media-one' as Id<'media'>
 
@@ -24,24 +21,33 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-type Commands = Pick<
-  MediaUploadFieldProps,
-  'onCreateUploadUrl' | 'onCompleteUpload'
->
+type Commands = Pick<MediaUploadProps, 'onCreateUploadUrl' | 'onCompleteUpload'>
 
 const READY_URL: Commands['onCreateUploadUrl'] = () =>
   Promise.resolve({ kind: 'ready', uploadUrl: 'https://r2/put' })
 const RECORDED: Commands['onCompleteUpload'] = () =>
   Promise.resolve({ kind: 'recorded', mediaId: MEDIA_ID })
 
-/** The field inside a boundary that shows a backend refusal it catches. */
+/** The three parts of an upload, as a screen places them. */
+function Upload(props: MediaUploadProps) {
+  const { button, status, dropZone } = useMediaUploadParts(props)
+  return (
+    <>
+      {button}
+      {status}
+      {dropZone}
+    </>
+  )
+}
+
+/** The parts inside a boundary that shows a backend refusal it catches. */
 function renderField({
   onCreateUploadUrl = READY_URL,
   onCompleteUpload = RECORDED,
 }: Partial<Commands> = {}) {
   render(
     <RefusalBoundary>
-      <MediaUploadField
+      <Upload
         isDisabled={false}
         acceptedMimes={['image/png', 'application/pdf']}
         maxBytes={10 * 1024 * 1024}
@@ -144,4 +150,38 @@ test('a backend refusal goes to the error boundary, not to a retry', async () =>
 
   expect(await screen.findByText('refused: signed-out')).toBeDefined()
   expect(screen.queryByText('Caricamento interrotto. Riprova.')).toBeNull()
+})
+
+function dropFiles(files: File[]) {
+  fireEvent.drop(screen.getByText('Trascina qui un’immagine o un PDF'), {
+    dataTransfer: { files },
+  })
+}
+
+const PDF = () => new File(['%PDF-1.7'], 'cv.pdf', { type: 'application/pdf' })
+
+test('a dropped file uploads as a picked one does, one at a time', async () => {
+  const onCreateUploadUrl = vi.fn(READY_URL)
+  renderField({ onCreateUploadUrl })
+
+  dropFiles([PDF(), PDF()])
+
+  expect(
+    await screen.findByText(
+      'cv.pdf caricato. Un file alla volta: carico solo il primo.',
+    ),
+  ).toBeDefined()
+  expect(onCreateUploadUrl).toHaveBeenCalledTimes(1)
+})
+
+test('the button opens the file picker, and the limits are read out', () => {
+  renderField()
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Carica un file' }))
+
+  expect(click).toHaveBeenCalled()
+  expect(
+    screen.getByText('PNG o PDF. Il caricamento parte subito.'),
+  ).toBeDefined()
 })

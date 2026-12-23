@@ -7,31 +7,53 @@ import {
   MEDIA_LIMITS,
   SCREENSHOT_ENTRY,
 } from '../../entities/media/media.fixture'
-import type { AltSaveOutcome } from '../../entities/media/media-library-query-options'
+import type {
+  AltSaveOutcome,
+  MediaEntry,
+} from '../../entities/media/media-library-query-options'
 import { RefusalBoundary } from '../../shared/convex/refusal-boundary.fixture'
-import { MediaAltDialog } from './media-alt-dialog'
+import { MediaPanel } from './media-panel'
+import { useAltDrafts } from './use-alt-drafts'
 
 afterEach(cleanup)
 
 const SAVED: AltSaveOutcome = { kind: 'saved', savedAt: 1 }
 
-function renderDialog(onSaveAlt: () => Promise<AltSaveOutcome>) {
+/** The panel on the drafts the page keeps for it. */
+function Panel({
+  entry = SCREENSHOT_ENTRY,
+  onSaveAlt,
+  onClose = vi.fn(),
+  isOpen = true,
+}: {
+  entry?: MediaEntry
+  onSaveAlt: (edit: { locale: string; alt: string }) => Promise<AltSaveOutcome>
+  onClose?: () => void
+  isOpen?: boolean
+}) {
+  const drafts = useAltDrafts(({ locale, alt }) => onSaveAlt({ locale, alt }))
+  return isOpen ? (
+    <MediaPanel
+      entry={entry}
+      maxAltLength={MEDIA_LIMITS.maxAltLength}
+      drafts={drafts}
+      onClose={onClose}
+    />
+  ) : null
+}
+
+function renderPanel(onSaveAlt: () => Promise<AltSaveOutcome>) {
   const onClose = vi.fn()
   render(
     <RefusalBoundary>
-      <MediaAltDialog
-        entry={SCREENSHOT_ENTRY}
-        maxAltLength={MEDIA_LIMITS.maxAltLength}
-        onSaveAlt={onSaveAlt}
-        onClose={onClose}
-      />
+      <Panel onSaveAlt={onSaveAlt} onClose={onClose} />
     </RefusalBoundary>,
   )
   return onClose
 }
 
 test('each locale opens with its saved alt', () => {
-  renderDialog(vi.fn())
+  renderPanel(vi.fn())
 
   expect(
     screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Alt · Italiano' })
@@ -45,7 +67,7 @@ test('each locale opens with its saved alt', () => {
 
 test('a changed alt saves when the field loses focus, and says so', async () => {
   const onSaveAlt = vi.fn(() => Promise.resolve(SAVED))
-  renderDialog(onSaveAlt)
+  renderPanel(onSaveAlt)
   const english = screen.getByRole('textbox', { name: 'Alt · English' })
 
   fireEvent.change(english, { target: { value: 'Bussola chat' } })
@@ -57,7 +79,7 @@ test('a changed alt saves when the field loses focus, and says so', async () => 
 
 test('leaving a field unchanged saves nothing', () => {
   const onSaveAlt = vi.fn(() => Promise.resolve(SAVED))
-  renderDialog(onSaveAlt)
+  renderPanel(onSaveAlt)
 
   fireEvent.blur(screen.getByRole('textbox', { name: 'Alt · Italiano' }))
 
@@ -65,7 +87,7 @@ test('leaving a field unchanged saves nothing', () => {
 })
 
 test('a failed save says so', async () => {
-  renderDialog(() => Promise.reject(new Error('offline')))
+  renderPanel(() => Promise.reject(new Error('offline')))
   const german = screen.getByRole('textbox', { name: 'Alt · Deutsch' })
 
   fireEvent.change(german, { target: { value: 'Chat' } })
@@ -75,7 +97,7 @@ test('a failed save says so', async () => {
 })
 
 test('the close button closes the dialog', () => {
-  const onClose = renderDialog(vi.fn())
+  const onClose = renderPanel(vi.fn())
 
   // Astryx's own label: English here, Italian under the CMS locale provider.
   fireEvent.click(screen.getByRole('button', { name: /^(close|chiudi)$/i }))
@@ -84,7 +106,7 @@ test('the close button closes the dialog', () => {
 })
 
 test('a backend refusal goes to the error boundary, not to "Non salvato"', async () => {
-  renderDialog(() => Promise.reject(new ConvexError({ kind: 'not-owner' })))
+  renderPanel(() => Promise.reject(new ConvexError({ kind: 'not-owner' })))
   const english = screen.getByRole('textbox', { name: 'Alt · English' })
 
   fireEvent.change(english, { target: { value: 'Chat' } })
@@ -96,7 +118,7 @@ test('a backend refusal goes to the error boundary, not to "Non salvato"', async
 })
 
 test('alt with a reserved term is refused and the field says why', async () => {
-  renderDialog(() =>
+  renderPanel(() =>
     Promise.resolve<AltSaveOutcome>({
       kind: 'refused',
       reason: 'reserved-term',
@@ -115,7 +137,7 @@ test('alt with a reserved term is refused and the field says why', async () => {
 })
 
 test('an empty alt is refused and the field says why', async () => {
-  renderDialog(() =>
+  renderPanel(() =>
     Promise.resolve<AltSaveOutcome>({ kind: 'refused', reason: 'empty' }),
   )
   const italian = screen.getByRole('textbox', { name: 'Alt · Italiano' })
@@ -141,12 +163,7 @@ test('an alt still to review can be marked as reviewed, which saves it as it is'
   const onSaveAlt = vi.fn(() => Promise.resolve(SAVED))
   render(
     <RefusalBoundary>
-      <MediaAltDialog
-        entry={TO_REVIEW_ENTRY}
-        maxAltLength={MEDIA_LIMITS.maxAltLength}
-        onSaveAlt={onSaveAlt}
-        onClose={vi.fn()}
-      />
+      <Panel entry={TO_REVIEW_ENTRY} onSaveAlt={onSaveAlt} />
     </RefusalBoundary>,
   )
 
@@ -162,7 +179,7 @@ test('an alt still to review can be marked as reviewed, which saves it as it is'
 })
 
 test('a reviewed alt has nothing to mark', () => {
-  renderDialog(vi.fn())
+  renderPanel(vi.fn())
 
   expect(
     screen.queryByRole('button', { name: /Segna come rivista/ }),
@@ -173,35 +190,67 @@ test('an alt written by the assistant replaces what the field shows, and is not 
   const onSaveAlt = vi.fn(() => Promise.resolve(SAVED))
   const { rerender } = render(
     <RefusalBoundary>
-      <MediaAltDialog
-        entry={SCREENSHOT_ENTRY}
-        maxAltLength={MEDIA_LIMITS.maxAltLength}
-        onSaveAlt={onSaveAlt}
-        onClose={vi.fn()}
-      />
+      <Panel onSaveAlt={onSaveAlt} />
     </RefusalBoundary>,
   )
+  const italian = screen.getByRole<HTMLTextAreaElement>('textbox', {
+    name: 'Alt · Italiano',
+  })
+  // Typed and not sent: the text written elsewhere wins over it.
+  fireEvent.change(italian, { target: { value: 'Vecchio testo' } })
 
   rerender(
     <RefusalBoundary>
-      <MediaAltDialog
+      <Panel
         entry={{
           ...SCREENSHOT_ENTRY,
           alts: [
             { locale: 'it', alt: 'Una chat aperta', reviewState: 'to-review' },
           ],
         }}
-        maxAltLength={MEDIA_LIMITS.maxAltLength}
         onSaveAlt={onSaveAlt}
-        onClose={vi.fn()}
       />
     </RefusalBoundary>,
   )
-  const italian = screen.getByRole<HTMLTextAreaElement>('textbox', {
-    name: 'Alt · Italiano',
-  })
   fireEvent.blur(italian)
 
   expect(italian.value).toBe('Una chat aperta')
   expect(onSaveAlt).not.toHaveBeenCalled()
+})
+
+test('a text still in its field is saved when the panel goes away', () => {
+  const onSaveAlt = vi.fn(() => Promise.resolve(SAVED))
+  const { rerender } = render(<Panel onSaveAlt={onSaveAlt} />)
+  fireEvent.change(screen.getByRole('textbox', { name: 'Alt · English' }), {
+    target: { value: 'Chat' },
+  })
+
+  rerender(<Panel onSaveAlt={onSaveAlt} isOpen={false} />)
+
+  expect(onSaveAlt).toHaveBeenCalledExactlyOnceWith({
+    locale: 'en',
+    alt: 'Chat',
+  })
+})
+
+test('a refused text is still there when the panel is opened again', async () => {
+  const onSaveAlt = vi.fn(() =>
+    Promise.resolve<AltSaveOutcome>({
+      kind: 'refused',
+      reason: 'reserved-term',
+    }),
+  )
+  const { rerender } = render(<Panel onSaveAlt={onSaveAlt} />)
+  const english = () =>
+    screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Alt · English' })
+  fireEvent.change(english(), { target: { value: 'Il logo' } })
+  fireEvent.blur(english())
+  await screen.findByText(/termine riservato/)
+
+  rerender(<Panel onSaveAlt={onSaveAlt} isOpen={false} />)
+  rerender(<Panel onSaveAlt={onSaveAlt} />)
+
+  expect(english().value).toBe('Il logo')
+  expect(screen.getByText(/termine riservato/)).toBeDefined()
+  expect(onSaveAlt).toHaveBeenCalledOnce()
 })

@@ -34,7 +34,7 @@ const e2eEnv = {
 }
 
 const SEED_CONTENT_SPECS =
-  /((lavori|note|nota)-(fidelity|details)|(tema|animazioni|mobile|cms-shell|cms-parts|cms-content|cms-projects|cms-progetto|cms-note)-fidelity)\.spec\.ts/
+  /((lavori|note|nota)-(fidelity|details)|(tema|animazioni|mobile|cms-shell|cms-parts|cms-content|cms-projects|cms-progetto|cms-note|cms-media)-fidelity)\.spec\.ts/
 
 /** Specs that need the mockups' figures recorded for the automated sources. */
 const PROJECT_MOCKUP_SPECS =

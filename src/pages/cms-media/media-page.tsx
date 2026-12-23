@@ -1,39 +1,36 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Layout, LayoutContent, VStack } from '@astryxdesign/core/Layout'
-import { Heading, Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
 import type {
-  AltSaveOutcome,
   MediaEntry,
   MediaLibrary,
 } from '../../entities/media/media-library-query-options'
 import {
-  MediaUploadField,
-  type MediaUploadFieldProps,
-} from '../../features/media-upload/media-upload-field'
+  type MediaUploadProps,
+  toLimitsCopy,
+  useMediaUploadParts,
+} from '../../features/media-upload/media-upload'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
-import type { Locale } from '../../shared/i18n/locale'
-import { MediaAltDialog, type MediaAltDialogProps } from './media-alt-dialog'
-import { MediaTable } from './media-table'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsEmpty } from '../../shared/ui/cms/cms-states'
+import type { RenderAssistant } from './media-alt-fields'
+import { MediaList } from './media-list'
+import { MediaPanel } from './media-panel'
+import { type SaveAlt, useAltDrafts } from './use-alt-drafts'
 
 export interface MediaPageProps {
   /** The AI assistant of an alt field; absent where there is none. */
-  renderAssistant?: MediaAltDialogProps['renderAssistant']
+  renderAssistant?: RenderAssistant
   library: MediaLibrary
-  onCreateUploadUrl: MediaUploadFieldProps['onCreateUploadUrl']
-  onCompleteUpload: MediaUploadFieldProps['onCompleteUpload']
-  onSaveAlt: (edit: {
-    mediaId: MediaEntry['mediaId']
-    locale: Locale
-    alt: string
-  }) => Promise<AltSaveOutcome>
+  onCreateUploadUrl: MediaUploadProps['onCreateUploadUrl']
+  onCompleteUpload: MediaUploadProps['onCompleteUpload']
+  onSaveAlt: SaveAlt
 }
 
 /**
- * CMS Media (mockup `cms-media`): upload, every media with where it is used
- * and how its alt text stands, and the alt editor of one image. It renders
- * data it is given; `cms-media-page.tsx` wires the Convex functions.
+ * CMS Media (boards `Media`, `TMedia`): upload, every media as a row with how
+ * its alt text stands, and the open one's panel. It renders data it is given;
+ * `cms-media-page.tsx` wires the Convex functions.
  */
 export function MediaPage({
   library,
@@ -42,57 +39,68 @@ export function MediaPage({
   onSaveAlt,
   renderAssistant,
 }: MediaPageProps) {
-  const [altMediaId, setAltMediaId] = useState<MediaEntry['mediaId'] | null>(
-    null,
-  )
-  // Read from the live library, so the dialog shows alt saved since it opened.
-  const altEntry =
-    library.media.find((entry) => entry.mediaId === altMediaId) ?? null
+  const [openId, setOpenId] = useState<MediaEntry['mediaId'] | null>(null)
+  // Read from the live library, so the panel shows alt saved since it opened.
+  const open = library.media.find((entry) => entry.mediaId === openId)
+  const drafts = useAltDrafts(onSaveAlt)
+  const { acceptedMimes, maxBytes, maxAltLength } = library.limits
+  const upload = useMediaUploadParts({
+    isDisabled: !library.isStorageConfigured,
+    acceptedMimes,
+    maxBytes,
+    onCreateUploadUrl,
+    onCompleteUpload,
+  })
 
   return (
-    <Layout
-      content={
-        <LayoutContent padding={6}>
-          <VStack gap={6}>
-            <VStack gap={1}>
-              <Heading level={1}>{CMS_MEDIA_MESSAGES.title}</Heading>
-              <Text color="secondary">{CMS_MEDIA_MESSAGES.intro}</Text>
-            </VStack>
-            {!library.isStorageConfigured && (
-              <Banner
-                status="warning"
-                title={CMS_MEDIA_MESSAGES.notConfiguredTitle}
-                description={CMS_MEDIA_MESSAGES.notConfiguredDescription}
-              />
-            )}
-            {library.isStorageConfigured && !library.hasImageVariants && (
-              <Banner status="info" title={CMS_MEDIA_MESSAGES.originalsOnly} />
-            )}
-            <MediaUploadField
-              isDisabled={!library.isStorageConfigured}
-              acceptedMimes={library.limits.acceptedMimes}
-              maxBytes={library.limits.maxBytes}
-              onCreateUploadUrl={onCreateUploadUrl}
-              onCompleteUpload={onCompleteUpload}
-            />
-            <MediaTable entries={library.media} onOpenAlt={setAltMediaId} />
-          </VStack>
-          <MediaAltDialog
-            entry={altEntry}
-            maxAltLength={library.limits.maxAltLength}
-            {...(renderAssistant === undefined ? {} : { renderAssistant })}
-            onSaveAlt={(edit) => {
-              if (altEntry === null) {
-                throw new Error('No image is open in the alt editor')
-              }
-              return onSaveAlt({ mediaId: altEntry.mediaId, ...edit })
-            }}
-            onClose={() => {
-              setAltMediaId(null)
-            }}
-          />
-        </LayoutContent>
-      }
-    />
+    <>
+      <CmsPageHeader
+        title={CMS_MEDIA_MESSAGES.title}
+        description={CMS_MEDIA_MESSAGES.intro(
+          toLimitsCopy(acceptedMimes, maxBytes).maxSize,
+        )}
+        actions={upload.button}
+      />
+      <StorageNotices library={library} />
+      {upload.status}
+      {library.media.length === 0 ? (
+        <CmsEmpty
+          title={CMS_MEDIA_MESSAGES.list.emptyTitle}
+          description={CMS_MEDIA_MESSAGES.list.emptyDescription}
+        />
+      ) : (
+        <MediaList
+          entries={library.media}
+          openId={openId}
+          onOpen={setOpenId}
+          hasUnsaved={drafts.hasUnsaved}
+        />
+      )}
+      {upload.dropZone}
+      {open !== undefined && (
+        <MediaPanel
+          entry={open}
+          maxAltLength={maxAltLength}
+          drafts={drafts}
+          renderAssistant={renderAssistant}
+          onClose={() => {
+            setOpenId(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function StorageNotices({ library }: { library: MediaLibrary }) {
+  if (!library.isStorageConfigured) {
+    return (
+      <CmsNotice tone="warn" lead={CMS_MEDIA_MESSAGES.notConfiguredTitle}>
+        {CMS_MEDIA_MESSAGES.notConfiguredDescription}
+      </CmsNotice>
+    )
+  }
+  return library.hasImageVariants ? null : (
+    <CmsNotice tone="info">{CMS_MEDIA_MESSAGES.originalsOnly}</CmsNotice>
   )
 }

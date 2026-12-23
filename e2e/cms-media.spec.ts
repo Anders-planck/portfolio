@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import { openNotePublication, openNoteSettings } from './cms-editor'
 import { test } from './cms-test'
@@ -50,11 +50,28 @@ async function uploadFile(
   page: Page,
   file: { name: string; mimeType: string; buffer: Buffer },
 ) {
-  // Through the picker, as the owner does: the field's visible area opens it.
+  // Through the picker, as the owner does: the header's button opens it.
   const fileChooser = page.waitForEvent('filechooser')
-  await page.getByText('Scegli un file').click()
+  await page.getByRole('button', { name: 'Carica un file' }).click()
   await (await fileChooser).setFiles(file)
   await expect(page.getByText(`${file.name} caricato.`)).toBeVisible()
+}
+
+function findRow(page: Page, fileName: string) {
+  return page
+    .getByRole('list', { name: 'Media caricati' })
+    .getByRole('listitem')
+    .filter({ hasText: fileName })
+}
+
+/** Opens a media's row; the panel carries the file's name. */
+async function openMedia(page: Page, fileName: string) {
+  await findRow(page, fileName).getByRole('button').click()
+  return page.getByRole('complementary', { name: fileName })
+}
+
+function readFileHref(panel: Locator) {
+  return panel.getByRole('link', { name: 'Apri il file' }).getAttribute('href')
 }
 
 test('the owner uploads an image without its EXIF and writes its alt', async ({
@@ -72,9 +89,8 @@ test('the owner uploads an image without its EXIF and writes its alt', async ({
     buffer: await createJpegWithExif(ownerPage),
   })
 
-  const href = await ownerPage
-    .getByRole('link', { name: fileName })
-    .getAttribute('href')
+  const panel = await openMedia(ownerPage, fileName)
+  const href = await readFileHref(panel)
   expect(href).not.toBeNull()
   const stored = await ownerPage.request.get(href ?? '')
   expect(stored.headers()['content-type']).toBe('image/jpeg')
@@ -82,25 +98,27 @@ test('the owner uploads an image without its EXIF and writes its alt', async ({
   expect(storedBytes.includes('Exif')).toBe(false)
   expect(storedBytes.includes('GPS-secret-place')).toBe(false)
 
-  const altButton = ownerPage.getByRole('button', {
-    name: `Testo alternativo di ${fileName}`,
-  })
-  await altButton.click()
-  const italianAlt = ownerPage.getByRole('textbox', { name: 'Alt · Italiano' })
+  const italianAlt = panel.getByRole('textbox', { name: 'Alt · Italiano' })
   await italianAlt.fill('Un rettangolo verde acqua')
   await italianAlt.blur()
-  await expect(
-    ownerPage.getByRole('dialog').getByText('Salvato', { exact: true }).first(),
-  ).toBeVisible()
+  await expect(panel.getByText('Salvato', { exact: true })).toBeVisible()
   // The status fades in; axe must not read its colours half way.
   await ownerPage.emulateMedia({ reducedMotion: 'reduce' })
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
-  await ownerPage.getByRole('button', { name: 'Chiudi' }).click()
-  // One way out, and focus goes back to what opened the dialog (UI-04).
-  await expect(altButton).toBeFocused()
-  await expect(ownerPage.getByText('manca: EN, FR, DE').first()).toBeVisible()
+  await panel.getByRole('button', { name: 'Chiudi' }).click()
+  // One way out, and focus goes back to the row that opened it (UI-04).
+  await expect(findRow(ownerPage, fileName).getByRole('button')).toBeFocused()
+  await expect(findRow(ownerPage, fileName)).toContainText('Manca: EN, FR, DE')
+
+  // Typed and left by Escape, without leaving the field: saved all the same.
+  const reopened = await openMedia(ownerPage, fileName)
+  await reopened
+    .getByRole('textbox', { name: 'Alt · English' })
+    .fill('A teal rectangle')
+  await ownerPage.keyboard.press('Escape')
+  await expect(findRow(ownerPage, fileName)).toContainText('Manca: FR, DE')
 })
 
 test('a CV uploaded in Media and chosen in Profilo is the site’s CV button', async ({
@@ -113,9 +131,7 @@ test('a CV uploaded in Media and chosen in Profilo is the site’s CV button', a
     mimeType: 'application/pdf',
     buffer: Buffer.from('%PDF-1.7\n%%EOF\n'),
   })
-  const cvHref = await ownerPage
-    .getByRole('link', { name: fileName })
-    .getAttribute('href')
+  const cvHref = await readFileHref(await openMedia(ownerPage, fileName))
 
   await ownerPage.goto('/cms/profilo')
   await ownerPage.getByRole('button', { name: /Contatti e link/ }).click()
@@ -142,9 +158,9 @@ test('a CV uploaded in Media and chosen in Profilo is the site’s CV button', a
   expect(cv.headers()['content-type']).toBe('application/pdf')
 
   await ownerPage.goto('/cms/media')
-  await expect(
-    ownerPage.getByText('Profilo · CV · pubblicato').first(),
-  ).toBeVisible()
+  await expect(findRow(ownerPage, fileName)).toContainText('Profilo · CV')
+  const panel = await openMedia(ownerPage, fileName)
+  await expect(panel.getByText('CV · pubblicato')).toBeVisible()
 })
 
 test('a note with a figure shows the image from Media with its alt and caption', async ({
@@ -158,23 +174,13 @@ test('a note with a figure shows the image from Media with its alt and caption',
     mimeType: 'image/jpeg',
     buffer: await createJpegWithExif(ownerPage),
   })
-  await ownerPage
-    .getByRole('button', { name: `Testo alternativo di ${fileName}` })
-    .click()
-  const italianAlt = ownerPage.getByRole('textbox', { name: 'Alt · Italiano' })
+  const panel = await openMedia(ownerPage, fileName)
+  const italianAlt = panel.getByRole('textbox', { name: 'Alt · Italiano' })
   await italianAlt.fill('Un rettangolo verde acqua')
   await italianAlt.blur()
-  await expect(
-    ownerPage.getByRole('dialog').getByText('Salvato', { exact: true }).first(),
-  ).toBeVisible()
-  await ownerPage.getByRole('button', { name: 'Chiudi' }).click()
-  const imageHref = await ownerPage
-    .getByRole('link', { name: fileName })
-    .getAttribute('href')
-  const directive = await ownerPage
-    .getByRole('row', { name: new RegExp(fileName) })
-    .getByText('::figure[didascalia]')
-    .textContent()
+  await expect(panel.getByText('Salvato', { exact: true })).toBeVisible()
+  const imageHref = await readFileHref(panel)
+  const directive = await panel.getByText('::figure[didascalia]').textContent()
 
   await ownerPage.goto('/cms/note')
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
