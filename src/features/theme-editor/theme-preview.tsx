@@ -67,8 +67,7 @@ export function ThemePreview({
         text: Object.fromEntries(
           Object.values(DISPLAY_STEPS).map((type) => [
             `type:${String(type)}`,
-            portfolioTheme.components?.heading?.[`type:${String(type)}`] ??
-              {},
+            portfolioTheme.components?.heading?.[`type:${String(type)}`] ?? {},
           ]),
         ),
       },

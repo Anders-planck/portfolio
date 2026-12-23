@@ -11,10 +11,7 @@ import {
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList } from '../../shared/ui/cms/cms-list'
-import {
-  useIsNarrowCms,
-  useIsPhoneCms,
-} from '../../shared/ui/cms/use-cms-viewport'
+import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 
 const COPY = CMS_THEME_MESSAGES
 
@@ -40,7 +37,6 @@ export function ProjectColorList({
   onOpen: (key: string) => void
 }) {
   const isPhone = useIsPhoneCms()
-  const lines = useIsNarrowCms() ? 0 : 1
   if (projects.length === 0) {
     return <Text type="body">{COPY.noProjects}</Text>
   }
@@ -66,7 +62,7 @@ export function ProjectColorList({
             </Center>
           }
           label={
-            <Text type="body" weight="semibold" maxLines={lines}>
+            <Text type="body" weight="semibold">
               {title === '' ? COPY.untitled : title}
             </Text>
           }

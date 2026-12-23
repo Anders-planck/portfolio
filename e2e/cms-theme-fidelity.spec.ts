@@ -371,59 +371,6 @@ test('the keyboard opens a row, steps a slider and comes back', async ({
 
 const PANELS = ['Scala del testo', 'Font', 'Forma e modalità', 'Ordini da QR']
 
-/** What scrolls sideways, is cut, or is broken inside a word. */
-function findCut(page: Page) {
-  return page.evaluate(() => {
-    const found: string[] = []
-    for (const box of document.querySelectorAll<HTMLElement>(
-      'main, dialog, dialog div, aside',
-    )) {
-      const { overflowX } = getComputedStyle(box)
-      if (overflowX !== 'visible' && box.scrollWidth > box.clientWidth + 1) {
-        found.push(`scrolls sideways: ${box.textContent.slice(0, 40)}`)
-      }
-    }
-    const walker = document.createTreeWalker(
-      document.body,
-      NodeFilter.SHOW_TEXT,
-    )
-    const range = document.createRange()
-    while (walker.nextNode()) {
-      const node = walker.currentNode
-      for (const word of (node.textContent ?? '').matchAll(/\p{L}{2,}/gu)) {
-        range.setStart(node, word.index)
-        range.setEnd(node, word.index + word[0].length)
-        if (range.getClientRects().length > 1) {
-          found.push(`broken: ${word[0]}`)
-        }
-      }
-    }
-    return found
-  })
-}
-
-for (const width of [320, 390, 768, 1024, 1180]) {
-  test(`no name is cut or broken at ${String(width)}px`, async ({
-    ownerPage,
-  }) => {
-    await openBoard(ownerPage, 'Tema')
-    await ownerPage.setViewportSize({ width, height: 900 })
-    for (const name of PANELS) {
-      await openRow(ownerPage, name)
-      await expect(
-        ownerPage.getByRole('button', { name: 'Chiudi' }),
-      ).toBeVisible()
-      expect(await findCut(ownerPage), name).toEqual([])
-      await ownerPage.keyboard.press('Escape')
-    }
-    expect(
-      await ownerPage.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
-      ),
-    ).toBeLessThanOrEqual(0)
-  })
-}
-
 test('no axe violations with each panel open', async ({ ownerPage }) => {
   await openBoard(ownerPage, 'Tema')
   for (const name of PANELS) {

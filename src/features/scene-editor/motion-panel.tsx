@@ -118,34 +118,41 @@ function MidChapter({
       <Text type="body" size="xsm" color="secondary">
         {COPY.midChapter(name)}
       </Text>
-      <Grid columns={4} gap={2} className="mt-0.5 w-full">
-        {faces.map((face) => (
-          <VStack
-            key={face.key}
-            justify="between"
-            className={`h-30 min-w-0 rounded-(--radius-inner) border border-(--color-text-primary)/12 p-2 ${toFaceToneClasses(face.project)}`}
-          >
-            <Text
-              type="body"
-              weight="semibold"
-              color="inherit"
-              style={{ fontSize: FACE_NUMBER_PX }}
+      {/* Two by two where four would leave no room for a word. */}
+      <VStack className="@container w-full">
+        <Grid
+          columns={2}
+          gap={2}
+          className="mt-0.5 w-full @[18rem]:grid-cols-4"
+        >
+          {faces.map((face) => (
+            <VStack
+              key={face.key}
+              justify="between"
+              className={`h-30 min-w-0 rounded-(--radius-inner) border border-(--color-text-primary)/12 p-2 ${toFaceToneClasses(face.project)}`}
             >
-              {face.number}
-            </Text>
-            <Text
-              type="body"
-              weight="semibold"
-              color="inherit"
-              style={{ fontSize: FACE_NUMBER_PX }}
-              maxLines={1}
-            >
-              {/* The first word, as the boards cut it; the rows say all. */}
-              {face.label.split(' ')[0]}
-            </Text>
-          </VStack>
-        ))}
-      </Grid>
+              <Text
+                type="body"
+                weight="semibold"
+                color="inherit"
+                style={{ fontSize: FACE_NUMBER_PX }}
+              >
+                {face.number}
+              </Text>
+              <Text
+                type="body"
+                weight="semibold"
+                color="inherit"
+                style={{ fontSize: FACE_NUMBER_PX }}
+                maxLines={1}
+              >
+                {/* The first word, as the boards cut it; the rows say all. */}
+                {face.label.split(' ')[0]}
+              </Text>
+            </VStack>
+          ))}
+        </Grid>
+      </VStack>
     </CmsBox>
   )
 }
@@ -178,7 +185,7 @@ export function MotionPanel({
         label={COPY.previewChapter}
         value={motion.chapterKey}
         size="sm"
-        className="w-full *:flex-auto max-sm:*:px-1"
+        className="h-auto w-full flex-wrap *:flex-auto max-sm:*:px-1"
         onChange={onChapterOpen}
       >
         {chapters.map((chapter) => (

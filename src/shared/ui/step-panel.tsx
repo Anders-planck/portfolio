@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/HStack'
 import type { ReactNode } from 'react'
 
 import { CmsIcon } from './cms/cms-icon'
@@ -41,10 +42,11 @@ export function StepPanel({
       description={description}
       onClose={onClose}
       footer={
-        <>
+        // Two lines where the two names do not fit on one, never a cut one.
+        <HStack gap={2} wrap="wrap" className="w-full">
           {previous !== undefined && (
             <Button
-              className="h-11"
+              className="h-11 min-w-fit"
               {...(hasPreviousIcon && { icon: <CmsIcon name="previous" /> })}
               label={previous.name}
               onClick={previous.open}
@@ -54,14 +56,14 @@ export function StepPanel({
             <Button
               size="lg"
               variant="primary"
-              className="flex-1"
+              className="min-w-fit flex-1"
               endContent={<CmsIcon name="chevron" />}
               label={next.name}
               onClick={next.open}
             />
           )}
           {last}
-        </>
+        </HStack>
       }
     >
       {children}

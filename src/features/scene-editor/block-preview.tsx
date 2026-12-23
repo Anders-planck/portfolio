@@ -120,7 +120,7 @@ export function BlockPreview({
   return (
     <VStack
       gap={3}
-      className="bg-muted cms-split:order-none order-first self-stretch rounded-lg p-4"
+      className="bg-muted @xl:order-none order-first self-stretch rounded-lg p-4"
     >
       <Heading level={3} accessibilityLevel={2}>
         {COPY.preview}
@@ -149,7 +149,7 @@ export function BlockPreview({
         value={chapterKey}
         size="sm"
         // The boards' `.tight`: across the box, each as wide as its word.
-        className="w-full *:flex-auto"
+        className="h-auto w-full flex-wrap *:flex-auto"
         onChange={onChapterChange}
       >
         {chapters.map((chapter) => (

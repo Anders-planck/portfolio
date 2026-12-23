@@ -48,7 +48,8 @@ export function ChapterStrip({
             }}
             // The figure is data: the block is as wide as its share.
             style={{ flexGrow: share }}
-            className={`h-auto min-h-12 min-w-11 basis-0 justify-start rounded-sm border border-(--color-text-primary)/8 px-2 py-1.25 text-left ${toChapterToneClasses(chapterIndex)}`}
+            // Never narrower than its name: the bar wraps instead.
+            className={`h-auto min-h-12 ${isPhone ? 'min-w-11' : 'min-w-fit'} basis-0 justify-start rounded-sm border border-(--color-text-primary)/8 px-2 py-1.25 text-left ${toChapterToneClasses(chapterIndex)}`}
           >
             {/* One block of two lines at the boards' line height. */}
             <Text
