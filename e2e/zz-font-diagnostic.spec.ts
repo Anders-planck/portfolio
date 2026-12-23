@@ -27,7 +27,7 @@ async function load(page: Page, width: number, height: number, v: { block?: bool
 }
 
 test('diagnose /percorso shifts', async ({ page }) => {
-  test.setTimeout(240_000)
+  test.setTimeout(600_000)
   await page.addInitScript(() => {
     const w = window as any
     w.log = []
@@ -38,17 +38,6 @@ test('diagnose /percorso shifts', async ({ page }) => {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) w.log.push({ t: Math.round(e.startTime), paint: e.name }) }).observe({ type: 'paint', buffered: true })
   })
   const total = (log: any[]) => log.reduce((a, e) => a + (e.v ?? 0), 0).toFixed(4)
-  for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900]] as const) {
-    const natural = await load(page, width, height, {})
-    const used = [...new Set(natural.fonts.map((u) => new URL(u).pathname))]
-    console.log(`DIAG ${width} natural ${total(natural.log)} fonts=${used.join(' ')}`)
-    for (const e of natural.log) console.log(`DIAG    ${JSON.stringify(e)}`)
-    for (const [name, v] of [['blocked', { block: true }], ['preloaded', { preload: used }], ['natural again', {}], ['slow', { slow: 1000 }], ['slow preloaded', { slow: 1000, preload: used }]] as const) {
-      const runs: string[] = []
-      for (let i = 0; i < 3; i += 1) runs.push(total((await load(page, width, height, v as any)).log))
-      console.log(`DIAG ${width} ${name} ${runs.join(' ')}`)
-    }
-  }
   // A fallback with Figtree's widths, computed from the fonts this machine has.
   await load(page, 1280, 720, {})
   const measured = await page.evaluate(async () => {
@@ -83,16 +72,5 @@ test('diagnose /percorso shifts', async ({ page }) => {
       }
       console.log(`DIAG fix ${path} ${width} ${row.join(' ')}`)
     }
-  }
-  // What draws the text before the web font: the platform's own fallbacks.
-  await load(page, 1280, 720, { block: true })
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('DOM.enable')
-  await cdp.send('CSS.enable')
-  const { root } = await cdp.send('DOM.getDocument', { depth: -1 })
-  for (const selector of ['h1 span span', 'section p', 'dl dt']) {
-    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector })
-    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
-    console.log(`DIAG fallback ${selector} ${JSON.stringify(fonts)}`)
   }
 })
