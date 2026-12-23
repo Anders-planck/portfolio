@@ -101,6 +101,8 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
   const [removal, setRemoval] = useState<'asking' | 'leaving' | null>(null)
   const openedFrom = useRef<Element | null>(null)
   const removeButton = useRef<HTMLButtonElement>(null)
+  // Where the focus goes once the open row is gone: a neighbour of it.
+  const afterRemoval = useRef<HTMLElement | null>(null)
   const kinds = toKindsOfRows(rows, PROJECT_KINDS)
   // A kind whose last project went away while open counts as all.
   const activeFilter =
@@ -171,8 +173,11 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
             removeButton.current?.focus()
           }}
           onRemoved={() => {
-            setRemoval(null)
-            setOpenKey(null)
+            flushSync(() => {
+              setRemoval(null)
+              setOpenKey(null)
+            })
+            afterRemoval.current?.focus()
           }}
         />
       )}
@@ -189,6 +194,13 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
             setOpenKey(null)
           }}
           onRemove={() => {
+            const item = openedFrom.current?.closest('li')
+            const neighbour =
+              item?.nextElementSibling ?? item?.previousElementSibling
+            // With no other row the page's content takes it, never `body`.
+            afterRemoval.current =
+              neighbour?.querySelector('button') ??
+              document.querySelector('main')
             setRemoval('asking')
           }}
         />

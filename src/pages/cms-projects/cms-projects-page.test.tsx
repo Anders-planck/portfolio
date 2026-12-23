@@ -102,3 +102,21 @@ test('reaching the limit says so', async () => {
     await screen.findByText('Hai raggiunto il numero massimo di progetti.'),
   ).toBeDefined()
 })
+
+test('after a delete the focus goes to the next row, not to the page', async () => {
+  mutation.mockResolvedValue({ kind: 'removed' })
+  renderList(PROJECT_ROWS)
+  const row = await screen.findByRole('button', { name: /SDK e-receipts/ })
+  const next = screen.getByRole('button', { name: /Gestionale/ })
+  row.focus()
+  fireEvent.click(row)
+  fireEvent.click(screen.getByRole('button', { name: /^Elimina / }))
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Elimina il progetto' }),
+  )
+
+  await waitFor(() => {
+    expect(document.activeElement).toBe(next)
+  })
+})
