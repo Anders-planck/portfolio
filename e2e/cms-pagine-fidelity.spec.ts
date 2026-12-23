@@ -8,11 +8,14 @@ import { test } from './cms-test'
 import {
   BOARD_PAGE_DRAFT,
   BOARD_PROFILE_DRAFT,
+  expectSameSelects,
   expectSameSlider,
   expectThumbAtShare,
+  readSelectBoxes,
   readSliderDrawing,
   type SliderDrawing,
   stubSiteBoard,
+  toBox,
   toSliderShare,
   toSliderStrip,
   writeTouchFields,
@@ -94,17 +97,18 @@ test('TPagineD', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'TPagineD')
   await openChapter(ownerPage, 'Lavori')
   await waitForStillness(ownerPage)
-  const control = await ownerPage
-    .locator('.astryx-slider-control')
-    .boundingBox()
+  const control = await toBox(ownerPage.locator('.astryx-slider-control'))
   // The field's box: the control is 2px wider on each side and 44px high.
   const strip = toSliderStrip({
-    x: (control?.x ?? 0) + 2,
-    y: (control?.y ?? 0) + 10,
-    width: (control?.width ?? 0) - 4,
+    x: control.x + 2,
+    y: control.y + 10,
+    width: control.width - 4,
   })
+  const thumb = await toBox(ownerPage.getByRole('slider'))
   const live = await readSliderDrawing(ownerPage, strip)
   let drawn: SliderDrawing | undefined
+  const selects = await readSelectBoxes(ownerPage)
+  let drawnSelects: typeof selects = []
 
   await expectToOverlayCmsBoard({
     page: ownerPage,
@@ -118,6 +122,7 @@ test('TPagineD', async ({ ownerPage, browser }) => {
         mockup,
         toSliderStrip(box ?? { x: 0, y: 0, width: 0 }),
       )
+      drawnSelects = await readSelectBoxes(mockup)
     },
     // Only the slider's track and thumb, on the phone board alone: Chromium
     // paints a native range on whole pixels, the theme's slider sits where
@@ -128,12 +133,17 @@ test('TPagineD', async ({ ownerPage, browser }) => {
     ],
   })
 
+  expectSameSelects(selects, drawnSelects)
   expectSameSlider(live, drawn)
   // Lavori's weight in the draft, between the server's own limits.
   const share = toSliderShare(LAVORI_SHARE, SCROLL_SHARE_LIMITS)
   expectThumbAtShare(
     live,
-    { x: (control?.x ?? 0) + 2, width: (control?.width ?? 0) - 4 },
+    {
+      x: control.x + 2,
+      width: control.width - 4,
+      thumb: thumb.x + thumb.width / 2,
+    },
     share,
   )
 })

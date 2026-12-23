@@ -10,6 +10,7 @@ import {
   expectSliders,
   readDrawnSliders,
   readLiveSliders,
+  type RoundedApart,
   stubSiteBoard,
   toSliderMasks,
   toSliderShare,
@@ -39,6 +40,16 @@ const PANEL_SHARES = {
     toSliderShare(motion.cardTilt.yawDeg, limits.cardTiltYawDeg),
   ],
   Accessibilità: [],
+}
+
+/**
+ * The one slider allowed 1px between the paints, by its place among the frame's:
+ * Magnetico's `Inclinazione · Y`, the 6th, in a column starting at x 1216.5.
+ */
+const ROUNDED_APART: Partial<Record<string, Record<number, RoundedApart>>> = {
+  'Animazioni-magnetico': {
+    5: { laidOut: 1322.37, page: 1323, board: 1322 },
+  },
 }
 
 const TEMPO_SHARE = toSliderShare(motion.tempo, limits.tempo)
@@ -135,7 +146,7 @@ for (const [board, label, state, row] of [
         masks,
       })
     }
-    expectSliders(live, drawn, shares)
+    expectSliders(live, drawn, shares, ROUNDED_APART[label])
   })
 }
 

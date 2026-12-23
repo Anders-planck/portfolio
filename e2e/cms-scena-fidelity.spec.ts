@@ -9,10 +9,12 @@ import {
   BOARD_PAGE_DRAFT,
   BOARD_SCENE_DRAFT,
   BOARD_SCENE_PROJECTS,
+  expectSameSelects,
   expectSheetScreenToOverlay,
   expectSliders,
   readDrawnSliders,
   readLiveSliders,
+  readSelectBoxes,
   relayoutSelects,
   stubSiteBoard,
   toSliderMasks,
@@ -79,6 +81,8 @@ for (const [label, row, state] of [
     const hasSliders = label === 'ScenaMovimento'
     const live = hasSliders ? await readLiveSliders(ownerPage) : undefined
     let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
+    const selects = await readSelectBoxes(ownerPage)
+    let drawnSelects: typeof selects = []
 
     await expectToOverlayCmsBoard({
       page: ownerPage,
@@ -92,9 +96,14 @@ for (const [label, row, state] of [
           await writeSliderShares(mockup, toDisciplineShares())
           drawn = await readDrawnSliders(mockup)
         }
+        drawnSelects = await readSelectBoxes(mockup)
       },
       masks: toSliderMasks(live?.boxes),
     })
+    // Only the face's and the measures' panels hold selects.
+    if (selects.length > 0) {
+      expectSameSelects(selects, drawnSelects)
+    }
     if (live !== undefined) {
       expectSliders(live, drawn, toDisciplineShares())
     }
@@ -136,6 +145,8 @@ for (const [board, row] of [
     const live =
       board === 'TScenaMovimento' ? await readLiveSliders(ownerPage) : undefined
     let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
+    const selects = await readSelectBoxes(ownerPage)
+    let drawnSelects: typeof selects = []
 
     await expectSheetScreenToOverlay(
       { page: ownerPage, browser },
@@ -148,9 +159,14 @@ for (const [board, row] of [
           await writeSliderShares(mockup, toDisciplineShares())
           drawn = await readDrawnSliders(mockup)
         }
+        drawnSelects = await readSelectBoxes(mockup)
       },
       toSliderMasks(live?.boxes),
     )
+    // Only the face's and the measures' panels hold selects.
+    if (selects.length > 0) {
+      expectSameSelects(selects, drawnSelects)
+    }
     if (live !== undefined) {
       expectSliders(live, drawn, toDisciplineShares())
     }

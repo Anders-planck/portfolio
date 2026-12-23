@@ -1,6 +1,7 @@
 import { type Browser, expect, type Locator, type Page } from '@playwright/test'
 
 import { waitForStillness } from './stillness.fixture'
+import { cutSelectArrows } from './visual/cms-board'
 import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
 import { expectFramesToOverlay } from './visual/page-fidelity'
 import { PHONE } from './visual/phone-board'
@@ -320,24 +321,51 @@ export async function writeSliderShares(
   }, shares)
 }
 
+/**
+ * One slider allowed exactly 1px between the two paints, by name, with its
+ * three numbers: where the thumb is laid out, and where the page and the board
+ * paint it, the browser having rounded them to opposite sides.
+ */
+export interface RoundedApart {
+  laidOut: number
+  page: number
+  board: number
+}
+
 /** Page against board: under 1px apart, the same three colours. */
 export function expectSameSlider(
   live: SliderDrawing,
   drawn: SliderDrawing | undefined,
+  roundedApart?: RoundedApart,
 ) {
   const parts = [
     'trackLeft',
     'trackRight',
     'trackHeight',
     'thumbHeight',
-    'thumbCenter',
   ] as const
   for (const part of parts) {
     expect(Math.abs(live[part] - (drawn?.[part] ?? 0)), part).toBeLessThan(1)
   }
+  const apart = Math.abs(live.thumbCenter - (drawn?.thumbCenter ?? 0))
+  if (roundedApart === undefined) {
+    expect(apart, 'thumbCenter').toBeLessThan(1)
+  } else {
+    expect(apart, 'thumbCenter').toBe(
+      Math.abs(roundedApart.page - roundedApart.board),
+    )
+  }
   for (const part of ['fillColor', 'trackColor', 'thumbColor'] as const) {
     expect(live[part], part).toEqual(drawn?.[part])
   }
+}
+
+export async function toBox(element: Locator) {
+  const box = await element.boundingBox()
+  if (box === null) {
+    throw new Error('not on screen')
+  }
+  return box
 }
 
 /** The field's box of each live slider, in the 24px the boards draw it in. */
@@ -347,31 +375,44 @@ export async function readSliderBoxes(
 ) {
   const boxes = []
   for (const control of await controls.all()) {
-    const box = await control.boundingBox()
+    const field = await toBox(control)
+    const thumb = await toBox(control.getByRole('slider'))
     // The control is 2px wider on each side, and 44px high under a finger.
     boxes.push({
-      x: (box?.x ?? 0) + 2,
-      y: (box?.y ?? 0) + ((box?.height ?? 0) - 24) / 2,
-      width: (box?.width ?? 0) - 4,
+      thumb: thumb.x + thumb.width / 2,
+      x: field.x + 2,
+      y: field.y + (field.height - 24) / 2,
+      width: field.width - 4,
     })
   }
   return boxes
 }
 
+/** Where a strip's thumb is painted, on the page it was pictured from. */
+export function toPaintedCenter(
+  { thumbCenter }: SliderDrawing,
+  box: { x: number },
+) {
+  // The centre of the pixels painted, not the index of the middle one.
+  return Math.round(box.x) + thumbCenter + 0.5
+}
+
 /**
- * Whatever the board draws: the thumb's centre is 8px in from the start of the
- * track, plus its share of what is left, within half a pixel.
+ * Whatever the board draws: the visible thumb is laid out 8px in from the
+ * start of the track plus its share of what is left, within half a pixel, and
+ * painted under 1px from there.
  */
 export function expectThumbAtShare(
-  { thumbCenter }: SliderDrawing,
-  box: { x: number; width: number },
+  drawing: SliderDrawing,
+  box: { x: number; width: number; thumb: number },
   share: number,
 ) {
-  const expected = box.x - Math.round(box.x) + 8 + share * (box.width - 16)
-  // The centre of the pixels painted, not the index of the middle one.
-  expect(Math.abs(thumbCenter + 0.5 - expected), 'thumb').toBeLessThanOrEqual(
-    0.5,
-  )
+  const expected = box.x + 8 + share * (box.width - 16)
+  expect(Math.abs(box.thumb - expected), 'laid out').toBeLessThanOrEqual(0.5)
+  expect(
+    Math.abs(toPaintedCenter(drawing, box) - box.thumb),
+    'painted',
+  ).toBeLessThan(1)
 }
 
 /**
@@ -427,12 +468,27 @@ export function expectSliders(
   live: Awaited<ReturnType<typeof readLiveSliders>>,
   drawn: Awaited<ReturnType<typeof readDrawnSliders>>,
   shares: number[],
+  roundedApart: Readonly<Record<number, RoundedApart>> = {},
 ) {
   expect(live.drawings).toHaveLength(shares.length)
   for (const [index, drawing] of live.drawings.entries()) {
-    expectSameSlider(drawing, drawn[index])
-    const box = live.boxes[index]
-    expectThumbAtShare(drawing, box ?? { x: 0, width: 0 }, shares[index] ?? 0)
+    const box = live.boxes[index] ?? { x: 0, width: 0, thumb: 0 }
+    const board = drawn[index]
+    const apart = roundedApart[index]
+    expectSameSlider(drawing, board, apart)
+    expectThumbAtShare(drawing, box, shares[index] ?? 0)
+    // The board's native range is held to the same place.
+    if (board !== undefined) {
+      const painted = toPaintedCenter(board, box)
+      expect(Math.abs(painted - box.thumb), 'board painted').toBeLessThan(1)
+      if (apart !== undefined) {
+        expect([
+          Number(box.thumb.toFixed(2)),
+          toPaintedCenter(drawing, box),
+          painted,
+        ]).toEqual([apart.laidOut, apart.page, apart.board])
+      }
+    }
   }
 }
 
@@ -510,6 +566,7 @@ export async function expectSheetScreenToOverlay(
   masks: MaskedArea[],
 ) {
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await cutSelectArrows(page)
   await page.evaluate(() => {
     window.scrollTo(0, 0)
   })
@@ -523,6 +580,7 @@ export async function expectSheetScreenToOverlay(
   const shootMockup = async () => {
     const mockup = await context.newPage()
     await openMockupFrame(mockup, `cms/${board}`, 0, {})
+    await cutSelectArrows(mockup)
     await prepare(mockup)
     return mockup.screenshot()
   }
@@ -534,4 +592,37 @@ export async function expectSheetScreenToOverlay(
     shootMockup,
     masks,
   })
+}
+
+/** The box of each select on screen, in the order it lists them. */
+export async function readSelectBoxes(page: Page) {
+  const boxes = []
+  for (const select of await page.locator('select, .astryx-selector').all()) {
+    const box = await select.boundingBox()
+    if (box !== null) {
+      boxes.push(box)
+    }
+  }
+  return boxes
+}
+
+/**
+ * On Linux the pictures lose the selects' right end (`cutSelectArrows`): their
+ * boxes are compared by number, so only the native drawing goes unseen.
+ */
+export function expectSameSelects(
+  live: Awaited<ReturnType<typeof readSelectBoxes>>,
+  drawn: Awaited<ReturnType<typeof readSelectBoxes>>,
+) {
+  // Printed until a Linux run has shown them.
+  // eslint-disable-next-line no-console
+  console.log('SELECTS', JSON.stringify({ live, drawn }))
+  expect(live.length).toBeGreaterThan(0)
+  expect(live).toHaveLength(drawn.length)
+  for (const [index, box] of live.entries()) {
+    for (const side of ['x', 'y', 'width', 'height'] as const) {
+      const apart = Math.abs(box[side] - (drawn[index]?.[side] ?? 0))
+      expect(apart, `select ${String(index)} ${side}`).toBeLessThanOrEqual(1)
+    }
+  }
 }
