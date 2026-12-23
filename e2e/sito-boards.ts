@@ -614,9 +614,6 @@ export function expectSameSelects(
   live: Awaited<ReturnType<typeof readSelectBoxes>>,
   drawn: Awaited<ReturnType<typeof readSelectBoxes>>,
 ) {
-  // Printed until a Linux run has shown them.
-  // eslint-disable-next-line no-console
-  console.log('SELECTS', JSON.stringify({ live, drawn }))
   expect(live.length).toBeGreaterThan(0)
   expect(live).toHaveLength(drawn.length)
   for (const [index, box] of live.entries()) {
