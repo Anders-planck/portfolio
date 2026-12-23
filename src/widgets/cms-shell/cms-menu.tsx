@@ -8,6 +8,7 @@ import { type ReactNode, useId } from 'react'
 import { SignOutButton } from '../../features/owner-auth/sign-out-button'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
+import { toInitials } from '../../shared/text/to-initials'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import { CMS_MENU_GROUPS, type CmsMenuCounts } from './cms-menu-groups'
@@ -143,15 +144,6 @@ export function CmsBrand({
     </Link>
   )
 }
-
-/** "Anders-planck" → "AP". */
-const toInitials = (name: string) =>
-  name
-    .split(/[\s-]+/)
-    .map((word) => word.charAt(0))
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
 
 function MenuGroup({
   group,

@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
+import { toEditorPath } from '../../entities/release/to-editor-path'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
@@ -79,18 +80,6 @@ const toFindingLabel = (rule: string) =>
 
 type Draft = Overview['drafts']['listed'][number]
 
-/** The screen where a document is edited. */
-const DRAFT_SCREENS: Record<Draft['collection'], (key: string) => string> = {
-  profile: () => 'profilo',
-  milestone: () => 'profilo',
-  project: (key) => `progetti/${key}`,
-  note: (key) => `note/${key}`,
-  page: () => 'pagine',
-  scene: () => 'scena',
-  appearance: () => 'tema',
-  siteSettings: () => 'navigazione',
-}
-
 function toDraftStatus(draft: Draft) {
   if (draft.blockingRule !== null) {
     return <CmsStatus tone="err" label={COPY.drafts.isBlocked} />
@@ -123,7 +112,7 @@ function PendingDrafts({ drafts }: { drafts: Overview['drafts'] }) {
           {drafts.listed.map((draft) => (
             <CmsRow
               key={`${draft.collection}/${draft.key}`}
-              href={`${CMS_PATHNAME}/${DRAFT_SCREENS[draft.collection](draft.key)}`}
+              href={toEditorPath(draft)}
               title={draft.title}
               description={toDraftDetail(draft)}
               end={toDraftStatus(draft)}
@@ -176,7 +165,7 @@ function LiveProblems({
                   <Button
                     size="sm"
                     label={COPY.live.openDocument(violation.title)}
-                    href={`${CMS_PATHNAME}/${DRAFT_SCREENS[violation.collection](violation.key)}`}
+                    href={toEditorPath(violation)}
                   >
                     {COPY.live.open}
                   </Button>

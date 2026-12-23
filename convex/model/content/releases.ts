@@ -84,6 +84,8 @@ export const releaseValidator = v.union(
 )
 
 export const publishOutcomeValidator = v.union(
+  /** The time asked for is not in the future: nothing is written. */
+  v.object({ status: v.literal('past') }),
   v.object({
     status: v.literal('blocked'),
     findings: v.array(documentFindingValidator),
@@ -112,7 +114,7 @@ interface PublishRequest {
   selection: ReviewedDraft[]
   note: string
   requestId: string
-  /** Epoch ms. In the future: schedule the release; omitted or past: now. */
+  /** Epoch ms, in the future: schedule the release. Omitted: publish now. */
   scheduledAt?: number
 }
 
@@ -128,6 +130,10 @@ export async function publishSelection(
   })
   if (repeated !== null) {
     return toPublishOutcomeFromRelease(repeated)
+  }
+  // Asking to schedule never publishes at once.
+  if (scheduledAt !== undefined && scheduledAt <= now) {
+    return { status: 'past' }
   }
   checkPublishLimits({ selection, note })
   const staleDocuments = await findStaleDrafts(ctx, selection)
@@ -151,7 +157,7 @@ export async function publishSelection(
     requestKind: 'publish' as const,
     findings,
   }
-  if (scheduledAt !== undefined && scheduledAt > now) {
+  if (scheduledAt !== undefined) {
     // Versions are frozen now; edits made after scheduling wait for the next
     // publish. Rules and newer content are checked again when it comes due.
     const releaseId = await ctx.db.insert('releases', {

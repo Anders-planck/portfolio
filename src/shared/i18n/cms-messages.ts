@@ -55,6 +55,8 @@ export const CMS_MESSAGES = {
     title: 'Accedi per modificare il sito',
     description: 'Solo il proprietario del sito può entrare nel CMS.',
     signInWithGithub: 'Accedi con GitHub',
+    mark: 'a/p',
+    backToSite: 'Torna al sito',
     notOwnerTitle: 'Questo account non può entrare nel CMS',
     notOwnerDescription:
       'Accedi con l’account GitHub del proprietario del sito.',

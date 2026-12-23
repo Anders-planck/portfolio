@@ -1,78 +1,117 @@
-import { Table, type TableColumn } from '@astryxdesign/core/Table'
+import { Button } from '@astryxdesign/core/Button'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import type { FunctionReturnType } from 'convex/server'
+import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { toFieldLabel } from '../../shared/i18n/to-field-label'
+import { toValueLabel } from '../../shared/i18n/to-value-label'
 
 /** One field of a document that differs, in one locale (null: shared). */
 export type FieldChange = FunctionReturnType<
   typeof api.publishing.getPendingChanges
 >['documents'][number]['changes'][number]
 
-const DIFF_COPY = CMS_PUBLISHING_MESSAGES.diff
+const COPY = CMS_PUBLISHING_MESSAGES.diff
 
-interface ChangeRow extends Record<string, unknown> {
-  id: string
-  change: FieldChange
-}
+/** How many fields a long list opens with; the rest wait behind a button. */
+const OPEN_FIELDS = 2
 
-const COLUMNS: TableColumn<ChangeRow>[] = [
-  {
-    key: 'field',
-    header: DIFF_COPY.columns.field,
-    renderCell: ({ change }) => (
-      <Text type="code" as="span">
-        {DIFF_COPY.fieldWhere(
-          change.field,
-          change.locale === null
-            ? CMS_PUBLISHING_MESSAGES.sharedFields
-            : CMS_MESSAGES.locale.names[change.locale],
-        )}
+/**
+ * What changed in a document, field by field and locale by locale, with the
+ * text before and after (resolution 15). Shared by Pubblica (draft against
+ * live) and Cronologia (version against the one before it).
+ */
+export function FieldChanges({ changes }: { changes: readonly FieldChange[] }) {
+  const [showsAll, setShowsAll] = useState(false)
+  // Three fields are shorter than two and a button.
+  const shown =
+    showsAll || changes.length <= OPEN_FIELDS + 1
+      ? changes
+      : changes.slice(0, OPEN_FIELDS)
+  if (changes.length === 0) {
+    return (
+      <Text type="body" color="secondary">
+        {COPY.none}
       </Text>
-    ),
-  },
-  {
-    key: 'before',
-    header: DIFF_COPY.columns.before,
-    renderCell: ({ change }) => <ChangeText text={change.before} />,
-  },
-  {
-    key: 'after',
-    header: DIFF_COPY.columns.after,
-    renderCell: ({ change }) => <ChangeText text={change.after} />,
-  },
-]
-
-function ChangeText({ text }: { text: string | null }) {
-  return text === null ? (
-    <Text color="secondary" type="supporting">
-      {DIFF_COPY.absent}
-    </Text>
-  ) : (
-    <Text>{text}</Text>
+    )
+  }
+  return (
+    <VStack className="gap-4.5">
+      {shown.map((change) => (
+        <VStack key={`${change.locale ?? 'shared'}:${change.field}`} gap={2}>
+          <HStack justify="between" align="center" className="gap-2.5">
+            <Text type="label" size="sm" weight="semibold">
+              {toFieldLabel(change.field)}
+            </Text>
+            <Text type="body" size="xsm" color="secondary">
+              {change.locale === null
+                ? CMS_PUBLISHING_MESSAGES.sharedFields
+                : CMS_PUBLISHING_MESSAGES.localeNames[change.locale]}
+            </Text>
+          </HStack>
+          <Side
+            sign="−"
+            name={COPY.before}
+            text={toText(change.field, change.before)}
+            className="bg-error-muted/60"
+          />
+          <Side
+            sign="+"
+            name={COPY.after}
+            text={toText(change.field, change.after)}
+            className="bg-success-muted/70"
+          />
+        </VStack>
+      ))}
+      {shown.length < changes.length && (
+        <Button
+          className="self-start"
+          label={COPY.showOthers(String(changes.length - shown.length))}
+          onClick={() => {
+            setShowsAll(true)
+          }}
+        />
+      )}
+    </VStack>
   )
 }
 
-/**
- * What changed in a document, one row per field and locale with the text
- * before and after (resolution 15). Shared by Pubblica (draft against live)
- * and Cronologia (version against the one before it).
- */
-export function FieldChanges({ changes }: { changes: readonly FieldChange[] }) {
-  const rows = changes.map((change) => ({
-    id: `${change.locale ?? 'shared'}:${change.field}`,
-    change,
-  }))
+function toText(field: string, value: string | null) {
+  return value === null ? null : toValueLabel(field, value)
+}
+
+function Side({
+  sign,
+  name,
+  text,
+  className,
+}: {
+  sign: string
+  name: string
+  text: string | null
+  className: string
+}) {
   return (
-    <Table
-      data={rows}
-      columns={COLUMNS}
-      idKey="id"
-      density="compact"
-      textOverflow="wrap"
-      emptyState={<Text color="secondary">{DIFF_COPY.none}</Text>}
-    />
+    <HStack
+      align="start"
+      className={`gap-1.5 rounded-sm px-3 py-2 ${className}`}
+    >
+      <Text type="body" weight="bold" className="w-3.5 shrink-0 leading-normal">
+        <VisuallyHidden>{name}</VisuallyHidden>
+        <Text type="body" weight="bold" aria-hidden>
+          {sign}
+        </Text>
+      </Text>
+      <Text
+        type="body"
+        className={`min-w-0 leading-normal wrap-anywhere ${text === null ? 'italic' : ''}`}
+      >
+        {text ?? COPY.absent}
+      </Text>
+    </HStack>
   )
 }
