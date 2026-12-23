@@ -5,6 +5,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { useId, useState } from 'react'
 
+import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
@@ -79,6 +80,9 @@ export function PublishNoteControls({
   isDisabled: boolean
 }) {
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
+  // Both buttons send the same revision: a second ask would answer with the
+  // first one's release, not with what was asked.
+  const isPublishing = useIsPublishing()
   // Set by a press with no future time: it redraws, and the field says so.
   const [refusedAt, setRefusedAt] = useState<number | null>(null)
   const schedule = async () => {
@@ -98,7 +102,7 @@ export function PublishNoteControls({
         variant="primary"
         size="lg"
         label={RELEASE_COPY.publishNow}
-        isDisabled={isDisabled}
+        isDisabled={isDisabled || isPublishing}
         clickAction={async () => {
           await publishDraft(revision)
         }}
@@ -124,7 +128,7 @@ export function PublishNoteControls({
           <Button
             className="bg-surface"
             label={RELEASE_COPY.scheduleAction}
-            isDisabled={isDisabled}
+            isDisabled={isDisabled || isPublishing}
             clickAction={schedule}
           />
         </VStack>

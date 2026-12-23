@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -164,4 +165,36 @@ test('a time the server finds past says to pick a future date', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
 
   expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+})
+
+test.each([
+  ['Pubblica ora', 'Programma'],
+  ['Programma', 'Pubblica ora'],
+])('while «%s» runs, «%s» waits', async (pressed, other) => {
+  let answer: (value: unknown) => void = () => undefined
+  publish.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve
+    }),
+  )
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2099-01-01T10:00' },
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: pressed }))
+
+  await waitFor(() => {
+    const button = screen.getByRole('button', { name: other })
+    expect(
+      button.hasAttribute('disabled') ||
+        button.getAttribute('aria-disabled') === 'true',
+    ).toBe(true)
+  }, BUSY_SUITE_WAIT)
+  expect(publish).toHaveBeenCalledOnce()
+  // Ends it: what is publishing is shared by every screen.
+  await act(async () => {
+    answer({ status: 'published', releaseId: 'r1', findings: [] })
+    await Promise.resolve()
+  })
 })
