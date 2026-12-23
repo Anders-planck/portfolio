@@ -39,7 +39,7 @@ function toFinding({
   locale: Locale | null
 }) {
   return {
-    rule: 'unreviewed-ai',
+    rule: 'unreviewed-ai' as const,
     severity: 'block' as const,
     field,
     locale,

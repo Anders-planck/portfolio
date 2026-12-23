@@ -12,9 +12,14 @@ export function toFindingText(rule: string): string {
 
 /** Where it is: the field and the locale, never the offending text. */
 export function toFindingPlace(finding: {
+  /** A redirect names itself by its address: its field is only a position. */
+  address?: string
   field: string
   locale: keyof typeof CMS_PUBLISHING_MESSAGES.localeNames | null
 }): string {
+  if (finding.address !== undefined) {
+    return `«${finding.address}»`
+  }
   return CMS_MESSAGES.checks.findingWhere(
     toFieldLabel(finding.field),
     finding.locale === null

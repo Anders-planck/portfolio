@@ -207,6 +207,7 @@ import type * as model_reserved_tables from "../model/reserved/tables.js";
 import type * as model_reserved_terms from "../model/reserved/terms.js";
 import type * as model_rules_apply from "../model/rules/apply.js";
 import type * as model_rules_catalog from "../model/rules/catalog.js";
+import type * as model_rules_names from "../model/rules/names.js";
 import type * as model_rules_overview from "../model/rules/overview.js";
 import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
@@ -454,6 +455,7 @@ declare const fullApi: ApiFromModules<{
   "model/reserved/terms": typeof model_reserved_terms;
   "model/rules/apply": typeof model_rules_apply;
   "model/rules/catalog": typeof model_rules_catalog;
+  "model/rules/names": typeof model_rules_names;
   "model/rules/overview": typeof model_rules_overview;
   "model/rules/settings": typeof model_rules_settings;
   "model/secret": typeof model_secret;

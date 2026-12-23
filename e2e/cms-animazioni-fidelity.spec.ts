@@ -324,3 +324,37 @@ test('the longest word stays inside its drawn circle', async ({
   })
   expect(spill).toBeLessThanOrEqual(0.5)
 })
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true })
+
+  test('the entry switches’ touch areas do not run into each other', async ({
+    ownerPage,
+  }) => {
+    await ownerPage.setViewportSize({ width: 390, height: 900 })
+    await ownerPage.goto('/cms/animazioni')
+    await ownerPage.getByRole('button', { name: /^.?Ingressi/ }).click()
+    const switches = ownerPage.getByRole('dialog').getByRole('switch')
+    await expect(switches.first()).toBeVisible()
+    await waitForStillness(ownerPage)
+
+    const areas = await switches.evaluateAll((inputs) =>
+      inputs.map((input) => {
+        const { top, bottom, height } = input.getBoundingClientRect()
+        const drawn = input.parentElement?.getBoundingClientRect()
+        const middle = (top + bottom) / 2
+        const drawnMiddle = ((drawn?.top ?? 0) + (drawn?.bottom ?? 0)) / 2
+        return { top, bottom, height, off: Math.abs(middle - drawnMiddle) }
+      }),
+    )
+
+    expect(areas.length).toBeGreaterThan(1)
+    for (const [index, area] of areas.entries()) {
+      expect(area.height).toBe(36)
+      expect(area.off).toBeLessThanOrEqual(1)
+      expect(area.bottom).toBeLessThanOrEqual(
+        areas[index + 1]?.top ?? Number.POSITIVE_INFINITY,
+      )
+    }
+  })
+})

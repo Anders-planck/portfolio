@@ -11,6 +11,7 @@ export type PublishState =
   | { kind: 'idle' }
   | { kind: 'answered'; outcome: PublishOutcome }
   | { kind: 'unconfirmed' }
+import { toFindingPlace, toFindingText } from './to-finding-text'
 
 const PUBLISH_COPY = CMS_MESSAGES.publish
 
@@ -38,8 +39,7 @@ export function PublishOutcomeBanner({
       return <Banner status="warning" title={PUBLISH_COPY.stale} />
     case 'blocked':
     case 'failed':
-      // A finding's message is the rules engine's owner-facing copy (in
-      // Italian, PLAN: rules engine), so it is shown as it comes.
+      // Only what stops it: warnings are not why the publish did not happen.
       return (
         <Banner
           status="error"
@@ -49,8 +49,12 @@ export function PublishOutcomeBanner({
               : PUBLISH_COPY.failed
           }
           description={outcome.findings
-            .map((finding) => finding.message)
-            .join(' · ')}
+            .filter((finding) => finding.severity === 'block')
+            .map(
+              (finding) =>
+                `${toFindingText(finding.rule)} ${toFindingPlace(finding)}.`,
+            )
+            .join(' ')}
         />
       )
   }

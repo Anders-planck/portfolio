@@ -55,7 +55,9 @@ export function EntryPanel({ motion, limits, edit }: MotionSectionProps) {
           {ENTRY_SWITCHES.map(({ field, label }) => (
             <Switch
               key={field}
-              className="min-h-6 py-0"
+              // Rows stand 36px apart: a taller touch area would overlap the
+              // next one, so theirs is as high as the row.
+              className="min-h-6 py-0 pointer-coarse:**:[input]:-top-1.5! pointer-coarse:**:[input]:h-9 pointer-coarse:**:[input]:-translate-x-1/2 pointer-coarse:**:[input]:transform-none!"
               label={label}
               labelPosition="start"
               labelSpacing="spread"

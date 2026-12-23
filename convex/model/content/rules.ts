@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 import { noteRule } from '../notes/noterule'
 import { applyRuleSettings } from '../rules/apply'
 import { severityValidator } from '../rules/catalog'
+import type { RuleName } from '../rules/names'
 import { unreviewedAiRule } from './aireviewrule'
 import { projectAiSectionRule } from './aisectionrule'
 import { appearanceRule } from './appearancerule'
@@ -33,6 +34,8 @@ import { translationCoverageRule } from './translationrule'
  */
 export const findingValidator = v.object({
   rule: v.string(),
+  /** The address a redirect finding is about, as it was written. */
+  address: v.optional(v.string()),
   severity: severityValidator,
   /** Field path inside the document, e.g. `subtitle` or `skills.frontend`. */
   field: v.string(),
@@ -40,7 +43,9 @@ export const findingValidator = v.object({
   locale: v.union(localeValidator, v.null()),
   message: v.string(),
 })
-export type Finding = Infer<typeof findingValidator>
+export type Finding = Omit<Infer<typeof findingValidator>, 'rule'> & {
+  rule: RuleName
+}
 
 /** A finding tagged with the document it is about, as publish reports it. */
 export const documentFindingValidator = findingValidator.extend({

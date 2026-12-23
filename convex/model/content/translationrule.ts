@@ -46,7 +46,7 @@ function listWrittenFields(prose: ProseField[], locale: Locale): string[] {
 
 function toFinding(field: string, locale: Locale, message: string) {
   return {
-    rule: 'translation-coverage',
+    rule: 'translation-coverage' as const,
     severity: 'warn' as const,
     field,
     locale,

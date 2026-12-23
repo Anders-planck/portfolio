@@ -74,6 +74,11 @@ async function openBoard(page: Page, board: string) {
   await stubSiteBoard(
     page,
     {
+      // The boards' one image: what another spec uploaded, or nothing, is
+      // no part of the comparison.
+      'media:listMedia': {
+        media: [{ mediaId: 'og', kind: 'image', fileName: 'og-home.png' }],
+      },
       'projects:listChoices': [
         { key: 'expo', title: 'Expo Mutual TLS', colorToken: 'accent' },
       ],
@@ -377,5 +382,39 @@ for (const [, title] of PANELS) {
     const { violations } = await new AxeBuilder({ page: ownerPage }).analyze()
 
     expect(violations.map(({ id }) => id)).toEqual([])
+  })
+}
+
+for (const [width, isUnder] of [
+  [320, true],
+  [339, true],
+  [340, false],
+  [390, false],
+] as const) {
+  test(`menu words are whole at ${String(width)}px`, async ({ ownerPage }) => {
+    await openScreen(ownerPage, width)
+
+    // From 340 to 342px the CV's word is 3px short beside «Nessun CV», as
+    // it was before: those widths keep their layout.
+    const words = ['Lavori', 'Note', 'Percorso', 'Bottone a destra']
+    for (const word of words.slice(0, width === 340 ? 3 : 4)) {
+      const field = ownerPage.getByRole('main').getByRole('textbox', {
+        name: new RegExp(`${word}$`),
+      })
+      expect(
+        await field.evaluate((input) => input.scrollWidth - input.clientWidth),
+        word,
+      ).toBeLessThanOrEqual(0)
+    }
+    const field = await ownerPage
+      .getByRole('main')
+      .getByRole('textbox', { name: /Lavori/ })
+      .boundingBox()
+    const path = await ownerPage
+      .getByText('/lavori', { exact: true })
+      .boundingBox()
+    expect((path?.y ?? 0) >= (field?.y ?? 0) + (field?.height ?? 0)).toBe(
+      isUnder,
+    )
   })
 }

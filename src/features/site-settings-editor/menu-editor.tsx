@@ -24,12 +24,15 @@ type Menu = SiteSettingsFields['menu']
 function MenuLine({
   handle,
   name,
+  detail,
   children,
   onDrop,
   onDragEnd,
 }: {
   handle?: ReactNode
   name: ReactNode
+  /** The address or the warning: beside the word, under it where narrow. */
+  detail: ReactNode
   children: ReactNode
   onDrop?: () => void
   onDragEnd?: () => void
@@ -55,7 +58,15 @@ function MenuLine({
       <HStack className="w-7 shrink-0" justify="center">
         {handle}
       </HStack>
-      <VStack className="min-w-0 flex-1">{name}</VStack>
+      <HStack
+        align="center"
+        className="cms-narrow:flex-col cms-narrow:items-start cms-narrow:gap-1 min-w-0 flex-1 gap-3.5"
+      >
+        <VStack className="cms-narrow:self-stretch min-w-0 flex-1">
+          {name}
+        </VStack>
+        {detail}
+      </HStack>
       {children}
     </HStack>
   )
@@ -115,10 +126,12 @@ function MenuRow({
           }}
         />
       }
+      detail={
+        <Text type="code" color="secondary">
+          {COPY.menuPath[section]}
+        </Text>
+      }
     >
-      <Text type="code" color="secondary">
-        {COPY.menuPath[section]}
-      </Text>
       <Switch
         label={COPY.menuVisible(item)}
         isLabelHidden
@@ -209,8 +222,8 @@ export function MenuEditor({
               }}
             />
           }
+          detail={isCvMissing && <Token color="yellow" label={COPY.noCv} />}
         >
-          {isCvMissing && <Token color="yellow" label={COPY.noCv} />}
           <Switch
             label={COPY.cvButton}
             isLabelHidden

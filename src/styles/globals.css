@@ -46,6 +46,9 @@
  */
 @custom-variant cms-split (@media (min-width: 901px));
 
+/* Too narrow for a menu word beside its address: it goes under the field. */
+@custom-variant cms-narrow (@media (width < 340px));
+
 /*
  * The sticky header's height, which AppShell measures onto its element
  * (`--_app-shell-header-height`), as a spacing token: `pt-header`,

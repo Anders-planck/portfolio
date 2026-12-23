@@ -4,6 +4,7 @@ import {
   createReservedTermMatcher,
   hashReservedTerm,
 } from '../reserved/matcher'
+import type { RuleName } from '../rules/names'
 import { EMPTY_PROFILE_CONTENT_FIELDS, EMPTY_PROFILE_FIELDS } from './profile'
 import { toRuleContext } from './rulecontext.fixture'
 import { hasBlockingFinding, type Rule, runPublishRules } from './rules'
@@ -22,7 +23,7 @@ const emptySubtitleRule: Rule = (snapshot) =>
   (snapshot.collection === 'profile' ? snapshot.content : [])
     .filter((record) => record.subtitle === '')
     .map((record) => ({
-      rule: 'empty-subtitle',
+      rule: 'empty-subtitle' as RuleName,
       severity: 'warn',
       field: 'subtitle',
       locale: record.locale,
@@ -38,7 +39,7 @@ test('findings are tagged with the document they are about', () => {
     {
       collection: 'profile',
       key: 'main',
-      rule: 'empty-subtitle',
+      rule: 'empty-subtitle' as RuleName,
       severity: 'warn',
       field: 'subtitle',
       locale: 'en',
@@ -51,7 +52,7 @@ test('only a block finding stops a publish', () => {
   const warning = {
     collection: 'profile',
     key: 'main',
-    rule: 'empty-subtitle',
+    rule: 'empty-subtitle' as RuleName,
     severity: 'warn',
     field: 'subtitle',
     locale: 'en',
@@ -97,7 +98,7 @@ test('a message that repeats a reserved term is replaced, never stored or shown'
   }
   const echoingRule: Rule = () => [
     {
-      rule: 'echo',
+      rule: 'echo' as RuleName,
       severity: 'block',
       field: 'chapterMotion.quuxbrand',
       locale: 'en',
