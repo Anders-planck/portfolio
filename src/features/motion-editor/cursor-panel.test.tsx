@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
@@ -30,9 +36,11 @@ test('the panel holds the words, the drawing and only the inertia slider', () =>
 
   expect(screen.getAllByRole('textbox')).toHaveLength(3)
   expect(screen.getAllByRole('slider')).toHaveLength(1)
-  // The drawing says what the cursor is made of.
+  // The drawing says what the cursor is made of; its word is drawn once, and
+  // once unseen in the site's type to size the pill.
   expect(
-    screen.getByRole('img', { name: 'Punto di 6px + anello che lo insegue' })
-      .textContent,
-  ).toBe('Apri')
+    within(
+      screen.getByRole('img', { name: 'Punto di 6px + anello che lo insegue' }),
+    ).getAllByText('Apri'),
+  ).toHaveLength(2)
 })
