@@ -23,6 +23,8 @@ const SIZES = [
 ]
 /** The Block's own element, the one that turns. */
 const BLOCK = '[data-block]'
+/** The Block that opens into layers (`openable-block.tsx`). */
+const OPENABLE_BLOCK = '.group:has([data-block])'
 /** Time enough for a painted frame before the scripts arrive. */
 const LATE_SCRIPTS_MS = 500
 /** Time enough for the page to be painted before its web font arrives. */
@@ -221,21 +223,34 @@ async function readStageOutline(page: Page) {
   return { links, headings }
 }
 
-// What the server's page adds for these arrivals is a picture only.
-for (const path of ['/#lavori', '/lavori/sdk#architettura']) {
-  test(`${path}: no link or heading of the Stage is there twice, before or after the scripts`, async ({
+/** What the server's page adds for each arrival: a picture only. */
+const ARRIVAL_COPIES = {
+  '/#lavori': '[data-arriving-slab]',
+  '/lavori/sdk#architettura': `${OPENABLE_BLOCK} [data-layer]`,
+}
+
+for (const [path, copies] of Object.entries(ARRIVAL_COPIES)) {
+  test(`${path}: the arrival adds no link or heading, and the drive none twice`, async ({
     page,
   }) => {
     await openChapterLink(page, path, { width: 1280, height: 720 })
-    const before = await readStageOutline(page)
+    const before = await page.locator(copies).evaluateAll((elements) =>
+      elements.map((element) => ({
+        isHidden: element.closest('[aria-hidden="true"]') !== null,
+        reachable: element.querySelectorAll(
+          'a, button, h1, h2, h3, h4, h5, h6, [tabindex]',
+        ).length,
+      })),
+    )
+    expect(before.length).toBeGreaterThan(0)
+    expect(new Set(before.map(JSON.stringify))).toEqual(
+      new Set([JSON.stringify({ isHidden: true, reachable: 0 })]),
+    )
     await expect(page.locator(DRIVEN)).toBeAttached()
     await page.waitForTimeout(SETTLE_MS)
     const after = await readStageOutline(page)
-    for (const outline of [before, after]) {
-      expect(new Set(outline.links).size).toBe(outline.links.length)
-      expect(new Set(outline.headings).size).toBe(outline.headings.length)
-    }
-    expect(after.headings).toEqual(before.headings)
+    expect(new Set(after.links).size).toBe(after.links.length)
+    expect(new Set(after.headings).size).toBe(after.headings.length)
   })
 }
 
@@ -450,19 +465,34 @@ async function readWhereShown(page: Page) {
       return `${getComputedStyle(button).color} ${bar === null ? '' : getComputedStyle(bar).width}`
     }),
   )
+  // The entry whose bar is long (`w-12`, 3rem): the chapter marked.
+  const marked = await entries.evaluateAll((buttons) =>
+    buttons
+      .filter((button) => {
+        const bar = button.lastElementChild
+        return bar !== null && getComputedStyle(bar).width === '48px'
+      })
+      .map((button) => button.textContent.trim()),
+  )
   const counter = await page.getByText(/^\d{3} \/ 100$/).textContent()
-  return { index, counter }
+  return { index, marked, counter }
 }
 
 // The index marks the chapter the page lands on, and the counter says how far
-// the reader is, as they will once the drive runs.
-for (const path of ['/#lavori', '/percorso#competenze', '/lavori/sdk#limiti']) {
+// the reader is, as they will once the drive runs. Each page has six chapters
+// of equal length, so an anchor lands at its chapter's start, index / 6.
+for (const { path, chapter, counter } of [
+  { path: '/#lavori', chapter: 'Lavori', counter: '033 / 100' },
+  { path: '/percorso#competenze', chapter: 'Competenze', counter: '083 / 100' },
+  { path: '/lavori/sdk#limiti', chapter: 'Limiti', counter: '067 / 100' },
+]) {
   test(`${path}: before the scripts the index and the counter show the chapter`, async ({
     page,
   }) => {
     await openChapterLink(page, path, { width: 1280, height: 720 })
     const before = await readWhereShown(page)
-    expect(before.counter).not.toBe('000 / 100')
+    expect(before.counter).toBe(counter)
+    expect(before.marked).toEqual([chapter])
     await expect(page.locator(DRIVEN)).toBeAttached()
     await page.waitForTimeout(SETTLE_MS)
     expect(await readWhereShown(page)).toEqual(before)
@@ -608,9 +638,6 @@ test('the language button does not move as the page comes alive', async ({
   await page.waitForTimeout(SETTLE_MS)
   expect(await button.boundingBox()).toEqual(before)
 })
-
-/** The Block that opens into layers (`openable-block.tsx`). */
-const OPENABLE_BLOCK = '.group:has([data-block])'
 
 // Only the immersive layout opens the layers, or spreads the slabs: elsewhere
 // neither is laid out, so neither turns up when finding in the page.
