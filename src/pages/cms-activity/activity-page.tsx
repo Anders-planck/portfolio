@@ -58,7 +58,12 @@ export function ActivityPage({ rows, releases }: ActivityPageProps) {
   })
   return (
     <>
-      <CmsPageHeader title={COPY.title} description={COPY.description} />
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        // The boards keep the empty actions line, which adds its gap on phones.
+        actions={<></>}
+      />
       {rows.length === 0 && <CmsEmpty title={COPY.empty} />}
       {[...days].map(([day, listed]) => (
         <VStack key={day} as="section" gap={3}>

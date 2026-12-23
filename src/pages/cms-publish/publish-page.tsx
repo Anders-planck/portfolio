@@ -119,7 +119,12 @@ export function PublishPage({
           </CmsNotice>
         )}
       </CmsShellNotice>
-      <CmsPageHeader title={COPY.title} description={COPY.description} />
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        // The boards keep the empty actions line, which adds its gap on phones.
+        actions={<></>}
+      />
       {hasRolledBack && (
         <CmsNotice tone="ok" lead={COPY.rollback.done}>
           {violations.length === 0

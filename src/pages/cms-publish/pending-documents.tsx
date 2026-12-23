@@ -128,18 +128,26 @@ export function PendingDocuments({
             <CmsRow
               key={id}
               lead={
-                <CheckboxInput
-                  label={COPY.select(document.title)}
-                  isLabelHidden
-                  value={selectedIds.has(id) && !blocked}
-                  isDisabled={blocked}
-                  onChange={(checked) => {
-                    onToggle(document, checked)
-                  }}
-                />
+                // The board's 22px column for the box.
+                <HStack className="w-5.5">
+                  <CheckboxInput
+                    label={COPY.select(document.title)}
+                    isLabelHidden
+                    value={selectedIds.has(id) && !blocked}
+                    isDisabled={blocked}
+                    onChange={(checked) => {
+                      onToggle(document, checked)
+                    }}
+                  />
+                </HStack>
               }
-              title={document.title}
-              description={toDocumentSummary(document, blocked)}
+              // The board's rows are 68px: 6px above and below the two lines.
+              title={<VStack className="pt-1.5">{document.title}</VStack>}
+              description={
+                <VStack className="pb-1.5">
+                  {toDocumentSummary(document, blocked)}
+                </VStack>
+              }
               end={<CmsStatus {...toDocumentStatus(document, blocked)} />}
               hasChevron={false}
               isSelected={openId === id}

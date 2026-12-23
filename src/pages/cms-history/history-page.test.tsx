@@ -23,8 +23,8 @@ test('nothing published yet says history appears after the first publish', () =>
     <HistoryPage
       documents={[]}
       isTruncated={false}
-      selected={null}
       onSelect={vi.fn()}
+      selected={null}
       panel={null}
     />,
   )
@@ -42,8 +42,8 @@ test('choosing a document hands it to the page', () => {
     <HistoryPage
       documents={[PROFILE]}
       isTruncated={false}
-      selected={null}
       onSelect={onSelect}
+      selected={null}
       panel={null}
     />,
   )

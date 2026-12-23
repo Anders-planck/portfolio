@@ -78,7 +78,10 @@ export function DocumentPanel({
     >
       {notices('block')}
       <VStack className="gap-4.5">
-        <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
+        {/* The boards head the changes only when nothing blocks them. */}
+        {!blocked && (
+          <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
+        )}
         <FieldChanges changes={document.changes} />
       </VStack>
       {notices('warn')}

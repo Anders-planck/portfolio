@@ -27,9 +27,9 @@ export interface HistoryPageProps {
   documents: readonly VersionedDocument[]
   /** Older documents are left out of the list. */
   isTruncated: boolean
+  onSelect: (document: VersionedDocument) => void
   /** The document whose versions are shown, if one is chosen. */
   selected: { collection: string; key: string } | null
-  onSelect: (document: VersionedDocument) => void
   /** The panel of the selected document (it reads its own data). */
   panel: ReactNode
 }
@@ -41,13 +41,18 @@ export interface HistoryPageProps {
 export function HistoryPage({
   documents,
   isTruncated,
-  selected,
   onSelect,
+  selected,
   panel,
 }: HistoryPageProps) {
   return (
     <>
-      <CmsPageHeader title={COPY.title} description={COPY.description} />
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        // The boards keep the empty actions line, which adds its gap on phones.
+        actions={<></>}
+      />
       {isTruncated && <CmsNotice>{COPY.documents.truncated}</CmsNotice>}
       {documents.length === 0 ? (
         <CmsEmpty title={COPY.documents.empty} />

@@ -43,7 +43,12 @@ function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
 export function TrashPage({ entries, notice, onRestore }: TrashPageProps) {
   return (
     <>
-      <CmsPageHeader title={COPY.title} description={COPY.description} />
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        // The boards keep the empty actions line, which adds its gap on phones.
+        actions={<></>}
+      />
       {notice.kind !== 'none' && (
         <CmsNotice
           tone={
@@ -98,7 +103,7 @@ function EmptyTrash() {
       <HStack
         align="center"
         justify="center"
-        className="bg-muted size-14 rounded-full"
+        className="bg-muted size-14 rounded-full [&_svg]:size-6"
       >
         <CmsIcon name="check" size="md" />
       </HStack>

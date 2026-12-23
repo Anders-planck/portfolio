@@ -107,7 +107,7 @@ export function RollbackDialog({
                   type="body"
                   size="xsm"
                   color="secondary"
-                  className="text-end"
+                  className="shrink-0 text-end whitespace-nowrap"
                 >
                   {COPY.effects[effect.effect]}
                 </Text>

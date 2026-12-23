@@ -47,7 +47,7 @@ export function CmsAccessScreen({
     >
       <VStack
         align="start"
-        className="bg-surface w-full max-w-110 gap-5 rounded-3xl px-7 py-8 shadow-md"
+        className="bg-surface w-full max-w-110 gap-5 rounded-3xl md:rounded-xl px-7 py-8 shadow-md"
       >
         <HStack
           align="center"
@@ -67,23 +67,35 @@ export function CmsAccessScreen({
             type="body"
             color="secondary"
             as="p"
-            className="mt-1 leading-normal"
+            // 15px, between the two text sizes of the scale, as the board has it.
+            className="mt-1 text-[length:calc((var(--font-size-base)+var(--font-size-lg))/2)] leading-normal"
           >
             {isNotOwner ? COPY.notOwnerDescription : COPY.description}
           </Text>
         </VStack>
         {problem !== null && problem !== 'not-owner' && (
-          <CmsNotice tone="err">{PROBLEM_TITLES[problem]}</CmsNotice>
+          <VStack className="w-full">
+            <CmsNotice tone="err">{PROBLEM_TITLES[problem]}</CmsNotice>
+          </VStack>
         )}
         <VStack className="w-full">
           {isSignedInAsOther ? (
-            <SignOutButton variant="primary" className="h-13 w-full" />
+            <SignOutButton
+              variant="primary"
+              className="h-13 w-full [--text-label-size:var(--font-size-lg)]"
+            />
           ) : (
             <SignInWithGithubButton />
           )}
         </VStack>
         {!isSignedInAsOther && (
-          <Link href="/" hasUnderline weight="semibold" color="primary">
+          <Link
+            href="/"
+            hasUnderline
+            weight="semibold"
+            color="inherit"
+            className="text-accent-bg"
+          >
             {COPY.backToSite}
           </Link>
         )}

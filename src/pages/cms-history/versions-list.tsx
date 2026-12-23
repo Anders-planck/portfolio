@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Token } from '@astryxdesign/core/Token'
 
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
@@ -33,7 +34,8 @@ export function VersionsList({
     return <CmsEmpty title={COPY.empty} />
   }
   return (
-    <>
+    // Kept whole: the panel's body would squeeze the list to make it fit.
+    <VStack className="shrink-0 items-start gap-4.5 [&>ul]:self-stretch">
       <CmsList label={COPY.label(name)}>
         {versions.map((version) => (
           <CmsRow
@@ -53,13 +55,7 @@ export function VersionsList({
           />
         ))}
       </CmsList>
-      {hasMore && (
-        <Button
-          className="self-start"
-          label={COPY.loadMore}
-          onClick={onLoadMore}
-        />
-      )}
-    </>
+      {hasMore && <Button label={COPY.loadMore} onClick={onLoadMore} />}
+    </VStack>
   )
 }
