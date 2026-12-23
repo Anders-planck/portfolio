@@ -9,6 +9,7 @@ import {
 } from '../../entities/site-settings/site-settings.fixture'
 import type { SiteSettingsEdit } from '../../entities/site-settings/site-settings-draft'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import type { ImageChoices } from './seo-types'
 import { SiteSettingsEditor } from './site-settings-editor'
 
 afterEach(cleanup)
@@ -33,7 +34,12 @@ const BUILT_IN = {
   },
 }
 
-function renderEditor() {
+function renderEditor(
+  props: {
+    imageChoices?: ImageChoices
+    renderAssistant?: () => null
+  } = {},
+) {
   const onEdit = vi.fn()
   render(
     <SiteSettingsEditor
@@ -47,6 +53,7 @@ function renderEditor() {
       isPublishable
       onPublish={() => Promise.resolve()}
       onEdit={onEdit}
+      {...props}
     />,
   )
   return onEdit
@@ -179,4 +186,32 @@ test('a redirect typed survives another row, and is saved once added', () => {
       ],
     },
   })
+})
+
+test.each([
+  ['loading', 'Caricamento di Media…'],
+  ['failed', 'Nessuna immagine'],
+] as const)('while Media is %s no image can be chosen', (kind, words) => {
+  renderEditor({ imageChoices: { kind } })
+  openRow('Home')
+
+  const selector = screen.getByRole('combobox', { name: 'Immagine' })
+  expect(
+    selector.hasAttribute('disabled') ||
+      selector.getAttribute('aria-disabled') === 'true',
+  ).toBe(true)
+  expect(selector.textContent).toContain(words)
+})
+
+test('the assistant is offered only where the site has words to write from', () => {
+  const renderAssistant = vi.fn(() => null)
+  renderEditor({ renderAssistant })
+
+  openRow('Progetto')
+  expect(renderAssistant).not.toHaveBeenCalled()
+
+  openRow('Home')
+  expect(renderAssistant).toHaveBeenCalledWith(
+    expect.objectContaining({ page: 'home', part: 'title' }),
+  )
 })

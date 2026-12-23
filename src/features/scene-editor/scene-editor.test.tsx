@@ -137,3 +137,61 @@ test('the buttons at the foot walk the panels', () => {
     }),
   ).toBeDefined()
 })
+
+test('the measures hand on the step chosen', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Misure/)
+
+  fireEvent.click(panel.getByRole('radio', { name: 'Grande' }))
+  expect(onEdit).toHaveBeenLastCalledWith({ fields: { size: 'large' } })
+
+  fireEvent.click(
+    panel.getByRole('combobox', { name: 'Inclinazione iniziale' }),
+  )
+  fireEvent.click(screen.getByRole('option', { name: '−28°' }))
+  expect(onEdit).toHaveBeenLastCalledWith({ fields: { tiltDeg: 28 } })
+})
+
+test('drag and mouse follow can be turned off', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Interazione/)
+
+  fireEvent.click(panel.getByRole('switch', { name: 'Trascina per girare' }))
+  expect(onEdit).toHaveBeenLastCalledWith({
+    fields: { drag: { ...SCENE_FIELDS.drag, isEnabled: false } },
+  })
+
+  fireEvent.click(panel.getByRole('switch', { name: 'Segue il mouse' }))
+  expect(onEdit).toHaveBeenLastCalledWith({
+    fields: {
+      pointerFollow: { ...SCENE_FIELDS.pointerFollow, isEnabled: false },
+    },
+  })
+})
+
+test('a chapter keeps its place on the stage, arrangement and pacing', () => {
+  const { onEdit } = renderEditor()
+  const panel = openRow(/Movimento per capitolo/)
+  const handsOn = (motion: object) => {
+    expect(onEdit).toHaveBeenLastCalledWith({
+      fields: {
+        chapterMotion: expect.arrayContaining([
+          expect.objectContaining(motion),
+        ]) as unknown,
+      },
+    })
+  }
+
+  fireEvent.keyDown(panel.getByRole('slider', { name: 'Palco, a destra' }), {
+    key: 'ArrowRight',
+  })
+  handsOn({ stageOffset: expect.any(Object) as unknown })
+  const choose = (selector: string, option: string) => {
+    fireEvent.click(panel.getByRole('combobox', { name: selector }))
+    fireEvent.click(screen.getByRole('option', { name: option }))
+  }
+  choose('Disposizione', 'Galleria')
+  handsOn({ arrangement: 'gallery' })
+  choose('Ritmo della rotazione', 'Costante')
+  handsOn({ turnEasing: 'linear' })
+})

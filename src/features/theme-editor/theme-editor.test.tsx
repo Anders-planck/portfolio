@@ -15,6 +15,8 @@ import {
   projectChoicesQueryOptions,
 } from '../../entities/project/project-choices-query-options'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { ProjectColorPanel } from './project-color-panel'
 import { ThemeEditor } from './theme-editor'
 
 const saveDraft = vi.hoisted(() => vi.fn())
@@ -211,4 +213,35 @@ test('a project list that cannot be read says so', async () => {
   expect(
     await screen.findByText('Non riesco a leggere i progetti.'),
   ).toBeDefined()
+})
+
+test('while the projects are read it says so', () => {
+  renderEditor({
+    configure: (queryClient) => {
+      queryClient.setDefaultOptions({
+        queries: { queryFn: () => new Promise(() => undefined) },
+      })
+    },
+  })
+
+  expect(screen.getByText(CMS_THEME_MESSAGES.colorsLoading)).toBeDefined()
+})
+
+test.each([
+  [true, CMS_THEME_MESSAGES.contrastLow],
+  [false, CMS_THEME_MESSAGES.contrastOk],
+])('a colour panel says the contrast, low %s', (isLow, lead) => {
+  render(
+    <ProjectColorPanel
+      project={{ key: 'qr', title: 'Ordini da QR', colorToken: 'teal' }}
+      index={0}
+      isLow={isLow}
+      isSaveFailed={false}
+      onColor={() => undefined}
+      onNext={() => undefined}
+      onClose={() => undefined}
+    />,
+  )
+
+  expect(screen.getByText(lead)).toBeDefined()
 })
