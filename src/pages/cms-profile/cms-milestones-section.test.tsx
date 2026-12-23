@@ -295,6 +295,23 @@ test('while the open step is unsaved the panel says why it cannot move', () => {
   expect(screen.getByText(waits)).toBeDefined()
 })
 
+test.each([
+  ['Madisoft', 'sopra', 'sotto'],
+  ['A-Cube', 'sotto', 'sopra'],
+])('%s, at an end of the list, cannot move %s', (name, blocked, open) => {
+  renderSection([FIRST, SECOND])
+
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
+  fireEvent.click(screen.getByRole('button', { name: 'Scambia faccia' }))
+
+  const item = (side: string) =>
+    screen.getByRole('menuitem', {
+      name: `Scambia la faccia di ${name} con la tappa ${side}`,
+    })
+  expect(item(blocked).getAttribute('aria-disabled')).toBe('true')
+  expect(item(open).getAttribute('aria-disabled')).not.toBe('true')
+})
+
 test('steps that cannot be read leave the header row', async () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
