@@ -8,7 +8,10 @@ import { useQuery } from '@tanstack/react-query'
 import { SaveStatus } from '../../entities/draft/save-status'
 import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { projectRowsQueryOptions } from '../../entities/project/project-draft'
-import { toRowStatus } from '../../entities/project/to-row-status'
+import {
+  STATUS_BADGE_COLORS,
+  toRowStatus,
+} from '../../entities/project/to-row-status'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
@@ -18,14 +21,6 @@ import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 
 const EDITOR_COPY = CMS_PROJECT_MESSAGES.editor
 
-const STATUS_COLORS = {
-  ok: 'green',
-  info: 'blue',
-  warn: 'yellow',
-  err: 'red',
-  muted: 'default',
-} as const
-
 /** The project's name and state on the site. */
 function StatusBadge({ projectKey }: { projectKey: string }) {
   const rows = useQuery(projectRowsQueryOptions())
@@ -34,7 +29,7 @@ function StatusBadge({ projectKey }: { projectKey: string }) {
     return null
   }
   const { tone, label } = toRowStatus(row)
-  return <Token color={STATUS_COLORS[tone]} label={label} />
+  return <Token color={STATUS_BADGE_COLORS[tone]} label={label} />
 }
 
 /**

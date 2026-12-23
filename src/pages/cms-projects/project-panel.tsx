@@ -6,13 +6,15 @@ import { Token } from '@astryxdesign/core/Token'
 import type { Ref } from 'react'
 
 import type { ProjectRow } from '../../entities/project/project-draft'
-import { toRowStatus } from '../../entities/project/to-row-status'
+import {
+  STATUS_BADGE_COLORS,
+  toRowStatus,
+} from '../../entities/project/to-row-status'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
-import type { CmsTone } from '../../shared/ui/cms/cms-status'
 import { ProjectFindings } from './project-findings'
 import { ProjectLocaleBars } from './project-locale-bars'
 import { toRowPeriod, toRowTitle } from './project-row-facts'
@@ -20,14 +22,6 @@ import { ProjectSlabPreview } from './project-slab-preview'
 import { useProjectRowChanges } from './use-project-row-changes'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
-
-const BADGE_COLORS = {
-  ok: 'green',
-  warn: 'yellow',
-  err: 'red',
-  info: 'blue',
-  muted: 'default',
-} as const satisfies Record<CmsTone, string>
 
 /**
  * One project opened from the list: its slab, its place in the order, its
@@ -69,7 +63,9 @@ export function ProjectPanel({
       itemKey={row.key}
       title={title}
       description={`${CMS_PROJECT_MESSAGES.kinds[row.kind]} · ${toRowPeriod(row)}`}
-      badge={<Token color={BADGE_COLORS[status.tone]} label={status.label} />}
+      badge={
+        <Token color={STATUS_BADGE_COLORS[status.tone]} label={status.label} />
+      }
       onClose={onClose}
       footer={
         <>

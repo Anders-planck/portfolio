@@ -4,6 +4,15 @@ import type { ProjectRow } from './project-draft'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
+/** The badge of a state, where a panel shows it instead of the dot. */
+export const STATUS_BADGE_COLORS = {
+  ok: 'green',
+  warn: 'yellow',
+  err: 'red',
+  info: 'blue',
+  muted: 'default',
+} as const satisfies Record<CmsTone, string>
+
 /** What a project is on the site now, as its list row and its editor say it. */
 export function toRowStatus({
   publication,
