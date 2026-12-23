@@ -82,21 +82,26 @@ export function VersionDetail({
           )
         }
       >
-        {notice === 'restored' && (
-          <CmsNotice
-            tone="ok"
-            action={
-              <CmsNoticeLink href={`${CMS_PATHNAME}/pubblica`}>
-                {COPY.openPublish}
-              </CmsNoticeLink>
-            }
-          >
-            {COPY.restored}
-          </CmsNotice>
-        )}
-        {notice === 'failed' && <CmsNotice tone="err">{COPY.failed}</CmsNotice>}
-        {versions}
-        {isShown && <Changes detail={detail} />}
+        {/* As in Pubblica: the panel's column would shrink the notices. */}
+        <VStack className="shrink-0 gap-4.5">
+          {notice === 'restored' && (
+            <CmsNotice
+              tone="ok"
+              action={
+                <CmsNoticeLink href={`${CMS_PATHNAME}/pubblica`}>
+                  {COPY.openPublish}
+                </CmsNoticeLink>
+              }
+            >
+              {COPY.restored}
+            </CmsNotice>
+          )}
+          {notice === 'failed' && (
+            <CmsNotice tone="err">{COPY.failed}</CmsNotice>
+          )}
+          {versions}
+          {isShown && <Changes detail={detail} />}
+        </VStack>
       </CmsPanel>
       {isConfirming && found !== null && createdAt !== undefined && (
         <ConfirmDialog

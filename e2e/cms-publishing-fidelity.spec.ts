@@ -842,3 +842,35 @@ test('a long release note is read whole on a wide screen', async ({
     })
   expect(clipped).toBe(false)
 })
+
+test('many findings in the panel stay each inside its own box', async ({
+  ownerPage,
+}) => {
+  await ownerPage.setViewportSize({ width: 390, height: 560 })
+  await stubConvexQueries(ownerPage, {
+    ...BOARD_DATA,
+    'publishing:getPendingChanges': {
+      ...BOARD_DATA['publishing:getPendingChanges'],
+      findings: ['en', 'fr', 'de', 'en', 'fr', 'de'].map((locale) =>
+        finding('expo', 'translation-coverage', 'warn', locale),
+      ),
+    },
+  })
+  await ownerPage.goto('/cms/pubblica')
+  await ownerPage.getByRole('button', { name: /^Expo Mutual TLS/ }).click()
+  await ownerPage.getByRole('status').last().waitFor()
+
+  const boxes = await ownerPage
+    .getByRole('dialog')
+    .getByRole('status')
+    .evaluateAll((notices) =>
+      notices.map((notice) => ({
+        words: notice.lastElementChild?.getBoundingClientRect().height ?? 0,
+        room: notice.getBoundingClientRect().height,
+      })),
+    )
+  const drawn = boxes.filter(({ words }) => words > 0)
+  expect(drawn).toHaveLength(6)
+  // The words and the notice's 8px above and under them.
+  expect(drawn.filter(({ words, room }) => words + 16 > room + 1.5)).toEqual([])
+})

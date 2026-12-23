@@ -81,15 +81,19 @@ export function DocumentPanel({
       }
       onClose={onClose}
     >
-      {notices('block')}
-      <VStack className="gap-4.5">
-        {/* The boards head the changes only when nothing blocks them. */}
-        {!blocked && (
-          <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
-        )}
-        <FieldChanges changes={document.changes} />
+      {/* The panel's column would shrink the notices once it scrolls, and
+          their words would spill over what follows. */}
+      <VStack className="shrink-0 gap-4.5">
+        {notices('block')}
+        <VStack className="gap-4.5">
+          {/* The boards head the changes only when nothing blocks them. */}
+          {!blocked && (
+            <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
+          )}
+          <FieldChanges changes={document.changes} />
+        </VStack>
+        {notices('warn')}
       </VStack>
-      {notices('warn')}
     </CmsPanel>
   )
 }
