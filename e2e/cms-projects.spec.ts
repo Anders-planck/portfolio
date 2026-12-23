@@ -110,6 +110,10 @@ test('a project moves up and down with the keyboard, and goes back', async ({
 
   await expect.poll(titles).toEqual(['Madisoft', 'SDK e-receipts'])
   await findProjectRow(ownerPage, 'Madisoft').press('Enter')
+  // Axe reads the panel's colours: not while it is still fading in.
+  await expect(
+    ownerPage.getByRole('complementary', { name: 'Madisoft' }),
+  ).toHaveCSS('opacity', '1')
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])

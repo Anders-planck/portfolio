@@ -101,7 +101,9 @@ test('Profilo lists the steps in face order, with no axe violations', async ({
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
-  await openStep(ownerPage, MADISOFT)
+  const step = await openStep(ownerPage, MADISOFT)
+  // Axe reads the panel's colours: not while it is still fading in.
+  await expect(step).toHaveCSS('opacity', '1')
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
