@@ -217,6 +217,7 @@ export const cmsTheme = {
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--size-element-md": "36px",
+    "--color-info-pill": "#dbe7ff",
     "--color-track": "#d4d4d4",
     "--focus-outline-color": "#0171e3",
     "--focus-outline-offset": "2px",
@@ -427,7 +428,7 @@ export const cmsTheme = {
         "color": "var(--color-text-cyan)"
       },
       "variant:blue": {
-        "backgroundColor": "#dbe7ff",
+        "backgroundColor": "var(--color-info-pill)",
         "color": "#00316f"
       },
       "variant:purple": {
@@ -443,7 +444,7 @@ export const cmsTheme = {
         "color": "var(--color-text-gray)"
       },
       "variant:info": {
-        "backgroundColor": "#dbe7ff",
+        "backgroundColor": "var(--color-info-pill)",
         "color": "#00316f"
       }
     },
@@ -877,7 +878,7 @@ export const cmsTheme = {
         "--color-icon-primary": "#76000c"
       },
       "color:blue": {
-        "backgroundColor": "#dbe7ff",
+        "backgroundColor": "var(--color-info-pill)",
         "color": "#00316f",
         "--color-text-primary": "#00316f",
         "--color-text-secondary": "#00316f",
@@ -1181,7 +1182,7 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1201,7 +1202,7 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1221,7 +1222,7 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1288,7 +1289,7 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1308,7 +1309,7 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1328,7 +1329,7 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },

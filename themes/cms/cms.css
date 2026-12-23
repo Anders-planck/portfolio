@@ -295,6 +295,7 @@
     --shadow-inset-warning: inset 0px 0px 0px 2px #f8d36a4D;
     --shadow-inset-error: inset 0px 0px 0px 2px #de47454D;
     --size-element-md: 36px;
+    --color-info-pill: #dbe7ff;
     --color-track: #d4d4d4;
     --focus-outline-color: #0171e3;
     --focus-outline-offset: 2px;
@@ -530,7 +531,7 @@
   }
 
   .astryx-badge[data-variant="blue"] {
-    background-color: #dbe7ff;
+    background-color: var(--color-info-pill);
     color: #00316f;
   }
 
@@ -550,7 +551,7 @@
   }
 
   .astryx-badge[data-variant="info"] {
-    background-color: #dbe7ff;
+    background-color: var(--color-info-pill);
     color: #00316f;
   }
 
@@ -1009,7 +1010,7 @@
   }
 
   .astryx-token[data-color="blue"] {
-    background-color: #dbe7ff;
+    background-color: var(--color-info-pill);
     color: #00316f;
     --color-text-primary: #00316f;
     --color-text-secondary: #00316f;
@@ -1407,7 +1408,7 @@
   }
 
     .astryx-date-input:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-date-time-input-date-segment {
@@ -1429,7 +1430,7 @@
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-date-time-input-time-segment {
@@ -1451,7 +1452,7 @@
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-switch-field:where(*) input {
@@ -1510,7 +1511,7 @@
   }
 
     .astryx-date-input:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-date-time-input-date-segment {
@@ -1532,7 +1533,7 @@
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-date-time-input-time-segment {
@@ -1554,7 +1555,7 @@
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-switch-field:where(*) input {

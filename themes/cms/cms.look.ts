@@ -35,6 +35,8 @@ export const LOOK_TOKENS = {
   '--color-warning-muted': '#fff3c4',
   '--color-error-muted': '#ffd8d4',
   '--color-info-muted': '#e6efff',
+  // The boards' `.pill.info`, a shade stronger than the info notice.
+  '--color-info-pill': '#dbe7ff',
   '--color-on-success-muted': '#0b4a00',
   '--color-on-warning-muted': '#5a3d00',
   '--color-on-error-muted': '#76000c',
@@ -225,12 +227,12 @@ export const LOOK_COMPONENTS = {
     'color:yellow': tone('#fff3c4', '#5a3d00'),
     'color:green': tone('#dff3d6', '#0b4a00'),
     'color:red': tone('#ffd8d4', '#76000c'),
-    'color:blue': tone('#dbe7ff', '#00316f'),
+    'color:blue': tone('var(--color-info-pill)', '#00316f'),
   },
   // The boards' `.pill.info` ground; notices keep the paler info one.
   badge: {
-    'variant:info': {backgroundColor: '#dbe7ff', color: '#00316f'},
-    'variant:blue': {backgroundColor: '#dbe7ff', color: '#00316f'},
+    'variant:info': {backgroundColor: 'var(--color-info-pill)', color: '#00316f'},
+    'variant:blue': {backgroundColor: 'var(--color-info-pill)', color: '#00316f'},
   },
   'status-dot': {
     base: {width: '8px', height: '8px'},
@@ -338,8 +340,11 @@ const TOUCH_DATE = {
       paddingInlineStart: '12px',
     },
     ':where(*) > span > input': {minHeight: '44px', marginBlock: '-12px'},
-    // A touch screen's own date field draws its placeholder as text.
-    ':where(*) > span > span[aria-hidden]': {color: '#757575'},
+    // A touch screen's own date field draws its placeholder as text, in the
+    // secondary colour until a date is chosen.
+    ':where(*) > span > span[aria-hidden]': {
+      '--color-text-secondary': '#757575',
+    },
   },
 };
 

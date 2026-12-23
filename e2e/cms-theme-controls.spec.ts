@@ -311,3 +311,49 @@ for (const [type, points] of [
     }
   })
 }
+
+// A field that starts filled would pass: a touch screen's date field keeps
+// what it was given, so only one that starts empty shows the change.
+test('a date chosen by touch is no longer grey', async ({
+  ownerPage: page,
+}) => {
+  await openForBoard(page, 'TStati', '/cms/parti')
+  await page.getByRole('button', { name: /^Numeri/ }).click()
+  await page.getByRole('radiogroup', { name: 'Fonte principale' }).waitFor()
+  const { color: text } = await readProbe(
+    page,
+    'color: var(--color-text-primary)',
+  )
+
+  for (const [part, chosen] of [
+    ['date-input', '2026-12-22'],
+    ['date-time-input-date-segment', '2026-12-22'],
+    ['date-time-input-time-segment', '14:32'],
+  ] as const) {
+    const field = page.locator(`.astryx-${part}`).first()
+    const input = field.locator('input')
+    const drawn = field.locator('span[aria-hidden]').last()
+    await expect(drawn, part).toHaveCSS('color', 'rgb(117, 117, 117)')
+
+    await input.fill(chosen)
+    await input.blur()
+    await expect(drawn, part).toHaveCSS('color', text)
+
+    await input.fill('')
+    await input.blur()
+    await expect(drawn, part).toHaveCSS('color', 'rgb(117, 117, 117)')
+  }
+})
+
+test('the info pill’s ground is a token, and a utility', async ({
+  ownerPage: page,
+}) => {
+  await openForBoard(page, 'Stati', '/cms/stati')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  const { backgroundColor } = await readProbe(
+    page,
+    'background-color: var(--color-info-pill)',
+  )
+  expect(backgroundColor).toBe('rgb(219, 231, 255)')
+})
