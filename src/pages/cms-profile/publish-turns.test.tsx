@@ -28,7 +28,7 @@ function Percorso() {
         label="Pubblica insieme"
       />
       <MilestoneFooter
-        swaps={{ name: 'Tappa' }}
+        swaps={{ name: 'Tappa', up: undefined, down: undefined }}
         isSaved
         revision={1}
         publish={publishDraft}
