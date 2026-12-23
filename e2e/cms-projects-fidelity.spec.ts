@@ -171,6 +171,19 @@ async function writeProgetti(mockup: Page, state: number) {
       'Open source · 1 avviso · 2.415 download/anno',
     ],
   ])
+  // A slab says the year the project started, as the public page's does: the
+  // board's SDK one (2025–2026) says when it ended.
+  if (state === 1) {
+    await mockup.evaluate(() => {
+      const year = [...document.querySelectorAll('.dr .spl > span')].find(
+        (span) => span.textContent === '2026',
+      )
+      if (year === undefined) {
+        throw new Error('the board has no 2026 on its slab')
+      }
+      year.textContent = '2025'
+    })
+  }
   // The findings as the checks word them: the rule, and its language.
   const finding = FINDINGS[state]
   if (finding !== undefined) {
