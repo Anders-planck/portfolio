@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
-import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -263,7 +263,28 @@ for (const { board, states } of SCREENS) {
     }) => {
       await openState(ownerPage, board, state)
 
-      const height = await toFitHeight(ownerPage)
+      const prepare = async (mockup: Page) => {
+        if (!board.startsWith('TMediaD')) {
+          await writeRows(mockup)
+        }
+        if (state !== -1) {
+          await writePanel(mockup, state)
+        }
+        // The second panel's board forgets to mark its row.
+        if (board === 'Media' && state === 1) {
+          await mockup.evaluate(() => {
+            document
+              .querySelectorAll('.list > .row, .list > button')[2]
+              ?.classList.add('on')
+          })
+        }
+      }
+      const height = await toBoardWindow(ownerPage, {
+        browser,
+        board,
+        state,
+        prepare,
+      })
 
       await expectToOverlayCmsBoard({
         page: ownerPage,
@@ -274,20 +295,7 @@ for (const { board, states } of SCREENS) {
         prepare: async (mockup) => {
           const width = mockup.viewportSize()?.width ?? 0
           await mockup.setViewportSize({ width, height })
-          if (!board.startsWith('TMediaD')) {
-            await writeRows(mockup)
-          }
-          if (state !== -1) {
-            await writePanel(mockup, state)
-          }
-          // The second panel's board forgets to mark its row.
-          if (board === 'Media' && state === 1) {
-            await mockup.evaluate(() => {
-              document
-                .querySelectorAll('.list > .row, .list > button')[2]
-                ?.classList.add('on')
-            })
-          }
+          await prepare(mockup)
         },
       })
     })

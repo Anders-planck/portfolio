@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
-import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
@@ -283,7 +283,19 @@ for (const { board, panels } of SCREENS) {
         await ownerPage.mouse.move(0, 0)
       }
 
-      const height = await toFitHeight(ownerPage)
+      const prepare = async (mockup: Page) => {
+        await relayoutSelects(mockup)
+        await writeProfilo(state)(mockup)
+        if (board.startsWith('T')) {
+          await mockup.addStyleTag({ content: TOUCH_FIELDS_CSS })
+        }
+      }
+      const height = await toBoardWindow(ownerPage, {
+        browser,
+        board,
+        state,
+        prepare,
+      })
 
       await expectToOverlayCmsBoard({
         page: ownerPage,
@@ -295,13 +307,7 @@ for (const { board, panels } of SCREENS) {
         prepare: async (mockup) => {
           const width = mockup.viewportSize()?.width ?? 0
           await mockup.setViewportSize({ width, height })
-          await relayoutSelects(mockup)
-          await writeProfilo(state)(mockup)
-          if (board.startsWith('T')) {
-            await mockup.addStyleTag({
-              content: TOUCH_FIELDS_CSS,
-            })
-          }
+          await prepare(mockup)
         },
       })
     })

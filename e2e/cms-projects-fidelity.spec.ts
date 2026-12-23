@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
-import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
@@ -245,7 +245,21 @@ for (const { board, states } of SCREENS) {
     }) => {
       await openState(ownerPage, board, state)
 
-      const height = await toFitHeight(ownerPage)
+      const prepare = async (mockup: Page) => {
+        await relayoutSelects(mockup)
+        await writeProgetti(mockup, state)
+        // The phone board veils its confirmation twice (sheet and dialog);
+        // the screen keeps the one veil of the shared parts.
+        await mockup.addStyleTag({
+          content: '.sheet:has(> .dlg) { background: none }',
+        })
+      }
+      const height = await toBoardWindow(ownerPage, {
+        browser,
+        board,
+        state,
+        prepare,
+      })
 
       await expectToOverlayCmsBoard({
         page: ownerPage,
@@ -257,13 +271,7 @@ for (const { board, states } of SCREENS) {
         prepare: async (mockup) => {
           const width = mockup.viewportSize()?.width ?? 0
           await mockup.setViewportSize({ width, height })
-          await relayoutSelects(mockup)
-          await writeProgetti(mockup, state)
-          // The phone board veils its confirmation twice (sheet and dialog);
-          // the screen keeps the one veil of the shared parts.
-          await mockup.addStyleTag({
-            content: '.sheet:has(> .dlg) { background: none }',
-          })
+          await prepare(mockup)
         },
       })
     })

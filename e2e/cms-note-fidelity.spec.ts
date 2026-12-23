@@ -5,7 +5,7 @@ import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
-import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import { waitForEntrances } from './stillness.fixture'
 import {
@@ -378,7 +378,16 @@ for (const { board, state } of EDITOR_SCREENS) {
     browser,
   }) => {
     await openEditor(page, board, state)
-    const height = await toFitHeight(page)
+    const prepare = async (mockup: Page) => {
+      await writeNota(mockup, state)
+      await relayoutSelects(mockup)
+    }
+    const height = await toBoardWindow(page, {
+      browser,
+      board,
+      state,
+      prepare,
+    })
     await expectToOverlayCmsBoard({
       page,
       browser,
@@ -388,8 +397,7 @@ for (const { board, state } of EDITOR_SCREENS) {
       prepare: async (mockup) => {
         const width = mockup.viewportSize()?.width ?? 0
         await mockup.setViewportSize({ width, height })
-        await writeNota(mockup, state)
-        await relayoutSelects(mockup)
+        await prepare(mockup)
       },
     })
   })

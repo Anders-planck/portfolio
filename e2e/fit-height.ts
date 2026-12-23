@@ -1,11 +1,10 @@
-import type { Page } from '@playwright/test'
+import { type Browser, type Page, test } from '@playwright/test'
 
-/**
- * A board's panel grows with its fields, ours scrolls inside the window. Both
- * are shot in a window tall enough that neither has to: the window changes,
- * the board does not.
- */
-export async function toFitHeight(page: Page): Promise<number> {
+import { openMockupFrame } from './visual/mockup-page'
+import { PHONE } from './visual/phone-board'
+
+/** Grows the window until nothing is left to scroll; gives its height. */
+async function toFitHeight(page: Page): Promise<number> {
   const size = page.viewportSize() ?? { width: 0, height: 0 }
   let height = size.height
   // Panels fill in as their queries answer, over a socket no load state sees:
@@ -17,7 +16,7 @@ export async function toFitHeight(page: Page): Promise<number> {
         setTimeout(done, 150)
       })
       const panels = document.querySelectorAll(
-        'aside, aside *, dialog, dialog *',
+        'aside, aside *, dialog, dialog *, .sheet, .sheet *, .dlg *',
       )
       return Math.max(
         document.documentElement.scrollHeight - window.innerHeight,
@@ -40,6 +39,48 @@ export async function toFitHeight(page: Page): Promise<number> {
     height += 2
     await page.setViewportSize({ width: size.width, height })
   }
+  return height
+}
+
+/**
+ * A board's panel grows with its fields, ours scrolls inside the window: both
+ * are shot in a window as tall as the board needs, with what the spec writes
+ * into it. The height comes from the board, never from the page under test.
+ */
+export async function toBoardWindow(
+  page: Page,
+  {
+    browser,
+    board,
+    state,
+    prepare,
+  }: {
+    browser: Browser
+    board: string
+    state: number
+    prepare: (mockup: Page) => Promise<void>
+  },
+): Promise<number> {
+  // The window `openForBoard` gave, the board's own: read before it grows.
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 }
+  const isPhone = board.startsWith('T')
+  // The page's queries are answered once its height holds still.
+  await toFitHeight(page)
+  const { baseURL } = test.info().project.use
+  const context = await browser.newContext({
+    ...(isPhone ? { ...PHONE, ...PHONE.contextOptions } : {}),
+    viewport,
+    ...(baseURL !== undefined && { baseURL }),
+  })
+  const mockup = await context.newPage()
+  await openMockupFrame(mockup, `cms/${board}`, 0, {
+    // The board component calls its open panel `i`.
+    state: Object.fromEntries([['i', state]]),
+  })
+  await prepare(mockup)
+  const height = await toFitHeight(mockup)
+  await context.close()
+  await page.setViewportSize({ width: viewport.width, height })
   return height
 }
 

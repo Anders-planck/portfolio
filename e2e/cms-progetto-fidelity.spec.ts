@@ -5,7 +5,7 @@ import { CMS_PROJECT_MESSAGES } from '../src/shared/i18n/cms-project-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { openProjectSection, settleAnimations } from './cms-editor'
 import { test } from './cms-test'
-import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
@@ -479,7 +479,16 @@ test.describe('the project editor overlays its boards', () => {
         }
         // The assistant's boxes answer after the form.
         await ownerPage.waitForLoadState('networkidle')
-        const height = await toFitHeight(ownerPage)
+        const prepare = async (mockup: Page) => {
+          await writeProgetto(mockup, state)
+          await relayoutSelects(mockup)
+        }
+        const height = await toBoardWindow(ownerPage, {
+          browser,
+          board,
+          state,
+          prepare,
+        })
         // The row just pressed would stay under the pointer.
         await ownerPage.mouse.move(0, 0)
         await expectToOverlayCmsBoard({
@@ -493,8 +502,7 @@ test.describe('the project editor overlays its boards', () => {
           prepare: async (mockup) => {
             const width = mockup.viewportSize()?.width ?? 0
             await mockup.setViewportSize({ width, height })
-            await writeProgetto(mockup, state)
-            await relayoutSelects(mockup)
+            await prepare(mockup)
           },
         })
       })
