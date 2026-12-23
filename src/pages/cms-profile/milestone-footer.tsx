@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
 
+import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 
 const COPY = CMS_PERCORSO_MESSAGES.milestones
@@ -24,6 +25,7 @@ export function MilestoneFooter({
   revision: number | null
   publish: (revision: number) => Promise<void>
 }) {
+  const isPublishing = useIsPublishing()
   return (
     <>
       <DropdownMenu
@@ -48,7 +50,7 @@ export function MilestoneFooter({
         variant="primary"
         className="flex-1"
         label={COPY.publish}
-        isDisabled={!isSaved || revision === null}
+        isDisabled={!isSaved || revision === null || isPublishing}
         clickAction={async () => {
           if (revision !== null) {
             await publish(revision)
