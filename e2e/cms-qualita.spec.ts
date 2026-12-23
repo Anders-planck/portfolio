@@ -339,22 +339,16 @@ const findBrokenWords = (page: Page) =>
           [...word.getClientRects()].map((box) => Math.round(box.top)),
         )
         // A path has a slash and no space; a name with a slash has both.
-        if (lines.size > 1 && !/^[^ ]*\/[^ ]*$/.test(node.textContent ?? '')) {
+        if (
+          lines.size > 1 &&
+          !/^[^ ]*\/[^ ]*$/.test(node.parentElement?.textContent ?? '')
+        ) {
           broken.push(match[0])
         }
       }
     }
     return broken
   })
-
-for (const path of ['/cms/fonti', '/cms/traduzioni']) {
-  test(`${path} breaks no word at 320`, async ({ ownerPage }) => {
-    await open(ownerPage, path, null)
-    await ownerPage.setViewportSize({ width: 320, height: 800 })
-
-    await expect.poll(() => findBrokenWords(ownerPage)).toEqual([])
-  })
-}
 
 // Beside the open panel the list is narrow: the names still have to read.
 test('Fonti keeps its names beside a panel', async ({ ownerPage }) => {
@@ -405,7 +399,42 @@ const LONG_NAMES = [
   'commit con un agente nell’SDK',
   'commit con un agente in Parseur',
   'download/anno expo-mutual-tls',
+  'download/anno SDK e-receipts',
 ]
+
+// The seeded names have a slash among ordinary words: none may break in half.
+for (const [screen, path] of [
+  ['Fonti', '/cms/fonti'],
+  ['Traduzioni', '/cms/traduzioni'],
+] as const) {
+  for (const width of [320, 360, 390]) {
+    test(`${path} breaks no word at ${String(width)}`, async ({
+      ownerPage,
+    }) => {
+      await openScreen(ownerPage, screen, path, {
+        ...QUERIES,
+        'metrics:getSourcesOverview': {
+          ...SOURCES,
+          metrics: SOURCES.metrics.map((metric, index) => ({
+            ...metric,
+            label: LONG_NAMES[index] ?? metric.label,
+          })),
+        },
+      })
+      await ownerPage.setViewportSize({ width, height: 800 })
+
+      await expect.poll(() => findBrokenWords(ownerPage)).toEqual([])
+      if (screen === 'Fonti') {
+        // Where the row may break, a screen reader still reads one word.
+        await expect(
+          ownerPage.getByRole('button', {
+            name: /download\/anno SDK e-receipts/,
+          }),
+        ).toBeVisible()
+      }
+    })
+  }
+}
 
 const FAILING = {
   kind: 'failing',
