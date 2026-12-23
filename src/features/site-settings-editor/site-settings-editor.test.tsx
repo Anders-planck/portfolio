@@ -284,7 +284,7 @@ test.each([
     })
     openRow('Home')
     const field = () =>
-      screen.getByRole('textbox', { name: label }) as HTMLInputElement
+      screen.getByRole<HTMLInputElement>('textbox', { name: label })
 
     fireEvent.click(screen.getByRole('button', { name: `Accetta ${part}` }))
     expect(field().value).toBe('Proposta')
