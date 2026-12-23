@@ -92,9 +92,12 @@ function readYearOpacities(page: Page) {
     Array.from(
       document.querySelectorAll('[role="group"][aria-label="Blocco"] *'),
     )
+      // The slabs drawn for the arrival stay in the Block, not rendered.
       .filter(
         (element) =>
-          element.children.length === 0 && /^\d{4}$/.test(element.textContent),
+          element.children.length === 0 &&
+          /^\d{4}$/.test(element.textContent) &&
+          element.checkVisibility(),
       )
       .map((year) => getComputedStyle(year).opacity),
   )
