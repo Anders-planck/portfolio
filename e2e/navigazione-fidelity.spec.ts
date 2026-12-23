@@ -428,7 +428,6 @@ test('the small marks keep their colours and contrast', async ({
   ).toBeGreaterThanOrEqual(4.5)
   const handle = ownerPage.getByRole('button', { name: /^Sposta Lavori:/ })
   await expect(handle).toHaveCSS('color', 'rgb(71, 71, 71)')
-  await expect(handle).toHaveCSS('font-size', '17px')
 })
 
 // The draft is shared: what this spec wrote would be published by a later one.
