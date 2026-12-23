@@ -27,7 +27,8 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
   return (
     // The boards' Fonti rows are 54px, shorter than the shared 58. In a list
     // too narrow for one line (under 360px of window) the name takes its own.
-    <VStack className="@container @max-xs:[&_li]:flex-wrap @max-xs:[&_li>button]:order-first @max-xs:[&_li>button]:basis-full [&_li]:min-h-13.5 [&_li]:py-1.5">
+    // Beside a panel a long name takes two lines: cut, several read the same.
+    <VStack className="@container @max-xs:[&_li]:flex-wrap @max-xs:[&_li>button]:order-first @max-xs:[&_li>button]:basis-full [&_li]:min-h-13.5 [&_li]:py-1.5 sm:@max-xl:[&_li>button_[data-type=body]]:line-clamp-2 sm:@max-xl:[&_li>button_[data-type=body]]:whitespace-normal sm:@max-xl:[&_li>button_[data-type=body]]:[word-break:normal]">
       <CmsList label={SOURCES_MESSAGES.listLabel}>
         {rows.map((row) => {
           const view = toSourceRowViewFromRow(row)

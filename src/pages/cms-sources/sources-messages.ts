@@ -60,6 +60,7 @@ export const SOURCES_MESSAGES = {
     kind: 'Tipo',
     origin: 'Da dove',
     cadence: 'Lettura',
+    lastValue: 'Ultimo valore',
     reference: 'Nei testi',
     whenFailingTitle: 'Se la fonte non risponde',
     whenFailing:

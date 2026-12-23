@@ -338,7 +338,8 @@ const findBrokenWords = (page: Page) =>
         const lines = new Set(
           [...word.getClientRects()].map((box) => Math.round(box.top)),
         )
-        if (lines.size > 1 && !node.textContent?.includes('/')) {
+        // A path has a slash and no space; a name with a slash has both.
+        if (lines.size > 1 && !/^[^ ]*\/[^ ]*$/.test(node.textContent ?? '')) {
           broken.push(match[0])
         }
       }
@@ -380,5 +381,52 @@ test('Fonti keeps its names beside a panel', async ({ ownerPage }) => {
         { message: `at ${String(width)}` },
       )
       .toEqual([])
+  }
+})
+
+/** The longest names the seeded sources have; several share their start. */
+const LONG_NAMES = [
+  'commit con un agente in expo-mutual-tls',
+  'commit con un agente nella pizzeria',
+  'commit con un agente nell’SDK',
+  'commit con un agente in Parseur',
+  'download/anno expo-mutual-tls',
+]
+
+test('Fonti writes its long names whole beside a panel', async ({
+  ownerPage,
+}) => {
+  await openScreen(ownerPage, 'Fonti', '/cms/fonti', {
+    ...QUERIES,
+    'metrics:getSourcesOverview': {
+      ...SOURCES,
+      metrics: SOURCES.metrics.map((metric, index) => ({
+        ...metric,
+        label: LONG_NAMES[index] ?? metric.label,
+      })),
+    },
+  })
+  await ownerPage.getByRole('button', { name: /LECO.*Conteggio/ }).click()
+  for (const width of [1100, 1180, 1300]) {
+    await ownerPage.setViewportSize({ width, height: 900 })
+    await waitForStillness(ownerPage)
+    await expect
+      .poll(
+        () =>
+          ownerPage
+            .locator('main li > button [data-type="body"]')
+            .evaluateAll((names) =>
+              names
+                .filter(
+                  (name) =>
+                    name.scrollWidth > name.clientWidth ||
+                    name.scrollHeight > name.clientHeight + 1,
+                )
+                .map((name) => name.textContent),
+            ),
+        { message: `at ${String(width)}` },
+      )
+      .toEqual([])
+    expect(await findBrokenWords(ownerPage), `at ${String(width)}`).toEqual([])
   }
 })
