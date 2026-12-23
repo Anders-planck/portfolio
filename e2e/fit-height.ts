@@ -8,13 +8,13 @@ import type { Page } from '@playwright/test'
 export async function toFitHeight(page: Page): Promise<number> {
   const size = page.viewportSize() ?? { width: 0, height: 0 }
   let height = size.height
-  for (let pass = 0; pass < 6; pass += 1) {
+  // Panels fill in as their queries answer, over a socket no load state sees:
+  // the height must hold for a few reads in a row.
+  let quiet = 0
+  for (let pass = 0; pass < 20 && quiet < 3; pass += 1) {
     const hidden = await page.evaluate(async () => {
       await new Promise((done) => {
-        requestAnimationFrame(done)
-      })
-      await new Promise((done) => {
-        requestAnimationFrame(done)
+        setTimeout(done, 150)
       })
       const panels = document.querySelectorAll(
         'aside, aside *, dialog, dialog *',
@@ -28,11 +28,11 @@ export async function toFitHeight(page: Page): Promise<number> {
         ),
       )
     })
-    if (hidden <= 0) {
-      break
+    quiet = hidden <= 0 ? quiet + 1 : 0
+    if (hidden > 0) {
+      height += hidden
+      await page.setViewportSize({ width: size.width, height })
     }
-    height += hidden
-    await page.setViewportSize({ width: size.width, height })
   }
   // A board's own height ends between two pixels: a little air lets both
   // panels pin their footer to the same window edge.
