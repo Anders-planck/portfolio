@@ -23,6 +23,9 @@ export const portfolioTheme = defineTheme({
         value: {
           typography: {scale: {base: 16, ratio: 1.25}},
           tokens: {
+            // The typography above writes its own stacks: keep the settings'.
+            '--font-family-body': tokens['--font-family-body']!,
+            '--font-family-heading': tokens['--font-family-heading']!,
             '--font-size-xs': tokens['--font-size-xs']!,
             '--font-size-sm': tokens['--font-size-sm']!,
             '--font-size-base': tokens['--font-size-base']!,
