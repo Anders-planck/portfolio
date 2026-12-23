@@ -120,6 +120,7 @@ export const CMS_HOME_MESSAGES = {
     perspective: 'Prospettiva',
     perspectives: { normal: 'Vicina', midrange: 'Media', distant: 'Lontana' },
     tilt: 'Inclinazione iniziale',
+    tiltStep: (degrees: string) => `${degrees}°`,
     interactionSection: 'Interazione',
     interactionDescription: 'Cosa succede con mouse e dita',
     interactionSummary: (isDragged: boolean, isFollowing: boolean) => {

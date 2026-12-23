@@ -1,11 +1,15 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
-import { DraftChecks } from './draft-checks'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
+import { toKindAndTitle } from './to-document-label'
+import { toFindingPlace, toFindingText } from './to-finding-text'
+import { WholeText } from './whole-text'
 
 /** Live content that fails a rule now, as the rules engine reports it. */
 export type LiveViolation = FunctionReturnType<
@@ -13,16 +17,6 @@ export type LiveViolation = FunctionReturnType<
 >[number]
 
 const COPY = CMS_PUBLISHING_MESSAGES.publish.liveViolations
-
-/** The findings of each document, in the order they came. */
-function groupByDocument(violations: readonly LiveViolation[]) {
-  const groups = new Map<string, LiveViolation[]>()
-  for (const violation of violations) {
-    const path = `${violation.collection}/${violation.key}`
-    groups.set(path, [...(groups.get(path) ?? []), violation])
-  }
-  return [...groups.entries()]
-}
 
 /**
  * Published content that no longer passes a rule (a term added, a check
@@ -38,29 +32,28 @@ export function LiveViolations({
     return null
   }
   return (
-    <VStack gap={3}>
-      <Banner
-        status="warning"
-        title={COPY.title}
-        description={COPY.description}
-      />
-      {groupByDocument(violations).map(([path, findings]) => (
-        <VStack key={path} gap={2}>
-          <Heading level={3}>{toDocumentName(findings)}</Heading>
-          <DraftChecks
-            findings={findings}
-            passedLabel={CMS_PUBLISHING_MESSAGES.publish.checks.passed}
-            toFieldLabel={(field) => field}
+    <VStack as="section" gap={3}>
+      <Heading level={3} accessibilityLevel={2}>
+        {COPY.title}
+      </Heading>
+      <Text type="body" size="sm" color="secondary" as="p">
+        {COPY.description}
+      </Text>
+      <CmsList label={COPY.title}>
+        {violations.map((violation, position) => (
+          <CmsRow
+            // Findings are recomputed on every save; their order is stable.
+            key={position}
+            lead={<CmsToneIcon tone={violation.severity} />}
+            title={<WholeText>{toFindingText(violation.rule)}</WholeText>}
+            description={
+              <WholeText>
+                {`${toKindAndTitle(violation.collection, violation.title)} · ${toFindingPlace(violation)}`}
+              </WholeText>
+            }
           />
-        </VStack>
-      ))}
+        ))}
+      </CmsList>
     </VStack>
   )
-}
-
-function toDocumentName(findings: readonly LiveViolation[]) {
-  const [first] = findings
-  return first === undefined
-    ? ''
-    : `${CMS_PUBLISHING_MESSAGES.collections[first.collection]} · ${first.key}`
 }

@@ -3,7 +3,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import type { Id } from '../../../convex/_generated/dataModel'
-import { type ReleaseEntry, ReleaseList } from './release-list'
+import {
+  type ReleaseEntry,
+  ReleaseList,
+  toReleaseSummary,
+} from './release-list'
 
 afterEach(cleanup)
 
@@ -39,7 +43,7 @@ test('a release shows what it carried, its note and that it is live', () => {
     />,
   )
 
-  expect(screen.getByText('Nota · Una nota')).toBeDefined()
+  expect(screen.getByText(/· Nota · Una nota$/)).toBeDefined()
   expect(screen.getByText('Prima volta')).toBeDefined()
   expect(screen.getAllByText('Online ora').length).toBeGreaterThan(0)
 })
@@ -59,9 +63,7 @@ test('only an older published release can be gone back to', () => {
   )
 
   expect(screen.getAllByRole('button')).toHaveLength(1)
-  fireEvent.click(
-    screen.getByRole('button', { name: /Torna a questa versione/ }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: /^Torna qui/ }))
   expect(onRollback).toHaveBeenCalledWith(older)
 })
 
@@ -85,4 +87,29 @@ test('a failed release says why and a rollback says what it restored', () => {
     screen.getByText('Non riuscita: i controlli la bloccano'),
   ).toBeDefined()
   expect(screen.getByText(/Il sito com’era dopo il/)).toBeDefined()
+})
+
+test('one warning is said in the singular', () => {
+  render(
+    <ReleaseList
+      releases={[release({ warningCount: 1 })]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText(/· 1 avviso$/)).toBeDefined()
+})
+
+test.each([
+  [2, 'Nota · N1, Nota · N2'],
+  [3, 'Nota · N1, Nota · N2 e un altro'],
+  [9, 'Nota · N1, Nota · N2 e altri 7'],
+])('a release of %i documents names two at most', (count, summary) => {
+  const documents = Array.from({ length: count }, (_, index) => ({
+    collection: 'note' as const,
+    key: `n${String(index + 1)}`,
+    title: `N${String(index + 1)}`,
+  }))
+
+  expect(toReleaseSummary(release({ documents }), [])).toBe(summary)
 })

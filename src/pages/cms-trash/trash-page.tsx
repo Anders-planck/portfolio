@@ -1,14 +1,16 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
-import { Table, type TableColumn } from '@astryxdesign/core/Table'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 
 export type TrashEntry = FunctionReturnType<typeof api.trash.listTrash>[number]
 export type TrashRestoreOutcome = FunctionReturnType<typeof api.trash.restore>
@@ -27,11 +29,6 @@ export interface TrashPageProps {
   onRestore: (entry: TrashEntry) => Promise<void>
 }
 
-interface TrashRow extends Record<string, unknown> {
-  id: string
-  entry: TrashEntry
-}
-
 function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
   return notice.kind === 'failed'
     ? COPY.outcomes.failed
@@ -44,63 +41,76 @@ function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
  * taken again or the limit of documents is reached; then it says so.
  */
 export function TrashPage({ entries, notice, onRestore }: TrashPageProps) {
-  const columns: TableColumn<TrashRow>[] = [
-    {
-      key: 'name',
-      header: COPY.columns.name,
-      renderCell: ({ entry }) => (
-        <Text>{entry.title === '' ? entry.key : entry.title}</Text>
-      ),
-    },
-    {
-      key: 'kind',
-      header: COPY.columns.kind,
-      renderCell: ({ entry }) =>
-        CMS_PUBLISHING_MESSAGES.collections[entry.collection],
-    },
-    {
-      key: 'deletedAt',
-      header: COPY.columns.deletedAt,
-      renderCell: ({ entry }) => formatCmsDateTime(entry.deletedAt),
-    },
-    {
-      key: 'action',
-      header: COPY.columns.action,
-      renderCell: ({ entry }) => (
-        <Button
-          size="sm"
-          label={COPY.restoreFor(entry.title === '' ? entry.key : entry.title)}
-          clickAction={() => onRestore(entry)}
-        >
-          {COPY.restore}
-        </Button>
-      ),
-    },
-  ]
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-      </VStack>
-      {notice.kind !== 'none' && (
-        <Banner
-          status={
-            notice.kind === 'answered' && notice.outcome === 'restored'
-              ? 'success'
-              : 'error'
-          }
-          title={toNoticeText(notice)}
-        />
-      )}
-      <Table
-        data={entries.map((entry) => ({ id: entry.trashId, entry }))}
-        columns={columns}
-        idKey="id"
-        emptyState={<Text color="secondary">{COPY.empty}</Text>}
+    <>
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        // The boards keep the empty actions line, which adds its gap on phones.
+        actions={<></>}
       />
+      {notice.kind !== 'none' && (
+        <CmsNotice
+          tone={
+            notice.kind === 'answered' && notice.outcome === 'restored'
+              ? 'ok'
+              : 'err'
+          }
+        >
+          {toNoticeText(notice)}
+        </CmsNotice>
+      )}
+      {entries.length === 0 ? (
+        <EmptyTrash />
+      ) : (
+        <CmsList label={COPY.label}>
+          {entries.map((entry) => {
+            const title = entry.title === '' ? entry.key : entry.title
+            return (
+              <CmsRow
+                key={entry.trashId}
+                title={title}
+                description={COPY.deletedAt(
+                  CMS_PUBLISHING_MESSAGES.collections[entry.collection],
+                  formatCmsDateTime(entry.deletedAt),
+                )}
+                end={
+                  <Button
+                    size="sm"
+                    label={COPY.restoreFor(title)}
+                    clickAction={() => onRestore(entry)}
+                  >
+                    {COPY.restore}
+                  </Button>
+                }
+              />
+            )
+          })}
+        </CmsList>
+      )}
+    </>
+  )
+}
+
+/** The boards draw the empty trash across the whole surface, with no box. */
+function EmptyTrash() {
+  return (
+    <VStack
+      align="center"
+      justify="center"
+      className="flex-1 gap-2.5 px-5 py-15 text-center"
+    >
+      <HStack
+        align="center"
+        justify="center"
+        className="bg-muted size-14 rounded-full [&_svg]:size-6"
+      >
+        <CmsIcon name="check" size="md" />
+      </HStack>
+      <Heading level={2}>{COPY.empty}</Heading>
+      <Text type="body" color="secondary" as="p" className="max-w-86">
+        {COPY.emptyDescription}
+      </Text>
     </VStack>
   )
 }

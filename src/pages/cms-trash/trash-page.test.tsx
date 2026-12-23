@@ -24,7 +24,7 @@ function renderPage(notice: TrashNotice = { kind: 'none' }, entries = [ENTRY]) {
 test('an empty trash says so', () => {
   renderPage({ kind: 'none' }, [])
 
-  expect(screen.getByText('Il cestino è vuoto.')).toBeDefined()
+  expect(screen.getByText('Il cestino è vuoto')).toBeDefined()
 })
 
 test('a deleted draft can be restored', () => {

@@ -1,3 +1,4 @@
+import { CMS_MESSAGES } from './cms-messages'
 /**
  * Copy of the CMS screens that publish and audit: Pubblica, Cronologia,
  * Cestino, Attività and Accessi (the CMS is in Italian, see
@@ -6,63 +7,107 @@
 
 /** What each collection of the content store is called in the CMS. */
 const COLLECTION_NAMES = {
-  profile: 'Profilo',
+  profile: CMS_MESSAGES.navigation.profile,
   note: 'Nota',
   page: 'Pagina',
-  scene: 'Scena 3D',
+  scene: CMS_MESSAGES.navigation.scene,
   project: 'Progetto',
   milestone: 'Tappa',
   appearance: 'Tema e animazioni',
-  siteSettings: 'Navigazione e SEO',
+  siteSettings: CMS_MESSAGES.navigation.navigation,
 } as const
+
+const LOCALE_NAMES = {
+  it: 'italiano',
+  en: 'inglese',
+  fr: 'francese',
+  de: 'tedesco',
+} as const
+
+const COUNT_WORDS = [
+  'Nessuna',
+  'Una',
+  'Due',
+  'Tre',
+  'Quattro',
+  'Cinque',
+  'Sei',
+  'Sette',
+  'Otto',
+  'Nove',
+  'Dieci',
+]
+
+const toCountWord = (count: number) => COUNT_WORDS[count] ?? String(count)
+
+/** "1 campo", "2 campi". */
+const counted = (count: string, one: string, many: string) =>
+  `${count} ${count === '1' ? one : many}`
 
 export const CMS_PUBLISHING_MESSAGES = {
   collections: COLLECTION_NAMES,
   loading: 'Caricamento…',
   loadFailed: 'Non riesco a leggere i dati: riprova tra qualche istante.',
-  sharedFields: 'Tutte le lingue',
+  sharedFields: CMS_MESSAGES.checks.sharedField,
+  localeNames: LOCALE_NAMES,
   /** A field change as the diff says it: nothing there before or after. */
   diff: {
+    yes: 'Sì',
+    no: 'No',
+    /** The one choice no editor names: it only asks "Progetto riservato". */
+    public: 'Pubblico',
     before: 'Prima',
     after: 'Dopo',
     absent: 'non scritto',
     fieldWhere: (field: string, locale: string) => `${field} · ${locale}`,
-    columns: { field: 'Campo', before: 'Prima', after: 'Dopo' },
-    label: (title: string) => `Cosa cambia in ${title}`,
+    title: 'Cosa cambia',
+    showOthers: (count: string) => `Mostra gli altri ${count} campi`,
     none: 'Nessuna differenza.',
   },
   publish: {
     title: 'Pubblica',
-    description:
-      'Rivedi cosa cambia, controlla che tutto sia a posto e pubblica: il sito si aggiorna subito, e puoi tornare indietro.',
-    preview: 'Anteprima del sito',
+    description: 'Scegli cosa esce. Il resto rimane in bozza.',
+    ready: (count: number) =>
+      count === 1
+        ? 'Una modifica è pronta.'
+        : count === 0
+          ? 'Nessuna modifica è pronta.'
+          : `${toCountWord(count)} modifiche sono pronte.`,
+    heldBack: (count: number) =>
+      count === 1
+        ? 'Una è bloccata: resta in bozza.'
+        : `${toCountWord(count)} sono bloccate: restano in bozza.`,
+    toRead: (count: string) =>
+      `${counted(count, 'avviso', 'avvisi')} nelle righe qui sotto.`,
     changes: {
-      title: (count: string) => `${count} modifiche`,
+      title: (count: string) => counted(count, 'modifica', 'modifiche'),
       empty: 'Non c’è niente da pubblicare: il sito mostra già le bozze.',
       selectAll: 'Seleziona tutto',
+      selectNone: 'Deseleziona tutto',
       select: (title: string) => `Includi ${title}`,
-      isNew: 'nuovo',
-      isChanged: 'modificato',
-      fieldCount: (count: string) => `${count} campi`,
-      blocked: 'bloccato dai controlli',
+      isNew: 'Nuovo',
+      isChanged: 'Modificato',
+      blocked: 'Bloccato',
+      /** Said in the second line of a new document the status calls blocked. */
+      neverPublished: 'nuovo',
+      fieldCount: (count: string) => counted(count, 'campo', 'campi'),
+      panel: 'Dettaglio',
+      openEditor: 'Apri l’editor',
     },
     checks: {
-      title: 'Controlli',
       passed: 'Nessun problema nei documenti scelti.',
-      blockSummary: (count: string) =>
-        `${count} blocchi: sistemali prima di pubblicare.`,
-      warnSummary: (count: string) =>
-        `${count} avvisi, nessun blocco: puoi pubblicare.`,
+      blocks: 'Blocca la pubblicazione.',
+      warns: (rule: string | null) =>
+        rule === null ? 'Avviso.' : `Avviso · ${rule.toLowerCase()}.`,
     },
     release: {
       title: 'Pubblicazione',
       note: 'Nota della pubblicazione',
-      noteDescription:
-        'Per te, tra qualche mese: cosa hai cambiato e perché (facoltativa).',
-      publishNow: 'Pubblica ora',
+      notePlaceholder: 'Facoltativa: ti aiuta a ritrovarla',
+      publishNow: CMS_MESSAGES.release.publishNow,
       scheduleAt: 'Programma per',
-      schedule: 'Programma',
-      past: 'Scegli una data futura.',
+      schedule: CMS_MESSAGES.release.scheduleAction,
+      past: CMS_MESSAGES.release.schedulePast,
       nothingSelected: 'Scegli almeno un documento.',
       blockedSelection: 'Un documento scelto è bloccato dai controlli.',
     },
@@ -74,15 +119,6 @@ export const CMS_PUBLISHING_MESSAGES = {
     releases: {
       title: 'Pubblicazioni',
       empty: 'Non hai ancora pubblicato niente.',
-      label: 'Pubblicazioni del sito',
-      columns: {
-        when: 'Quando',
-        what: 'Cosa',
-        note: 'Nota',
-        status: 'Stato',
-        action: 'Azione',
-      },
-      noNote: 'senza nota',
       kinds: { publish: 'Pubblicazione', rollback: 'Ritorno indietro' },
       statuses: {
         current: 'Online ora',
@@ -91,17 +127,19 @@ export const CMS_PUBLISHING_MESSAGES = {
         failedRules: 'Non riuscita: i controlli la bloccano',
         failedConflict: 'Non riuscita: contenuti più recenti già pubblicati',
       },
-      documents: (count: string) => `${count} documenti`,
+      documents: (count: string) => counted(count, 'documento', 'documenti'),
       rolledBackTo: (when: string) => `Il sito com’era dopo il ${when}`,
       rolledBackToUnknown: 'Un’altra pubblicazione',
-      warnings: (count: string) => `${count} avvisi`,
+      warnings: (count: string) => counted(count, 'avviso', 'avvisi'),
+      andMore: (names: string, others: number) =>
+        `${names} e ${others === 1 ? 'un altro' : `altri ${String(others)}`}`,
     },
     rollback: {
-      action: 'Torna a questa versione',
-      actionFor: (when: string) => `Torna a questa versione, ${when}`,
+      action: 'Torna qui',
+      actionFor: (when: string) => `Torna qui: pubblicazione del ${when}`,
       title: 'Tornare a questa pubblicazione?',
       description: (when: string) =>
-        `Il sito tornerà com’era dopo la pubblicazione del ${when}. Le bozze non cambiano e i controlli non girano di nuovo: dopo, qui sotto vedi se qualcosa online non rispetta più le regole.`,
+        `Il sito torna com’era il ${when}. Le tue bozze non cambiano e i controlli non girano di nuovo: dopo, qui sotto vedi se qualcosa online non rispetta più le regole.`,
       effectsTitle: 'Cosa cambia online',
       effects: {
         restored: 'torna alla versione di allora',
@@ -117,52 +155,56 @@ export const CMS_PUBLISHING_MESSAGES = {
       done: 'Il sito è tornato indietro.',
       failed: 'Non riuscito: riprova.',
       violationsAfter: (count: string) =>
-        `Dopo il ritorno, ${count} contenuti online non rispettano più le regole (elenco sopra).`,
+        `Dopo il ritorno, ${count === '1' ? '1 contenuto online non rispetta' : `${count} contenuti online non rispettano`} più le regole (elenco sopra).`,
     },
   },
   history: {
     title: 'Cronologia',
     description:
-      'Ogni versione pubblicata di ogni documento, con cosa cambiava. Ripristinare una versione la porta in bozza: poi la pubblichi come ogni modifica.',
+      'Le versioni pubblicate di ogni documento. Ripristinarne una cambia solo la bozza.',
     documents: {
       label: 'Documenti con una cronologia',
       empty: 'Ancora nessuna versione: compare dopo la prima pubblicazione.',
-      versions: (count: string) => `${count} versioni`,
-      columns: { name: 'Documento', count: 'Versioni', last: 'Ultima' },
+      versions: (count: string) => counted(count, 'versione', 'versioni'),
       truncated:
         'La lista si ferma alle versioni più recenti: i documenti più vecchi non compaiono.',
-      choose: 'Scegli un documento',
     },
     versions: {
-      title: (name: string) => `Versioni di ${name}`,
+      label: (name: string) => `Versioni di ${name}`,
       empty: 'Nessuna versione.',
-      columns: {
-        when: 'Versione',
-        note: 'Nota',
-        changes: 'Modifiche',
-        live: 'Stato',
-      },
-      live: 'online ora',
-      noNote: 'senza nota',
-      changes: (count: string) => `${count} campi cambiati`,
-      show: (when: string) => `Versione del ${when}`,
+      live: 'Online ora',
+      noNote: 'Senza nota',
+      changes: (count: string) => counted(count, 'campo', 'campi'),
       loadMore: 'Mostra versioni più vecchie',
     },
     detail: {
-      title: (when: string) => `Versione del ${when}`,
       fromPrevious: 'Cosa cambiava rispetto alla versione prima',
       toDraft: 'Cosa cambia in bozza se la ripristini',
       noDraft: 'Il documento non ha una bozza.',
       notFound: 'Questa versione non esiste.',
       restore: 'Ripristina in bozza',
       restoreTitle: 'Ripristinare questa versione?',
-      restoreDescription:
-        'La bozza di questo documento diventa uguale a questa versione e perde le modifiche non pubblicate. Il sito online non cambia finché non pubblichi.',
-      /** Said only when the restore deletes the draft of some locales. */
-      droppedLocales: (locales: readonly string[]) =>
-        locales.length === 1
-          ? `La bozza ${locales.join('')} verrà cancellata: questa versione non l’ha.`
-          : `Le bozze ${locales.slice(0, -1).join(', ')} e ${locales.slice(-1).join('')} verranno cancellate: questa versione non le ha.`,
+      /** Names the locales whose draft the restore deletes, when it does. */
+      restoreDescription: (
+        title: string,
+        when: string,
+        droppedLocales: readonly string[],
+      ) => {
+        const last = droppedLocales.at(-1) ?? ''
+        const names =
+          droppedLocales.length > 1
+            ? `${droppedLocales.slice(0, -1).join(', ')} e ${last}`
+            : last
+        const sentence = (lost: string) =>
+          `La bozza di ${title} torna alla versione del ${when}. Perdi le modifiche non pubblicate${lost}. Il sito non cambia finché non pubblichi.`
+        if (droppedLocales.length === 0) {
+          return sentence('')
+        }
+        // The board's sentence, then that the translation itself goes.
+        return droppedLocales.length === 1
+          ? `${sentence(`, compresa la bozza in ${names}`)} La versione non ha la traduzione in ${names}: viene eliminata.`
+          : `${sentence(`, comprese le bozze in ${names}`)} La versione non ha le traduzioni in ${names}: vengono eliminate.`
+      },
       confirm: 'Ripristina',
       cancel: 'Annulla',
       restored: 'Ripristinata in bozza: la trovi in Pubblica.',
@@ -173,15 +215,11 @@ export const CMS_PUBLISHING_MESSAGES = {
   trash: {
     title: 'Cestino',
     description:
-      'Le bozze eliminate restano qui intere: ripristinale e tornano in bozza, mai online da sole.',
+      'Quello che elimini resta qui. Il ripristino lo rimette in bozza.',
     label: 'Bozze eliminate',
-    empty: 'Il cestino è vuoto.',
-    columns: {
-      name: 'Documento',
-      kind: 'Tipo',
-      deletedAt: 'Eliminato',
-      action: 'Azione',
-    },
+    empty: 'Il cestino è vuoto',
+    emptyDescription: 'Progetti, note e tappe eliminati compaiono qui.',
+    deletedAt: (kind: string, when: string) => `${kind} · eliminato il ${when}`,
     restore: 'Ripristina',
     restoreFor: (title: string) => `Ripristina ${title}`,
     outcomes: {

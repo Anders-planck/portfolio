@@ -1,0 +1,907 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Locator, type Page } from '@playwright/test'
+
+import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
+import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
+import { stubConvexQueries } from './visual/convex-stub'
+
+/**
+ * Pubblica, Cronologia, Cestino, Attività, Accessi and Accesso against their
+ * boards. The data is the boards' (answered on the wire, nothing seeded).
+ * What the screens say differently is written into the board, and each
+ * difference has one of these reasons:
+ * - dates are in the CMS's format, as on Panoramica, not "oggi alle …";
+ * - a row says how many warnings its document has, and the green notice
+ *   that there are some: nothing is published without them in sight;
+ * - the restore dialog also says that the translation itself is deleted;
+ * - CronologiaRipristina lost the highlight of the document being restored:
+ *   it is written back into the board;
+ * - a release also says what it carried, a rollback effect which kind of
+ *   document it is, and the rollback dialog where to look afterwards;
+ * - the publish rules word their own findings, with field and language;
+ * - "Seleziona tutto" is "Deseleziona tutto" once everything is chosen;
+ * - the backend has no browser on a sign-in, no severity on a rule change
+ *   and no title on a logged document;
+ * - a version also shows what it changed against the one before it.
+ * The scheduled time is the browser's own control: it writes its empty
+ * date in the language of the browser running the test, the same for the
+ * board and for the page, so the two agree without a locale of their own.
+ */
+
+const at = (day: number, hour: number, minute = 0) =>
+  new Date(2026, 11, day, hour, minute).getTime()
+const NOW = at(22, 15)
+
+const SUBTITLE = 'Un modulo Expo che autentica l’app con un certificato client.'
+const LONGER_SUBTITLE =
+  'Un modulo Expo che autentica l’app con un certificato client, con un’unica API TypeScript per iOS e Android.'
+
+const change = (
+  field: string,
+  locale: string | null,
+  before: string | null,
+  after: string,
+) => ({ field, locale, before, after })
+
+const pending = (
+  collection: string,
+  [key, title]: readonly [string, string],
+  isNew: boolean,
+  changes: ReturnType<typeof change>[],
+) => ({ collection, key, title, revision: 1, isNew, changes })
+
+const finding = (
+  key: string,
+  rule: string,
+  severity: 'block' | 'warn',
+  locale: string,
+) => ({
+  rule,
+  severity,
+  field: 'title',
+  locale,
+  message: '',
+  collection: 'project',
+  key,
+})
+
+const release = (
+  [releaseId, time]: readonly [string, number],
+  note: string,
+  title: string,
+  isCurrent: boolean,
+) => ({
+  releaseId,
+  kind: 'publish',
+  status: 'published',
+  note,
+  at: time,
+  failure: null,
+  restoredReleaseId: null,
+  documents: [{ collection: 'project', key: title, title }],
+  warningCount: 0,
+  isCurrent,
+})
+
+const version = (
+  [versionId, createdAt]: readonly [string, number],
+  note: string | null,
+  changeCount: number,
+  isLive: boolean,
+) => ({ versionId, createdAt, note, changeCount, isLive })
+
+const versioned = (
+  collection: string,
+  title: string,
+  versionCount: number,
+  lastVersionAt: number,
+) => ({ collection, key: title, title, versionCount, lastVersionAt })
+
+const effect = (collection: string, title: string, key = title) => ({
+  collection,
+  key,
+  title,
+  effect: 'restored',
+})
+
+const trashed = (collection: string, title: string, deletedAt: number) => ({
+  trashId: title,
+  collection,
+  key: title,
+  title,
+  deletedAt,
+})
+
+const event = (
+  time: number,
+  kind: string,
+  more: object = {},
+  /** The document's name, when the log's reader finds it. */
+  title?: string,
+) => ({
+  at: time,
+  entry: { kind, ...more },
+  ...(title !== undefined && { title }),
+})
+
+const BOARD_DATA = {
+  'users:getViewer': {
+    status: 'owner',
+    login: 'Anders-planck',
+    name: 'Anders Planck',
+  },
+  'overview:getMenuCounts': { projectCount: 10, noteCount: 5, pendingCount: 4 },
+  'publishing:getPendingChanges': {
+    documents: [
+      pending('project', ['expo', 'Expo Mutual TLS'], false, [
+        change('subtitle', 'it', SUBTITLE, LONGER_SUBTITLE),
+      ]),
+      pending(
+        'note',
+        ['review', 'Review agenti'],
+        true,
+        Array.from({ length: 9 }, (_, index) =>
+          change(`links.${String(index)}.label`, 'en', null, 'Link'),
+        ),
+      ),
+      pending('milestone', ['laurea', 'Triennale e magistrale'], false, [
+        change('title', 'it', 'Laurea', 'Triennale e magistrale'),
+      ]),
+      pending('project', ['vuoto', 'Progetto senza titolo'], true, [
+        change('kind', null, null, 'personal'),
+      ]),
+    ],
+    findings: [
+      finding('expo', 'translation-coverage', 'warn', 'de'),
+      finding('vuoto', 'placeholder', 'block', 'it'),
+    ],
+  },
+  'publishing:listReleases': [
+    release(
+      ['r1', at(22, 12, 20)],
+      'Pagine progetto nuove, numeri aggiornati',
+      'Expo Mutual TLS',
+      true,
+    ),
+    release(
+      ['r2', at(21, 18, 40)],
+      'Testi delle pagine per il telefono',
+      'Comanda',
+      false,
+    ),
+    release(
+      ['r3', at(20, 11, 5)],
+      'Tema, animazioni e navigazione',
+      'LECO',
+      false,
+    ),
+  ],
+  'rules:listLiveViolations': [],
+  'publishing:getRollbackPreview': {
+    kind: 'effects',
+    effects: [
+      effect('project', 'Expo Mutual TLS'),
+      effect('project', 'Comanda'),
+      effect('appearance', 'Tema e animazioni', 'site'),
+    ],
+  },
+  'history:listDocuments': {
+    documents: [
+      versioned('project', 'Expo Mutual TLS', 4, at(22, 12, 20)),
+      versioned('project', 'SDK e-receipts', 3, at(22, 12, 20)),
+      { ...versioned('page', 'Pagina · Home', 5, at(21, 18, 40)), key: 'home' },
+      {
+        ...versioned('appearance', 'Tema e animazioni', 2, at(21, 11, 5)),
+        key: 'site',
+      },
+      versioned('note', 'Review agenti', 1, at(20, 10)),
+      versioned('profile', 'Profilo', 3, at(20, 9)),
+    ],
+    isTruncated: false,
+  },
+  'history:listVersions': {
+    versions: [
+      version(['v1', at(22, 12, 20)], 'Pagine progetto nuove', 6, true),
+      version(['v2', at(21, 18, 40)], 'Testi per il telefono', 2, false),
+      version(['v3', at(21, 11, 5)], null, 1, false),
+    ],
+    hasMore: true,
+  },
+  'history:getVersionDetail': {
+    kind: 'found',
+    collection: 'project',
+    key: 'expo',
+    changesFromPrevious: [],
+    changesToDraft: [change('subtitle', 'it', LONGER_SUBTITLE, SUBTITLE)],
+    droppedLocales: ['fr'],
+  },
+  'trash:listTrash': [
+    trashed('project', 'Prototipo vecchio', at(22, 10, 12)),
+    trashed('note', 'Appunti sulle review', at(20, 9)),
+    trashed('milestone', 'Stage', at(18, 9)),
+  ],
+  'activity:listActivity': [
+    event(at(22, 12, 20), 'published', { releaseId: 'r1', documentCount: 2 }),
+    event(
+      at(22, 10, 12),
+      'moved-to-trash',
+      { collection: 'project', key: 'vecchio' },
+      'Prototipo vecchio',
+    ),
+    event(at(22, 9, 31), 'rule-setting-changed', {
+      rule: 'translation-coverage',
+    }),
+    event(at(22, 9, 2), 'signed-in'),
+    event(at(21, 18, 40), 'published', { releaseId: 'r2', documentCount: 2 }),
+    event(
+      at(21, 17, 15),
+      'version-restored',
+      { collection: 'page', key: 'home' },
+      'Pagina · Home',
+    ),
+    event(at(21, 16, 58), 'reserved-term-added'),
+  ],
+  'sessions:listSessions': [
+    {
+      sessionId: 's1',
+      createdAt: at(22, 9, 2),
+      lastRefreshedAt: NOW,
+      isCurrent: true,
+    },
+    {
+      sessionId: 's2',
+      createdAt: at(20, 21, 14),
+      lastRefreshedAt: at(21, 23, 5),
+      isCurrent: false,
+    },
+  ],
+}
+
+/**
+ * Rewrites the board's texts under `scope`, every one equal to a `from`:
+ * each must be there, so a difference cannot outlive its board.
+ */
+async function rewrite(
+  mockup: Page,
+  texts: readonly (readonly [from: string, to: string])[],
+  scope = 'body',
+): Promise<void> {
+  const missing = await mockup.evaluate(
+    ({ pairs, root }) => {
+      const found = new Set<string>()
+      for (const element of document.querySelectorAll(root)) {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node as Text
+          const pair = pairs.find(([from]) => text.data.trim() === from)
+          if (pair !== undefined) {
+            text.data = text.data.replace(pair[0], pair[1])
+            found.add(pair[0])
+          }
+        }
+      }
+      return pairs.flatMap(([from]) => (found.has(from) ? [] : [from]))
+    },
+    { pairs: texts, root: scope },
+  )
+  if (missing.length > 0) {
+    throw new Error(`texts the board no longer has: ${missing.join(' | ')}`)
+  }
+}
+
+/**
+ * On phones the board dims what is behind a dialog twice (the sheet and the
+ * dialog); the shared parts dim it once.
+ */
+const writeOneVeil = async (mockup: Page) => {
+  await mockup.addStyleTag({ content: '.ph .sheet{background:transparent}' })
+}
+
+const writePubblica = async (mockup: Page) => {
+  // The panel stays in the window, as the menu does (the helper's own rule);
+  // Pubblica is the one page here taller than the window.
+  await mockup.addStyleTag({
+    content:
+      '@media(min-width:821px){.dr{position:sticky;top:0;height:100vh;align-self:flex-start}}',
+  })
+  // A whole-page picture also shows what is under the phone's screen. There
+  // the sheet's shadow falls on the page; the board's frame clips its own.
+  await mockup.addStyleTag({ content: '.ph .sheet{overflow:visible}' })
+  await rewrite(mockup, [
+    ['Seleziona tutto', 'Deseleziona tutto'],
+    ['Progetto · 1 campo', 'Progetto · 1 campo · 1 avviso'],
+    [
+      'Una è bloccata: resta in bozza.',
+      'Una è bloccata: resta in bozza. 1 avviso nelle righe qui sotto.',
+    ],
+    ['Progetto · nuovo · 2 campi', 'Progetto · nuovo · 1 campo'],
+    ['Oggi alle 12:20', '22 dic 2026, 12:20 · Progetto · Expo Mutual TLS'],
+    ['Ieri alle 18:40', '21 dic 2026, 18:40 · Progetto · Comanda'],
+    ['21 dicembre alle 11:05', '20 dic 2026, 11:05 · Progetto · LECO'],
+  ])
+}
+
+const writeWarning = (mockup: Page) =>
+  rewrite(mockup, [
+    [
+      'Il tedesco non c’è ancora: il sito mostrerà l’inglese.',
+      'Manca la traduzione. Titolo · tedesco.',
+    ],
+  ])
+
+const writeBlock = (mockup: Page) =>
+  rewrite(mockup, [
+    [
+      'Manca il titolo · italiano.',
+      'C’è un segnaposto tra parentesi quadre: scrivi il testo vero. Titolo · italiano.',
+    ],
+  ])
+
+const writeRollback = async (mockup: Page) => {
+  await writeOneVeil(mockup)
+  await writePubblica(mockup)
+  await rewrite(
+    mockup,
+    [
+      [
+        'Il sito torna com’era ieri alle 18:40. Le tue bozze non cambiano e i controlli non girano di nuovo.',
+        'Il sito torna com’era il 21 dic 2026, 18:40. Le tue bozze non cambiano e i controlli non girano di nuovo: dopo, qui sotto vedi se qualcosa online non rispetta più le regole.',
+      ],
+      ['Expo Mutual TLS', 'Progetto · Expo Mutual TLS'],
+      ['Comanda', 'Progetto · Comanda'],
+    ],
+    '.dlg',
+  )
+}
+
+const writeCronologia = (mockup: Page) =>
+  rewrite(mockup, [
+    ['Oggi alle 12:20', '22 dic 2026, 12:20'],
+    ['Ieri alle 18:40', '21 dic 2026, 18:40'],
+    ['21 dicembre', '21 dic 2026, 11:05'],
+  ])
+
+/** The board's one "20 dicembre" stands for two different times. */
+const writeOldDates = (mockup: Page) =>
+  mockup.evaluate(() => {
+    const dates = [...document.querySelectorAll('.k')].filter(
+      (element) => element.textContent === '20 dicembre',
+    )
+    dates.forEach((element, index) => {
+      element.textContent = `20 dic 2026, ${index === 0 ? '10:00' : '09:00'}`
+    })
+  })
+
+const writeList = async (mockup: Page) => {
+  await writeOldDates(mockup)
+  await writeCronologia(mockup)
+}
+
+const writePanel = async (mockup: Page) => {
+  await writeList(mockup)
+  await rewrite(mockup, [['21 dicembre alle 11:05', '21 dic 2026, 11:05']])
+  // What the version changed against the one before it, in the board's parts.
+  await mockup.locator('.dr .db').evaluate((body) => {
+    const section = document.createElement('div')
+    section.className = 'stack'
+    section.style.gap = '18px'
+    section.innerHTML =
+      '<h3>Cosa cambiava rispetto alla versione prima</h3><p style="color:#474747">Nessuna differenza.</p>'
+    body.append(section)
+  })
+}
+
+const writeRestore = async (mockup: Page) => {
+  await writePanel(mockup)
+  // Cronologia marks the open document; this board lost the mark.
+  await mockup
+    .locator('main .list .row')
+    .first()
+    .evaluate((row) => {
+      row.classList.add('on')
+    })
+  await rewrite(
+    mockup,
+    [
+      [
+        'La bozza di Expo Mutual TLS torna a ieri alle 18:40. Perdi le modifiche non pubblicate, compresa la bozza in francese. Il sito non cambia finché non pubblichi.',
+        'La bozza di Expo Mutual TLS torna alla versione del 21 dic 2026, 18:40. Perdi le modifiche non pubblicate, compresa la bozza in francese. Il sito non cambia finché non pubblichi. La versione non ha la traduzione in francese: viene eliminata.',
+      ],
+    ],
+    '.dlg',
+  )
+}
+
+const writeCestino = (mockup: Page) =>
+  rewrite(mockup, [
+    [
+      'Progetto · eliminato oggi alle 10:12',
+      'Progetto · eliminato il 22 dic 2026, 10:12',
+    ],
+    ['Nota · eliminato 20 dicembre', 'Nota · eliminato il 20 dic 2026, 09:00'],
+    [
+      'Tappa · eliminato 18 dicembre',
+      'Tappa · eliminato il 18 dic 2026, 09:00',
+    ],
+  ])
+
+const writeAttivita = (mockup: Page) =>
+  rewrite(mockup, [
+    ['Traduzioni mancanti: avvisa', 'Traduzioni mancanti'],
+    ['Con GitHub, da questo browser', 'Con GitHub'],
+    ['Pagina Home', 'Pagina · Home'],
+    // A publish also says how many documents went live.
+    [
+      'Pagine progetto nuove, numeri aggiornati',
+      'Pagine progetto nuove, numeri aggiornati · 2 documenti',
+    ],
+    [
+      'Testi delle pagine per il telefono',
+      'Testi delle pagine per il telefono · 2 documenti',
+    ],
+  ])
+
+const writeAccessi = (mockup: Page) =>
+  rewrite(mockup, [
+    ['Iniziata oggi alle 09:02', 'Iniziata il 22 dic 2026, 09:02'],
+    ['Ultima attività adesso', 'Ultima attività il 22 dic 2026, 15:00'],
+    ['Iniziata 20 dicembre alle 21:14', 'Iniziata il 20 dic 2026, 21:14'],
+    [
+      'Ultima attività ieri alle 23:05',
+      'Ultima attività il 21 dic 2026, 23:05',
+    ],
+  ])
+
+const press = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name }).first().click()
+const openRow = (page: Page, text: string) =>
+  // The row's title: a checkbox's hidden label says it too, and comes first.
+  page
+    .getByRole('listitem')
+    .filter({ hasText: text })
+    .getByText(text, { exact: true })
+    .last()
+    .click()
+
+const openVersion = async (page: Page) => {
+  await openRow(page, 'Expo Mutual TLS')
+  // By its own line: the documents list says the same date.
+  await page.getByText('Testi per il telefono · 2 campi').click()
+  await page.getByText('Cosa cambia in bozza se la ripristini').waitFor()
+}
+
+interface Screen {
+  path: string
+  heading: string
+  boards: string[]
+  /** What a board shows open, reached the way the owner reaches it. */
+  act?: (page: Page) => Promise<void>
+  prepare?: (mockup: Page) => Promise<void>
+  data?: Record<string, unknown>
+}
+
+const all =
+  (...writers: ((mockup: Page) => Promise<void>)[]) =>
+  async (mockup: Page) => {
+    for (const write of writers) {
+      await write(mockup)
+    }
+  }
+
+const SCREENS: Screen[] = [
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['TPubblica'],
+    prepare: writePubblica,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['Pubblica', 'TPubblicaD'],
+    act: (page) => openRow(page, 'Expo Mutual TLS'),
+    prepare: all(writePubblica, writeWarning),
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaBloccato', 'TPubblicaBloccato'],
+    act: (page) => openRow(page, 'Progetto senza titolo'),
+    prepare: all(writePubblica, writeBlock),
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaRitorno', 'TPubblicaRitorno'],
+    act: async (page) => {
+      await press(page, /Torna qui: pubblicazione del 21 dic/)
+      await page.getByRole('dialog').getByRole('listitem').first().waitFor()
+    },
+    prepare: writeRollback,
+  },
+  {
+    path: '/cms/cronologia',
+    heading: 'Cronologia',
+    boards: ['TCronologia'],
+    prepare: writeList,
+  },
+  {
+    path: '/cms/cronologia',
+    heading: 'Cronologia',
+    boards: ['Cronologia', 'TCronologiaD'],
+    act: openVersion,
+    prepare: writePanel,
+  },
+  {
+    path: '/cms/cronologia',
+    heading: 'Cronologia',
+    boards: ['CronologiaRipristina', 'TCronologiaRipristina'],
+    act: async (page) => {
+      await openVersion(page)
+      await press(page, 'Ripristina in bozza')
+      await page.getByText('Ripristinare questa versione?').waitFor()
+    },
+    prepare: writeRestore,
+  },
+  {
+    path: '/cms/cestino',
+    heading: 'Cestino',
+    boards: ['Cestino', 'TCestino'],
+    prepare: writeCestino,
+  },
+  {
+    path: '/cms/cestino',
+    heading: 'Cestino',
+    boards: ['CestinoVuoto', 'TCestinoVuoto'],
+    data: { 'trash:listTrash': [] },
+  },
+  {
+    path: '/cms/attivita',
+    heading: 'Attività',
+    boards: ['Attivita', 'TAttivita'],
+    prepare: writeAttivita,
+  },
+  {
+    path: '/cms/sessioni',
+    heading: 'Accessi',
+    boards: ['Accessi', 'TAccessi'],
+    prepare: writeAccessi,
+  },
+  {
+    path: '/cms/sessioni',
+    heading: 'Accessi',
+    boards: ['AccessiTermina', 'TAccessiTermina'],
+    act: (page) => press(page, 'Termina tutte le sessioni'),
+    prepare: all(writeOneVeil, writeAccessi),
+  },
+]
+
+/**
+ * The boards draw the browser's own checkbox, the theme its copy of it, and
+ * three things do not land on the same pixels: a ticked box's four corners
+ * (the theme's are rounder), the edges of its tick, and a disabled box on the
+ * blue of the open row (the browser's is see-through, the theme's opaque).
+ * Only the 18px boxes are left out, and what the mask hides of them is checked
+ * by `expectSameCheckboxes`.
+ */
+async function toCheckboxMasks(page: Page) {
+  const boxes = await page.locator('li .astryx-checkbox-indicator').all()
+  const found = await Promise.all(boxes.map((box) => box.boundingBox()))
+  return found
+    .filter((box) => box !== null)
+    .map(({ x: left, y: top, width, height }) => ({ left, top, width, height }))
+}
+
+function toCheckboxes(boxes: Locator, inputs: Locator) {
+  return boxes.all().then((all) =>
+    Promise.all(
+      all.map(async (box, row) => ({
+        box: await box.boundingBox(),
+        checked: await inputs.nth(row).isChecked(),
+        disabled: await inputs.nth(row).isDisabled(),
+      })),
+    ),
+  )
+}
+
+/** Row by row: the same size and centre within 1px, and the same state. */
+async function expectSameCheckboxes(page: Page, mockup: Page) {
+  const drawn = mockup.locator('input[type="checkbox"]')
+  const board = await toCheckboxes(drawn, drawn)
+  const live = await toCheckboxes(
+    page.locator('li .astryx-checkbox-indicator'),
+    page.locator('li input[type="checkbox"]'),
+  )
+  expect(live.length).toBeGreaterThan(0)
+  expect(live).toHaveLength(board.length)
+  for (const [row, { box, checked, disabled }] of live.entries()) {
+    const other = board[row]
+    expect({ checked, disabled }, `row ${String(row)}`).toEqual({
+      checked: other?.checked,
+      disabled: other?.disabled,
+    })
+    for (const [name, of] of Object.entries(MEASURES)) {
+      const gap = box && other?.box ? Math.abs(of(box) - of(other.box)) : NaN
+      expect(gap, `row ${String(row)}, ${name}`).toBeLessThan(1)
+    }
+  }
+}
+
+type Box = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>
+
+const MEASURES = {
+  width: (box: Box) => box.width,
+  height: (box: Box) => box.height,
+  'centre across': (box: Box) => box.x + box.width / 2,
+  'centre down': (box: Box) => box.y + box.height / 2,
+}
+
+for (const { path, heading, boards, act, prepare, data } of SCREENS) {
+  for (const board of boards) {
+    test(`${heading} matches ${board}`, async ({ ownerPage, browser }) => {
+      await ownerPage.clock.setFixedTime(NOW)
+      await stubConvexQueries(ownerPage, { ...BOARD_DATA, ...data })
+      await openForBoard(ownerPage, board, path)
+      await ownerPage
+        .getByRole('heading', { level: 1, name: heading })
+        .waitFor()
+      // The drafts notice comes with the menu's counts, after the page.
+      await ownerPage.getByRole('status').first().waitFor()
+      await act?.(ownerPage)
+      // The pointer would otherwise rest on what it pressed and light it.
+      await ownerPage.mouse.move(0, 0)
+
+      await expectToOverlayCmsBoard({
+        page: ownerPage,
+        browser,
+        board,
+        prepare: async (mockup) => {
+          await prepare?.(mockup)
+          if (path === '/cms/pubblica') {
+            await expectSameCheckboxes(ownerPage, mockup)
+          }
+        },
+        masks: await toCheckboxMasks(ownerPage),
+      })
+    })
+  }
+}
+
+for (const board of ['Accesso', 'TAccesso']) {
+  test(`Accesso matches ${board}`, async ({ page, browser }) => {
+    await openForBoard(page, board, '/cms')
+    await page.getByRole('button', { name: 'Accedi con GitHub' }).waitFor()
+
+    await expectToOverlayCmsBoard({ page, browser, board })
+  })
+}
+
+for (const board of ['AccessoErrore', 'TAccessoErrore']) {
+  test(`an expired sign-in matches ${board}`, async ({ page, browser }) => {
+    await openForBoard(page, board, '/cms?convexAuthError=expired')
+    await page.getByRole('alert').waitFor()
+
+    await expectToOverlayCmsBoard({ page, browser, board })
+  })
+}
+
+for (const board of ['AccessoNegato', 'TAccessoNegato']) {
+  test(`a wrong account matches ${board}`, async ({ ownerPage, browser }) => {
+    await stubConvexQueries(ownerPage, {
+      'users:getViewer': { status: 'not-owner' },
+    })
+    await openForBoard(ownerPage, board, '/cms')
+    await ownerPage.getByRole('button', { name: 'Esci' }).waitFor()
+
+    await expectToOverlayCmsBoard({ page: ownerPage, browser, board })
+  })
+}
+
+/** Each screen, with what is open on it, and the widths no board covers. */
+const OPEN_SCREENS = [
+  [
+    'Pubblica',
+    '/cms/pubblica',
+    (page: Page) => openRow(page, 'Expo Mutual TLS'),
+  ],
+  ['Cronologia', '/cms/cronologia', openVersion],
+  ['Cestino', '/cms/cestino', undefined],
+  ['Attività', '/cms/attivita', undefined],
+  ['Accessi', '/cms/sessioni', undefined],
+] as const
+
+for (const [heading, path, act] of OPEN_SCREENS) {
+  for (const width of [320, 390, 768, 1024]) {
+    test(`${heading} at ${String(width)}px fits, with no axe violations`, async ({
+      ownerPage,
+    }) => {
+      await ownerPage.clock.setFixedTime(NOW)
+      await ownerPage.setViewportSize({ width, height: 900 })
+      await stubConvexQueries(ownerPage, BOARD_DATA)
+      await ownerPage.goto(path)
+      await ownerPage
+        .getByRole('heading', { level: 1, name: heading })
+        .waitFor()
+      await act?.(ownerPage)
+      await waitForEntrances(ownerPage)
+
+      const overflow = await ownerPage.evaluate(() => {
+        const wide = document.documentElement.scrollWidth - window.innerWidth
+        // A title or a line cut short (an ellipsis, a clipped box).
+        const cut = [...document.querySelectorAll('span, p, h1, h2, h3, b')]
+          .filter(
+            (element) =>
+              element.scrollWidth > element.clientWidth + 1 &&
+              getComputedStyle(element).overflowX === 'hidden' &&
+              element.getBoundingClientRect().width > 1,
+          )
+          .map((element) => element.textContent)
+        return { wide, cut }
+      })
+      expect(overflow.wide).toBeLessThanOrEqual(0)
+      if (width === 1024) {
+        expect(overflow.cut).toEqual([])
+      }
+      if (width < 768) {
+        const small = await ownerPage.evaluate(() =>
+          [
+            ...document.querySelectorAll(
+              'button, a[href], input:not([type=checkbox]), textarea',
+            ),
+          ]
+            .map((element) => ({
+              name: element.getAttribute('aria-label') ?? element.textContent,
+              // A row that opens something takes the touch as a whole (the
+              // keyboard test below presses one by its padding).
+              box: (element.matches('li button:not(.astryx-button)')
+                ? (element.closest('li') ?? element)
+                : element
+              ).getBoundingClientRect(),
+            }))
+            .filter(({ box }) => box.width > 1 && box.height > 1)
+            .filter(({ box }) => box.height < 44)
+            .map(({ name, box }) => `${name} ${String(box.height)}`),
+        )
+        expect(small).toEqual([])
+      }
+      expect(
+        (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
+      ).toEqual([])
+    })
+  }
+}
+
+test('the panel opens by keyboard and Escape gives the focus back', async ({
+  ownerPage,
+}) => {
+  await stubConvexQueries(ownerPage, BOARD_DATA)
+  await ownerPage.goto('/cms/pubblica')
+  const row = ownerPage.getByRole('button', { name: /Expo Mutual TLS/ }).first()
+  await row.press('Enter')
+  const panel = ownerPage.getByRole('complementary')
+  await expect(panel.getByText('Cosa cambia')).toBeVisible()
+
+  await ownerPage.keyboard.press('Escape')
+
+  await expect(panel).toHaveCount(0)
+  await expect(row).toBeFocused()
+
+  // The row's own padding, above its two lines, opens it too.
+  await ownerPage
+    .getByRole('listitem')
+    .filter({ hasText: 'Review agenti' })
+    .first()
+    // eslint-disable-next-line id-length -- Playwright's own point.
+    .click({ position: { x: 200, y: 3 } })
+  await expect(panel.getByText('Cosa cambia')).toBeVisible()
+})
+
+for (const width of [320, 390, 768, 1024]) {
+  test(`Accesso at ${String(width)}px fits, with no axe violations`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/cms')
+    await page.getByRole('button', { name: 'Accedi con GitHub' }).waitFor()
+    await waitForEntrances(page)
+
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0)
+    for (const target of await page.locator('main button, main a').all()) {
+      expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    }
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations).toEqual([])
+  })
+}
+
+test('a long release note is read whole on a wide screen', async ({
+  ownerPage,
+}) => {
+  const note = 'Una nota lunga, da leggere per intero. '.repeat(6).trim()
+  await stubConvexQueries(ownerPage, {
+    ...BOARD_DATA,
+    'publishing:listReleases': [
+      release(['r1', at(22, 12, 20)], note, 'Comanda', true),
+    ],
+  })
+  await ownerPage.goto('/cms/pubblica')
+
+  const clipped = await ownerPage
+    .getByText(note, { exact: true })
+    .evaluate((element) => {
+      // Any box around the text that hides what overflows it.
+      for (let box = element; box.tagName !== 'UL';) {
+        if (box.scrollWidth > box.clientWidth + 1) return true
+        if (box.parentElement === null) break
+        box = box.parentElement
+      }
+      return false
+    })
+  expect(clipped).toBe(false)
+})
+
+test('many findings in the panel stay each inside its own box', async ({
+  ownerPage,
+}) => {
+  await ownerPage.setViewportSize({ width: 390, height: 560 })
+  await stubConvexQueries(ownerPage, {
+    ...BOARD_DATA,
+    'publishing:getPendingChanges': {
+      ...BOARD_DATA['publishing:getPendingChanges'],
+      findings: ['en', 'fr', 'de', 'en', 'fr', 'de'].map((locale) =>
+        finding('expo', 'translation-coverage', 'warn', locale),
+      ),
+    },
+  })
+  await ownerPage.goto('/cms/pubblica')
+  await ownerPage.getByRole('button', { name: /^Expo Mutual TLS/ }).click()
+  await ownerPage.getByRole('status').last().waitFor()
+
+  const boxes = await ownerPage
+    .getByRole('dialog')
+    .getByRole('status')
+    .evaluateAll((notices) =>
+      notices.map((notice) => ({
+        words: notice.lastElementChild?.getBoundingClientRect().height ?? 0,
+        room: notice.getBoundingClientRect().height,
+      })),
+    )
+  const drawn = boxes.filter(({ words }) => words > 0)
+  expect(drawn).toHaveLength(6)
+  // The words and the notice's 8px above and under them.
+  expect(drawn.filter(({ words, room }) => words + 16 > room + 1.5)).toEqual([])
+})
+
+test('a long pending title is read whole beside the open panel', async ({
+  ownerPage,
+}) => {
+  const title = 'Un titolo lungo, da leggere per intero. '.repeat(4).trim()
+  await stubConvexQueries(ownerPage, {
+    ...BOARD_DATA,
+    'publishing:getPendingChanges': {
+      documents: [pending('project', ['lungo', title], false, [])],
+      findings: [],
+    },
+  })
+  await ownerPage.goto('/cms/pubblica')
+  await ownerPage.getByRole('button', { name: title }).first().click()
+  await ownerPage.getByRole('button', { name: 'Chiudi' }).waitFor()
+
+  const isClipped = await ownerPage
+    .locator('li')
+    .getByText(title, { exact: true })
+    .evaluate((element) => {
+      for (let box = element; box.tagName !== 'UL';) {
+        if (box.scrollWidth > box.clientWidth + 1) return true
+        if (box.parentElement === null) break
+        box = box.parentElement
+      }
+      return false
+    })
+  expect(isClipped).toBe(false)
+})
