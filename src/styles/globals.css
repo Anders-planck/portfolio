@@ -374,6 +374,11 @@
   white-space: nowrap;
 }
 
+/* The word in the cursor ring, as the site draws it (mockup Home). */
+@utility cursor-word {
+  @apply text-cursor-label font-bold;
+}
+
 /* The cursor ring's 1.5px edge (mockup Home). */
 @utility border-cursor-ring {
   border-style: solid;

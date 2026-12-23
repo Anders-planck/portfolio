@@ -17,6 +17,7 @@ function CursorDrawing({ motion }: { motion: MotionFields }) {
   const { cursor } = motion
   const ring = cursor.ringDiameterPx
   const label = toWideCursorDiameterPx(cursor.labelDiameterPx)
+  const word = motion.cursorLabels.slab || SITE_WORDS.slab
   return (
     <HStack
       role="img"
@@ -33,15 +34,23 @@ function CursorDrawing({ motion }: { motion: MotionFields }) {
           {null}
         </Center>
       </Center>
-      {/* The ring over a slab, a pill as on the site when the word is long.
-          The board draws its word in body sm semibold, not the site's. */}
+      {/* The ring over a slab in the board's type, as wide as the site's: the
+          unseen word in the site's type sizes the pill, the board's lies on it. */}
       <Center
-        className="cursor-pill bg-accent text-on-accent rounded-(--radius-full)"
+        className="cursor-pill relative bg-accent text-on-accent rounded-(--radius-full)"
         style={{ width: label, height: label }}
       >
-        <Text type="body" size="sm" weight="semibold" color="inherit">
-          {motion.cursorLabels.slab || SITE_WORDS.slab}
+        <Text
+          type="label"
+          className="cursor-word invisible h-0 overflow-hidden"
+        >
+          {word}
         </Text>
+        <Center className="absolute inset-0">
+          <Text type="body" size="sm" weight="semibold" color="inherit">
+            {word}
+          </Text>
+        </Center>
       </Center>
     </HStack>
   )

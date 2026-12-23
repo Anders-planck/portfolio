@@ -50,7 +50,7 @@ function CursorShape({ ringInertia }: { ringInertia: number }) {
         <Text
           ref={labelRef}
           type="label"
-          className="hidden text-cursor-label font-bold text-on-accent group-data-label:inline in-has-data-dragging:hidden!"
+          className="hidden cursor-word text-on-accent group-data-label:inline in-has-data-dragging:hidden!"
         >
           {null}
         </Text>

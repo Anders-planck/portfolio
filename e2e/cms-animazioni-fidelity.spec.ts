@@ -4,7 +4,12 @@ import { expect, type Page } from '@playwright/test'
 // eslint-disable-next-line boundaries/dependencies -- the server's limits are what the sliders are checked against
 import { APPEARANCE_LIMITS } from '../convex/model/appearance'
 import { test } from './cms-test'
-import { expectPillAroundWord } from './cursor-pill.fixture'
+import {
+  CURSOR_MARGIN_PX,
+  readRing,
+  showWord,
+  SLAB_RING,
+} from './cursor-pill.fixture'
 import {
   BOARD_APPEARANCE_DRAFT,
   expectSheetScreenToOverlay,
@@ -301,33 +306,54 @@ test('no axe violations with a panel open', async ({ ownerPage }) => {
 /** The preview's label circle, the ring over a slab (board Animazioni). */
 const LABEL_DIAMETER_PX = 92
 
+// The preview draws the board's type, but its pill is as wide as the site's:
+// the word in the site's type and the margins, max(92, word + 2 × 17.47).
 for (const letter of ['M', 'i']) {
-  test(`the longest word of ${letter} is a pill as on the site`, async ({
+  test(`the longest word of ${letter} makes the site's pill in the preview`, async ({
     ownerPage,
   }) => {
+    const word = letter.repeat(APPEARANCE_LIMITS.cursorLabelLength.max)
+    const site = await ownerPage.context().newPage()
+    await showWord(site, SLAB_RING, word)
+    const onSite = await readRing(site)
+    const expectedWidthPx = Math.max(
+      LABEL_DIAMETER_PX,
+      onSite.textWidth + 2 * CURSOR_MARGIN_PX,
+    )
+    expect(Math.abs(onSite.width - expectedWidthPx)).toBeLessThan(1)
+    await site.close()
+
     await keepDraft(ownerPage)
     await ownerPage.goto('/cms/animazioni')
     await ownerPage.getByRole('button', { name: /^.?Cursore/ }).click()
-    const word = letter.repeat(APPEARANCE_LIMITS.cursorLabelLength.max)
     await ownerPage
       .getByRole('textbox', { name: 'Scritta su Lastre e schede progetto' })
       .fill(word)
-    const drawn = ownerPage.getByRole('img', { name: /Punto/ }).getByText(word)
-    const shown = await drawn.evaluate((text) => {
+    const drawing = ownerPage.getByRole('img', { name: /Punto/ })
+    await expect(drawing.getByText(word).first()).toBeAttached()
+    const inPreview = await drawing.evaluate((element, shownWord) => {
+      const text = [...element.querySelectorAll('span, div')].find(
+        (candidate) =>
+          candidate.textContent === shownWord &&
+          candidate.children.length === 0 &&
+          candidate.checkVisibility({ visibilityProperty: true }),
+      )
+      const pill = text?.closest('.cursor-pill')?.getBoundingClientRect()
       const run = document.createRange()
-      run.selectNodeContents(text)
+      if (text !== undefined) run.selectNodeContents(text)
       const painted = run.getBoundingClientRect()
-      const pill = text.parentElement?.getBoundingClientRect()
       return {
         lineCount: run.getClientRects().length,
-        textWidth: painted.width,
         width: pill?.width ?? 0,
         height: pill?.height ?? 0,
         left: painted.left - (pill?.left ?? 0),
         right: (pill?.right ?? 0) - painted.right,
       }
-    })
-    expectPillAroundWord(shown, LABEL_DIAMETER_PX)
+    }, word)
+    expect(inPreview.lineCount).toBe(1)
+    expect(inPreview.height).toBeCloseTo(LABEL_DIAMETER_PX, 0)
+    expect(Math.abs(inPreview.width - expectedWidthPx)).toBeLessThan(1)
+    expect(Math.min(inPreview.left, inPreview.right)).toBeGreaterThan(0)
   })
 }
 
