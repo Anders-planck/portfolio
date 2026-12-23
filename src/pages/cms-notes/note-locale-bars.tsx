@@ -88,11 +88,7 @@ export function NoteLocaleBars({ row }: { row: NoteRow }) {
               <Text type="body" weight="semibold">
                 {CMS_MESSAGES.locale.names[locale]}
               </Text>
-              <Text
-                type="supporting"
-                color="secondary"
-                className="leading-snug"
-              >
+              <Text type="supporting" size="xsm" color="secondary">
                 {COPY.locale[state]}
               </Text>
             </VStack>

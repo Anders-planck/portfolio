@@ -40,6 +40,8 @@ function FilteredNotes({ rows }: { rows: NoteRow[] }) {
       <VStack className="min-w-0 overflow-x-auto">
         <SegmentedControl
           label={NOTES_COPY.statusFilterLabel}
+          // The track runs the whole row, as the board draws it.
+          className="w-full"
           value={filter}
           onChange={(value) => {
             if (isStatusFilter(value)) {

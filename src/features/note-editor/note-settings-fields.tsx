@@ -48,10 +48,12 @@ function LinkedProjects({
               as="li"
               key={project.key}
               align="center"
-              className="min-h-11 px-3.5"
+              className="bg-surface min-h-11 px-3.5 pointer-coarse:*:-mb-px pointer-coarse:last:*:mb-0"
             >
               <CheckboxInput
                 label={project.title}
+                // Under a finger its box is 44px: the row stays in the middle.
+                className="flex flex-col justify-center"
                 value={linkedKeys.includes(project.key)}
                 onChange={(isLinked) => {
                   onChange(
@@ -65,7 +67,7 @@ function LinkedProjects({
           ))}
         </CmsList>
       )}
-      <Text type="supporting" color="secondary" className="leading-snug">
+      <Text type="supporting" size="xsm" color="secondary">
         {FIELD_COPY.linkedProjectsHelp}
       </Text>
     </VStack>
@@ -93,12 +95,7 @@ export function NoteSettingsFields({
             editFields({ slug })
           }}
         />
-        <Text
-          id={slugHelp}
-          type="supporting"
-          color="secondary"
-          className="leading-snug"
-        >
+        <Text id={slugHelp} type="supporting" size="xsm" color="secondary">
           {CMS_NOTE_MESSAGES.editor.slugHelp(fields.slug)}
         </Text>
       </VStack>
@@ -111,12 +108,7 @@ export function NoteSettingsFields({
             editContent({ seoSlug })
           }}
         />
-        <Text
-          id={seoSlugHelp}
-          type="supporting"
-          color="secondary"
-          className="leading-snug"
-        >
+        <Text id={seoSlugHelp} type="supporting" size="xsm" color="secondary">
           {FIELD_COPY.seoSlugHelp}
         </Text>
       </VStack>

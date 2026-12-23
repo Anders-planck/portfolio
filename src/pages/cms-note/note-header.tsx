@@ -28,8 +28,9 @@ export function BackToNotes() {
       href={`${CMS_PATHNAME}/note`}
       type="body"
       size="sm"
-      color="primary"
       hasUnderline
+      // Where the board's link and its underline fall.
+      className="pointer-fine:relative pointer-fine:top-px pointer-fine:underline-offset-0"
     >
       {NOTES_COPY.editor.back}
     </Link>
@@ -74,17 +75,20 @@ export function NoteHeader({
       title={title === '' ? NOTES_COPY.untitled : title}
       badge={<Token color={status.color} label={status.label} />}
       description={
-        <HStack align="center" wrap="wrap" className="gap-x-1 pt-px">
+        <HStack align="center" wrap="wrap" className="pointer-fine:pb-px">
           <Text type="body" size="sm" color="secondary">
             <BackToNotes />
-            {' ·'}
+            {/* Real spaces, as wide as the board's own. */}
+            {'\u00a0·\u00a0'}
           </Text>
-          <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
-          {found !== '' && (
-            <Text type="body" size="sm" color="secondary">
-              {`· ${found}`}
-            </Text>
-          )}
+          <HStack align="center">
+            <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+            {found !== '' && (
+              <Text type="body" size="sm" color="secondary">
+                {`\u00a0· ${found}`}
+              </Text>
+            )}
+          </HStack>
         </HStack>
       }
       actions={

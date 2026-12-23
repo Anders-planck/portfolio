@@ -27,7 +27,11 @@ function toWhere({ severity, field, locale }: Finding) {
 
 function PassedRow({ label }: { label: string }) {
   return (
-    <HStack as="li" align="center" className="min-h-14.5 gap-3.5 px-3.5 py-2">
+    <HStack
+      as="li"
+      align="center"
+      className="bg-surface min-h-14.5 gap-3.5 px-3.5 py-2"
+    >
       <Center className="bg-success-muted text-on-success-muted size-8 shrink-0 rounded-full">
         <CmsIcon name="success" size="md" />
       </Center>
@@ -58,7 +62,7 @@ export function NoteChecks({ findings }: { findings: readonly Finding[] }) {
           // Findings are recomputed on every save; their order is stable.
           key={position}
           align="center"
-          className="min-h-14.5 gap-3.5 px-3.5 py-2"
+          className="bg-surface min-h-14.5 gap-3.5 px-3.5 py-2"
         >
           <CmsToneIcon tone={finding.severity} />
           <VStack className="min-w-0">

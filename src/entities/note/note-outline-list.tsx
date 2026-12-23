@@ -24,11 +24,15 @@ export function NoteOutlineList({
         <HStack
           as="li"
           key={entry.id}
-          gap={3}
           align="center"
-          className={`px-3.5 ${isCompact ? 'min-h-9 pt-0.75 pb-1.25' : 'min-h-9.5 pt-1.25 pb-1.75'}`}
+          className={`bg-surface gap-3.5 px-3.5 ${isCompact ? 'min-h-9 py-1' : 'min-h-9.5 py-1.5'}`}
         >
-          <Text type="supporting" color="secondary" className="w-5 shrink-0">
+          <Text
+            type="supporting"
+            size="xsm"
+            color="secondary"
+            className="w-5 shrink-0"
+          >
             {position + 1}
           </Text>
           <Text type="body" className="min-w-0">

@@ -196,6 +196,8 @@ async function openList(page: Page, board: string, state: number) {
       await page.getByText('Bussola, Ordini da QR').waitFor()
     }
     await blur(page)
+    // The pointer is left over the clicked row, which the board shows at rest.
+    await page.mouse.move(0, 0)
   }
 }
 
@@ -213,13 +215,83 @@ async function openEditor(page: Page, board: string, state: number) {
       .waitFor()
     await blur(page)
   }
+  // A whole page picture shrinks the window for an instant: the panel moves
+  // under the content and back, taking the focus each time. The page must not
+  // scroll to it, or the sticky menu and panel are drawn that much lower.
+  await page.evaluate(() => {
+    const focus = (element: HTMLElement) => {
+      Reflect.apply(native, element, [{ preventScroll: true }])
+    }
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const native = HTMLElement.prototype.focus
+    HTMLElement.prototype.focus = function () {
+      focus(this)
+    }
+  })
 }
+
+// Under a finger the fields are 44px tall (UI-05); the boards' are 40.
+const PHONE_PANEL_CSS =
+  'input.in,select.in{min-height:44px} .ph .sheet{overflow:visible} .ph .sheet .dr{max-height:calc(100vh - 56px)}'
+const PANEL_CSS =
+  '.dr{position:sticky;top:0;align-self:flex-start;height:100vh}'
 
 /** Help the editor gives under a field, which the boards leave out. */
 const HELP = {
   Sintesi: CMS_MESSAGES.notes.editor.fields.summaryHelp,
   'Testo in Markdown': CMS_MESSAGES.notes.editor.fields.bodyHelp,
   'Indirizzo in questa lingua': CMS_MESSAGES.notes.editor.fields.seoSlugHelp,
+}
+
+/**
+ * The assistant as it is: the field it works on, every request of that field
+ * (the board draws one) and the line about what the model is sent.
+ */
+async function writeAssistant(mockup: Page) {
+  await writeBoardTexts(mockup, [
+    [
+      'Riscrive, chiarisce, trova ripetizioni o verifica il testo selezionato.',
+      CMS_NOTE_MESSAGES.editor.assistant.hint,
+    ],
+  ])
+  await mockup.evaluate(
+    ({ field, modes, footnote }) => {
+      const button = document.querySelector('.dr section.grey > button')
+      const section = button?.parentElement
+      const hint = section?.querySelector('p')
+      const rule = section?.querySelector<HTMLElement>('.spl .k')
+      if (!button || !section || !hint || !rule) {
+        throw new Error('the board has no assistant box')
+      }
+      // The shared box writes its rule at the supporting size, as in Media.
+      rule.style.cssText = 'font-size:12.5px;line-height:17.5px'
+      const line = hint.cloneNode() as HTMLElement
+      line.textContent = field
+      line.style.fontWeight = '600'
+      hint.before(line)
+      const row = document.createElement('div')
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'
+      button.before(row)
+      for (const mode of modes) {
+        const copy = button.cloneNode(true) as HTMLElement
+        copy.lastChild?.remove()
+        copy.append(mode)
+        row.append(copy)
+      }
+      row.append(button)
+      const note = hint.cloneNode() as HTMLElement
+      note.textContent = footnote
+      section.append(note)
+    },
+    {
+      field: CMS_NOTE_MESSAGES.editor.assistant.field(
+        CMS_MESSAGES.notes.editor.fields.body,
+      ),
+      modes: ['Riscrivi', 'Rendi più chiaro', 'Trova le ripetizioni'],
+      footnote:
+        'Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.',
+    },
+  )
 }
 
 /**
@@ -255,7 +327,13 @@ async function writeNota(mockup: Page, state: number) {
       'Mostrata anche nelle pagine di questi progetti.',
     )
   }, HELP)
+  // The boards' panel grows with the page; ours stays in the window and
+  // scrolls on its own.
+  await mockup.addStyleTag({
+    content: `${(mockup.viewportSize()?.width ?? 0) < 768 ? PHONE_PANEL_CSS : PANEL_CSS} .dr .db{overflow:auto;min-height:0} .db>*{flex-shrink:0}`,
+  })
   if (state === 0) {
+    await writeAssistant(mockup)
     await writeBoardTexts(mockup, [
       [
         '/note/review-agenti',

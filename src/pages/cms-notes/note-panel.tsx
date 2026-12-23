@@ -70,7 +70,13 @@ function WrittenNote({ row, draft }: { row: NoteRow; draft: EditableNote }) {
     <>
       <VStack as="dl" gap={2} className="m-0">
         <Fact label={COPY.address}>
-          <Text type="body" size="sm" className="font-mono break-all">
+          <Text
+            type="supporting"
+            color="primary"
+            weight="medium"
+            display="block"
+            className="font-mono break-all"
+          >
             {slug === '' ? COPY.noAddress : `/note/${slug}`}
           </Text>
         </Fact>

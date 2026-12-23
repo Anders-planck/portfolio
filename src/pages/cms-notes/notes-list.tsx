@@ -61,6 +61,7 @@ export function NotesList({
             meta={
               <Text
                 type="supporting"
+                size="xsm"
                 color="secondary"
                 className="leading-snug"
               >
