@@ -39,7 +39,10 @@ const SCREENS = [
 const WIDTHS = [320, 390, 768, 1024] as const
 
 async function open(page: Page, path: string, name: string | RegExp | null) {
-  await openScreen(page, 'TFonti', path, QUERIES)
+  // A computer board: a phone one adds its own touch emulation, and the
+  // resizes below then lose the finger. These contexts have their own.
+  await openScreen(page, 'Fonti', path, QUERIES)
+  await page.setViewportSize({ width: 390, height: 844 })
   if (name !== null) {
     await page.getByRole('button', { name }).first().click()
     await page.getByRole('heading', { level: 2 }).first().waitFor()
@@ -120,7 +123,6 @@ test.describe('by touch', () => {
         }
         expect(await findCutTexts(ownerPage), 'cut at 1024').toEqual([])
         // Opened again: a resized panel is not the phone's sheet at once.
-        await ownerPage.setViewportSize({ width: 390, height: 844 })
         await open(ownerPage, path, name)
         expect(await findSmallTargets(ownerPage)).toEqual([])
       })
