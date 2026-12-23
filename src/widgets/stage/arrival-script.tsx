@@ -2,10 +2,12 @@ import { ScriptOnce } from '@tanstack/react-router'
 
 import {
   STAGE_COUNTER_ATTRIBUTE,
-  STAGE_COUNTER_DIGITS,
+  toCounterText,
+  toStagePercent,
 } from '../../shared/stage-progress/stage-counter'
 import { ARRIVAL_END_ID } from './stage-arrival-link'
 import { STAGE_PROGRESS_PROPERTY } from './to-css-following-share'
+import { toStageProgress } from './to-stage-progress'
 
 /**
  * Where TanStack's scroll restoration keeps each history entry's position (the
@@ -21,9 +23,9 @@ const SCROLL_STORAGE_KEY = 'tsr-scroll-restoration-v1_3'
  * are laid out in whole pixels, and its entry in the chapter index. Writes the
  * Stage's progress there, as `toStageProgress` reads it, for the frame
  * `opening-frame-style.tsx` draws, and its whole percent to the header's
- * counter, as the drive will.
+ * counter, as the drive will, by the same functions, inlined by their source.
  */
-const LAND = `(function(){
+export const LAND = `(function(){
 var saved;
 try{if(performance.getEntriesByType('navigation')[0].type!=='navigate'){
 var entry=JSON.parse(sessionStorage.getItem('${SCROLL_STORAGE_KEY}'))[history.state.__TSR_key];
@@ -34,13 +36,13 @@ else if(location.hash){var anchor=document.getElementById(decodeURIComponent(loc
 var here;
 document.querySelectorAll('section[data-arrival]').forEach(function(section){if(section.getBoundingClientRect().top<=4)here=section});
 if(here){here.setAttribute('data-here','');
-var indexEntry=document.querySelector('[data-index-chapter="'+here.id+'"]');if(indexEntry)indexEntry.setAttribute('data-here','')}
+var indexEntry=document.querySelector('[data-index-chapter="'+CSS.escape(here.id)+'"]');if(indexEntry)indexEntry.setAttribute('data-here','')}
 var stage=document.querySelector('[data-stage]');
-if(stage){var box=stage.getBoundingClientRect(),travel=box.height-innerHeight;
-var progress=travel>0?Math.min(1,Math.max(0,-box.top/travel)):0;
+if(stage){var box=stage.getBoundingClientRect();
+var progress=(${toStageProgress.toString()})({stageTopPx:box.top,stageHeightPx:box.height,viewportHeightPx:innerHeight});
 stage.style.setProperty('${STAGE_PROGRESS_PROPERTY}',String(progress));
 var counter=document.querySelector('[${STAGE_COUNTER_ATTRIBUTE}]');
-if(counter)counter.textContent=String(Math.round(progress*100)).padStart(${String(STAGE_COUNTER_DIGITS)},'0')+counter.textContent.slice(${String(STAGE_COUNTER_DIGITS)})}})()`
+if(counter)counter.textContent=(${toCounterText.toString()})((${toStagePercent.toString()})(progress))}})()`
 
 /**
  * Runs as the page is parsed, before the first paint: the server cannot know

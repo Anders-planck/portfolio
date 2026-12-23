@@ -1,3 +1,4 @@
+import { toStagePercent } from '../../shared/stage-progress/stage-counter'
 import type { BlockSettings } from './block-settings'
 import {
   type PartFrame,
@@ -189,7 +190,7 @@ function announceChanges(
     'onFrontFaceChange' | 'onChapterChange' | 'onProgressPercent'
   >,
 ) {
-  const percent = Math.round(progress * 100)
+  const percent = toStagePercent(progress)
   if (percent !== announced.progressPercent) {
     announced.progressPercent = percent
     onProgressPercent?.(percent)

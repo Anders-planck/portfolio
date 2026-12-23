@@ -3,12 +3,9 @@ import { useCallback, useRef } from 'react'
 
 import {
   STAGE_COUNTER_ATTRIBUTE,
-  STAGE_COUNTER_DIGITS,
+  toCounterText,
 } from '../../shared/stage-progress/stage-counter'
 import { useOnStageProgress } from '../../shared/stage-progress/stage-progress-store'
-
-/** Where the counter ends: "/ 100" (not prose). */
-const COUNTER_END = ' / 100'
 
 /**
  * The counter's mark; its digits may be written before React hydrates it.
@@ -17,10 +14,6 @@ const COUNTER_END = ' / 100'
 const COUNTER_MARK = {
   [STAGE_COUNTER_ATTRIBUTE]: '',
   suppressHydrationWarning: true,
-}
-
-function toCounterText(percent: number): string {
-  return `${String(percent).padStart(STAGE_COUNTER_DIGITS, '0')}${COUNTER_END}`
 }
 
 /**

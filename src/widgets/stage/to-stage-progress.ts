@@ -10,7 +10,8 @@ export interface StagePlacement {
  * out of the viewport, over the longest it can go (its height less one
  * viewport: the scene sticks to the viewport for that long). The chapters'
  * scroll ranges are shares of this, so the Block and the active chapter
- * always agree.
+ * always agree. `arrival-script.tsx` also runs it inlined by its source, so
+ * it may use nothing from outside its own body.
  */
 export function toStageProgress({
   stageTopPx,
