@@ -232,6 +232,37 @@ function findCut(page: Page) {
   })
 }
 
+/**
+ * How many pairs of the open panel's controls share some area. Accessibility
+ * has none; every other panel has at least two, or nothing was measured.
+ */
+function countOverlaps(page: Page) {
+  return page
+    .getByRole('complementary')
+    .or(page.getByRole('dialog'))
+    .evaluate((panel) => {
+      const boxes = [
+        ...panel.querySelectorAll(
+          '.astryx-slider, .astryx-segmented-control, .astryx-switch, input[type="text"]',
+        ),
+      ].map((control) => control.getBoundingClientRect())
+      if (boxes.length < 2 && panel.querySelector('[role="slider"]')) {
+        throw new Error('the panel’s controls were not found')
+      }
+      return boxes.flatMap((one, index) =>
+        boxes
+          .slice(index + 1)
+          .filter(
+            (other) =>
+              one.left < other.right &&
+              other.left < one.right &&
+              one.top < other.bottom &&
+              other.top < one.bottom,
+          ),
+      ).length
+    })
+}
+
 for (const width of [320, 390, 768, 1024]) {
   test(`nothing is cut at ${String(width)}px, panels open`, async ({
     ownerPage,
@@ -249,6 +280,7 @@ for (const width of [320, 390, 768, 1024]) {
     ] as const) {
       await rows.getByRole('button', { name: new RegExp(`^.?${name}`) }).click()
       expect(await findCut(ownerPage), name).toEqual([])
+      expect(await countOverlaps(ownerPage), name).toBe(0)
       await ownerPage.keyboard.press('Escape')
       await expect(ownerPage.getByRole('dialog')).toHaveCount(0)
     }
