@@ -186,6 +186,7 @@ export function ArrivingSlab({
   return (
     <Stack
       aria-hidden="true"
+      data-arriving-slab=""
       className="hidden size-full immersive:arriving-gallery:flex"
     >
       <SlabContent slab={slab} slabIndex={slabIndex} />

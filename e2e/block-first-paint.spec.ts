@@ -608,3 +608,38 @@ test('the language button does not move as the page comes alive', async ({
   await page.waitForTimeout(SETTLE_MS)
   expect(await button.boundingBox()).toEqual(before)
 })
+
+/** The Block that opens into layers (`openable-block.tsx`). */
+const OPENABLE_BLOCK = '.group:has([data-block])'
+
+// Only the immersive layout opens the layers, or spreads the slabs: elsewhere
+// neither is laid out, so neither turns up when finding in the page.
+for (const [name, options] of [
+  ['on a phone', { viewport: { width: 390, height: 844 }, hasTouch: true }],
+  [
+    'with reduced motion',
+    { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' },
+  ],
+] as const) {
+  test(`${name} neither the layers nor the slab copies are laid out`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext(options)
+    const page = await context.newPage()
+    const readShown = (selector: string) =>
+      page
+        .locator(selector)
+        .evaluateAll((elements) =>
+          elements.filter((element) => element.checkVisibility()),
+        )
+    await page.goto('/lavori/sdk')
+    // The Block's own; the chapter draws its layers for this layout.
+    const layers = `${OPENABLE_BLOCK} [data-layer]`
+    await expect(page.locator(layers).first()).toBeAttached()
+    expect(await readShown(layers)).toHaveLength(0)
+    await page.goto('/')
+    await expect(page.locator('[data-arriving-slab]').first()).toBeAttached()
+    expect(await readShown('[data-arriving-slab]')).toHaveLength(0)
+    await context.close()
+  })
+}

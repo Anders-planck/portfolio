@@ -62,9 +62,11 @@ export function OpenableBlock({
       >
         {children}
       </Stack>
+      {/* Only the immersive layout opens the layers: elsewhere they are not
+          laid out, nor found in the page. */}
       <Stack
         aria-hidden="true"
-        className={`${LAYER_CLASSES} ${isShowingLayers ? '' : `pointer-events-none opacity-0 ${ARRIVING_LAYERS_SHOWN}`}`}
+        className={`${LAYER_CLASSES} linear:hidden ${isShowingLayers ? '' : `pointer-events-none opacity-0 ${ARRIVING_LAYERS_SHOWN}`}`}
       >
         <LayerStack layers={layers} {...driven} />
       </Stack>
