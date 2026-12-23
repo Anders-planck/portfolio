@@ -51,8 +51,9 @@ export function ProfilePercorsoSection({
       <Grid columns={2} gap={3} className="grid-cols-2">
         {INDEX_FIELDS.map(([label, field]) => (
           <FieldHint key={field} hint={HEADER_COPY.emptyIndexHint}>
-            {() => (
+            {(hintId) => (
               <TextInput
+                aria-describedby={hintId}
                 label={HEADER_COPY.fields[label]}
                 value={content[field]}
                 onChange={(value) => {

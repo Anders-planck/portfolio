@@ -7,8 +7,7 @@ import {
 import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useState } from 'react'
 
 import {
   type ProjectRow,
@@ -41,6 +40,7 @@ import {
 } from './publish-projects-button'
 import { RemoveProjectDialog } from './remove-project-dialog'
 import { useCreateProject } from './use-create-project'
+import { useProjectRemoval } from './use-project-removal'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
@@ -96,13 +96,10 @@ export function CmsProjectsPage() {
 function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
   const [filter, setFilter] = useState<KindFilter>('all')
   const [openKey, setOpenKey] = useState<string | null>(null)
-  // The confirmation takes the panel's place; cancelling brings it back.
-  // `leaving` takes the confirmation away while the panel is still closed.
-  const [removal, setRemoval] = useState<'asking' | 'leaving' | null>(null)
-  const openedFrom = useRef<Element | null>(null)
-  const removeButton = useRef<HTMLButtonElement>(null)
-  // Where the focus goes once the open row is gone: a neighbour of it.
-  const afterRemoval = useRef<HTMLElement | null>(null)
+  const { removal, removeButton, rememberRow, ask, cancel, finish } =
+    useProjectRemoval(() => {
+      setOpenKey(null)
+    })
   const kinds = toKindsOfRows(rows, PROJECT_KINDS)
   // A kind whose last project went away while open counts as all.
   const activeFilter =
@@ -137,7 +134,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
         rows={shown}
         openKey={removal === null ? openKey : null}
         onOpen={(key) => {
-          openedFrom.current = document.activeElement
+          rememberRow()
           setOpenKey(key)
         }}
       />
@@ -157,28 +154,8 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
         <RemoveProjectDialog
           projectKey={open.key}
           title={toRowTitle(open)}
-          onClose={() => {
-            // The phone sheet sends focus back to whatever holds it when it
-            // reopens: that has to be its row, not the dialog's gone button.
-            flushSync(() => {
-              setRemoval('leaving')
-            })
-            if (openedFrom.current instanceof HTMLElement) {
-              openedFrom.current.focus()
-            }
-            // Then back to the button that asked, in the reopened panel.
-            flushSync(() => {
-              setRemoval(null)
-            })
-            removeButton.current?.focus()
-          }}
-          onRemoved={() => {
-            flushSync(() => {
-              setRemoval(null)
-              setOpenKey(null)
-            })
-            afterRemoval.current?.focus()
-          }}
+          onClose={cancel}
+          onRemoved={finish}
         />
       )}
       {/* Stays mounted under the confirmation, to remember its row. */}
@@ -193,16 +170,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
           onClose={() => {
             setOpenKey(null)
           }}
-          onRemove={() => {
-            const item = openedFrom.current?.closest('li')
-            const neighbour =
-              item?.nextElementSibling ?? item?.previousElementSibling
-            // With no other row the page's content takes it, never `body`.
-            afterRemoval.current =
-              neighbour?.querySelector('button') ??
-              document.querySelector('main')
-            setRemoval('asking')
-          }}
+          onRemove={ask}
         />
       )}
     </>

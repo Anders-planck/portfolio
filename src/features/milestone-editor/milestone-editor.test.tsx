@@ -105,3 +105,15 @@ test('a note over its limit is kept on screen, never saved, and says why', () =>
     content: { note: 'a'.repeat(200) },
   })
 })
+
+test('the hint of an index name is read with its field', () => {
+  renderEditor()
+
+  const ids = screen
+    .getByLabelText('Nome nell’indice')
+    .getAttribute('aria-describedby')
+
+  expect(document.getElementById(ids ?? '')?.textContent).toBe(
+    'Vuoto: quello sulla faccia',
+  )
+})

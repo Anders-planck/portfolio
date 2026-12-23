@@ -161,8 +161,9 @@ function MilestoneCopyFields({
       <Grid columns={2} gap={3} className="grid-cols-2">
         {INDEX_FIELDS.map(([field, hint]) => (
           <FieldHint key={field} hint={EDITOR_COPY[hint]}>
-            {() => (
+            {(hintId) => (
               <TextInput
+                aria-describedby={hintId}
                 label={EDITOR_COPY.fields[field]}
                 value={content[field]}
                 onChange={(value) => {

@@ -112,9 +112,7 @@ test('after a delete the focus goes to the next row, not to the page', async () 
   fireEvent.click(row)
   fireEvent.click(screen.getByRole('button', { name: /^Elimina / }))
 
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Elimina il progetto' }),
-  )
+  fireEvent.click(screen.getByRole('button', { name: 'Elimina il progetto' }))
 
   await waitFor(() => {
     expect(document.activeElement).toBe(next)
