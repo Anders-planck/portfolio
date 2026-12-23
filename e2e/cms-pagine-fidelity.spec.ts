@@ -1,3 +1,4 @@
+/* eslint-disable id-length -- A screenshot's clip is in x and y. */
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
@@ -5,9 +6,13 @@ import { test } from './cms-test'
 import {
   BOARD_PAGE_DRAFT,
   BOARD_PROFILE_DRAFT,
+  readSliderDrawing,
+  type SliderDrawing,
   stubSiteBoard,
+  toSliderStrip,
   writeTouchFields,
 } from './sito-boards'
+import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 
 /** Pagine e capitoli against Pagine, TPagine and TPagineD. */
@@ -67,7 +72,6 @@ test('Pagine, with the panel closed', async ({ ownerPage, browser }) => {
     browser,
     board: 'Pagine',
     label: 'Pagine-chiuso',
-    // eslint-disable-next-line id-length
     state: { i: -1 },
   })
 })
@@ -81,6 +85,18 @@ test('TPagine', async ({ ownerPage, browser }) => {
 test('TPagineD', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'TPagineD')
   await openChapter(ownerPage, 'Lavori')
+  await waitForStillness(ownerPage)
+  const control = await ownerPage
+    .locator('.astryx-slider-control')
+    .boundingBox()
+  // The field's box: the control is 2px wider on each side and 44px high.
+  const strip = toSliderStrip({
+    x: (control?.x ?? 0) + 2,
+    y: (control?.y ?? 0) + 10,
+    width: (control?.width ?? 0) - 4,
+  })
+  const live = await readSliderDrawing(ownerPage, strip)
+  let drawn: SliderDrawing | undefined
 
   await expectToOverlayCmsBoard({
     page: ownerPage,
@@ -89,6 +105,40 @@ test('TPagineD', async ({ ownerPage, browser }) => {
     prepare: async (mockup) => {
       await writeScrollWeight(mockup)
       await writeTouchFields(mockup)
+      const box = await mockup.locator('aside input[type=range]').boundingBox()
+      drawn = await readSliderDrawing(
+        mockup,
+        toSliderStrip(box ?? { x: 0, y: 0, width: 0 }),
+      )
     },
+    // Only the slider's track and thumb, on the phone board alone: Chromium
+    // paints a native range on whole pixels, the theme's slider sits where
+    // its share of the width falls, at a fraction (66 pixels differ, at the
+    // thumb's edge and the left cap). The numbers below replace them.
+    masks: [
+      { left: strip.x, top: strip.y, width: strip.width, height: strip.height },
+    ],
   })
+
+  expectSameSlider(live, drawn)
 })
+
+/** Page against board: under 1px apart, the same three colours. */
+function expectSameSlider(
+  live: SliderDrawing,
+  drawn: SliderDrawing | undefined,
+) {
+  const parts = [
+    'trackLeft',
+    'trackRight',
+    'trackHeight',
+    'thumbHeight',
+    'thumbCenter',
+  ] as const
+  for (const part of parts) {
+    expect(Math.abs(live[part] - (drawn?.[part] ?? 0)), part).toBeLessThan(1)
+  }
+  expect(live.fillColor).toEqual(drawn?.fillColor)
+  expect(live.trackColor).toEqual(drawn?.trackColor)
+  expect(live.thumbColor).toEqual(drawn?.thumbColor)
+}

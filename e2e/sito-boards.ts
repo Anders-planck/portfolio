@@ -137,3 +137,82 @@ export async function writeTouchFields(mockup: Page) {
     content: '.ph input.in, .ph select.in { min-height: 44px }',
   })
 }
+
+/* eslint-disable id-length -- Playwright's clip and the canvas take x and y. */
+
+/** What a slider's strip looks like, in whole pixels of its own box. */
+export interface SliderDrawing {
+  trackLeft: number
+  trackRight: number
+  trackHeight: number
+  thumbHeight: number
+  thumbCenter: number
+  fillColor: number[]
+  trackColor: number[]
+  thumbColor: number[]
+}
+
+/** The 24px of a slider whose box starts at `x`, `y`, rounded to the screen. */
+export function toSliderStrip(box: { x: number; y: number; width: number }) {
+  return {
+    x: Math.round(box.x),
+    y: Math.floor(box.y),
+    width: Math.round(box.width),
+    height: 25,
+  }
+}
+
+/**
+ * Reads a slider off a picture of it: a native range has no parts to measure,
+ * so page and board are both measured from what they paint.
+ */
+export async function readSliderDrawing(
+  page: Page,
+  clip: ReturnType<typeof toSliderStrip>,
+): Promise<SliderDrawing> {
+  const picture = await page.screenshot({ clip })
+  return page.evaluate(
+    async (source) => {
+      const image = new Image()
+      image.src = source
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d')
+      context?.drawImage(image, 0, 0)
+      const read = (x: number, y: number) => [
+        ...(context?.getImageData(x, y, 1, 1).data.slice(0, 3) ?? []),
+      ]
+      // Anything a finger can tell from the white sheet behind.
+      const isPainted = (x: number, y: number) =>
+        read(x, y).some((channel) => channel < 247)
+      const rows = [...Array.from({ length: image.height }).keys()]
+      const heights = [...Array.from({ length: image.width }).keys()].map(
+        (x) => rows.filter((y) => isPainted(x, y)).length,
+      )
+      const trackLeft = heights.findIndex((height) => height > 0)
+      const toLastIndex = (matches: (height: number) => boolean) =>
+        heights.length - 1 - [...heights].reverse().findIndex(matches)
+      const trackRight = toLastIndex((height) => height > 0)
+      const trackHeight = heights[trackRight - 10] ?? 0
+      const thumbHeight = Math.max(...heights)
+      const isThumb = (height: number) => height > trackHeight + 1
+      const thumbCenter =
+        (heights.findIndex(isThumb) + toLastIndex(isThumb)) / 2
+      const middle = rows.filter((y) => isPainted(trackRight - 10, y))
+      const y = middle[Math.floor(middle.length / 2)] ?? 0
+      return {
+        trackLeft,
+        trackRight,
+        trackHeight,
+        thumbHeight,
+        thumbCenter,
+        fillColor: read(trackLeft + 10, y),
+        trackColor: read(trackRight - 10, y),
+        thumbColor: read(Math.round(thumbCenter), y),
+      }
+    },
+    `data:image/png;base64,${picture.toString('base64')}`,
+  )
+}
