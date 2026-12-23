@@ -2,7 +2,8 @@
 // TEMPORARY: prints what moves on /percorso; removed before the final commit.
 import { type Page, test } from '@playwright/test'
 
-async function load(page: Page, width: number, height: number, v: { block?: boolean; preload?: string[]; slow?: number; fallback?: string }) {
+async function load(page: Page, width: number, height: number, v: { block?: boolean; preload?: string[]; slow?: number; style?: string; path?: string }) {
+  const path = v.path ?? '/percorso'
   await page.setViewportSize({ width, height })
   await page.unrouteAll()
   await page.route(/\.js(\?|$)/, async (r) => { await new Promise((s) => setTimeout(s, 500)); await r.continue() })
@@ -13,14 +14,14 @@ async function load(page: Page, width: number, height: number, v: { block?: bool
     if (v.slow) await new Promise((s) => setTimeout(s, v.slow))
     await r.continue()
   })
-  if (v.preload) {
-    await page.route(/\/percorso$/, async (r) => {
+  if (v.preload || v.style) {
+    await page.route((u) => u.pathname === path, async (r) => {
       const res = await r.fetch()
-      const links = v.preload!.map((u) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${u}">`).join('')
-      await r.fulfill({ response: res, body: (await res.text()).replace('<head>', `<head>${links}`) })
+      const links = (v.preload ?? []).map((u) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${u}">`).join('')
+      await r.fulfill({ response: res, body: (await res.text()).replace('<head>', `<head>${links}`).replace('</head>', `${v.style ?? ''}</head>`) })
     })
   }
-  await page.goto('/percorso')
+  await page.goto(path)
   await page.waitForTimeout(2200 + (v.slow ?? 0))
   return { fonts, log: await page.evaluate(() => (window as any).log) }
 }
@@ -46,6 +47,41 @@ test('diagnose /percorso shifts', async ({ page }) => {
       const runs: string[] = []
       for (let i = 0; i < 3; i += 1) runs.push(total((await load(page, width, height, v as any)).log))
       console.log(`DIAG ${width} ${name} ${runs.join(' ')}`)
+    }
+  }
+  // A fallback with Figtree's widths, computed from the fonts this machine has.
+  await load(page, 1280, 720, {})
+  const measured = await page.evaluate(async () => {
+    const text = document.body.innerText.replace(/\s+/g, ' ')
+    const canvas = document.createElement('canvas').getContext('2d')!
+    const locals = [['Arial', 'Arial', 'Arial Bold'], ['Liberation', 'Liberation Sans', 'Liberation Sans Bold'], ['DejaVu', 'DejaVu Sans', 'DejaVu Sans Bold']]
+    const out: any[] = []
+    for (const [name, regular, bold] of locals) {
+      for (const weight of [400, 500, 600, 700, 800]) {
+        const local = weight >= 600 ? bold : regular
+        const face = new FontFace(`probe${name}${weight}`, `local('${local}')`, { weight: String(weight) })
+        try { await face.load() } catch { continue }
+        document.fonts.add(face)
+        await document.fonts.load(`${weight} 100px Figtree`)
+        canvas.font = `${weight} 100px Figtree`
+        const own = canvas.measureText(text)
+        canvas.font = `${weight} 100px probe${name}${weight}`
+        out.push({ name, weight, local, adjust: own.width / canvas.measureText(text).width, ascent: own.fontBoundingBoxAscent / 100, descent: own.fontBoundingBoxDescent / 100 })
+      }
+    }
+    return out
+  })
+  console.log(`DIAG metrics ${JSON.stringify(measured)}`)
+  const names = [...new Set(measured.map((m: any) => m.name))]
+  const pct = (n: number) => `${(n * 100).toFixed(2)}%`
+  const style = `<style>${measured.map((m: any) => `@font-face{font-family:'FF ${m.name}';font-weight:${m.weight};src:local('${m.local}');size-adjust:${pct(m.adjust)};ascent-override:${pct(m.ascent / m.adjust)};descent-override:${pct(m.descent / m.adjust)};line-gap-override:0%}`).join('')}*{--font-family-body:Figtree,${names.map((n) => `'FF ${n}'`).join(',')},sans-serif!important;--font-family-heading:var(--font-family-body)!important}</style>`
+  for (const path of ['/percorso', '/', '/lavori/sdk']) {
+    for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900]] as const) {
+      const row: string[] = []
+      for (const [name, v] of [['now', {}], ['now slow', { slow: 1000 }], ['fallback', { style }], ['fallback slow', { style, slow: 1000 }]] as const) {
+        row.push(`${name}=${total((await load(page, width, height, { ...v, path })).log)}`)
+      }
+      console.log(`DIAG fix ${path} ${width} ${row.join(' ')}`)
     }
   }
   // What draws the text before the web font: the platform's own fallbacks.
