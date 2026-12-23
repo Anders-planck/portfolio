@@ -81,9 +81,12 @@ const findSmallTargets = (page: Page) =>
     return [...controls]
       .filter((control) => {
         // The whole row or field answers for what is drawn smaller inside it.
+        // A Selector's box and a row open from edge to edge (the next test
+        // taps both); a row's other buttons answer for themselves.
         const target =
-          control.closest('label') ??
-          (control instanceof HTMLInputElement
+          control.closest<HTMLElement>('label, .astryx-selector') ??
+          (control instanceof HTMLInputElement ||
+          control.matches('li > [data-astryx-focus-owner]')
             ? (control.parentElement ?? control)
             : control)
         if (!scope.contains(target) || target.offsetParent === null) {
@@ -128,6 +131,37 @@ test.describe('by touch', () => {
       })
     }
   }
+})
+
+test.describe('a tap at the edge of a box', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('opens a selector', async ({ ownerPage }) => {
+    await open(ownerPage, '/cms/regole', null)
+    const selector = ownerPage.locator('.astryx-selector').first()
+    await selector.scrollIntoViewIfNeeded()
+    const box = await selector.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+
+    await ownerPage.touchscreen.tap(
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + 2,
+    )
+    await expect(ownerPage.getByRole('option')).toHaveCount(2)
+  })
+
+  test('opens a row', async ({ ownerPage }) => {
+    await open(ownerPage, '/cms/fonti', null)
+    const row = ownerPage
+      .getByRole('listitem')
+      .filter({ hasText: 'example/expo-mtls' })
+    await row.scrollIntoViewIfNeeded()
+    const box = await row.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+
+    await ownerPage.touchscreen.tap((box?.x ?? 0) + 140, (box?.y ?? 0) + 3)
+    await expect(ownerPage.getByRole('dialog')).toBeVisible()
+  })
 })
 
 for (const { path, opens } of SCREENS) {
