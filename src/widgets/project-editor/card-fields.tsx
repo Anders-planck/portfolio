@@ -1,0 +1,216 @@
+import { Grid } from '@astryxdesign/core/Grid'
+import { Heading } from '@astryxdesign/core/Heading'
+import { Selector } from '@astryxdesign/core/Selector'
+import { VStack } from '@astryxdesign/core/Stack'
+import { Switch } from '@astryxdesign/core/Switch'
+import { Text } from '@astryxdesign/core/Text'
+import { TextArea } from '@astryxdesign/core/TextArea'
+import { TextInput } from '@astryxdesign/core/TextInput'
+
+import {
+  findChoice,
+  PROJECT_KINDS,
+  PROJECT_STAGES,
+} from '../../entities/project/project-options'
+import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { MonthYearField } from './month-year-field'
+import { PROSE_MODES } from './project-assist-modes'
+import type { ProjectTabProps } from './project-tab-props'
+
+const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
+
+const KIND_OPTIONS = PROJECT_KINDS.map((kind) => ({
+  value: kind,
+  label: CMS_PROJECT_MESSAGES.kinds[kind],
+}))
+const STAGE_OPTIONS = PROJECT_STAGES.map((stage) => ({
+  value: stage,
+  label: CMS_PROJECT_MESSAGES.stages[stage],
+}))
+
+const LINK_FIELDS = [
+  {
+    name: 'repo',
+    label: FIELD_COPY.linkRepo,
+    placeholder: FIELD_COPY.linkRepoPlaceholder,
+  },
+  {
+    name: 'npm',
+    label: FIELD_COPY.linkNpm,
+    placeholder: FIELD_COPY.linkNpmPlaceholder,
+  },
+  { name: 'live', label: FIELD_COPY.linkLive, placeholder: '' },
+] as const
+
+function ChoiceFields({ fields, onFieldsChange }: ProjectTabProps) {
+  return (
+    <Grid columns={2} gap={3}>
+      <Selector
+        label={FIELD_COPY.kind}
+        options={KIND_OPTIONS}
+        value={fields.kind}
+        onChange={(value) => {
+          const kind = findChoice(PROJECT_KINDS, value)
+          if (kind !== undefined) {
+            onFieldsChange({ kind })
+          }
+        }}
+      />
+      <Selector
+        label={FIELD_COPY.stage}
+        options={STAGE_OPTIONS}
+        value={fields.stage}
+        onChange={(value) => {
+          const stage = findChoice(PROJECT_STAGES, value)
+          if (stage !== undefined) {
+            onFieldsChange({ stage })
+          }
+        }}
+      />
+    </Grid>
+  )
+}
+
+function PeriodFields({ fields, onFieldsChange }: ProjectTabProps) {
+  return (
+    <>
+      <VStack gap={3}>
+        <MonthYearField
+          label={FIELD_COPY.startedOn}
+          value={fields.startedOn}
+          onChange={(startedOn) => {
+            onFieldsChange({ startedOn })
+          }}
+        />
+        {fields.endedOn !== null && (
+          <MonthYearField
+            label={FIELD_COPY.endedOn}
+            value={fields.endedOn}
+            onChange={(endedOn) => {
+              onFieldsChange({ endedOn })
+            }}
+          />
+        )}
+      </VStack>
+      <Switch
+        label={FIELD_COPY.isOngoing}
+        description={FIELD_COPY.isOngoingHelp}
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+        value={fields.endedOn === null}
+        onChange={(isOngoing) => {
+          onFieldsChange({ endedOn: isOngoing ? null : fields.startedOn })
+        }}
+      />
+    </>
+  )
+}
+
+function VisibilityFields({ fields, onFieldsChange }: ProjectTabProps) {
+  return (
+    <VStack gap={3} className="bg-muted rounded-lg p-4">
+      <Switch
+        label={FIELD_COPY.isReserved}
+        description={FIELD_COPY.isReservedHelp}
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+        value={fields.visibility === 'reserved'}
+        onChange={(isReserved) => {
+          onFieldsChange({ visibility: isReserved ? 'reserved' : 'public' })
+        }}
+      />
+      <Switch
+        label={FIELD_COPY.isHidden}
+        description={FIELD_COPY.isHiddenHelp}
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+        value={fields.isHidden}
+        onChange={(isHidden) => {
+          onFieldsChange({ isHidden })
+        }}
+      />
+    </VStack>
+  )
+}
+
+function LinkFields({ fields, onFieldsChange }: ProjectTabProps) {
+  return (
+    <>
+      <Heading level={3}>{FIELD_COPY.links}</Heading>
+      {LINK_FIELDS.map(({ name, label, placeholder }) => (
+        <TextInput
+          key={name}
+          label={label}
+          placeholder={placeholder}
+          value={fields.links[name]}
+          onChange={(href) => {
+            onFieldsChange({ links: { ...fields.links, [name]: href } })
+          }}
+        />
+      ))}
+      <Text type="supporting" color="secondary">
+        {FIELD_COPY.linksHelp}
+      </Text>
+    </>
+  )
+}
+
+/**
+ * Scheda: what the project is (title, subtitle, kind, stage, period,
+ * organization), whether it is reserved or hidden, and its links.
+ */
+export function CardFields(props: ProjectTabProps) {
+  const { fields, content, onFieldsChange, onContentChange } = props
+  return (
+    <>
+      <TextInput
+        label={FIELD_COPY.title}
+        value={content.title}
+        onChange={(title) => {
+          onContentChange({ title })
+        }}
+      />
+      <TextArea
+        label={FIELD_COPY.subtitle}
+        value={content.subtitle}
+        onChange={(subtitle) => {
+          onContentChange({ subtitle })
+        }}
+      />
+      {props.renderAssistant?.({
+        field: 'subtitle',
+        modes: PROSE_MODES,
+        hint: FIELD_COPY.subtitleAssist,
+        currentText: content.subtitle,
+        onApply: (subtitle) => {
+          onContentChange({ subtitle })
+        },
+      })}
+      <ChoiceFields {...props} />
+      <PeriodFields {...props} />
+      <TextInput
+        label={FIELD_COPY.organization}
+        value={fields.organization}
+        onChange={(organization) => {
+          onFieldsChange({ organization })
+        }}
+      />
+      <VisibilityFields {...props} />
+      <LinkFields {...props} />
+      <TextInput
+        label={FIELD_COPY.whenText}
+        placeholder={FIELD_COPY.whenTextHelp}
+        value={content.whenText}
+        onChange={(whenText) => {
+          onContentChange({ whenText })
+        }}
+      />
+      <Text type="supporting" color="secondary">
+        {FIELD_COPY.nextNote}
+      </Text>
+    </>
+  )
+}

@@ -1,0 +1,45 @@
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+
+import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import type { AiShareFigures } from './metric-text'
+
+const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
+
+const PERCENT = new Intl.NumberFormat('it-IT', {
+  style: 'percent',
+  maximumFractionDigits: 0,
+})
+
+/** The share of work made with an agent, as the project page draws it. */
+export function AiSharePreview({ share }: { share: AiShareFigures | null }) {
+  return (
+    <VStack gap={3} className="bg-muted rounded-lg p-4">
+      {share === null ? (
+        <Text type="supporting" color="secondary">
+          {FIELD_COPY.aiShareEmpty}
+        </Text>
+      ) : (
+        <>
+          <HStack justify="between" align="center">
+            <Text type="large" weight="semibold" className="text-3xl">
+              {PERCENT.format(share.ratio)}
+            </Text>
+            <Text type="supporting" color="secondary">
+              {`${share.countText} / ${String(share.total)}`}
+            </Text>
+          </HStack>
+          <ProgressBar
+            label={FIELD_COPY.aiShareCount}
+            isLabelHidden
+            value={share.ratio * 100}
+          />
+          <Text type="supporting" color="secondary">
+            {FIELD_COPY.aiShareHelp}
+          </Text>
+        </>
+      )}
+    </VStack>
+  )
+}
