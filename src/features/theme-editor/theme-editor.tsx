@@ -104,9 +104,12 @@ export function ThemeEditor({
   const openStyle = STYLE_KEYS.find((key) => key === openKey)
   const toProjectStep = (index: number) => {
     const project = projects[index]
-    return () => {
-      setOpenKey(project === undefined ? 'scale' : `project:${project.key}`)
-    }
+    return (
+      project &&
+      (() => {
+        setOpenKey(`project:${project.key}`)
+      })
+    )
   }
   const close = () => {
     setOpenKey(null)
@@ -126,7 +129,7 @@ export function ThemeEditor({
             openKey={openKey}
             onOpen={setOpenKey}
             colors={colors}
-            low={contrast.low}
+            low={contrast.isLow}
           />
           <ThemePreview basePx={theme.basePx} ratio={theme.ratio} />
         </Grid>
@@ -136,7 +139,7 @@ export function ThemeEditor({
         <ProjectColorPanel
           project={openProject}
           index={openIndex}
-          isLow={contrast.low.has(openProject.colorToken)}
+          isLow={contrast.isLow[openProject.colorToken]}
           isSaveFailed={colors.failedKey === openProject.key}
           onColor={(token) => {
             void colors.changeColor(openProject, token)
@@ -151,18 +154,8 @@ export function ThemeEditor({
           onOpen={setOpenKey}
           onFirstColor={projects.length > 0 ? toProjectStep(0) : undefined}
           onClose={close}
-          last={
-            <Button
-              size="lg"
-              variant="primary"
-              className="flex-1"
-              label={CMS_MESSAGES.publish.action}
-              isDisabled={!isPublishable}
-              clickAction={async () => {
-                await onPublish()
-              }}
-            />
-          }
+          isPublishable={isPublishable}
+          onPublish={onPublish}
           theme={theme}
           limits={limits}
           edit={edit}
@@ -178,14 +171,16 @@ function StylePanel({
   onOpen,
   onFirstColor,
   onClose,
-  last,
+  isPublishable,
+  onPublish,
   ...props
 }: StylePanelProps & {
   styleKey: StyleKey
   onOpen: (key: StyleKey) => void
   onFirstColor: (() => void) | undefined
   onClose: () => void
-  last: React.ReactNode
+  isPublishable: boolean
+  onPublish: () => Promise<boolean>
 }) {
   const index = STYLE_KEYS.indexOf(styleKey)
   const toStep = (key: StyleKey | undefined) =>
@@ -208,7 +203,20 @@ function StylePanel({
       description={subtitle}
       previous={index === 0 ? colors : toStep(STYLE_KEYS[index - 1])}
       next={next}
-      {...(next === undefined && { last })}
+      {...(next === undefined && {
+        last: (
+          <Button
+            size="lg"
+            variant="primary"
+            className="flex-1"
+            label={CMS_MESSAGES.publish.action}
+            isDisabled={!isPublishable}
+            clickAction={async () => {
+              await onPublish()
+            }}
+          />
+        ),
+      })}
       hasPreviousIcon
       onClose={onClose}
     >
@@ -229,7 +237,7 @@ function ThemeRows({
   openKey: OpenKey
   onOpen: (key: OpenKey) => void
   colors: ReturnType<typeof useProjectColors>
-  low: ReturnType<typeof useTokenContrast>['low']
+  low: ReturnType<typeof useTokenContrast>['isLow']
 }) {
   const openProjectKey = openKey?.startsWith('project:')
     ? openKey.slice('project:'.length)

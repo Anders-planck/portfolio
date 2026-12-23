@@ -4,14 +4,12 @@ import { Item } from '@astryxdesign/core/Item'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
-import {
-  PROJECT_COLOR_CLASSES,
-  type ProjectColorToken,
-} from '../../entities/project/project-color'
+import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import type { TokenContrast } from './use-token-contrast'
 
 const COPY = CMS_THEME_MESSAGES
 
@@ -32,7 +30,7 @@ export function ProjectColorList({
 }: {
   projects: ProjectChoice[]
   /** The tokens that do not keep the contrast: said on the row itself. */
-  low: ReadonlySet<ProjectColorToken>
+  low: TokenContrast
   openKey: string | undefined
   onOpen: (key: string) => void
 }) {
@@ -68,7 +66,7 @@ export function ProjectColorList({
           }
           endContent={
             <HStack gap={3} align="center" className="gap-3.5">
-              {low.has(colorToken) && (
+              {low[colorToken] === true && (
                 <Text
                   type="supporting"
                   weight="semibold"

@@ -126,11 +126,15 @@ function openPublishingPanel() {
   renderPage(seedLoaded)
   fireEvent.click(screen.getByRole('button', { name: /^.?.?Indicizzazione/ }))
   const panel = screen.getByRole('complementary')
+  const [header] = screen
+    .getAllByRole('button', { name: 'Pubblica' })
+    .filter((button) => !panel.contains(button))
+  if (header === undefined) {
+    throw new Error('no publish button in the header')
+  }
   return {
     panel: within(panel).getByRole('button', { name: 'Pubblica' }),
-    header: screen
-      .getAllByRole('button', { name: 'Pubblica' })
-      .find((button) => !panel.contains(button)) as HTMLElement,
+    header,
   }
 }
 
@@ -138,9 +142,10 @@ test('the header’s button and the panel’s make one release between them', as
   mutate.mockReturnValue(new Promise(() => undefined))
   const buttons = openPublishingPanel()
 
-  await act(async () => {
+  await act(() => {
     fireEvent.click(buttons.header)
     fireEvent.click(buttons.panel)
+    return Promise.resolve()
   })
 
   expect(mutate).toHaveBeenCalledTimes(1)
@@ -150,8 +155,9 @@ test('the panel stays open when the publish did not succeed', async () => {
   mutate.mockResolvedValue({ status: 'stale' })
   const buttons = openPublishingPanel()
 
-  await act(async () => {
+  await act(() => {
     fireEvent.click(buttons.panel)
+    return Promise.resolve()
   })
 
   expect(screen.getByRole('complementary')).toBeDefined()

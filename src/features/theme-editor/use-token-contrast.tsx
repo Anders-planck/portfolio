@@ -17,26 +17,35 @@ export const COLOR_TOKENS = Object.keys(
 
 const MODES = ['light', 'dark'] as const
 
+/** `true` under AA, `false` keeping it, missing while not read. */
+export type TokenContrast = Partial<Record<ProjectColorToken, boolean>>
+
 /**
- * Which tokens keep the AA contrast in both modes. Read from hidden grounds
- * themselves, in the site's theme, so it follows what the public sees and not a
- * table that could drift from it. Render `probes` once; a token not read yet is not low.
+ * Whether each token is under the AA contrast in either mode. Read from hidden
+ * grounds themselves, in the site's theme, so it follows what the public sees
+ * and not a table that could drift from it. Render `probes` once; a token
+ * without a reading is missing, so nothing is claimed about it.
  */
 export function useTokenContrast() {
   const probes = useRef(new Map<string, HTMLElement>())
-  const [low, setLow] = useState<ReadonlySet<ProjectColorToken>>(new Set())
+  const [isLow, setLow] = useState<TokenContrast>({})
   useLayoutEffect(() => {
-    const isLow = (token: ProjectColorToken) =>
-      MODES.some((mode) => {
-        const probe = probes.current.get(`${mode} ${token}`)
-        if (probe === undefined) {
-          return false
+    const readRatio = (probe: HTMLElement | undefined) => {
+      const style = probe && getComputedStyle(probe)
+      return style ? contrastRatio(style.color, style.backgroundColor) : null
+    }
+    const verdicts = COLOR_TOKENS.flatMap<[ProjectColorToken, boolean]>(
+      (token) => {
+        const ratios = MODES.map((mode) =>
+          readRatio(probes.current.get(`${mode} ${token}`)),
+        )
+        if (ratios.some((ratio) => ratio !== null && ratio < AA_CONTRAST)) {
+          return [[token, true]]
         }
-        const style = getComputedStyle(probe)
-        const ratio = contrastRatio(style.color, style.backgroundColor)
-        return ratio !== null && ratio < AA_CONTRAST
-      })
-    setLow(new Set(COLOR_TOKENS.filter(isLow)))
+        return ratios.includes(null) ? [] : [[token, false]]
+      },
+    )
+    setLow(Object.fromEntries(verdicts))
   }, [])
   const nodes = MODES.map((mode) => (
     <Theme key={mode} theme={portfolioTheme} mode={mode}>
@@ -58,5 +67,5 @@ export function useTokenContrast() {
       ))}
     </Theme>
   ))
-  return { low, probes: nodes }
+  return { isLow, probes: nodes }
 }

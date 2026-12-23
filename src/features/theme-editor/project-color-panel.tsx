@@ -30,10 +30,12 @@ export function ProjectColorPanel({
 }: {
   project: ProjectChoice
   index: number
-  isLow: boolean
+  /** Missing while the colour is not read: then nothing is claimed. */
+  isLow: boolean | undefined
   isSaveFailed: boolean
   onColor: (token: ProjectColorToken) => void
-  onNext: () => void
+  /** Missing on the last project: the boards draw no button there. */
+  onNext: (() => void) | undefined
   onClose: () => void
 }) {
   const { key, colorToken, year } = project
@@ -52,14 +54,16 @@ export function ProjectColorPanel({
             label={COPY.openProject}
             href={`${CMS_PATHNAME}/progetti/${key}`}
           />
-          <Button
-            size="lg"
-            variant="primary"
-            className="flex-1"
-            endContent={<CmsIcon name="chevron" />}
-            label={COPY.nextProject}
-            onClick={onNext}
-          />
+          {onNext !== undefined && (
+            <Button
+              size="lg"
+              variant="primary"
+              className="flex-1"
+              endContent={<CmsIcon name="chevron" />}
+              label={COPY.nextProject}
+              onClick={onNext}
+            />
+          )}
         </>
       }
     >
@@ -92,13 +96,15 @@ export function ProjectColorPanel({
           {COPY.tokens[colorToken]}
         </Text>
       </VStack>
-      <CmsNotice
-        tone={isLow ? 'warn' : 'ok'}
-        isTopAligned
-        lead={isLow ? COPY.contrastLow : COPY.contrastOk}
-      >
-        {isLow ? COPY.contrastLowText : COPY.contrastOkText}
-      </CmsNotice>
+      {isLow !== undefined && (
+        <CmsNotice
+          tone={isLow ? 'warn' : 'ok'}
+          isTopAligned
+          lead={isLow ? COPY.contrastLow : COPY.contrastOk}
+        >
+          {isLow ? COPY.contrastLowText : COPY.contrastOkText}
+        </CmsNotice>
+      )}
       {isSaveFailed && <CmsNotice tone="err">{COPY.colorSaveFailed}</CmsNotice>}
       <Text type="body" size="xsm" color="secondary" as="p">
         {COPY.colorNote}

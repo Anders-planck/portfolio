@@ -245,3 +245,56 @@ test.each([
 
   expect(screen.getByText(lead)).toBeDefined()
 })
+
+/** The probes' two computed colours; every other element reads as usual. */
+function stubProbes(color: string, backgroundColor: string) {
+  const read = window.getComputedStyle.bind(window)
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) =>
+    element.hasAttribute('data-probe')
+      ? ({ color, backgroundColor } as CSSStyleDeclaration)
+      : read(element, pseudo),
+  )
+}
+
+test.each([
+  [
+    'text under AA on the colour',
+    'rgb(200, 200, 200)',
+    'rgb(255, 255, 255)',
+    CMS_THEME_MESSAGES.contrastLow,
+  ],
+  [
+    'text that keeps AA',
+    'rgb(0, 0, 0)',
+    'rgb(255, 255, 255)',
+    CMS_THEME_MESSAGES.contrastOk,
+  ],
+])('%s is read from the page', (_case, color, ground, lead) => {
+  stubProbes(color, ground)
+  renderEditor()
+  open(/Madisoft/)
+
+  expect(
+    within(screen.getByRole('complementary')).getByText(lead),
+  ).toBeDefined()
+  vi.restoreAllMocks()
+})
+
+test('without a reading nothing is claimed', () => {
+  stubProbes('', '')
+  renderEditor()
+  open(/Madisoft/)
+
+  expect(screen.queryByText(/contrasto/i)).toBeNull()
+  vi.restoreAllMocks()
+})
+
+test('the last project’s colour has nothing after it', () => {
+  renderEditor()
+  // The second of the two, which has no title yet.
+  open(new RegExp(CMS_THEME_MESSAGES.untitled))
+
+  expect(
+    screen.queryByRole('button', { name: CMS_THEME_MESSAGES.nextProject }),
+  ).toBeNull()
+})
