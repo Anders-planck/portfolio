@@ -35,6 +35,8 @@ interface DraftHeaderProps {
   locale?: { value: Locale; onChange: (locale: Locale) => void }
   /** The draft's preview, where the screen has one. */
   preview?: Omit<HomePreviewTarget, 'isDisabled'>
+  /** Given when the screen has a second publish button: one state for both. */
+  publishing?: ReturnType<typeof usePublishDraft>
 }
 
 /**
@@ -51,11 +53,13 @@ export function DraftHeader({
   saveState,
   onRetry,
   isBlocked = false,
+  publishing,
   locale,
   preview,
 }: DraftHeaderProps) {
   const isEverythingSaved = saveState.kind === 'saved'
-  const { publishState, publishDraft } = usePublishDraft(document)
+  const own = usePublishDraft(document)
+  const { publishState, publishDraft } = publishing ?? own
   const publish = (
     <Button
       variant="primary"

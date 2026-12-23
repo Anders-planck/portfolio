@@ -43,7 +43,9 @@ export function PublishNoteControls({
         variant="primary"
         label={RELEASE_COPY.publishNow}
         isDisabled={isDisabled}
-        clickAction={() => publishDraft(revision)}
+        clickAction={async () => {
+          await publishDraft(revision)
+        }}
       />
       <HStack gap={2} align="end" wrap="wrap">
         <DateTimeInput
@@ -58,11 +60,11 @@ export function PublishNoteControls({
         <Button
           label={RELEASE_COPY.scheduleAction}
           isDisabled={isDisabled || scheduledAt.kind !== 'future'}
-          clickAction={() =>
-            scheduledAt.kind === 'future'
-              ? publishDraft(revision, scheduledAt.scheduledAt)
-              : Promise.resolve()
-          }
+          clickAction={async () => {
+            if (scheduledAt.kind === 'future') {
+              await publishDraft(revision, scheduledAt.scheduledAt)
+            }
+          }}
         />
       </HStack>
       <PublishOutcomeBanner publishState={publishState} />

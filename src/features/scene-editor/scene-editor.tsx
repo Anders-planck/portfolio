@@ -82,7 +82,7 @@ export function SceneEditor({
   limits: HomeEditorLimits['scene']
   /** Everything typed is saved, so publishing sends what is on screen. */
   isPublishable: boolean
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
   onEdit: (edit: SceneEdit) => void
   /** Whether a field holds something that cannot be saved. */
   onErrorChange: (isInError: boolean) => void

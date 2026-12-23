@@ -81,7 +81,7 @@ export function SiteSettingsEditor({
   examples?: SeoExamples
   /** The assistant for one SEO text; the page wires it. */
   renderAssistant?: (request: SeoAssistRequest) => ReactNode
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
   onEdit: (edit: SiteSettingsEdit) => void
 }) {
   const { fields, content, editFields, editContent } = useLiveSettings(

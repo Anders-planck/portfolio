@@ -26,7 +26,8 @@ export function usePublishDraft(document: DraftDocument) {
     kind: 'idle',
   })
 
-  const publishDraft = async (revision: number, scheduledAt?: number) => {
+  const running = useRef<Promise<boolean> | null>(null)
+  const send = async (revision: number, scheduledAt?: number) => {
     const request = toPublishRequest(unconfirmed.current, revision, () =>
       crypto.randomUUID(),
     )
@@ -40,9 +41,18 @@ export function usePublishDraft(document: DraftDocument) {
       })
       unconfirmed.current = null
       setPublishState({ kind: 'answered', outcome })
+      return outcome.status === 'published' || outcome.status === 'scheduled'
     } catch {
       setPublishState({ kind: 'unconfirmed' })
+      return false
     }
+  }
+  /** Whether it went through; a second ask while one runs is the same one. */
+  const publishDraft = (revision: number, scheduledAt?: number) => {
+    running.current ??= send(revision, scheduledAt).finally(() => {
+      running.current = null
+    })
+    return running.current
   }
 
   return { publishState, publishDraft }

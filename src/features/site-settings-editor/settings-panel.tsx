@@ -138,7 +138,7 @@ export function SettingsPanel({
   onOpenChange: (key: SettingsPanelKey | null) => void
   localeName: string
   isPublishable: boolean
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
 }) {
   if (openKey === null) {
     return null
@@ -189,9 +189,11 @@ export function SettingsPanel({
             label={COPY.publish}
             isDisabled={!isPublishable}
             clickAction={async () => {
-              await onPublish()
-              // What publishing answered is said on the page.
-              onOpenChange(null)
+              // What publishing answered is said on the page; a publish
+              // that did not go through keeps the panel.
+              if (await onPublish()) {
+                onOpenChange(null)
+              }
             }}
           />
         ),

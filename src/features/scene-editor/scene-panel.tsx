@@ -88,7 +88,7 @@ function PublishButton({
   onDone,
 }: {
   isPublishable: boolean
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
   onDone: () => void
 }) {
   return (
@@ -118,7 +118,7 @@ export function ScenePanel({
   openKey: string | null
   onOpenChange: (openKey: string | null) => void
   isPublishable: boolean
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
 } & Omit<Parameters<typeof ScenePanelBody>[0], 'panelKey' | 'face'>) {
   const panels = toScenePanels(body.faces)
   const openIndex = panels.findIndex((panel) => panel.key === openKey)

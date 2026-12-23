@@ -51,7 +51,7 @@ function renderEditor(
       imageChoices={{ kind: 'ready', choices: [] }}
       isCvMissing
       isPublishable
-      onPublish={() => Promise.resolve()}
+      onPublish={() => Promise.resolve(true)}
       onEdit={onEdit}
       {...props}
     />,

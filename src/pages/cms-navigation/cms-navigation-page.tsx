@@ -9,7 +9,6 @@ import { mediaLibraryQueryOptions } from '../../entities/media/media-library-que
 import { noteRowsQueryOptions } from '../../entities/note/note-draft'
 import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
-import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import {
   type EditableSiteSettingsDraft,
@@ -122,13 +121,14 @@ function SiteSettingsWorkspace({
     draft.savedAt,
     toDraftEditFromSiteSettingsEdit,
   )
-  const { publishState, publishDraft } = usePublishDraft(SITE_SETTINGS_DOCUMENT)
+  const publishing = usePublishDraft(SITE_SETTINGS_DOCUMENT)
   const profile = useQuery(profileDraftQueryOptions(locale))
   const projects = useQuery(projectChoicesQueryOptions())
   const notes = useQuery(noteRowsQueryOptions())
   return (
     <>
       <DraftHeader
+        publishing={publishing}
         title={COPY.title}
         description={COPY.description}
         document={SITE_SETTINGS_DOCUMENT}
@@ -137,7 +137,6 @@ function SiteSettingsWorkspace({
         onRetry={retry}
         locale={{ value: locale, onChange: onLocaleChange }}
       />
-      <PublishOutcomeBanner publishState={publishState} />
       <SiteSettingsEditor
         initialFields={draft.fields}
         initialContent={draft.content}
@@ -167,11 +166,10 @@ function SiteSettingsWorkspace({
             modeLabels={COPY.aiModes}
           />
         )}
-        onPublish={async () => {
-          if (draft.revision !== null) {
-            await publishDraft(draft.revision)
-          }
-        }}
+        onPublish={async () =>
+          draft.revision !== null &&
+          (await publishing.publishDraft(draft.revision))
+        }
         onEdit={queueEdit}
       />
     </>

@@ -36,7 +36,7 @@ export function MotionEditor({
   limits: AppearanceLimits
   /** Everything typed is saved, so publishing sends what is on screen. */
   isPublishable: boolean
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
   onChange: (motion: MotionFields) => void
 }) {
   const [motion, setMotion] = useState(initialMotion)
@@ -111,7 +111,9 @@ export function MotionEditor({
                 className="flex-1"
                 label={CMS_MESSAGES.publish.action}
                 isDisabled={!isPublishable}
-                clickAction={onPublish}
+                clickAction={async () => {
+                  await onPublish()
+                }}
               />
             ),
           })}

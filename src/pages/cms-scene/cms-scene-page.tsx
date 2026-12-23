@@ -19,7 +19,6 @@ import {
   type ProjectChoice,
   projectChoicesQueryOptions,
 } from '../../entities/project/project-choices-query-options'
-import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import {
   type EditableSceneDraft,
@@ -120,12 +119,13 @@ function SceneDraftWorkspace({
     toDraftEditFromSceneEdit,
   )
 
-  const { publishState, publishDraft } = usePublishDraft(HOME_SCENE_DOCUMENT)
+  const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
   const [isInError, setInError] = useState(false)
 
   return (
     <>
       <DraftHeader
+        publishing={publishing}
         title={SCENE_COPY.title}
         description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
@@ -136,7 +136,6 @@ function SceneDraftWorkspace({
         locale={{ value: locale, onChange: onLocaleChange }}
         preview={{ document: HOME_SCENE_DOCUMENT, locale }}
       />
-      <PublishOutcomeBanner publishState={publishState} />
       <SceneEditor
         initialFields={draft.fields}
         initialContent={draft.content}
@@ -147,11 +146,10 @@ function SceneDraftWorkspace({
           !isInError && saveState.kind === 'saved' && draft.revision !== null
         }
         onErrorChange={setInError}
-        onPublish={async () => {
-          if (draft.revision !== null) {
-            await publishDraft(draft.revision)
-          }
-        }}
+        onPublish={async () =>
+          draft.revision !== null &&
+          (await publishing.publishDraft(draft.revision))
+        }
         onEdit={queueEdit}
       />
     </>

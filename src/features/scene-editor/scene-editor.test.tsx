@@ -23,7 +23,7 @@ runWithoutWebAnimations()
 
 function renderEditor({ isPublishable = true } = {}) {
   const onEdit = vi.fn()
-  const onPublish = vi.fn(() => Promise.resolve())
+  const onPublish = vi.fn(() => Promise.resolve(true))
   render(
     <SceneEditor
       initialFields={SCENE_FIELDS}

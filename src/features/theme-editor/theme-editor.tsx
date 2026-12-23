@@ -76,7 +76,7 @@ export function ThemeEditor({
   initialTheme: ThemeFields
   /** Everything typed is saved, so publishing sends what is on screen. */
   isPublishable: boolean
-  onPublish: () => Promise<void>
+  onPublish: () => Promise<boolean>
   onChange: (theme: ThemeFields) => void
 }) {
   const [theme, setTheme] = useState(initialTheme)
@@ -158,7 +158,9 @@ export function ThemeEditor({
               className="flex-1"
               label={CMS_MESSAGES.publish.action}
               isDisabled={!isPublishable}
-              clickAction={onPublish}
+              clickAction={async () => {
+                await onPublish()
+              }}
             />
           }
           theme={theme}

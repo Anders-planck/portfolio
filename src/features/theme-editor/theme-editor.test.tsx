@@ -42,7 +42,7 @@ function renderEditor({
   },
 } = {}) {
   const onChange = vi.fn()
-  const onPublish = vi.fn(() => Promise.resolve())
+  const onPublish = vi.fn(() => Promise.resolve(true))
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })

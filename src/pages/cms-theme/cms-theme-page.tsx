@@ -9,7 +9,6 @@ import {
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import { ThemeEditor } from '../../features/theme-editor/theme-editor'
 import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
@@ -49,10 +48,11 @@ function ThemeWorkspace({ draft }: { draft: EditableAppearanceDraft }) {
     draft.savedAt,
     toDraftEditFromAppearanceEdit,
   )
-  const { publishState, publishDraft } = usePublishDraft(APPEARANCE_DOCUMENT)
+  const publishing = usePublishDraft(APPEARANCE_DOCUMENT)
   return (
     <>
       <DraftHeader
+        publishing={publishing}
         title={COPY.title}
         description={COPY.description}
         document={APPEARANCE_DOCUMENT}
@@ -64,14 +64,12 @@ function ThemeWorkspace({ draft }: { draft: EditableAppearanceDraft }) {
           locale: DEFAULT_LOCALE,
         }}
       />
-      <PublishOutcomeBanner publishState={publishState} />
       <ThemeEditor
         isPublishable={saveState.kind === 'saved' && draft.revision !== null}
-        onPublish={async () => {
-          if (draft.revision !== null) {
-            await publishDraft(draft.revision)
-          }
-        }}
+        onPublish={async () =>
+          draft.revision !== null &&
+          (await publishing.publishDraft(draft.revision))
+        }
         initialTheme={draft.fields.theme}
         onChange={(theme) => {
           queueEdit({ fields: { theme } })

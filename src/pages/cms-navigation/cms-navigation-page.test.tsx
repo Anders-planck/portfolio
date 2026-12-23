@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -16,10 +23,14 @@ import {
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsNavigationPage } from './cms-navigation-page'
 
-vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+const mutate = vi.fn()
+vi.mock('convex/react', () => ({ useMutation: () => mutate }))
 vi.mock('../../features/ai-assist/ai-assist', () => ({ AiAssist: () => null }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  mutate.mockReset()
+})
 runWithoutWebAnimations()
 
 const SAVED_DRAFT: EditableSiteSettingsDraft = {
@@ -109,4 +120,40 @@ test('a draft that cannot be read shows an error, not the editor', async () => {
 
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
   expect(screen.queryByRole('button', { name: /^Home/ })).toBeNull()
+})
+
+function openPublishingPanel() {
+  renderPage(seedLoaded)
+  fireEvent.click(screen.getByRole('button', { name: /^.?.?Indicizzazione/ }))
+  const panel = screen.getByRole('complementary')
+  return {
+    panel: within(panel).getByRole('button', { name: 'Pubblica' }),
+    header: screen
+      .getAllByRole('button', { name: 'Pubblica' })
+      .find((button) => !panel.contains(button)) as HTMLElement,
+  }
+}
+
+test('the header’s button and the panel’s make one release between them', async () => {
+  mutate.mockReturnValue(new Promise(() => undefined))
+  const buttons = openPublishingPanel()
+
+  await act(async () => {
+    fireEvent.click(buttons.header)
+    fireEvent.click(buttons.panel)
+  })
+
+  expect(mutate).toHaveBeenCalledTimes(1)
+})
+
+test('the panel stays open when the publish did not succeed', async () => {
+  mutate.mockResolvedValue({ status: 'stale' })
+  const buttons = openPublishingPanel()
+
+  await act(async () => {
+    fireEvent.click(buttons.panel)
+  })
+
+  expect(screen.getByRole('complementary')).toBeDefined()
+  expect(screen.getAllByRole('status').length).toBeGreaterThan(0)
 })

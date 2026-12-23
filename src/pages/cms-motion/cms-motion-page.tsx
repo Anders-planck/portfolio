@@ -11,7 +11,6 @@ import {
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import { MotionEditor } from '../../features/motion-editor/motion-editor'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
@@ -56,10 +55,11 @@ function MotionWorkspace({
     draft.savedAt,
     toDraftEditFromAppearanceEdit,
   )
-  const { publishState, publishDraft } = usePublishDraft(APPEARANCE_DOCUMENT)
+  const publishing = usePublishDraft(APPEARANCE_DOCUMENT)
   return (
     <>
       <DraftHeader
+        publishing={publishing}
         title={COPY.title}
         description={COPY.description}
         document={APPEARANCE_DOCUMENT}
@@ -72,14 +72,12 @@ function MotionWorkspace({
           label: COPY.tryOnSite,
         }}
       />
-      <PublishOutcomeBanner publishState={publishState} />
       <MotionEditor
         isPublishable={saveState.kind === 'saved' && draft.revision !== null}
-        onPublish={async () => {
-          if (draft.revision !== null) {
-            await publishDraft(draft.revision)
-          }
-        }}
+        onPublish={async () =>
+          draft.revision !== null &&
+          (await publishing.publishDraft(draft.revision))
+        }
         initialMotion={draft.fields.motion}
         limits={limits}
         onChange={(motion) => {
