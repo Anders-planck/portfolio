@@ -94,7 +94,8 @@ export function CmsAccessScreen({
             hasUnderline
             weight="semibold"
             color="inherit"
-            className="text-accent-bg"
+            // A 44px target that takes no more room than the line of text.
+            className="text-accent-bg -my-3.5 py-3.5"
           >
             {COPY.backToSite}
           </Link>

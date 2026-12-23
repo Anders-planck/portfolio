@@ -696,3 +696,25 @@ test('the panel opens by keyboard and Escape gives the focus back', async ({
     .click({ position: { x: 200, y: 3 } })
   await expect(panel.getByText('Cosa cambia')).toBeVisible()
 })
+
+for (const width of [320, 390, 768, 1024]) {
+  test(`Accesso at ${String(width)}px fits, with no axe violations`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/cms')
+    await page.getByRole('button', { name: 'Accedi con GitHub' }).waitFor()
+    await waitForEntrances(page)
+
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0)
+    for (const target of await page.locator('main button, main a').all()) {
+      expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    }
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations).toEqual([])
+  })
+}
