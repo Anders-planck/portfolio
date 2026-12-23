@@ -58,19 +58,17 @@ test('a later save that fails takes "Salvato" away', async () => {
     .mockResolvedValueOnce()
     .mockRejectedValue(new Error('offline'))
   renderPage({ onChooseRuleSetting })
-  const choose = () => {
-    fireEvent.click(
-      screen.getByRole('switch', { name: 'Attivo: Traduzioni mancanti' }),
-    )
-  }
+  const toggle = screen.getByRole('switch', {
+    name: 'Attivo: Traduzioni mancanti',
+  })
 
-  choose()
+  fireEvent.click(toggle)
   await screen.findByText(/^Salvato/)
   // The switch drops a click while the save it shows is still settling.
   await waitFor(() => {
-    choose()
-    expect(onChooseRuleSetting).toHaveBeenCalledTimes(2)
+    expect(toggle.getAttribute('aria-busy')).toBeNull()
   })
+  fireEvent.click(toggle)
   await screen.findByText('Scelta non salvata: riprova.')
 
   expect(screen.queryByText(/^Salvato/)).toBeNull()
