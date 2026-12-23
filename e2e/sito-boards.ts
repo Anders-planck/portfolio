@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /**
  * The data of the "Sito" boards, answered on the wire like
@@ -284,4 +284,96 @@ export async function readSliderDrawing(
     },
     `data:image/png;base64,${picture.toString('base64')}`,
   )
+}
+
+/** Where a value falls between a field's limits, from 0 to 1. */
+export function toSliderShare(
+  value: number,
+  { min, max }: { min: number; max: number },
+) {
+  return (value - min) / (max - min)
+}
+
+/**
+ * The boards' ranges run 0 to 100 on whole numbers: each is given the share its
+ * value really has of its field's limits, in the order the panel lists them.
+ */
+export async function writeSliderShares(mockup: Page, shares: number[]) {
+  await mockup
+    .locator('aside input[type=range]')
+    .evaluateAll((ranges, list) => {
+      for (const [index, range] of (ranges as HTMLInputElement[]).entries()) {
+        const share = list[index]
+        if (share !== undefined) {
+          range.step = 'any'
+          range.value = String(share * 100)
+        }
+      }
+    }, shares)
+}
+
+/** Page against board: under 1px apart, the same three colours. */
+export function expectSameSlider(
+  live: SliderDrawing,
+  drawn: SliderDrawing | undefined,
+) {
+  const parts = [
+    'trackLeft',
+    'trackRight',
+    'trackHeight',
+    'thumbHeight',
+    'thumbCenter',
+  ] as const
+  for (const part of parts) {
+    expect(Math.abs(live[part] - (drawn?.[part] ?? 0)), part).toBeLessThan(1)
+  }
+  for (const part of ['fillColor', 'trackColor', 'thumbColor'] as const) {
+    expect(live[part], part).toEqual(drawn?.[part])
+  }
+}
+
+/** The field's box of each live slider, in the 24px the boards draw it in. */
+export async function readSliderBoxes(page: Page) {
+  const boxes = []
+  for (const control of await page.locator('.astryx-slider-control').all()) {
+    const box = await control.boundingBox()
+    // The control is 2px wider on each side, and 44px high under a finger.
+    boxes.push({
+      x: (box?.x ?? 0) + 2,
+      y: (box?.y ?? 0) + ((box?.height ?? 0) - 24) / 2,
+      width: (box?.width ?? 0) - 4,
+    })
+  }
+  return boxes
+}
+
+/**
+ * Whatever the board draws: the thumb's centre is 8px in from the start of the
+ * track, plus its share of what is left, within half a pixel.
+ */
+export function expectThumbAtShare(
+  { thumbCenter }: SliderDrawing,
+  box: { x: number; width: number },
+  share: number,
+) {
+  const expected = box.x - Math.round(box.x) + 8 + share * (box.width - 16)
+  // The centre of the pixels painted, not the index of the middle one.
+  expect(Math.abs(thumbCenter + 0.5 - expected), 'thumb').toBeLessThanOrEqual(
+    0.5,
+  )
+}
+
+/**
+ * A native select laid out before Figtree arrived keeps the fallback font's
+ * baseline: 1px above where the same select paints once laid out again. Its
+ * own CSS and values are untouched.
+ */
+export async function relayoutSelects(mockup: Page) {
+  await mockup.locator('select').evaluateAll((selects: HTMLSelectElement[]) => {
+    for (const select of selects) {
+      select.style.display = 'none'
+      select.getBoundingClientRect()
+      select.style.display = ''
+    }
+  })
 }

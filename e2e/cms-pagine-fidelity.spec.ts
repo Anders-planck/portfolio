@@ -2,13 +2,18 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
+// eslint-disable-next-line boundaries/dependencies -- The slider's limits are the server's own.
+import { SCROLL_SHARE_LIMITS } from '../convex/model/content/page'
 import { test } from './cms-test'
 import {
   BOARD_PAGE_DRAFT,
   BOARD_PROFILE_DRAFT,
+  expectSameSlider,
+  expectThumbAtShare,
   readSliderDrawing,
   type SliderDrawing,
   stubSiteBoard,
+  toSliderShare,
   toSliderStrip,
   writeTouchFields,
 } from './sito-boards'
@@ -51,6 +56,9 @@ async function writeScrollWeight(mockup: Page) {
     }
   })
 }
+
+/** Lavori's weight in the boards' draft. */
+const LAVORI_SHARE = 20
 
 test('Pagine, with Lavori open', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'Pagine')
@@ -121,24 +129,11 @@ test('TPagineD', async ({ ownerPage, browser }) => {
   })
 
   expectSameSlider(live, drawn)
+  // Lavori's weight in the draft, between the server's own limits.
+  const share = toSliderShare(LAVORI_SHARE, SCROLL_SHARE_LIMITS)
+  expectThumbAtShare(
+    live,
+    { x: (control?.x ?? 0) + 2, width: (control?.width ?? 0) - 4 },
+    share,
+  )
 })
-
-/** Page against board: under 1px apart, the same three colours. */
-function expectSameSlider(
-  live: SliderDrawing,
-  drawn: SliderDrawing | undefined,
-) {
-  const parts = [
-    'trackLeft',
-    'trackRight',
-    'trackHeight',
-    'thumbHeight',
-    'thumbCenter',
-  ] as const
-  for (const part of parts) {
-    expect(Math.abs(live[part] - (drawn?.[part] ?? 0)), part).toBeLessThan(1)
-  }
-  expect(live.fillColor).toEqual(drawn?.fillColor)
-  expect(live.trackColor).toEqual(drawn?.trackColor)
-  expect(live.thumbColor).toEqual(drawn?.thumbColor)
-}
