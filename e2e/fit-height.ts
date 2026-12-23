@@ -30,5 +30,17 @@ export async function toFitHeight(page: Page): Promise<number> {
     height += hidden
     await page.setViewportSize({ width: size.width, height })
   }
+  // A board's own height ends between two pixels: a little air lets both
+  // panels pin their footer to the same window edge.
+  if (height > size.height) {
+    height += 2
+    await page.setViewportSize({ width: size.width, height })
+  }
   return height
 }
+
+/** A sheet that slid in is rastered whole, as the board's still one is. */
+export const SHEET_LAUNCH_ARGS = [
+  '--disable-partial-raster',
+  '--disable-gpu-compositing',
+]

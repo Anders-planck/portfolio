@@ -5,13 +5,15 @@ import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
-import { toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
 import { waitForEntrances } from './stillness.fixture'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
   writeBoardTexts,
 } from './visual/cms-board'
+
+test.use({ launchOptions: { args: SHEET_LAUNCH_ARGS } })
 
 /**
  * Note and Nota against their boards. The data is the boards' own; each

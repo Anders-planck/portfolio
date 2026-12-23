@@ -169,7 +169,7 @@ export function MediaPanel({ onClose, ...fields }: MediaPanelProps) {
         <Section title={COPY.figureTitle}>
           <Text
             type="code"
-            className="bg-muted border-border-strong rounded-md border px-3 py-2.5 break-all"
+            className="bg-muted border-border-strong rounded-md border px-3 py-2 min-h-10 wrap-anywhere"
           >
             {COPY.figureDirective(entry.mediaId)}
           </Text>

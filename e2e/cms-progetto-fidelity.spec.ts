@@ -5,13 +5,15 @@ import { CMS_PROJECT_MESSAGES } from '../src/shared/i18n/cms-project-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { openProjectSection, settleAnimations } from './cms-editor'
 import { test } from './cms-test'
-import { toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
   writeBoardTexts,
 } from './visual/cms-board'
+
+test.use({ launchOptions: { args: SHEET_LAUNCH_ARGS } })
 
 /** The boards' example project, in the shapes the backend answers. */
 const FIELDS = {
@@ -416,7 +418,8 @@ async function writeProgetto(mockup: Page, state: number) {
   // On a touch screen the theme draws a field at `--size-element-md` (44px).
   if ((mockup.viewportSize()?.width ?? 0) < 500) {
     await mockup.addStyleTag({
-      content: '.dr.dr input.in, .dr.dr select.in { height: 44px }',
+      content:
+        '.dr.dr input.in, .dr.dr select.in, .dr.dr textarea.in[rows="1"] { height: 44px }',
     })
   }
   // The row says each number with its own label.

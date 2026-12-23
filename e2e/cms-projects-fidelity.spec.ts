@@ -2,13 +2,15 @@ import type { Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
-import { toFitHeight } from './fit-height'
+import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
   writeBoardTexts,
 } from './visual/cms-board'
+
+test.use({ launchOptions: { args: SHEET_LAUNCH_ARGS } })
 
 /**
  * Progetti against its boards. The data is the boards' own; each rewrite of a

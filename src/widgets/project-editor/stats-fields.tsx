@@ -236,8 +236,8 @@ export function StatsFields({
           }}
         />
       )}
-      {/* One line is still 44px to the touch; TextArea takes no class. */}
-      <VStack width="100%" className="pointer-coarse:**:optional:min-h-11!">
+      {/* 44px to the touch, border included; TextArea takes no class. */}
+      <VStack width="100%" className="pointer-coarse:**:optional:min-h-10.5!">
         <TextArea
           label={FIELD_COPY.sourceText}
           description={FIELD_COPY.sourceTextHelp}
