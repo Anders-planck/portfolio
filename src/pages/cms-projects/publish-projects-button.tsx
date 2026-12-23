@@ -1,11 +1,12 @@
 import { Button } from '@astryxdesign/core/Button'
+import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { ProjectRow } from '../../entities/project/project-draft'
 import type { usePublishSelection } from '../../entities/release/use-publish-selection'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
-import { CmsNotice, CmsNoticeLink } from '../../shared/ui/cms/cms-notice'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { toRowTitle } from './project-row-facts'
 import { toBlockedChangedRows, toSelectionOfChangedRows } from './project-rows'
 
@@ -42,17 +43,21 @@ export function PublishProjectsButton({
 /** The changed projects a rule keeps out of the publish, one line each. */
 export function LeftOutProjects({ rows }: { rows: readonly ProjectRow[] }) {
   return toBlockedChangedRows(rows).map((row) => (
-    <CmsNotice
-      key={row.key}
-      lead={LIST_COPY.leftOutTitle}
-      action={
-        <CmsNoticeLink href={`${CMS_PATHNAME}/progetti/${row.key}`}>
-          {LIST_COPY.leftOut(
-            toRowTitle(row),
-            LIST_COPY.blocks(String(row.blockCount)),
-          )}
-        </CmsNoticeLink>
-      }
-    />
+    <CmsNotice key={row.key} lead={LIST_COPY.leftOutTitle}>
+      {/* Inside the message, so a long title wraps with it: at the end of the
+          line it could not, and squeezed the message to a letter a line. */}
+      <Link
+        href={`${CMS_PATHNAME}/progetti/${row.key}`}
+        color="inherit"
+        weight="semibold"
+        hasUnderline
+        className="py-3.5"
+      >
+        {LIST_COPY.leftOut(
+          toRowTitle(row),
+          LIST_COPY.blocks(String(row.blockCount)),
+        )}
+      </Link>
+    </CmsNotice>
   ))
 }

@@ -130,6 +130,27 @@ test('a refused year saves nothing and stops publishing until corrected', async 
   await removeProject(ownerPage, title)
 })
 
+test('beside an open section at 1180 the section names stay whole', async ({
+  ownerPage,
+}) => {
+  await ownerPage.setViewportSize({ width: 1180, height: 820 })
+  await openList(ownerPage)
+  await findProjectRow(ownerPage, 'SDK e-receipts').click()
+  await ownerPage.getByRole('link', { name: 'Apri l’editor' }).click()
+  await openProjectSection(ownerPage, 'Numeri')
+
+  const list = ownerPage.getByRole('list', { name: 'Sezioni del progetto' })
+  for (const name of ['Scheda', 'Architettura', 'Limiti e lezioni']) {
+    const title = list.getByText(name, { exact: true })
+    expect(
+      await title.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+      name,
+    ).toBe(true)
+  }
+})
+
 test('a project moves up and down with the keyboard, and goes back', async ({
   ownerPage,
 }) => {

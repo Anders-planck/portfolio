@@ -43,10 +43,13 @@ function toStatsSummary({ content, metricChoices }: ProjectTabProps): string {
   return content.stats.length === 0
     ? CMS_PROJECT_MESSAGES.fields.statsEmpty
     : content.stats
-        .map(
-          ({ label, value }) =>
-            `${toPreviewText(value, metricChoices)} ${label}`,
-        )
+        .map(({ label, value }) => {
+          const figure = toPreviewText(value, metricChoices)
+          // A source not read yet has no figure: its code is not for the row.
+          return figure === value && value.startsWith('{{')
+            ? label
+            : `${figure} ${label}`
+        })
         .join(' · ')
 }
 

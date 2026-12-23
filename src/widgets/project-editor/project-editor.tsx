@@ -1,4 +1,5 @@
 import { Grid } from '@astryxdesign/core/Grid'
+import { VStack } from '@astryxdesign/core/Stack'
 import { useState } from 'react'
 
 import { useFollowedDraft } from '../../entities/draft/use-followed-draft'
@@ -84,14 +85,22 @@ export function ProjectEditor({
 
   return (
     <>
-      <Grid
-        gap={4}
-        align="start"
-        className={isPhone ? '' : 'grid-cols-(--cms-editor-columns)'}
-      >
-        <SectionList {...listProps} />
-        {!isPhone && <ProjectPreview {...tabProps} />}
-      </Grid>
+      {/* Beside an open panel the column can be too narrow for two: the
+          preview goes under the sections, whose names stay whole. */}
+      <VStack className="@container">
+        <Grid
+          gap={4}
+          align="start"
+          className={
+            isPhone
+              ? ''
+              : 'grid-cols-(--cms-editor-columns) @max-xl:grid-cols-1'
+          }
+        >
+          <SectionList {...listProps} />
+          {!isPhone && <ProjectPreview {...tabProps} />}
+        </Grid>
+      </VStack>
       <SectionPanel {...listProps} />
     </>
   )

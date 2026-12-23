@@ -48,7 +48,9 @@ function Editor({
   onEdit,
   changed = new Set<string>(),
   renderAssistant,
+  content = PROJECT_CONTENT,
 }: {
+  content?: typeof PROJECT_CONTENT
   onEdit: () => void
   changed?: ReadonlySet<string>
   renderAssistant?: ProjectTabProps['renderAssistant']
@@ -58,7 +60,7 @@ function Editor({
     <ProjectEditor
       metricChoices={[]}
       initialFields={PROJECT_FIELDS}
-      initialContent={PROJECT_CONTENT}
+      initialContent={content}
       onEdit={onEdit}
       address={{ projectKey: 'mtls', locale: 'it' }}
       openId={openId}
@@ -168,4 +170,20 @@ test('the assistant of a text sits under it and puts its text through the editor
   expect(onEdit).toHaveBeenCalledWith({
     content: { subtitle: 'Proposta per subtitle' },
   })
+})
+
+test('a figure whose source was never read shows its name, not its code', () => {
+  render(
+    <Editor
+      onEdit={vi.fn()}
+      content={{
+        ...PROJECT_CONTENT,
+        stats: [{ label: 'Download npm/anno', value: '{{m:sdk-downloads}}' }],
+      }}
+    />,
+  )
+
+  const list = screen.getByRole('list', { name: 'Sezioni del progetto' })
+  expect(within(list).getByText('Download npm/anno')).toBeDefined()
+  expect(list.textContent).not.toContain('{{')
 })
