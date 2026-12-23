@@ -3,6 +3,8 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
+import { CMS_SITE_SETTINGS_MESSAGES } from '../src/shared/i18n/cms-site-messages'
+import { writeAiBoxes, writeProposal } from './ai-board'
 import { test } from './cms-test'
 import {
   BOARD_SAVED_AT,
@@ -28,11 +30,30 @@ const PREFIX_HINT = 'Prefisso lingua (/en/…) per tutte, tranne l’italiano'
 const STICKY_PANEL_CSS = `
   @media (min-width: 1101px) {
     aside.dr { position: sticky; top: 0; height: 100vh; align-self: flex-start }
+    aside.dr > .db { min-height: 0; overflow-y: auto }
   }`
 const REDIRECT_HINT =
   'Un :nome nel vecchio indirizzo si ripete nel nuovo; niente catene, niente indirizzi di altri siti.'
-const ASSISTANT_HIDDEN =
-  '.astryx-card:has([class*="cms-assist-orb"]) { display: none !important }'
+/** The proposal the Note panel's board draws, ready to be decided. */
+const PROPOSAL = {
+  id: 'proposal',
+  target: {
+    kind: 'field',
+    collection: 'siteSettings',
+    key: 'site',
+    field: 'seo.notes.description',
+    locale: 'it',
+  },
+  mode: 'seo-description',
+  status: 'ready',
+  before: '',
+  after:
+    'Note su agenti AI, architettura e mobile: casi reali dai miei progetti.',
+  rationale: 'Riassume i temi delle note già pubblicate.',
+  model: 'claude-sonnet-5-5',
+  estimatedCostUsd: 0.002,
+  createdAt: BOARD_SAVED_AT,
+}
 
 const entry = (length = 0, title = '') => ({
   title,
@@ -82,6 +103,15 @@ async function openBoard(page: Page, board: string) {
       'projects:listChoices': [
         { key: 'expo', title: 'Expo Mutual TLS', colorToken: 'accent' },
       ],
+      'ai:getStatus': {
+        isConfigured: true,
+        budgetUsd: 10,
+        spentUsd: 0,
+        pendingCount: 0,
+        requestCount: 0,
+      },
+      'ai:listSuggestions': (asked: { target: { field: string } }) =>
+        asked.target.field === PROPOSAL.target.field ? [PROPOSAL] : [],
       'notes:listNotes': [
         {
           key: 'expo',
@@ -106,7 +136,6 @@ async function openBoard(page: Page, board: string) {
     },
   )
   await openForBoard(page, board, '/cms/navigazione')
-  await page.addStyleTag({ content: ASSISTANT_HIDDEN })
   await expect(page.getByText('Salvato · 14:32')).toBeVisible()
   await expect(page.getByText('Nessun CV')).toBeVisible()
 }
@@ -154,22 +183,13 @@ function addLine(mockup: Page, selector: string, line: string) {
 
 /**
  * What the screen says and the board does not: where the CV button leads, and
- * the address prefix of each language (text, as resolution 18 asks). The
- * assistant is ticket 33's and is out of both pictures: the board draws one box
- * with a proposal, the screen one box for each of the two texts. The marks'
+ * the address prefix of each language (text, as resolution 18 asks). The marks'
  * arrow is drawn in the page's font.
  */
 async function writeDifferences(mockup: Page) {
   await writeRowMarkFont(mockup)
   // The panel stays in the window, as ours does when a page is longer.
   await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
-  await mockup.evaluate(() => {
-    for (const box of document.querySelectorAll('.db > section.grey')) {
-      if (box.textContent.includes('Assistente AI')) {
-        box.setAttribute('style', 'display:none')
-      }
-    }
-  })
   // Each SEO row says whether the page has an image; none has one here.
   await mockup.evaluate(() => {
     for (const line of document.querySelectorAll('.list small')) {
@@ -186,6 +206,33 @@ async function writeDifferences(mockup: Page) {
     PREFIX_HINT,
   )
   await addLine(mockup, '.dr .db > section.grey:has(h3)', REDIRECT_HINT)
+}
+
+const { aiHint, aiModes } = CMS_SITE_SETTINGS_MESSAGES
+
+/**
+ * One box for each of the two texts, where the board draws one on Note and none
+ * elsewhere. Note's description keeps the board's box, with its proposal.
+ */
+async function writeAssistants(mockup: Page, title: string) {
+  const boxes = [
+    { after: 'Titolo', hint: aiHint, modes: [aiModes['seo-title']] },
+    {
+      after: 'Descrizione',
+      hint: aiHint,
+      modes: [aiModes['seo-description']],
+    },
+  ]
+  if (title === 'Home') {
+    await writeAiBoxes(mockup, boxes)
+  }
+  if (title === 'Note') {
+    await writeAiBoxes(mockup, boxes.slice(0, 1), { isDrawnKept: true })
+    await writeProposal(mockup, {
+      before: PROPOSAL.before,
+      modes: [aiModes['seo-description']],
+    })
+  }
 }
 
 /** The address the board shows written and not yet added. */
@@ -276,6 +323,7 @@ for (const [state, title] of PANELS) {
       prepare: async (mockup) => {
         await writeDifferences(mockup)
         await writeDescriptions(mockup)
+        await writeAssistants(mockup, title)
         await relayoutSelects(mockup)
       },
     })
@@ -329,6 +377,7 @@ for (const [board, title] of [
       async (mockup) => {
         await writeDifferences(mockup)
         await writeDescriptions(mockup)
+        await writeAssistants(mockup, title)
         await relayoutSelects(mockup)
         await writeTouchFields(mockup)
       },

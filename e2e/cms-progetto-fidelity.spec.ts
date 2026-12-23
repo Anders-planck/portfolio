@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { CMS_PROJECT_MESSAGES } from '../src/shared/i18n/cms-project-messages'
+import { type AiBox, writeAiBoxes, writeProposal } from './ai-board'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { openProjectSection, settleAnimations } from './cms-editor'
 import { test } from './cms-test'
@@ -214,24 +215,12 @@ const PANELS = [
   'Controlli',
 ]
 
-interface AiBox {
-  /** The board's label of the field the box follows. */
-  after: string
-  hint?: string
-  modes: readonly string[]
-}
-
 const PROSE = [
   'Riscrivi',
   'Accorcia',
   'Rendi più chiaro',
   'Verifica le affermazioni',
 ]
-const AI_FOOTNOTE =
-  'Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.'
-const SPARKLE =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>'
-
 /**
  * The assistant's boxes as the screen has them: `features/ai-assist` offers
  * every request the text allows and says its rule under them; a box the board
@@ -260,36 +249,6 @@ const AI_BOXES: Record<number, readonly AiBox[]> = {
       modes: ['Proponi la descrizione SEO'],
     },
   ],
-}
-
-/** Writes the boxes in the boards' own markup, after their fields. */
-async function writeAiBoxes(mockup: Page, boxes: readonly AiBox[]) {
-  await mockup.evaluate(
-    ({ list, footnote, sparkle }) => {
-      for (const drawn of document.querySelectorAll('.dr section.grey')) {
-        if (drawn.textContent.includes('Assistente AI')) {
-          drawn.remove()
-        }
-      }
-      const small = (text: string) => `<p class="k" >${text}</p>`
-      for (const { after, hint, modes } of list) {
-        const buttons = modes
-          .map(
-            (mode) =>
-              `<button class="btn" style="background:#fff">${sparkle.replace('width="18" height="18"', 'width="16" height="16"')}${mode}</button>`,
-          )
-          .join('')
-        const field = [...document.querySelectorAll('.dr label.f')].find(
-          (label) => label.querySelector('span')?.textContent === after,
-        )
-        field?.insertAdjacentHTML(
-          'afterend',
-          `<section class="grey" style="gap:10px"><div class="spl"><span style="display:flex;gap:8px;align-items:center;font-weight:600">${sparkle}Assistente AI</span><span class="k">propone · decidi tu</span></div>${hint === undefined ? '' : small(hint)}<div style="display:flex;flex-wrap:wrap;gap:8px">${buttons}</div>${small(footnote)}</section>`,
-        )
-      }
-    },
-    { list: boxes, footnote: AI_FOOTNOTE, sparkle: SPARKLE },
-  )
 }
 
 /** What the screen has and the board does not draw: nothing is taken away. */
@@ -330,42 +289,6 @@ async function writeExtras(mockup: Page, state: number) {
           'font-family: Figtree, system-ui, sans-serif',
         )
       }
-      if (panel === 2) {
-        // The assistant shows the text it starts from, what the run cost, the
-        // other requests and the month's budget.
-        const box = document.querySelector('.dr section.grey') ?? document.body
-        const proposal = find('.dr section.grey *', 'Proposta')
-        // Two lines that belong together sit 4px apart, as on the screen.
-        const pair = (first: string, second: string) => {
-          const group = document.createElement('div')
-          group.setAttribute(
-            'style',
-            'display:flex;flex-direction:column;gap:4px',
-          )
-          add(group, 'p', first)
-          add(group, 'p', second)
-          return group
-        }
-        const current = pair('Testo attuale', copy.before)
-        const before = current.lastElementChild as HTMLElement
-        before.style.textDecoration = 'line-through'
-        proposal.before(current)
-        box.append(
-          pair(
-            'Proposta pronta: decidi tu.',
-            'sonnet-5-5 · costo stimato 0,002 USD',
-          ),
-        )
-        const requests = add(box, 'div', '', '')
-        requests.setAttribute('style', 'display:flex;flex-wrap:wrap;gap:8px')
-        for (const mode of copy.modes) {
-          const button = add(requests, 'button', '', 'btn')
-          button.style.background = '#fff'
-          // The buttons' icon is the small one.
-          button.innerHTML = copy.sparkle.replaceAll('"18"', '"16"') + mode
-        }
-        box.append(pair(copy.footnote, 'Questo mese 0,00 USD su 10,00 USD'))
-      }
       if (panel === 7) {
         // Help sits inside its field, as the board places its own.
         add(body.lastElementChild ?? body, 'small', copy.seoSlugHelp, '')
@@ -390,10 +313,6 @@ async function writeExtras(mockup: Page, state: number) {
         nextNote,
         seoSlugHelp,
         isHiddenHelp,
-        before: CONTENT.problem,
-        footnote: AI_FOOTNOTE,
-        sparkle: SPARKLE,
-        modes: [...PROSE, 'Trova le ripetizioni'],
       },
     },
   )
@@ -453,6 +372,12 @@ async function writeProgetto(mockup: Page, state: number) {
     await writeAiBoxes(mockup, boxes)
   }
   await writeExtras(mockup, state)
+  if (PANELS[state] === 'Problema') {
+    await writeProposal(mockup, {
+      before: CONTENT.problem,
+      modes: [...PROSE, 'Trova le ripetizioni'],
+    })
+  }
 }
 
 const SCREENS = [

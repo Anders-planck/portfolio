@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -9,7 +10,7 @@ import {
 } from '../../entities/site-settings/site-settings.fixture'
 import type { SiteSettingsEdit } from '../../entities/site-settings/site-settings-draft'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
-import type { ImageChoices } from './seo-types'
+import type { ImageChoices, SeoAssistRequest } from './seo-types'
 import { SiteSettingsEditor } from './site-settings-editor'
 
 afterEach(cleanup)
@@ -37,7 +38,7 @@ const BUILT_IN = {
 function renderEditor(
   props: {
     imageChoices?: ImageChoices
-    renderAssistant?: () => null
+    renderAssistant?: (request: SeoAssistRequest) => ReactNode
     initialContent?: typeof SITE_SETTINGS_CONTENT
   } = {},
 ) {
@@ -262,3 +263,33 @@ test('each SEO row says whether the page has an image', () => {
     screen.getByRole('button', { name: /^Lavori .*senza immagine/ }),
   ).toBeDefined()
 })
+
+test.each([
+  ['title', 'Titolo'],
+  ['description', 'Descrizione'],
+])(
+  'an accepted %s is in its field, and typing goes on from it',
+  (part, label) => {
+    renderEditor({
+      renderAssistant: (request) => (
+        <button
+          type="button"
+          onClick={() => {
+            request.onApply('Proposta')
+          }}
+        >
+          Accetta {request.part}
+        </button>
+      ),
+    })
+    openRow('Home')
+    const field = () =>
+      screen.getByRole('textbox', { name: label }) as HTMLInputElement
+
+    fireEvent.click(screen.getByRole('button', { name: `Accetta ${part}` }))
+    expect(field().value).toBe('Proposta')
+    fireEvent.change(field(), { target: { value: 'Proposta!' } })
+
+    expect(field().value).toBe('Proposta!')
+  },
+)
