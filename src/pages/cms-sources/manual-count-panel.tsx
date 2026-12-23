@@ -81,6 +81,17 @@ function useCount(
   return [count, edit] as const
 }
 
+/** The fields holding text they reject, and what to say of each. */
+function useWrongFields() {
+  const [isValueWrong, setIsValueWrong] = useState(false)
+  const [isDayWrong, setIsDayWrong] = useState(false)
+  const wrongFields = [
+    ...(isValueWrong ? [MESSAGES.wrongValue] : []),
+    ...(isDayWrong ? [MESSAGES.wrongDay] : []),
+  ]
+  return { wrongFields, setIsValueWrong, setIsDayWrong }
+}
+
 /** Fonti, a manual source: records a new count with its evidence (ADR 0004). */
 export function ManualCountPanel({
   row,
@@ -100,9 +111,14 @@ export function ManualCountPanel({
   const [problems, setProblems] = useState<Problem[]>([])
   const [hasFailed, setHasFailed] = useState(false)
   const view = toSourceRowViewFromRow(row)
+  const { wrongFields, setIsValueWrong, setIsDayWrong } = useWrongFields()
 
   const submitCount = async () => {
     setHasFailed(false)
+    // A rejected text leaves the last value it accepted: not what shows.
+    if (wrongFields.length > 0) {
+      return
+    }
     if (value === null) {
       setProblems([{ kind: 'invalid-value' }])
       return
@@ -124,6 +140,7 @@ export function ManualCountPanel({
     }
   }
   const errors = [
+    ...wrongFields,
     ...(hasFailed ? [MESSAGES.failed] : []),
     ...problems.map((problem) => MESSAGES.problems[problem.kind]),
   ]
@@ -168,6 +185,8 @@ export function ManualCountPanel({
         onEvidenceChange={(next) => {
           edit({ evidence: next })
         }}
+        onValueError={setIsValueWrong}
+        onCountedOnError={setIsDayWrong}
       />
       <SourceFacts
         facts={[

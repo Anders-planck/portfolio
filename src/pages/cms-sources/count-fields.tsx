@@ -1,6 +1,5 @@
 import type { ISODateString } from '@astryxdesign/core/Calendar'
 import { DateInput } from '@astryxdesign/core/DateInput'
-import { InternationalizationProvider } from '@astryxdesign/core/i18n'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { TextArea } from '@astryxdesign/core/TextArea'
 
@@ -45,12 +44,17 @@ export function CountFields({
   onValueChange,
   onCountedOnChange,
   onEvidenceChange,
+  onValueError,
+  onCountedOnError,
 }: {
   count: CountDraft
   today: ISODateString
   onValueChange: (value: number | null) => void
   onCountedOnChange: (countedOn: ISODateString) => void
   onEvidenceChange: (evidence: string) => void
+  /** Whether the field holds text it rejects, so `count` is not what shows. */
+  onValueError: (isWrong: boolean) => void
+  onCountedOnError: (isWrong: boolean) => void
 }) {
   return (
     <>
@@ -58,22 +62,26 @@ export function CountFields({
         label={MESSAGES.value}
         value={count.value}
         onChange={onValueChange}
+        onEntryErrorChange={(error) => {
+          onValueError(error !== null)
+        }}
         ref={markRequired}
       />
-      <InternationalizationProvider locale="it">
-        <DateInput
-          label={MESSAGES.countedOn}
-          weekStartsOn="mon"
-          description={MESSAGES.countedOnHint}
-          format={formatItalianDay}
-          value={count.countedOn}
-          max={today}
-          onChange={(isoDate) => {
-            onCountedOnChange(isoDate ?? today)
-          }}
-          ref={markRequired}
-        />
-      </InternationalizationProvider>
+      <DateInput
+        label={MESSAGES.countedOn}
+        weekStartsOn="mon"
+        description={MESSAGES.countedOnHint}
+        format={formatItalianDay}
+        value={count.countedOn}
+        max={today}
+        onEntryErrorChange={(error) => {
+          onCountedOnError(error !== null)
+        }}
+        onChange={(isoDate) => {
+          onCountedOnChange(isoDate ?? today)
+        }}
+        ref={markRequired}
+      />
       <TextArea
         label={MESSAGES.evidence}
         description={MESSAGES.evidenceHint}

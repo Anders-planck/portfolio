@@ -275,3 +275,45 @@ test.describe('the phone sheet with a refusal', () => {
     ).toEqual([])
   })
 })
+
+// A field in error must not save the last value it accepted.
+test.describe('a manual count with a field in error', () => {
+  const WRONG_FIELDS = [
+    {
+      field: /Giorno del conteggio/,
+      typed: '31/12/2099',
+      message: 'Correggi il giorno del conteggio.',
+      reason: /Inserisci una data non oltre il/,
+    },
+    {
+      field: /Valore contato/,
+      typed: '41x',
+      message: 'Correggi il valore.',
+      reason: /Numero non valido/,
+    },
+  ]
+
+  for (const { field, typed, message, reason } of WRONG_FIELDS) {
+    test(`does not save: ${typed}`, async ({ ownerPage }) => {
+      await openScreen(ownerPage, 'Fonti', '/cms/fonti', QUERIES)
+      await ownerPage.getByRole('button', { name: /LECO.*Conteggio/ }).click()
+      const panel = ownerPage.getByRole('complementary')
+      await panel.getByRole('textbox', { name: /Prova/ }).fill('A mano')
+      await panel.getByRole('spinbutton', { name: /Valore/ }).fill('40')
+
+      const input = panel.getByLabel(field).first()
+      await input.click()
+      await input.press('ControlOrMeta+a')
+      await input.pressSequentially(typed)
+      await panel.getByRole('button', { name: 'Registra conteggio' }).click()
+
+      await expect(panel.getByText(message)).toBeVisible()
+      await expect(input).toHaveValue(typed)
+      // The field's own words, and its calendar's, in Italian.
+      await expect(panel.getByText(reason).first()).toBeVisible()
+      await expect(
+        panel.getByRole('button', { name: 'Apri il calendario' }),
+      ).toBeVisible()
+    })
+  }
+})

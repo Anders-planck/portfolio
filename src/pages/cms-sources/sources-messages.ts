@@ -86,6 +86,8 @@ export const SOURCES_MESSAGES = {
     cancel: 'Annulla',
     submit: 'Registra conteggio',
     failed: 'Conteggio non salvato. Riprova.',
+    wrongValue: 'Correggi il valore.',
+    wrongDay: 'Correggi il giorno del conteggio.',
     problems: {
       'unknown-metric': 'Questa fonte non esiste più.',
       'not-manual': 'Questa fonte si aggiorna da sola.',
