@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { RULES_OVERVIEW } from './rules.fixture'
@@ -60,7 +66,11 @@ test('a later save that fails takes "Salvato" away', async () => {
 
   choose()
   await screen.findByText(/^Salvato/)
-  choose()
+  // The switch drops a click while the save it shows is still settling.
+  await waitFor(() => {
+    choose()
+    expect(onChooseRuleSetting).toHaveBeenCalledTimes(2)
+  })
   await screen.findByText('Scelta non salvata: riprova.')
 
   expect(screen.queryByText(/^Salvato/)).toBeNull()
