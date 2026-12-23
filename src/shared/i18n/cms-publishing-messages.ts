@@ -127,7 +127,7 @@ export const CMS_PUBLISHING_MESSAGES = {
     },
     rollback: {
       action: 'Torna qui',
-      actionFor: (when: string) => `Torna a questa versione, ${when}`,
+      actionFor: (when: string) => `Torna qui: pubblicazione del ${when}`,
       title: 'Tornare a questa pubblicazione?',
       description: (when: string) =>
         `Il sito torna com’era il ${when}. Le tue bozze non cambiano e i controlli non girano di nuovo: dopo, qui sotto vedi se qualcosa online non rispetta più le regole.`,

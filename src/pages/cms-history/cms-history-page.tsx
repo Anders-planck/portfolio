@@ -82,10 +82,10 @@ function DocumentPanel({
     (version) => version.versionId === selectedId,
   )
   const detail = useQuery({
-    ...convexQueryOptions(api.history.getVersionDetail, {
-      // Never sent while no version is chosen (`enabled`).
-      versionId: (selectedId ?? '') as Id<'versions'>,
-    }),
+    ...convexQueryOptions(
+      api.history.getVersionDetail,
+      selectedId === null ? 'skip' : { versionId: selectedId },
+    ),
     enabled: selectedId !== null,
   })
   const restore = useMutation(api.history.restore)

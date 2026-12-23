@@ -1,6 +1,8 @@
-import type { Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 import { stubConvexQueries } from './visual/convex-stub'
 
@@ -281,7 +283,8 @@ const writePubblica = async (mockup: Page) => {
   // The panel stays in the window, as the menu does (the helper's own rule);
   // Pubblica is the one page here taller than the window.
   await mockup.addStyleTag({
-    content: '@media(min-width:821px){.dr{position:sticky;top:0;height:100vh;align-self:flex-start}}',
+    content:
+      '@media(min-width:821px){.dr{position:sticky;top:0;height:100vh;align-self:flex-start}}',
   })
   await rewrite(mockup, [
     ['Seleziona tutto', 'Deseleziona tutto'],
@@ -478,7 +481,7 @@ const SCREENS: Screen[] = [
     heading: 'Pubblica',
     boards: ['PubblicaRitorno', 'TPubblicaRitorno'],
     act: async (page) => {
-      await press(page, /Torna a questa versione, 21 dic/)
+      await press(page, /Torna qui: pubblicazione del 21 dic/)
       await page.getByRole('dialog').getByRole('listitem').first().waitFor()
     },
     prepare: writeRollback,
@@ -594,3 +597,102 @@ for (const board of ['AccessoNegato', 'TAccessoNegato']) {
     await expectToOverlayCmsBoard({ page: ownerPage, browser, board })
   })
 }
+
+/** Each screen, with what is open on it, and the widths no board covers. */
+const OPEN_SCREENS = [
+  [
+    'Pubblica',
+    '/cms/pubblica',
+    (page: Page) => openRow(page, 'Expo Mutual TLS'),
+  ],
+  ['Cronologia', '/cms/cronologia', openVersion],
+  ['Cestino', '/cms/cestino', undefined],
+  ['Attività', '/cms/attivita', undefined],
+  ['Accessi', '/cms/sessioni', undefined],
+] as const
+
+for (const [heading, path, act] of OPEN_SCREENS) {
+  for (const width of [320, 390, 768, 1024]) {
+    test(`${heading} at ${String(width)}px fits, with no axe violations`, async ({
+      ownerPage,
+    }) => {
+      await ownerPage.clock.setFixedTime(NOW)
+      await ownerPage.setViewportSize({ width, height: 900 })
+      await stubConvexQueries(ownerPage, BOARD_DATA)
+      await ownerPage.goto(path)
+      await ownerPage
+        .getByRole('heading', { level: 1, name: heading })
+        .waitFor()
+      await act?.(ownerPage)
+      await waitForEntrances(ownerPage)
+
+      const overflow = await ownerPage.evaluate(() => {
+        const wide = document.documentElement.scrollWidth - window.innerWidth
+        // A title or a line cut short (an ellipsis, a clipped box).
+        const cut = [...document.querySelectorAll('span, p, h1, h2, h3, b')]
+          .filter(
+            (element) =>
+              element.scrollWidth > element.clientWidth + 1 &&
+              getComputedStyle(element).overflowX === 'hidden' &&
+              element.getBoundingClientRect().width > 1,
+          )
+          .map((element) => element.textContent)
+        return { wide, cut }
+      })
+      expect(overflow.wide).toBeLessThanOrEqual(0)
+      if (width === 1024) {
+        expect(overflow.cut).toEqual([])
+      }
+      if (width < 768) {
+        const small = await ownerPage.evaluate(() =>
+          [
+            ...document.querySelectorAll(
+              'button, a[href], input:not([type=checkbox]), textarea',
+            ),
+          ]
+            .map((element) => ({
+              name: element.getAttribute('aria-label') ?? element.textContent,
+              // A row that opens something takes the touch as a whole (the
+              // keyboard test below presses one by its padding).
+              box: (element.matches('li button:not(.astryx-button)')
+                ? (element.closest('li') ?? element)
+                : element
+              ).getBoundingClientRect(),
+            }))
+            .filter(({ box }) => box.width > 1 && box.height > 1)
+            .filter(({ box }) => box.height < 44)
+            .map(({ name, box }) => `${name} ${String(box.height)}`),
+        )
+        expect(small).toEqual([])
+      }
+      expect(
+        (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
+      ).toEqual([])
+    })
+  }
+}
+
+test('the panel opens by keyboard and Escape gives the focus back', async ({
+  ownerPage,
+}) => {
+  await stubConvexQueries(ownerPage, BOARD_DATA)
+  await ownerPage.goto('/cms/pubblica')
+  const row = ownerPage.getByRole('button', { name: /Expo Mutual TLS/ }).first()
+  await row.press('Enter')
+  const panel = ownerPage.getByRole('complementary')
+  await expect(panel.getByText('Cosa cambia')).toBeVisible()
+
+  await ownerPage.keyboard.press('Escape')
+
+  await expect(panel).toHaveCount(0)
+  await expect(row).toBeFocused()
+
+  // The row's own padding, above its two lines, opens it too.
+  await ownerPage
+    .getByRole('listitem')
+    .filter({ hasText: 'Review agenti' })
+    .first()
+    // eslint-disable-next-line id-length -- Playwright's own point.
+    .click({ position: { x: 200, y: 3 } })
+  await expect(panel.getByText('Cosa cambia')).toBeVisible()
+})
