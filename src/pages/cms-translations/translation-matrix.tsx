@@ -6,10 +6,10 @@ import type { ReactNode } from 'react'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import {
+  STATE_LOOKS,
   toContentLabel,
   toContentName,
   toTranslationCell,
-  type TranslationCell,
 } from './to-translation-cell'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
@@ -22,15 +22,6 @@ import type {
 const { matrix: MATRIX_COPY } = TRANSLATIONS_MESSAGES
 
 const TRANSLATION_LOCALES: readonly TranslationLocale[] = ['en', 'fr', 'de']
-
-/** The board's tints, one per state. */
-const CELL_CLASSES: Record<TranslationCell['state'], string> = {
-  missing: 'bg-muted text-secondary',
-  'to-review': 'bg-warning-muted text-on-warning-muted',
-  stale: 'bg-info-muted text-on-info-muted',
-  reviewed: 'bg-success-muted text-on-success-muted',
-  none: '',
-}
 
 export interface TranslationMatrixProps {
   overview: TranslationOverview
@@ -120,7 +111,7 @@ function LocaleCell({
     <Button
       variant="ghost"
       // 36px drawn, as the board; the touch area reaches 44px.
-      className={`relative h-auto min-h-9 w-full rounded-sm px-1 py-0.5 text-xs leading-tight whitespace-normal after:absolute after:inset-x-0 after:-inset-y-1 ${CELL_CLASSES[cell.state]} ${isSelected ? 'outline-2 outline-offset-2 outline-(--focus-outline-color) outline-solid' : ''}`}
+      className={`relative h-auto min-h-9 w-full rounded-sm px-1 py-0.5 text-xs leading-tight whitespace-normal after:absolute after:inset-x-0 after:-inset-y-1 ${STATE_LOOKS[cell.state].cell} ${isSelected ? 'outline-2 outline-offset-2 outline-(--focus-outline-color) outline-solid' : ''}`}
       label={cell.label}
       aria-label={MATRIX_COPY.openCell(
         toContentLabel(row),
@@ -159,6 +150,12 @@ function MatrixHeader() {
   )
 }
 
+/*
+ * Not Astryx's `Table`: tried on 23 Dec 2026 to the board's spacing, its
+ * collapsed row borders put the lines half a pixel off (some 25,000 of the
+ * table's pixels differ at 1440) and make it 2px taller on a phone. The roles
+ * of a table are given by hand instead.
+ */
 /**
  * Stato per contenuto (boards `Traduzioni*`): every document against the
  * three locales it is translated into. A cell opens that document in that

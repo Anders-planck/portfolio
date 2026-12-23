@@ -40,7 +40,7 @@ function renderRow(overrides: Partial<TranslationFieldRowProps> = {}) {
 function findTarget() {
   return within(
     screen.getByRole('region', { name: 'Capitolo · hero · Titolo' }),
-  ).getByRole('textbox', { name: 'Inglese' })
+  ).getByRole('textbox', { name: /^Inglese · / })
 }
 
 test('a field path is shown in the owner’s words', () => {

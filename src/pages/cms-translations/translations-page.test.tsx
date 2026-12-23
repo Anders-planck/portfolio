@@ -40,3 +40,21 @@ test('the glossary row counts its terms and opens the glossary', () => {
   expect(screen.getByText('1 termine')).toBeDefined()
   expect(onOpenGlossary).toHaveBeenCalled()
 })
+
+test('a glossary that cannot be read says so and leaves the matrix', () => {
+  render(
+    <TranslationsPage
+      overview={OVERVIEW}
+      selected={null}
+      onSelect={vi.fn()}
+      glossaryCount={undefined}
+      hasGlossaryFailed
+      isGlossaryOpen={false}
+      onOpenGlossary={vi.fn()}
+      panel={null}
+    />,
+  )
+
+  expect(screen.getByText(/Non riesco a leggere il glossario/)).toBeDefined()
+  expect(screen.getByRole('table')).toBeDefined()
+})

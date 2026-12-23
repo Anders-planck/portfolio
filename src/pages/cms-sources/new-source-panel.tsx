@@ -7,6 +7,7 @@ import type { FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { markRequired } from './mark-required'
@@ -26,6 +27,9 @@ type CreateOutcome = FunctionReturnType<typeof api.metrics.createMetric>
 type Problem = Extract<CreateOutcome, { kind: 'rejected' }>['problems'][number]
 
 export interface NewSourcePanelProps {
+  /** What was typed before the panel last closed. */
+  keptForm?: NewSourceForm | undefined
+  onKeepForm?: (form: NewSourceForm | undefined) => void
   onClose: () => void
   onCreateMetric: (definition: MetricDefinition) => Promise<CreateOutcome>
 }
@@ -55,34 +59,68 @@ function toProblemText(problem: Problem) {
     : MESSAGES.problems[problem.kind]
 }
 
+/** How often an automatic source is read. */
+function CadenceField({
+  value,
+  onEdit,
+}: {
+  value: Cadence
+  onEdit: (edit: Partial<NewSourceForm>) => void
+}) {
+  return (
+    <Selector
+      label={MESSAGES.cadence}
+      options={CADENCE_OPTIONS}
+      value={value}
+      onChange={(cadence) => {
+        if (isCadence(cadence)) {
+          onEdit({ cadence })
+        }
+      }}
+    />
+  )
+}
+
 /** What the other kinds of source would ask, so the choice is not a guess. */
 function OtherKinds({ chosen }: { chosen: SourceKind }) {
   return (
-    <VStack as="section" className="bg-muted gap-3 rounded-lg p-4">
-      <Heading level={3}>{MESSAGES.othersTitle}</Heading>
-      <SourceFacts
-        isNarrow
-        facts={KIND_OPTIONS.filter(({ value }) => value !== chosen).map(
-          ({ value }) => ({
-            term: MESSAGES.others[value][0],
-            value: MESSAGES.others[value][1],
-          }),
-        )}
-      />
-    </VStack>
+    <CmsBox>
+      <VStack className="w-full gap-3">
+        <Heading level={3}>{MESSAGES.othersTitle}</Heading>
+        <SourceFacts
+          isNarrow
+          facts={KIND_OPTIONS.filter(({ value }) => value !== chosen).map(
+            ({ value }) => ({
+              term: MESSAGES.others[value][0],
+              value: MESSAGES.others[value][1],
+            }),
+          )}
+        />
+      </VStack>
+    </CmsBox>
   )
 }
 
 /** Fonti "Nuova fonte": defines a metric and where it comes from. */
 export function NewSourcePanel({
+  keptForm,
+  onKeepForm,
   onClose,
   onCreateMetric,
 }: NewSourcePanelProps) {
-  const [form, setForm] = useState(EMPTY_NEW_SOURCE_FORM)
+  const [form, setForm] = useState(keptForm ?? EMPTY_NEW_SOURCE_FORM)
   const [problems, setProblems] = useState<Problem[]>([])
   const [hasFailed, setHasFailed] = useState(false)
   const editForm = (edit: Partial<NewSourceForm>) => {
-    setForm((current) => ({ ...current, ...edit }))
+    const next = { ...form, ...edit }
+    setForm(next)
+    onKeepForm?.(next)
+  }
+
+  /** Saved or given up: nothing to come back to. */
+  const discard = () => {
+    onKeepForm?.(undefined)
+    onClose()
   }
 
   const submitSource = async () => {
@@ -90,7 +128,7 @@ export function NewSourcePanel({
     try {
       const outcome = await onCreateMetric(toMetricDefinitionFromForm(form))
       if (outcome.kind === 'created') {
-        onClose()
+        discard()
         return
       }
       setProblems(outcome.problems)
@@ -113,7 +151,7 @@ export function NewSourcePanel({
       onClose={onClose}
       footer={
         <>
-          <Button size="lg" label={MESSAGES.cancel} onClick={onClose} />
+          <Button size="lg" label={MESSAGES.cancel} onClick={discard} />
           <Button
             size="lg"
             variant="primary"
@@ -156,16 +194,7 @@ export function NewSourcePanel({
       />
       <SourceKindFields form={form} onEdit={editForm} />
       {form.kind !== 'manual' && (
-        <Selector
-          label={MESSAGES.cadence}
-          options={CADENCE_OPTIONS}
-          value={form.cadence}
-          onChange={(cadence) => {
-            if (isCadence(cadence)) {
-              editForm({ cadence })
-            }
-          }}
-        />
+        <CadenceField value={form.cadence} onEdit={editForm} />
       )}
       <OtherKinds chosen={form.kind} />
     </CmsPanel>

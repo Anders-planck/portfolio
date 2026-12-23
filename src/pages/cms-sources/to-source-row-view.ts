@@ -37,7 +37,7 @@ const CMS_DATE_FORMAT = new Intl.DateTimeFormat('it', {
 })
 
 /** A CMS date, as in "23 nov 2026". */
-function formatCmsDate(epochMs: number) {
+export function formatCmsDate(epochMs: number) {
   return CMS_DATE_FORMAT.format(epochMs)
 }
 

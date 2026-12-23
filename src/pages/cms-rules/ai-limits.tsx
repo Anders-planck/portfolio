@@ -1,6 +1,7 @@
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Heading, Text } from '@astryxdesign/core/Text'
 
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon, type CmsIconName } from '../../shared/ui/cms/cms-icon'
 import { RULES_MESSAGES } from './rules-messages'
 
@@ -9,21 +10,23 @@ const { ai: AI_COPY } = RULES_MESSAGES
 /** What the AI assistant may and may not do: plain text, not settings. */
 export function AiLimits() {
   return (
-    <VStack className="bg-muted gap-3 rounded-lg p-4">
-      <LimitList
-        title={AI_COPY.canTitle}
-        entries={AI_COPY.can}
-        icon="check"
-        iconClass="text-(--color-success)"
-      />
-      <LimitList
-        title={AI_COPY.cannotTitle}
-        entries={AI_COPY.cannot}
-        icon="close"
-        iconClass="text-(--color-error)"
-        className="mt-1.5"
-      />
-    </VStack>
+    <CmsBox>
+      <VStack className="w-full gap-3">
+        <LimitList
+          title={AI_COPY.canTitle}
+          entries={AI_COPY.can}
+          icon="check"
+          iconClass="text-(--color-success)"
+        />
+        <LimitList
+          title={AI_COPY.cannotTitle}
+          entries={AI_COPY.cannot}
+          icon="close"
+          iconClass="text-(--color-error)"
+          className="mt-1.5"
+        />
+      </VStack>
+    </CmsBox>
   )
 }
 

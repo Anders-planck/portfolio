@@ -21,13 +21,14 @@ test('the text of a language is named after it and reports typing', () => {
   render(
     <TargetText
       locale="fr"
+      field="Titolo"
       draft=""
       rows={3}
       onType={onType}
       onLeave={onLeave}
     />,
   )
-  const area = screen.getByRole('textbox', { name: 'Francese' })
+  const area = screen.getByRole('textbox', { name: 'Francese · Titolo' })
 
   fireEvent.change(area, { target: { value: 'Salut' } })
   fireEvent.blur(area)

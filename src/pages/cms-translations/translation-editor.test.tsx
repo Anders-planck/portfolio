@@ -38,7 +38,7 @@ function renderEditor(overrides: Partial<TranslationEditorProps> = {}) {
 function findTarget(field: string) {
   return within(screen.getByRole('region', { name: field })).getByRole(
     'textbox',
-    { name: 'Inglese' },
+    { name: /^Inglese · / },
   )
 }
 

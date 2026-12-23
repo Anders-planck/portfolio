@@ -7,6 +7,7 @@ import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
+import type { GlossaryDraft } from './glossary-form'
 import { GlossaryPanel } from './glossary-panel'
 import { toContentName, toTally, toTallySummary } from './to-translation-cell'
 import { TranslationEditor } from './translation-editor'
@@ -148,11 +149,13 @@ export function CmsTranslationsPage() {
   const saveEntry = useMutation(api.translations.saveGlossaryEntry)
   const removeEntry = useMutation(api.translations.removeGlossaryEntry)
   const [openPanel, setOpenPanel] = useState(CLOSED)
+  // A half-written term outlives its panel, while the screen is open.
+  const [glossaryDraft, setGlossaryDraft] = useState<GlossaryDraft>()
   const close = () => {
     setOpenPanel(CLOSED)
   }
 
-  if (overview.isError || entries.isError) {
+  if (overview.isError) {
     return <CmsNotice tone="err" lead={TRANSLATIONS_MESSAGES.loadFailed} />
   }
   if (overview.isPending) {
@@ -174,6 +177,8 @@ export function CmsTranslationsPage() {
       return (
         <GlossaryPanel
           entries={entries.data}
+          keptDraft={glossaryDraft}
+          onKeepDraft={setGlossaryDraft}
           onClose={close}
           onSave={(entry) => saveEntry(entry)}
           onRemove={async (term) => {
@@ -193,6 +198,7 @@ export function CmsTranslationsPage() {
         setOpenPanel({ kind: 'document', target })
       }}
       glossaryCount={entries.data?.length}
+      hasGlossaryFailed={entries.isError}
       isGlossaryOpen={openPanel.kind === 'glossary'}
       onOpenGlossary={() => {
         setOpenPanel({ kind: 'glossary' })

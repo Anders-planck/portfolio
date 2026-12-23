@@ -4,8 +4,10 @@ import type { ReactNode } from 'react'
 
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsMark } from '../../shared/ui/cms/cms-mark'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsStatus } from '../../shared/ui/cms/cms-status'
+import { STATE_LOOKS } from './to-translation-cell'
 import { TranslationMatrix } from './translation-matrix'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
@@ -15,12 +17,7 @@ import type {
 
 const { glossary: GLOSSARY_COPY, states: STATE_COPY } = TRANSLATIONS_MESSAGES
 
-const LEGEND = [
-  { state: 'reviewed', tone: 'ok' },
-  { state: 'to-review', tone: 'warn' },
-  { state: 'stale', tone: 'info' },
-  { state: 'missing', tone: 'muted' },
-] as const
+const LEGEND = ['reviewed', 'to-review', 'stale', 'missing'] as const
 
 export interface TranslationsPageProps {
   overview: TranslationOverview
@@ -28,6 +25,7 @@ export interface TranslationsPageProps {
   onSelect: (target: TranslationTarget) => void
   /** Undefined while the glossary is on the way. */
   glossaryCount: number | undefined
+  hasGlossaryFailed?: boolean
   isGlossaryOpen: boolean
   onOpenGlossary: () => void
   /** The panel beside the screen: a document, the glossary, or nothing. */
@@ -44,6 +42,7 @@ export function TranslationsPage({
   selected,
   onSelect,
   glossaryCount,
+  hasGlossaryFailed = false,
   isGlossaryOpen,
   onOpenGlossary,
   panel,
@@ -62,9 +61,12 @@ export function TranslationsPage({
         wrap="wrap"
         className="m-0 list-none gap-x-4.5 gap-y-2 p-0"
       >
-        {LEGEND.map(({ state, tone }) => (
+        {LEGEND.map((state) => (
           <HStack as="li" key={state}>
-            <CmsStatus tone={tone} label={STATE_COPY[state]} />
+            <CmsStatus
+              tone={STATE_LOOKS[state].tone}
+              label={STATE_COPY[state]}
+            />
           </HStack>
         ))}
       </HStack>
@@ -73,22 +75,26 @@ export function TranslationsPage({
         selected={selected}
         onSelect={onSelect}
       />
-      <CmsList>
-        <CmsRow
-          lead={<CmsMark mark="Aa" />}
-          title={GLOSSARY_COPY.title}
-          description={GLOSSARY_COPY.hint}
-          end={
-            glossaryCount === undefined ? undefined : (
-              <Text type="supporting" color="secondary">
-                {GLOSSARY_COPY.count(glossaryCount)}
-              </Text>
-            )
-          }
-          isSelected={isGlossaryOpen}
-          onClick={onOpenGlossary}
-        />
-      </CmsList>
+      {hasGlossaryFailed ? (
+        <CmsNotice tone="err" lead={GLOSSARY_COPY.loadFailed} />
+      ) : (
+        <CmsList>
+          <CmsRow
+            lead={<CmsMark mark="Aa" />}
+            title={GLOSSARY_COPY.title}
+            description={GLOSSARY_COPY.hint}
+            end={
+              glossaryCount === undefined ? undefined : (
+                <Text type="supporting" color="secondary">
+                  {GLOSSARY_COPY.count(glossaryCount)}
+                </Text>
+              )
+            }
+            isSelected={isGlossaryOpen}
+            onClick={onOpenGlossary}
+          />
+        </CmsList>
+      )}
       {panel}
     </>
   )

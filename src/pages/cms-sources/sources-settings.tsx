@@ -4,6 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { SOURCES_MESSAGES } from './sources-messages'
 import type { SourcesOverview } from './to-source-row-view'
@@ -50,31 +51,33 @@ export function SourcesSettings({
   }
 
   return (
-    <VStack className="bg-muted gap-3 rounded-lg p-4">
-      <HStack gap={2} align="center" justify="between" wrap="wrap">
-        <SettingName title={rounding.title} body={rounding.body} />
-        <HStack className="w-52.5 shrink-0">
-          <Selector
-            label={rounding.title}
-            isLabelHidden
-            options={ROUNDING_OPTIONS}
-            value={largeNumberStyle}
-            changeAction={chooseRounding}
-            width="100%"
-          />
+    <CmsBox>
+      <VStack className="w-full gap-3">
+        <HStack gap={2} align="center" justify="between" wrap="wrap">
+          <SettingName title={rounding.title} body={rounding.body} />
+          <HStack className="w-52.5 shrink-0">
+            <Selector
+              label={rounding.title}
+              isLabelHidden
+              options={ROUNDING_OPTIONS}
+              value={largeNumberStyle}
+              changeAction={chooseRounding}
+              width="100%"
+            />
+          </HStack>
         </HStack>
-      </HStack>
-      {hasSaveFailed && <CmsNotice tone="err" lead={rounding.saveFailed} />}
-      <HStack gap={2} align="center" justify="between">
-        <SettingName title={token.title} body={token.body} />
-        <HStack className="shrink-0">
-          <Token
-            label={tokenStatus}
-            color={isGithubTokenSet ? 'green' : 'yellow'}
-          />
+        {hasSaveFailed && <CmsNotice tone="err" lead={rounding.saveFailed} />}
+        <HStack gap={2} align="center" justify="between">
+          <SettingName title={token.title} body={token.body} />
+          <HStack className="shrink-0">
+            <Token
+              label={tokenStatus}
+              color={isGithubTokenSet ? 'green' : 'yellow'}
+            />
+          </HStack>
         </HStack>
-      </HStack>
-    </VStack>
+      </VStack>
+    </CmsBox>
   )
 }
 

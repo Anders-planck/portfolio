@@ -9,6 +9,7 @@ import {
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { NewSourcePanel } from './new-source-panel'
+import { EMPTY_NEW_SOURCE_FORM } from './to-metric-definition-from-form'
 
 afterEach(cleanup)
 
@@ -93,4 +94,21 @@ test('the fields a source cannot do without say so to a screen reader', () => {
   expect(
     screen.getByLabelText(/Cosa misura/).getAttribute('aria-required'),
   ).toBe('true')
+})
+
+test('a half-written source is found again, and Annulla gives it up', () => {
+  const onKeepForm = vi.fn()
+  render(
+    <NewSourcePanel
+      keptForm={{ ...EMPTY_NEW_SOURCE_FORM, label: 'Bozza' }}
+      onKeepForm={onKeepForm}
+      onClose={vi.fn()}
+      onCreateMetric={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByDisplayValue('Bozza')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+
+  expect(onKeepForm).toHaveBeenLastCalledWith(undefined)
 })

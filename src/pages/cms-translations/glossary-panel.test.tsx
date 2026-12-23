@@ -100,3 +100,30 @@ test('a saved term empties the field', async () => {
   expect(await screen.findByText('Termine salvato.')).toBeDefined()
   expect(field.getAttribute('value') ?? '').toBe('')
 })
+
+test('an opened entry shows its whole rule', () => {
+  renderPanel()
+  expect(screen.queryByText(/^Regola per intero/)).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: /^lastra/ }))
+
+  expect(screen.getByText(/^Regola per intero · lastra/)).toBeDefined()
+})
+
+test('a half-written term is reported, and found again', () => {
+  const onKeepDraft = vi.fn()
+  renderPanel({
+    keptDraft: { term: 'com', ruleKind: 'keep', en: '', fr: '', de: '' },
+    onKeepDraft,
+  })
+  const term = screen.getByRole<HTMLInputElement>('textbox', {
+    name: /Termine/,
+  })
+  expect(term.value).toBe('com')
+
+  fireEvent.change(term, { target: { value: 'commit' } })
+
+  expect(onKeepDraft).toHaveBeenLastCalledWith(
+    expect.objectContaining({ term: 'commit' }),
+  )
+})

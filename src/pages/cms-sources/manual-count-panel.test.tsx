@@ -117,3 +117,38 @@ test('cancel closes the panel without recording', () => {
   expect(onClose).toHaveBeenCalled()
   expect(onRecordManualCount).not.toHaveBeenCalled()
 })
+
+test('what was typed is reported, and Annulla gives it up', () => {
+  if (ROW === undefined) {
+    throw new Error('the fixture has no manual source')
+  }
+  const onKeepCount = vi.fn()
+  render(
+    <ManualCountPanel
+      row={ROW}
+      keptCount={{ value: 3, countedOn: '2026-11-23', evidence: 'Elenco' }}
+      onKeepCount={onKeepCount}
+      onClose={vi.fn()}
+      onRecordManualCount={vi.fn()}
+    />,
+  )
+  const evidence = screen.getByRole<HTMLTextAreaElement>('textbox', {
+    name: /Prova/,
+  })
+  expect(evidence.value).toBe('Elenco')
+
+  fireEvent.change(evidence, { target: { value: 'Elenco nuovo' } })
+  expect(onKeepCount).toHaveBeenLastCalledWith(
+    expect.objectContaining({ value: 3, evidence: 'Elenco nuovo' }),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+
+  expect(onKeepCount).toHaveBeenLastCalledWith(undefined)
+})
+
+test('the count the figure comes from is shown in full', () => {
+  renderPanel(vi.fn())
+
+  expect(screen.getByText('Ultima prova')).toBeDefined()
+  expect(screen.getByText(ROW?.evidence ?? '')).toBeDefined()
+})

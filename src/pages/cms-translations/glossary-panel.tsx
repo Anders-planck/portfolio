@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
@@ -22,6 +23,9 @@ const EMPTY_DRAFT: GlossaryDraft = {
 
 export interface GlossaryPanelProps {
   entries: GlossaryEntry[]
+  /** What was typed before the panel last closed. */
+  keptDraft?: GlossaryDraft | undefined
+  onKeepDraft?: (draft: GlossaryDraft | undefined) => void
   onClose: () => void
   onSave: (entry: GlossaryEntry) => Promise<GlossarySaveOutcome>
   onRemove: (term: string) => Promise<void>
@@ -43,17 +47,37 @@ function toEntry({ term, ruleKind, en, fr, de }: GlossaryDraft): GlossaryEntry {
   }
 }
 
+/** A row cuts a long rule: the opened entry is here in full. */
+function FullRule({ entry }: { entry: GlossaryEntry }) {
+  return (
+    <CmsBox>
+      <Text type="label" weight="semibold">
+        {GLOSSARY_COPY.fullRule} · {entry.term}
+      </Text>
+      <Text>{toRuleText(entry)}</Text>
+    </CmsBox>
+  )
+}
+
 /**
  * Glossario del sito (board `TraduzioniGlossario`): the words a translation
  * keeps or renames. The assistant reads it before every translation.
  */
 export function GlossaryPanel({
   entries,
+  keptDraft,
+  onKeepDraft,
   onClose,
   onSave,
   onRemove,
 }: GlossaryPanelProps) {
-  const [draft, setDraft] = useState(EMPTY_DRAFT)
+  const [draft, setDraft] = useState(keptDraft ?? EMPTY_DRAFT)
+  const [openTerm, setOpenTerm] = useState<string | null>(null)
+  const opened = entries.find(({ term }) => term === openTerm)
+  const type = (next: GlossaryDraft) => {
+    setDraft(next)
+    onKeepDraft?.(next)
+  }
   const [outcome, setOutcome] = useState<
     keyof typeof GLOSSARY_COPY.outcomes | null
   >(null)
@@ -75,6 +99,7 @@ export function GlossaryPanel({
       const saved = await onSave(toEntry(draft))
       if (saved.kind === 'saved') {
         setDraft({ ...EMPTY_DRAFT, ruleKind: draft.ruleKind })
+        onKeepDraft?.(undefined)
         setOutcome('saved')
         return
       }
@@ -107,6 +132,11 @@ export function GlossaryPanel({
               key={entry.term}
               title={entry.term}
               description={toRuleText(entry)}
+              hasChevron={false}
+              isSelected={entry.term === openTerm}
+              onClick={() => {
+                setOpenTerm(entry.term === openTerm ? null : entry.term)
+              }}
               end={
                 <Button
                   size="sm"
@@ -119,7 +149,8 @@ export function GlossaryPanel({
           ))}
         </CmsList>
       )}
-      <GlossaryForm draft={draft} onChange={setDraft} />
+      {opened !== undefined && <FullRule entry={opened} />}
+      <GlossaryForm draft={draft} onChange={type} />
       {outcome !== null && (
         <CmsNotice
           tone={outcome === 'saved' ? 'ok' : 'err'}

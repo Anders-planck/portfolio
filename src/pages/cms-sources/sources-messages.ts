@@ -77,6 +77,8 @@ export const SOURCES_MESSAGES = {
     value: 'Valore contato',
     countedOn: 'Giorno del conteggio',
     evidence: 'Prova',
+    lastCountedOn: 'Contato il',
+    lastEvidence: 'Ultima prova',
     countedOnHint: 'Non può essere nel futuro.',
     evidenceHint: 'Scrivi come l’hai contato: comando, elenco o link.',
     expiryLead: 'Il conteggio vale 90 giorni.',

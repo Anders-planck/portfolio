@@ -36,12 +36,15 @@ export function SourceText({ text }: { text: string }) {
 /** The text in the locale's language; it saves when the owner leaves it. */
 export function TargetText({
   locale,
+  field,
   draft,
   rows,
   onType,
   onLeave,
 }: {
   locale: TranslationLocale
+  /** The field's name, e.g. "Titolo". */
+  field: string
   draft: string
   rows: number
   onType: (text: string) => void
@@ -61,7 +64,7 @@ export function TargetText({
         {name}
       </Text>
       <TextArea
-        label={name}
+        label={`${name} · ${field}`}
         isLabelHidden
         value={draft}
         rows={rows}

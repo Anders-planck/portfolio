@@ -42,12 +42,24 @@ export function toTranslationCell(tally: TranslationTally): TranslationCell {
   return { state: 'reviewed', label: CELL_COPY.allReviewed }
 }
 
-/** How urgent each state of a locale is shown: the same order as a cell. */
-export const STATE_COLORS = {
-  missing: 'default',
-  'to-review': 'yellow',
-  stale: 'blue',
-  reviewed: 'green',
+/** How each state looks: in the legend, on a token and in a cell. */
+export const STATE_LOOKS = {
+  reviewed: {
+    tone: 'ok',
+    color: 'green',
+    cell: 'bg-success-muted text-on-success-muted',
+  },
+  'to-review': {
+    tone: 'warn',
+    color: 'yellow',
+    cell: 'bg-warning-muted text-on-warning-muted',
+  },
+  stale: {
+    tone: 'info',
+    color: 'blue',
+    cell: 'bg-info-muted text-on-info-muted',
+  },
+  missing: { tone: 'muted', color: 'default', cell: 'bg-muted text-secondary' },
 } as const
 
 /** A document's texts in one locale, counted by state. */

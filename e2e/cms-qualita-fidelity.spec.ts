@@ -195,6 +195,14 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
       .locator('xpath=../../..')
       .evaluate((list: HTMLElement) => (list.style.display = 'none'))
 
+    // The last count, in full, is wanted: the row cuts it and the board's
+    // panel does not say it.
+    for (const term of ['Contato il', 'Ultima prova']) {
+      await panel
+        .getByText(term, { exact: true })
+        .locator('xpath=..')
+        .evaluate((fact) => (fact.style.display = 'none'))
+    }
     // The date keeps its calendar, wanted: the board's field has none.
     await ownerPage.addStyleTag({ content: DATE_ICON_CSS })
     if (isPhone(board)) {
@@ -287,7 +295,7 @@ for (const board of ['Regole', 'TRegole']) {
   })
 }
 
-test('a saved rule says when, where the board does', async ({ ownerPage }) => {
+test('a saved rule says when', async ({ ownerPage }) => {
   await ownerPage.clock.setFixedTime(TODAY)
   await saveOneChoice(ownerPage, 'Regole')
 })
@@ -412,6 +420,9 @@ test('a translated document matches TTraduzioniD', async ({
   const foot = panel
     .getByRole('button', { name: 'Segna tutto come rivisto' })
     .locator('xpath=..')
+  // The gaps between the pieces are not compared: a field also holds the
+  // assistant's box (ticket 33 is redoing it) and a status line the board does
+  // not draw, so the sheet's heights differ.
   const pieces = [
     ['head', head, 'aside .dh'],
     [
@@ -426,9 +437,19 @@ test('a translated document matches TTraduzioniD', async ({
       'aside .db>section>label',
     ],
     [
+      'summary-name',
+      summary.locator(':scope > *').nth(0),
+      'aside .db>section>.spl >> nth=1',
+    ],
+    [
       'summary-source',
       summary.locator(':scope > *').nth(1),
       'aside .db>section>p >> nth=1',
+    ],
+    [
+      'summary-text',
+      summary.locator(':scope > *').nth(2),
+      'aside .db>section>label >> nth=1',
     ],
     [
       'summary-actions',

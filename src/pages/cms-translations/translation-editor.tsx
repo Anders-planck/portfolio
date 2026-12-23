@@ -1,11 +1,11 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
-import { STATE_COLORS, toTally, toTranslationCell } from './to-translation-cell'
+import { STATE_LOOKS, toTally, toTranslationCell } from './to-translation-cell'
 import {
   type FieldAssistantProps,
   TranslationFieldRow,
@@ -53,7 +53,7 @@ function toReviewMessage(outcome: TranslationReviewOutcome) {
 function DocumentState({ rows }: { rows: TranslationRow[] }) {
   const { state } = toTranslationCell(toTally(rows))
   return state === 'none' ? null : (
-    <Token label={STATE_COPY[state]} color={STATE_COLORS[state]} />
+    <Token label={STATE_COPY[state]} color={STATE_LOOKS[state].color} />
   )
 }
 
@@ -74,6 +74,13 @@ export function TranslationEditor({
   renderAssistant,
 }: TranslationEditorProps) {
   const [reviewMessage, setReviewMessage] = useState('')
+  // The button is in the foot, its answer at the top of the body.
+  const answer = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (reviewMessage !== '') {
+      answer.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [reviewMessage])
   const unreviewedFields = rows
     .filter(({ state }) => state === 'to-review' || state === 'stale')
     .map(({ field }) => field)
@@ -95,6 +102,7 @@ export function TranslationEditor({
             label={EDITOR_COPY.markAllReviewed}
             isDisabled={unreviewedFields.length === 0}
             clickAction={async () => {
+              setReviewMessage('')
               setReviewMessage(
                 toReviewMessage(await onMarkReviewed(unreviewedFields)),
               )
@@ -109,6 +117,7 @@ export function TranslationEditor({
       )}
       {/* Always there so a screen reader hears it; no height while empty. */}
       <Text
+        ref={answer}
         type="supporting"
         role="status"
         color="secondary"

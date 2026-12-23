@@ -45,3 +45,23 @@ test('a choice that does not save says so', async () => {
 
   expect(await screen.findByText('Scelta non salvata: riprova.')).toBeDefined()
 })
+
+test('a later save that fails takes "Salvato" away', async () => {
+  const onChooseRuleSetting = vi
+    .fn<RulesPageProps['onChooseRuleSetting']>()
+    .mockResolvedValueOnce()
+    .mockRejectedValue(new Error('offline'))
+  renderPage({ onChooseRuleSetting })
+  const choose = () => {
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Attivo: Traduzioni mancanti' }),
+    )
+  }
+
+  choose()
+  await screen.findByText(/^Salvato/)
+  choose()
+  await screen.findByText('Scelta non salvata: riprova.')
+
+  expect(screen.queryByText(/^Salvato/)).toBeNull()
+})

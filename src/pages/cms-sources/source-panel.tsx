@@ -4,6 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { SourceFacts } from './source-facts'
 import { SOURCES_MESSAGES } from './sources-messages'
@@ -74,14 +75,16 @@ export function SourcePanel({ row, onClose }: SourcePanelProps) {
           { term: detail.reference, value: reference, isCode: true },
         ]}
       />
-      <VStack as="section" className="bg-muted gap-3 rounded-lg p-4">
-        <Heading level={3}>{detail.whenFailingTitle}</Heading>
-        {notes.map((note) => (
-          <Text key={note} color="secondary" as="p">
-            {note}
-          </Text>
-        ))}
-      </VStack>
+      <CmsBox>
+        <VStack className="w-full gap-3">
+          <Heading level={3}>{detail.whenFailingTitle}</Heading>
+          {notes.map((note) => (
+            <Text key={note} color="secondary" as="p">
+              {note}
+            </Text>
+          ))}
+        </VStack>
+      </CmsBox>
       <Text
         type="supporting"
         role="status"

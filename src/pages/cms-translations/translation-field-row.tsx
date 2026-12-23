@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
 import { toFieldLabel } from '../../shared/i18n/to-field-label'
@@ -13,7 +13,7 @@ import {
   toSaveState,
 } from './field-save-state'
 import { SourceText, TargetText } from './field-texts'
-import { STATE_COLORS } from './to-translation-cell'
+import { STATE_LOOKS } from './to-translation-cell'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
   TranslationLocale,
@@ -21,6 +21,7 @@ import type {
   TranslationRow,
   TranslationSaveOutcome,
 } from './translations-types'
+import { useFieldDraft, useSaveOnLeave } from './use-field-draft'
 
 const { editor: EDITOR_COPY, states: STATE_COPY } = TRANSLATIONS_MESSAGES
 
@@ -49,27 +50,6 @@ export interface TranslationFieldRowProps {
   locale: TranslationLocale
   onSaveText: (field: string, text: string) => Promise<TranslationSaveOutcome>
   onMarkReviewed: (field: string) => Promise<TranslationReviewOutcome>
-}
-
-/**
- * A text typed and not yet sent is saved when its field goes away: a panel
- * closed by Escape unmounts a focused field without a blur.
- */
-function useSaveOnLeave(save: (text: string) => Promise<boolean>) {
-  const unsent = useRef<string | null>(null)
-  const latestSave = useRef(save)
-  useEffect(() => {
-    latestSave.current = save
-  })
-  useEffect(
-    () => () => {
-      if (unsent.current !== null) {
-        void latestSave.current(unsent.current)
-      }
-    },
-    [],
-  )
-  return unsent
 }
 
 function FieldActions({
@@ -116,20 +96,14 @@ export function TranslationFieldRow({
   onMarkReviewed,
   renderAssistant,
 }: TranslationFieldRowProps) {
-  const [draft, setDraft] = useState(row.text)
-  // A text that changed elsewhere (or was just saved) replaces the draft.
-  const [seenText, setSeenText] = useState(row.text)
-  if (row.text !== seenText) {
-    setSeenText(row.text)
-    setDraft(row.text)
-  }
+  const { draft, isHeld, type, send, unsent } = useFieldDraft(row.text)
   const [saveState, setSaveState] = useState<FieldSaveState>({ kind: 'idle' })
   const takeRefusal = useBackendRefusal()
   const label = toFieldLabel(row.field)
 
   /** Saves the text if it changed; false when it could not be saved. */
   const save = async (text: string) => {
-    unsent.current = null
+    send(text)
     if (text === row.text) {
       return true
     }
@@ -145,7 +119,7 @@ export function TranslationFieldRow({
     }
   }
 
-  const unsent = useSaveOnLeave(save)
+  useSaveOnLeave(unsent, save)
 
   const markReviewed = async () => {
     // What the owner typed last is what is reviewed.
@@ -171,18 +145,24 @@ export function TranslationFieldRow({
         <Text type="label" size="sm" weight="semibold">
           {label}
         </Text>
-        <Token label={STATE_COPY[row.state]} color={STATE_COLORS[row.state]} />
+        <Token
+          label={STATE_COPY[row.state]}
+          color={STATE_LOOKS[row.state].color}
+        />
       </HStack>
       <SourceText text={row.source} />
       <TargetText
         locale={locale}
+        field={label}
         draft={draft}
         rows={toRowCount(row.field)}
-        onType={(text) => {
-          unsent.current = text
-          setDraft(text)
+        onType={type}
+        // A held text is not saved over the newer one by just leaving it.
+        onLeave={() => {
+          if (!isHeld) {
+            void save(draft)
+          }
         }}
-        onLeave={() => void save(draft)}
       />
       <Text
         type="supporting"
@@ -190,13 +170,13 @@ export function TranslationFieldRow({
         color="secondary"
         className="empty:sr-only"
       >
-        {toSaveMessage(saveState)}
+        {isHeld ? EDITOR_COPY.stale : toSaveMessage(saveState)}
       </Text>
       {renderAssistant?.({
         field: row.field,
         currentText: draft,
         onApply: (text) => {
-          setDraft(text)
+          type(text)
           void save(text)
         },
       })}
@@ -205,7 +185,7 @@ export function TranslationFieldRow({
         canReview={row.state !== 'missing' && row.state !== 'reviewed'}
         onMarkReviewed={markReviewed}
         onCopySource={() => {
-          setDraft(row.source)
+          type(row.source)
           void save(row.source)
         }}
       />

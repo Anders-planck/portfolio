@@ -46,6 +46,7 @@ export function RulesPage({
     } catch (error: unknown) {
       if (!takeRefusal(error)) {
         setHasSaveFailed(true)
+        setSavedAt(null)
       }
     }
   }

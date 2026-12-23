@@ -78,6 +78,8 @@ export const TRANSLATIONS_MESSAGES = {
   },
   glossary: {
     title: 'Glossario del sito',
+    loadFailed: 'Non riesco a leggere il glossario: ricarica la pagina.',
+    fullRule: 'Regola per intero',
     listLabel: 'Glossario del sito',
     hint: 'L’assistente lo legge prima di ogni traduzione',
     count: (count: number) =>

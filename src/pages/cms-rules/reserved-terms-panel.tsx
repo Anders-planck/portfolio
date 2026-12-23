@@ -8,6 +8,7 @@ import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
+import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { RULES_MESSAGES } from './rules-messages'
 import type { TermAddOutcome, TermRemoveOutcome } from './rules-overview'
@@ -72,64 +73,66 @@ export function ReservedTermsPanel({
   }
 
   return (
-    <VStack as="section" className="bg-muted gap-3 rounded-lg p-4">
-      <HStack align="center" justify="between" gap={2}>
-        <Heading level={3} accessibilityLevel={2}>
-          {TERMS_COPY.title}
-        </Heading>
-        {reservedTermCount > 0 && (
-          <Token label={TERMS_COPY.count(reservedTermCount)} />
-        )}
-      </HStack>
-      {reservedTermCount === 0 ? (
-        <Text color="secondary">{TERMS_COPY.none}</Text>
-      ) : (
-        <Grid columns={4} gap={2} aria-label={TERMS_COPY.masks} role="img">
-          {Array.from(
-            { length: Math.min(reservedTermCount, MAX_MASKED_CHIPS) },
-            (_chip, position) => (
-              <Center
-                key={position}
-                className="border-border bg-surface h-7.5 rounded-md border tracking-widest"
-              >
-                <Text color="secondary">{TERMS_COPY.mask}</Text>
-              </Center>
-            ),
+    <CmsBox>
+      <VStack className="w-full gap-3">
+        <HStack align="center" justify="between" gap={2}>
+          <Heading level={3} accessibilityLevel={2}>
+            {TERMS_COPY.title}
+          </Heading>
+          {reservedTermCount > 0 && (
+            <Token label={TERMS_COPY.count(reservedTermCount)} />
           )}
-        </Grid>
-      )}
-      <TextInput
-        type="password"
-        label={TERMS_COPY.fieldLabel}
-        placeholder={TERMS_COPY.fieldPlaceholder}
-        value={term}
-        onChange={setTerm}
-        autoComplete="off"
-        hasSpellCheck={false}
-      />
-      <HStack gap={2} className="*:flex-1">
-        <Button
-          label={TERMS_COPY.add}
-          variant="primary"
-          isDisabled={term.trim() === ''}
-          clickAction={() => submitTerm(onAddTerm)}
+        </HStack>
+        {reservedTermCount === 0 ? (
+          <Text color="secondary">{TERMS_COPY.none}</Text>
+        ) : (
+          <Grid columns={4} gap={2} aria-label={TERMS_COPY.masks} role="img">
+            {Array.from(
+              { length: Math.min(reservedTermCount, MAX_MASKED_CHIPS) },
+              (_chip, position) => (
+                <Center
+                  key={position}
+                  className="border-border bg-surface h-7.5 rounded-md border tracking-widest"
+                >
+                  <Text color="secondary">{TERMS_COPY.mask}</Text>
+                </Center>
+              ),
+            )}
+          </Grid>
+        )}
+        <TextInput
+          type="password"
+          label={TERMS_COPY.fieldLabel}
+          placeholder={TERMS_COPY.fieldPlaceholder}
+          value={term}
+          onChange={setTerm}
+          autoComplete="off"
+          hasSpellCheck={false}
         />
-        <Button
-          label={TERMS_COPY.remove}
-          className="bg-surface"
-          isDisabled={term.trim() === ''}
-          clickAction={() => submitTerm(onRemoveTerm)}
-        />
-      </HStack>
-      {outcomeKey !== null && (
-        <CmsNotice
-          tone={OUTCOME_TONES[outcomeKey]}
-          lead={TERMS_COPY.outcomes[outcomeKey]}
-        />
-      )}
-      <Text type="supporting" color="secondary" className="text-xs">
-        {TERMS_COPY.storage}
-      </Text>
-    </VStack>
+        <HStack gap={2} className="*:flex-1">
+          <Button
+            label={TERMS_COPY.add}
+            variant="primary"
+            isDisabled={term.trim() === ''}
+            clickAction={() => submitTerm(onAddTerm)}
+          />
+          <Button
+            label={TERMS_COPY.remove}
+            className="bg-surface"
+            isDisabled={term.trim() === ''}
+            clickAction={() => submitTerm(onRemoveTerm)}
+          />
+        </HStack>
+        {outcomeKey !== null && (
+          <CmsNotice
+            tone={OUTCOME_TONES[outcomeKey]}
+            lead={TERMS_COPY.outcomes[outcomeKey]}
+          />
+        )}
+        <Text type="supporting" color="secondary" className="text-xs">
+          {TERMS_COPY.storage}
+        </Text>
+      </VStack>
+    </CmsBox>
   )
 }
