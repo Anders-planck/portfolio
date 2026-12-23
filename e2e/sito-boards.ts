@@ -623,3 +623,31 @@ export function expectSameSelects(
     }
   }
 }
+
+/**
+ * Keeps the screen's edits off the backend: what a test types into a real
+ * draft is never saved, so no later test reads or publishes it.
+ */
+export async function keepDraft(page: Page): Promise<void> {
+  await page.routeWebSocket(/\/api\/.*sync/, (socket) => {
+    const server = socket.connectToServer()
+    socket.onMessage((message) => {
+      if (!String(message).includes('"type":"Mutation"')) {
+        server.send(message)
+      }
+    })
+  })
+}
+
+/** How many saves the backend has answered to this page since now. */
+export function countSaves(page: Page): () => number {
+  let count = 0
+  page.on('websocket', (socket) => {
+    socket.on('framereceived', ({ payload }) => {
+      if (String(payload).includes('"MutationResponse"')) {
+        count += 1
+      }
+    })
+  })
+  return () => count
+}

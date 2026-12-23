@@ -8,6 +8,7 @@ import {
   BOARD_APPEARANCE_DRAFT,
   expectSheetScreenToOverlay,
   expectSliders,
+  keepDraft,
   readDrawnSliders,
   readLiveSliders,
   stubSiteBoard,
@@ -273,6 +274,7 @@ test('under a finger the preview keeps the computed sizes', async ({
   const session = await ownerPage.context().newCDPSession(ownerPage)
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   await ownerPage.setViewportSize({ width: 390, height: 844 })
+  await keepDraft(ownerPage)
   await ownerPage.goto('/cms/tema')
 
   await expect(toSample(ownerPage, 'Titoli di sezione')).toHaveCSS(

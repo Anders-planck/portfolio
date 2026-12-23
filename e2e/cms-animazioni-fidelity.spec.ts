@@ -8,6 +8,7 @@ import {
   BOARD_APPEARANCE_DRAFT,
   expectSheetScreenToOverlay,
   expectSliders,
+  keepDraft,
   readDrawnSliders,
   readLiveSliders,
   type RoundedApart,
@@ -247,6 +248,7 @@ test('no axe violations with a panel open', async ({ ownerPage }) => {
 test('the longest word stays inside its drawn circle', async ({
   ownerPage,
 }) => {
+  await keepDraft(ownerPage)
   await ownerPage.goto('/cms/animazioni')
   await ownerPage.getByRole('button', { name: /^.?Cursore/ }).click()
   const word = 'W'.repeat(APPEARANCE_LIMITS.cursorLabelLength.max)
@@ -254,10 +256,19 @@ test('the longest word stays inside its drawn circle', async ({
     .getByRole('textbox', { name: 'Scritta su Lastre e schede progetto' })
     .fill(word)
   const drawn = ownerPage.getByRole('img', { name: /Punto/ }).getByText(word)
-  const overflow = await drawn.evaluate((text) => {
+  // What is painted: the word's own run, or its box where the box clips it.
+  const spill = await drawn.evaluate((text) => {
+    const run = document.createRange()
+    run.selectNodeContents(text)
+    const painted =
+      getComputedStyle(text).overflowX === 'visible'
+        ? run.getBoundingClientRect()
+        : text.getBoundingClientRect()
     const circle = text.parentElement?.getBoundingClientRect()
-    const box = text.getBoundingClientRect()
-    return Math.max(0, box.width - (circle?.width ?? 0))
+    return Math.max(
+      (circle?.left ?? 0) - painted.left,
+      painted.right - (circle?.right ?? 0),
+    )
   })
-  expect(overflow).toBe(0)
+  expect(spill).toBeLessThanOrEqual(0.5)
 })

@@ -9,6 +9,7 @@ import {
   BOARD_PAGE_DRAFT,
   BOARD_SCENE_DRAFT,
   BOARD_SCENE_PROJECTS,
+  countSaves,
   expectSameSelects,
   expectSheetScreenToOverlay,
   expectSliders,
@@ -176,14 +177,22 @@ for (const [board, row] of [
 test('a year in error keeps what is typed and holds publishing', async ({
   ownerPage,
 }) => {
+  const saves = countSaves(ownerPage)
   await ownerPage.goto('/cms/scena')
   await openRow(ownerPage, 'Backend')
   const year = ownerPage.getByLabel('Anno', { exact: true })
   const publish = ownerPage.getByRole('button', { name: /^Pubblica/ })
-  await year.fill('')
-  await year.pressSequentially('2031')
-  await year.press('Tab')
-  await expect(ownerPage.getByText(/^Salvato · /).first()).toBeVisible()
+  const before = await year.inputValue()
+  const write = async (value: string) => {
+    const answered = saves()
+    await year.fill(value)
+    await year.press('Tab')
+    // The answer to this edit's own save, not a «Salvato» already on screen.
+    await expect.poll(saves).toBeGreaterThan(answered)
+  }
+  // Any year but the one there, so there is a save to wait for.
+  const typed = before === '2031' ? '2030' : '2031'
+  await write(typed)
   await expect(publish.first()).toBeEnabled()
 
   await year.click()
@@ -191,7 +200,7 @@ test('a year in error keeps what is typed and holds publishing', async ({
   await year.pressSequentially('x')
   await year.press('Tab')
 
-  await expect(year).toHaveValue('2031x')
+  await expect(year).toHaveValue(`${typed}x`)
   await expect(
     // Written on the field and announced: the same words twice.
     ownerPage.getByText('Correggi l’anno: un numero da 1990 a 2099.').first(),
@@ -203,6 +212,8 @@ test('a year in error keeps what is typed and holds publishing', async ({
   }
   await ownerPage.reload()
   await openRow(ownerPage, 'Backend')
-  await expect(year).toHaveValue('2031')
+  await expect(year).toHaveValue(typed)
   await expect(publish.first()).toBeEnabled()
+  // The draft goes back as it was: other tests publish it.
+  await write(before)
 })
