@@ -6,6 +6,7 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { toKindName } from '../../entities/release/to-document-label'
+import { WholeText } from '../../entities/release/whole-text'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
@@ -166,7 +167,11 @@ export function PendingDocuments({
                 </HStack>
               }
               // The board's rows are 68px: 6px above and below the two lines.
-              title={<VStack className="pt-1.5">{document.title}</VStack>}
+              title={
+                <WholeText>
+                  <VStack className="pt-1.5">{document.title}</VStack>
+                </WholeText>
+              }
               description={
                 <VStack className="pb-1.5">
                   {toDocumentSummary(

@@ -876,3 +876,32 @@ test('many findings in the panel stay each inside its own box', async ({
   // The words and the notice's 8px above and under them.
   expect(drawn.filter(({ words, room }) => words + 16 > room + 1.5)).toEqual([])
 })
+
+test('a long pending title is read whole beside the open panel', async ({
+  ownerPage,
+}) => {
+  const title = 'Un titolo lungo, da leggere per intero. '.repeat(4).trim()
+  await stubConvexQueries(ownerPage, {
+    ...BOARD_DATA,
+    'publishing:getPendingChanges': {
+      documents: [pending('project', ['lungo', title], false, [])],
+      findings: [],
+    },
+  })
+  await ownerPage.goto('/cms/pubblica')
+  await ownerPage.getByRole('button', { name: title }).first().click()
+  await ownerPage.getByRole('button', { name: 'Chiudi' }).waitFor()
+
+  const isClipped = await ownerPage
+    .locator('li')
+    .getByText(title, { exact: true })
+    .evaluate((element) => {
+      for (let box = element; box.tagName !== 'UL';) {
+        if (box.scrollWidth > box.clientWidth + 1) return true
+        if (box.parentElement === null) break
+        box = box.parentElement
+      }
+      return false
+    })
+  expect(isClipped).toBe(false)
+})
