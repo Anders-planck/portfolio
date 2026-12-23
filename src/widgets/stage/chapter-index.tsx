@@ -52,7 +52,7 @@ export function ChapterIndex({
     >
       {chapters.map((chapter, chapterIndex) => {
         const isActive = chapterIndex === activeChapterIndex
-        const classes = toEntryClasses(isActive)
+        const entryClasses = toEntryClasses(isActive)
         return (
           <Stack
             key={chapter.id}
@@ -65,14 +65,14 @@ export function ChapterIndex({
             onClick={() => {
               onGoToChapter(chapterIndex)
             }}
-            className={`min-h-7.5 cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent ${classes.ink}`}
+            className={`min-h-7.5 cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent ${entryClasses.ink}`}
           >
             <Text size="sm" weight="semibold" color="inherit">
               {chapter.indexLabel ?? chapter.eyebrow}
             </Text>
             <Stack
               aria-hidden="true"
-              className={`h-0.5 rounded-full bg-current transition-[width] duration-(--duration-medium) ease-(--ease-move) ${classes.bar}`}
+              className={`h-0.5 rounded-full bg-current transition-[width] duration-(--duration-medium) ease-(--ease-move) ${entryClasses.bar}`}
             >
               {null}
             </Stack>

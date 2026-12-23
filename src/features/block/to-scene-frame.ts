@@ -107,7 +107,8 @@ export interface SceneFrame {
   frontFaceIndex: number
 }
 
-function ease(share: number): number {
+/** The chapter share eased out, as the Block moves through a chapter. */
+export function ease(share: number): number {
   return 1 - (1 - share) ** 3
 }
 

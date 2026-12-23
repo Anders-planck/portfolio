@@ -1,3 +1,5 @@
+import { ease } from '../../features/block/to-scene-frame'
+
 /** A number in a frame's value, with the unit right after it. */
 const NUMBER_PATTERN = /(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)([a-z%]*)/g
 
@@ -11,7 +13,7 @@ export const CHAPTER_EASED_PROPERTY = '--chapter-eased'
 export const STAGE_PROGRESS_PROPERTY = '--stage-progress'
 
 /** What the eased share is halfway through the chapter. */
-const EASED_AT_HALF = 0.875
+const EASED_AT_HALF = ease(0.5)
 const SAMPLE_TOLERANCE = 1e-6
 
 function readNumbers(value: string): number[] {

@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { PROJECTS } from './project-mockup.fixture'
+
 /**
  * The Block is where the drive will put it from the first paint (ADR 0012):
  * the server's HTML and CSS against what the drive writes.
@@ -175,23 +177,11 @@ for (const size of [
   }
 }
 
-/** The seeded projects: each page opens its Block in "architettura". */
-const PROJECT_SLUGS = [
-  'bussola',
-  'comanda',
-  'expo',
-  'leco',
-  'madisoft',
-  'parseur',
-  'pizzeria',
-  'sdk',
-  'wortschatz',
-]
-
 // The gallery's slabs, or the opened layers, from the server's page on.
 for (const path of [
   '/#lavori',
-  ...PROJECT_SLUGS.map((slug) => `/lavori/${slug}#architettura`),
+  // Each seeded project's page opens its Block in "architettura".
+  ...PROJECTS.map(({ slug }) => `/lavori/${slug}#architettura`),
 ]) {
   test(`${path}: the first paint already shows the chapter's arrangement`, async ({
     page,
