@@ -58,7 +58,7 @@ test('every pending document is chosen to begin with and publishing sends them a
 test('a document taken out of the choice is left out of the release', () => {
   const { onPublish } = renderPage()
 
-  fireEvent.click(screen.getByRole('checkbox', { name: /Profilo · Anders/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Includi Anders' }))
   fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
 
   expect(onPublish).toHaveBeenCalledWith(

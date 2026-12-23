@@ -1,15 +1,14 @@
+import { Button } from '@astryxdesign/core/Button'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
-import { Collapsible } from '@astryxdesign/core/Collapsible'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
-import { Token } from '@astryxdesign/core/Token'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
-import { DraftChecks } from '../../entities/release/draft-checks'
-import { FieldChanges } from '../../entities/release/field-changes'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsEmpty } from '../../shared/ui/cms/cms-states'
+import { CmsStatus } from '../../shared/ui/cms/cms-status'
 
 type PendingChanges = FunctionReturnType<
   typeof api.publishing.getPendingChanges
@@ -18,7 +17,6 @@ export type PendingDocument = PendingChanges['documents'][number]
 export type PendingFinding = PendingChanges['findings'][number]
 
 const COPY = CMS_PUBLISHING_MESSAGES.publish.changes
-const CHECKS_COPY = CMS_PUBLISHING_MESSAGES.publish.checks
 
 /** A document the way the page keys it: its collection and key. */
 export function toDocumentId(document: {
@@ -40,124 +38,118 @@ export function isBlocked(
   )
 }
 
+/**
+ * A document's second line: its kind, how many fields change, and the one
+ * language they are all in when it is not the site's first.
+ */
+export function toDocumentSummary(
+  document: PendingDocument,
+  blocked: boolean,
+): string {
+  const locales = new Set(
+    document.changes.flatMap((change) => change.locale ?? []),
+  )
+  const [only] = locales
+  return [
+    CMS_PUBLISHING_MESSAGES.collections[document.collection],
+    // The status of a blocked document no longer says it is new.
+    ...(blocked && document.isNew ? [COPY.neverPublished] : []),
+    COPY.fieldCount(String(document.changes.length)),
+    ...(locales.size === 1 && only !== undefined && only !== 'it'
+      ? [CMS_PUBLISHING_MESSAGES.localeNames[only]]
+      : []),
+  ].join(' · ')
+}
+
+export function toDocumentStatus(document: PendingDocument, blocked: boolean) {
+  if (blocked) {
+    return { tone: 'err', color: 'red', label: COPY.blocked } as const
+  }
+  return document.isNew
+    ? ({ tone: 'ok', color: 'green', label: COPY.isNew } as const)
+    : ({ tone: 'info', color: 'blue', label: COPY.isChanged } as const)
+}
+
 export interface PendingDocumentsProps {
   documents: readonly PendingDocument[]
   findings: readonly PendingFinding[]
   /** Ids (`collection/key`) of the documents chosen for the release. */
   selectedIds: ReadonlySet<string>
+  /** The document whose detail is open, if any. */
+  openId: string | null
+  onOpen: (document: PendingDocument) => void
   onToggle: (document: PendingDocument, isSelected: boolean) => void
   onToggleAll: (isSelected: boolean) => void
 }
 
 /**
  * Pubblica's review: every draft that differs from what is live, to choose
- * from (a blocked one cannot be chosen), each with what changes field by
- * field and the rules' findings on it. Choosing is per document: a document
- * is published whole, as one version.
+ * from (a blocked one cannot be chosen). Choosing is per document: a
+ * document is published whole, as one version. A row opens its detail.
  */
 export function PendingDocuments({
   documents,
   findings,
   selectedIds,
+  openId,
+  onOpen,
   onToggle,
   onToggleAll,
 }: PendingDocumentsProps) {
   if (documents.length === 0) {
-    return (
-      <Text type="body" color="secondary">
-        {COPY.empty}
-      </Text>
-    )
+    return <CmsEmpty title={COPY.empty} />
   }
   const choosable = documents.filter(
     (document) => !isBlocked(document, findings),
   )
-  const chosenCount = choosable.filter((document) =>
-    selectedIds.has(toDocumentId(document)),
-  ).length
+  const areAllChosen =
+    choosable.length > 0 &&
+    choosable.every((document) => selectedIds.has(toDocumentId(document)))
   return (
-    <VStack gap={4}>
-      <HStack gap={3} align="center" wrap="wrap">
-        <Heading level={2}>{COPY.title(String(documents.length))}</Heading>
-        <CheckboxInput
-          label={COPY.selectAll}
-          value={
-            chosenCount === 0
-              ? false
-              : chosenCount === choosable.length
-                ? true
-                : 'indeterminate'
-          }
+    <VStack gap={3}>
+      <HStack justify="between" align="center" className="gap-2.5">
+        <Heading level={3} accessibilityLevel={2}>
+          {COPY.title(String(documents.length))}
+        </Heading>
+        <Button
+          size="sm"
+          label={areAllChosen ? COPY.selectNone : COPY.selectAll}
           isDisabled={choosable.length === 0}
-          onChange={onToggleAll}
-        />
-      </HStack>
-      {documents.map((document) => (
-        <PendingDocumentRow
-          key={toDocumentId(document)}
-          document={document}
-          findings={findings.filter(
-            (finding) => toDocumentId(finding) === toDocumentId(document),
-          )}
-          isSelected={selectedIds.has(toDocumentId(document))}
-          onToggle={onToggle}
-        />
-      ))}
-    </VStack>
-  )
-}
-
-function PendingDocumentRow({
-  document,
-  findings,
-  isSelected,
-  onToggle,
-}: {
-  document: PendingDocument
-  findings: PendingFinding[]
-  isSelected: boolean
-  onToggle: PendingDocumentsProps['onToggle']
-}) {
-  const blocked = isBlocked(document, findings)
-  const title = `${CMS_PUBLISHING_MESSAGES.collections[document.collection]} · ${document.title}`
-  return (
-    <VStack gap={2}>
-      <HStack gap={2} align="center" wrap="wrap">
-        <CheckboxInput
-          label={title}
-          value={isSelected && !blocked}
-          isDisabled={blocked}
-          onChange={(checked) => {
-            onToggle(document, checked)
+          onClick={() => {
+            onToggleAll(!areAllChosen)
           }}
         />
-        <Token
-          label={document.isNew ? COPY.isNew : COPY.isChanged}
-          color={document.isNew ? 'green' : 'blue'}
-          size="sm"
-        />
-        <Text type="supporting" color="secondary">
-          {COPY.fieldCount(String(document.changes.length))}
-        </Text>
-        {blocked && <Token label={COPY.blocked} color="red" size="sm" />}
       </HStack>
-      {findings.length > 0 && (
-        <DraftChecks
-          findings={findings}
-          passedLabel={CHECKS_COPY.passed}
-          toFieldLabel={(field) => field}
-        />
-      )}
-      <Collapsible
-        defaultIsOpen={false}
-        trigger={
-          <Text type="supporting">
-            {CMS_PUBLISHING_MESSAGES.diff.label(document.title)}
-          </Text>
-        }
-      >
-        <FieldChanges changes={document.changes} />
-      </Collapsible>
+      <CmsList label={COPY.title(String(documents.length))}>
+        {documents.map((document) => {
+          const id = toDocumentId(document)
+          const blocked = isBlocked(document, findings)
+          return (
+            <CmsRow
+              key={id}
+              lead={
+                <CheckboxInput
+                  label={COPY.select(document.title)}
+                  isLabelHidden
+                  value={selectedIds.has(id) && !blocked}
+                  isDisabled={blocked}
+                  onChange={(checked) => {
+                    onToggle(document, checked)
+                  }}
+                />
+              }
+              title={document.title}
+              description={toDocumentSummary(document, blocked)}
+              end={<CmsStatus {...toDocumentStatus(document, blocked)} />}
+              hasChevron={false}
+              isSelected={openId === id}
+              onClick={() => {
+                onOpen(document)
+              }}
+            />
+          )
+        })}
+      </CmsList>
     </VStack>
   )
 }

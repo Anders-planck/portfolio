@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import type { Id } from '../../../convex/_generated/dataModel'
+import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { HistoryPage, type VersionedDocument } from './history-page'
 import { VersionsList } from './versions-list'
 
@@ -24,7 +25,7 @@ test('nothing published yet says history appears after the first publish', () =>
       isTruncated={false}
       selected={null}
       onSelect={vi.fn()}
-      versions={null}
+      panel={null}
     />,
   )
 
@@ -43,14 +44,14 @@ test('choosing a document hands it to the page', () => {
       isTruncated={false}
       selected={null}
       onSelect={onSelect}
-      versions={null}
+      panel={null}
     />,
   )
 
-  fireEvent.click(screen.getByRole('button', { name: 'Profilo · Anders' }))
+  expect(screen.getByText('Profilo · 2 versioni')).toBeDefined()
+  fireEvent.click(screen.getByText('Anders'))
 
   expect(onSelect).toHaveBeenCalledWith(PROFILE)
-  expect(screen.getByText('Scegli un documento')).toBeDefined()
 })
 
 test('the versions of a document name the live one and the note of each', () => {
@@ -70,14 +71,12 @@ test('the versions of a document name the live one and the note of each', () => 
       onLoadMore={vi.fn()}
       selectedId={null}
       onSelect={onSelect}
-      detail={null}
     />,
   )
 
-  expect(screen.getByText('Prima volta')).toBeDefined()
-  expect(screen.getByText('online ora')).toBeDefined()
-  expect(screen.getByText('4 campi cambiati')).toBeDefined()
-  fireEvent.click(screen.getByRole('button', { name: /Versione del/ }))
+  expect(screen.getByText('Prima volta · 4 campi')).toBeDefined()
+  expect(screen.getByText('Online ora')).toBeDefined()
+  fireEvent.click(screen.getByText(formatCmsDateTime(AT)))
   expect(onSelect).toHaveBeenCalledWith(version)
 })
 
@@ -85,10 +84,17 @@ test('older versions are asked for with a button, shown only when there are more
   const onLoadMore = vi.fn()
   const props = {
     name: 'Profilo · Anders',
-    versions: [],
+    versions: [
+      {
+        versionId: 'v1' as Id<'versions'>,
+        createdAt: AT,
+        note: null,
+        isLive: false,
+        changeCount: 1,
+      },
+    ],
     selectedId: null,
     onSelect: vi.fn(),
-    detail: null,
     onLoadMore,
   }
   const { rerender } = render(<VersionsList {...props} hasMore={false} />)

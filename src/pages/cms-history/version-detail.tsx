@@ -1,17 +1,17 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
-import { Link } from '@astryxdesign/core/Link'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { FieldChanges } from '../../entities/release/field-changes'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
+import { CmsNotice, CmsNoticeLink } from '../../shared/ui/cms/cms-notice'
+import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 export type VersionDetailData = FunctionReturnType<
@@ -24,8 +24,15 @@ const COPY = CMS_PUBLISHING_MESSAGES.history.detail
 export type RestoreNotice = 'none' | 'restored' | 'failed'
 
 export interface VersionDetailProps {
-  /** When the version was made. */
-  createdAt: number
+  /** The document the panel is on. */
+  itemKey: string
+  title: string
+  description: string
+  onClose: () => void
+  /** The document's versions, above the chosen one's detail. */
+  versions: ReactNode
+  /** When the chosen version was made; undefined: none is chosen. */
+  createdAt: number | undefined
   /** Null while it is loading. */
   detail: VersionDetailData | null
   notice: RestoreNotice
@@ -33,64 +40,74 @@ export interface VersionDetailProps {
 }
 
 /**
- * One version of a document: what it changed against the one before it, and
- * what restoring it would change in the draft, with the restore behind a
- * confirmation. Restoring writes the draft only; the site is not touched
- * until Pubblica.
+ * The panel of one document: its versions and, for the chosen one, what
+ * restoring it would change in the draft and what it changed against the one
+ * before, with the restore behind a confirmation. Restoring writes the draft
+ * only; the site is not touched until Pubblica.
  */
 export function VersionDetail({
+  itemKey,
+  title,
+  description,
+  onClose,
+  versions,
   createdAt,
   detail,
   notice,
   onRestore,
 }: VersionDetailProps) {
   const [isConfirming, setIsConfirming] = useState(false)
-  if (detail === null) {
-    return (
-      <Text type="body" role="status">
-        {CMS_PUBLISHING_MESSAGES.loading}
-      </Text>
-    )
-  }
-  if (detail.kind === 'not-found') {
-    return <Banner status="error" title={COPY.notFound} />
-  }
+  const found = detail?.kind === 'found' ? detail : null
+  const isShown = createdAt !== undefined
   return (
-    <VStack gap={4}>
-      <Heading level={2}>{COPY.title(formatCmsDateTime(createdAt))}</Heading>
-      {notice === 'restored' && (
-        <VStack gap={1}>
-          <Banner status="success" title={COPY.restored} />
-          <Link href={`${CMS_PATHNAME}/pubblica`}>{COPY.openPublish}</Link>
-        </VStack>
-      )}
-      {notice === 'failed' && <Banner status="error" title={COPY.failed} />}
-      <VStack gap={2}>
-        <Heading level={3}>{COPY.fromPrevious}</Heading>
-        <FieldChanges changes={detail.changesFromPrevious} />
-      </VStack>
-      <VStack gap={2}>
-        <Heading level={3}>{COPY.toDraft}</Heading>
-        {detail.changesToDraft === null ? (
-          <Text color="secondary">{COPY.noDraft}</Text>
-        ) : (
-          <FieldChanges changes={detail.changesToDraft} />
+    <>
+      <CmsPanel
+        isOpen
+        itemKey={itemKey}
+        title={title}
+        description={description}
+        onClose={onClose}
+        footer={
+          isShown &&
+          found !== null && (
+            <Button
+              size="lg"
+              variant="primary"
+              className="flex-1"
+              label={COPY.restore}
+              onClick={() => {
+                setIsConfirming(true)
+              }}
+            />
+          )
+        }
+      >
+        {notice === 'restored' && (
+          <CmsNotice
+            tone="ok"
+            action={
+              <CmsNoticeLink href={`${CMS_PATHNAME}/pubblica`}>
+                {COPY.openPublish}
+              </CmsNoticeLink>
+            }
+          >
+            {COPY.restored}
+          </CmsNotice>
         )}
-      </VStack>
-      <Button
-        label={COPY.restore}
-        onClick={() => {
-          setIsConfirming(true)
-        }}
-      />
-      {isConfirming && (
+        {notice === 'failed' && <CmsNotice tone="err">{COPY.failed}</CmsNotice>}
+        {versions}
+        {isShown && <Changes detail={detail} />}
+      </CmsPanel>
+      {isConfirming && found !== null && createdAt !== undefined && (
         <ConfirmDialog
           title={COPY.restoreTitle}
-          description={
-            detail.droppedLocales.length === 0
-              ? COPY.restoreDescription
-              : `${COPY.restoreDescription} ${COPY.droppedLocales(detail.droppedLocales.map((locale) => locale.toUpperCase()))}`
-          }
+          description={COPY.restoreDescription(
+            title,
+            formatCmsDateTime(createdAt),
+            found.droppedLocales.map(
+              (locale) => CMS_PUBLISHING_MESSAGES.localeNames[locale],
+            ),
+          )}
           confirmLabel={COPY.confirm}
           cancelLabel={COPY.cancel}
           onConfirm={async () => {
@@ -102,6 +119,36 @@ export function VersionDetail({
           }}
         />
       )}
-    </VStack>
+    </>
+  )
+}
+
+function Changes({ detail }: { detail: VersionDetailData | null }) {
+  if (detail === null) {
+    return (
+      <Text type="body" role="status">
+        {CMS_PUBLISHING_MESSAGES.loading}
+      </Text>
+    )
+  }
+  if (detail.kind === 'not-found') {
+    return <CmsNotice tone="err">{COPY.notFound}</CmsNotice>
+  }
+  return (
+    <>
+      <Heading level={3}>{COPY.toDraft}</Heading>
+      {detail.changesToDraft === null ? (
+        <Text type="body" color="secondary">
+          {COPY.noDraft}
+        </Text>
+      ) : (
+        <FieldChanges changes={detail.changesToDraft} />
+      )}
+      {/* The boards stop at what a restore changes: this one stays below. */}
+      <VStack className="gap-4.5" data-testid="from-previous">
+        <Heading level={3}>{COPY.fromPrevious}</Heading>
+        <FieldChanges changes={detail.changesFromPrevious} />
+      </VStack>
+    </>
   )
 }

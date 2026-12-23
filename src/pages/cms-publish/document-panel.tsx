@@ -1,0 +1,87 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Heading } from '@astryxdesign/core/Heading'
+import { VStack } from '@astryxdesign/core/Stack'
+import { Token } from '@astryxdesign/core/Token'
+
+import { FieldChanges } from '../../entities/release/field-changes'
+import { toEditorPath } from '../../entities/release/to-editor-path'
+import {
+  toFindingPlace,
+  toFindingText,
+} from '../../entities/release/to-finding-text'
+import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import {
+  isBlocked,
+  type PendingDocument,
+  type PendingFinding,
+  toDocumentId,
+  toDocumentStatus,
+  toDocumentSummary,
+} from './pending-documents'
+
+const COPY = CMS_PUBLISHING_MESSAGES.publish
+const RULE_NAMES: Readonly<Record<string, string>> =
+  CMS_AUDIT_MESSAGES.activity.rules
+
+/** What one pending document changes, and what the rules say of it. */
+export function DocumentPanel({
+  document,
+  findings,
+  onClose,
+}: {
+  document: PendingDocument
+  /** This document's own findings. */
+  findings: readonly PendingFinding[]
+  onClose: () => void
+}) {
+  const blocked = isBlocked(document, findings)
+  const { color, label } = toDocumentStatus(document, blocked)
+  // What blocks comes before the changes, what only warns after them.
+  const notices = (severity: PendingFinding['severity']) =>
+    findings
+      .filter((finding) => finding.severity === severity)
+      .map((finding, position) => (
+        <CmsNotice
+          // Findings are recomputed on every save; their order is stable.
+          key={position}
+          tone={severity === 'block' ? 'err' : 'warn'}
+          isTopAligned
+          lead={
+            severity === 'block'
+              ? COPY.checks.blocks
+              : COPY.checks.warns(RULE_NAMES[finding.rule] ?? null)
+          }
+        >
+          {`${toFindingText(finding.rule)} ${toFindingPlace(finding)}.`}
+        </CmsNotice>
+      ))
+  return (
+    <CmsPanel
+      isOpen
+      itemKey={toDocumentId(document)}
+      title={document.title}
+      description={toDocumentSummary(document, blocked)}
+      badge={<Token color={color} label={label} size="sm" />}
+      footer={
+        <Button
+          size="lg"
+          variant="primary"
+          label={COPY.changes.openEditor}
+          href={toEditorPath(document)}
+          className="flex-1"
+        />
+      }
+      onClose={onClose}
+    >
+      {notices('block')}
+      <VStack className="gap-4.5">
+        <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
+        <FieldChanges changes={document.changes} />
+      </VStack>
+      {notices('warn')}
+    </CmsPanel>
+  )
+}

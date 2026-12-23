@@ -7,15 +7,18 @@ import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 export function SignOutButton({
   size = 'md',
   variant = 'secondary',
+  className,
 }: {
   size?: 'sm' | 'md'
-  variant?: 'secondary' | 'ghost'
+  variant?: 'primary' | 'secondary' | 'ghost'
+  className?: string
 }) {
   const { signOut } = useAuthActions()
   return (
     <Button
       variant={variant}
       size={size}
+      {...(className === undefined ? {} : { className })}
       label={CMS_MESSAGES.access.signOut}
       clickAction={async () => {
         await signOut()

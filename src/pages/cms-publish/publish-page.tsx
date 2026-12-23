@@ -1,8 +1,3 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Divider } from '@astryxdesign/core/Divider'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import type { FunctionArgs } from 'convex/server'
 import { useState } from 'react'
 
@@ -17,6 +12,10 @@ import {
 } from '../../entities/release/publish-outcome-banner'
 import type { ReleaseOptions } from '../../entities/release/use-publish-selection'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsShellNotice } from '../../shared/ui/cms/cms-shell-notice'
+import { DocumentPanel } from './document-panel'
 import {
   isBlocked,
   type PendingDocument,
@@ -38,6 +37,37 @@ function toFormKey(publishState: PublishState): string {
       publishState.outcome.status === 'scheduled')
     ? publishState.outcome.releaseId
     : 'form'
+}
+
+/**
+ * A document is chosen unless the owner took it out; one that appears later
+ * (a new draft) is chosen too, and a blocked one never is.
+ */
+function useChoice(
+  documents: readonly PendingDocument[],
+  findings: readonly PendingFinding[],
+) {
+  const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set())
+  return {
+    selected: documents.filter(
+      (document) =>
+        !isBlocked(document, findings) && !leftOut.has(toDocumentId(document)),
+    ),
+    toggle: (document: PendingDocument, isSelected: boolean) => {
+      setLeftOut((current) => {
+        const next = new Set(current)
+        if (isSelected) {
+          next.delete(toDocumentId(document))
+        } else {
+          next.add(toDocumentId(document))
+        }
+        return next
+      })
+    },
+    toggleAll: (isSelected: boolean) => {
+      setLeftOut(isSelected ? new Set() : new Set(documents.map(toDocumentId)))
+    },
+  }
 }
 
 export interface PublishPageProps {
@@ -68,59 +98,48 @@ export function PublishPage({
   onPublish,
   onRollback,
 }: PublishPageProps) {
-  // A document is chosen unless the owner took it out; one that appears
-  // later (a new draft) is chosen too, and a blocked one never is.
-  const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set())
-  const choosable = documents.filter(
-    (document) => !isBlocked(document, findings),
-  )
-  const selected = choosable.filter(
-    (document) => !leftOut.has(toDocumentId(document)),
-  )
+  const { selected, toggle, toggleAll } = useChoice(documents, findings)
+  const [openId, setOpenId] = useState<string | null>(null)
   const selectedIds = new Set(selected.map(toDocumentId))
+  const readyCount = documents.filter(
+    (document) => !isBlocked(document, findings),
+  ).length
+  const blockedCount = documents.length - readyCount
+  const opened = documents.find((document) => toDocumentId(document) === openId)
 
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-      </VStack>
+    <>
+      <CmsShellNotice>
+        {documents.length > 0 && (
+          <CmsNotice
+            tone={readyCount === 0 ? 'warn' : 'ok'}
+            lead={COPY.ready(readyCount)}
+          >
+            {blockedCount === 0 ? undefined : COPY.heldBack(blockedCount)}
+          </CmsNotice>
+        )}
+      </CmsShellNotice>
+      <CmsPageHeader title={COPY.title} description={COPY.description} />
       {hasRolledBack && (
-        <Banner
-          status="success"
-          title={COPY.rollback.done}
-          {...(violations.length > 0
-            ? {
-                description: COPY.rollback.violationsAfter(
-                  String(new Set(violations.map(toDocumentId)).size),
-                ),
-              }
-            : {})}
-        />
+        <CmsNotice tone="ok" lead={COPY.rollback.done}>
+          {violations.length === 0
+            ? undefined
+            : COPY.rollback.violationsAfter(
+                String(new Set(violations.map(toDocumentId)).size),
+              )}
+        </CmsNotice>
       )}
       <LiveViolations violations={violations} />
       <PendingDocuments
         documents={documents}
         findings={findings}
         selectedIds={selectedIds}
-        onToggle={(document, isSelected) => {
-          setLeftOut((current) => {
-            const next = new Set(current)
-            if (isSelected) {
-              next.delete(toDocumentId(document))
-            } else {
-              next.add(toDocumentId(document))
-            }
-            return next
-          })
+        openId={openId}
+        onOpen={(document) => {
+          setOpenId(toDocumentId(document))
         }}
-        onToggleAll={(isSelected) => {
-          setLeftOut(
-            isSelected ? new Set() : new Set(documents.map(toDocumentId)),
-          )
-        }}
+        onToggle={toggle}
+        onToggleAll={toggleAll}
       />
       {documents.length > 0 && (
         <PublishForm
@@ -140,8 +159,18 @@ export function PublishPage({
         />
       )}
       <PublishOutcomeBanner publishState={publishState} />
-      <Divider />
       <ReleaseList releases={releases} onRollback={onRollback} />
-    </VStack>
+      {opened !== undefined && (
+        <DocumentPanel
+          document={opened}
+          findings={findings.filter(
+            (finding) => toDocumentId(finding) === openId,
+          )}
+          onClose={() => {
+            setOpenId(null)
+          }}
+        />
+      )}
+    </>
   )
 }

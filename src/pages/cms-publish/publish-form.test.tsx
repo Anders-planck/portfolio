@@ -33,8 +33,12 @@ test('with no document chosen nothing can be sent and it says so', () => {
   expect(screen.getByText('Scegli almeno un documento.')).toBeDefined()
 })
 
-test('scheduling waits for a future time', () => {
-  render(<PublishForm selectedCount={1} onPublish={vi.fn()} />)
+test('scheduling waits for a future time', async () => {
+  const onPublish = vi.fn(() => Promise.resolve())
+  render(<PublishForm selectedCount={1} onPublish={onPublish} />)
 
-  expect(isOff(screen.getByRole('button', { name: 'Programma' }))).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  expect(onPublish).not.toHaveBeenCalled()
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
 })

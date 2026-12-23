@@ -28,9 +28,10 @@ test('live content that fails a rule says where, never which term', () => {
   expect(
     screen.getByText('Online ora, ma non rispetta più le regole'),
   ).toBeDefined()
-  expect(screen.getByText('Profilo · main')).toBeDefined()
   expect(
     screen.getByText('Qui c’è un termine riservato: riscrivi il testo senza.'),
   ).toBeDefined()
-  expect(screen.getByText('subtitle · IT')).toBeDefined()
+  expect(
+    screen.getByText('Profilo · main · Sottotitolo · italiano'),
+  ).toBeDefined()
 })

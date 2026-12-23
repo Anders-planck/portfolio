@@ -20,6 +20,8 @@ export function SignInWithGithubButton() {
     <VStack gap={3}>
       <Button
         variant="primary"
+        size="lg"
+        className="h-13"
         label={CMS_MESSAGES.access.signInWithGithub}
         clickAction={async () => {
           const started = await signIn()

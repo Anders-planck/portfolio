@@ -1,8 +1,6 @@
-import { AppShell } from '@astryxdesign/core/AppShell'
-import { Banner } from '@astryxdesign/core/Banner'
-import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
+import { Link } from '@astryxdesign/core/Link'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useOauth } from '@convex-dev/auth/methods/github/react'
 
@@ -13,18 +11,22 @@ import {
   toAccessProblemFromFlowError,
 } from '../../features/owner-auth/to-access-problem-from-flow-error'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 
-const PROBLEM_TITLES: Record<AccessProblem, string> = {
-  'not-owner': CMS_MESSAGES.access.notOwnerTitle,
-  cancelled: CMS_MESSAGES.access.cancelledTitle,
-  expired: CMS_MESSAGES.access.expiredTitle,
-  failed: CMS_MESSAGES.access.failedTitle,
+const COPY = CMS_MESSAGES.access
+
+/** A wrong account is the screen's own title, not a message on it. */
+const PROBLEM_TITLES: Record<Exclude<AccessProblem, 'not-owner'>, string> = {
+  cancelled: COPY.cancelledTitle,
+  expired: COPY.expiredTitle,
+  failed: COPY.failedTitle,
 }
 
 /**
  * Accesso: the only CMS screen before sign-in (resolution 20: "Accedi con
- * GitHub", no repo or branch wording). `isSignedInAsOther` is a session whose
- * account is no longer on the allowlist: it can only sign out.
+ * GitHub", no repo or branch wording). It says nothing of the content.
+ * `isSignedInAsOther` is a session whose account is no longer on the
+ * allowlist: it can only sign out.
  */
 export function CmsAccessScreen({
   isSignedInAsOther,
@@ -35,27 +37,57 @@ export function CmsAccessScreen({
   const problem = isSignedInAsOther
     ? 'not-owner'
     : toAccessProblemFromFlowError(flowError)
+  const isNotOwner = problem === 'not-owner'
   return (
-    <AppShell contentPadding={8} variant="surface">
-      <Card padding={8} className="mx-auto w-full max-w-xl">
-        <VStack gap={4}>
-          <Text type="label">{CMS_MESSAGES.brand}</Text>
-          <Heading level={1}>{CMS_MESSAGES.access.title}</Heading>
-          <Text type="body" as="p">
-            {CMS_MESSAGES.access.description}
+    <VStack
+      as="main"
+      align="center"
+      justify="center"
+      className="bg-body min-h-dvh p-5"
+    >
+      <VStack
+        align="start"
+        className="bg-surface w-full max-w-110 gap-5 rounded-3xl px-7 py-8 shadow-md"
+      >
+        <HStack
+          align="center"
+          justify="center"
+          aria-hidden="true"
+          className="bg-accent-bg size-12 shrink-0 rounded-full"
+        >
+          <Text type="body" size="lg" weight="bold" className="text-on-accent">
+            {COPY.mark}
           </Text>
-          {problem !== null && (
-            <Banner
-              status="error"
-              title={PROBLEM_TITLES[problem]}
-              {...(problem === 'not-owner'
-                ? { description: CMS_MESSAGES.access.notOwnerDescription }
-                : {})}
-            />
-          )}
-          {isSignedInAsOther ? <SignOutButton /> : <SignInWithGithubButton />}
+        </HStack>
+        <VStack>
+          <Heading level={1}>
+            {isNotOwner ? COPY.notOwnerTitle : COPY.title}
+          </Heading>
+          <Text
+            type="body"
+            color="secondary"
+            as="p"
+            className="mt-1 leading-normal"
+          >
+            {isNotOwner ? COPY.notOwnerDescription : COPY.description}
+          </Text>
         </VStack>
-      </Card>
-    </AppShell>
+        {problem !== null && problem !== 'not-owner' && (
+          <CmsNotice tone="err">{PROBLEM_TITLES[problem]}</CmsNotice>
+        )}
+        <VStack className="w-full">
+          {isSignedInAsOther ? (
+            <SignOutButton variant="primary" className="h-13 w-full" />
+          ) : (
+            <SignInWithGithubButton />
+          )}
+        </VStack>
+        {!isSignedInAsOther && (
+          <Link href="/" hasUnderline weight="semibold" color="primary">
+            {COPY.backToSite}
+          </Link>
+        )}
+      </VStack>
+    </VStack>
   )
 }

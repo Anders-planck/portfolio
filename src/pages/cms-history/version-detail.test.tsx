@@ -25,6 +25,14 @@ const FOUND: VersionDetailData = {
   droppedLocales: [],
 }
 
+const PANEL = {
+  itemKey: 'profile/main',
+  title: 'Anders',
+  description: 'Profilo · 2 versioni',
+  onClose: () => undefined,
+  versions: null,
+}
+
 function renderDetail(
   detail: VersionDetailData | null,
   notice: RestoreNotice = 'none',
@@ -32,6 +40,7 @@ function renderDetail(
   const onRestore = vi.fn(() => Promise.resolve())
   render(
     <VersionDetail
+      {...PANEL}
       createdAt={AT}
       detail={detail}
       notice={notice}
@@ -56,6 +65,7 @@ test('it shows what the version changed and what restoring would change', () => 
 test('the restore dialog names the locales it deletes, and says nothing when none', () => {
   const { unmount } = render(
     <VersionDetail
+      {...PANEL}
       createdAt={AT}
       detail={{ ...FOUND, droppedLocales: ['en', 'fr'] }}
       notice="none"
@@ -63,12 +73,14 @@ test('the restore dialog names the locales it deletes, and says nothing when non
     />,
   )
   fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
-  expect(screen.getByText(/Le bozze EN e FR verranno cancellate/)).toBeDefined()
+  expect(
+    screen.getByText(/, comprese le bozze in inglese e francese\./),
+  ).toBeDefined()
   unmount()
 
   renderDetail(FOUND)
   fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
-  expect(screen.queryByText(/cancellat/)).toBeNull()
+  expect(screen.queryByText(/compres/)).toBeNull()
 })
 
 test('restoring asks first and then restores', () => {

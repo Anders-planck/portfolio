@@ -39,7 +39,7 @@ test('a release shows what it carried, its note and that it is live', () => {
     />,
   )
 
-  expect(screen.getByText('Nota · Una nota')).toBeDefined()
+  expect(screen.getByText(/· Nota · Una nota$/)).toBeDefined()
   expect(screen.getByText('Prima volta')).toBeDefined()
   expect(screen.getAllByText('Online ora').length).toBeGreaterThan(0)
 })
@@ -85,4 +85,15 @@ test('a failed release says why and a rollback says what it restored', () => {
     screen.getByText('Non riuscita: i controlli la bloccano'),
   ).toBeDefined()
   expect(screen.getByText(/Il sito com’era dopo il/)).toBeDefined()
+})
+
+test('one warning is said in the singular', () => {
+  render(
+    <ReleaseList
+      releases={[release({ warningCount: 1 })]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText(/· 1 avviso$/)).toBeDefined()
 })

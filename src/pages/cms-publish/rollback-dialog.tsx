@@ -1,12 +1,11 @@
-import { Heading } from '@astryxdesign/core/Heading'
-import { List, ListItem } from '@astryxdesign/core/List'
-import { VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsList } from '../../shared/ui/cms/cms-list'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 import type { ReleaseEntry } from './release-list'
 
@@ -78,7 +77,9 @@ export function RollbackDialog({
       onClose={onClose}
     >
       <VStack gap={2}>
-        <Heading level={3}>{COPY.effectsTitle}</Heading>
+        <Text type="label" size="sm" weight="semibold">
+          {COPY.effectsTitle}
+        </Text>
         {previewState.kind === 'loading' && (
           <Text role="status" color="secondary">
             {CMS_PUBLISHING_MESSAGES.loading}
@@ -90,15 +91,29 @@ export function RollbackDialog({
             <Text color="secondary">{COPY.noEffects}</Text>
           )}
         {effects.length > 0 && (
-          <List density="compact">
+          <CmsList label={COPY.effectsTitle}>
             {effects.map((effect) => (
-              <ListItem
+              <HStack
+                as="li"
                 key={`${effect.collection}/${effect.key}`}
-                label={`${CMS_PUBLISHING_MESSAGES.collections[effect.collection]} · ${effect.title}`}
-                description={COPY.effects[effect.effect]}
-              />
+                align="center"
+                justify="between"
+                className="gap-3.5 min-h-11 px-3.5 py-2.25"
+              >
+                <Text type="body" weight="semibold" className="min-w-0">
+                  {`${CMS_PUBLISHING_MESSAGES.collections[effect.collection]} · ${effect.title}`}
+                </Text>
+                <Text
+                  type="body"
+                  size="xsm"
+                  color="secondary"
+                  className="text-end"
+                >
+                  {COPY.effects[effect.effect]}
+                </Text>
+              </HStack>
             ))}
-          </List>
+          </CmsList>
         )}
       </VStack>
     </ConfirmDialog>

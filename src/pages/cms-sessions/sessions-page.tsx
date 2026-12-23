@@ -1,8 +1,6 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { Table, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import type { FunctionReturnType } from 'convex/server'
@@ -11,6 +9,10 @@ import { useState } from 'react'
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsEmpty } from '../../shared/ui/cms/cms-states'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 export type OwnerSession = FunctionReturnType<
@@ -28,10 +30,14 @@ export interface SessionsPageProps {
   onRevokeAll: () => Promise<void>
 }
 
-interface SessionRow extends Record<string, unknown> {
-  id: string
-  session: OwnerSession
-}
+/** "Anders Planck" or "Anders-planck" → "AP", as the menu draws it. */
+const toInitials = (name: string) =>
+  name
+    .split(/[\s-]+/)
+    .map((word) => word.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
 /**
  * `/cms/sessioni` (Accessi): the one account that can enter, and the
@@ -48,76 +54,68 @@ export function SessionsPage({
   const [isConfirming, setIsConfirming] = useState(false)
   // This browser's own session: ending it signs out, so it asks first.
   const [revoking, setRevoking] = useState<OwnerSession | null>(null)
-  const columns: TableColumn<SessionRow>[] = [
-    {
-      key: 'started',
-      header: COPY.columns.started,
-      renderCell: ({ session }) => (
-        <HStack gap={2} align="center">
-          <Text>{formatCmsDateTime(session.createdAt)}</Text>
-          {session.isCurrent && (
-            <Token label={COPY.current} color="green" size="sm" />
-          )}
-        </HStack>
-      ),
-    },
-    {
-      key: 'lastActive',
-      header: COPY.columns.lastActive,
-      renderCell: ({ session }) => formatCmsDateTime(session.lastRefreshedAt),
-    },
-    {
-      key: 'action',
-      header: COPY.columns.action,
-      renderCell: ({ session }) => (
-        <Button
-          size="sm"
-          label={COPY.revokeFor(formatCmsDateTime(session.createdAt))}
-          clickAction={() => {
-            if (session.isCurrent) {
-              setRevoking(session)
-              return Promise.resolve()
-            }
-            return onRevoke(session)
-          }}
-        >
-          {COPY.revoke}
-        </Button>
-      ),
-    },
-  ]
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-      </VStack>
-      <VStack gap={1}>
-        <Heading level={2}>{COPY.owner.title}</Heading>
-        <Text type="body">
-          {COPY.owner.description(owner.name, owner.login)}
-        </Text>
-      </VStack>
-      {hasFailed && <Banner status="error" title={COPY.failed} />}
-      <Table
-        data={sessions.map((session) => ({
-          id: session.sessionId,
-          session,
-        }))}
-        columns={columns}
-        idKey="id"
-        emptyState={<Text color="secondary">{COPY.empty}</Text>}
+    <>
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        actions={
+          <Button
+            label={COPY.revokeAll}
+            isDisabled={sessions.length === 0}
+            onClick={() => {
+              setIsConfirming(true)
+            }}
+          />
+        }
       />
-      <Button
-        label={COPY.revokeAll}
-        variant="destructive"
-        isDisabled={sessions.length === 0}
-        onClick={() => {
-          setIsConfirming(true)
-        }}
-      />
+      <OwnerCard owner={owner} />
+      {hasFailed && <CmsNotice tone="err">{COPY.failed}</CmsNotice>}
+      <VStack gap={3}>
+        <Heading level={3} accessibilityLevel={2}>
+          {COPY.label}
+        </Heading>
+        {sessions.length === 0 ? (
+          <CmsEmpty title={COPY.empty} />
+        ) : (
+          <CmsList label={COPY.label}>
+            {sessions.map((session) => (
+              <CmsRow
+                key={session.sessionId}
+                title={
+                  <>
+                    {COPY.started(formatCmsDateTime(session.createdAt))}
+                    {session.isCurrent && (
+                      <>
+                        {' '}
+                        <Token label={COPY.current} color="green" size="sm" />
+                      </>
+                    )}
+                  </>
+                }
+                description={COPY.lastActive(
+                  formatCmsDateTime(session.lastRefreshedAt),
+                )}
+                end={
+                  <Button
+                    size="sm"
+                    label={COPY.revokeFor(formatCmsDateTime(session.createdAt))}
+                    clickAction={() => {
+                      if (session.isCurrent) {
+                        setRevoking(session)
+                        return Promise.resolve()
+                      }
+                      return onRevoke(session)
+                    }}
+                  >
+                    {COPY.revoke}
+                  </Button>
+                }
+              />
+            ))}
+          </CmsList>
+        )}
+      </VStack>
       {isConfirming && (
         <RevokeDialog
           kind="all"
@@ -136,7 +134,33 @@ export function SessionsPage({
           }}
         />
       )}
-    </VStack>
+    </>
+  )
+}
+
+/** The one account that can enter. */
+function OwnerCard({ owner }: Pick<SessionsPageProps, 'owner'>) {
+  return (
+    <HStack align="center" className="bg-muted gap-3 rounded-lg p-4">
+      <HStack
+        align="center"
+        justify="center"
+        aria-hidden="true"
+        className="bg-accent-bg size-9 shrink-0 rounded-full"
+      >
+        <Text type="body" size="sm" weight="bold" className="text-on-accent">
+          {toInitials(owner.name)}
+        </Text>
+      </HStack>
+      <VStack className="min-w-0">
+        <Text type="body" weight="semibold">
+          {`${owner.name} (@${owner.login})`}
+        </Text>
+        <Text type="supporting" color="secondary">
+          {COPY.owner.description}
+        </Text>
+      </VStack>
+    </HStack>
   )
 }
 
@@ -159,6 +183,7 @@ function RevokeDialog({
       }
       confirmLabel={isAll ? COPY.confirm : COPY.revokeCurrentConfirm}
       cancelLabel={COPY.cancel}
+      isDestructive
       onConfirm={onConfirm}
       onClose={onClose}
     />
