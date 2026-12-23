@@ -28,9 +28,9 @@ export function RangeField({
   onChange: (value: number) => void
 }) {
   return (
-    <VStack gap={1}>
+    <VStack gap={1.5}>
       <HStack justify="between" align="start">
-        <Text weight="semibold" aria-hidden>
+        <Text size="sm" weight="semibold" aria-hidden>
           {label}
         </Text>
         <Text type="code" weight="semibold">
@@ -51,7 +51,7 @@ export function RangeField({
         }}
       />
       {description !== undefined && (
-        <Text type="supporting" as="p">
+        <Text type="body" size="xsm" color="secondary" as="p">
           {description}
         </Text>
       )}
