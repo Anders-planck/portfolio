@@ -16,3 +16,7 @@ export const themes = {
 };
 
 export const defaultThemeSlug = "portfolio";
+
+export const themeModes = {
+  "cms": "light",
+};
