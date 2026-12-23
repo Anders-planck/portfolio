@@ -52,6 +52,7 @@ test('the text on a categorical ground is the boards’ and readable', async ({
     ['orange', 'rgb(92, 35, 0)'],
     ['yellow', 'rgb(74, 55, 0)'],
     ['teal', 'rgb(8, 57, 67)'],
+    ['purple', 'rgb(77, 11, 92)'],
   ] as const) {
     const { color, backgroundColor } = await readProbe(
       page,

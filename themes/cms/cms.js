@@ -192,7 +192,7 @@ export const cmsTheme = {
     "--color-background-purple": "light-dark(#f7d5ff, #4a2f51)",
     "--color-border-purple": "light-dark(#f3bfff, #d885eb)",
     "--color-icon-purple": "light-dark(#5c0e6c, #e496f6)",
-    "--color-text-purple": "light-dark(#5c0e6c, #eaacf8)",
+    "--color-text-purple": "light-dark(#4d0b5c, #eaacf8)",
     "--color-background-pink": "light-dark(#ffc0d7, #572b3d)",
     "--color-border-pink": "light-dark(#ffc0d7, #fc78b1)",
     "--color-icon-pink": "light-dark(#70003f, #fd92bd)",
