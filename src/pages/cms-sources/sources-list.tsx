@@ -27,21 +27,23 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
   return (
     // The boards' Fonti rows are 54px, shorter than the shared 58. In a list
     // too narrow for one line (under 360px of window) the name takes its own.
-    // Beside a panel a long name takes two lines: cut, several read the same.
-    <VStack className="@container @max-xs:[&_li]:flex-wrap @max-xs:[&_li>button]:order-first @max-xs:[&_li>button]:basis-full [&_li]:min-h-13.5 [&_li]:py-1.5 sm:@max-xl:[&_li>button_[data-type=body]]:line-clamp-2 sm:@max-xl:[&_li>button_[data-type=body]]:whitespace-normal sm:@max-xl:[&_li>button_[data-type=body]]:[word-break:normal]">
+    // Beside a panel a long name takes more lines: cut, several read the same.
+    <VStack className="@container @max-xs:[&_li]:flex-wrap @max-xs:[&_li>button]:order-first @max-xs:[&_li>button]:basis-full [&_li]:min-h-13.5 [&_li]:py-1.5 sm:@max-xl:[&_li>button_[data-type=body]]:line-clamp-3 sm:@max-xl:[&_li>button_[data-type=body]]:whitespace-normal sm:@max-xl:[&_li>button_[data-type=body]]:[word-break:normal]">
       <CmsList label={SOURCES_MESSAGES.listLabel}>
         {rows.map((row) => {
           const view = toSourceRowViewFromRow(row)
-          // A phone's row has no room for "nessun valore" and "Non risponde
-          // dal …" on one line each: they wrap, or the name is left a letter
-          // wide.
-          const failing = row.status.kind === 'failing'
+          // A narrow row has no room for "nessun valore" and a long state on
+          // one line each: they wrap, or the name is left a letter wide.
+          const isLongState =
+            row.status.kind === 'failing' ||
+            row.status.kind === 'awaiting-reading'
           return (
             <CmsRow
               key={row.key}
               lead={
                 <HStack
-                  className={`min-w-22 sm:w-26 sm:@max-xl:w-auto ${row.display === null ? 'max-sm:w-22' : ''}`}
+                  // «nessun valore» takes two lines where the name needs the room.
+                  className={`min-w-22 sm:w-26 ${row.display === null ? 'max-sm:w-22 sm:@max-xl:w-22' : 'sm:@max-xl:w-auto'}`}
                 >
                   <Text
                     size="xl"
@@ -59,7 +61,7 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               meta={<Token label={view.kind} className="@max-xl:hidden" />}
               end={
                 <HStack
-                  className={`sm:min-w-29.5 sm:@max-xl:min-w-0 ${failing ? 'max-sm:max-w-24 max-sm:[&_*]:whitespace-normal' : ''}`}
+                  className={`sm:min-w-29.5 sm:@max-xl:min-w-0 ${isLongState ? '@max-xl:max-w-24 @max-xl:[&_*]:whitespace-normal' : ''}`}
                 >
                   <CmsStatus
                     tone={view.status.tone}

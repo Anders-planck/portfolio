@@ -384,6 +384,20 @@ test('Fonti keeps its names beside a panel', async ({ ownerPage }) => {
   }
 })
 
+/** Names of rows drawn with an end or a line missing. */
+const findCutNames = (page: Page) =>
+  page
+    .locator('main li > button [data-type="body"]')
+    .evaluateAll((names) =>
+      names
+        .filter(
+          (name) =>
+            name.scrollWidth > name.clientWidth ||
+            name.scrollHeight > name.clientHeight + 1,
+        )
+        .map((name) => name.textContent),
+    )
+
 /** The longest names the seeded sources have; several share their start. */
 const LONG_NAMES = [
   'commit con un agente in expo-mutual-tls',
@@ -393,40 +407,48 @@ const LONG_NAMES = [
   'download/anno expo-mutual-tls',
 ]
 
-test('Fonti writes its long names whole beside a panel', async ({
-  ownerPage,
-}) => {
-  await openScreen(ownerPage, 'Fonti', '/cms/fonti', {
-    ...QUERIES,
-    'metrics:getSourcesOverview': {
-      ...SOURCES,
-      metrics: SOURCES.metrics.map((metric, index) => ({
-        ...metric,
-        label: LONG_NAMES[index] ?? metric.label,
-      })),
-    },
-  })
-  await ownerPage.getByRole('button', { name: /LECO.*Conteggio/ }).click()
-  for (const width of [1100, 1180, 1300]) {
-    await ownerPage.setViewportSize({ width, height: 900 })
-    await waitForStillness(ownerPage)
-    await expect
-      .poll(
-        () =>
-          ownerPage
-            .locator('main li > button [data-type="body"]')
-            .evaluateAll((names) =>
-              names
-                .filter(
-                  (name) =>
-                    name.scrollWidth > name.clientWidth ||
-                    name.scrollHeight > name.clientHeight + 1,
-                )
-                .map((name) => name.textContent),
-            ),
-        { message: `at ${String(width)}` },
-      )
-      .toEqual([])
-    expect(await findBrokenWords(ownerPage), `at ${String(width)}`).toEqual([])
+const FAILING = {
+  kind: 'failing',
+  failedAt: Date.UTC(2026, 11, 23, 8),
+  reason: { kind: 'http', status: 503 },
+}
+const NEVER_VALUED = { display: null, verifiedAt: null }
+
+/** Sources as they are, then with the long states on the longest names. */
+const STATES = {
+  answering: [],
+  silent: [
+    { status: FAILING },
+    { status: FAILING, ...NEVER_VALUED },
+    { status: { kind: 'awaiting-reading' }, ...NEVER_VALUED },
+  ],
+}
+
+// One load for each width: the rows are read as that window draws them.
+// The window is sized after `openScreen`, which sets its own.
+for (const width of [1100, 1180, 1300]) {
+  for (const [state, patches] of Object.entries(STATES)) {
+    test(`Fonti writes ${state} names whole beside a panel at ${String(width)}`, async ({
+      ownerPage,
+    }) => {
+      await openScreen(ownerPage, 'Fonti', '/cms/fonti', {
+        ...QUERIES,
+        'metrics:getSourcesOverview': {
+          ...SOURCES,
+          metrics: SOURCES.metrics.map((metric, index) => ({
+            ...metric,
+            ...patches[index],
+            label: LONG_NAMES[index] ?? metric.label,
+          })),
+        },
+      })
+      await ownerPage.setViewportSize({ width, height: 900 })
+      await waitForStillness(ownerPage)
+      await ownerPage.getByRole('button', { name: /LECO.*Conteggio/ }).click()
+      await waitForStillness(ownerPage)
+
+      await expect.poll(() => findCutNames(ownerPage)).toEqual([])
+      expect(await findBrokenWords(ownerPage)).toEqual([])
+    })
   }
-})
+}
