@@ -433,6 +433,13 @@ async function writeProgetto(mockup: Page, state: number) {
         '.dr.dr { height: 100vh } .dr .db.db { flex: 1 1 0; min-height: 0; overflow: hidden } .dr .db.db > * { flex-shrink: 0 }',
     })
   }
+  // On a phone every control is at least 44px to the touch: the boards'
+  // fields are 40px.
+  if ((mockup.viewportSize()?.width ?? 0) < 500) {
+    await mockup.addStyleTag({
+      content: '.dr.dr input.in, .dr.dr select.in { height: 44px }',
+    })
+  }
   // The row says each number with its own label.
   await writeBoardTexts(mockup, [
     [
