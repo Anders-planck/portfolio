@@ -60,7 +60,6 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'seed-content',
       use: { ...devices['Desktop Chrome'] },
       testMatch: SEED_CONTENT_SPECS,
-      grepInvert: /TProgettoD, (Scheda|AI|Limiti)/,
     },
     {
       // The project pages against their mockups, with the mockups' figures

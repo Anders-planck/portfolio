@@ -21,8 +21,7 @@ const FACE_CLASSES: readonly [string, string, string, string] = [
   PROJECT_COLOR_CLASSES.surface,
   'bg-blue-subtle text-on-info-muted',
   PROJECT_COLOR_CLASSES.yellow,
-  // No token is the boards' dark teal: the nearest one, darkened.
-  'bg-teal-subtle text-cyan-vivid *:brightness-85',
+  'bg-teal-subtle text-teal-vivid',
 ]
 
 /**
