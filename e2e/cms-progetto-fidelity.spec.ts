@@ -437,7 +437,8 @@ async function writeProgetto(mockup: Page, state: number) {
   // fields are 40px.
   if ((mockup.viewportSize()?.width ?? 0) < 500) {
     await mockup.addStyleTag({
-      content: '.dr.dr input.in, .dr.dr select.in { height: 44px }',
+      content:
+        '.dr.dr input.in, .dr.dr select.in { height: 44px } .dr.dr textarea.in[rows="1"] { height: 46px }',
     })
   }
   // The row says each number with its own label.
@@ -552,20 +553,17 @@ const findSmallTargets = (page: Page) =>
     )
     return [...controls]
       .filter((control) => {
-        // The whole row or field answers for what is drawn smaller inside it.
+        // The whole row or field answers for what is drawn smaller inside it:
+        // a tap anywhere on a selector's box or on a list's row is its
+        // button's.
+        const parent = control.parentElement ?? control
+        const isDrawnSmaller =
+          parent.matches('.astryx-selector, li.astryx-item') ||
+          // A switch's input is its own 44px target, taller than its row.
+          (control instanceof HTMLInputElement &&
+            control.getBoundingClientRect().height < 44)
         const target =
-          control.closest('label') ??
-          (control instanceof HTMLInputElement
-            ? (control.parentElement ?? control)
-            : control)
-        // Switches, selects and one-line text areas are sized by the CMS theme, not by the editor.
-        if (
-          control.matches(
-            '[role="switch"], input[type="checkbox"], select, textarea[rows="1"], [aria-haspopup="listbox"], [role="combobox"]',
-          )
-        ) {
-          return false
-        }
+          control.closest('label') ?? (isDrawnSmaller ? parent : control)
         if (!scope.contains(target) || target.offsetParent === null) {
           return false
         }

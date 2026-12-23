@@ -236,15 +236,18 @@ export function StatsFields({
           }}
         />
       )}
-      <TextArea
-        label={FIELD_COPY.sourceText}
-        description={FIELD_COPY.sourceTextHelp}
-        rows={1}
-        value={content.sourceText}
-        onChange={(sourceText) => {
-          onContentChange({ sourceText })
-        }}
-      />
+      {/* One line is still 44px to the touch; TextArea takes no class. */}
+      <VStack width="100%" className="pointer-coarse:**:optional:min-h-11!">
+        <TextArea
+          label={FIELD_COPY.sourceText}
+          description={FIELD_COPY.sourceTextHelp}
+          rows={1}
+          value={content.sourceText}
+          onChange={(sourceText) => {
+            onContentChange({ sourceText })
+          }}
+        />
+      </VStack>
     </>
   )
 }
