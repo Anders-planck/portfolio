@@ -65,7 +65,13 @@ export function ProjectsList({
   return (
     // Beside a panel the list is narrow: the languages go, as on the phone, and
     // a long line of real data wraps instead of being cut.
-    <VStack className="@container @max-3xl:[&_li_*]:line-clamp-none @max-3xl:[&_li_*]:break-normal @max-3xl:[&_li_*]:whitespace-normal">
+    <VStack
+      className={
+        isPhone
+          ? ''
+          : '@container @max-xl:[&_li_*]:line-clamp-none @max-xl:[&_li_*]:break-normal @max-xl:[&_li_*]:whitespace-normal'
+      }
+    >
       <CmsList label={LIST_COPY.title}>
         {rows.map((row) => (
           <CmsRow

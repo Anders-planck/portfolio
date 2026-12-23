@@ -49,9 +49,15 @@ function findCut(page: Page) {
         }
       }
     }
+    // On a wide computer a row is one line, as the boards draw it: its facts
+    // (the second line, parts joined by a dot) may be cut, its name may not.
+    const isWide = window.innerWidth >= 1440
     // A row may cut a name that the same view shows whole somewhere else.
     for (const box of cut) {
-      if (!whole.some((text) => text.includes(box.textContent))) {
+      if (
+        !(isWide && box.textContent.includes(' · ')) &&
+        !whole.some((text) => text.includes(box.textContent))
+      ) {
         found.push(
           `cut at ${String(box.clientWidth)}px: ${box.textContent.slice(0, 40)}`,
         )
