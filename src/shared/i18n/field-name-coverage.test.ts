@@ -12,6 +12,7 @@ import {
   snapshotValidator,
 } from '../../../convex/model/content/snapshot'
 import { toFieldLabel } from './to-field-label'
+import { findValueName } from './to-value-label'
 
 /** A text every text rule objects to, and a key no list knows. */
 const BAD = 'zz [da scrivere] 42 {{m:zz}}'
@@ -129,4 +130,59 @@ test('every field a rule or a stored shape names has an Italian name', () => {
     ]),
   ])
   expect([...names].filter((name) => toFieldLabel(name) === name)).toEqual([])
+})
+
+/** Every stored field of a kind of value, as the path a diff gives it. */
+function listFields(
+  shape: GenericValidator,
+  path: string,
+): { path: string; kind: string; value?: string }[] {
+  const under = (name: string) => (path === '' ? name : `${path}.${name}`)
+  switch (shape.kind) {
+    case 'object':
+      return Object.entries(shape.fields).flatMap(([name, field]) =>
+        listFields(field as GenericValidator, under(name)),
+      )
+    case 'array':
+      return listFields(shape.element, under('0'))
+    case 'union':
+      return (shape.members as GenericValidator[]).flatMap((member) =>
+        listFields(member, path),
+      )
+    case 'literal':
+      // A number is its own name.
+      return typeof shape.value === 'string'
+        ? [{ path, kind: 'choice', value: shape.value }]
+        : []
+    case 'boolean':
+      return ['true', 'false'].map((value) => ({ path, kind: 'choice', value }))
+    case 'string':
+      return [{ path, kind: 'text' }]
+    default:
+      return []
+  }
+}
+
+test('every value of every choice field has a name', () => {
+  const fields = snapshotValidator.members.flatMap(({ fields: stored }) => [
+    ...listFields(stored.fields, ''),
+    ...listFields(stored.content.element, ''),
+  ])
+  const texts = new Set(
+    fields.filter(({ kind }) => kind === 'text').map(({ path }) => path),
+  )
+  // The locale of a copy is not a field of the diff, and an empty choice is
+  // not written.
+  const unnamed = fields.filter(
+    ({ path, value }) =>
+      value !== undefined &&
+      value !== '' &&
+      path !== 'locale' &&
+      findValueName(path, value) === null,
+  )
+  expect(unnamed).toEqual([])
+  // A free text on the path of a choice would be translated with it.
+  expect(
+    fields.filter(({ kind, path }) => kind === 'choice' && texts.has(path)),
+  ).toEqual([])
 })

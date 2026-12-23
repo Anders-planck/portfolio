@@ -52,6 +52,10 @@ export const CMS_PUBLISHING_MESSAGES = {
   localeNames: LOCALE_NAMES,
   /** A field change as the diff says it: nothing there before or after. */
   diff: {
+    yes: 'Sì',
+    no: 'No',
+    /** The one choice no editor names: it only asks "Progetto riservato". */
+    public: 'Pubblico',
     before: 'Prima',
     after: 'Dopo',
     absent: 'non scritto',

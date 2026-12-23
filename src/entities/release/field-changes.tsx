@@ -8,6 +8,7 @@ import { useState } from 'react'
 import type { api } from '../../../convex/_generated/api'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { toFieldLabel } from '../../shared/i18n/to-field-label'
+import { toValueLabel } from '../../shared/i18n/to-value-label'
 
 /** One field of a document that differs, in one locale (null: shared). */
 export type FieldChange = FunctionReturnType<
@@ -55,13 +56,13 @@ export function FieldChanges({ changes }: { changes: readonly FieldChange[] }) {
           <Side
             sign="−"
             name={COPY.before}
-            text={change.before}
+            text={toText(change.field, change.before)}
             className="bg-error-muted/60"
           />
           <Side
             sign="+"
             name={COPY.after}
-            text={change.after}
+            text={toText(change.field, change.after)}
             className="bg-success-muted/70"
           />
         </VStack>
@@ -77,6 +78,10 @@ export function FieldChanges({ changes }: { changes: readonly FieldChange[] }) {
       )}
     </VStack>
   )
+}
+
+function toText(field: string, value: string | null) {
+  return value === null ? null : toValueLabel(field, value)
 }
 
 function Side({

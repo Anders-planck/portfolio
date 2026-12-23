@@ -149,7 +149,7 @@ const BOARD_DATA = {
         change('title', 'it', 'Laurea', 'Triennale e magistrale'),
       ]),
       pending('project', ['vuoto', 'Progetto senza titolo'], true, [
-        change('type', null, null, 'Progetto mio'),
+        change('kind', null, null, 'personal'),
       ]),
     ],
     findings: [
