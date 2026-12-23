@@ -172,3 +172,33 @@ test.describe('the count day by touch', () => {
     await expect(shown).toHaveCSS('color', ink)
   })
 })
+
+// Long words on both sides: the state wraps, the name keeps a column.
+test('a failing source with a long name is not squeezed on a phone', async ({
+  ownerPage,
+}) => {
+  const label = 'Download nell’ultimo anno di un pacchetto dal nome lungo'
+  const [first, ...rest] = SOURCES.metrics
+  await openScreen(ownerPage, 'TFonti', '/cms/fonti', {
+    ...QUERIES,
+    'metrics:getSourcesOverview': {
+      ...SOURCES,
+      metrics: [
+        {
+          ...first,
+          label,
+          display: null,
+          status: {
+            kind: 'failing',
+            failedAt: Date.parse('2026-12-23T08:00:00Z'),
+            reason: { kind: 'http', status: 404 },
+          },
+        },
+        ...rest,
+      ],
+    },
+  })
+
+  const name = await ownerPage.getByText(label).boundingBox()
+  expect(name?.width).toBeGreaterThanOrEqual(100)
+})

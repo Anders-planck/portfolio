@@ -30,11 +30,17 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
       <CmsList label={SOURCES_MESSAGES.listLabel}>
         {rows.map((row) => {
           const view = toSourceRowViewFromRow(row)
+          // A phone's row has no room for "nessun valore" and "Non risponde
+          // dal …" on one line each: they wrap, or the name is left a letter
+          // wide.
+          const failing = row.status.kind === 'failing'
           return (
             <CmsRow
               key={row.key}
               lead={
-                <HStack className="min-w-22 sm:w-26">
+                <HStack
+                  className={`min-w-22 sm:w-26 ${row.display === null ? 'max-sm:w-22' : ''}`}
+                >
                   <Text
                     size="xl"
                     weight="semibold"
@@ -48,7 +54,9 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               description={view.origin}
               meta={<Token label={view.kind} />}
               end={
-                <HStack className="sm:min-w-29.5">
+                <HStack
+                  className={`sm:min-w-29.5 ${failing ? 'max-sm:max-w-24 max-sm:[&_*]:whitespace-normal' : ''}`}
+                >
                   <CmsStatus
                     tone={view.status.tone}
                     label={view.status.label}
