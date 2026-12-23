@@ -184,6 +184,14 @@ const TOUCH_TARGETS_CSS =
   '.dr input.in, .dr select.in, .btn.s { min-height: 44px }'
 
 /**
+ * The sheet stays in the window and its fields scroll, as every CMS panel
+ * does; the board's grows with them. A page taller than the window is shot
+ * whole, so the sheet's shadow shows under the window's edge on both.
+ */
+const SHEET_CSS =
+  '.ph .sheet { overflow: visible } .ph .sheet .dr { max-height: calc(100vh - 56px) } .dr .db { overflow: auto; min-height: 0 } .db > * { flex-shrink: 0 }'
+
+/**
  * The screen's own words where the board has others: the limits come from the
  * server, the note's count is the note's, and a label already in use stays.
  */
@@ -226,6 +234,16 @@ const writeProfilo = (state: number) => async (mockup: Page) => {
   ])
   if (state === 7) {
     await addIndexHints(mockup)
+    // The board's template splits a figure's code into three runs of text,
+    // drawn a fraction apart from the one run it reads as.
+    await mockup.evaluate(() => {
+      document.querySelectorAll('.dr *').forEach((element) => {
+        const text = element.textContent.trim()
+        if (/^\{\{m:[a-z-]+\}\}$/.test(text)) {
+          element.textContent = text
+        }
+      })
+    })
   }
   if (state === 5) {
     // One link has nowhere to move: its arrows are off.
@@ -290,7 +308,9 @@ for (const { board, panels } of SCREENS) {
         prepare: async (mockup) => {
           await writeProfilo(state)(mockup)
           if (board.startsWith('T')) {
-            await mockup.addStyleTag({ content: TOUCH_TARGETS_CSS })
+            await mockup.addStyleTag({
+              content: TOUCH_TARGETS_CSS + SHEET_CSS,
+            })
           }
         },
       })
