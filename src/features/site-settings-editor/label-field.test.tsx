@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { LabelField } from './label-field'
@@ -45,9 +46,45 @@ test('writing the built-in word stores nothing', () => {
 })
 
 test('an emptied field stays empty while it is retyped', () => {
-  const { input } = renderField('Opere')
+  // As the editors hold it: the word handed out comes back as `stored`.
+  function Held() {
+    const [stored, setStored] = useState('Opere')
+    return (
+      <LabelField
+        label="Lavori"
+        stored={stored}
+        builtIn="Lavori"
+        maxLength={8}
+        onChange={setStored}
+      />
+    )
+  }
+  render(<Held />)
+  const input = screen.getByLabelText<HTMLInputElement>('Lavori')
 
   write(input, '')
 
   expect(input.value).toBe('')
+})
+
+test('a word written from outside shows, and typing goes on from it', () => {
+  const onChange = vi.fn()
+  const field = (stored: string) => (
+    <LabelField
+      label="Titolo"
+      stored={stored}
+      builtIn="Home"
+      maxLength={60}
+      onChange={onChange}
+    />
+  )
+  const { rerender } = render(field(''))
+
+  // The assistant's applied title.
+  rerender(field('Proposto'))
+  const input = screen.getByLabelText<HTMLInputElement>('Titolo')
+  expect(input.value).toBe('Proposto')
+  write(input, 'Proposto!')
+
+  expect(onChange).toHaveBeenLastCalledWith('Proposto!')
 })

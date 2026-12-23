@@ -24,7 +24,9 @@ export function LabelField({
   maxLength: number
   onChange: (word: string) => void
 }) {
-  const [word, setWord] = useState(stored || builtIn)
+  // The stored word is the value, so one written from outside shows at once.
+  const [isEmptied, setEmptied] = useState(false)
+  const word = stored || (isEmptied ? '' : builtIn)
   return (
     <VStack gap={1}>
       <TextInput
@@ -37,7 +39,7 @@ export function LabelField({
         value={word}
         onChange={(value) => {
           const next = value.slice(0, maxLength)
-          setWord(next)
+          setEmptied(next === '')
           onChange(next === builtIn ? '' : next)
         }}
       />
