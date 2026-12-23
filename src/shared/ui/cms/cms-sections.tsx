@@ -112,16 +112,21 @@ function SectionMark({ mark }: { mark: ReactNode }) {
 
 function SectionTitle({ title, hasDraftChange }: CmsSection) {
   return (
-    <HStack as="span" gap={1} align="center">
+    // As the board sets it, in the title's own line: a space, then the dot
+    // raised 1px. A flex gap is a different width than the space.
+    <>
       {title}
       {hasDraftChange === true && (
-        <StatusDot
-          variant="warning"
-          label={CMS_UI_MESSAGES.changed}
-          className="-translate-y-px bg-(--cms-changed-color)"
-        />
+        <>
+          {' '}
+          <StatusDot
+            variant="warning"
+            label={CMS_UI_MESSAGES.changed}
+            className="inline-block -translate-y-px bg-(--cms-changed-color) align-baseline"
+          />
+        </>
       )}
-    </HStack>
+    </>
   )
 }
 
