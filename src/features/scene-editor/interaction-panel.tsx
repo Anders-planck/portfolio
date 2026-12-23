@@ -39,7 +39,7 @@ export function InteractionPanel({
     ['afterTurnDeg', COPY.pointerAfterTurn],
   ] as const
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <Switch
         label={COPY.dragEnabled}
         description={COPY.dragHint}

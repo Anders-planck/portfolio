@@ -1,3 +1,4 @@
+import { Grid } from '@astryxdesign/core/Grid'
 import { useState } from 'react'
 
 import { toFaceNumber } from '../../entities/block/to-face-number'
@@ -9,7 +10,6 @@ import type {
   SceneEdit,
   SceneFields,
 } from '../../entities/scene/scene-draft'
-import { CmsSplit } from '../../shared/ui/cms/cms-split'
 import { BlockPreview } from './block-preview'
 import type { PreviewFace } from './face-tone'
 import { ScenePanel } from './scene-panel'
@@ -108,32 +108,33 @@ export function SceneEditor({
 
   return (
     <>
-      <CmsSplit
-        wide={
-          <SceneRows
-            faces={faces}
-            behaviours={toBehaviourRows(fields, chapters.length)}
-            openKey={openKey}
-            onOpen={setOpenKey}
-          />
-        }
-        narrow={
-          <BlockPreview
-            faces={faces}
-            size={fields.size}
-            perspective={fields.perspective}
-            tiltDeg={fields.tiltDeg}
-            turnDeg={toMidTurnDeg(motions, chapterKey)}
-            // The board's preview stops before the contacts, which the
-            // motion panel can still open.
-            chapters={chapters.filter(
-              ({ key }) => key !== 'contatti' || chapterKey === key,
-            )}
-            chapterKey={chapterKey}
-            onChapterChange={setChapterKey}
-          />
-        }
-      />
+      {/* The boards give the drawing a little more than the rows. */}
+      <Grid
+        columns={1}
+        gap={4}
+        className="cms-split:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]"
+      >
+        <SceneRows
+          faces={faces}
+          behaviours={toBehaviourRows(fields, chapters.length)}
+          openKey={openKey}
+          onOpen={setOpenKey}
+        />
+        <BlockPreview
+          faces={faces}
+          size={fields.size}
+          perspective={fields.perspective}
+          tiltDeg={fields.tiltDeg}
+          turnDeg={toMidTurnDeg(motions, chapterKey)}
+          // The board's preview stops before the contacts, which the
+          // motion panel can still open.
+          chapters={chapters.filter(
+            ({ key }) => key !== 'contatti' || chapterKey === key,
+          )}
+          chapterKey={chapterKey}
+          onChapterChange={setChapterKey}
+        />
+      </Grid>
       <ScenePanel
         openKey={openKey}
         onOpenChange={setOpenKey}

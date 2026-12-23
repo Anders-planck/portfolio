@@ -14,7 +14,11 @@ import {
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { RangeField } from '../../shared/ui/cms/range-field'
-import { type PreviewFace, toFaceToneClasses } from './face-tone'
+import {
+  FACE_NUMBER_PX,
+  type PreviewFace,
+  toFaceToneClasses,
+} from './face-tone'
 
 const COPY = CMS_HOME_MESSAGES.scene
 
@@ -114,24 +118,30 @@ function MidChapter({
       <Text type="body" size="xsm" color="secondary">
         {COPY.midChapter(name)}
       </Text>
-      <Grid columns={4} gap={2} className="w-full">
+      <Grid columns={4} gap={2} className="mt-0.5 w-full">
         {faces.map((face) => (
           <VStack
             key={face.key}
             justify="between"
-            className={`h-30 min-w-0 rounded-md border border-(--color-text-primary)/12 p-2 ${toFaceToneClasses(face.project)}`}
+            className={`h-30 min-w-0 rounded-(--radius-inner) border border-(--color-text-primary)/12 p-2 ${toFaceToneClasses(face.project)}`}
           >
-            <Text type="body" size="3xs" weight="semibold" color="inherit">
+            <Text
+              type="body"
+              weight="semibold"
+              color="inherit"
+              style={{ fontSize: FACE_NUMBER_PX }}
+            >
               {face.number}
             </Text>
             <Text
               type="body"
-              size="3xs"
               weight="semibold"
               color="inherit"
-              maxLines={2}
+              style={{ fontSize: FACE_NUMBER_PX }}
+              maxLines={1}
             >
-              {face.label}
+              {/* The first word, as the boards cut it; the rows say all. */}
+              {face.label.split(' ')[0]}
             </Text>
           </VStack>
         ))}
@@ -163,12 +173,12 @@ export function MotionPanel({
   const stageOffset = motion.stageOffset ?? DEFAULT_CHAPTER_LOOK.stageOffset
   const name = chapters.find(({ key }) => key === motion.chapterKey)?.name ?? ''
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <SegmentedControl
         label={COPY.previewChapter}
         value={motion.chapterKey}
         size="sm"
-        layout="fill"
+        className="w-full *:flex-auto max-sm:*:px-1"
         onChange={onChapterOpen}
       >
         {chapters.map((chapter) => (

@@ -24,7 +24,7 @@ export function MeasuresPanel({
   onChange: (edit: Partial<SceneFields>) => void
 }) {
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <StepControl
         label={COPY.size}
         steps={limits.sizes}

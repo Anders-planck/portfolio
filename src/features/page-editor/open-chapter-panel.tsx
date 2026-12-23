@@ -1,7 +1,7 @@
 import type { ChapterCopy, ChapterFields } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
-import { ChapterEditor, type ChapterLimits } from './chapter-editor'
 import { StepPanel } from '../../shared/ui/step-panel'
+import { ChapterEditor, type ChapterLimits } from './chapter-editor'
 import type { ChapterRow } from './chapter-rows'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 

@@ -13,3 +13,6 @@ export interface PreviewFace {
   label: string
   project: ProjectChoice | undefined
 }
+
+/** The lettering on a drawn face: the drawing's size, no step of the type scale. */
+export const FACE_NUMBER_PX = 11

@@ -1,5 +1,6 @@
+import { Button } from '@astryxdesign/core/Button'
+import { Center } from '@astryxdesign/core/Center'
 import { Grid } from '@astryxdesign/core/Grid'
-import { Link } from '@astryxdesign/core/Link'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
@@ -10,6 +11,7 @@ import type { ProjectChoice } from '../../entities/project/project-choices-query
 import type { SceneFace } from '../../entities/scene/scene-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { type PreviewFace, toFaceToneClasses } from './face-tone'
 
 const COPY = CMS_HOME_MESSAGES.scene
@@ -23,35 +25,31 @@ function FaceColor({ face }: { face: PreviewFace }) {
       <Text type="body" size="sm" weight="semibold">
         {COPY.faceColor}
       </Text>
-      <HStack
-        gap={3}
-        align="center"
-        className="border-border rounded-lg border px-3.5 py-2.25"
-      >
-        <HStack
-          align="center"
-          justify="center"
-          aria-hidden
-          className={`size-10 shrink-0 rounded-md border border-(--color-text-primary)/10 ${toFaceToneClasses(face.project)}`}
-        >
-          <Text type="body" size="xsm" weight="semibold" color="inherit">
-            {face.number}
-          </Text>
-        </HStack>
-        <VStack className="min-w-0 flex-1">
-          <Text type="body" weight="semibold">
-            {face.project === undefined
+      <CmsList label={COPY.faceColor}>
+        <CmsRow
+          lead={
+            <Center
+              aria-hidden
+              className={`size-10 rounded-md border border-(--color-text-primary)/10 ${toFaceToneClasses(face.project)}`}
+            >
+              <Text type="body" size="xsm" weight="semibold" color="inherit">
+                {face.number}
+              </Text>
+            </Center>
+          }
+          title={
+            face.project === undefined
               ? COPY.faceColorFixed
-              : COPY.faceColorFromProject}
-          </Text>
-          <Text type="body" size="xsm" color="secondary">
-            {face.project?.title ?? COPY.noProject}
-          </Text>
-        </VStack>
-        <Link href="/cms/tema" isStandalone>
-          {COPY.changeInTheme}
-        </Link>
-      </HStack>
+              : COPY.faceColorFromProject
+          }
+          description={
+            <Text type="body" size="xsm" color="secondary" display="block">
+              {face.project?.title ?? COPY.noProject}
+            </Text>
+          }
+          end={<Button label={COPY.changeInTheme} size="sm" href="/cms/tema" />}
+        />
+      </CmsList>
     </VStack>
   )
 }
@@ -60,12 +58,12 @@ function FaceColor({ face }: { face: PreviewFace }) {
 function FaceSample({ face, year }: { face: PreviewFace; year: number }) {
   return (
     <CmsBox>
-      <Text type="body" size="xsm" color="secondary">
+      <Text type="body" size="xsm" color="secondary" display="block">
         {COPY.faceSample}
       </Text>
       <VStack
         justify="between"
-        className={`h-55 w-full rounded-lg border border-(--color-text-primary)/12 p-4 ${toFaceToneClasses(face.project)}`}
+        className={`mt-0.5 h-55 w-full rounded-(--radius-container) border border-(--color-text-primary)/10 p-4 ${toFaceToneClasses(face.project)}`}
       >
         <HStack justify="between">
           <Text type="body" size="xsm" weight="semibold" color="inherit">
@@ -76,10 +74,17 @@ function FaceSample({ face, year }: { face: PreviewFace; year: number }) {
           </Text>
         </HStack>
         <VStack>
-          <Text type="body" size="2xl" weight="bold" color="inherit">
+          <Text
+            type="body"
+            weight="semibold"
+            color="inherit"
+            // The drawn face's own lettering, as in the preview.
+            className="-mb-px"
+            style={{ fontSize: 22, lineHeight: 1.15 }}
+          >
             {face.label}
           </Text>
-          <Text type="body" size="xsm" color="inherit">
+          <Text type="body" size="xsm" color="inherit" className="leading-5">
             {face.project?.title ?? ''}
           </Text>
         </VStack>
@@ -108,7 +113,7 @@ export function FacePanel({
   onLabelChange: (label: string) => void
 }) {
   return (
-    <VStack gap={4}>
+    <VStack gap={4} className="gap-4.5">
       <TextInput
         label={COPY.faceLabel}
         value={face.label}
