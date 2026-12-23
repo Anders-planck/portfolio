@@ -1,0 +1,291 @@
+import type { Page } from '@playwright/test'
+
+import { stubConvexQueriesByArgs } from './cms-content-stub'
+import { test } from './cms-test'
+import {
+  expectToOverlayCmsBoard,
+  openForBoard,
+  writeBoardTexts,
+} from './visual/cms-board'
+
+/**
+ * The content screens of the CMS against their boards. The data is the
+ * boards' (answered on the wire, nothing seeded). What a screen has and a
+ * board does not is drawn into the board:
+ * - Profilo keeps the publish checks, as one more row under Percorso.
+ */
+
+// Local time: the screen shows 14:32 whatever the machine's zone (CI is UTC).
+const SAVED_AT = new Date(2026, 11, 22, 14, 32).getTime()
+
+interface Month {
+  year: number
+  month: number | null
+}
+
+const step = (
+  key: string,
+  title: string,
+  [startedOn, endedOn]: [Month, Month | null],
+) => ({ key, title, startedOn, endedOn, revision: 1 })
+
+const STEPS = [
+  step('madisoft', 'Software Engineer · Madisoft', [
+    { year: 2026, month: 3 },
+    null,
+  ]),
+  step('a-cube', 'Full Stack Developer · A-Cube', [
+    { year: 2023, month: 1 },
+    { year: 2026, month: 2 },
+  ]),
+  step('unife', 'Triennale e magistrale · Unife', [
+    { year: 2020, month: null },
+    { year: 2025, month: null },
+  ]),
+  step('fuori', 'Fuori orario: progetti miei', [
+    { year: 2026, month: 4 },
+    null,
+  ]),
+].map((entry, index) => ({ ...entry, faceNumber: index + 1 }))
+
+const STEP_COPY: Record<string, { short: string; note: string }> = {
+  madisoft: { short: 'Madisoft', note: '' },
+  'a-cube': { short: 'A-Cube', note: '' },
+  unife: {
+    short: 'Unife',
+    note: 'I primi sei mesi in parallelo alla triennale.',
+  },
+  fuori: { short: 'Fuori orario', note: '' },
+}
+
+const PROFILE_DRAFT = {
+  collection: 'profile',
+  revision: 3,
+  savedAt: SAVED_AT,
+  fields: {
+    name: 'Anders Planck',
+    email: 'nome@esempio.it',
+    links: [{ label: 'GitHub', href: 'github.com/Anders-planck' }],
+    isAvailable: true,
+    skills: {
+      frontend: 'React, React Native, TypeScript, TanStack',
+      backend: 'PHP/Symfony, Laravel, Node/Bun, FastAPI',
+      infra: 'PostgreSQL, Docker, AWS, GCP, CI/CD',
+    },
+  },
+  content: {
+    statusLabel: 'Software Engineer @ Madisoft · Ferrara',
+    availabilityLabel: 'Disponibile',
+    titleLine1: 'Software',
+    titleLine2: 'Engineer.',
+    subtitle: 'Frontend e full-stack in TypeScript, quasi 4 anni.',
+    contactLabel: 'Scrivimi',
+    languages: 'Francese madrelingua, italiano, inglese',
+    percorsoTitle: 'Da Ferrara, un passo alla volta.',
+    percorsoLead: '',
+    percorsoOpeningIndexLabel: '',
+    percorsoClosingIndexLabel: '',
+    stats: [
+      { label: 'PR mergiati in Madisoft', value: '{{m:madisoft-pr}}' },
+      { label: 'Download SDK', value: '{{m:sdk-downloads}}' },
+      { label: 'File di test in LECO', value: '{{m:leco-test}}' },
+    ],
+  },
+}
+
+function toStepDraft({ key }: { key: string }) {
+  const row = STEPS.find((entry) => entry.key === key) ?? STEPS[0]
+  const copy = STEP_COPY[key]
+  return {
+    collection: 'milestone',
+    revision: 1,
+    savedAt: SAVED_AT,
+    fields: {
+      faceNumber: row?.faceNumber,
+      startedOn: row?.startedOn,
+      endedOn: row?.endedOn,
+    },
+    content: {
+      title: row?.title,
+      faceLabel: copy?.short,
+      note: copy?.note,
+      bullets: [],
+      tags: [],
+      indexLabel: '',
+      percorsoTitle: '',
+    },
+  }
+}
+
+const PROFILE_DATA = {
+  'users:getViewer': {
+    status: 'owner',
+    login: 'Anders-planck',
+    name: 'Anders-planck',
+  },
+  'overview:getMenuCounts': { projectCount: 10, noteCount: 5, pendingCount: 4 },
+  'content:getEditableDraft': (args: { collection: string; key: string }) =>
+    args.collection === 'profile' ? PROFILE_DRAFT : toStepDraft(args),
+  'content:getDraftFindings': [],
+  'percorso:listMilestones': STEPS,
+  'percorso:getEditorLimits': {
+    year: { min: 1990, max: 2099 },
+    bullets: 6,
+    tags: 8,
+    noteLength: 200,
+    itemLength: 160,
+    maxMilestones: 10,
+    maxStats: 6,
+  },
+  'publishing:getPendingChanges': {
+    documents: [{ collection: 'milestone', key: 'unife' }],
+    findings: [],
+  },
+  'media:listMedia': { media: [] },
+  'metrics:getSourcesOverview': {
+    metrics: [
+      { key: 'madisoft-pr', display: '282' },
+      { key: 'sdk-downloads', display: '9.987' },
+      { key: 'leco-test', display: '750+' },
+    ],
+  },
+}
+
+/** The publish checks, which the screen keeps and the board leaves out. */
+const addChecksRow = (mockup: Page) =>
+  mockup.evaluate(() => {
+    const percorso = document.querySelectorAll('main .stack').item(1)
+    // The board's own icons: the check of "Salvato" and a row's chevron.
+    const check = String(document.querySelector('main .sub svg')?.outerHTML)
+    const row = percorso.querySelector('.row')
+    const style = String(row?.getAttribute('style'))
+    const end = String(percorso.querySelector('.row .hide')?.outerHTML)
+    percorso.insertAdjacentHTML(
+      'afterend',
+      `<div class="list"><button class="row" style="${style}"><span class="th" style="background:none">${check}</span><span class="t c"><b>Controlli</b><small>Nessun avviso, nessun blocco</small></span><span></span>${end}</button></div>`,
+    )
+  })
+
+/** What an empty index name stands for: the screen keeps saying it. */
+const addIndexHints = (mockup: Page) =>
+  mockup.evaluate(() => {
+    document.querySelectorAll('.dr .g2 > .f').forEach((field) => {
+      field.insertAdjacentHTML('beforeend', '<small>Vuoto: l’occhiello</small>')
+    })
+  })
+
+/**
+ * On a touch screen every control is at least 44px; the phone boards draw
+ * the fields and the small buttons at 40 and 30.
+ */
+const TOUCH_TARGETS_CSS =
+  '.dr input.in, .dr select.in, .btn.s { min-height: 44px }'
+
+/**
+ * The screen's own words where the board has others: the limits come from the
+ * server, the note's count is the note's, and a label already in use stays.
+ */
+const PANEL_TEXTS: Record<number, [string, string][]> = {
+  2: [['44 di 200 caratteri', '45 di 200 caratteri']],
+  5: [
+    [
+      'Sceglie tra i PDF in Media.',
+      'Il PDF a cui portano i pulsanti «CV» del sito, scelto tra i file in Media.',
+    ],
+  ],
+  4: [
+    [
+      'Nome accessibile del pallino',
+      'Nome accessibile del pallino «disponibile»',
+    ],
+  ],
+}
+
+const toStepTexts = (state: number): [string, string][] =>
+  state >= 0 && state <= 3
+    ? [
+        [
+          'Al massimo sei righe.',
+          'Al massimo 6 righe, ciascuna di 160 caratteri.',
+        ],
+        [
+          'Al massimo otto righe.',
+          'Al massimo 8 righe, ciascuna di 160 caratteri.',
+        ],
+      ]
+    : []
+
+const writeProfilo = (state: number) => async (mockup: Page) => {
+  await addChecksRow(mockup)
+  // The board holds every panel; only the open one is in the page.
+  await writeBoardTexts(mockup, [
+    ...toStepTexts(state),
+    ...(PANEL_TEXTS[state] ?? []),
+  ])
+  if (state === 7) {
+    await addIndexHints(mockup)
+  }
+}
+
+async function openProfilo(page: Page, board: string) {
+  await stubConvexQueriesByArgs(page, PROFILE_DATA)
+  await openForBoard(page, board, '/cms/profilo')
+  await page.getByText('Nessun avviso, nessun blocco').waitFor()
+  await page.getByText('Fuori orario: progetti miei').waitFor()
+}
+
+/** The board's panel states, by the row that opens each. */
+const PANELS = [
+  { state: 0, row: /Software Engineer · Madisoft/ },
+  { state: 1, row: /Full Stack Developer/ },
+  { state: 2, row: /Triennale e magistrale/ },
+  { state: 3, row: /Fuori orario/ },
+  { state: 4, row: /Hero della home/ },
+  { state: 5, row: /Contatti e link/ },
+  { state: 6, row: /Competenze e lingue/ },
+  { state: 7, row: /Intestazione/ },
+]
+
+const SCREENS = [
+  { board: 'Profilo', panels: [-1, 0, 1, 2, 3, 4, 6, 7] },
+  { board: 'ProfiloContatti', panels: [5] },
+  { board: 'TProfilo', panels: [-1] },
+  { board: 'TProfiloD', panels: [0, 1, 2, 3, 4, 6, 7] },
+  { board: 'TProfiloContatti', panels: [5] },
+]
+
+for (const { board, panels } of SCREENS) {
+  for (const state of panels) {
+    test(`Profilo matches ${board}, state ${String(state)}`, async ({
+      ownerPage,
+      browser,
+    }) => {
+      await openProfilo(ownerPage, board)
+      const panel = PANELS.find((entry) => entry.state === state)
+      if (panel !== undefined) {
+        await ownerPage.getByRole('button', { name: panel.row }).click()
+        await ownerPage.getByRole('button', { name: 'Chiudi' }).waitFor()
+        // The panel focuses its first button; the board shows none focused.
+        await ownerPage.evaluate(() => {
+          ;(document.activeElement as HTMLElement | null)?.blur()
+        })
+        await ownerPage.mouse.move(0, 0)
+      }
+
+      await expectToOverlayCmsBoard({
+        page: ownerPage,
+        browser,
+        board,
+        label: `${board}-${String(state)}`,
+        // The board component calls its open panel `i`.
+        state: Object.fromEntries([['i', state]]),
+        prepare: async (mockup) => {
+          await writeProfilo(state)(mockup)
+          if (board.startsWith('T')) {
+            await mockup.addStyleTag({ content: TOUCH_TARGETS_CSS })
+          }
+        },
+      })
+    })
+  }
+}

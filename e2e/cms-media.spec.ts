@@ -117,12 +117,13 @@ test('a CV uploaded in Media and chosen in Profilo is the site’s CV button', a
     .getAttribute('href')
 
   await ownerPage.goto('/cms/profilo')
+  await ownerPage.getByRole('button', { name: /Contatti e link/ }).click()
   await ownerPage.getByRole('combobox', { name: 'CV' }).click()
   await ownerPage.getByRole('option', { name: fileName }).click()
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
-  await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
+  await ownerPage.getByRole('button', { name: 'Pubblica', exact: true }).click()
   await expect(
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()

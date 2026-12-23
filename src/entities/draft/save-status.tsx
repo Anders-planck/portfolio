@@ -25,16 +25,27 @@ export function SaveStatus({
   saveState,
   onRetry,
   isRow = false,
+  isInline = false,
 }: {
   saveState: SaveState
   onRetry: () => void
   /** On a line of its own: the retry goes to the end of it. */
   isRow?: boolean
+  /** Inside a page header's line, in its small grey. */
+  isInline?: boolean
 }) {
   return (
-    <HStack align="center" className={isRow ? 'flex-1 gap-4.5' : 'gap-2'}>
+    <HStack
+      align="center"
+      className={isRow ? 'flex-1 gap-4.5' : isInline ? 'gap-1.5' : 'gap-2'}
+    >
       <CmsIcon name={toSaveIcon(saveState)} />
-      <Text type="body" role="status" className={isRow ? 'flex-1' : ''}>
+      <Text
+        type="body"
+        {...(isInline && { size: 'sm', color: 'secondary' })}
+        role="status"
+        className={isRow ? 'flex-1' : ''}
+      >
         {toSaveStatusText(saveState)}
       </Text>
       {saveState.kind === 'failed' && (

@@ -1,95 +1,116 @@
 import { Button } from '@astryxdesign/core/Button'
-import { List, ListItem } from '@astryxdesign/core/List'
+import { Center } from '@astryxdesign/core/Center'
+import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Text } from '@astryxdesign/core/Text'
+import type { ReactNode } from 'react'
 
 import { toMilestonePeriodText } from '../../entities/milestone/to-milestone-period-text'
 import type { MilestoneRow } from '../../entities/percorso/percorso-query-options'
+import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
 
 const LIST_COPY = CMS_PERCORSO_MESSAGES.milestones
 
+/** The colour of each face of the Block, as the board draws the squares. */
+const FACE_COLORS = ['surface', 'blue', 'yellow', 'teal'] as const
+
 /**
- * The steps of the career path in face order, each with buttons that move it
- * one place up or down (the keyboard reorder of resolution 18: the step
- * swaps faces with its neighbour) and one that opens it for editing.
- * `canMove` is false while the open step has an unsaved edit.
- * `announcement` says where the last move put a step.
+ * The page's header and the steps of the career path in face order, each
+ * opening its editor, and "add". `announcement` says where the last move
+ * put a step.
  */
 export function MilestoneList({
   rows,
+  headerRow,
   selectedKey,
+  changedKeys,
   canAdd,
-  canMove,
   announcement,
   onSelect,
-  onMove,
   onAdd,
 }: {
   rows: readonly MilestoneRow[]
+  /** The row of Percorso's header, first in the same list. */
+  headerRow: ReactNode
   selectedKey: string | null
+  /** The steps whose draft differs from the site. */
+  changedKeys: ReadonlySet<string>
   canAdd: boolean
-  canMove: boolean
   announcement: string
   onSelect: (key: string) => void
-  onMove: (rowIndex: number, step: -1 | 1) => void
   onAdd: () => void
 }) {
   return (
-    <VStack gap={4}>
-      <Text type="supporting" role="status">
+    <VStack as="section" gap={3}>
+      <HStack justify="between" align="center" gap={2}>
+        <Heading level={3} accessibilityLevel={2}>
+          {LIST_COPY.section}
+        </Heading>
+        <Button
+          size="sm"
+          icon={<CmsIcon name="plus" />}
+          label={LIST_COPY.add}
+          isDisabled={!canAdd}
+          onClick={onAdd}
+        />
+      </HStack>
+      <CmsList label={LIST_COPY.listLabel}>
+        {headerRow}
+        {rows.map((row) => (
+          <CmsRow
+            key={row.key}
+            lead={<FaceMark faceNumber={row.faceNumber} />}
+            title={
+              <>
+                {row.title === '' ? LIST_COPY.untitled : row.title}
+                {changedKeys.has(row.key) && (
+                  <>
+                    {' '}
+                    <StatusDot
+                      variant="warning"
+                      label={CMS_UI_MESSAGES.changed}
+                      className="inline-block -translate-y-px bg-(--cms-changed-color) align-baseline"
+                    />
+                  </>
+                )}
+              </>
+            }
+            description={toMilestonePeriodText(row, 'it', LIST_COPY.ongoing)}
+            meta={
+              <Text type="supporting" size="xsm" color="secondary">
+                {LIST_COPY.faceBadge(String(row.faceNumber))}
+              </Text>
+            }
+            isSelected={row.key === selectedKey}
+            onClick={() => {
+              onSelect(row.key)
+            }}
+          />
+        ))}
+      </CmsList>
+      {rows.length === 0 && <Text type="body">{LIST_COPY.empty}</Text>}
+      {!canAdd && <Text type="supporting">{LIST_COPY.limitReached}</Text>}
+      <Text type="supporting" role="status" className="empty:absolute">
         {announcement}
       </Text>
-      {rows.length === 0 && <Text type="body">{LIST_COPY.empty}</Text>}
-      <List hasDividers aria-label={LIST_COPY.listLabel}>
-        {rows.map((row, rowIndex) => {
-          const name = row.title === '' ? LIST_COPY.untitled : row.title
-          return (
-            <ListItem
-              key={row.key}
-              isSelected={row.key === selectedKey}
-              label={name}
-              startContent={
-                <Text type="code">
-                  {LIST_COPY.faceBadge(String(row.faceNumber))}
-                </Text>
-              }
-              description={toMilestonePeriodText(row, 'it', LIST_COPY.ongoing)}
-              endContent={
-                <HStack gap={2}>
-                  <Button
-                    size="sm"
-                    label={LIST_COPY.edit(name)}
-                    onClick={() => {
-                      onSelect(row.key)
-                    }}
-                  />
-                  <Button
-                    size="sm"
-                    label={LIST_COPY.moveUp(name)}
-                    isDisabled={!canMove || rowIndex === 0}
-                    onClick={() => {
-                      onMove(rowIndex, -1)
-                    }}
-                  />
-                  <Button
-                    size="sm"
-                    label={LIST_COPY.moveDown(name)}
-                    isDisabled={!canMove || rowIndex === rows.length - 1}
-                    onClick={() => {
-                      onMove(rowIndex, 1)
-                    }}
-                  />
-                </HStack>
-              }
-            />
-          )
-        })}
-      </List>
-      <HStack gap={3} align="center">
-        <Button label={LIST_COPY.add} isDisabled={!canAdd} onClick={onAdd} />
-        {!canAdd && <Text type="supporting">{LIST_COPY.limitReached}</Text>}
-      </HStack>
     </VStack>
+  )
+}
+
+function FaceMark({ faceNumber }: { faceNumber: number }) {
+  return (
+    <Center
+      aria-hidden
+      className={`border-border size-10 rounded-md border ${PROJECT_COLOR_CLASSES[FACE_COLORS[faceNumber - 1] ?? 'surface']}`}
+    >
+      <Text type="body" size="xsm" weight="semibold" color="inherit">
+        {String(faceNumber)}
+      </Text>
+    </Center>
   )
 }

@@ -20,6 +20,7 @@ function renderSection() {
     <ProfilePercorsoSection
       content={CONTENT}
       maxStats={6}
+      metricDisplays={{}}
       onContentChange={onContentChange}
     />,
   )

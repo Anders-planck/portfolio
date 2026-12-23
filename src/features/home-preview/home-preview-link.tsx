@@ -32,6 +32,8 @@ interface HomePreviewTarget {
   isDisabled: boolean
   /** The button's words, where a screen's mockup has its own. */
   label?: string
+  /** `sm` inside a panel, as the boards draw it. */
+  size?: 'sm' | 'md'
 }
 
 /**
@@ -46,6 +48,7 @@ export function useHomePreviewLink({
   locale,
   isDisabled,
   label = PREVIEW_COPY.create,
+  size = 'md',
 }: HomePreviewTarget) {
   const createPreviewToken = useMutation(api.content.createPreviewToken)
   const [previewState, setPreviewState] = useState<PreviewState>({
@@ -54,6 +57,7 @@ export function useHomePreviewLink({
 
   const button = (
     <Button
+      size={size}
       label={label}
       isDisabled={isDisabled}
       clickAction={async () => {

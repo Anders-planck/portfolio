@@ -1,9 +1,5 @@
-import { FormLayout } from '@astryxdesign/core/FormLayout'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Section } from '@astryxdesign/core/Section'
+import { Grid } from '@astryxdesign/core/Grid'
 import { Selector } from '@astryxdesign/core/Selector'
-import { VStack } from '@astryxdesign/core/Stack'
-import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
@@ -15,10 +11,15 @@ import {
 } from '../../entities/milestone/milestone-draft'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
+import { FieldHint } from '../../shared/ui/field-hint'
 import { LinesInput } from './lines-input'
 import { MilestonePeriodFields } from './milestone-period-fields'
 
 const EDITOR_COPY = CMS_PERCORSO_MESSAGES.editor
+const INDEX_FIELDS = [
+  ['indexLabel', 'indexLabelHint'],
+  ['percorsoTitle', 'percorsoTitleHint'],
+] as const
 
 /**
  * One career step in one locale (story 29): its period and the face of the
@@ -32,11 +33,14 @@ export function MilestoneEditor({
   initialContent,
   limits,
   onEdit,
+  onTitleChange,
 }: {
   initialFields: MilestoneFields
   initialContent: MilestoneContent
   limits: PercorsoEditorLimits
   onEdit: (edit: MilestoneEdit) => void
+  /** The title as it is typed: the panel is headed with it. */
+  onTitleChange?: (title: string) => void
 }) {
   const [fields, setFields] = useState(initialFields)
   const [content, setContent] = useState(initialContent)
@@ -48,47 +52,61 @@ export function MilestoneEditor({
   const editContent = (edit: Partial<MilestoneContent>) => {
     setContent((current) => ({ ...current, ...edit }))
     onEdit({ content: edit })
+    if (edit.title !== undefined) {
+      onTitleChange?.(edit.title)
+    }
   }
 
   return (
-    <VStack gap={8}>
-      <Section>
-        <FormLayout>
-          <Heading level={3}>{EDITOR_COPY.periodSection}</Heading>
-          <MilestonePeriodFields
-            startedOn={fields.startedOn}
-            endedOn={fields.endedOn}
-            limits={limits}
-            onChange={editFields}
-          />
-          <Selector
-            label={EDITOR_COPY.fields.faceNumber}
-            value={String(fields.faceNumber)}
-            options={FACE_NUMBERS.map((faceNumber) => ({
-              value: String(faceNumber),
-              label: EDITOR_COPY.face(String(faceNumber)),
-            }))}
-            onChange={(option) => {
-              const faceNumber = FACE_NUMBERS.find(
-                (candidate) => String(candidate) === option,
-              )
-              if (faceNumber !== undefined) {
-                editFields({ faceNumber })
-              }
-            }}
-          />
-        </FormLayout>
-      </Section>
+    <>
+      <TextInput
+        label={EDITOR_COPY.fields.title}
+        value={content.title}
+        onChange={(title) => {
+          editContent({ title })
+        }}
+      />
+      <Grid columns={2} gap={3}>
+        <TextInput
+          label={EDITOR_COPY.fields.faceLabel}
+          value={content.faceLabel}
+          onChange={(faceLabel) => {
+            editContent({ faceLabel })
+          }}
+        />
+        <Selector
+          label={EDITOR_COPY.fields.faceNumber}
+          value={String(fields.faceNumber)}
+          options={FACE_NUMBERS.map((faceNumber) => ({
+            value: String(faceNumber),
+            label: EDITOR_COPY.face(String(faceNumber)),
+          }))}
+          onChange={(option) => {
+            const faceNumber = FACE_NUMBERS.find(
+              (candidate) => String(candidate) === option,
+            )
+            if (faceNumber !== undefined) {
+              editFields({ faceNumber })
+            }
+          }}
+        />
+      </Grid>
+      <MilestonePeriodFields
+        startedOn={fields.startedOn}
+        endedOn={fields.endedOn}
+        limits={limits}
+        onChange={editFields}
+      />
       <MilestoneCopyFields
         content={content}
         limits={limits}
         onContentChange={editContent}
       />
-    </VStack>
+    </>
   )
 }
 
-/** The step's words in the locale being edited. */
+/** The step's other words in the locale being edited. */
 function MilestoneCopyFields({
   content,
   limits,
@@ -99,64 +117,58 @@ function MilestoneCopyFields({
   onContentChange: (edit: Partial<MilestoneContent>) => void
 }) {
   return (
-    <Section>
-      <FormLayout>
-        <Heading level={3}>{EDITOR_COPY.copySection}</Heading>
-        <TextInput
-          label={EDITOR_COPY.fields.title}
-          value={content.title}
-          onChange={(title) => {
-            onContentChange({ title })
-          }}
-        />
-        <TextInput
-          label={EDITOR_COPY.fields.faceLabel}
-          value={content.faceLabel}
-          onChange={(faceLabel) => {
-            onContentChange({ faceLabel })
-          }}
-        />
-        <TextInput
-          label={EDITOR_COPY.fields.indexLabel}
-          value={content.indexLabel}
-          onChange={(indexLabel) => {
-            onContentChange({ indexLabel })
-          }}
-        />
-        <TextInput
-          label={EDITOR_COPY.fields.percorsoTitle}
-          value={content.percorsoTitle}
-          onChange={(percorsoTitle) => {
-            onContentChange({ percorsoTitle })
-          }}
-        />
-        <TextArea
-          label={EDITOR_COPY.fields.note}
-          value={content.note}
-          maxLength={limits.noteLength}
-          onChange={(note) => {
-            onContentChange({ note })
-          }}
-        />
-        <LinesInput
-          label={EDITOR_COPY.fields.bullets}
-          lines={content.bullets}
-          maxLines={limits.bullets}
-          maxLength={limits.itemLength}
-          onChange={(bullets) => {
-            onContentChange({ bullets })
-          }}
-        />
-        <LinesInput
-          label={EDITOR_COPY.fields.tags}
-          lines={content.tags}
-          maxLines={limits.tags}
-          maxLength={limits.itemLength}
-          onChange={(tags) => {
-            onContentChange({ tags })
-          }}
-        />
-      </FormLayout>
-    </Section>
+    <>
+      <FieldHint
+        hint={EDITOR_COPY.noteCount(content.note.length, limits.noteLength)}
+      >
+        {() => (
+          <TextInput
+            label={EDITOR_COPY.fields.note}
+            value={content.note}
+            {...(content.note.length > limits.noteLength && {
+              status: { type: 'error' as const },
+            })}
+            onChange={(note) => {
+              onContentChange({ note })
+            }}
+          />
+        )}
+      </FieldHint>
+      <LinesInput
+        label={EDITOR_COPY.fields.bullets}
+        lines={content.bullets}
+        maxLines={limits.bullets}
+        maxLength={limits.itemLength}
+        rows={3}
+        onChange={(bullets) => {
+          onContentChange({ bullets })
+        }}
+      />
+      <LinesInput
+        label={EDITOR_COPY.fields.tags}
+        lines={content.tags}
+        maxLines={limits.tags}
+        maxLength={limits.itemLength}
+        rows={2}
+        onChange={(tags) => {
+          onContentChange({ tags })
+        }}
+      />
+      <Grid columns={2} gap={3}>
+        {INDEX_FIELDS.map(([field, hint]) => (
+          <FieldHint key={field} hint={EDITOR_COPY[hint]}>
+            {() => (
+              <TextInput
+                label={EDITOR_COPY.fields[field]}
+                value={content[field]}
+                onChange={(value) => {
+                  onContentChange({ [field]: value })
+                }}
+              />
+            )}
+          </FieldHint>
+        ))}
+      </Grid>
+    </>
   )
 }

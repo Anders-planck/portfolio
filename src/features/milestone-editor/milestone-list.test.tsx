@@ -25,13 +25,14 @@ const SECOND: MilestoneRow = {
 }
 
 function renderList(props: Partial<Parameters<typeof MilestoneList>[0]> = {}) {
-  const handlers = { onSelect: vi.fn(), onMove: vi.fn(), onAdd: vi.fn() }
+  const handlers = { onSelect: vi.fn(), onAdd: vi.fn() }
   render(
     <MilestoneList
       rows={[FIRST, SECOND]}
+      headerRow={<li>Intestazione</li>}
       selectedKey={null}
+      changedKeys={new Set()}
       canAdd
-      canMove
       announcement=""
       {...handlers}
       {...props}
@@ -41,49 +42,18 @@ function renderList(props: Partial<Parameters<typeof MilestoneList>[0]> = {}) {
 }
 
 describe('MilestoneList', () => {
-  test('each step shows its face and is opened or moved by name', () => {
-    const { onSelect, onMove } = renderList()
+  test('each step shows its face and is opened by its row', () => {
+    const { onSelect } = renderList()
 
     expect(screen.getByText('Faccia 1')).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: 'Modifica A-Cube' }))
+    fireEvent.click(screen.getByRole('button', { name: /A-Cube/ }))
     expect(onSelect).toHaveBeenCalledWith('a-cube')
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Scambia la faccia di Madisoft con la tappa sotto',
-      }),
-    )
-    expect(onMove).toHaveBeenLastCalledWith(0, 1)
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Scambia la faccia di A-Cube con la tappa sopra',
-      }),
-    )
-    expect(onMove).toHaveBeenLastCalledWith(1, -1)
   })
 
-  test('no step moves while the open step is still saving', () => {
-    const { onMove } = renderList({ canMove: false })
+  test('a step whose draft differs from the site says so', () => {
+    renderList({ changedKeys: new Set(['a-cube']) })
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Scambia la faccia di Madisoft con la tappa sotto',
-      }),
-    )
-    expect(onMove).not.toHaveBeenCalled()
-  })
-
-  test('the first step cannot move up nor the last move down', () => {
-    renderList()
-
-    const isDisabled = (name: string) =>
-      screen.getByRole('button', { name }).getAttribute('aria-disabled')
-    expect(isDisabled('Scambia la faccia di Madisoft con la tappa sopra')).toBe(
-      'true',
-    )
-    expect(isDisabled('Scambia la faccia di A-Cube con la tappa sotto')).toBe(
-      'true',
-    )
+    expect(screen.getAllByRole('img', { name: /modificat/i })).toHaveLength(1)
   })
 
   test('adding a step is refused at the limit and says why', () => {

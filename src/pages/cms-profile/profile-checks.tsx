@@ -1,10 +1,14 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 
 import { profileFindingsQueryOptions } from '../../entities/profile/profile-draft'
 import { DraftChecks } from '../../entities/release/draft-checks'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsMark } from '../../shared/ui/cms/cms-mark'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
 const FIELD_LABELS: Readonly<Record<string, string>> = {
@@ -19,25 +23,68 @@ function toProfileFieldLabel(field: string) {
   return FIELD_LABELS[labelKey] ?? field
 }
 
-/** The Profile draft's publish checks, live from the server after each save. */
-export function ProfileChecks() {
+/**
+ * The Profile draft's publish checks, live from the server after each save:
+ * a row that says how many, and the list in the panel.
+ */
+export function ProfileChecksSection({
+  isOpen,
+  onOpen,
+  onClose,
+}: {
+  isOpen: boolean
+  onOpen: () => void
+  onClose: () => void
+}) {
   const findings = useQuery(profileFindingsQueryOptions())
 
   if (findings.isError) {
-    return <Banner status="error" title={PROFILE_COPY.checksFailed} />
+    return <CmsNotice tone="err">{PROFILE_COPY.checksFailed}</CmsNotice>
   }
-  if (findings.isPending) {
-    return (
-      <Text type="body" role="status">
-        {PROFILE_COPY.checksLoading}
-      </Text>
-    )
-  }
+  const blocks =
+    findings.data?.filter(({ severity }) => severity === 'block').length ?? 0
+  const warnings = (findings.data?.length ?? 0) - blocks
   return (
-    <DraftChecks
-      findings={findings.data}
-      passedLabel={PROFILE_COPY.checksPassed}
-      toFieldLabel={toProfileFieldLabel}
-    />
+    <>
+      <CmsList label={PROFILE_COPY.checksSection}>
+        <CmsRow
+          lead={
+            <CmsMark
+              mark={
+                blocks + warnings === 0 ? (
+                  <CmsIcon name="check" size="md" />
+                ) : (
+                  <CmsToneIcon tone={blocks > 0 ? 'block' : 'warn'} />
+                )
+              }
+            />
+          }
+          title={PROFILE_COPY.checksSection}
+          description={
+            findings.data === undefined
+              ? PROFILE_COPY.checksLoading
+              : PROFILE_COPY.checksSummary(warnings, blocks)
+          }
+          isSelected={isOpen}
+          onClick={onOpen}
+        />
+      </CmsList>
+      {isOpen && (
+        <CmsPanel
+          isOpen
+          itemKey="checks"
+          title={PROFILE_COPY.checksSection}
+          onClose={onClose}
+        >
+          {findings.data === undefined ? null : (
+            <DraftChecks
+              findings={findings.data}
+              passedLabel={PROFILE_COPY.checksPassed}
+              toFieldLabel={toProfileFieldLabel}
+            />
+          )}
+        </CmsPanel>
+      )}
+    </>
   )
 }

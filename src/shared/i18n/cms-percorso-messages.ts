@@ -11,9 +11,13 @@ export const CMS_PERCORSO_MESSAGES = {
     fields: {
       percorsoTitle: 'Titolo di Percorso',
       percorsoLead: 'Introduzione di Percorso',
-      openingIndexLabel: 'Nome dell’apertura nell’indice (vuoto: l’occhiello)',
-      closingIndexLabel: 'Nome della chiusura nell’indice (vuoto: l’occhiello)',
+      openingIndexLabel: 'Nome dell’apertura nell’indice',
+      closingIndexLabel: 'Nome della chiusura nell’indice',
     },
+    emptyIndexHint: 'Vuoto: l’occhiello',
+    row: 'Intestazione',
+    rowSummary: 'Titolo, introduzione, numeri in evidenza',
+    panelDescription: 'L’apertura della pagina Percorso',
     stats: {
       title: 'Numeri in evidenza',
       label: 'Etichetta',
@@ -23,13 +27,12 @@ export const CMS_PERCORSO_MESSAGES = {
       moveUp: (label: string) => `Sposta su ${label}`,
       moveDown: (label: string) => `Sposta giù ${label}`,
       empty: 'Nessun numero.',
+      max: (count: number) => `al massimo ${String(count)}`,
       untitled: 'numero senza etichetta',
     },
   },
   milestones: {
-    section: 'Percorso · tappe',
-    description:
-      'Ogni tappa sta su una faccia del blocco. I pulsanti la scambiano con la tappa vicina: sul sito le tappe seguono l’ordine delle facce.',
+    section: 'Percorso',
     loading: 'Caricamento delle tappe…',
     errorTitle: 'Non riesco a leggere le tappe',
     limitsLoading: 'Caricamento dei limiti…',
@@ -48,14 +51,15 @@ export const CMS_PERCORSO_MESSAGES = {
     ongoing: 'oggi',
     listLabel: 'Tappe del percorso, in ordine di faccia',
     faceBadge: (faceNumber: string) => `Faccia ${faceNumber}`,
-    edit: (name: string) => `Modifica ${name}`,
+    panelDescription: (faceNumber: string) =>
+      `Tappa · faccia ${faceNumber} del blocco`,
+    swap: 'Scambia faccia',
+    publish: 'Pubblica la tappa',
     moveUp: (name: string) => `Scambia la faccia di ${name} con la tappa sopra`,
     moveDown: (name: string) =>
       `Scambia la faccia di ${name} con la tappa sotto`,
     moved: (name: string, faceNumber: string, otherName: string) =>
       `${name}: ora sulla faccia ${faceNumber}, scambiata con ${otherName}`,
-    editing: (name: string) => `Tappa · ${name}`,
-    close: 'Chiudi la tappa',
     pair: {
       title:
         'Facce scambiate: pubblica le due tappe insieme, così nessuna faccia resta doppia sul sito.',
@@ -76,12 +80,16 @@ export const CMS_PERCORSO_MESSAGES = {
       faceNumber: 'Faccia del blocco',
       title: 'Ruolo e azienda',
       faceLabel: 'Nome breve sulla faccia',
-      indexLabel: 'Nome nell’indice (vuoto: quello sulla faccia)',
-      percorsoTitle: 'Titolo su Percorso (vuoto: ruolo e azienda)',
+      indexLabel: 'Nome nell’indice',
+      percorsoTitle: 'Titolo su Percorso',
       note: 'Una riga sotto il ruolo',
       bullets: 'Cosa ho fatto, uno per riga',
       tags: 'Tecnologie, una per riga',
     },
+    indexLabelHint: 'Vuoto: quello sulla faccia',
+    percorsoTitleHint: 'Vuoto: ruolo e azienda',
+    noteCount: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri`,
     linesHint: (maxLines: number, maxLength: number) =>
       `Al massimo ${String(maxLines)} righe, ciascuna di ${String(maxLength)} caratteri.`,
     linesOverLimit: (maxLines: number, maxLength: number) =>

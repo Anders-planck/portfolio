@@ -70,9 +70,22 @@ export const CMS_MESSAGES = {
   },
   profile: {
     title: 'Profilo',
-    description:
-      'Chi sei, come ti si contatta e dove trovarti. Le stesse informazioni alimentano Home, Percorso e CV.',
+    description: 'Alimenta Home, Percorso e CV',
     loading: 'Caricamento della bozza…',
+    whoSection: 'Chi sei',
+    publish: 'Pubblica il profilo',
+    heroSummary: (title: string, isAvailable: boolean) =>
+      `«${title}» · ${isAvailable ? 'disponibile' : 'non disponibile'}`,
+    heroDescription: 'La prima cosa che si legge',
+    heroPreview: 'Così appare',
+    contactDescription: 'In fondo alla home e nel CV',
+    skillsDescription: 'Come nel CV',
+    skillsSummary: 'Frontend, backend, infra',
+    noContacts: 'Nessun contatto',
+    noCv: 'Nessun CV',
+    noPdfLead: 'Nessun PDF in Media.',
+    noPdfLink: 'Caricalo lì',
+    noPdfRest: ': poi il pulsante «CV · PDF» compare sul sito.',
     errorTitle: 'Non riesco a leggere la bozza',
     heroSection: 'Hero della home',
     contactSection: 'Contatti e link',
@@ -114,6 +127,8 @@ export const CMS_MESSAGES = {
       untitled: 'link senza etichetta',
     },
     checksSection: 'Controlli',
+    checksSummary: (warnings: number, blocks: number) =>
+      `${warnings === 0 ? 'Nessun avviso' : warnings === 1 ? 'Un avviso' : `${String(warnings)} avvisi`}, ${blocks === 0 ? 'nessun blocco' : blocks === 1 ? 'un blocco' : `${String(blocks)} blocchi`}`,
     checksPassed: 'Nessun problema: il profilo si può pubblicare.',
     checksLoading: 'Controllo la bozza…',
     checksFailed: 'Non riesco a controllare la bozza: ricarica la pagina.',

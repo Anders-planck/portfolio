@@ -24,8 +24,36 @@ async function openProfile(page: Page) {
   ).toBeVisible()
 }
 
+/** A step's row in the list, by its role and company. */
+function findRow(page: Page, title: string) {
+  return page
+    .getByRole('list', { name: 'Tappe del percorso' })
+    .getByRole('button', { name: new RegExp(title) })
+}
+
+/** The open step's panel, headed by the role without the company. */
 function findStep(page: Page, title: string) {
-  return page.getByRole('region', { name: `Tappa · ${title}` })
+  return page.getByRole('complementary', {
+    name: title.replace(/ · .*$/, ''),
+  })
+}
+
+async function openStep(page: Page, title: string) {
+  await findRow(page, title).click()
+  return findStep(page, title)
+}
+
+async function openHeader(page: Page) {
+  await page.getByRole('button', { name: /Intestazione/ }).click()
+}
+
+/** Takes a move of the open step from "Scambia faccia", by keyboard only. */
+async function swapByKeyboard(page: Page, move: string) {
+  await page.getByRole('button', { name: 'Scambia faccia' }).focus()
+  await page.keyboard.press('Enter')
+  const item = page.getByRole('menuitem', { name: move })
+  await expect(item).toBeFocused()
+  await page.keyboard.press('Enter')
 }
 
 async function expectSaved(scope: Page | ReturnType<Page['locator']>) {
@@ -34,8 +62,11 @@ async function expectSaved(scope: Page | ReturnType<Page['locator']>) {
   ).toBeVisible()
 }
 
-async function publish(scope: Page | ReturnType<Page['locator']>) {
-  await scope.getByRole('button', { name: 'Pubblica' }).click()
+async function publish(
+  scope: Page | ReturnType<Page['locator']>,
+  button: string,
+) {
+  await scope.getByRole('button', { name: button, exact: true }).click()
   await expect(
     scope.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
@@ -43,11 +74,10 @@ async function publish(scope: Page | ReturnType<Page['locator']>) {
 
 async function publishStepNote(page: Page, note: string) {
   await openProfile(page)
-  await page.getByRole('button', { name: `Modifica ${A_CUBE}` }).click()
-  const step = findStep(page, A_CUBE)
+  const step = await openStep(page, A_CUBE)
   await step.getByLabel('Una riga sotto il ruolo').fill(note)
-  await expectSaved(step)
-  await publish(step)
+  await expectSaved(page)
+  await publish(step, 'Pubblica la tappa')
 }
 
 async function readPercorsoHtml(page: Page) {
@@ -63,10 +93,15 @@ test('Profilo lists the steps in face order, with no axe violations', async ({
   const steps = ownerPage
     .getByRole('list', { name: 'Tappe del percorso' })
     .getByRole('listitem')
+    .filter({ hasText: 'Faccia' })
   await expect(steps).toHaveCount(4)
   await expect(steps.first()).toContainText(MADISOFT)
   await expect(steps.first()).toContainText('Faccia 1')
 
+  expect(
+    (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
+  ).toEqual([])
+  await openStep(ownerPage, MADISOFT)
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
@@ -77,12 +112,11 @@ test('a step swaps faces with its neighbour with the keyboard, and the pair is p
 }) => {
   await openProfile(ownerPage)
 
-  await ownerPage
-    .getByRole('button', {
-      name: `Scambia la faccia di ${MADISOFT} con la tappa sotto`,
-    })
-    .focus()
-  await ownerPage.keyboard.press('Enter')
+  await openStep(ownerPage, MADISOFT)
+  await swapByKeyboard(
+    ownerPage,
+    `Scambia la faccia di ${MADISOFT} con la tappa sotto`,
+  )
   await expect(
     ownerPage.getByText(
       `${MADISOFT}: ora sulla faccia 2, scambiata con ${A_CUBE}`,
@@ -96,12 +130,11 @@ test('a step swaps faces with its neighbour with the keyboard, and the pair is p
   ).toBeVisible()
 
   // Swap back, and publish the pair again: Percorso is as it was.
-  await ownerPage
-    .getByRole('button', {
-      name: `Scambia la faccia di ${MADISOFT} con la tappa sopra`,
-    })
-    .focus()
-  await ownerPage.keyboard.press('Enter')
+  await openStep(ownerPage, MADISOFT)
+  await swapByKeyboard(
+    ownerPage,
+    `Scambia la faccia di ${MADISOFT} con la tappa sopra`,
+  )
   await expect(
     ownerPage.getByText(
       `${MADISOFT}: ora sulla faccia 1, scambiata con ${A_CUBE}`,
@@ -120,14 +153,13 @@ test('a step edit stays off Percorso until it is published, then shows there', a
 }) => {
   const note = `Una nota ${createUniqueWord()}.`
   await openProfile(ownerPage)
-  await ownerPage.getByRole('button', { name: `Modifica ${A_CUBE}` }).click()
-  const step = findStep(ownerPage, A_CUBE)
+  const step = await openStep(ownerPage, A_CUBE)
   await step.getByLabel('Una riga sotto il ruolo').fill(note)
-  await expectSaved(step)
+  await expectSaved(ownerPage)
 
   expect(await readPercorsoHtml(ownerPage)).not.toContain(note)
 
-  await publish(step)
+  await publish(step, 'Pubblica la tappa')
   expect(await readPercorsoHtml(ownerPage)).toContain(note)
 
   // Put Percorso back as it was.
@@ -140,9 +172,10 @@ test('the header of Percorso is edited in the Profile and published from there',
 }) => {
   const title = `Da Ferrara ${createUniqueWord()}.`
   await openProfile(ownerPage)
+  await openHeader(ownerPage)
   await ownerPage.getByLabel('Titolo di Percorso').fill(title)
   await expectSaved(ownerPage)
-  await publish(ownerPage)
+  await publish(ownerPage, 'Pubblica il profilo')
 
   await ownerPage.goto('/percorso')
   await expect(
@@ -151,29 +184,29 @@ test('the header of Percorso is edited in the Profile and published from there',
 
   // Put Percorso back as it was.
   await openProfile(ownerPage)
+  await openHeader(ownerPage)
   await ownerPage.getByLabel('Titolo di Percorso').fill(PERCORSO_TITLE)
   await expectSaved(ownerPage)
-  await publish(ownerPage)
+  await publish(ownerPage, 'Pubblica il profilo')
 })
 
 test('a figure typed into a bullet instead of a metric is refused at publish', async ({
   ownerPage,
 }) => {
   await openProfile(ownerPage)
-  await ownerPage.getByRole('button', { name: `Modifica ${A_CUBE}` }).click()
-  const step = findStep(ownerPage, A_CUBE)
+  const step = await openStep(ownerPage, A_CUBE)
   const bullets = step.getByLabel('Cosa ho fatto, uno per riga')
   const original = await bullets.inputValue()
   try {
     await bullets.fill(`${original}\nHo scritto 500 righe a mano`)
-    await expectSaved(step)
-    await step.getByRole('button', { name: 'Pubblica' }).click()
+    await expectSaved(ownerPage)
+    await step.getByRole('button', { name: 'Pubblica la tappa' }).click()
     await expect(
       step.getByText('Pubblicazione bloccata dai controlli'),
     ).toBeVisible()
   } finally {
     // Put the draft back as it was, whatever the outcome.
     await bullets.fill(original)
-    await expectSaved(step)
+    await expectSaved(ownerPage)
   }
 })

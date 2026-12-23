@@ -7,15 +7,18 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import {
   milestoneListQueryOptions,
   type MilestoneRow,
   type PercorsoEditorLimits,
+  percorsoEditorLimitsQueryOptions,
 } from '../../entities/percorso/percorso-query-options'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsMilestonesSection } from './cms-milestones-section'
+import { useReportedSave } from './use-reported-save'
 
 const mutations = vi.hoisted(() => ({
   saveDraft: vi.fn(),
@@ -73,20 +76,44 @@ const SECOND: MilestoneRow = {
   revision: 5,
 }
 
+/** The section as the page holds it: which step is open, and its saving. */
+function Section() {
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const { report } = useReportedSave()
+  return (
+    <CmsMilestonesSection
+      headerRow={null}
+      openKey={openKey}
+      onOpenChange={setOpenKey}
+      changedKeys={new Set()}
+      isStepSaved
+      report={report}
+    />
+  )
+}
+
 function renderSection(rows: MilestoneRow[]) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   queryClient.setQueryData(milestoneListQueryOptions().queryKey, rows)
+  queryClient.setQueryData(percorsoEditorLimitsQueryOptions().queryKey, LIMITS)
   render(
     <QueryClientProvider client={queryClient}>
-      <CmsMilestonesSection limits={LIMITS} />
+      <Section />
     </QueryClientProvider>,
   )
 }
 
-const MOVE_DOWN_MADISOFT = {
-  name: 'Scambia la faccia di Madisoft con la tappa sotto',
+/** Opens Madisoft and takes its move down from the panel's "Scambia faccia". */
+function moveMadisoftDown() {
+  fireEvent.click(screen.getByRole('button', { name: /Madisoft/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Scambia faccia' }))
+  fireEvent.click(
+    screen.getByRole('menuitem', {
+      name: 'Scambia la faccia di Madisoft con la tappa sotto',
+    }),
+  )
 }
 
 test('a move swaps the faces in one server call at the revisions the owner saw', async () => {
@@ -97,7 +124,7 @@ test('a move swaps the faces in one server call at the revisions the owner saw',
   })
   renderSection([FIRST, SECOND])
 
-  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+  moveMadisoftDown()
 
   expect(
     await screen.findByText(
@@ -121,7 +148,7 @@ test('after a swap the two steps are published together in one release', async (
   mutations.publish.mockResolvedValue({ kind: 'published' })
   renderSection([FIRST, SECOND])
 
-  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+  moveMadisoftDown()
   fireEvent.click(
     await screen.findByRole('button', { name: 'Pubblica le due tappe' }),
   )
@@ -142,7 +169,7 @@ test('a stale swap changes nothing and says to try again', async () => {
   mutations.swapFaces.mockResolvedValue({ kind: 'stale' })
   renderSection([FIRST, SECOND])
 
-  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+  moveMadisoftDown()
 
   expect(
     await screen.findByText(
@@ -158,7 +185,7 @@ test('a swap that cannot reach the server says so', async () => {
   mutations.swapFaces.mockRejectedValue(new Error('offline'))
   renderSection([FIRST, SECOND])
 
-  fireEvent.click(screen.getByRole('button', MOVE_DOWN_MADISOFT))
+  moveMadisoftDown()
 
   expect(
     await screen.findByText('Non riesco a scambiare le facce: riprova.'),

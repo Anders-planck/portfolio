@@ -56,6 +56,39 @@ function renderPage(seed: (queryClient: QueryClient) => void) {
   )
 }
 
+function openRow(title: string) {
+  fireEvent.click(screen.getByText(title))
+}
+
+test('typing in the panel keeps the focus and is saved to the Profile', async () => {
+  saveDraft.mockResolvedValue({ savedAt: Date.now() })
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+  })
+
+  openRow('Hero della home')
+  const field = screen.getByLabelText<HTMLInputElement>('Titolo · riga 1')
+  field.focus()
+  fireEvent.change(field, { target: { value: 'Senior' } })
+
+  expect(document.activeElement).toBe(field)
+  expect(screen.getByText('«Senior Engineer.» · disponibile')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+  cleanup()
+  await vi.waitFor(() => {
+    expect(saveDraft).toHaveBeenCalledWith({
+      edit: {
+        collection: 'profile',
+        key: 'main',
+        localeEdit: { locale: 'it', content: { titleLine1: 'Senior' } },
+      },
+    })
+  })
+})
+
 test('the Profile opens on the saved draft, with when it was saved', () => {
   renderPage((queryClient) => {
     queryClient.setQueryData(
@@ -67,6 +100,7 @@ test('the Profile opens on the saved draft, with when it was saved', () => {
   expect(
     screen.getByRole('heading', { level: 1, name: 'Profilo' }),
   ).toBeDefined()
+  openRow('Contatti e link')
   expect(
     screen.getByLabelText<HTMLInputElement>('Testo del pulsante di contatto')
       .value,
@@ -82,11 +116,13 @@ test('an unsaved edit holds back publish and the locale switch', () => {
     )
   })
 
+  openRow('Hero della home')
   fireEvent.change(screen.getByLabelText('Sottotitolo'), {
     target: { value: 'Nuovo' },
   })
 
-  expect(screen.getByText('Modifiche da salvare…')).toBeDefined()
+  // In the header and in the panel.
+  expect(screen.getAllByText('Modifiche da salvare…')).not.toHaveLength(0)
   expect(
     screen.getByRole('radio', { name: 'EN' }).hasAttribute('disabled') ||
       screen
@@ -103,5 +139,5 @@ test('an unsaved edit holds back publish and the locale switch', () => {
 test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByText('Caricamento della bozza…')).toBeDefined()
+  expect(screen.getAllByText('Caricamento del CMS…')).not.toHaveLength(0)
 })

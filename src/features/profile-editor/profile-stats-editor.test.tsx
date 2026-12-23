@@ -15,20 +15,31 @@ function renderStats(stats = [DOWNLOADS, DEGREES], maxStats = 4) {
     <ProfileStatsEditor
       stats={stats}
       maxStats={maxStats}
+      metricDisplays={{ 'sdk-downloads': '9.987' }}
       onChange={onChange}
     />,
   )
   return onChange
 }
 
+/** A stat's fields and moves are under the list, for the row chosen. */
+function openStat(label: string) {
+  fireEvent.click(screen.getByText(label))
+}
+
+test('a row reads what its metric reads today', () => {
+  renderStats()
+
+  expect(screen.getByText('9.987')).toBeDefined()
+})
+
 test('editing a value hands back the list with that stat changed', () => {
   const onChange = renderStats()
 
-  const [firstValue] = screen.getAllByLabelText(/^Valore/)
-  if (firstValue === undefined) {
-    throw new Error('no value input')
-  }
-  fireEvent.change(firstValue, { target: { value: '{{m:sdk-commits}}' } })
+  openStat('Download')
+  fireEvent.change(screen.getByLabelText(/^Valore/), {
+    target: { value: '{{m:sdk-commits}}' },
+  })
 
   expect(onChange).toHaveBeenCalledWith([
     { ...DOWNLOADS, value: '{{m:sdk-commits}}' },
@@ -39,12 +50,16 @@ test('editing a value hands back the list with that stat changed', () => {
 test('stats move by button and the ends cannot move past themselves', () => {
   const onChange = renderStats()
 
+  openStat('Download')
   fireEvent.click(screen.getByRole('button', { name: 'Sposta giù Download' }))
   expect(onChange).toHaveBeenLastCalledWith([DEGREES, DOWNLOADS])
+  // The list given to the editor has not moved: open the first stat again.
+  openStat('Download')
 
   const isDisabled = (name: string) =>
     screen.getByRole('button', { name }).getAttribute('aria-disabled')
   expect(isDisabled('Sposta su Download')).toBe('true')
+  openStat('Lauree')
   expect(isDisabled('Sposta giù Lauree')).toBe('true')
 })
 
