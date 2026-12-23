@@ -79,13 +79,15 @@ function FaceSample({ face, year }: { face: PreviewFace; year: number }) {
             weight="semibold"
             color="inherit"
             // The drawn face's own lettering, as in the preview.
-            className="-mb-px"
             style={{ fontSize: 22, lineHeight: 1.15 }}
           >
             {face.label}
           </Text>
-          <Text type="body" size="xsm" color="inherit" className="leading-5">
-            {face.project?.title ?? ''}
+          {/* A small line in the body's line box, as the boards set it. */}
+          <Text type="body" color="inherit" display="block">
+            <Text type="body" size="xsm" color="inherit">
+              {face.project?.title ?? ''}
+            </Text>
           </Text>
         </VStack>
       </VStack>

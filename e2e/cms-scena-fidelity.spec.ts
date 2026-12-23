@@ -1,5 +1,5 @@
 /* eslint-disable id-length -- The boards' own state is `i`. */
-import type { Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
 // eslint-disable-next-line boundaries/dependencies -- The sliders' limits are the server's own.
@@ -18,13 +18,14 @@ import {
   toSliderShare,
   toSliderStrip,
   writeSliderShares,
+  writeTouchFields,
 } from './sito-boards'
 import { waitForStillness } from './stillness.fixture'
-import {
-  expectPartToOverlay,
-  expectToOverlayCmsBoard,
-  openForBoard,
-} from './visual/cms-board'
+import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
+import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
+import { expectFramesToOverlay } from './visual/page-fidelity'
+import { PHONE } from './visual/phone-board'
+import type { MaskedArea } from './visual/pixel-diff'
 
 /** Scena 3D against Scena, ScenaMovimento and their phone boards. */
 
@@ -48,6 +49,16 @@ async function writeChapterName(mockup: Page) {
     })
 }
 
+/** The strips of the live sliders, left out of the pictures. */
+function toSliderMasks(
+  boxes: Awaited<ReturnType<typeof readSliderBoxes>> = [],
+) {
+  return boxes.map((box) => {
+    const { x, y, width, height } = toSliderStrip(box)
+    return { left: x, top: y, width, height }
+  })
+}
+
 /** Discipline's sliders as the draft has them, in the order of the panel. */
 function toDisciplineShares() {
   const motion = BOARD_SCENE_DRAFT.fields.chapterMotion[1]
@@ -63,13 +74,8 @@ function toDisciplineShares() {
  * Chromium paints a native range on whole pixels, the theme's slider sits
  * where its share of the width falls, at a fraction: the strips are left out
  * of the pictures, and each slider is measured instead, against the board and
- * against its own value. A piece takes no mask: there both sides hide them.
+ * against its own value.
  */
-const HIDDEN_SLIDERS = {
-  live: '.astryx-slider-control { visibility: hidden }',
-  drawn: 'aside input[type=range] { visibility: hidden }',
-}
-
 async function readLiveSliders(page: Page) {
   // A sheet still sliding in reads as something else.
   await waitForStillness(page)
@@ -149,10 +155,7 @@ for (const [label, row, state] of [
           drawn = await readDrawnSliders(mockup)
         }
       },
-      masks: (live?.boxes ?? []).map((box) => {
-        const { x, y, width, height } = toSliderStrip(box)
-        return { left: x, top: y, width, height }
-      }),
+      masks: toSliderMasks(live?.boxes),
     })
     if (live !== undefined) {
       expectDisciplineSliders(live, drawn)
@@ -184,6 +187,45 @@ test('TScena', async ({ ownerPage, browser }) => {
   })
 })
 
+/**
+ * A phone sheet as the screen shows it, veil and page included: the board's
+ * footer sticks to the window as ours does, so nothing of the board is sized
+ * by hand. `expectToOverlayCmsBoard` pictures the whole page instead, and
+ * this page goes on under the sheet.
+ */
+async function expectSheetScreenToOverlay(
+  { page, browser }: { page: Page; browser: Browser },
+  board: string,
+  prepare: (mockup: Page) => Promise<void>,
+  masks: MaskedArea[],
+) {
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+  })
+  const liveShot = await page.screenshot()
+  const viewport = page.viewportSize()
+  const context = await browser.newContext({
+    ...PHONE,
+    ...PHONE.contextOptions,
+    ...(viewport && { viewport }),
+  })
+  const shootMockup = async () => {
+    const mockup = await context.newPage()
+    await openMockupFrame(mockup, `cms/${board}`, 0, {})
+    await prepare(mockup)
+    return mockup.screenshot()
+  }
+  await expectFramesToOverlay({
+    context,
+    label: board,
+    liveShot,
+    mockupShot: await shootMockup(),
+    shootMockup,
+    masks,
+  })
+}
+
 for (const [board, row] of [
   ['TScenaD', 'Backend'],
   ['TScenaMovimento', 'Movimento per capitolo'],
@@ -191,42 +233,27 @@ for (const [board, row] of [
   test(board, async ({ ownerPage, browser }) => {
     await openBoard(ownerPage, board)
     await openRow(ownerPage, row)
-    const hasSliders = board === 'TScenaMovimento'
-    const live = hasSliders ? await readLiveSliders(ownerPage) : undefined
-    let drawnSliders: Awaited<ReturnType<typeof readDrawnSliders>> = []
+    await waitForStillness(ownerPage)
+    const live =
+      board === 'TScenaMovimento' ? await readLiveSliders(ownerPage) : undefined
+    let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
 
-    // The sheet alone: the page under it scrolls past the board's screen.
-    await expectPartToOverlay({
-      page: ownerPage,
-      browser,
+    await expectSheetScreenToOverlay(
+      { page: ownerPage, browser },
       board,
-      label: board,
-      live: ownerPage.getByRole('dialog'),
-      drawn: (mockup) => mockup.locator('.sheet .dr'),
-      prepare: async (mockup) => {
+      async (mockup) => {
         await writeChapterName(mockup)
         await relayoutSelects(mockup)
-        if (hasSliders) {
+        await writeTouchFields(mockup)
+        if (live !== undefined) {
           await writeSliderShares(mockup, toDisciplineShares())
-          drawnSliders = await readDrawnSliders(mockup)
+          drawn = await readDrawnSliders(mockup)
         }
       },
-      // The boards' phone fields are 40px; ours are 44px under a finger. The
-      // piece is pinned before they grow: TScenaD's sheet takes its content's height
-      // again; TScenaMovimento's fills the screen, so its middle scrolls, as
-      // the page's does.
-      style: {
-        live: hasSliders ? HIDDEN_SLIDERS.live : '',
-        drawn:
-          '.ph input.in, .ph select.in { min-height: 44px }' +
-          (hasSliders
-            ? '.sheet .dr > .db { flex: 1 1 0; min-height: 0; overflow: hidden }' +
-              HIDDEN_SLIDERS.drawn
-            : '.sheet .dr { height: auto !important }'),
-      },
-    })
+      toSliderMasks(live?.boxes),
+    )
     if (live !== undefined) {
-      expectDisciplineSliders(live, drawnSliders)
+      expectDisciplineSliders(live, drawn)
     }
   })
 }
