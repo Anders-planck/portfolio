@@ -57,7 +57,7 @@ function PanelSheet(props: CmsPanelProps) {
       width="100%"
       maxHeight="calc(100dvh - var(--spacing-12) - var(--spacing-2))"
       position={{ bottom: 0, start: 0, end: 0 }}
-      className={`m-0 max-w-full rounded-b-none starting:translate-y-6 ${ENTRANCE}`}
+      className={`m-0 max-w-full rounded-b-none shadow-(--cms-sheet-shadow) starting:translate-y-6 ${ENTRANCE}`}
     >
       <PanelBody {...props} />
     </Dialog>
