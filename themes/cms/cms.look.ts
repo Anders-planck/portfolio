@@ -40,6 +40,7 @@ export const LOOK_TOKENS = {
   '--color-text-info': '#00316f',
   '--color-track': '#d4d4d4',
   '--focus-outline-color': '#0171e3',
+  '--focus-outline-offset': '2px',
   '--radius-inner': '8px',
   '--radius-element': '10px',
   '--radius-container': '12px',
@@ -100,6 +101,12 @@ const SEGMENT = {
   fontWeight: '500',
 };
 
+/** The boards' `:focus-visible`, drawn round the whole field. */
+export const RING = {
+  outline: '2px solid var(--focus-outline-color)',
+  outlineOffset: '2px',
+};
+
 const FIELD = {
   base: {
     minHeight: '40px',
@@ -108,6 +115,10 @@ const FIELD = {
     backgroundColor: 'var(--color-background-surface)',
     // The boards leave placeholders to the browser: its grey, 4.6:1 on white.
     ':where(*) ::placeholder': {color: '#757575'},
+    // In place of Core's inner grey line. Not for the buttons inside a field,
+    // which have their own ring.
+    ':has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible)':
+      {...RING, boxShadow: 'none'},
   },
 };
 
@@ -164,7 +175,9 @@ export const LOOK_COMPONENTS = {
   'date-time-input-date-segment': FIELD,
   'date-time-input-time-segment': FIELD,
   'multi-selector': FIELD,
-  'file-input': {base: {minHeight: '40px'}},
+  'file-input': {
+    base: {minHeight: '40px', ':where(*) button:focus-visible': RING},
+  },
   'text-area': {
     base: {...FIELD.base, paddingInlineStart: '0px', paddingInlineEnd: '0px'},
   },
@@ -293,14 +306,18 @@ export const LOOK_COMPONENTS = {
  */
 const TOUCH_DATE = {
   base: {
-    ':where(*) button': {
+    // Direct children: the field's own calendar stays as it is.
+    ':where(*) > button': {
       position: 'relative',
       zIndex: '1',
       minWidth: '44px',
       minHeight: '44px',
-      margin: '-14px',
+      // Most of it to the left: a tap at the start of the text reaches the text.
+      margin: '-14px -8px -14px -20px',
     },
-    ':where(*) input': {minHeight: '44px', marginBlock: '-12px'},
+    ':where(*) > span > input': {minHeight: '44px', marginBlock: '-12px'},
+    // A touch screen's own date field draws its placeholder as text.
+    ':where(*) > span > span[aria-hidden]': {color: '#757575'},
   },
 };
 
@@ -314,13 +331,45 @@ const TOUCH_SWITCH = {
   },
 };
 
+/** A checkbox or radio row is 44px, as the boards' phone rows are drawn. */
+const TOUCH_CHECK = {
+  base: {
+    minHeight: '44px',
+    ':where(*) input': {width: '44px', height: '44px'},
+  },
+};
+
+const TOUCH_RADIOS = {
+  base: {
+    ':where(*) .astryx-radio-list-item': {minHeight: '44px'},
+    ':where(*) input': {width: '44px', height: '44px'},
+  },
+};
+
 const TOUCH = {
   tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
   components: {
     'date-input': TOUCH_DATE,
     'date-time-input-date-segment': TOUCH_DATE,
+    'date-time-input-time-segment': TOUCH_DATE,
     'switch-field': TOUCH_SWITCH,
+    'checkbox-input': TOUCH_CHECK,
+    'radio-list': TOUCH_RADIOS,
   },
+};
+
+/**
+ * Astryx restores its own scale on phones (width under lg, coarse pointer):
+ * the boards keep theirs, so their type is said again for them. Fields still
+ * show 16px on iPhone, by Core's own `@supports (-webkit-touch-callout: none)`
+ * rule, so Safari does not zoom on focus; the Chromium runs cannot see it.
+ */
+const PHONE_TYPE = {
+  tokens: Object.fromEntries(
+    Object.entries(LOOK_TOKENS).filter(([name]) =>
+      /^--(font-size|font-family-code|text-)/.test(name),
+    ),
+  ),
 };
 
 /** At and under 820px, and under a finger, every control is 44px. */
@@ -329,5 +378,9 @@ export const LOOK_ADAPTATIONS = {
   rules: [
     {when: {width: {below: 'md' as const}}, value: TOUCH},
     {when: {pointer: 'coarse' as const}, value: TOUCH},
+    {
+      when: {pointer: 'coarse' as const, width: {below: 'lg' as const}},
+      value: PHONE_TYPE,
+    },
   ],
 };

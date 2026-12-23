@@ -219,6 +219,7 @@ export const cmsTheme = {
     "--size-element-md": "36px",
     "--color-track": "#d4d4d4",
     "--focus-outline-color": "#0171e3",
+    "--focus-outline-offset": "2px",
     "--size-element-sm": "30px",
     "--size-element-lg": "44px",
     "--cms-faint-color": "#6a6a6a",
@@ -361,7 +362,11 @@ export const cmsTheme = {
         "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
       },
       "base": {
-        "minHeight": "40px"
+        "minHeight": "40px",
+        ":where(*) button:focus-visible": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px"
+        }
       }
     },
     "citation": {
@@ -614,6 +619,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -628,6 +638,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -642,6 +657,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -656,6 +676,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -670,6 +695,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -699,7 +729,15 @@ export const cmsTheme = {
         "lineHeight": "normal",
         "paddingInlineStart": "16px",
         "paddingInlineEnd": "1px",
-        "height": "max(40px, var(--size-element-md))"
+        "height": "max(40px, var(--size-element-md))",
+        ":has([role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
+        },
+        ":has([aria-invalid=\"true\"])": {
+          "paddingInlineEnd": "12px"
+        }
       }
     },
     "multi-selector": {
@@ -712,6 +750,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -733,6 +776,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -744,6 +792,11 @@ export const cmsTheme = {
         "backgroundColor": "var(--color-background-surface)",
         ":where(*) ::placeholder": {
           "color": "#757575"
+        },
+        ":has(input:focus-visible, textarea:focus-visible, [role=\"combobox\"]:focus-visible)": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "2px",
+          "boxShadow": "none"
         }
       }
     },
@@ -1093,36 +1146,80 @@ export const cmsTheme = {
           "components": {
             "date-input": {
               "base": {
-                ":where(*) button": {
+                ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px"
+                  "margin": "-14px -8px -14px -20px"
                 },
-                ":where(*) input": {
+                ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
+                },
+                ":where(*) > span > span[aria-hidden]": {
+                  "color": "#757575"
                 }
               }
             },
             "date-time-input-date-segment": {
               "base": {
-                ":where(*) button": {
+                ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px"
+                  "margin": "-14px -8px -14px -20px"
                 },
-                ":where(*) input": {
+                ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
+                },
+                ":where(*) > span > span[aria-hidden]": {
+                  "color": "#757575"
+                }
+              }
+            },
+            "date-time-input-time-segment": {
+              "base": {
+                ":where(*) > button": {
+                  "position": "relative",
+                  "zIndex": "1",
+                  "minWidth": "44px",
+                  "minHeight": "44px",
+                  "margin": "-14px -8px -14px -20px"
+                },
+                ":where(*) > span > input": {
+                  "minHeight": "44px",
+                  "marginBlock": "-12px"
+                },
+                ":where(*) > span > span[aria-hidden]": {
+                  "color": "#757575"
                 }
               }
             },
             "switch-field": {
               "base": {
+                ":where(*) input": {
+                  "width": "44px",
+                  "height": "44px"
+                }
+              }
+            },
+            "checkbox-input": {
+              "base": {
+                "minHeight": "44px",
+                ":where(*) input": {
+                  "width": "44px",
+                  "height": "44px"
+                }
+              }
+            },
+            "radio-list": {
+              "base": {
+                ":where(*) .astryx-radio-list-item": {
+                  "minHeight": "44px"
+                },
                 ":where(*) input": {
                   "width": "44px",
                   "height": "44px"
@@ -1144,31 +1241,55 @@ export const cmsTheme = {
           "components": {
             "date-input": {
               "base": {
-                ":where(*) button": {
+                ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px"
+                  "margin": "-14px -8px -14px -20px"
                 },
-                ":where(*) input": {
+                ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
+                },
+                ":where(*) > span > span[aria-hidden]": {
+                  "color": "#757575"
                 }
               }
             },
             "date-time-input-date-segment": {
               "base": {
-                ":where(*) button": {
+                ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px"
+                  "margin": "-14px -8px -14px -20px"
                 },
-                ":where(*) input": {
+                ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
+                },
+                ":where(*) > span > span[aria-hidden]": {
+                  "color": "#757575"
+                }
+              }
+            },
+            "date-time-input-time-segment": {
+              "base": {
+                ":where(*) > button": {
+                  "position": "relative",
+                  "zIndex": "1",
+                  "minWidth": "44px",
+                  "minHeight": "44px",
+                  "margin": "-14px -8px -14px -20px"
+                },
+                ":where(*) > span > input": {
+                  "minHeight": "44px",
+                  "marginBlock": "-12px"
+                },
+                ":where(*) > span > span[aria-hidden]": {
+                  "color": "#757575"
                 }
               }
             },
@@ -1179,7 +1300,55 @@ export const cmsTheme = {
                   "height": "44px"
                 }
               }
+            },
+            "checkbox-input": {
+              "base": {
+                "minHeight": "44px",
+                ":where(*) input": {
+                  "width": "44px",
+                  "height": "44px"
+                }
+              }
+            },
+            "radio-list": {
+              "base": {
+                ":where(*) .astryx-radio-list-item": {
+                  "minHeight": "44px"
+                },
+                ":where(*) input": {
+                  "width": "44px",
+                  "height": "44px"
+                }
+              }
             }
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse",
+          "width": {
+            "below": "lg"
+          }
+        },
+        "value": {
+          "tokens": {
+            "--font-size-xs": "12px",
+            "--font-size-sm": "13px",
+            "--font-size-base": "14px",
+            "--font-size-lg": "16px",
+            "--text-body-size": "14px",
+            "--text-label-size": "14px",
+            "--text-supporting-size": "12.5px",
+            "--text-body-leading": "1.4",
+            "--text-label-leading": "1.4",
+            "--text-code-leading": "1.4",
+            "--text-supporting-leading": "1.4",
+            "--text-large-leading": "1.4",
+            "--text-code-size": "12.5px",
+            "--font-family-code": "ui-monospace, \"SF Mono\", Menlo, monospace",
+            "--text-display-3-size": "34px",
+            "--text-display-3-leading": "1.2"
           }
         }
       }

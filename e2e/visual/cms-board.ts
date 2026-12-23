@@ -41,13 +41,35 @@ function toBoardViewport(board: string) {
   return { width: size.w, height: size.h }
 }
 
+/**
+ * What a phone context has (`hasTouch`, `isMobile`), on a page already open:
+ * the theme has rules for `(pointer: coarse)`, and a narrow window with a
+ * mouse does not show them. Chromium only, as the comparisons are.
+ */
+async function toPhone(
+  page: Page,
+  viewport: { width: number; height: number },
+) {
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    ...viewport,
+    deviceScaleFactor: 1,
+    mobile: true,
+  })
+}
+
 /** Opens `path` in a window like the board's (phones: touch, no motion). */
 export async function openForBoard(
   page: Page,
   board: string,
   path: string,
 ): Promise<void> {
-  await page.setViewportSize(toBoardViewport(board))
+  const viewport = toBoardViewport(board)
+  await page.setViewportSize(viewport)
+  if (isPhoneBoard(board)) {
+    await toPhone(page, viewport)
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(path)
 }

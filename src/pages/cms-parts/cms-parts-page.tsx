@@ -2,11 +2,17 @@ import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { DateInput } from '@astryxdesign/core/DateInput'
+import { DateTimeInput } from '@astryxdesign/core/DateTimeInput'
+import { FileInput } from '@astryxdesign/core/FileInput'
 import { Grid } from '@astryxdesign/core/Grid'
+import { MultiSelector } from '@astryxdesign/core/MultiSelector'
+import { NumberInput } from '@astryxdesign/core/NumberInput'
+import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
+import { Selector } from '@astryxdesign/core/Selector'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
@@ -87,12 +93,60 @@ function NumberFields() {
     <>
       <DateInput label={COPY.fieldDate} value={undefined} onChange={keep} />
       <Button label={COPY.refresh} tooltip={COPY.refreshHint} />
+      <NumberInput label={COPY.fieldCount} value={3} onChange={keep} />
+      <TextInput
+        label={COPY.fieldHelped}
+        description={COPY.help}
+        value=""
+        onChange={keep}
+      />
+      <DateTimeInput
+        label={COPY.fieldMoment}
+        value={undefined}
+        onChange={keep}
+      />
+      <CheckboxInput label={COPY.boxEmpty} value={false} onChange={keep} />
+      <CheckboxInput label={COPY.boxChecked} value onChange={keep} />
+      <CheckboxInput
+        label={COPY.boxSome}
+        value="indeterminate"
+        onChange={keep}
+      />
+      <Selector
+        label={COPY.fieldSource}
+        options={[...COPY.sources]}
+        value={COPY.sources[0]}
+        onChange={keep}
+      />
+      <Selector
+        label={COPY.fieldMissing}
+        options={[...COPY.sources]}
+        status={{ type: 'error', message: COPY.missing }}
+        onChange={keep}
+      />
+      <MultiSelector
+        label={COPY.fieldSources}
+        options={[...COPY.sources]}
+        value={[]}
+        onChange={keep}
+      />
+      <FileInput label={COPY.fieldFile} value={null} onChange={keep} />
+      <RadioList
+        label={COPY.fieldChoice}
+        value={COPY.sources[0]}
+        onChange={keep}
+      >
+        {COPY.sources.map((source) => (
+          <RadioListItem key={source} value={source} label={source} />
+        ))}
+      </RadioList>
     </>
   )
 }
 
 /** The controls the theme dresses, as the boards draw their native ones. */
 function Controls() {
+  const [isOff, setIsOff] = useState(false)
   return (
     <HStack gap={4} align="center" wrap="wrap">
       <CheckboxInput
@@ -102,7 +156,7 @@ function Controls() {
         onChange={keep}
       />
       <Switch label={COPY.switchOn} value onChange={keep} />
-      <Switch label={COPY.switchOff} value={false} onChange={keep} />
+      <Switch label={COPY.switchOff} value={isOff} onChange={setIsOff} />
       <SegmentedControl label={COPY.locale} value="IT" onChange={keep}>
         {COPY.locales.map((code) => (
           <SegmentedControlItem key={code} value={code} label={code} />

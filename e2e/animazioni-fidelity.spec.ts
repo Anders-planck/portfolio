@@ -225,7 +225,7 @@ test('the keyboard reaches the sliders and the words, with a focus ring', async 
   await ownerPage.keyboard.press('Shift+Tab')
   await ownerPage.keyboard.press('Tab')
   await expect(word).toBeFocused()
-  await expect(word.locator('..')).not.toHaveCSS('box-shadow', 'none')
+  await expect(word.locator('..')).not.toHaveCSS('outline-style', 'none')
 })
 
 /** What runs past its box: the page, a label, a table. */

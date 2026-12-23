@@ -3,7 +3,7 @@
 // change them with `astryx experimental theme editor set cms ...`. Add your own changes below: they win over the settings.
 import {defineTheme} from '@astryxdesign/core/theme';
 import {cmsSettings} from './cms.settings';
-import {LOOK_ADAPTATIONS, LOOK_COMPONENTS, LOOK_TOKENS} from './cms.look';
+import {LOOK_ADAPTATIONS, LOOK_COMPONENTS, LOOK_TOKENS, RING} from './cms.look';
 
 /**
  * Tokens of the CMS that Astryx has no name for: the two columns of an editor
@@ -101,6 +101,9 @@ const CMS_COMPONENTS = {
       paddingInlineEnd: '1px',
       height: 'max(40px, var(--size-element-md))',
       minHeight: 'max(40px, var(--size-element-md))',
+      ':has([role="combobox"]:focus-visible)': {...RING, boxShadow: 'none'},
+      // The error icon takes the arrow's place: the text field's inset.
+      ':has([aria-invalid="true"])': {paddingInlineEnd: '12px'},
     },
   },
   // The mockups tint a hovered row's cells, under their borders, not the row.

@@ -297,6 +297,7 @@
     --size-element-md: 36px;
     --color-track: #d4d4d4;
     --focus-outline-color: #0171e3;
+    --focus-outline-offset: 2px;
     --size-element-sm: 30px;
     --size-element-lg: 44px;
     --cms-faint-color: #6a6a6a;
@@ -458,6 +459,11 @@
 
   .astryx-file-input {
     min-height: 40px;
+  }
+
+  .astryx-file-input:where(*) button:focus-visible {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
   }
 
   .astryx-citation[data-variant="number"] {
@@ -744,6 +750,12 @@
     color: #757575;
   }
 
+  .astryx-text-input:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
   .astryx-text-area {
     min-height: 40px;
     border: 1px solid var(--color-border-emphasized);
@@ -756,6 +768,12 @@
 
   .astryx-text-area:where(*) ::placeholder {
     color: #757575;
+  }
+
+  .astryx-text-area:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .astryx-number-input {
@@ -773,6 +791,12 @@
     color: #757575;
   }
 
+  .astryx-number-input:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
   .astryx-date-input {
     min-height: 40px;
     border: 1px solid var(--color-border-emphasized);
@@ -787,6 +811,12 @@
     color: #757575;
   }
 
+  .astryx-date-input:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
   .astryx-time-input {
     min-height: 40px;
     border: 1px solid var(--color-border-emphasized);
@@ -799,6 +829,12 @@
 
   .astryx-time-input:where(*) ::placeholder {
     color: #757575;
+  }
+
+  .astryx-time-input:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .astryx-date-time-input {
@@ -827,6 +863,16 @@
     height: max(40px, var(--size-element-md));
   }
 
+  .astryx-selector:has([role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .astryx-selector:has([aria-invalid="true"]) {
+    padding-inline-end: 12px;
+  }
+
   .astryx-multi-selector {
     min-height: 40px;
     border: 1px solid var(--color-border-emphasized);
@@ -838,6 +884,12 @@
 
   .astryx-multi-selector:where(*) ::placeholder {
     color: #757575;
+  }
+
+  .astryx-multi-selector:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .astryx-complex-selector {
@@ -860,6 +912,12 @@
     color: #757575;
   }
 
+  .astryx-date-time-input-date-segment:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
   .astryx-date-time-input-time-segment {
     border: 1px solid var(--color-border-emphasized);
     min-height: 40px;
@@ -869,6 +927,12 @@
 
   .astryx-date-time-input-time-segment:where(*) ::placeholder {
     color: #757575;
+  }
+
+  .astryx-date-time-input-time-segment:has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   .astryx-typeahead {
@@ -1298,33 +1362,76 @@
     --size-element-md: 44px;
   }
 
-    .astryx-date-input:where(*) button {
+    .astryx-date-input:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
-    margin: -14px;
+    margin: -14px -8px -14px -20px;
   }
 
-    .astryx-date-input:where(*) input {
+    .astryx-date-input:where(*) > span > input {
     min-height: 44px;
     margin-block: -12px;
   }
 
-    .astryx-date-time-input-date-segment:where(*) button {
+    .astryx-date-input:where(*) > span > span[aria-hidden] {
+    color: #757575;
+  }
+
+    .astryx-date-time-input-date-segment:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
-    margin: -14px;
+    margin: -14px -8px -14px -20px;
   }
 
-    .astryx-date-time-input-date-segment:where(*) input {
+    .astryx-date-time-input-date-segment:where(*) > span > input {
     min-height: 44px;
     margin-block: -12px;
+  }
+
+    .astryx-date-time-input-date-segment:where(*) > span > span[aria-hidden] {
+    color: #757575;
+  }
+
+    .astryx-date-time-input-time-segment:where(*) > button {
+    position: relative;
+    z-index: 1;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -14px -8px -14px -20px;
+  }
+
+    .astryx-date-time-input-time-segment:where(*) > span > input {
+    min-height: 44px;
+    margin-block: -12px;
+  }
+
+    .astryx-date-time-input-time-segment:where(*) > span > span[aria-hidden] {
+    color: #757575;
   }
 
     .astryx-switch-field:where(*) input {
+    width: 44px;
+    height: 44px;
+  }
+
+    .astryx-checkbox-input {
+    min-height: 44px;
+  }
+
+    .astryx-checkbox-input:where(*) input {
+    width: 44px;
+    height: 44px;
+  }
+
+    .astryx-radio-list:where(*) .astryx-radio-list-item {
+    min-height: 44px;
+  }
+
+    .astryx-radio-list:where(*) input {
     width: 44px;
     height: 44px;
   }
@@ -1338,35 +1445,105 @@
     --size-element-md: 44px;
   }
 
-    .astryx-date-input:where(*) button {
+    .astryx-date-input:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
-    margin: -14px;
+    margin: -14px -8px -14px -20px;
   }
 
-    .astryx-date-input:where(*) input {
+    .astryx-date-input:where(*) > span > input {
     min-height: 44px;
     margin-block: -12px;
   }
 
-    .astryx-date-time-input-date-segment:where(*) button {
+    .astryx-date-input:where(*) > span > span[aria-hidden] {
+    color: #757575;
+  }
+
+    .astryx-date-time-input-date-segment:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
-    margin: -14px;
+    margin: -14px -8px -14px -20px;
   }
 
-    .astryx-date-time-input-date-segment:where(*) input {
+    .astryx-date-time-input-date-segment:where(*) > span > input {
     min-height: 44px;
     margin-block: -12px;
+  }
+
+    .astryx-date-time-input-date-segment:where(*) > span > span[aria-hidden] {
+    color: #757575;
+  }
+
+    .astryx-date-time-input-time-segment:where(*) > button {
+    position: relative;
+    z-index: 1;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -14px -8px -14px -20px;
+  }
+
+    .astryx-date-time-input-time-segment:where(*) > span > input {
+    min-height: 44px;
+    margin-block: -12px;
+  }
+
+    .astryx-date-time-input-time-segment:where(*) > span > span[aria-hidden] {
+    color: #757575;
   }
 
     .astryx-switch-field:where(*) input {
     width: 44px;
     height: 44px;
+  }
+
+    .astryx-checkbox-input {
+    min-height: 44px;
+  }
+
+    .astryx-checkbox-input:where(*) input {
+    width: 44px;
+    height: 44px;
+  }
+
+    .astryx-radio-list:where(*) .astryx-radio-list-item {
+    min-height: 44px;
+  }
+
+    .astryx-radio-list:where(*) input {
+    width: 44px;
+    height: 44px;
+  }
+  }
+}
+
+@media (width < 1024px) and (pointer: coarse) {
+  @scope ([data-astryx-theme="cms"]) to ([data-astryx-theme]) {
+    :scope {
+    --_scaled-font-size-xs: min(calc(12px * var(--_dynamic-type-caption1, 1)), var(--_scaled-font-size-sm));
+    --font-size-xs: var(--_scaled-font-size-xs);
+    --_scaled-font-size-sm: min(calc(13px * var(--_dynamic-type-footnote, 1)), var(--_scaled-font-size-base));
+    --font-size-sm: var(--_scaled-font-size-sm);
+    --_scaled-font-size-base: min(calc(14px * var(--_dynamic-type-body, 1)), var(--_scaled-font-size-lg));
+    --font-size-base: var(--_scaled-font-size-base);
+    --_scaled-font-size-lg: min(calc(16px * var(--_dynamic-type-title3, 1)), max(var(--_scaled-font-size-xl, 16px), 16px));
+    --font-size-lg: var(--_scaled-font-size-lg);
+    --text-body-size: calc(14px * var(--_dynamic-type-body, 1));
+    --text-label-size: calc(14px * var(--_dynamic-type-body, 1));
+    --text-supporting-size: calc(12.5px * var(--_dynamic-type-footnote, 1));
+    --text-body-leading: 1.4;
+    --text-label-leading: 1.4;
+    --text-code-leading: 1.4;
+    --text-supporting-leading: 1.4;
+    --text-large-leading: 1.4;
+    --text-code-size: calc(12.5px * var(--_dynamic-type-body, 1));
+    --font-family-code: ui-monospace, "SF Mono", Menlo, monospace;
+    --text-display-3-size: calc(34px * var(--_dynamic-type-title1, 1));
+    --text-display-3-leading: 1.2;
   }
   }
 }
