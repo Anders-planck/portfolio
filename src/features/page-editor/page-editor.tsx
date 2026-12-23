@@ -138,13 +138,13 @@ export function PageEditor({
             )
           }}
           onCopyChange={editCopy}
-          onMove={(position, step, eyebrow) => {
+          onMove={(position, step, name) => {
             editChapters(toMovedItems(chapters, position, step))
             setMovedAnnouncement(
               PAGES_COPY.moved(
                 PAGES_COPY.chapterHeading(
                   toChapterNumber(position + step),
-                  eyebrow,
+                  name,
                 ),
                 String(position + step + 1),
                 String(chapters.length),

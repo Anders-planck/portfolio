@@ -25,7 +25,7 @@ export function OpenChapterPanel({
   onOpen: (chapterKey: string | null) => void
   onChapterChange: (chapterKey: string, edit: Partial<ChapterFields>) => void
   onCopyChange: (chapterKey: string, edit: Partial<ChapterCopy>) => void
-  onMove: (position: number, step: -1 | 1, eyebrow: string) => void
+  onMove: (position: number, step: -1 | 1, name: string) => void
 }) {
   const position = rows.findIndex(({ chapter }) => chapter.key === openKey)
   const open = rows[position]
@@ -56,7 +56,7 @@ export function OpenChapterPanel({
     >
       <ChapterEditor
         key={open.chapter.key}
-        heading={PAGES_COPY.chapterHeading(open.number, open.copy.eyebrow)}
+        heading={PAGES_COPY.chapterHeading(open.number, open.name)}
         chapter={open.chapter}
         copy={open.copy}
         scrollRange={scrollRanges[position] ?? null}
@@ -70,7 +70,7 @@ export function OpenChapterPanel({
           onCopyChange(open.chapter.key, edit)
         }}
         onMove={(step) => {
-          onMove(position, step, open.copy.eyebrow)
+          onMove(position, step, open.name)
         }}
       />
     </ChapterPanel>
