@@ -9,6 +9,10 @@ import {
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 import type { MaskedArea } from './visual/pixel-diff'
 
+// Its board draws the old menu and theme, replaced by the shared shell: ticket
+// 34 removes the board and this spec.
+test.skip(true, 'old CMS board, removed by ticket 34')
+
 /**
  * Animazioni e cursore against cms-animazioni.dc.html, rendered in the same
  * run and compared pixel by pixel. The shell (sidebar, top bar) is a later

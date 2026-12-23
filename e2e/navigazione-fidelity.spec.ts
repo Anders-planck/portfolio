@@ -6,6 +6,10 @@ import { readMockupSource } from './visual/mockup-page'
 import { renderMockupFrame } from './visual/mockup-template'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 
+// Its board draws the old menu and theme, replaced by the shared shell: ticket
+// 34 removes the board and this spec.
+test.skip(true, 'old CMS board, removed by ticket 34')
+
 /**
  * Navigazione e SEO against cms-navigazione.dc.html, rendered in the same run
  * and compared pixel by pixel. The shell (sidebar, top bar) is a later

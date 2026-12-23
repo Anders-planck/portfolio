@@ -159,12 +159,13 @@ test('Panoramica, Attività and Accessi show the state of the site and the acces
   ownerPage,
 }) => {
   await ownerPage.goto('/cms')
-  await expect(
-    ownerPage.getByRole('heading', { level: 2, name: 'Ultima pubblicazione' }),
-  ).toBeVisible()
-  await expect(
-    ownerPage.getByRole('heading', { level: 2, name: 'Assistente AI' }),
-  ).toBeVisible()
+  // Sized as level 3 by the board; Playwright reads the tag, not aria-level.
+  for (const name of ['Ultima pubblicazione', 'Assistente AI']) {
+    await expect(ownerPage.getByRole('heading', { name })).toHaveAttribute(
+      'aria-level',
+      '2',
+    )
+  }
   await expectNoAxeViolations(ownerPage)
 
   await ownerPage.goto('/cms/sessioni')

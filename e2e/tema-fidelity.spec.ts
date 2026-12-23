@@ -8,6 +8,10 @@ import {
 } from './visual/cms-shell'
 import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
 
+// Its board draws the old menu and theme, replaced by the shared shell: ticket
+// 34 removes the board and this spec.
+test.skip(true, 'old CMS board, removed by ticket 34')
+
 /**
  * Tema e tipografia against cms-tema.dc.html, rendered in the same run and
  * compared pixel by pixel on the seeded content. The shell (sidebar, top bar)
