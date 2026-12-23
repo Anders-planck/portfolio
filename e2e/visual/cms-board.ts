@@ -202,6 +202,7 @@ export async function expectPartToOverlay({
   style,
   hovered,
   isPinned = true,
+  prepare,
 }: {
   page: Page
   browser: Browser
@@ -216,6 +217,8 @@ export async function expectPartToOverlay({
   drawn: (mockup: Page) => Locator
   /** Hides what is behind the piece (a dialog's rounded corners show it). */
   style?: { live: string; drawn: string }
+  /** Writes into the board what the screen says differently, and why. */
+  prepare?: (mockup: Page) => Promise<void>
 }): Promise<void> {
   await waitForEntrances(page)
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
@@ -236,6 +239,7 @@ export async function expectPartToOverlay({
     await openMockupFrame(mockup, `cms/${board}`, 0, {
       ...(state && { state }),
     })
+    await prepare?.(mockup)
     const piece = drawn(mockup)
     if (isPinned) {
       await pinToCorner(piece)
