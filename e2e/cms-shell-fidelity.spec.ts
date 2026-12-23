@@ -121,12 +121,39 @@ async function openPanoramica(page: Page, board: string) {
 for (const board of ['Main', 'TMain']) {
   test(`Panoramica matches ${board}`, async ({ ownerPage, browser }) => {
     await openPanoramica(ownerPage, board)
+    // TEMPORARY diagnosis, removed once CI has printed it.
+    const lines = (at: Page) =>
+      at.evaluate(() => {
+        const out: string[] = []
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          for (const r of range.getClientRects()) {
+            const y = r.y + scrollY
+            if (y > 760 && y < 1420 && (node.textContent ?? '').trim()) {
+              out.push(`${Math.round(y * 10) / 10} x${Math.round(r.x * 10) / 10} w${Math.round(r.width * 10) / 10} ${(node.textContent ?? '').trim().slice(0, 24)}`)
+            }
+          }
+        }
+        return out.sort((a, b) => parseFloat(a) - parseFloat(b)).join(' | ')
+      })
+    if (board === 'TMain') {
+      await ownerPage.evaluate(() => document.fonts.ready)
+      console.log(`DIAG live ${await lines(ownerPage)}`)
+    }
 
     await expectToOverlayCmsBoard({
       page: ownerPage,
       browser,
       board,
-      prepare: writePanoramica,
+      prepare: async (mockup: Page) => {
+        await writePanoramica(mockup)
+        if (board === 'TMain') {
+          await mockup.evaluate(() => document.fonts.ready)
+          console.log(`DIAG mock ${await lines(mockup)}`)
+        }
+      },
     })
   })
 }
