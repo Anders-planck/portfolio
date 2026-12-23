@@ -1,7 +1,14 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { DateInput } from '@astryxdesign/core/DateInput'
 import { Grid } from '@astryxdesign/core/Grid'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl'
+import { HStack } from '@astryxdesign/core/Stack'
+import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
@@ -84,6 +91,27 @@ function NumberFields() {
   )
 }
 
+/** The controls the theme dresses, as the boards draw their native ones. */
+function Controls() {
+  return (
+    <HStack gap={4} align="center" wrap="wrap">
+      <CheckboxInput
+        label={COPY.checkbox}
+        isLabelHidden
+        value={false}
+        onChange={keep}
+      />
+      <Switch label={COPY.switchOn} value onChange={keep} />
+      <Switch label={COPY.switchOff} value={false} onChange={keep} />
+      <SegmentedControl label={COPY.locale} value="IT" onChange={keep}>
+        {COPY.locales.map((code) => (
+          <SegmentedControlItem key={code} value={code} label={code} />
+        ))}
+      </SegmentedControl>
+    </HStack>
+  )
+}
+
 /** The reference page of the panel, the section rows and the confirmation. */
 export function CmsPartsPage() {
   const isPhone = useIsPhoneCms()
@@ -95,6 +123,7 @@ export function CmsPartsPage() {
   return (
     <>
       <CmsPageHeader title={COPY.title} description={COPY.description} />
+      <Controls />
       <Grid
         gap={4}
         align="start"

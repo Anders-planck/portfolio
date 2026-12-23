@@ -1,7 +1,11 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
-import { expectPartToOverlay, openForBoard } from './visual/cms-board'
+import {
+  expectPartToOverlay,
+  expectSheetTopToOverlay,
+  openForBoard,
+} from './visual/cms-board'
 import { stubConvexQueries } from './visual/convex-stub'
 
 /**
@@ -130,6 +134,101 @@ for (const board of ['Progetto', 'TProgettoD']) {
     }
   })
 }
+
+/** Each control against the first board that draws it, at 1440 and 390. */
+const CONTROLS = [
+  // Unchecked: a checked one differs by Chromium's own antialiasing of its tick.
+  { name: 'checkbox', board: 'Nota', drawn: '[type="checkbox"]:not(:checked)' },
+  {
+    name: 'checkbox',
+    board: 'TNotaD',
+    drawn: '[type="checkbox"]:not(:checked)',
+  },
+  { name: 'switch-on', board: 'Pagine', drawn: '.sw[aria-checked="true"]' },
+  { name: 'switch-off', board: 'Progetto', drawn: '.sw[aria-checked="false"]' },
+  { name: 'locale', board: 'Pagine', drawn: '.hd .seg' },
+  { name: 'switch-on', board: 'TPagineD', drawn: '.sw[aria-checked="true"]' },
+  {
+    name: 'switch-off',
+    board: 'TProgettoD',
+    drawn: '.sw[aria-checked="false"]',
+  },
+  { name: 'locale', board: 'TPagine', drawn: '.hd .seg' },
+] as const
+
+for (const { name, board, drawn } of CONTROLS) {
+  test(`the ${name} control matches ${board}`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openParts(ownerPage, board)
+    const live = {
+      // The row, hidden label: pinning repaints the piece it takes white.
+      checkbox: ownerPage.locator('.astryx-checkbox-input').first(),
+      'switch-on': ownerPage.locator('.astryx-switch[data-checked]').first(),
+      'switch-off': ownerPage
+        .locator('.astryx-switch:not([data-checked])')
+        .first(),
+      locale: ownerPage.getByRole('radiogroup', { name: 'Lingua' }),
+    }[name]
+
+    await expectPartToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      label: `${board}-${name}`,
+      // Progetto draws its switches in its first panel.
+      ...(name === 'switch-off' && { state: toBoardState(0) }),
+      live,
+      drawn: (mockup) => mockup.locator(drawn).first(),
+    })
+  })
+}
+
+test('the top of a phone sheet matches TProgettoD', async ({
+  ownerPage,
+  browser,
+}) => {
+  await openParts(ownerPage, 'TProgettoD')
+  await openScheda(ownerPage)
+  await ownerPage.getByRole('dialog').waitFor()
+
+  await expectSheetTopToOverlay({
+    page: ownerPage,
+    browser,
+    board: 'TProgettoD',
+    label: 'TProgettoD-sheet',
+    state: toBoardState(0),
+  })
+})
+
+test('a list in a sheet keeps its height while the body scrolls', async ({
+  ownerPage,
+}) => {
+  await openParts(ownerPage, 'TProgetto')
+  await openScheda(ownerPage)
+  const body = ownerPage
+    .getByRole('dialog')
+    .getByRole('textbox', { name: 'Titolo' })
+    .first()
+  await body.waitFor()
+
+  // The page's own list, put in the scrolling body over content taller than it.
+  const [before, after] = await list(ownerPage).evaluate((element) => {
+    const scroller = [...document.querySelectorAll('dialog[open] *')].find(
+      (node) => getComputedStyle(node).overflowY === 'auto',
+    )
+    if (!scroller) throw new Error('no scrolling body')
+    const height = element.getBoundingClientRect().height
+    const copy = element.cloneNode(true) as HTMLElement
+    const tall = document.createElement('div')
+    tall.style.cssText = 'flex: none; height: 2000px'
+    scroller.append(copy, tall)
+    return [height, copy.getBoundingClientRect().height]
+  })
+
+  expect(after).toBe(before)
+})
 
 for (const board of ['ProgettiElimina', 'TProgettiElimina']) {
   test(`the confirmation matches ${board}`, async ({ ownerPage, browser }) => {

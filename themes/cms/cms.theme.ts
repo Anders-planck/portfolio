@@ -21,6 +21,8 @@ const CMS_TOKENS: Record<string, string> = {
   '--cms-selected-ring': 'rgba(1, 113, 227, 0.5)',
   // The corner of a row inside the list's border.
   '--cms-list-inner-radius': '11px',
+  // The shadow a phone sheet throws upwards.
+  '--cms-sheet-shadow': '0 -2px 24px rgb(0 0 0 / 0.12)',
   '--cms-changed-color': '#ffce2f',
   '--cms-panel-ease': 'cubic-bezier(.2,.8,.2,1)',
   '--cms-dialog-width': '28.75rem',
@@ -92,7 +94,15 @@ const CMS_COMPONENTS = {
   },
   // The editor sets the selector and the text fields as one group, with the
   // mockups' `.input` padding; a select keeps its own inset and arrow room.
-  selector: {base: {paddingInlineStart: '16px', paddingInlineEnd: '1px'}},
+  // A `.in` select is 40px everywhere, phones too.
+  selector: {
+    base: {
+      paddingInlineStart: '16px',
+      paddingInlineEnd: '1px',
+      height: '40px',
+      minHeight: '40px',
+    },
+  },
   // The mockups tint a hovered row's cells, under their borders, not the row.
   // Their rule under it is tinted too: the border and the overlay together.
   'table-row': {

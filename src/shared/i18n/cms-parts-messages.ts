@@ -37,6 +37,11 @@ export const CMS_PARTS_MESSAGES = {
   fieldDate: 'Letto il',
   refresh: 'Rileggi',
   refreshHint: 'Legge di nuovo dalla fonte',
+  checkbox: 'Includi Expo Mutual TLS',
+  switchOn: 'Visibile',
+  switchOff: 'In corso',
+  locale: 'Lingua',
+  locales: ['IT', 'EN', 'FR', 'DE'],
   openDialog: 'Elimina il progetto senza titolo',
   confirm: {
     title: 'Eliminare Progetto senza titolo?',
