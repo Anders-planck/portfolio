@@ -220,6 +220,36 @@ export async function expectPartToOverlay({
     return piece.screenshot(style && { style: style.drawn })
   }
   const mockupShot = await shootMockup()
+  // TEMPORARY diagnosis of the Linux runner.
+  if (label.endsWith('rows')) {
+    const found = await page.evaluate(
+      async (images) => {
+        const [left, right] = await Promise.all(
+          images.map(async (data) => {
+            const image = new Image()
+            image.src = `data:image/png;base64,${data}`
+            await image.decode()
+            const canvas = new OffscreenCanvas(image.width, image.height)
+            const context2d = canvas.getContext('2d')!
+            context2d.drawImage(image, 0, 0)
+            return context2d.getImageData(0, 0, image.width, image.height)
+          }),
+        )
+        const out = [`${left!.width}x${left!.height} ${right!.width}x${right!.height}`]
+        for (let at = 0; at < left!.data.length; at += 4) {
+          const one = [0, 1, 2].map((c) => left!.data[at + c]!)
+          const two = [0, 1, 2].map((c) => right!.data[at + c]!)
+          if (one.some((value, c) => Math.abs(value - two[c]!) > 12)) {
+            const pixel = at / 4
+            out.push(`${pixel % left!.width},${Math.floor(pixel / left!.width)} ${one.join('.')}/${two.join('.')}`)
+          }
+        }
+        return out.slice(0, 120).join(' | ')
+      },
+      [mockupShot.toString('base64'), liveShot.toString('base64')],
+    )
+    console.log(`DIAG ${label} ${found}`)
+  }
   await expectFramesToOverlay({
     context,
     label,
