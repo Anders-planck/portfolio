@@ -1362,12 +1362,17 @@
     --size-element-md: 44px;
   }
 
+    .astryx-date-input {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-input:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-input:where(*) > span > input {
@@ -1379,12 +1384,17 @@
     color: #757575;
   }
 
+    .astryx-date-time-input-date-segment {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-time-input-date-segment:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > input {
@@ -1396,12 +1406,17 @@
     color: #757575;
   }
 
+    .astryx-date-time-input-time-segment {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-time-input-time-segment:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > input {
@@ -1445,12 +1460,17 @@
     --size-element-md: 44px;
   }
 
+    .astryx-date-input {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-input:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-input:where(*) > span > input {
@@ -1462,12 +1482,17 @@
     color: #757575;
   }
 
+    .astryx-date-time-input-date-segment {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-time-input-date-segment:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > input {
@@ -1479,12 +1504,17 @@
     color: #757575;
   }
 
+    .astryx-date-time-input-time-segment {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-time-input-time-segment:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > input {

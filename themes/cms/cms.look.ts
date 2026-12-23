@@ -306,6 +306,8 @@ export const LOOK_COMPONENTS = {
  */
 const TOUCH_DATE = {
   base: {
+    // A date and time field's two halves start where the other fields do.
+    paddingInlineStart: '12px',
     // Direct children: the field's own calendar stays as it is.
     ':where(*) > button': {
       position: 'relative',
@@ -314,6 +316,8 @@ const TOUCH_DATE = {
       minHeight: '44px',
       // Most of it to the left: a tap at the start of the text reaches the text.
       margin: '-14px -8px -14px -20px',
+      // The icon stays where the field's text starts, inside the 44px.
+      paddingInlineStart: '12px',
     },
     ':where(*) > span > input': {minHeight: '44px', marginBlock: '-12px'},
     // A touch screen's own date field draws its placeholder as text.
