@@ -24,6 +24,7 @@ export const AI_ASSIST_MESSAGES = {
     'seo-description': 'Proponi la descrizione SEO',
   } satisfies Record<AiMode, string>,
   modeGroup: 'Cosa vuoi chiedere',
+  progress: 'Avanzamento della proposta',
   status: {
     running: 'Sto scrivendo la proposta…',
     ready: 'Proposta pronta: decidi tu.',

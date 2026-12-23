@@ -32,12 +32,13 @@ test('a proposal shows the old text, the new one and why', () => {
 
   expect(screen.getByText('Prima')).toBeDefined()
   expect(screen.getByText('Dopo')).toBeDefined()
-  expect(screen.getByText('Perché: Più chiara.')).toBeDefined()
+  expect(screen.getByText('Perché.')).toBeDefined()
+  expect(screen.getByText('Più chiara.', { exact: false })).toBeDefined()
 })
 
 test('a text that was empty shows a dash and no reason shows none', () => {
   render(<Proposal suggestion={{ ...SUGGESTION, before: '', rationale: '' }} />)
 
   expect(screen.getByText('—')).toBeDefined()
-  expect(screen.queryByText(/Perché:/)).toBeNull()
+  expect(screen.queryByText('Perché.')).toBeNull()
 })

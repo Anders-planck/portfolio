@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { TextInput } from '@astryxdesign/core/TextInput'
+import { TextArea } from '@astryxdesign/core/TextArea'
 import { useState } from 'react'
 
 import { AI_ASSIST_MESSAGES } from './ai-assist-messages'
@@ -17,8 +17,9 @@ export function RejectForm({
 }) {
   const [reason, setReason] = useState('')
   return (
-    <VStack gap={2}>
-      <TextInput
+    <VStack gap={2} className="w-full">
+      <TextArea
+        rows={2}
         label={COPY.reasonLabel}
         description={COPY.reasonHelp}
         value={reason}
@@ -32,7 +33,12 @@ export function RejectForm({
           isDisabled={reason.trim() === ''}
           clickAction={() => onConfirm(reason)}
         />
-        <Button size="sm" label={COPY.keepProposal} onClick={onKeep} />
+        <Button
+          size="sm"
+          variant="ghost"
+          label={COPY.keepProposal}
+          onClick={onKeep}
+        />
       </HStack>
     </VStack>
   )

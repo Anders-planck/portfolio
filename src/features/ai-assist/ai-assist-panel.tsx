@@ -1,12 +1,12 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
-import { Card } from '@astryxdesign/core/Card'
 import { useAnnounce } from '@astryxdesign/core/hooks'
-import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { Token } from '@astryxdesign/core/Token'
 import { type Ref, useRef, useState } from 'react'
 
+import { CmsAiBox } from '../../shared/ui/cms/cms-box'
+import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { AI_ASSIST_MESSAGES } from './ai-assist-messages'
 import type {
   AiCommands,
@@ -55,23 +55,18 @@ function ModeButtons({
   firstButtonRef: Ref<HTMLButtonElement>
 }) {
   return (
-    <HStack gap={1.5} wrap="wrap" role="group" aria-label={COPY.modeGroup}>
-      {modes.map((mode, position) => {
-        const label = labels?.[mode] ?? COPY.modes[mode]
-        return (
-          <Button
-            key={mode}
-            {...(position === 0 ? { ref: firstButtonRef } : {})}
-            size="sm"
-            className="h-8 px-3 text-assist"
-            label={label}
-            isDisabled={isBusy}
-            clickAction={() => onAsk(mode)}
-          >
-            ✦ {label}
-          </Button>
-        )
-      })}
+    <HStack gap={2} wrap="wrap" role="group" aria-label={COPY.modeGroup}>
+      {modes.map((mode, position) => (
+        <Button
+          key={mode}
+          {...(position === 0 ? { ref: firstButtonRef } : {})}
+          className="bg-surface"
+          icon={<CmsIcon name="assistant" />}
+          label={labels?.[mode] ?? COPY.modes[mode]}
+          isDisabled={isBusy}
+          clickAction={() => onAsk(mode)}
+        />
+      ))}
     </HStack>
   )
 }
@@ -104,71 +99,59 @@ export function AiAssistPanel({
     }
   }
   if (hasLoadFailed) {
-    return <Banner status="error" title={COPY.loadFailed} />
+    return <CmsNotice tone="err">{COPY.loadFailed}</CmsNotice>
   }
   if (status === undefined) {
     return <Text role="status">{COPY.loading}</Text>
   }
   if (!status.isConfigured) {
-    return <Banner status="info" title={COPY.notConfigured} />
+    return <CmsNotice tone="info">{COPY.notConfigured}</CmsNotice>
   }
   const ask = (mode: AiMode) =>
     runOrNotify(notify, async () => {
       notify(toStartNotice(await commands.start(mode)))
     })
   return (
-    <Card className="border border-border">
-      <VStack gap={3}>
-        <HStack gap={2} align="center" wrap="wrap">
-          <StackItem
-            aria-hidden
-            className="size-3.5 rounded-full bg-(image:--cms-assist-orb)"
-          />
-          <StackItem size="fill">
-            <Text weight="bold">{COPY.title}</Text>
-          </StackItem>
-          <Token label={COPY.badge} />
-        </HStack>
-        <ModeButtons
-          modes={modes}
-          labels={modeLabels}
-          isBusy={suggestion?.status === 'running'}
-          onAsk={ask}
-          firstButtonRef={firstModeButton}
-        />
-        {suggestion === undefined ? (
-          hint === undefined ? null : (
-            <Text as="p" color="secondary" className="text-assist">
-              {hint}
-            </Text>
-          )
-        ) : (
-          <AiSuggestionView
-            suggestion={suggestion}
-            currentText={currentText}
-            commands={commands}
-            onApply={onApply}
-            onNotice={notify}
-            onDecided={() => {
-              firstModeButton.current?.focus()
-            }}
-          />
-        )}
-        {notice === '' ? null : <Text color="secondary">{notice}</Text>}
-        <VStack gap={1} className="border-t border-border pt-2.5">
-          <Text type="supporting" color="secondary">
-            {COPY.footnote}
+    <CmsAiBox>
+      {suggestion === undefined ? (
+        hint === undefined ? null : (
+          <Text as="p" type="supporting" color="secondary">
+            {hint}
           </Text>
-          {suggestion === undefined ? null : (
-            <Text type="supporting" color="secondary">
-              {COPY.monthLine(
-                toCostLabel(status.spentUsd),
-                toCostLabel(status.budgetUsd),
-              )}
-            </Text>
-          )}
-        </VStack>
+        )
+      ) : (
+        <AiSuggestionView
+          suggestion={suggestion}
+          currentText={currentText}
+          commands={commands}
+          onApply={onApply}
+          onNotice={notify}
+          onDecided={() => {
+            firstModeButton.current?.focus()
+          }}
+        />
+      )}
+      <ModeButtons
+        modes={modes}
+        labels={modeLabels}
+        isBusy={suggestion?.status === 'running'}
+        onAsk={ask}
+        firstButtonRef={firstModeButton}
+      />
+      {notice === '' ? null : <Text color="secondary">{notice}</Text>}
+      <VStack gap={1}>
+        <Text type="supporting" color="secondary">
+          {COPY.footnote}
+        </Text>
+        {suggestion === undefined ? null : (
+          <Text type="supporting" color="secondary">
+            {COPY.monthLine(
+              toCostLabel(status.spentUsd),
+              toCostLabel(status.budgetUsd),
+            )}
+          </Text>
+        )}
       </VStack>
-    </Card>
+    </CmsAiBox>
   )
 }

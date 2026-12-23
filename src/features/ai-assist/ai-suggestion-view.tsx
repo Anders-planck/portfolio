@@ -1,93 +1,25 @@
 import { Button } from '@astryxdesign/core/Button'
 import { useAnnounce } from '@astryxdesign/core/hooks'
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { Token } from '@astryxdesign/core/Token'
 import { useEffect, useState } from 'react'
 
 import { AI_ASSIST_MESSAGES } from './ai-assist-messages'
-import type { AiCommands, AiSuggestion } from './ai-assist-types'
-import { runOrNotify, toDecisionNotice, toStartNotice } from './ai-notices'
+import type { AiSuggestion } from './ai-assist-types'
 import { Proposal } from './ai-proposal'
 import { RejectForm } from './ai-reject-form'
 import { toCostLabel } from './to-cost-label'
 import { toModelLabel } from './to-model-label'
+import {
+  type AiSuggestionViewProps,
+  type SuggestionHandlers,
+  useSuggestionHandlers,
+} from './use-suggestion-handlers'
+
+export type { AiSuggestionViewProps }
 
 const COPY = AI_ASSIST_MESSAGES
-
-export interface AiSuggestionViewProps {
-  suggestion: AiSuggestion
-  /** The text now in the field the suggestion is for. */
-  currentText: string
-  commands: AiCommands
-  /** Puts a text into the field being edited (the editor saves it). */
-  onApply: (text: string) => void
-  onNotice: (notice: string) => void
-  /** A decision was taken or refused: where it was made may be gone, so focus moves on. */
-  onDecided: () => void
-}
-
-/** What the owner can do with a suggestion; each one says how it went. */
-interface SuggestionHandlers {
-  onCancel: () => Promise<void>
-  onAccept: () => Promise<void>
-  onReject: (reason: string) => Promise<void>
-  onRegenerate: () => Promise<void>
-  onUndo: () => Promise<void>
-  onRetry: () => Promise<void>
-  /** Puts the accepted text in the field, for a tab that was closed before it was. */
-  onApplyAccepted: () => void
-}
-
-function useSuggestionHandlers({
-  suggestion,
-  commands,
-  onApply,
-  onNotice,
-  onDecided,
-}: AiSuggestionViewProps): SuggestionHandlers {
-  const { id } = suggestion
-  return {
-    onCancel: () =>
-      runOrNotify(onNotice, async () => {
-        await commands.cancel(id)
-      }),
-    onAccept: () =>
-      runOrNotify(onNotice, async () => {
-        const outcome = await commands.accept(id)
-        onNotice(toDecisionNotice(outcome))
-        if (outcome.kind === 'done') {
-          onApply(suggestion.after)
-        }
-        onDecided()
-      }),
-    onReject: (reason) =>
-      runOrNotify(onNotice, async () => {
-        onNotice(toDecisionNotice(await commands.reject(id, reason)))
-        onDecided()
-      }),
-    onRegenerate: () =>
-      runOrNotify(onNotice, async () => {
-        onNotice(toStartNotice(await commands.start(suggestion.mode)))
-      }),
-    onUndo: () =>
-      runOrNotify(onNotice, async () => {
-        const outcome = await commands.undo(id)
-        onNotice(toDecisionNotice(outcome))
-        if (outcome.kind === 'done') {
-          onApply(suggestion.before)
-        }
-        onDecided()
-      }),
-    onRetry: () =>
-      runOrNotify(onNotice, async () => {
-        onNotice(toStartNotice(await commands.retry(id)))
-      }),
-    onApplyAccepted: () => {
-      onApply(suggestion.after)
-    },
-  }
-}
 
 function toFailureText(failure: AiSuggestion['failure']) {
   return failure === undefined
@@ -139,12 +71,18 @@ function ReadyActions({
         />
         <Button
           size="sm"
+          className="bg-surface"
           label={COPY.reject}
           onClick={() => {
             setIsRejecting(true)
           }}
         />
-        <Button size="sm" label={COPY.regenerate} clickAction={onRegenerate} />
+        <Button
+          size="sm"
+          variant="ghost"
+          label={COPY.regenerate}
+          clickAction={onRegenerate}
+        />
       </HStack>
     </VStack>
   )
@@ -224,9 +162,21 @@ function SuggestionBody({
   switch (suggestion.status) {
     case 'running':
       return (
-        <VStack gap={2}>
+        <VStack align="start" className="w-full gap-2.5">
+          <Text weight="semibold">{COPY.status.running}</Text>
+          <ProgressBar
+            label={COPY.progress}
+            isLabelHidden
+            isIndeterminate
+            className="w-full"
+          />
           {suggestion.after === '' ? null : <Text>{suggestion.after}</Text>}
-          <Button size="sm" label={COPY.cancel} clickAction={onCancel} />
+          <Button
+            size="sm"
+            className="bg-surface"
+            label={COPY.cancel}
+            clickAction={onCancel}
+          />
         </VStack>
       )
     case 'ready':
@@ -263,14 +213,23 @@ function SuggestionBody({
       return (
         <HStack gap={2} align="center" wrap="wrap">
           <Text>{toFailureText(suggestion.failure)}</Text>
-          <Button size="sm" label={COPY.retry} clickAction={onRetry} />
+          <Button
+            size="sm"
+            className="bg-surface"
+            label={COPY.retry}
+            clickAction={onRetry}
+          />
         </HStack>
       )
     case 'cancelled':
       return (
         <HStack gap={2} align="center" wrap="wrap">
-          <Text>{COPY.status.cancelled}</Text>
-          <Button size="sm" label={COPY.retry} clickAction={onRetry} />
+          <Button
+            size="sm"
+            className="bg-surface"
+            label={COPY.retry}
+            clickAction={onRetry}
+          />
         </HStack>
       )
   }
@@ -301,23 +260,28 @@ export function AiSuggestionView(props: AiSuggestionViewProps) {
   const { suggestion, currentText } = props
   const handlers = useSuggestionHandlers(props)
   useAnnounceOutcome(suggestion)
+  const cost = COPY.costLine(
+    toModelLabel(suggestion.model),
+    toCostLabel(suggestion.estimatedCostUsd),
+  )
   return (
-    <VStack gap={3}>
-      <HStack gap={2} align="center" wrap="wrap">
-        <Token label={toModelLabel(suggestion.model)} />
-        <Text type="supporting" color="secondary">
-          {COPY.costLine(
-            toModelLabel(suggestion.model),
-            toCostLabel(suggestion.estimatedCostUsd),
-          )}
-        </Text>
-      </HStack>
-      <Text type="label">{COPY.status[suggestion.status]}</Text>
+    <VStack className="w-full gap-2.5">
       <SuggestionBody
         suggestion={suggestion}
         currentText={currentText}
         {...handlers}
       />
+      <VStack gap={1}>
+        {/* A running proposal says so above, over its progress. */}
+        {suggestion.status === 'running' ? null : (
+          <Text type="supporting" color="secondary">
+            {COPY.status[suggestion.status]}
+          </Text>
+        )}
+        <Text type="supporting" color="secondary">
+          {cost}
+        </Text>
+      </VStack>
     </VStack>
   )
 }
