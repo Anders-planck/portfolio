@@ -216,3 +216,21 @@ test('no axe violations with a panel open', async ({ ownerPage }) => {
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
 })
+
+test('the longest word stays inside its drawn circle', async ({
+  ownerPage,
+}) => {
+  await ownerPage.goto('/cms/animazioni')
+  await ownerPage.getByRole('button', { name: /^.?Cursore/ }).click()
+  const word = 'W'.repeat(APPEARANCE_LIMITS.cursorLabelLength.max)
+  await ownerPage
+    .getByRole('textbox', { name: 'Scritta su Lastre e schede progetto' })
+    .fill(word)
+  const drawn = ownerPage.getByRole('img', { name: /Punto/ }).getByText(word)
+  const overflow = await drawn.evaluate((text) => {
+    const circle = text.parentElement?.getBoundingClientRect()
+    const box = text.getBoundingClientRect()
+    return Math.max(0, box.width - (circle?.width ?? 0))
+  })
+  expect(overflow).toBe(0)
+})

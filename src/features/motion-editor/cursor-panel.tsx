@@ -34,10 +34,16 @@ function CursorDrawing({ motion }: { motion: MotionFields }) {
         </Center>
       </Center>
       <Center
-        className="bg-accent text-on-accent rounded-(--radius-full)"
+        className="bg-accent text-on-accent overflow-hidden rounded-(--radius-full) px-1.5"
         style={{ width: label, height: label }}
       >
-        <Text type="body" size="sm" weight="semibold" color="inherit">
+        <Text
+          type="body"
+          size="sm"
+          weight="semibold"
+          color="inherit"
+          maxLines={1}
+        >
           {motion.cursorLabels.slab || SITE_WORDS.slab}
         </Text>
       </Center>
