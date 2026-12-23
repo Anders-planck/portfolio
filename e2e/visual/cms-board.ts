@@ -29,7 +29,8 @@ const CANVAS = JSON.parse(
   ),
 ) as { boards: Record<string, { w: number; h: number }> }
 
-const isPhoneBoard = (board: string) => board.startsWith('T')
+const isPhoneBoard = (board: string) =>
+  CANVAS.boards[`${board}.dc.html`]?.w === 390
 
 /** The window a board was drawn for (`canvas.json`). */
 function toBoardViewport(board: string) {
@@ -40,13 +41,35 @@ function toBoardViewport(board: string) {
   return { width: size.w, height: size.h }
 }
 
+/**
+ * What a phone context has (`hasTouch`, `isMobile`), on a page already open:
+ * the theme has rules for `(pointer: coarse)`, and a narrow window with a
+ * mouse does not show them. Chromium only, as the comparisons are.
+ */
+async function toPhone(
+  page: Page,
+  viewport: { width: number; height: number },
+) {
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    ...viewport,
+    deviceScaleFactor: 1,
+    mobile: true,
+  })
+}
+
 /** Opens `path` in a window like the board's (phones: touch, no motion). */
 export async function openForBoard(
   page: Page,
   board: string,
   path: string,
 ): Promise<void> {
-  await page.setViewportSize(toBoardViewport(board))
+  const viewport = toBoardViewport(board)
+  await page.setViewportSize(viewport)
+  if (isPhoneBoard(board)) {
+    await toPhone(page, viewport)
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(path)
 }
@@ -225,6 +248,78 @@ export async function expectPartToOverlay({
     label,
     liveShot,
     mockupShot,
+    shootMockup,
+    masks: [],
+  })
+}
+
+/** A height with a fraction, as a sheet sized by its content has. */
+const SHEET_HEIGHT = 531.66
+/** Above the sheet for its shadow, and down past the line under the header. */
+const SHADOW_ROOM = 24
+const HEAD_ROOM = 96
+
+/** Only `kept` shows, at the given height, on a white page. */
+const toSheetAlone = (kept: string, sheet: string) => `
+  html, body { background: #fff !important }
+  body * { visibility: hidden }
+  ${kept}, ${sheet}, ${sheet} * { visibility: visible }
+  ${sheet} { height: ${String(SHEET_HEIGHT)}px }
+`
+
+/**
+ * The top of the phone sheet on screen against the board's: the shadow over
+ * it, its header and the line under it, with the veil and nothing else behind.
+ */
+export async function expectSheetTopToOverlay({
+  page,
+  browser,
+  board,
+  label,
+  state,
+}: {
+  page: Page
+  browser: Browser
+  board: string
+  label: string
+  state?: Record<string, unknown>
+}): Promise<void> {
+  await waitForEntrances(page)
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => document.fonts.ready)
+  const viewport = toBoardViewport(board)
+  const clip = {
+    // eslint-disable-next-line id-length
+    x: 0,
+    // eslint-disable-next-line id-length
+    y: Math.floor(viewport.height - SHEET_HEIGHT) - SHADOW_ROOM,
+    width: viewport.width,
+    height: SHADOW_ROOM + HEAD_ROOM,
+  }
+  const liveShot = await page.screenshot({
+    clip,
+    style: toSheetAlone('dialog[open]', 'dialog[open]'),
+  })
+  const context = await browser.newContext({
+    ...PHONE,
+    ...PHONE.contextOptions,
+    viewport,
+  })
+  const shootMockup = async () => {
+    const mockup = await context.newPage()
+    await openMockupFrame(mockup, `cms/${board}`, 0, {
+      ...(state && { state }),
+    })
+    return mockup.screenshot({
+      clip,
+      style: toSheetAlone('.sheet', '.sheet .dr'),
+    })
+  }
+  await expectFramesToOverlay({
+    context,
+    label,
+    liveShot,
+    mockupShot: await shootMockup(),
     shootMockup,
     masks: [],
   })
