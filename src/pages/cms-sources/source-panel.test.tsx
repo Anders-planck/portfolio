@@ -44,3 +44,53 @@ test('a browser that will not copy says to do it by hand', async () => {
     await screen.findByText(SOURCES_MESSAGES.detail.copyFailed),
   ).toBeDefined()
 })
+
+test('a source that stopped answering dates the value it keeps', () => {
+  const gaveAValue: SourceRow = {
+    ...ROW,
+    display: '9.987',
+    verifiedAt: Date.UTC(2026, 10, 25, 4),
+    status: { kind: 'ok' },
+  }
+  const { rerender } = render(
+    <SourcePanel row={gaveAValue} onClose={vi.fn()} />,
+  )
+  expect(screen.queryByText('Ultimo valore')).toBeNull()
+
+  rerender(
+    <SourcePanel
+      row={{
+        ...gaveAValue,
+        status: {
+          kind: 'failing',
+          failedAt: Date.UTC(2026, 11, 23, 8),
+          reason: { kind: 'http', status: 503 },
+        },
+      }}
+      onClose={vi.fn()}
+    />,
+  )
+
+  const term = screen.getByText('Ultimo valore')
+  expect(term.parentElement?.parentElement?.textContent).toContain(
+    '25 nov 2026',
+  )
+})
+
+test('a source that never gave a value has no date for one', () => {
+  render(
+    <SourcePanel
+      row={{
+        ...ROW,
+        status: {
+          kind: 'failing',
+          failedAt: Date.UTC(2026, 11, 23, 8),
+          reason: { kind: 'http', status: 503 },
+        },
+      }}
+      onClose={vi.fn()}
+    />,
+  )
+
+  expect(screen.queryByText('Ultimo valore')).toBeNull()
+})

@@ -8,7 +8,11 @@ import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { SourceFacts } from './source-facts'
 import { SOURCES_MESSAGES } from './sources-messages'
-import { type SourceRow, toSourceRowViewFromRow } from './to-source-row-view'
+import {
+  formatCmsDate,
+  type SourceRow,
+  toSourceRowViewFromRow,
+} from './to-source-row-view'
 
 export interface SourcePanelProps {
   row: SourceRow
@@ -24,6 +28,13 @@ export const SOURCE_BADGE_COLORS = {
   info: 'blue',
   muted: 'default',
 } as const
+
+/** While the source does not answer, the day of the value the site keeps. */
+function toKeptValueFacts({ status, verifiedAt }: SourceRow) {
+  return status.kind === 'failing' && verifiedAt !== null
+    ? [{ term: detail.lastValue, value: formatCmsDate(verifiedAt) }]
+    : []
+}
 
 /** A source that reads itself: where from, how often, and its text code. */
 export function SourcePanel({ row, onClose }: SourcePanelProps) {
@@ -72,6 +83,7 @@ export function SourcePanel({ row, onClose }: SourcePanelProps) {
           { term: detail.kind, value: view.kind },
           { term: detail.origin, value: view.origin, isCode: true },
           { term: detail.cadence, value: view.cadence },
+          ...toKeptValueFacts(row),
           { term: detail.reference, value: reference, isCode: true },
         ]}
       />
