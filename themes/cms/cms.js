@@ -168,11 +168,11 @@ export const cmsTheme = {
     "--color-background-orange": "light-dark(#ffc7a1, #503424)",
     "--color-border-orange": "light-dark(#ffc7a1, #df843f)",
     "--color-icon-orange": "light-dark(#622700, #ff9e55)",
-    "--color-text-orange": "light-dark(#622700, #ffb37e)",
+    "--color-text-orange": "light-dark(#5c2300, #ffb37e)",
     "--color-background-yellow": "light-dark(#fae19e, #453a1c)",
     "--color-border-yellow": "light-dark(#e3c36c, #c29900)",
     "--color-icon-yellow": "light-dark(#4b3900, #e2b623)",
-    "--color-text-yellow": "light-dark(#4b3900, #eec448)",
+    "--color-text-yellow": "light-dark(#4a3700, #eec448)",
     "--color-background-green": "light-dark(#bce0bb, #2b422b)",
     "--color-border-green": "light-dark(#aad4a9, #6ab26b)",
     "--color-icon-green": "light-dark(#00490b, #90ca90)",
@@ -180,7 +180,7 @@ export const cmsTheme = {
     "--color-background-teal": "light-dark(#a9e2d6, #28413c)",
     "--color-border-teal": "light-dark(#90d7c8, #4fb1a0)",
     "--color-icon-teal": "light-dark(#00463d, #81c9bb)",
-    "--color-text-teal": "light-dark(#00463d, #90d7c8)",
+    "--color-text-teal": "light-dark(#083943, #90d7c8)",
     "--color-background-cyan": "light-dark(#9ae2f4, #274046)",
     "--color-border-cyan": "light-dark(#85d5e9, #49adc4)",
     "--color-icon-cyan": "light-dark(#004351, #71c7dd)",
@@ -188,7 +188,7 @@ export const cmsTheme = {
     "--color-background-blue": "light-dark(#b9d7ff, #253c5a)",
     "--color-border-blue": "light-dark(#a1caff, #5aa0f8)",
     "--color-icon-blue": "light-dark(#003978, #88bcff)",
-    "--color-text-blue": "light-dark(#003978, #a1caff)",
+    "--color-text-blue": "light-dark(#00316f, #a1caff)",
     "--color-background-purple": "light-dark(#f7d5ff, #4a2f51)",
     "--color-border-purple": "light-dark(#f3bfff, #d885eb)",
     "--color-icon-purple": "light-dark(#5c0e6c, #e496f6)",
@@ -605,7 +605,8 @@ export const cmsTheme = {
         "height": "16px",
         "width": "calc(100% + 4px)",
         "marginBlock": "4px",
-        "minWidth": "calc(100% + 4px)"
+        "minWidth": "calc(100% + 4px)",
+        "marginInlineStart": "-2px"
       }
     },
     "text-input": {
@@ -936,7 +937,13 @@ export const cmsTheme = {
       "base": {
         "backgroundImage": "radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px)",
         "backgroundOrigin": "border-box",
-        "backgroundColor": "transparent"
+        "backgroundColor": "transparent",
+        ":focus-visible": {
+          "outlineOffset": "0px"
+        }
+      },
+      "disabled:disabled": {
+        "backgroundImage": "radial-gradient(circle closest-side, var(--color-border-emphasized) 7.15px, transparent 7.75px)"
       }
     },
     "table-row": {
@@ -1231,6 +1238,12 @@ export const cmsTheme = {
                   "height": "44px"
                 }
               }
+            },
+            "slider-control": {
+              "base": {
+                "height": "44px",
+                "marginBlock": "-10px"
+              }
             }
           }
         }
@@ -1331,6 +1344,12 @@ export const cmsTheme = {
                   "width": "44px",
                   "height": "44px"
                 }
+              }
+            },
+            "slider-control": {
+              "base": {
+                "height": "44px",
+                "marginBlock": "-10px"
               }
             }
           }

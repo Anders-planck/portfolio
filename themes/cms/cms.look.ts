@@ -5,6 +5,11 @@
  */
 
 export const LOOK_TOKENS = {
+  // The boards' text on a categorical ground (their tiles and tags).
+  '--color-text-blue': 'light-dark(#00316f, #a1caff)',
+  '--color-text-orange': 'light-dark(#5c2300, #ffb37e)',
+  '--color-text-yellow': 'light-dark(#4a3700, #eec448)',
+  '--color-text-teal': 'light-dark(#083943, #90d7c8)',
   '--color-background-body': '#f1f1f1',
   '--color-background-surface': '#ffffff',
   '--color-background-card': '#ffffff',
@@ -291,7 +296,9 @@ export const LOOK_COMPONENTS = {
       backgroundColor: 'var(--color-accent)',
     },
   },
-  'slider-control': {base: {marginBlock: '4px'}},
+  // The boards' native range: the thumb travels edge to edge of the field. The
+  // control is 4px wider than the field (settings), 2px on each side.
+  'slider-control': {base: {marginBlock: '4px', marginInlineStart: '-2px'}},
   dialog: {
     base: {
       borderRadius: 'var(--radius-page)',
@@ -350,6 +357,12 @@ const TOUCH_RADIOS = {
   },
 };
 
+/**
+ * A slider answers in 44px to a finger. The negative margins keep it in the
+ * 24px the boards give it, so the drawing does not move.
+ */
+const TOUCH_SLIDER = {base: {height: '44px', marginBlock: '-10px'}};
+
 const TOUCH = {
   tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
   components: {
@@ -359,6 +372,7 @@ const TOUCH = {
     'switch-field': TOUCH_SWITCH,
     'checkbox-input': TOUCH_CHECK,
     'radio-list': TOUCH_RADIOS,
+    'slider-control': TOUCH_SLIDER,
   },
 };
 
