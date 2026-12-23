@@ -22,27 +22,27 @@ function renderLanguages() {
   return onChange
 }
 
-const languageToken = (name: string) =>
-  screen.getByRole('button', { name: new RegExp(`^${name.toUpperCase()}$`) })
+const language = (name: string) =>
+  screen.getByRole<HTMLInputElement>('switch', { name })
 
 test('Italian is the main language and cannot be switched off', () => {
   renderLanguages()
 
-  expect(screen.getByText('IT · principale')).toBeDefined()
-  expect(screen.queryByRole('button', { name: /IT/ })).toBeNull()
+  expect(screen.getByText('Principale, sempre attiva')).toBeDefined()
+  expect(screen.queryByRole('switch', { name: 'Italiano' })).toBeNull()
 })
 
 test('each optional language says whether it is on', () => {
   renderLanguages()
 
-  expect(languageToken('en').getAttribute('aria-pressed')).toBe('true')
-  expect(languageToken('fr').getAttribute('aria-pressed')).toBe('false')
+  expect(language('English').checked).toBe(true)
+  expect(language('Français').checked).toBe(false)
 })
 
 test('turning a language on hands over every language with it on', () => {
   const onChange = renderLanguages()
 
-  fireEvent.click(languageToken('fr'))
+  fireEvent.click(language('Français'))
 
   expect(onChange).toHaveBeenCalledWith({ en: true, fr: true, de: false })
 })
@@ -50,7 +50,7 @@ test('turning a language on hands over every language with it on', () => {
 test('turning a language off leaves the others as they are', () => {
   const onChange = renderLanguages()
 
-  fireEvent.click(languageToken('en'))
+  fireEvent.click(language('English'))
 
   expect(onChange).toHaveBeenCalledWith({ en: false, fr: false, de: false })
 })

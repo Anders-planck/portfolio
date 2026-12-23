@@ -28,6 +28,7 @@ function renderMenu() {
       builtIn={WORDS}
       maxLabelLength={40}
       isCvButtonVisible
+      isCvMissing={false}
       {...props}
     />,
   )
@@ -35,7 +36,7 @@ function renderMenu() {
 }
 
 const rowOf = (item: string) =>
-  screen.getByLabelText(`Nome nel menu · ${item}`).closest('tr') as Element
+  screen.getByLabelText(`Nome nel menu · ${item}`).closest('li') as Element
 
 test('hiding an item keeps the rest of the menu', () => {
   const { onMenuChange } = renderMenu()

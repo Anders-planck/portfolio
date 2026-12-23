@@ -16,6 +16,7 @@ export function StepPanel({
   itemKey,
   title,
   description,
+  badge,
   previous,
   next,
   last,
@@ -26,6 +27,8 @@ export function StepPanel({
   itemKey: string
   title: string
   description: string
+  /** Beside the title: the state of what the panel edits. */
+  badge?: ReactNode
   previous: PanelStep | undefined
   next: PanelStep | undefined
   /** In the next button's place, after the last section. */
@@ -40,6 +43,7 @@ export function StepPanel({
       itemKey={itemKey}
       title={title}
       description={description}
+      {...(badge !== undefined && { badge })}
       onClose={onClose}
       footer={
         // Two lines where the two names do not fit on one, never a cut one.

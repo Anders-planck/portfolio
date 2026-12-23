@@ -40,29 +40,34 @@ function renderEditor() {
       initialFields={SITE_SETTINGS_FIELDS}
       initialContent={SITE_SETTINGS_CONTENT}
       builtIn={BUILT_IN}
-      localeName="IT"
+      localeName="italiano"
       limits={SITE_SETTINGS_LIMITS}
       imageChoices={{ kind: 'ready', choices: [] }}
+      isCvMissing
+      isPublishable
+      onPublish={() => Promise.resolve()}
       onEdit={onEdit}
     />,
   )
   return onEdit
 }
 
-test('the editor shows its five sections', () => {
+test('the editor shows its three sections, and the missing CV', () => {
   renderEditor()
 
   const titles = screen
     .getAllByRole('heading', { level: 2 })
     .map((heading) => heading.textContent)
-  expect(titles).toEqual([
-    'Menu principale',
-    'SEO per pagina',
-    'Lingue',
-    'Indirizzi cambiati',
-    'Indicizzazione',
-  ])
+  expect(titles).toEqual(['Menu principale', 'SEO per pagina', 'Sito'])
+  expect(screen.getByText('Nessun CV')).toBeDefined()
 })
+
+/** Opens a row; its name starts with its title. */
+function openRow(title: string) {
+  fireEvent.click(
+    screen.getByRole('button', { name: new RegExp(`^${title}.`) }),
+  )
+}
 
 const handle = (item: string) =>
   screen.getByRole('button', { name: new RegExp(`^Sposta ${item}:`) })
@@ -112,8 +117,8 @@ test('a renamed menu item is saved for the language, the built-in is not', () =>
 test('typing a SEO title hands the SEO content to the autosave', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'SEO · Home' }))
-  fireEvent.change(screen.getByLabelText('Titolo · Home'), {
+  openRow('Home')
+  fireEvent.change(screen.getByLabelText('Titolo'), {
     target: { value: 'Ciao' },
   })
 
@@ -125,15 +130,14 @@ test('typing a SEO title hands the SEO content to the autosave', () => {
       },
     },
   })
-  expect(screen.getByLabelText<HTMLInputElement>('Titolo · Home').value).toBe(
-    'Ciao',
-  )
+  expect(screen.getByLabelText<HTMLInputElement>('Titolo').value).toBe('Ciao')
 })
 
 test('turning on a language hands the whole locales to the autosave', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'FR' }))
+  openRow('Lingue')
+  fireEvent.click(screen.getByRole('switch', { name: 'Français' }))
 
   expect(onEdit).toHaveBeenCalledWith({
     fields: { locales: { en: true, fr: true, de: false } },
@@ -146,17 +150,33 @@ test.each([
 ])('switching off “%s” hands it to the autosave', (name, fields) => {
   const onEdit = renderEditor()
 
+  openRow('Indicizzazione')
   fireEvent.click(screen.getByRole('switch', { name }))
 
   expect(onEdit).toHaveBeenCalledWith({ fields })
 })
 
-test('adding a redirect hands it to the autosave', () => {
+test('a redirect typed survives another row, and is saved once added', () => {
   const onEdit = renderEditor()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Aggiungi un indirizzo' }))
+  openRow('Indirizzi cambiati')
+  fireEvent.change(screen.getByLabelText('Vecchio indirizzo'), {
+    target: { value: '/a' },
+  })
+  openRow('Lingue')
+  openRow('Indirizzi cambiati')
+  fireEvent.change(screen.getByLabelText('Nuovo indirizzo'), {
+    target: { value: '/b' },
+  })
+  expect(onEdit).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Aggiungi' }))
 
   expect(onEdit).toHaveBeenCalledWith({
-    fields: { redirects: [{ from: '', to: '', status: 301 }] },
+    fields: {
+      redirects: [
+        ...SITE_SETTINGS_FIELDS.redirects,
+        { from: '/a', to: '/b', status: 301 },
+      ],
+    },
   })
 })

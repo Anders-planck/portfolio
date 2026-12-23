@@ -31,5 +31,7 @@ test('drafts are said to stay out of the search engines', () => {
     />,
   )
 
-  expect(screen.getByText('Le bozze non vengono indicizzate')).toBeDefined()
+  expect(
+    screen.getByText('Le bozze non vengono mai indicizzate.'),
+  ).toBeDefined()
 })

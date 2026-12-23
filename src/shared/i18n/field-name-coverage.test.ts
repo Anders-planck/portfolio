@@ -1,7 +1,3 @@
-/* eslint-disable boundaries/dependencies -- The one test that reads the
-   backend's rules from here: a field a rule can name must have a name the
-   owner reads, so the fields are taken from the rules and the stored shapes
-   themselves, never from a list kept by hand. */
 import type { GenericValidator } from 'convex/values'
 import { expect, test } from 'vitest'
 

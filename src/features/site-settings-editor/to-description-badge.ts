@@ -22,7 +22,7 @@ export function toDescriptionBadge(
   const { length } = description.trim()
   if (length > 0) {
     return {
-      label: COPY.titleCount(length, advised),
+      label: COPY.descriptionBadge(length, advised),
       color: length > advised ? 'yellow' : 'green',
     }
   }

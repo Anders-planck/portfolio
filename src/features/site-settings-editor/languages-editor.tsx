@@ -1,19 +1,55 @@
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { HStack } from '@astryxdesign/core/HStack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
+import { VStack } from '@astryxdesign/core/VStack'
+import type { ReactNode } from 'react'
 
 import type { SiteSettingsFields } from '../../entities/site-settings/site-settings-draft'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
-import { CmsCard } from '../../shared/ui/cms/cms-card'
+import { CmsList } from '../../shared/ui/cms/cms-list'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { RowMark } from '../../shared/ui/row-mark'
+import { SwitchLine } from './indexing-editor'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 const OPTIONAL_LOCALES = ['en', 'fr', 'de'] as const
 
+function LocaleLine({
+  mark,
+  name,
+  detail,
+  children,
+}: {
+  mark: string
+  name: string
+  detail: string
+  children: ReactNode
+}) {
+  return (
+    <HStack
+      as="li"
+      align="center"
+      className="bg-surface gap-3.5 px-3.5 py-2.25"
+    >
+      <RowMark mark={mark} tone="bg-muted text-primary border-transparent" />
+      <VStack className="min-w-0 flex-1">
+        <Text type="body" weight="semibold">
+          {name}
+        </Text>
+        <Text type="body" size="xsm" color="secondary">
+          {detail}
+        </Text>
+      </VStack>
+      {children}
+    </HStack>
+  )
+}
+
 /**
- * The languages the site serves (cms-navigazione, "Lingue"): Italian is the
- * source and always on; English, French and German switch on and off. The
- * fallback and the address prefixes are fixed, so they are text.
+ * The languages the site serves: Italian is the source and always on;
+ * English, French and German switch on and off. The fallback and the address
+ * prefixes are fixed, so they are text.
  */
 export function LanguagesEditor({
   locales,
@@ -28,35 +64,44 @@ export function LanguagesEditor({
   onKeepsPageChange: (keepsPage: boolean) => void
 }) {
   return (
-    <CmsCard title={COPY.localesSection}>
-      <HStack gap={2} wrap="wrap">
-        <Token color="green" label={COPY.localeItalian} />
-        {OPTIONAL_LOCALES.map((locale) => {
-          return (
-            <Token
-              key={locale}
-              color={locales[locale] ? 'green' : 'default'}
-              label={locale.toUpperCase()}
-              aria-pressed={locales[locale]}
-              onClick={() => {
-                onChange({ ...locales, [locale]: !locales[locale] })
+    <VStack gap={4}>
+      <CmsList label={COPY.localesSection}>
+        <LocaleLine
+          mark="IT"
+          name={COPY.localeNames.it}
+          detail={COPY.localeMain}
+        >
+          <Token label={COPY.localeFixed} />
+        </LocaleLine>
+        {OPTIONAL_LOCALES.map((locale) => (
+          <LocaleLine
+            key={locale}
+            mark={locale.toUpperCase()}
+            name={COPY.localeNames[locale]}
+            detail={`/${locale}`}
+          >
+            <Switch
+              label={COPY.localeNames[locale]}
+              isLabelHidden
+              value={locales[locale]}
+              onChange={(isOn) => {
+                onChange({ ...locales, [locale]: isOn })
               }}
             />
-          )
-        })}
-      </HStack>
-      <VStack gap={1}>
-        <Text weight="semibold">{COPY.missingTranslation}</Text>
-        <Text as="p">{COPY.missingTranslationRule}</Text>
-      </VStack>
-      <Switch
-        label={COPY.keepsPageOnSwitch}
+          </LocaleLine>
+        ))}
+      </CmsList>
+      <Text type="supporting" color="secondary" as="p">
+        {COPY.localePrefix}
+      </Text>
+      <SwitchLine
+        title={COPY.keepsPageOnSwitch}
         value={keepsPage}
         onChange={onKeepsPageChange}
       />
-      <VStack justify="center" className="min-h-9">
-        <Text weight="bold">{COPY.localePrefix}</Text>
-      </VStack>
-    </CmsCard>
+      <CmsNotice tone="info" isTopAligned>
+        {COPY.missingTranslationRule}
+      </CmsNotice>
+    </VStack>
   )
 }

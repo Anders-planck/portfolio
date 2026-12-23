@@ -12,13 +12,9 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 
 import type { SiteRedirect } from '../../entities/site-settings/site-settings-draft'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { STATUSES, toStatus } from './redirect-status'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
-const STATUSES = ['301', '302'] as const
-
-function toStatus(value: string): SiteRedirect['status'] {
-  return value === '302' ? 302 : 301
-}
 
 /**
  * One redirect being written: the old address, the new one and the kind. The

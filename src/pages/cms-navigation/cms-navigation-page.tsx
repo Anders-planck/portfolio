@@ -4,9 +4,11 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { SaveStatus } from '../../entities/draft/save-status'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
+import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import {
   type EditableSiteSettingsDraft,
   type SeoPageKey,
@@ -24,7 +26,7 @@ import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { BUILT_IN_SEO } from '../../shared/i18n/to-built-in-seo'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 
@@ -76,7 +78,7 @@ export function CmsNavigationPage() {
   const isError = draft.isError || limits.isError
 
   return (
-    <VStack gap={5}>
+    <VStack gap={4}>
       {draft.isSuccess && limits.isSuccess ? (
         // Keyed by locale: each locale opens with its own saved SEO texts.
         <SiteSettingsWorkspace
@@ -118,20 +120,30 @@ function SiteSettingsWorkspace({
     draft.savedAt,
     toDraftEditFromSiteSettingsEdit,
   )
+  const { publishState, publishDraft } = usePublishDraft(SITE_SETTINGS_DOCUMENT)
+  const profile = useQuery(profileDraftQueryOptions(locale))
   return (
-    <VStack gap={5}>
-      <CmsPageHeader
+    <>
+      <DraftHeader
         title={COPY.title}
         description={COPY.description}
-        actions={<SaveStatus saveState={saveState} onRetry={retry} />}
+        document={SITE_SETTINGS_DOCUMENT}
+        revision={draft.revision}
+        saveState={saveState}
+        onRetry={retry}
+        locale={{ value: locale, onChange: onLocaleChange }}
       />
+      <PublishOutcomeBanner publishState={publishState} />
       <SiteSettingsEditor
         initialFields={draft.fields}
         initialContent={draft.content}
         builtIn={toBuiltInCopy(locale)}
-        localeName={locale.toUpperCase()}
+        localeName={COPY.languageNames[locale]}
         limits={limits}
         imageChoices={imageChoices}
+        // Said only once Profilo is read.
+        isCvMissing={profile.data?.fields.cvMediaId === null}
+        isPublishable={saveState.kind === 'saved' && draft.revision !== null}
         renderAssistant={({ page, part, currentText, onApply }) => (
           <AiAssist
             target={{
@@ -147,17 +159,13 @@ function SiteSettingsWorkspace({
             modeLabels={COPY.aiModes}
           />
         )}
+        onPublish={async () => {
+          if (draft.revision !== null) {
+            await publishDraft(draft.revision)
+          }
+        }}
         onEdit={queueEdit}
       />
-      <DraftToolbar
-        isCompact
-        saveState={saveState}
-        document={SITE_SETTINGS_DOCUMENT}
-        locale={locale}
-        revision={draft.revision}
-        onLocaleChange={onLocaleChange}
-        onRetry={retry}
-      />
-    </VStack>
+    </>
   )
 }
