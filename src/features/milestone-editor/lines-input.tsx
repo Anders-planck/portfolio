@@ -10,6 +10,12 @@ function toFilledLines(text: string): string[] {
   return text.split('\n').filter((line) => line.trim() !== '')
 }
 
+/** Typed lists not saved yet, each with the saved list it started from. */
+export interface KeptTexts {
+  store: Map<string, { base: string; text: string }>
+  id: string
+}
+
 /**
  * A list of short texts written one per line (bullets, tags). It keeps the
  * text as typed, so a new empty line stays while the next item is written.
@@ -17,12 +23,6 @@ function toFilledLines(text: string): string[] {
  * limit error, and the last valid items stay the saved ones until it fits.
  * The hint (the limits) describes the field, so it is read with it.
  */
-/** Typed lists not saved yet, each with the saved list it started from. */
-export interface KeptTexts {
-  store: Map<string, { base: string; text: string }>
-  id: string
-}
-
 export function LinesInput({
   label,
   lines,

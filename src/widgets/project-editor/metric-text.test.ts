@@ -7,13 +7,11 @@ const METRICS = [
     key: 'agent',
     label: 'Con un agente',
     display: '3',
-    figure: { value: 3, total: null },
   },
   {
     key: 'mine',
     label: 'Commit miei',
     display: '3/12',
-    figure: { value: 3, total: 12 },
   },
   { key: 'unread', label: 'Senza lettura', display: null, figure: null },
 ]

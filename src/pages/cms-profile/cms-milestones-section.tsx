@@ -26,11 +26,6 @@ function toUnreadNotice(isListUnread: boolean, areLimitsUnread: boolean) {
   return areLimitsUnread ? COPY.limitsErrorTitle : null
 }
 
-/**
- * Percorso in the Profile page: its header and its steps in face order, with
- * "add", the editor of the open step, and the pair a face swap leaves to
- * publish.
- */
 /** Without the steps the header row stays: it does not depend on them. */
 function UnreadSteps({
   problem,
@@ -89,6 +84,11 @@ function PublishPairNotice({ pair }: { pair: SwappedPair }) {
   )
 }
 
+/**
+ * Percorso in the Profile page: its header and its steps in face order, with
+ * "add", the editor of the open step, and the pair a face swap leaves to
+ * publish.
+ */
 export function CmsMilestonesSection({
   headerRow,
   openKey,

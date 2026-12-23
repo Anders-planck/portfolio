@@ -43,10 +43,6 @@ const PANELS: Record<ProfileSectionId, { title: string; description: string }> =
     },
   }
 
-/**
- * "Chi sei" and the panel of the Profile's parts in one locale, saved as
- * the owner types. Mounted again per locale.
- */
 /** The Profile's sections as rows, each with what it holds. */
 function toSectionRows(
   fields: EditableProfileDraft['fields'],
@@ -78,6 +74,10 @@ function toSectionRows(
   ] as const
 }
 
+/**
+ * "Chi sei" and the panel of the Profile's parts in one locale, saved as
+ * the owner types. Mounted again per locale.
+ */
 export function ProfileWorkspace({
   draft,
   locale,

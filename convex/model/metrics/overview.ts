@@ -18,14 +18,6 @@ export const sourcesOverviewValidator = v.object({
     metricDefinitionValidator.extend({
       /** The last verified figure, formatted; null if there is none yet. */
       display: v.union(v.string(), v.null()),
-      /** The same figure as numbers, for the share the editor previews. */
-      /** Optional: only the project editor reads it. */
-      figure: v.optional(
-        v.union(
-          v.object({ value: v.number(), total: v.union(v.number(), v.null()) }),
-          v.null(),
-        ),
-      ),
       verifiedAt: v.union(v.number(), v.null()),
       evidence: v.union(v.string(), v.null()),
       status: metricStatusValidator,
@@ -53,7 +45,6 @@ export async function readSourcesOverview(
         label: metric.label,
         format: metric.format,
         source: metric.source,
-        figure,
         display:
           figure === null
             ? null

@@ -60,11 +60,6 @@ function usePassedChecks(findings: readonly ProjectFinding[]) {
   })
 }
 
-/**
- * The publish rules on the project's draft now (the same code publish runs),
- * worded for the owner: what blocks the publish and what only warns, then
- * what passes.
- */
 /** The editor's name for a field path; a list's carries the position. */
 function toProjectFieldLabel(field: string): string {
   const [list = '', position, part = ''] = field.split('.')
@@ -76,6 +71,11 @@ function toProjectFieldLabel(field: string): string {
   )
 }
 
+/**
+ * The publish rules on the project's draft now (the same code publish runs),
+ * worded for the owner: what blocks the publish and what only warns, then
+ * what passes.
+ */
 function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
   const passed = usePassedChecks(findings)
   return (

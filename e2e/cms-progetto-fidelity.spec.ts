@@ -76,12 +76,11 @@ const CONTENT = {
   seoSlug: 'expo-mutual-tls',
 }
 
-const metric = (
-  key: string,
-  label: string,
-  display: string,
-  figure: { value: number; total: number | null },
-) => ({ key, label, display, figure })
+const metric = (key: string, label: string, display: string) => ({
+  key,
+  label,
+  display,
+})
 
 const ROW = {
   key: 'mtls',
@@ -153,16 +152,10 @@ const DATA = {
   ],
   'metrics:getSourcesOverview': {
     metrics: [
-      metric('expo-downloads', 'Download npm/anno', '2.415', {
-        value: 2415,
-        total: null,
-      }),
-      metric('expo-commits', 'Commit miei', '31/31', { value: 31, total: 31 }),
-      metric('agent-commits', 'Commit con un agente', '0', {
-        value: 0,
-        total: null,
-      }),
-      metric('my-commits', 'Commit miei', '31', { value: 31, total: null }),
+      metric('expo-downloads', 'Download npm/anno', '2.415'),
+      metric('expo-commits', 'Commit miei', '31/31'),
+      metric('agent-commits', 'Commit con un agente', '0'),
+      metric('my-commits', 'Commit miei', '31'),
     ],
   },
   'rules:getRulesOverview': {
