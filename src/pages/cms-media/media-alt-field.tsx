@@ -92,6 +92,8 @@ export function MediaAltField({
         rows={2}
         value={text}
         maxLength={maxAltLength}
+        // The count at the size of the boards' small text.
+        containerClassName="[&_.astryx-text-area-counter]:text-xs"
         onChange={(value) => {
           drafts.edit(slot, value)
         }}
