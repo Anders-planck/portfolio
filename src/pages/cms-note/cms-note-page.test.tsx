@@ -226,3 +226,15 @@ test('an unknown note key says the note does not exist', async () => {
 
   expect(await screen.findByText('Questa nota non esiste')).toBeDefined()
 })
+
+test('leaving the screen saves what was just typed', async () => {
+  renderEditor(EDITABLE_NOTE)
+  await screen.findByRole('button', { name: 'Impostazioni' })
+
+  type('Titolo', 'Scritto appena prima di uscire')
+  cleanup()
+
+  expect(JSON.stringify(mutation.mock.calls)).toContain(
+    'Scritto appena prima di uscire',
+  )
+})

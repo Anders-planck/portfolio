@@ -1,9 +1,11 @@
-import type { Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
 
 import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -310,5 +312,34 @@ for (const { board, state } of EDITOR_SCREENS) {
       state: Object.fromEntries([['i', state]]),
       prepare: (mockup) => writeNota(mockup, state),
     })
+  })
+}
+
+/** Widths the screens are checked at, the two below 768px being phones. */
+const WIDTHS = [320, 390, 768, 1024]
+
+/** Every screen with what it opens: the list and its rows, the editor. */
+const OPENED = [openList, openEditor].flatMap((open) =>
+  [-1, 0, 1].map((state) => ({ open, state })),
+)
+
+for (const width of WIDTHS) {
+  test(`Note and Nota fit ${String(width)}px, with no axe violations`, async ({
+    ownerPage: page,
+  }) => {
+    test.setTimeout(90_000)
+    for (const { open, state } of OPENED) {
+      const board = width < 768 ? 'TNota' : 'Nota'
+      await open(page, board, state)
+      await page.setViewportSize({ width, height: 844 })
+      await waitForEntrances(page)
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+        `overflow, state ${String(state)}`,
+      ).toBeLessThanOrEqual(0)
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    }
   })
 }

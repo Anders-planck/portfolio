@@ -39,8 +39,8 @@ export const CMS_NOTE_MESSAGES = {
     preview: 'Anteprima',
     toolbar: 'Inserisci nel testo',
     tools: {
-      h2: { sign: 'H2', name: 'Titolo di sezione' },
-      h3: { sign: 'H3', name: 'Titolo piccolo' },
+      h2: { sign: 'H2', name: 'H2, titolo di sezione' },
+      h3: { sign: 'H3', name: 'H3, titolo piccolo' },
       quote: { sign: '«»', name: 'Citazione' },
       list: { sign: '•', name: 'Elenco' },
       code: { sign: '</>', name: 'Codice' },
