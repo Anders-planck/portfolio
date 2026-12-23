@@ -37,7 +37,9 @@ test('the panel says what blocks a document, by field and language, and links it
   expect(screen.getByRole('alert').textContent).toBe(
     'Blocca la pubblicazione. Qui c’è un termine riservato: riscrivi il testo senza. Sottotitolo · italiano.',
   )
-  expect(screen.getByText('Cosa cambia')).toBeDefined()
+  // As on the boards, a blocked document has its changes without the heading.
+  expect(screen.queryByText('Cosa cambia')).toBeNull()
+  expect(screen.getByText('Una nota', { selector: ':not(h2)' })).toBeDefined()
   expect(
     screen.getByRole('link', { name: 'Apri l’editor' }).getAttribute('href'),
   ).toBe('/cms/note/uno')
