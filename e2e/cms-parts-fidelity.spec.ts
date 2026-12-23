@@ -23,6 +23,10 @@ const SHELL_DATA = {
 const blank = (all: string, kept: string) =>
   `${all} { visibility: hidden } ${kept}, ${kept} * { visibility: visible }`
 
+/** The boards name their open section `i`. */
+// eslint-disable-next-line id-length
+const toBoardState = (section: number) => ({ i: section })
+
 async function openParts(page: Page, board: string) {
   await stubConvexQueries(page, SHELL_DATA)
   await openForBoard(page, board, '/cms/parti')
@@ -48,7 +52,7 @@ test('the rows with one open and one hovered match Progetto', async ({
     browser,
     board: 'Progetto',
     label: 'Progetto-rows',
-    state: { i: 0 },
+    state: toBoardState(0),
     live: list(ownerPage),
     hovered: list(ownerPage).getByRole('button', { name: /^Numeri/ }),
     drawn: (mockup) => mockup.locator('.list').first(),
@@ -68,7 +72,7 @@ test('the rows on a phone match TProgetto', async ({ ownerPage, browser }) => {
     browser,
     board: 'TProgetto',
     label: 'TProgetto-rows',
-    state: { i: -1 },
+    state: toBoardState(-1),
     live: list(ownerPage),
     drawn: (mockup) => mockup.locator('.list').first(),
   })
@@ -115,7 +119,7 @@ for (const board of ['Progetto', 'TProgettoD']) {
         browser,
         board,
         label: `${board}-${name}`,
-        state: { i: 0 },
+        state: toBoardState(0),
         live,
         drawn: (mockup) => mockup.locator(drawn),
         // Phone fields are 44px to the touch here, 40 on the board.

@@ -116,8 +116,12 @@ for (const [width, panel] of [
     await openParts(ownerPage, width)
     const durations = () =>
       ownerPage.getByRole(panel, { name: 'Scheda' }).evaluate((element) =>
-        [element, ...element.querySelectorAll('*'), element.parentElement]
-          .map((node) => getComputedStyle(node!))
+        [
+          element,
+          ...element.querySelectorAll('*'),
+          element.parentElement ?? element,
+        ]
+          .map((node) => getComputedStyle(node))
           .filter(
             (style) =>
               style.transitionDuration.includes('0.28s') &&

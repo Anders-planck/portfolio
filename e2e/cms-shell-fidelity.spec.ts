@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 
 import { CMS_PUBLISHING_MESSAGES } from '../src/shared/i18n/cms-publishing-messages'
 import { test } from './cms-test'
@@ -169,3 +170,21 @@ for (const board of ['Stati', 'TStati']) {
     await expectToOverlayCmsBoard({ page: ownerPage, browser, board })
   })
 }
+
+// No board covers 1024: the four tiles are narrow there.
+test('at 1024 every big figure stays on one line', async ({ ownerPage }) => {
+  await ownerPage.setViewportSize({ width: 1024, height: 900 })
+  await stubConvexQueries(ownerPage, BOARD_DATA)
+  await ownerPage.goto('/cms')
+
+  for (const figure of ['1 blocco', '10 su 11']) {
+    const lines = await ownerPage
+      .getByText(figure, { exact: true })
+      .evaluate((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return range.getClientRects().length
+      })
+    expect(lines, figure).toBe(1)
+  }
+})
