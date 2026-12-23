@@ -82,3 +82,38 @@ test('the period is a shared field: changing it saves both dates', () => {
     fields: { startedOn: FIELDS.startedOn, endedOn: FIELDS.startedOn },
   })
 })
+
+test('a note over its limit is kept on screen, never saved, and says why', () => {
+  const onEdit = renderEditor()
+  const note = () =>
+    screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Una riga sotto il ruolo',
+    })
+
+  fireEvent.change(note(), { target: { value: 'a'.repeat(201) } })
+
+  expect(onEdit).not.toHaveBeenCalled()
+  expect(note().value).toHaveLength(201)
+  expect(note().getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getByText(/al massimo 200 caratteri.*accorcialo/i),
+  ).toBeDefined()
+
+  fireEvent.change(note(), { target: { value: 'a'.repeat(200) } })
+
+  expect(onEdit).toHaveBeenLastCalledWith({
+    content: { note: 'a'.repeat(200) },
+  })
+})
+
+test('the hint of an index name is read with its field', () => {
+  renderEditor()
+
+  const ids = screen
+    .getByLabelText('Nome nell’indice')
+    .getAttribute('aria-describedby')
+
+  expect(document.getElementById(ids ?? '')?.textContent).toBe(
+    'Vuoto: quello sulla faccia',
+  )
+})

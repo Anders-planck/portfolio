@@ -1,9 +1,42 @@
+import type { Locale } from '../content/locales'
 import type { ProjectAiShare } from '../content/project'
 import type { HomeRendering } from '../home/sources'
 import type { RenderedText } from '../home/view'
-import { formatMetricFigure } from '../metrics/format'
+import {
+  formatMetricFigure,
+  type LargeNumberStyle,
+  type MetricFigure,
+} from '../metrics/format'
 import { toTotalFigure } from '../metrics/render'
 import type { AiShare } from './view'
+
+/**
+ * The share of one figure over the total of another, written as the page
+ * writes them; null if the parts cannot make a share. The CMS preview uses it
+ * too, so it shows what the page will.
+ */
+export function toShareFigures(
+  counted: MetricFigure,
+  whole: MetricFigure,
+  locale: Locale,
+  largeNumberStyle: LargeNumberStyle,
+): Omit<AiShare, 'label'> | null {
+  const count = counted.value
+  const total = toTotalFigure(whole).value
+  if (total <= 0 || count > total) {
+    return null
+  }
+  return {
+    count: formatMetricFigure(counted, 'count', locale, largeNumberStyle),
+    total: formatMetricFigure(
+      { value: total, total: null },
+      'count',
+      locale,
+      'exact',
+    ),
+    ratio: count / total,
+  }
+}
 
 /**
  * The share of work made with an agent (pure): the count of one metric over
@@ -21,25 +54,11 @@ export function toAiShare(
   if (counted?.reading == null || whole?.reading == null) {
     return null
   }
-  const count = counted.reading.figure.value
-  const total = toTotalFigure(whole.reading.figure).value
-  if (total <= 0 || count > total) {
-    return null
-  }
-  return {
-    label,
-    count: formatMetricFigure(
-      counted.reading.figure,
-      'count',
-      locales[0],
-      largeNumberStyle,
-    ),
-    total: formatMetricFigure(
-      { value: total, total: null },
-      'count',
-      locales[0],
-      'exact',
-    ),
-    ratio: count / total,
-  }
+  const share = toShareFigures(
+    counted.reading.figure,
+    whole.reading.figure,
+    locales[0],
+    largeNumberStyle,
+  )
+  return share && { label, ...share }
 }

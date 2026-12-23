@@ -50,12 +50,12 @@ test('the list shows every project and filters by kind', async () => {
   renderList(PROJECT_ROWS)
 
   expect(
-    await screen.findByRole('link', { name: 'SDK e-receipts' }),
+    await screen.findByRole('button', { name: /SDK e-receipts/ }),
   ).toBeDefined()
   fireEvent.click(screen.getByRole('radio', { name: 'Lavoro' }))
 
-  expect(screen.queryByRole('link', { name: 'SDK e-receipts' })).toBeNull()
-  expect(screen.getByRole('link', { name: 'Gestionale' })).toBeDefined()
+  expect(screen.queryByRole('button', { name: /SDK e-receipts/ })).toBeNull()
+  expect(screen.getByRole('button', { name: /Gestionale/ })).toBeDefined()
 })
 
 test('with no projects yet the list says so', async () => {
@@ -79,7 +79,12 @@ test('a create whose answer was lost is retried with the same project key', asyn
 
   fireEvent.click(await screen.findByRole('button', { name: 'Nuovo progetto' }))
   await screen.findByText('Non riesco a creare il progetto: riprova.')
-  fireEvent.click(screen.getByRole('button', { name: 'Nuovo progetto' }))
+  // The message can show while the button still ignores clicks as busy.
+  const retry = screen.getByRole('button', { name: 'Nuovo progetto' })
+  await waitFor(() => {
+    expect(retry.getAttribute('aria-busy')).toBeNull()
+  })
+  fireEvent.click(retry)
 
   await waitFor(() => {
     expect(mutation).toHaveBeenCalledTimes(2)
@@ -96,4 +101,45 @@ test('reaching the limit says so', async () => {
   expect(
     await screen.findByText('Hai raggiunto il numero massimo di progetti.'),
   ).toBeDefined()
+})
+
+test('after a delete the focus goes to the next row, not to the page', async () => {
+  mutation.mockResolvedValue({ kind: 'removed' })
+  renderList(PROJECT_ROWS)
+  const row = await screen.findByRole('button', { name: /SDK e-receipts/ })
+  const next = screen.getByRole('button', { name: /Gestionale/ })
+  row.focus()
+  fireEvent.click(row)
+  fireEvent.click(screen.getByRole('button', { name: /^Elimina / }))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Elimina il progetto' }))
+
+  await waitFor(() => {
+    expect(document.activeElement).toBe(next)
+  })
+})
+
+test('a published project is asked for once, double click too, and told why it stays', async () => {
+  let answer: (outcome: unknown) => void = () => undefined
+  mutation.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve
+    }),
+  )
+  renderList(
+    PROJECT_ROWS.map((row) => ({ ...row, publication: 'published' as const })),
+  )
+  fireEvent.click(await screen.findByRole('button', { name: /SDK e-receipts/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^Elimina / }))
+
+  const confirm = () =>
+    screen.getByRole('button', { name: /Elimina il progetto/ })
+  fireEvent.click(confirm(), { detail: 1 })
+  fireEvent.click(confirm(), { detail: 2 })
+  answer({ kind: 'live' })
+
+  expect(
+    await screen.findByText(/già pubblicato: non si elimina/),
+  ).toBeDefined()
+  expect(mutation).toHaveBeenCalledOnce()
 })

@@ -4,20 +4,23 @@
  */
 export const CMS_MEDIA_MESSAGES = {
   title: 'Media',
-  intro:
-    'Immagini e file del sito. Ogni immagine ha un testo alternativo per lingua e viene servita in AVIF/WebP alle larghezze giuste.',
-  loading: 'Caricamento dei media…',
+  /** `maxSize` comes from the server's limits. */
+  intro: (maxSize: string) =>
+    `Immagini e PDF del sito, fino a ${maxSize}. Dalle foto togliamo luogo e dati della fotocamera.`,
   loadFailed: 'Non riesco a leggere i media',
-  notConfiguredTitle: 'Archivio R2 non configurato',
+  notConfiguredTitle: 'Archivio R2 non configurato.',
   notConfiguredDescription:
     'Il caricamento resta spento finché il bucket R2 e le sue chiavi non sono impostati (docs/redesign/OWNER-STEPS.md).',
   originalsOnly:
     'Le varianti AVIF/WebP si attivano con Image transformations sul dominio del sito; fino ad allora le immagini sono servite come caricate.',
   upload: {
-    label: 'Carica un’immagine o un PDF',
-    /** `types` and `maxSize` come from the server's limits. */
-    description: (types: string, maxSize: string) =>
-      `${types} fino a ${maxSize}. Le immagini perdono i metadati (EXIF, posizione) prima di partire.`,
+    button: 'Carica un file',
+    inputLabel: 'Carica un’immagine o un PDF',
+    dropTitle: 'Trascina qui un’immagine o un PDF',
+    /** `types` come from the server's limits. */
+    dropHint: (types: string) => `${types}. Il caricamento parte subito.`,
+    lastType: (types: string, last: string) => `${types} o ${last}`,
+    onlyFirst: 'Un file alla volta: carico solo il primo.',
     typeNotAllowed: (types: string) =>
       `Tipo di file non ammesso: usa ${types}.`,
     tooLarge: (maxSize: string) =>
@@ -41,27 +44,55 @@ export const CMS_MEDIA_MESSAGES = {
         'Il browser non riesce a leggere questa immagine: esportala di nuovo e riprova.',
     },
   },
-  table: {
+  list: {
     label: 'Media caricati',
-    empty: 'Nessun media. Carica il primo file.',
-    columns: {
-      preview: 'Anteprima',
-      file: 'File',
-      usage: 'Dove è usato',
-      alt: 'Testo alternativo',
-    },
+    emptyTitle: 'Nessun media',
+    emptyDescription: 'Carica il primo file.',
     pdf: 'PDF',
-    unused: 'non usato',
-    editAlt: 'Testo alternativo',
-    editAltFor: (fileName: string) => `Testo alternativo di ${fileName}`,
-    altNotNeeded: 'non serve',
-    altMissing: (locales: string) => `manca: ${locales}`,
-    altComplete: 'completo',
-    altToReview: (locales: string) => `da rivedere: ${locales}`,
+    unused: 'Non usato',
+    moreUses: (count: number) =>
+      count === 1 ? 'e un altro uso' : `e altri ${String(count)} usi`,
+    complete: 'Completo',
+    altNotNeeded: 'Alt non serve',
+    missingItalian: 'Manca: italiano',
+    missing: (locales: string) => `Manca: ${locales}`,
+    toReview: (locales: string) => `Da rivedere: ${locales}`,
+    notSaved: 'Non salvato',
+  },
+  panel: {
+    missingBadge: 'Manca l’alt',
+    toReviewBadge: 'Da rivedere',
+    completeBadge: 'Completo',
+    missingLead: 'Manca il testo alternativo.',
+    missingItalian: 'La pagina che usa questa immagine non si può pubblicare.',
+    missingOthers:
+      'Le pagine con testi in quelle lingue non si possono pubblicare.',
+    guidance: 'Descrivi cosa mostra l’immagine, senza numeri.',
+    assistantHint: 'Guarda l’immagine e propone un testo. Non aggiunge numeri.',
+    otherAssistants: 'Assistente AI per le altre lingue',
+    assistantFor: (localeName: string) => `Assistente AI · ${localeName}`,
+    fieldLabel: (localeName: string) => `Alt · ${localeName}`,
+    fieldMissing: 'Manca',
+    fieldToReview: 'Da rivedere',
+    fieldComplete: 'Completo',
+    saved: 'Salvato',
+    markReviewed: 'Segna come rivista',
+    markReviewedFor: (localeName: string) =>
+      `Segna come rivista: ${localeName}`,
+    saveFailed: 'Non salvato. Riprova.',
+    emptyRefused:
+      'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',
+    reservedTermRefused:
+      'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
+    usagesTitle: 'Dove è usata',
+    figureTitle: 'Per inserirla in una nota',
     /** What a note writes to show the image (`::figure`). */
     figureDirective: (mediaId: string) =>
       `::figure[didascalia]{media="${mediaId}"}`,
-    figureDirectiveLabel: 'Per una nota',
+    copy: 'Copia il codice',
+    copied: 'Codice copiato',
+    copyFailed: 'Non riesco a copiare: seleziona il codice.',
+    open: 'Apri il file',
   },
   usage: {
     collections: {
@@ -75,20 +106,9 @@ export const CMS_MEDIA_MESSAGES = {
       siteSettings: 'Navigazione e SEO',
     },
     fields: { cvMediaId: 'CV', body: 'testo' },
+    /** The `seo.<page>.ogMediaId` field: the image a shared link shows. */
+    shareImage: 'condivisione',
     states: { draft: 'bozza', live: 'pubblicato' },
-  },
-  alt: {
-    title: (fileName: string) => `Testo alternativo · ${fileName}`,
-    description:
-      'Obbligatorio: senza, la pubblicazione di una pagina che usa l’immagine si blocca. Descrivi cosa mostra, senza numeri.',
-    fieldLabel: (localeName: string) => `Alt · ${localeName}`,
-    saved: 'Salvato',
-    markReviewed: (localeName: string) => `Segna come rivista: ${localeName}`,
-    saveFailed: 'Non salvato. Riprova.',
-    emptyRefused:
-      'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',
-    reservedTermRefused:
-      'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
   },
   locales: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch' },
 } as const

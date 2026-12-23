@@ -1,8 +1,4 @@
 import { Button } from '@astryxdesign/core/Button'
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
 import { HStack } from '@astryxdesign/core/Stack'
 import type { ReactNode } from 'react'
 
@@ -17,8 +13,9 @@ import {
   type HomePreviewTarget,
   useHomePreviewLink,
 } from '../../features/home-preview/home-preview-link'
+import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import { isLocale, type Locale, LOCALES } from '../../shared/i18n/locale'
+import type { Locale } from '../../shared/i18n/locale'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 
 interface DraftHeaderProps {
@@ -90,28 +87,15 @@ export function DraftHeader({
       actions={
         <>
           {locale !== undefined && (
-            <SegmentedControl
-              label={CMS_MESSAGES.locale.label}
-              value={locale.value}
+            <LocaleSwitch
+              locale={locale.value}
               isDisabled={!isEverythingSaved}
+              onChange={locale.onChange}
               size="lg"
               // On phones the header's actions share the row: the codes keep
               // their own width.
               className="flex-none!"
-              onChange={(value) => {
-                if (isLocale(value)) {
-                  locale.onChange(value)
-                }
-              }}
-            >
-              {LOCALES.map((entry) => (
-                <SegmentedControlItem
-                  key={entry}
-                  value={entry}
-                  label={CMS_MESSAGES.locale.names[entry]}
-                />
-              ))}
-            </SegmentedControl>
+            />
           )}
           {actions}
           {publish}

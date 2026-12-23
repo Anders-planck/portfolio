@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { Center } from '@astryxdesign/core/Center'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
@@ -18,6 +19,7 @@ const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
   unsaved: 'clock',
   saving: 'clock',
   failed: 'error',
+  blocked: 'error',
 }
 
 /** The autosave indicator, "Salvato · hh:mm" (resolution 14), announced politely. */
@@ -25,16 +27,28 @@ export function SaveStatus({
   saveState,
   onRetry,
   isRow = false,
+  isInline = false,
 }: {
   saveState: SaveState
   onRetry: () => void
   /** On a line of its own: the retry goes to the end of it. */
   isRow?: boolean
+  /** Inside a page header's line, in its small grey. */
+  isInline?: boolean
 }) {
+  const icon = <CmsIcon name={toSaveIcon(saveState)} />
   return (
-    <HStack align="center" className={isRow ? 'flex-1 gap-4.5' : 'gap-2'}>
-      <CmsIcon name={toSaveIcon(saveState)} />
-      <Text type="body" role="status" className={isRow ? 'flex-1' : ''}>
+    <HStack
+      align="center"
+      className={isRow ? 'flex-1 gap-4.5' : isInline ? 'gap-1.25' : 'gap-2'}
+    >
+      {isInline ? <Center className="*:size-3.75">{icon}</Center> : icon}
+      <Text
+        type="body"
+        {...(isInline && { size: 'sm', color: 'secondary' })}
+        role="status"
+        className={isRow ? 'flex-1' : ''}
+      >
         {toSaveStatusText(saveState)}
       </Text>
       {saveState.kind === 'failed' && (
@@ -61,5 +75,7 @@ function toSaveStatusText(saveState: SaveState) {
       return SAVE_COPY.saving
     case 'failed':
       return SAVE_COPY.failed
+    case 'blocked':
+      return SAVE_COPY.blocked(saveState.field)
   }
 }

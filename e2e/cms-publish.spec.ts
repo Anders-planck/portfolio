@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { openNoteSettings, openProjectSection } from './cms-editor'
+import { findProjectRow, removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { waitForEntrances } from './stillness.fixture'
 import { createUniqueWord } from './unique-word.fixture'
@@ -23,6 +25,7 @@ async function writeNote(page: Page, title: string, slug: string) {
   await page
     .getByLabel('Testo in Markdown')
     .fill('Una prova della pubblicazione.')
+  await openNoteSettings(page)
   await page.getByLabel('Slug', { exact: true }).fill(slug)
   await expect(
     page.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -145,17 +148,15 @@ test('a deleted project draft waits in Cestino and comes back as a draft', async
   const title = `Cestino ${createUniqueWord()}`
   await ownerPage.goto('/cms/progetti')
   await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await openProjectSection(ownerPage, 'Scheda')
   await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
 
   await ownerPage.goto('/cms/progetti')
-  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
-  await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toHaveCount(0)
+  await removeProject(ownerPage, title)
+  await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 
   await ownerPage.goto('/cms/cestino')
   await expect(ownerPage.getByText(title)).toBeVisible()
@@ -165,11 +166,8 @@ test('a deleted project draft waits in Cestino and comes back as a draft', async
 
   // Leave the drafts as they were: delete the restored project again.
   await ownerPage.goto('/cms/progetti')
-  await expect(
-    ownerPage.getByRole('link', { name: title, exact: true }),
-  ).toBeVisible()
-  await ownerPage.getByRole('button', { name: `Elimina ${title}` }).click()
-  await ownerPage.getByRole('button', { name: 'Elimina il progetto' }).click()
+  await expect(findProjectRow(ownerPage, title)).toBeVisible()
+  await removeProject(ownerPage, title)
 })
 
 test('Panoramica, Attività and Accessi show the state of the site and the access, with no axe violations', async ({

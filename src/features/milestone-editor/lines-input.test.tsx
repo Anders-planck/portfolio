@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { readFieldInError } from '../../entities/draft/entry-errors'
 import { LinesInput } from './lines-input'
 
 afterEach(cleanup)
@@ -45,6 +46,7 @@ test('lines past the limits are kept as typed, not saved, and the error shows', 
   fireEvent.change(input, { target: { value: 'React\nDockerfile\nPHP' } })
 
   expect(onChange).not.toHaveBeenCalled()
+  expect(readFieldInError()).toBe('Tag')
   expect((input as HTMLTextAreaElement).value).toBe('React\nDockerfile\nPHP')
   expect(
     screen.getByText(/Troppo lungo: al massimo 2 righe di 5/),
@@ -56,4 +58,49 @@ test('lines past the limits are kept as typed, not saved, and the error shows', 
   fireEvent.change(input, { target: { value: 'React\nPHP' } })
   expect(onChange).toHaveBeenLastCalledWith(['React', 'PHP'])
   expect(screen.queryByText(/Troppo lungo/)).toBeNull()
+})
+
+test('lines over the limit are still there when the field comes back', () => {
+  const keep = { store: new Map(), id: 'a:tags' }
+  const field = (lines: string[]) => (
+    <LinesInput
+      label="Tag"
+      lines={lines}
+      maxLines={1}
+      maxLength={8}
+      keep={keep}
+      onChange={vi.fn()}
+    />
+  )
+  const { unmount } = render(field(['React']))
+  fireEvent.change(screen.getByLabelText('Tag'), {
+    target: { value: 'React\nDocker' },
+  })
+  unmount()
+
+  render(field(['React']))
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Tag').value).toBe(
+    'React\nDocker',
+  )
+})
+
+test('lines saved elsewhere replace the old text', () => {
+  const keep = { store: new Map(), id: 'a:tags' }
+  keep.store.set('a:tags', { base: 'React', text: 'React\nDocker' })
+  const field = (lines: string[]) => (
+    <LinesInput
+      label="Tag"
+      lines={lines}
+      maxLines={1}
+      maxLength={8}
+      keep={keep}
+      onChange={vi.fn()}
+    />
+  )
+  const { rerender } = render(field(['Laravel']))
+  const input = screen.getByLabelText<HTMLTextAreaElement>('Tag')
+  expect(input.value).toBe('Laravel')
+
+  rerender(field(['PHP']))
+  expect(input.value).toBe('PHP')
 })

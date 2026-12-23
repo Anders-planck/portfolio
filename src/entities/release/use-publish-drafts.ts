@@ -3,6 +3,7 @@ import type { FunctionArgs } from 'convex/server'
 import { useRef, useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
+import { trackPublish } from './publish-in-flight'
 import type { PublishState } from './publish-outcome-banner'
 import { type PublishRequest, toPublishRequest } from './publish-request'
 
@@ -42,11 +43,13 @@ export function usePublishDrafts(documents: readonly ReviewedDocument[]) {
     )
     unconfirmed.current = request
     try {
-      const outcome = await publish({
-        selection: [...documents],
-        note: '',
-        requestId: request.requestId,
-      })
+      const outcome = await trackPublish(() =>
+        publish({
+          selection: [...documents],
+          note: '',
+          requestId: request.requestId,
+        }),
+      )
       unconfirmed.current = null
       setPublishState({ kind: 'answered', outcome })
     } catch {

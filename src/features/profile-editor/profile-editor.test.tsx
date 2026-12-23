@@ -4,9 +4,11 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import type {
   ProfileContent,
+  ProfileEdit,
   ProfileFields,
 } from '../../entities/profile/profile-draft'
-import { ProfileEditor } from './profile-editor'
+import { ProfileSectionFields } from './profile-editor'
+import { useProfileForm } from './use-profile-form'
 
 afterEach(cleanup)
 
@@ -33,17 +35,24 @@ const CONTENT: ProfileContent = {
   stats: [{ label: 'Lauree', value: 'Ferrara' }],
 }
 
-function renderEditor() {
-  const onEdit = vi.fn()
-  render(
-    <ProfileEditor
-      initialFields={FIELDS}
-      initialContent={CONTENT}
+/** The parts of the Profile sharing one form, as the panel shows them. */
+function Sections({ onEdit }: { onEdit: (edit: ProfileEdit) => void }) {
+  const form = useProfileForm(FIELDS, CONTENT, onEdit)
+  return (['hero', 'contacts', 'skills'] as const).map((section) => (
+    <ProfileSectionFields
+      key={section}
+      section={section}
+      form={form}
       cvChoices={{ kind: 'ready', choices: [] }}
       maxStats={6}
-      onEdit={onEdit}
-    />,
-  )
+      metricDisplays={{}}
+    />
+  ))
+}
+
+function renderEditor() {
+  const onEdit = vi.fn()
+  render(<Sections onEdit={onEdit} />)
   return onEdit
 }
 

@@ -1,7 +1,7 @@
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
-import { HStack } from '@astryxdesign/core/Stack'
 
+import { useEntryError } from '../../entities/draft/entry-errors'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
@@ -37,10 +37,13 @@ export function MonthYearField({
   value: MonthYear
   onChange: (value: MonthYear) => void
 }) {
+  const yearLabel = `${label} · ${FIELD_COPY.year}`
+  const onYearError = useEntryError(yearLabel)
   return (
-    <HStack gap={2} align="end">
+    <>
       <NumberInput
-        label={`${label} · ${FIELD_COPY.year}`}
+        label={yearLabel}
+        onEntryErrorChange={onYearError}
         value={value.year}
         min={FIRST_YEAR}
         max={LAST_YEAR}
@@ -59,6 +62,6 @@ export function MonthYearField({
           })
         }}
       />
-    </HStack>
+    </>
   )
 }

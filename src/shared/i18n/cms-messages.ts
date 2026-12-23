@@ -74,9 +74,21 @@ export const CMS_MESSAGES = {
   },
   profile: {
     title: 'Profilo',
-    description:
-      'Chi sei, come ti si contatta e dove trovarti. Le stesse informazioni alimentano Home, Percorso e CV.',
-    loading: 'Caricamento della bozza…',
+    description: 'Alimenta Home, Percorso e CV',
+    whoSection: 'Chi sei',
+    publish: 'Pubblica il profilo',
+    heroSummary: (title: string, isAvailable: boolean) =>
+      `«${title}» · ${isAvailable ? 'disponibile' : 'non disponibile'}`,
+    heroDescription: 'La prima cosa che si legge',
+    heroPreview: 'Così appare',
+    contactDescription: 'In fondo alla home e nel CV',
+    skillsDescription: 'Come nel CV',
+    skillsSummary: 'Frontend, backend, infra',
+    noContacts: 'Nessun contatto',
+    noCv: 'Nessun CV',
+    noPdfLead: 'Nessun PDF in Media.',
+    noPdfLink: 'Caricalo lì',
+    noPdfRest: ': poi il pulsante «CV · PDF» compare sul sito.',
     errorTitle: 'Non riesco a leggere la bozza',
     heroSection: 'Hero della home',
     contactSection: 'Contatti e link',
@@ -103,12 +115,13 @@ export const CMS_MESSAGES = {
       placeholder: 'Nessun CV',
       loading: 'Caricamento dei PDF…',
       loadFailed: 'Non riesco a leggere i PDF in Media: ricarica la pagina.',
-      empty: 'Nessun PDF in Media: caricalo lì.',
     },
     links: {
       title: 'Link social',
       label: 'Etichetta',
       href: 'Indirizzo',
+      labelOf: (position: number) => `Etichetta del link ${String(position)}`,
+      hrefOf: (position: number) => `Indirizzo del link ${String(position)}`,
       add: 'Aggiungi link',
       remove: (label: string) => `Rimuovi ${label}`,
       moveUp: (label: string) => `Sposta su ${label}`,
@@ -118,6 +131,8 @@ export const CMS_MESSAGES = {
       untitled: 'link senza etichetta',
     },
     checksSection: 'Controlli',
+    checksSummary: (warnings: number, blocks: number) =>
+      `${warnings === 0 ? 'Nessun avviso' : warnings === 1 ? 'Un avviso' : `${String(warnings)} avvisi`}, ${blocks === 0 ? 'nessun blocco' : blocks === 1 ? 'un blocco' : `${String(blocks)} blocchi`}`,
     checksPassed: 'Nessun problema: il profilo si può pubblicare.',
     checksLoading: 'Controllo la bozza…',
     checksFailed: 'Non riesco a controllare la bozza: ricarica la pagina.',
@@ -125,6 +140,7 @@ export const CMS_MESSAGES = {
     findingFields: {
       cvMediaId: 'CV',
       links: 'Link social',
+      stats: 'Numeri',
       content: 'Tutti i testi',
     },
   },
@@ -135,6 +151,7 @@ export const CMS_MESSAGES = {
     failed: 'Salvataggio non riuscito',
     retry: 'Riprova',
     neverSaved: 'Nessuna bozza salvata',
+    blocked: (field: string) => `Correggi «${field}» per salvare.`,
   },
   publish: {
     action: 'Pubblica',
@@ -149,11 +166,10 @@ export const CMS_MESSAGES = {
   notes: {
     title: 'Note',
     description:
-      'Articoli in Markdown. Una nota pubblicata compare in Note, nella lingua di chi legge o in quella di riserva.',
+      'Articoli in Markdown. Una nota pubblicata compare anche nei progetti collegati.',
     create: 'Nuova nota',
     createFailed: 'Non riesco a creare la nota: riprova.',
     limitReached: 'Hai raggiunto il numero massimo di note.',
-    loading: 'Caricamento delle note…',
     errorTitle: 'Non riesco a leggere le note',
     emptyTitle: 'Ancora nessuna nota',
     emptyFilterTitle: 'Nessuna nota in questo stato',
@@ -165,16 +181,8 @@ export const CMS_MESSAGES = {
       scheduled: 'Programmate',
     },
     filterOption: (label: string, count: string) => `${label} · ${count}`,
-    columns: {
-      title: 'Titolo',
-      topic: 'Tema',
-      status: 'Stato',
-      locales: 'Lingue',
-      reading: 'Lettura',
-    },
     untitled: 'Nota senza titolo',
     localeSeparator: ' · ',
-    noReading: '—',
     readingTime: (minutes: string) => `${minutes} min`,
     statuses: {
       draft: 'Bozza',
@@ -187,10 +195,8 @@ export const CMS_MESSAGES = {
     editor: {
       back: 'Tutte le note',
       notFoundTitle: 'Questa nota non esiste',
-      loading: 'Caricamento della bozza…',
       errorTitle: 'Non riesco a leggere la bozza',
       localeLabel: 'Lingua dei testi',
-      contentSection: 'Testo',
       fields: {
         title: 'Titolo',
         summary: 'Sintesi',
@@ -200,8 +206,6 @@ export const CMS_MESSAGES = {
         bodyHelp:
           'Titoli ## e ###, elenchi, citazioni, codice. Direttive: :::case{title="…"} … :::, ::metric[etichetta]{key="…"}, ::figure[didascalia]{media="…"}. Ogni numero è un riferimento {{m:chiave}}.',
         slug: 'Slug',
-        slugHelp:
-          'L’indirizzo della nota: /note/slug, quello della versione italiana.',
         seoSlug: 'Indirizzo in questa lingua',
         seoSlugHelp:
           'L’ultima parte dell’indirizzo della nota in questa lingua, ad esempio /en/note/first. Vuoto: vale lo slug della nota.',
@@ -219,14 +223,6 @@ export const CMS_MESSAGES = {
       checksSection: 'Controlli',
       checksPassed: 'Nessun problema: la nota si può pubblicare.',
       translatedIn: (locales: string) => `Tradotta in: ${locales}`,
-    },
-    findingFields: {
-      title: 'Titolo',
-      summary: 'Sintesi',
-      body: 'Testo',
-      slug: 'Slug',
-      seoSlug: 'Indirizzo in questa lingua',
-      content: 'Tutti i testi',
     },
   },
   /** How the editors word publish-rule findings (`entities/release`). */

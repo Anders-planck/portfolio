@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -9,6 +10,7 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { PublishNoteControls } from './publish-note-controls'
+import { useNotePublishing } from './use-note-publishing'
 
 const publish = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => publish }))
@@ -22,14 +24,18 @@ afterEach(cleanup)
 // parallel, so give it longer than the one-second default.
 const BUSY_SUITE_WAIT = { timeout: 5000 }
 
-function renderControls(isDisabled = false) {
-  render(
+function Controls({ isDisabled }: { isDisabled: boolean }) {
+  return (
     <PublishNoteControls
-      noteKey="note-a"
+      publishing={useNotePublishing('note-a')}
       revision={4}
       isDisabled={isDisabled}
-    />,
+    />
   )
+}
+
+function renderControls(isDisabled = false) {
+  render(<Controls isDisabled={isDisabled} />)
 }
 
 test('publishing now sends the note at the reviewed revision', async () => {
@@ -105,10 +111,93 @@ test('scheduling waits for a future time, and nothing publishes while unsaved', 
   ).toBe(true)
 })
 
-test('the calendar of a release starts the week on Monday', () => {
+test('a time that has passed by the press is refused, not sent', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2027-01-01T09:00'))
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2027-01-01T10:00' },
+  })
+  vi.setSystemTime(new Date('2027-01-01T11:00'))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+  expect(publish).not.toHaveBeenCalled()
+  vi.useRealTimers()
+})
+
+test('a future time is sent as the instant to publish at', async () => {
+  publish.mockResolvedValue({
+    status: 'scheduled',
+    releaseId: 'r1',
+    findings: [],
+  })
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2099-01-01T10:00' },
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  await waitFor(() => {
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scheduledAt: new Date('2099-01-01T10:00').getTime(),
+      }),
+    )
+  })
+})
+
+test('scheduling with no time picked asks for one, and sends nothing', async () => {
   renderControls()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Open calendar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
 
-  expect(screen.getAllByRole('columnheader')[0]?.textContent).toMatch(/^mo/i)
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+  expect(publish).not.toHaveBeenCalled()
+})
+
+test('a time the server finds past says to pick a future date', async () => {
+  publish.mockResolvedValue({ status: 'past' })
+  renderControls()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+})
+
+test.each([
+  ['Pubblica ora', 'Programma'],
+  ['Programma', 'Pubblica ora'],
+])('while «%s» runs, «%s» waits', async (pressed, other) => {
+  let answer: (value: unknown) => void = () => undefined
+  publish.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve
+    }),
+  )
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2099-01-01T10:00' },
+  })
+
+  // A double click, then the other button.
+  fireEvent.click(screen.getByRole('button', { name: pressed }), { detail: 1 })
+  fireEvent.click(screen.getByRole('button', { name: pressed }), { detail: 2 })
+  fireEvent.click(screen.getByRole('button', { name: other }))
+
+  await waitFor(() => {
+    const button = screen.getByRole('button', { name: other })
+    expect(
+      button.hasAttribute('disabled') ||
+        button.getAttribute('aria-disabled') === 'true',
+    ).toBe(true)
+  }, BUSY_SUITE_WAIT)
+  expect(publish).toHaveBeenCalledOnce()
+  // Ends it: what is publishing is shared by every screen.
+  await act(async () => {
+    answer({ status: 'published', releaseId: 'r1', findings: [] })
+    await Promise.resolve()
+  })
 })

@@ -1,15 +1,7 @@
 // @vitest-environment happy-dom
 import { QueryClient } from '@tanstack/react-query'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  expect,
-  test,
-  vi,
-} from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
 import {
@@ -25,21 +17,6 @@ import { ProjectWorkspace } from './project-workspace'
 
 const mutation = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => mutation }))
-
-// happy-dom rejects the `finished` promise of animations the tab strip
-// cancels; without Web Animations they do not animate.
-const animate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate')
-beforeAll(() => {
-  Object.defineProperty(Element.prototype, 'animate', {
-    value: undefined,
-    configurable: true,
-  })
-})
-afterAll(() => {
-  if (animate !== undefined) {
-    Object.defineProperty(Element.prototype, 'animate', animate)
-  }
-})
 
 beforeEach(() => {
   mutation.mockReset()
@@ -71,6 +48,8 @@ function renderWorkspace(title: string, onLocaleChange = vi.fn()) {
       draft={toDraft(title)}
       locale="it"
       onLocaleChange={onLocaleChange}
+      openId={null}
+      onOpenChange={vi.fn()}
     />,
     '/cms/progetti/sdk',
     queryClient,
@@ -89,14 +68,14 @@ test('the heading is the project title, or says the project has none', async () 
   ).toBeDefined()
 })
 
-test('it holds the six tabs, the checks and publish beside the form', async () => {
+test('it holds a row per section and publish in the header', async () => {
   renderWorkspace('Expo Mutual TLS')
 
-  expect(await screen.findAllByRole('tab')).toHaveLength(6)
-  expect(screen.getByRole('button', { name: 'Pubblica' })).toBeDefined()
   expect(
-    screen.getByText('Nessun problema: il progetto si può pubblicare.'),
+    await screen.findByRole('list', { name: 'Sezioni del progetto' }),
   ).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Pubblica' })).toBeDefined()
+  expect(screen.getByRole('button', { name: /^Controlli/ })).toBeDefined()
 })
 
 test('picking another locale asks to open it', async () => {

@@ -31,12 +31,18 @@ async function openProfileEditor(page: Page) {
   ).toBeVisible()
 }
 
+/** The Profile with "Contatti e link" open in the panel. */
+async function openProfileContacts(page: Page) {
+  await openProfileEditor(page)
+  await page.getByRole('button', { name: /Contatti e link/ }).click()
+}
+
 async function publishContactLabel(page: Page, contactLabel: string) {
   await page.getByLabel(CONTACT_LABEL).fill(contactLabel)
   await expect(
     page.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await page.getByRole('button', { name: 'Pubblica', exact: true }).click()
   await expect(
     page.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
@@ -100,7 +106,7 @@ test('the owner edits the Profile, it saves itself, and publishing puts it on Ho
   ownerPage,
 }) => {
   const originalLabel = await readPublishedContactLabel(ownerPage)
-  await openProfileEditor(ownerPage)
+  await openProfileContacts(ownerPage)
   const editedLabel = `Scrivimi ${createUniqueWord()}`
 
   await publishContactLabel(ownerPage, editedLabel)
@@ -108,7 +114,7 @@ test('the owner edits the Profile, it saves itself, and publishing puts it on Ho
   await expect(ownerPage.getByRole('link', { name: editedLabel })).toBeVisible()
 
   // Put Home back as it was.
-  await openProfileEditor(ownerPage)
+  await openProfileContacts(ownerPage)
   await publishContactLabel(ownerPage, originalLabel)
 })
 
@@ -134,18 +140,21 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
   const originalLabel = await readPublishedContactLabel(ownerPage)
   try {
     await submitReservedTerm(ownerPage, term, 'Aggiungi', 'Termine aggiunto.')
-    await openProfileEditor(ownerPage)
+    await openProfileContacts(ownerPage)
     // Written another way: case and a hyphen never hide a term.
     await ownerPage.getByLabel(CONTACT_LABEL).fill(`Scrivimi ZORP-${word}`)
     await expect(
       ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
     ).toBeVisible()
+    await ownerPage.getByRole('button', { name: /Controlli/ }).click()
     await expect(
       ownerPage.getByText(
         'Qui c’è un termine riservato: riscrivi il testo senza.',
       ),
     ).toBeVisible()
-    await ownerPage.getByRole('button', { name: 'Pubblica' }).click()
+    await ownerPage
+      .getByRole('button', { name: 'Pubblica', exact: true })
+      .click()
     await expect(
       ownerPage.getByText('Pubblicazione bloccata dai controlli'),
     ).toBeVisible()
@@ -159,7 +168,7 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
     try {
       await submitReservedTerm(ownerPage, term, 'Rimuovi', 'Termine rimosso.')
     } finally {
-      await openProfileEditor(ownerPage)
+      await openProfileContacts(ownerPage)
       await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
       await expect(
         ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -172,7 +181,7 @@ test('a draft edit stays off Home until it is published', async ({
   ownerPage,
 }) => {
   const originalLabel = await readPublishedContactLabel(ownerPage)
-  await openProfileEditor(ownerPage)
+  await openProfileContacts(ownerPage)
   const draftLabel = `Bozza ${createUniqueWord()}`
 
   await ownerPage.getByLabel(CONTACT_LABEL).fill(draftLabel)
@@ -184,10 +193,49 @@ test('a draft edit stays off Home until it is published', async ({
     ownerPage.getByRole('link', { name: originalLabel }),
   ).toBeVisible()
 
-  await openProfileEditor(ownerPage)
+  await openProfileContacts(ownerPage)
   await expect(ownerPage.getByLabel(CONTACT_LABEL)).toHaveValue(draftLabel)
   await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
+})
+
+test.describe('Panoramica on a narrow phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('no header action is cut at any width from 320 to 400', async ({
+    ownerPage,
+  }) => {
+    await ownerPage.setViewportSize({ width: 320, height: 700 })
+    await ownerPage.goto('/cms')
+    const actions = ownerPage
+      .getByRole('main')
+      .locator('header')
+      .getByRole('link')
+    await expect(actions).toHaveCount(2)
+    for (let width = 320; width <= 400; width += 1) {
+      await ownerPage.setViewportSize({ width, height: 700 })
+      // Polled: the screen redraws a frame or two after the resize.
+      await expect
+        .poll(
+          () =>
+            actions.evaluateAll((links) => ({
+              rows: new Set(
+                links.map((link) => link.getBoundingClientRect().top),
+              ).size,
+              isCut: links.some((link) =>
+                [link, ...link.querySelectorAll('*')].some(
+                  (element) =>
+                    element.scrollWidth > element.clientWidth &&
+                    getComputedStyle(element).overflowX !== 'visible',
+                ),
+              ),
+            })),
+          { message: `at ${String(width)}px` },
+        )
+        // One per row under 384px, side by side from there on.
+        .toEqual({ rows: width < 384 ? 2 : 1, isCut: false })
+    }
+  })
 })

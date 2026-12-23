@@ -1,139 +1,238 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Card } from '@astryxdesign/core/Card'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
+import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ComponentProps, type ReactNode, useState } from 'react'
 
-import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
+import { SaveStatus } from '../../entities/draft/save-status'
+import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
-import {
-  type EditableProfileDraft,
-  PROFILE_DOCUMENT,
-  profileDraftQueryOptions,
-  toDraftEditFromProfileEdit,
-} from '../../entities/profile/profile-draft'
-import type { CvChoices } from '../../features/profile-editor/profile-cv-field'
-import { ProfileEditor } from '../../features/profile-editor/profile-editor'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
+import type { ProfileSectionId } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsMark } from '../../shared/ui/cms/cms-mark'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { CmsMilestonesSection } from './cms-milestones-section'
-import { ProfileChecks } from './profile-checks'
+import { ProfileChecksSection } from './profile-checks'
+import { ProfileWorkspace } from './profile-workspace'
+import { useChangedSteps, useProfilePublishing } from './use-profile-publishing'
+import { useReportedSave } from './use-reported-save'
 
-const PROFILE_COPY = CMS_MESSAGES.profile
-const MILESTONES_COPY = CMS_PERCORSO_MESSAGES.milestones
+const COPY = CMS_MESSAGES.profile
+const HEADER_COPY = CMS_PERCORSO_MESSAGES.header
 
-/** `/cms/profilo`: edit the Profile draft, saved as you type, and publish it. */
+/** What the panel shows: a part of the Profile, a step, or the checks. */
+type OpenPanel =
+  | { kind: 'section'; section: ProfileSectionId }
+  | { kind: 'step'; key: string }
+  | { kind: 'checks' }
+  | null
+
+/**
+ * `/cms/profilo`: the Profile draft and the steps of Percorso as rows, one
+ * open in the panel, saved as the owner types, and publish.
+ */
 export function CmsProfilePage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
-  const draft = useQuery(profileDraftQueryOptions(locale))
-  const cvChoices = useCvChoices()
-  const limits = useQuery(percorsoEditorLimitsQueryOptions())
-
+  const [open, setOpen] = useState<OpenPanel>(null)
+  const profile = useReportedSave()
+  const step = useReportedSave()
+  const {
+    draft,
+    saveState,
+    isSaved,
+    preview,
+    publishState,
+    publishButtonProps,
+  } = useProfilePublishing(locale, profile.saveState)
+  const notices = (
+    <>
+      {preview.notice}
+      <PublishOutcomeBanner publishState={publishState} />
+    </>
+  )
+  const close = () => {
+    setOpen(null)
+  }
+  const openSection = open?.kind === 'section' ? open.section : null
+  // The header speaks for what is being edited: the open step, else the Profile.
+  // A save of the Profile still not through is never hidden by a saved step.
+  const header =
+    step.saveState !== null &&
+    (step.saveState.kind !== 'saved' || saveState.kind === 'saved')
+      ? { saveState: step.saveState, retry: step.retry }
+      : { saveState, retry: profile.retry }
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{PROFILE_COPY.title}</Heading>
-        <Text type="body" as="p">
-          {PROFILE_COPY.description}
-        </Text>
-      </VStack>
-      {draft.isPending && (
-        <Text type="body" role="status">
-          {PROFILE_COPY.loading}
-        </Text>
-      )}
-      {draft.isError && (
-        <Banner status="error" title={PROFILE_COPY.errorTitle} />
-      )}
-      {draft.isSuccess && (
-        // Keyed by locale: each locale opens with its own saved values.
-        <ProfileDraftWorkspace
-          key={locale}
-          draft={draft.data}
-          locale={locale}
-          cvChoices={cvChoices}
-          maxStats={limits.data?.maxStats ?? 0}
-          onLocaleChange={setLocale}
-        />
-      )}
-      {limits.isPending && (
-        <Text type="body" role="status">
-          {MILESTONES_COPY.limitsLoading}
-        </Text>
-      )}
-      {limits.isError && (
-        <Banner status="error" title={MILESTONES_COPY.limitsErrorTitle} />
-      )}
-      {limits.isSuccess && <CmsMilestonesSection limits={limits.data} />}
-    </VStack>
+    <>
+      <ProfileHeader
+        saveState={header.saveState}
+        onRetry={header.retry}
+        actions={
+          <>
+            <LocaleSwitch
+              locale={locale}
+              isDisabled={!isSaved}
+              onChange={setLocale}
+            />
+            {/* Never cut: the header wraps "Pubblica" first. */}
+            <HStack className="min-w-fit *:flex-1">{preview.button}</HStack>
+            <HStack className="min-w-fit *:flex-1">
+              <Button
+                label={CMS_MESSAGES.publish.action}
+                {...publishButtonProps}
+              />
+            </HStack>
+          </>
+        }
+      />
+      {openSection === null && notices}
+      <ProfileParts
+        draft={draft}
+        locale={locale}
+        openSection={openSection}
+        onOpen={(section) => {
+          setOpen({ kind: 'section', section })
+        }}
+        onClose={close}
+        report={profile.report}
+        publish={publishButtonProps}
+        notice={notices}
+      />
+      <PercorsoPart
+        open={open}
+        onOpen={setOpen}
+        report={step}
+        isHeaderOpen={openSection === 'header'}
+      />
+      <ProfileChecksSection
+        isOpen={open?.kind === 'checks'}
+        onOpen={() => {
+          setOpen({ kind: 'checks' })
+        }}
+        onClose={close}
+      />
+    </>
   )
 }
 
-/** The editor of one locale with its autosave, preview and publish. */
-function ProfileDraftWorkspace({
+/** The screen's name, what it feeds, the save state and the actions. */
+function ProfileHeader({
+  saveState,
+  onRetry,
+  actions,
+}: {
+  saveState: SaveState
+  onRetry: () => void
+  actions: ReactNode
+}) {
+  return (
+    <CmsPageHeader
+      title={COPY.title}
+      description={
+        // One line of text, as the boards set it: the save state sits 3px
+        // under its baseline, without a length of our own.
+        <>
+          {`${COPY.description} · `}
+          <Text
+            type="body"
+            size="sm"
+            color="secondary"
+            className="inline-block"
+          >
+            <HStack as="span" className="relative top-0.75 -mt-0.75">
+              <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+            </HStack>
+          </Text>
+        </>
+      }
+      actions={actions}
+    />
+  )
+}
+
+/** "Chi sei" with its panel: the draft on the way, unread, or ready. */
+function ProfileParts({
   draft,
   locale,
-  cvChoices,
-  maxStats,
-  onLocaleChange,
-}: {
-  draft: EditableProfileDraft
-  locale: Locale
-  cvChoices: CvChoices
-  maxStats: number
-  onLocaleChange: (locale: Locale) => void
+  publish,
+  ...workspace
+}: Omit<
+  ComponentProps<typeof ProfileWorkspace>,
+  'draft' | 'maxStats' | 'footer'
+> & {
+  draft: ReturnType<typeof useProfilePublishing>['draft']
+  publish: ReturnType<typeof useProfilePublishing>['publishButtonProps']
 }) {
-  const { saveState, queueEdit, retry } = useContentDraftAutosave(
-    locale,
-    draft.savedAt,
-    toDraftEditFromProfileEdit,
-  )
-
+  const limits = useQuery(percorsoEditorLimitsQueryOptions())
+  // A later read that fails leaves the form, and what is typed in it.
+  if (draft.data === undefined) {
+    return draft.isError ? (
+      <CmsNotice tone="err">{COPY.errorTitle}</CmsNotice>
+    ) : (
+      <CmsLoading />
+    )
+  }
   return (
-    <VStack gap={6}>
-      <DraftToolbar
-        document={PROFILE_DOCUMENT}
-        locale={locale}
-        revision={draft.revision}
-        saveState={saveState}
-        onLocaleChange={onLocaleChange}
-        onRetry={retry}
-      />
-      <Card padding={5}>
-        <VStack gap={3}>
-          <Heading level={2}>{PROFILE_COPY.checksSection}</Heading>
-          <ProfileChecks />
-        </VStack>
-      </Card>
-      <ProfileEditor
-        initialFields={draft.fields}
-        initialContent={draft.content}
-        cvChoices={cvChoices}
-        maxStats={maxStats}
-        onEdit={queueEdit}
-      />
-    </VStack>
+    // Keyed by locale: each locale opens with its own saved values.
+    <ProfileWorkspace
+      key={locale}
+      {...workspace}
+      draft={draft.data}
+      locale={locale}
+      maxStats={limits.data?.maxStats ?? 0}
+      footer={
+        <Button
+          size="lg"
+          className="flex-1"
+          label={COPY.publish}
+          {...publish}
+        />
+      }
+    />
   )
 }
 
-/** The files in Media the CV can be, with the state of the Media read. */
-function useCvChoices(): CvChoices {
-  const library = useQuery(mediaLibraryQueryOptions())
-  if (library.isError) {
-    return { kind: 'failed' }
-  }
-  if (library.isPending) {
-    return { kind: 'loading' }
-  }
-  return {
-    kind: 'ready',
-    choices: library.data.media
-      .filter((entry) => entry.kind === 'file')
-      .map(({ mediaId, fileName }) => ({ mediaId, fileName })),
-  }
+/** Percorso under "Chi sei": its header row, then its steps. */
+function PercorsoPart({
+  open,
+  onOpen,
+  report,
+  isHeaderOpen,
+}: {
+  open: OpenPanel
+  onOpen: (open: OpenPanel) => void
+  report: ReturnType<typeof useReportedSave>
+  isHeaderOpen: boolean
+}) {
+  const changedSteps = useChangedSteps()
+  return (
+    <CmsMilestonesSection
+      headerRow={
+        <CmsRow
+          lead={<CmsMark mark="H1" />}
+          title={HEADER_COPY.row}
+          description={HEADER_COPY.rowSummary}
+          isSelected={isHeaderOpen}
+          onClick={() => {
+            onOpen({ kind: 'section', section: 'header' })
+          }}
+        />
+      }
+      openKey={open?.kind === 'step' ? open.key : null}
+      onOpenChange={(key) => {
+        onOpen(key === null ? null : { kind: 'step', key })
+      }}
+      changedKeys={changedSteps}
+      isStepSaved={
+        report.saveState === null || report.saveState.kind === 'saved'
+      }
+      report={report.report}
+    />
+  )
 }

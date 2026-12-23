@@ -247,6 +247,18 @@
   --text-token-name--line-height: 1.4;
   /* The cursor ring as drawn (board Animazioni, Cursore). */
   --border-width-cursor-ring: 0.09375rem;
+  /* The edges the CMS boards draw over a colour or a picture: black in the
+     light theme, white in the dark one, so they show on both. */
+  --color-rim-faint: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+  --color-rim: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  --color-rim-face: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+  --color-rim-choice: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15));
+  --color-rim-drop: light-dark(rgb(0 0 0 / 0.46), rgb(255 255 255 / 0.46));
+  /* A note's Markdown field (board Nota). */
+  --text-note-source: 0.84375rem;
+  --text-note-source--line-height: 1.7;
+  /* How far the viewer is from the Block in the editor's preview. */
+  --perspective-preview: 68.75rem;
   /* The word in the cursor ring (mockup Home). */
   --text-cursor-label: 0.8rem;
   /* Around a word that stretches the ring: «Trascina»'s in the 84px ring,

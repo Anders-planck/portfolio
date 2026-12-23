@@ -63,3 +63,19 @@ test('while Media cannot be read the field is off and says why', () => {
     ),
   ).toBeDefined()
 })
+
+test('picking "Nessun CV" takes the CV away', async () => {
+  const onCvChange = vi.fn()
+  render(
+    <ProfileCvField
+      cvMediaId={CV_ID}
+      cvChoices={CHOICES}
+      onCvChange={onCvChange}
+    />,
+  )
+
+  fireEvent.click(screen.getByRole('combobox', { name: 'CV' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Nessun CV' }))
+
+  expect(onCvChange).toHaveBeenCalledWith(null)
+})

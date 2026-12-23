@@ -1,15 +1,11 @@
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 
 import { SaveStatus } from '../../entities/draft/save-status'
 import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { HomePreviewLink } from '../../features/home-preview/home-preview-link'
+import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
 import { PublishDraftButton } from '../../features/publish-draft/publish-draft-button'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import { isLocale, type Locale, LOCALES } from '../../shared/i18n/locale'
+import type { Locale } from '../../shared/i18n/locale'
 
 /**
  * The bar above a CMS editor of a Home document: the locale of the copy,
@@ -41,24 +37,11 @@ export function DraftToolbar({
   const previewDocument = toPreviewableDocument(document)
   const localeControl =
     onLocaleChange === undefined ? null : (
-      <SegmentedControl
-        label={CMS_MESSAGES.locale.label}
-        value={locale}
+      <LocaleSwitch
+        locale={locale}
         isDisabled={!isEverythingSaved}
-        onChange={(value) => {
-          if (isLocale(value)) {
-            onLocaleChange(value)
-          }
-        }}
-      >
-        {LOCALES.map((entry) => (
-          <SegmentedControlItem
-            key={entry}
-            value={entry}
-            label={CMS_MESSAGES.locale.names[entry]}
-          />
-        ))}
-      </SegmentedControl>
+        onChange={onLocaleChange}
+      />
     )
   return (
     <VStack gap={4}>

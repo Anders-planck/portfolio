@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type RouterHistory, useRouter } from '@tanstack/react-router'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import { readFieldInError, useFieldInError } from './entry-errors'
 
 /** Typing pauses this long before an edit is saved. */
 export const AUTOSAVE_DELAY_MS = 800
@@ -12,6 +15,8 @@ export type SaveState =
   | { kind: 'unsaved' }
   | { kind: 'saving' }
   | { kind: 'failed' }
+  /** A field's text is refused: nothing is saved until it is corrected. */
+  | { kind: 'blocked'; field: string }
 
 export interface DraftAutosaveOptions<Edit> {
   /** Saves one merged edit; keep it stable (useCallback) between renders. */
@@ -19,6 +24,8 @@ export interface DraftAutosaveOptions<Edit> {
   /** Folds a newer edit into the one still waiting. */
   mergeEdits: (pending: Edit | null, next: Edit) => Edit
   lastSavedAt: number | null
+  /** Told of a failed save; it can arrive after the editor is gone. */
+  onError?: (() => void) | undefined
 }
 
 /**
@@ -31,6 +38,7 @@ export function useDraftAutosave<Edit>({
   saveEdit,
   mergeEdits,
   lastSavedAt,
+  onError,
 }: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
@@ -39,33 +47,59 @@ export function useDraftAutosave<Edit>({
   const pendingEdit = useRef<Edit | null>(null)
   const isSaving = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The save under way, with the ones it goes on to: false if one failed.
+  const running = useRef(Promise.resolve(true))
+  const hasFailed = useRef(false)
 
-  const saveNow = useCallback(async () => {
+  const saveNow = useCallback((): Promise<boolean> => {
     clearTimer(timer)
     const edit = pendingEdit.current
-    if (isSaving.current || edit === null) {
-      return
+    if (isSaving.current) {
+      return running.current
+    }
+    if (edit === null) {
+      return Promise.resolve(true)
+    }
+    if (readFieldInError() !== null) {
+      timer.current = setTimeout(() => {
+        void saveNow()
+      }, AUTOSAVE_DELAY_MS)
+      return Promise.resolve(true)
     }
     pendingEdit.current = null
     isSaving.current = true
     setSaveState({ kind: 'saving' })
-    try {
-      const { savedAt } = await saveEdit(edit)
-      isSaving.current = false
-      // Edits typed while this save ran are waiting in the ref.
-      if (readPendingEdit(pendingEdit) === null) {
-        setSaveState({ kind: 'saved', savedAt })
-        return
+    const save = async () => {
+      try {
+        const { savedAt } = await saveEdit(edit)
+        isSaving.current = false
+        hasFailed.current = false
+        // Edits typed while this save ran are waiting in the ref.
+        if (readPendingEdit(pendingEdit) === null) {
+          setSaveState({ kind: 'saved', savedAt })
+          return true
+        }
+        setSaveState({ kind: 'unsaved' })
+        return await saveNow()
+      } catch {
+        isSaving.current = false
+        hasFailed.current = true
+        const waiting = readPendingEdit(pendingEdit)
+        pendingEdit.current =
+          waiting === null ? edit : mergeEdits(edit, waiting)
+        setSaveState({ kind: 'failed' })
+        onError?.()
+        return false
       }
-      setSaveState({ kind: 'unsaved' })
-      await saveNow()
-    } catch {
-      isSaving.current = false
-      const waiting = readPendingEdit(pendingEdit)
-      pendingEdit.current = waiting === null ? edit : mergeEdits(edit, waiting)
-      setSaveState({ kind: 'failed' })
     }
-  }, [saveEdit, mergeEdits])
+    running.current = save()
+    return running.current
+  }, [saveEdit, mergeEdits, onError])
+
+  useSaveBeforeLeaving(saveNow, () => ({
+    isWaiting: isSaving.current || pendingEdit.current !== null,
+    hasFailed: hasFailed.current,
+  }))
 
   const queueEdit = useCallback(
     (edit: Edit) => {
@@ -89,13 +123,68 @@ export function useDraftAutosave<Edit>({
     [saveNow],
   )
 
+  const fieldInError = useFieldInError()
+  // The same object until something changes: an effect that reports it to the
+  // screen would otherwise redraw the screen without end.
+  const shownState = useMemo<SaveState>(
+    () =>
+      fieldInError === null
+        ? saveState
+        : { kind: 'blocked', field: fieldInError },
+    [fieldInError, saveState],
+  )
+
   return {
-    saveState,
+    saveState: shownState,
     queueEdit,
     retry: () => {
       void saveNow()
     },
   }
+}
+
+/**
+ * Leaving the page waits for the server to have what was typed: a reload or a
+ * closed tab right after would drop a save still on its way. A save that was
+ * already refused does not hold the owner here a second time. Closing or
+ * reloading with something unsaved sends it and asks first.
+ */
+function useSaveBeforeLeaving(
+  saveNow: () => Promise<boolean>,
+  readProgress: () => { isWaiting: boolean; hasFailed: boolean },
+) {
+  // Absent where an editor is rendered alone.
+  const router = useRouter({ warn: false }) as {
+    history: RouterHistory
+  } | null
+  const read = useRef(readProgress)
+  useEffect(() => {
+    read.current = readProgress
+  })
+  useEffect(
+    () =>
+      router?.history.block({
+        blockerFn: async ({ currentLocation, nextLocation }) => {
+          const { isWaiting, hasFailed } = read.current()
+          if (
+            !isWaiting ||
+            currentLocation.pathname === nextLocation.pathname
+          ) {
+            return false
+          }
+          const saved = saveNow()
+          return !hasFailed && !(await saved)
+        },
+        enableBeforeUnload: () => {
+          const { isWaiting } = read.current()
+          if (isWaiting) {
+            void saveNow()
+          }
+          return isWaiting
+        },
+      }),
+    [router, saveNow],
+  )
 }
 
 // A function, so the type checker does not keep the narrowing it made

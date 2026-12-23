@@ -3,6 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { milestoneDraftQueryOptions } from '../../entities/milestone/milestone-draft'
+import {
+  milestoneListQueryOptions,
+  percorsoEditorLimitsQueryOptions,
+} from '../../entities/percorso/percorso-query-options'
 import {
   type EditableProfileDraft,
   profileDraftQueryOptions,
@@ -56,6 +61,39 @@ function renderPage(seed: (queryClient: QueryClient) => void) {
   )
 }
 
+function openRow(title: string) {
+  fireEvent.click(screen.getByText(title))
+}
+
+test('typing in the panel keeps the focus and is saved to the Profile', async () => {
+  saveDraft.mockResolvedValue({ savedAt: Date.now() })
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+  })
+
+  openRow('Hero della home')
+  const field = screen.getByLabelText<HTMLInputElement>('Titolo · riga 1')
+  field.focus()
+  fireEvent.change(field, { target: { value: 'Senior' } })
+
+  expect(document.activeElement).toBe(field)
+  expect(screen.getByText('«Senior Engineer.» · disponibile')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+  cleanup()
+  await vi.waitFor(() => {
+    expect(saveDraft).toHaveBeenCalledWith({
+      edit: {
+        collection: 'profile',
+        key: 'main',
+        localeEdit: { locale: 'it', content: { titleLine1: 'Senior' } },
+      },
+    })
+  })
+})
+
 test('the Profile opens on the saved draft, with when it was saved', () => {
   renderPage((queryClient) => {
     queryClient.setQueryData(
@@ -67,6 +105,7 @@ test('the Profile opens on the saved draft, with when it was saved', () => {
   expect(
     screen.getByRole('heading', { level: 1, name: 'Profilo' }),
   ).toBeDefined()
+  openRow('Contatti e link')
   expect(
     screen.getByLabelText<HTMLInputElement>('Testo del pulsante di contatto')
       .value,
@@ -82,11 +121,13 @@ test('an unsaved edit holds back publish and the locale switch', () => {
     )
   })
 
+  openRow('Hero della home')
   fireEvent.change(screen.getByLabelText('Sottotitolo'), {
     target: { value: 'Nuovo' },
   })
 
-  expect(screen.getByText('Modifiche da salvare…')).toBeDefined()
+  // In the header and in the panel.
+  expect(screen.getAllByText('Modifiche da salvare…')).not.toHaveLength(0)
   expect(
     screen.getByRole('radio', { name: 'EN' }).hasAttribute('disabled') ||
       screen
@@ -103,5 +144,71 @@ test('an unsaved edit holds back publish and the locale switch', () => {
 test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByText('Caricamento della bozza…')).toBeDefined()
+  expect(screen.getAllByText('Caricamento del CMS…')).not.toHaveLength(0)
+})
+
+test('a Profile save that failed is not hidden by a step that is saved', async () => {
+  saveDraft.mockRejectedValue(new Error('refused'))
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+    queryClient.setQueryData(milestoneListQueryOptions().queryKey, [
+      {
+        key: 'a-cube',
+        title: 'A-Cube',
+        startedOn: { year: 2023, month: 3 },
+        endedOn: null,
+        faceNumber: 1,
+        revision: 1,
+      },
+    ])
+    queryClient.setQueryData(percorsoEditorLimitsQueryOptions().queryKey, {
+      year: { min: 1990, max: 2099 },
+      bullets: 6,
+      tags: 8,
+      noteLength: 200,
+      itemLength: 160,
+      maxMilestones: 10,
+      maxStats: 6,
+    })
+    queryClient.setQueryData(
+      milestoneDraftQueryOptions('a-cube', 'it').queryKey,
+      {
+        collection: 'milestone',
+        revision: 1,
+        savedAt: 1,
+        fields: {
+          startedOn: { year: 2023, month: 3 },
+          endedOn: null,
+          faceNumber: 1,
+        },
+        content: {
+          title: 'A-Cube',
+          faceLabel: '',
+          indexLabel: '',
+          percorsoTitle: '',
+          note: '',
+          bullets: [],
+          tags: [],
+        },
+      },
+    )
+  })
+
+  openRow('Hero della home')
+  fireEvent.change(screen.getByLabelText('Titolo · riga 1'), {
+    target: { value: 'Senior' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+  await vi.waitFor(
+    () => {
+      expect(screen.getByText('Salvataggio non riuscito')).toBeDefined()
+    },
+    { timeout: 2000 },
+  )
+  fireEvent.click(screen.getByRole('button', { name: /A-Cube/ }))
+
+  expect(screen.getByText('Salvataggio non riuscito')).toBeDefined()
 })

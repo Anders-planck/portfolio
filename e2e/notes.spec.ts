@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { openNotePublication, openNoteSettings } from './cms-editor'
 import { test } from './cms-test'
 import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
@@ -112,10 +113,12 @@ test('the owner writes a note, it saves itself, and publishing puts it on Note',
     .fill(
       '## Primo passo\n\nTesto **forte**.\n\n:::case{title="Il caso"}\nDentro.\n:::',
     )
+  await openNoteSettings(ownerPage)
   await ownerPage.getByLabel('Slug', { exact: true }).fill(`prova-${word}`)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
+  await openNotePublication(ownerPage)
   // Only Italian is written: the checks warn about the translations, and
   // a warning never stops the publish.
   await expect(
@@ -148,6 +151,7 @@ test('a free number in a note blocks the publish and the editor says why', async
     .getByLabel('Titolo', { exact: true })
     .fill(`Numeri ${createUniqueWord()}`)
   await ownerPage.getByLabel('Testo in Markdown').fill('Ho trovato 3 buchi.')
+  await openNoteSettings(ownerPage)
   await ownerPage
     .getByLabel('Slug', { exact: true })
     .fill(`numeri-${createUniqueWord()}`)
@@ -155,6 +159,7 @@ test('a free number in a note blocks the publish and the editor says why', async
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
 
+  await openNotePublication(ownerPage)
   await expect(
     ownerPage.getByText(
       'C’è un numero scritto a mano: usa un riferimento {{m:chiave}}.',

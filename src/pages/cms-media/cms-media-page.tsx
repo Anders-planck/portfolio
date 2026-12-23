@@ -1,5 +1,3 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useAction, useMutation } from 'convex/react'
 
@@ -7,6 +5,9 @@ import { api } from '../../../convex/_generated/api'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
 import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { MediaPage } from './media-page'
 
 /**
@@ -19,14 +20,16 @@ export function CmsMediaPage() {
   const completeUpload = useAction(api.media.completeUpload)
   const saveAlt = useMutation(api.media.saveAlt)
 
-  if (library.isError) {
-    return <Banner status="error" title={CMS_MEDIA_MESSAGES.loadFailed} />
-  }
-  if (library.isPending) {
+  if (library.data === undefined) {
     return (
-      <Text type="body" role="status">
-        {CMS_MEDIA_MESSAGES.loading}
-      </Text>
+      <>
+        <CmsPageHeader title={CMS_MEDIA_MESSAGES.title} />
+        {library.isError ? (
+          <CmsNotice tone="err">{CMS_MEDIA_MESSAGES.loadFailed}</CmsNotice>
+        ) : (
+          <CmsLoading />
+        )}
+      </>
     )
   }
   return (
@@ -35,12 +38,11 @@ export function CmsMediaPage() {
       onCreateUploadUrl={createUploadUrl}
       onCompleteUpload={completeUpload}
       onSaveAlt={saveAlt}
-      renderAssistant={({ mediaId, locale, currentText, onApply }) => (
+      renderAssistant={({ mediaId, locale, ...field }) => (
         <AiAssist
           target={{ kind: 'media-alt', mediaId, locale }}
           modes={['alt-text']}
-          currentText={currentText}
-          onApply={onApply}
+          {...field}
         />
       )}
     />

@@ -69,3 +69,20 @@ test.each(['javascript:alert(1)', 'data:text/html,x', '//evil.example', ''])(
     ])
   },
 )
+
+test.each([
+  ['non-una-mail', ['invalid-email']],
+  ['nome@dominio', ['invalid-email']],
+  ['due parole@dominio.it', ['invalid-email']],
+  ['nome@dominio.it', []],
+  ['', []],
+])('the Profile email "%s" finds %o', (email, rules) => {
+  const findings = hrefRule({
+    collection: 'profile',
+    key: 'profile',
+    fields: { ...EMPTY_PROFILE_FIELDS, email },
+    content: [],
+  })
+
+  expect(findings.map(({ rule }) => rule)).toEqual(rules)
+})

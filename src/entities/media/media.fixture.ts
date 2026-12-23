@@ -40,6 +40,7 @@ export const CV_ENTRY: MediaEntry = {
       collection: 'profile',
       key: 'main',
       field: 'cvMediaId',
+      title: null,
       locale: null,
       state: 'live',
     },

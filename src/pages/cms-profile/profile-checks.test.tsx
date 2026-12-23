@@ -5,9 +5,11 @@ import { afterEach, expect, test } from 'vitest'
 
 import { profileFindingsQueryOptions } from '../../entities/profile/profile-draft'
 import type { DraftFinding } from '../../entities/release/draft-checks'
-import { ProfileChecks } from './profile-checks'
+import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { ProfileChecksSection } from './profile-checks'
 
 afterEach(cleanup)
+runWithoutWebAnimations()
 
 const FINDING: DraftFinding = {
   collection: 'profile',
@@ -26,7 +28,11 @@ function renderChecks(findings: DraftFinding[]) {
   queryClient.setQueryData(profileFindingsQueryOptions().queryKey, findings)
   render(
     <QueryClientProvider client={queryClient}>
-      <ProfileChecks />
+      <ProfileChecksSection
+        isOpen
+        onOpen={() => undefined}
+        onClose={() => undefined}
+      />
     </QueryClientProvider>,
   )
 }
@@ -38,6 +44,7 @@ test('a finding names the Profile field the way the editor labels it', () => {
     { ...FINDING, field: 'skills.frontend', locale: null },
   ])
 
+  expect(screen.getByText('Nessun avviso, 3 blocchi')).toBeDefined()
   expect(screen.getByText('Sottotitolo · IT')).toBeDefined()
   expect(screen.getByText('Link social · tutte le lingue')).toBeDefined()
   expect(screen.getByText('Frontend · tutte le lingue')).toBeDefined()
@@ -49,4 +56,29 @@ test('a draft without findings says the Profile can be published', () => {
   expect(
     screen.getByText('Nessun problema: il profilo si può pubblicare.'),
   ).toBeDefined()
+})
+
+test('one of a kind is named in the singular', () => {
+  renderChecks([FINDING, { ...FINDING, severity: 'warn' }])
+
+  expect(screen.getByText('Un avviso, un blocco')).toBeDefined()
+})
+
+test('nothing is marked as passed while the checks load', () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { queryFn: () => new Promise<never>(() => undefined) },
+    },
+  })
+  const { container } = render(
+    <QueryClientProvider client={queryClient}>
+      <ProfileChecksSection
+        isOpen={false}
+        onOpen={() => undefined}
+        onClose={() => undefined}
+      />
+    </QueryClientProvider>,
+  )
+
+  expect(container.querySelector('.size-10 svg')).toBeNull()
 })

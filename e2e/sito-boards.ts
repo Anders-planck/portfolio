@@ -62,7 +62,14 @@ export async function stubSiteBoard(
         if (udfPath === 'content:getEditableDraft' && collection in drafts) {
           stubbed.set(queryId, drafts[collection])
         } else if (udfPath in answers) {
-          stubbed.set(queryId, answers[udfPath])
+          const answer = answers[udfPath]
+          // An answer that depends on what was asked is a function of it.
+          stubbed.set(
+            queryId,
+            typeof answer === 'function'
+              ? (answer as (asked: unknown) => unknown)(args?.[0])
+              : answer,
+          )
         }
       }
       server.send(message)

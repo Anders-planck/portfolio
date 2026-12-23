@@ -20,6 +20,7 @@ function renderSection() {
     <ProfilePercorsoSection
       content={CONTENT}
       maxStats={6}
+      metricDisplays={{}}
       onContentChange={onContentChange}
     />,
   )
@@ -50,4 +51,20 @@ test('adding a stat hands back the whole list as the content edit', () => {
   expect(onContentChange).toHaveBeenLastCalledWith({
     stats: [...CONTENT.stats, { label: '', value: '' }],
   })
+})
+
+test('the hint of an index name is read with its field', () => {
+  renderSection()
+
+  const hinted = screen
+    .getByLabelText('Titolo di Percorso')
+    .ownerDocument.querySelectorAll('input[aria-describedby]')
+
+  expect(hinted).toHaveLength(2)
+  for (const input of hinted) {
+    const ids = input.getAttribute('aria-describedby') ?? ''
+    expect(
+      ids.split(' ').map((id) => document.getElementById(id)),
+    ).not.toContain(null)
+  }
 })

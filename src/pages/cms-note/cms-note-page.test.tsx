@@ -22,6 +22,9 @@ import { CmsNotePage } from './cms-note-page'
 
 const mutation = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => mutation }))
+vi.mock('../../features/ai-assist/ai-assist', () => ({
+  AiAssist: () => null,
+}))
 
 const NOTE_KEY = 'note-review'
 
@@ -42,8 +45,9 @@ afterAll(() => {
 })
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
   mutation.mockReset()
-  mutation.mockResolvedValue({ savedAt: Date.now(), revision: 5 })
+  mutation.mockResolvedValue({ savedAt: EDITABLE_NOTE.savedAt + 1 })
 })
 afterEach(() => {
   cleanup()
@@ -52,18 +56,44 @@ afterEach(() => {
 
 function renderEditor(draft: EditableNote | null) {
   const queryClient = new QueryClient()
-  queryClient.setQueryData(
-    noteDraftQueryOptions(NOTE_KEY, 'it').queryKey,
-    draft,
-  )
-  return renderAtPath(
+  const { queryKey } = noteDraftQueryOptions(NOTE_KEY, 'it')
+  queryClient.setQueryData(queryKey, draft)
+  renderAtPath(
     <CmsNotePage noteKey={NOTE_KEY} />,
     `/cms/note/${NOTE_KEY}`,
     queryClient,
   )
+  return {
+    saveElsewhere: (next: EditableNote) =>
+      act(async () => {
+        queryClient.setQueryData(queryKey, next)
+        await vi.advanceTimersByTimeAsync(1)
+      }),
+  }
 }
 
-test('the editor opens the draft with its structure, preview and checks', async () => {
+async function open(name: 'Impostazioni' | 'Pubblica') {
+  fireEvent.click(await screen.findByRole('button', { name }))
+}
+
+function type(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+async function pause() {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
+  })
+}
+
+function isDisabled(element: HTMLElement) {
+  return (
+    element.hasAttribute('disabled') ||
+    element.getAttribute('aria-disabled') === 'true'
+  )
+}
+
+test('the editor opens the draft, with its structure and checks in the panel', async () => {
   renderEditor(EDITABLE_NOTE)
 
   expect(
@@ -72,40 +102,99 @@ test('the editor opens the draft with its structure, preview and checks', async 
       name: 'Cosa cerco nel codice di un agente',
     }),
   ).toBeDefined()
-  expect(screen.getByLabelText('Titolo')).toHaveProperty(
-    'value',
-    'Cosa cerco nel codice di un agente',
-  )
   expect(screen.getByText('Bozza')).toBeDefined()
+  await open('Impostazioni')
   expect(screen.getByText('1 min · 6 parole')).toBeDefined()
+  expect(screen.getByText('Il metodo')).toBeDefined()
+  await open('Pubblica')
   expect(
     screen.getByText('Nessun problema: la nota si può pubblicare.'),
   ).toBeDefined()
+})
+
+test('"Anteprima" shows the saved draft in place of the fields', async () => {
+  renderEditor(EDITABLE_NOTE)
+
+  fireEvent.click(await screen.findByRole('radio', { name: 'Anteprima' }))
+
   expect(
     screen.getByRole('heading', { level: 2, name: 'Il metodo' }),
   ).toBeDefined()
+  expect(screen.queryByLabelText('Testo in Markdown')).toBeNull()
 })
 
 test('typing saves the edit of this note and locale after a pause', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
   renderEditor(EDITABLE_NOTE)
+  await open('Impostazioni')
 
-  fireEvent.change(await screen.findByLabelText('Slug'), {
-    target: { value: 'nuovo-slug' },
-  })
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
-  })
+  type('Slug', 'nuovo-slug')
+  type('Indirizzo in questa lingua', 'first-note')
+  await pause()
 
+  expect(mutation).toHaveBeenCalledWith({
+    key: NOTE_KEY,
+    fields: { slug: 'nuovo-slug' },
+    localeEdit: { locale: 'it', content: { seoSlug: 'first-note' } },
+  })
+})
+
+test('text typed just before closing the panel is kept and saved', async () => {
+  renderEditor(EDITABLE_NOTE)
+  await open('Impostazioni')
+
+  type('Slug', 'nuovo-slug')
+  fireEvent.click(screen.getByRole('button', { name: /Chiudi/ }))
+  await open('Impostazioni')
+
+  expect(screen.getByLabelText('Slug')).toHaveProperty('value', 'nuovo-slug')
+  await pause()
   expect(mutation).toHaveBeenCalledWith({
     key: NOTE_KEY,
     fields: { slug: 'nuovo-slug' },
   })
 })
 
-test('a rule the draft breaks is worded for the owner', async () => {
+test('a text saved elsewhere shows, and is not typed over by an old one', async () => {
+  const { saveElsewhere } = renderEditor(EDITABLE_NOTE)
+  await screen.findByLabelText('Titolo')
+
+  type('Sintesi', 'La mia sintesi')
+  await saveElsewhere({
+    ...EDITABLE_NOTE,
+    savedAt: EDITABLE_NOTE.savedAt + 5,
+    content: { ...EDITABLE_NOTE.content, title: 'Titolo nuovo' },
+  })
+
+  expect(screen.getByLabelText('Titolo')).toHaveProperty(
+    'value',
+    'Titolo nuovo',
+  )
+  expect(screen.getByLabelText('Sintesi')).toHaveProperty(
+    'value',
+    'La mia sintesi',
+  )
+})
+
+test('publishing and switching language wait until every edit is saved', async () => {
+  renderEditor(EDITABLE_NOTE)
+  await open('Pubblica')
+
+  type('Sintesi', 'Nuova sintesi')
+  expect(isDisabled(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(
+    true,
+  )
+  expect(isDisabled(screen.getByRole('radio', { name: 'EN' }))).toBe(true)
+  await pause()
+
+  expect(isDisabled(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(
+    false,
+  )
+})
+
+test('what the checks found is counted in the header and worded in the panel', async () => {
   renderEditor({
     ...EDITABLE_NOTE,
+    content: { ...EDITABLE_NOTE.content, title: '' },
     findings: [
       {
         rule: 'free-numeral',
@@ -120,17 +209,34 @@ test('a rule the draft breaks is worded for the owner', async () => {
   })
 
   expect(
-    await screen.findByText(
+    await screen.findByRole('heading', { level: 1, name: 'Nota senza titolo' }),
+  ).toBeDefined()
+  expect(screen.getByText('· 1 blocco')).toBeDefined()
+  await open('Pubblica')
+  expect(
+    screen.getByText(
       'C’è un numero scritto a mano: usa un riferimento {{m:chiave}}.',
     ),
   ).toBeDefined()
-  expect(screen.getByText('Testo · IT')).toBeDefined()
+  expect(
+    screen.getByText('Blocca la pubblicazione · Testo · italiano'),
+  ).toBeDefined()
 })
 
 test('an unknown note key says the note does not exist', async () => {
   renderEditor(null)
 
-  expect(
-    await screen.findByRole('heading', { name: 'Questa nota non esiste' }),
-  ).toBeDefined()
+  expect(await screen.findByText('Questa nota non esiste')).toBeDefined()
+})
+
+test('leaving the screen saves what was just typed', async () => {
+  renderEditor(EDITABLE_NOTE)
+  await screen.findByRole('button', { name: 'Impostazioni' })
+
+  type('Titolo', 'Scritto appena prima di uscire')
+  cleanup()
+
+  expect(JSON.stringify(mutation.mock.calls)).toContain(
+    'Scritto appena prima di uscire',
+  )
 })

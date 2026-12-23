@@ -537,3 +537,45 @@ describe('notes and the projects they link', () => {
     }
   })
 })
+
+test('a row carries what the preview of its slab shows', async () => {
+  const backend = await createSeededBackend()
+
+  const [first] = await backend.query(api.projects.listProjects, {})
+
+  expect(first).toMatchObject({
+    colorToken: expect.any(String) as string,
+    startedOn: { year: 2026, month: 3 },
+    endedOn: null,
+  })
+  expect(JSON.stringify(first?.proof)).toContain(' PR')
+})
+
+test('the CMS previews the AI share as the page writes it', async () => {
+  const backend = await createOwnerBackend()
+  await backend.run(async (ctx) => {
+    const metricId = await ctx.db.insert('metrics', {
+      key: 'commits',
+      label: 'Commit',
+      format: 'count-of-total',
+      source: { kind: 'manual' },
+      lastAttempt: null,
+      createdAt: 0,
+    })
+    await ctx.db.insert('metricReadings', {
+      metricId,
+      value: 1000,
+      total: 1234,
+      verifiedAt: 0,
+      evidence: 'contati a mano',
+      recordedAt: 0,
+    })
+  })
+
+  expect(
+    await backend.query(api.projects.previewAiShare, {
+      countMetricKey: 'commits',
+      totalMetricKey: 'commits',
+    }),
+  ).toEqual({ count: '1.000', total: '1.234', ratio: 1000 / 1234 })
+})

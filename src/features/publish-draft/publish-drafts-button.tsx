@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { VStack } from '@astryxdesign/core/Stack'
 
+import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import {
   type ReviewedDocument,
@@ -19,10 +20,16 @@ export function PublishDraftsButton({
   label: string
 }) {
   const { publishState, publishDrafts } = usePublishDrafts(documents)
+  const isPublishing = useIsPublishing()
 
   return (
     <VStack gap={3}>
-      <Button variant="primary" label={label} clickAction={publishDrafts} />
+      <Button
+        variant="primary"
+        label={label}
+        isDisabled={isPublishing}
+        clickAction={publishDrafts}
+      />
       <PublishOutcomeBanner publishState={publishState} />
     </VStack>
   )

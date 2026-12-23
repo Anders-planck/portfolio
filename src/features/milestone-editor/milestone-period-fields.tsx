@@ -1,7 +1,9 @@
+import { Grid } from '@astryxdesign/core/Grid'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Switch } from '@astryxdesign/core/Switch'
 
+import { useEntryError } from '../../entities/draft/entry-errors'
 import type { MonthOfYear } from '../../entities/milestone/milestone-draft'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
@@ -31,10 +33,12 @@ export function MonthOfYearFields({
   limits: Pick<PercorsoEditorLimits, 'year'>
   onChange: (value: MonthOfYear) => void
 }) {
+  const onYearError = useEntryError(yearLabel)
   return (
     <>
       <NumberInput
         label={yearLabel}
+        onEntryErrorChange={onYearError}
         value={value.year}
         min={limits.year.min}
         max={limits.year.max}
@@ -74,33 +78,40 @@ export function MilestonePeriodFields({
 }) {
   return (
     <>
-      <MonthOfYearFields
-        yearLabel={FIELDS.startYear}
-        monthLabel={FIELDS.startMonth}
-        value={startedOn}
-        limits={limits}
-        onChange={(next) => {
-          onChange({ startedOn: next, endedOn })
-        }}
-      />
+      <Grid columns={2} gap={3} className="grid-cols-2">
+        <MonthOfYearFields
+          yearLabel={FIELDS.startYear}
+          monthLabel={FIELDS.startMonth}
+          value={startedOn}
+          limits={limits}
+          onChange={(next) => {
+            onChange({ startedOn: next, endedOn })
+          }}
+        />
+        {endedOn !== null && (
+          <MonthOfYearFields
+            yearLabel={FIELDS.endYear}
+            monthLabel={FIELDS.endMonth}
+            value={endedOn}
+            limits={limits}
+            onChange={(next) => {
+              onChange({ startedOn, endedOn: next })
+            }}
+          />
+        )}
+      </Grid>
       <Switch
         label={FIELDS.isOngoing}
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+        // The row is as tall as its toggle, as the boards draw it.
+        className="-my-1.5"
         value={endedOn === null}
         onChange={(isOngoing) => {
           onChange({ startedOn, endedOn: isOngoing ? null : { ...startedOn } })
         }}
       />
-      {endedOn !== null && (
-        <MonthOfYearFields
-          yearLabel={FIELDS.endYear}
-          monthLabel={FIELDS.endMonth}
-          value={endedOn}
-          limits={limits}
-          onChange={(next) => {
-            onChange({ startedOn, endedOn: next })
-          }}
-        />
-      )}
     </>
   )
 }

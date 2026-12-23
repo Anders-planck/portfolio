@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { useEntryError } from './entry-errors'
 import { AUTOSAVE_DELAY_MS, useDraftAutosave } from './use-draft-autosave'
 
 const SAVED_AT = 1_700_000_000_000
@@ -90,4 +91,25 @@ test('retry saves the failed edit at once', async () => {
 
   expect(saveEdit).toHaveBeenCalledTimes(2)
   expect(result.current.saveState.kind).toBe('saved')
+})
+
+test('nothing is saved while a field is in error, and it goes once corrected', async () => {
+  const { result } = renderAutosave()
+  const { result: report } = renderHook(() => useEntryError('Anno'))
+
+  act(() => {
+    report.current('not-a-number')
+    result.current.queueEdit(['uno'])
+  })
+  await waitForAutosave()
+
+  expect(saveEdit).not.toHaveBeenCalled()
+  expect(result.current.saveState).toEqual({ kind: 'blocked', field: 'Anno' })
+
+  act(() => {
+    report.current(null)
+  })
+  await waitForAutosave()
+
+  expect(saveEdit).toHaveBeenCalledExactlyOnceWith(['uno'])
 })

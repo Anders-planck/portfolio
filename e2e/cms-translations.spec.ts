@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import {
+  openNotePublication,
+  openNoteSettings,
+  openProjectSection,
+} from './cms-editor'
+import { removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
@@ -36,6 +42,7 @@ async function createProject(page: Page, title: string) {
   await page.goto('/cms/progetti')
   await page.getByRole('button', { name: 'Nuovo progetto' }).click()
   await expect(page).toHaveURL(/\/cms\/progetti\/p-/)
+  await openProjectSection(page, 'Scheda')
   await page.getByLabel('Titolo', { exact: true }).fill(title)
   await expect(
     page.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -45,8 +52,7 @@ async function createProject(page: Page, title: string) {
 
 async function deleteProject(page: Page, title: string) {
   await page.goto('/cms/progetti')
-  await page.getByRole('button', { name: `Elimina ${title}` }).click()
-  await page.getByRole('button', { name: 'Elimina il progetto' }).click()
+  await removeProject(page, title)
   await expect(
     page.getByRole('link', { name: title, exact: true }),
   ).toHaveCount(0)
@@ -118,6 +124,7 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
 
   // The Italian changes: the English no longer matches it.
   await ownerPage.goto(editorUrl)
+  await openProjectSection(ownerPage, 'Scheda')
   await ownerPage.getByLabel('Titolo', { exact: true }).fill(`${title} bis`)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -167,6 +174,7 @@ test('one field translated and published shows English for it and Italian for th
   await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await ownerPage.getByLabel('Sintesi').fill(summary)
   await ownerPage.getByLabel('Testo in Markdown').fill('Il testo italiano.')
+  await openNoteSettings(ownerPage)
   await ownerPage.getByLabel('Slug', { exact: true }).fill(`parziale-${word}`)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -183,6 +191,7 @@ test('one field translated and published shows English for it and Italian for th
   await expect(ownerPage.getByText('Salvato', { exact: true })).toBeVisible()
 
   await ownerPage.goto(editorUrl)
+  await openNotePublication(ownerPage)
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
   await expect(
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),

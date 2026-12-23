@@ -8,6 +8,7 @@ export const RULE_NAMES = [
   'appearance-range',
   'free-numeral',
   'image-weight',
+  'invalid-email',
   'malformed-metric-reference',
   'milestone-face',
   'milestone-name',

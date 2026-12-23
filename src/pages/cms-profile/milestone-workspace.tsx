@@ -1,129 +1,122 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Stack, VStack } from '@astryxdesign/core/Stack'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useId, useState } from 'react'
+import { Token } from '@astryxdesign/core/Token'
+import { type ComponentProps, useEffect, useState } from 'react'
 
-import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
-import {
-  type EditableMilestoneDraft,
-  milestoneDraftQueryOptions,
-  type MilestoneEdit,
-  toDraftEditFromMilestoneEdit,
-} from '../../entities/milestone/milestone-draft'
+import { SaveStatus } from '../../entities/draft/save-status'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
-import { MilestoneEditor } from '../../features/milestone-editor/milestone-editor'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
+import { MilestoneDraft } from './milestone-draft'
+import { MilestoneFooter, type MilestoneSwaps } from './milestone-footer'
+import { type SaveReport, useReportedSave } from './use-reported-save'
+import { useStepPublishing } from './use-step-publishing'
 
-const MILESTONES_COPY = CMS_PERCORSO_MESSAGES.milestones
-const EDITOR_COPY = CMS_PERCORSO_MESSAGES.editor
+const COPY = CMS_PERCORSO_MESSAGES.milestones
 
-/** One step opened for editing, with its own locale. */
+/** One step opened in the panel, with its own language. */
 export function MilestoneWorkspace({
   milestoneKey,
+  name,
+  faceNumber,
+  hasDraftChange,
   limits,
+  swaps,
+  report,
   onClose,
-  onSettledChange,
+  keptTexts,
+  onSaveLost,
 }: {
+  keptTexts: ComponentProps<typeof MilestoneDraft>['keptTexts']
+  onSaveLost: (milestoneKey: string) => void
   milestoneKey: string
+  /** The step as the list names it, until its draft is read. */
+  name: string
+  faceNumber: number | undefined
+  hasDraftChange: boolean
   limits: PercorsoEditorLimits
+  swaps: MilestoneSwaps
+  /** Where the step's saving is shown and waited for. */
+  report: SaveReport
   onClose: () => void
-  onSettledChange: (isSettled: boolean) => void
 }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
-  const draft = useQuery(milestoneDraftQueryOptions(milestoneKey, locale))
-  const headingId = useId()
+  const [typedTitle, setTypedTitle] = useState<string | null>(null)
+  const { saveState, retry, report: ownReport } = useReportedSave()
+  const isSaved = saveState === null || saveState.kind === 'saved'
+  const { draft, revision, preview, publishState, publishDraft } =
+    useStepPublishing(milestoneKey, locale, isSaved)
 
+  // The screen's save state and the swap follow the open step's.
+  const { onSaveState, retryRef } = report
+  useEffect(() => {
+    retryRef.current = retry
+    onSaveState(saveState)
+    return () => {
+      onSaveState(null)
+    }
+  }, [onSaveState, retryRef, retry, saveState])
+
+  const title = typedTitle ?? draft.data?.content.title ?? name
   return (
-    <Stack as="section" gap={4} aria-labelledby={headingId}>
-      <Heading level={3} id={headingId}>
-        {MILESTONES_COPY.editing(
-          draft.isSuccess && draft.data.content.title !== ''
-            ? draft.data.content.title
-            : MILESTONES_COPY.untitled,
-        )}
-      </Heading>
-      {draft.isPending && (
-        <Text type="body" role="status">
-          {EDITOR_COPY.loading}
+    <CmsPanel
+      isOpen
+      itemKey={milestoneKey}
+      // The role without the company, as the boards head the panel.
+      title={title === '' ? COPY.untitled : title.replace(/ · .*$/, '')}
+      {...(faceNumber !== undefined && {
+        description: COPY.panelDescription(String(faceNumber)),
+      })}
+      badge={
+        hasDraftChange && (
+          <Token color="blue" label={CMS_UI_MESSAGES.sectionChanged} />
+        )
+      }
+      onClose={onClose}
+      footer={
+        <MilestoneFooter
+          swaps={swaps}
+          isSaved={isSaved}
+          revision={revision}
+          publish={publishDraft}
+        />
+      }
+    >
+      <HStack gap={2} align="center" wrap="wrap">
+        <LocaleSwitch
+          locale={locale}
+          isDisabled={!isSaved}
+          onChange={(value) => {
+            setLocale(value)
+            setTypedTitle(null)
+          }}
+        />
+        {preview.button}
+      </HStack>
+      {preview.notice}
+      {saveState !== null && saveState.kind !== 'saved' && (
+        <SaveStatus saveState={saveState} onRetry={retry} />
+      )}
+      {!isSaved && (
+        <Text type="supporting" size="xsm" color="secondary">
+          {CMS_PERCORSO_MESSAGES.milestones.waitForSave}
         </Text>
       )}
-      {draft.isError && (
-        <Banner status="error" title={EDITOR_COPY.errorTitle} />
-      )}
-      {draft.isSuccess && (
-        // Keyed by locale: each locale opens with its own saved values.
-        <MilestoneDraftWorkspace
-          key={locale}
-          milestoneKey={milestoneKey}
-          draft={draft.data}
-          locale={locale}
-          limits={limits}
-          onLocaleChange={setLocale}
-          onSettledChange={onSettledChange}
-        />
-      )}
-      <Button label={MILESTONES_COPY.close} onClick={onClose} />
-    </Stack>
-  )
-}
-
-/** The editor of one step in one locale with its autosave and publish. */
-function MilestoneDraftWorkspace({
-  milestoneKey,
-  draft,
-  locale,
-  limits,
-  onLocaleChange,
-  onSettledChange,
-}: {
-  milestoneKey: string
-  draft: EditableMilestoneDraft
-  locale: Locale
-  limits: PercorsoEditorLimits
-  onLocaleChange: (locale: Locale) => void
-  onSettledChange: (isSettled: boolean) => void
-}) {
-  const toDraftEdit = useCallback(
-    (edit: MilestoneEdit, editLocale: Locale) =>
-      toDraftEditFromMilestoneEdit(milestoneKey, edit, editLocale),
-    [milestoneKey],
-  )
-  const { saveState, queueEdit, retry } = useContentDraftAutosave(
-    locale,
-    draft.savedAt,
-    toDraftEdit,
-  )
-
-  // A face swap waits until the open step has no pending or failed save.
-  const isSettled = saveState.kind === 'saved'
-  useEffect(() => {
-    onSettledChange(isSettled)
-    return () => {
-      onSettledChange(true)
-    }
-  }, [isSettled, onSettledChange])
-
-  return (
-    <VStack gap={6}>
-      <DraftToolbar
-        document={{ collection: 'milestone', key: milestoneKey }}
+      <MilestoneDraft
+        milestoneKey={milestoneKey}
+        draft={draft}
         locale={locale}
-        revision={draft.revision}
-        saveState={saveState}
-        onLocaleChange={onLocaleChange}
-        onRetry={retry}
-      />
-      <MilestoneEditor
-        initialFields={draft.fields}
-        initialContent={draft.content}
         limits={limits}
-        onEdit={queueEdit}
+        report={ownReport}
+        onTitleChange={setTypedTitle}
+        keptTexts={keptTexts}
+        onSaveLost={onSaveLost}
       />
-    </VStack>
+      <PublishOutcomeBanner publishState={publishState} />
+    </CmsPanel>
   )
 }
