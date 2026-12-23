@@ -92,6 +92,27 @@ function useWrongFields() {
   return { wrongFields, setIsValueWrong, setIsDayWrong }
 }
 
+function CountActions({
+  onCancel,
+  onSubmit,
+}: {
+  onCancel: () => void
+  onSubmit: () => Promise<void>
+}) {
+  return (
+    <>
+      <Button size="lg" label={MESSAGES.cancel} onClick={onCancel} />
+      <Button
+        size="lg"
+        variant="primary"
+        className="flex-1"
+        label={MESSAGES.submit}
+        clickAction={onSubmit}
+      />
+    </>
+  )
+}
+
 /** Fonti, a manual source: records a new count with its evidence (ADR 0004). */
 export function ManualCountPanel({
   row,
@@ -158,18 +179,7 @@ export function ManualCountPanel({
         />
       }
       onClose={onClose}
-      footer={
-        <>
-          <Button size="lg" label={MESSAGES.cancel} onClick={discard} />
-          <Button
-            size="lg"
-            variant="primary"
-            className="flex-1"
-            label={MESSAGES.submit}
-            clickAction={submitCount}
-          />
-        </>
-      }
+      footer={<CountActions onCancel={discard} onSubmit={submitCount} />}
     >
       <RefusalNotices reasons={errors} />
       <ExpiryNotice isExpired={row.status.kind === 'expired'} />
