@@ -175,9 +175,24 @@ for (const size of [
   }
 }
 
-// Not met: before the scripts the Block is closed where the chapter shows the
-// gallery's slabs or the opened layers, which only the drive renders.
-for (const path of ['/#lavori', '/lavori/sdk#architettura']) {
+/** The seeded projects: each page opens its Block in "architettura". */
+const PROJECT_SLUGS = [
+  'bussola',
+  'comanda',
+  'expo',
+  'leco',
+  'madisoft',
+  'parseur',
+  'pizzeria',
+  'sdk',
+  'wortschatz',
+]
+
+// The gallery's slabs, or the opened layers, from the server's page on.
+for (const path of [
+  '/#lavori',
+  ...PROJECT_SLUGS.map((slug) => `/lavori/${slug}#architettura`),
+]) {
   test.fixme(`${path}: the first paint already shows the chapter's arrangement`, async ({
     page,
   }) => {
@@ -200,8 +215,8 @@ for (const path of ['/#lavori', '/lavori/sdk#architettura']) {
   })
 }
 
-// Not met either: within a chapter the drive has already taken the Block apart,
-// which the server's CSS, at the chapter's start, does not.
+// Within a chapter the drive has already taken the Block apart: so has the
+// first paint.
 test.fixme('a reload within "discipline": the first paint already shows the faces apart', async ({
   page,
 }) => {
@@ -255,18 +270,20 @@ for (const [path, id] of [
   })
 }
 
-/** Records the Block's middle as each frame leaves it on screen. */
+/**
+ * Records the Block's middle as each frame is about to be painted. A resize
+ * observation runs after the frame's callbacks and its layout, before its
+ * paint: a mark resized at every frame calls it once per frame. (A task posted
+ * from a frame callback runs after the paint, but it may follow React's commit,
+ * which the drive's next frame callback places before that frame is painted.)
+ */
 async function recordPainted(page: Page) {
   await page.evaluate((selector) => {
     window.blockFrames = []
-    const channel = new MessageChannel()
-    const record = () => {
-      requestAnimationFrame(() => {
-        channel.port2.postMessage(null)
-      })
-    }
-    // A task posted from a frame callback runs once that frame is painted.
-    channel.port1.onmessage = () => {
+    const mark = document.createElement('i')
+    mark.style.cssText = 'position:fixed;width:1px;height:1px;visibility:hidden'
+    document.documentElement.append(mark)
+    new ResizeObserver(() => {
       const box = document.querySelector(selector)?.getBoundingClientRect()
       if (box !== undefined) {
         window.blockFrames.push(
@@ -275,9 +292,12 @@ async function recordPainted(page: Page) {
             .join(','),
         )
       }
-      record()
+    }).observe(mark)
+    const resize = () => {
+      mark.style.width = mark.style.width === '1px' ? '2px' : '1px'
+      requestAnimationFrame(resize)
     }
-    record()
+    requestAnimationFrame(resize)
   }, BLOCK)
 }
 
