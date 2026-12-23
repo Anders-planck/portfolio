@@ -26,8 +26,8 @@ function CursorDrawing({ motion }: { motion: MotionFields }) {
       className="gap-7 bg-muted h-42.5 shrink-0 rounded-lg"
     >
       <Center
-        className="rounded-full border-(--color-text-primary)"
-        style={{ width: ring, height: ring, borderWidth: 1.5 }}
+        className="rounded-full border-(length:--border-width-cursor-ring) border-(--color-text-primary)"
+        style={{ width: ring, height: ring }}
       >
         <Center className="size-1.5 rounded-full bg-(--color-text-primary)">
           {null}

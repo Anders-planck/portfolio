@@ -14,11 +14,7 @@ import {
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { RangeField } from '../../shared/ui/cms/range-field'
-import {
-  FACE_NUMBER_PX,
-  type PreviewFace,
-  toFaceToneClasses,
-} from './face-tone'
+import { type PreviewFace, toFaceToneClasses } from './face-tone'
 
 const COPY = CMS_HOME_MESSAGES.scene
 
@@ -135,7 +131,7 @@ function MidChapter({
                 type="body"
                 weight="semibold"
                 color="inherit"
-                style={{ fontSize: FACE_NUMBER_PX }}
+                className="text-face-mark"
               >
                 {face.number}
               </Text>
@@ -143,7 +139,7 @@ function MidChapter({
                 type="body"
                 weight="semibold"
                 color="inherit"
-                style={{ fontSize: FACE_NUMBER_PX }}
+                className="text-face-mark"
                 maxLines={1}
               >
                 {/* The first word, as the boards cut it; the rows say all. */}

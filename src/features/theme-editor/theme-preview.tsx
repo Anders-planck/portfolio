@@ -27,10 +27,10 @@ const DISPLAY_STEPS: Partial<
 const STEP_CLASSES: Record<string, string> = {
   // Never past a quarter of the card: a long word stays whole on a phone.
   '5xl': 'text-[length:min(var(--font-size-5xl),25cqw)]',
-  xl: 'text-(length:--font-size-xl) font-semibold leading-[1.2]',
-  lg: 'text-(length:--font-size-lg) font-semibold leading-[1.35]',
+  xl: 'text-(length:--font-size-xl) font-semibold leading-row-title',
+  lg: 'text-(length:--font-size-lg) font-semibold leading-card-title',
   base: 'text-(length:--font-size-base) font-normal leading-normal',
-  sm: 'text-(length:--font-size-sm) font-normal leading-[1.4]',
+  sm: 'text-(length:--font-size-sm) font-normal leading-phone-lead',
 }
 
 const DISPLAY_TOKENS = Object.fromEntries(

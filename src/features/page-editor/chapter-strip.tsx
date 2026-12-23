@@ -58,7 +58,7 @@ export function ChapterStrip({
               size="xsm"
               color="inherit"
               weight="semibold"
-              className="leading-[1.35]"
+              className="leading-card-title"
             >
               {!isPhone && (
                 <>
@@ -71,7 +71,7 @@ export function ChapterStrip({
                 size="xsm"
                 color="inherit"
                 weight="medium"
-                className="leading-[1.35]"
+                className="leading-card-title"
               >
                 {percent}
               </Text>

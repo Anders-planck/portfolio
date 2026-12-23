@@ -39,7 +39,7 @@ export function MotionDurations({ motion }: { motion: MotionFields }) {
                 type="code"
                 color="secondary"
                 display="block"
-                style={{ fontSize: 11.5, lineHeight: 1.4 }}
+                className="text-token-name"
               >
                 {token}
               </Text>

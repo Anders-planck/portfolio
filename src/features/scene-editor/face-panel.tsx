@@ -79,8 +79,7 @@ function FaceSample({ face, year }: { face: PreviewFace; year: number }) {
             type="body"
             weight="semibold"
             color="inherit"
-            // The drawn face's own lettering, as in the preview.
-            style={{ fontSize: 22, lineHeight: 1.15 }}
+            className="text-slab-preview leading-layer"
           >
             {face.label}
           </Text>

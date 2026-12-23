@@ -137,8 +137,7 @@ function ColorCard({
           type="body"
           weight="semibold"
           color="inherit"
-          // The slab's own lettering, as the scene's faces draw it.
-          style={{ fontSize: 22, lineHeight: 1.15 }}
+          className="text-slab-preview leading-layer"
         >
           {title}
         </Text>
