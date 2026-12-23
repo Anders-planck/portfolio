@@ -33,7 +33,7 @@ const BADGE_COLORS = {
  * One project opened from the list: its slab, its place in the order, its
  * languages and checks, whether the site shows it, and the way to its
  * editor. Moving and hiding change the draft; "Pubblica le modifiche" puts
- * them live. Only a project never published can be deleted.
+ * them live. A live project is not deleted: the dialog says to hide it.
  */
 export function ProjectPanel({
   isOpen = true,
@@ -73,15 +73,13 @@ export function ProjectPanel({
       onClose={onClose}
       footer={
         <>
-          {row.publication === 'draft' && (
-            <Button
-              ref={removeRef ?? null}
-              size="lg"
-              label={LIST_COPY.removeShort}
-              aria-label={LIST_COPY.remove(title)}
-              onClick={onRemove}
-            />
-          )}
+          <Button
+            ref={removeRef ?? null}
+            size="lg"
+            label={LIST_COPY.removeShort}
+            aria-label={LIST_COPY.remove(title)}
+            onClick={onRemove}
+          />
           <Button
             size="lg"
             variant="primary"

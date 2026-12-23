@@ -111,35 +111,32 @@ test('hiding a project saves its draft with isHidden on', async () => {
   })
 })
 
-test('only a project never published can be deleted', async () => {
-  renderPanel(0)
+// A live one too: the dialog then says why the server refuses it.
+test.each(['draft', 'published', 'changed'] as const)(
+  'deleting a %s project is asked of the page',
+  async (publication) => {
+    const [row] = PROJECT_ROWS
+    if (row === undefined) {
+      throw new Error('No such fixture row')
+    }
+    const onRemove = vi.fn()
+    renderAtPath(
+      <ProjectPanel
+        row={{ ...row, publication }}
+        rows={PROJECT_ROWS}
+        mark="01"
+        isReorderEnabled
+        onClose={vi.fn()}
+        onRemove={onRemove}
+      />,
+      '/cms/progetti',
+    )
 
-  await screen.findByRole('link', { name: 'Apri l’editor' })
-  expect(screen.queryByRole('button', { name: /^Elimina/ })).toBeNull()
-})
+    await click('Elimina SDK e-receipts')
 
-test('deleting a draft is asked of the page', async () => {
-  const [row] = PROJECT_ROWS
-  if (row === undefined) {
-    throw new Error('No such fixture row')
-  }
-  const onRemove = vi.fn()
-  renderAtPath(
-    <ProjectPanel
-      row={{ ...row, publication: 'draft' }}
-      rows={PROJECT_ROWS}
-      mark="01"
-      isReorderEnabled
-      onClose={vi.fn()}
-      onRemove={onRemove}
-    />,
-    '/cms/progetti',
-  )
-
-  await click('Elimina SDK e-receipts')
-
-  expect(onRemove).toHaveBeenCalled()
-})
+    expect(onRemove).toHaveBeenCalled()
+  },
+)
 
 test('what went wrong on a project is not shown on the next one', async () => {
   mutation.mockRejectedValue(new Error('offline'))

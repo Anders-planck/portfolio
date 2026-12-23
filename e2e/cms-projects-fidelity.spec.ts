@@ -171,6 +171,18 @@ async function writeProgetti(mockup: Page, state: number) {
       'Open source · 1 avviso · 2.415 download/anno',
     ],
   ])
+  // Every project can ask to be deleted, a live one is told why it cannot be:
+  // the boards draw «Elimina» on the draft alone, in this place.
+  await mockup.evaluate(() => {
+    for (const editor of document.querySelectorAll('.dr .df > a.btn')) {
+      if (!editor.previousElementSibling) {
+        editor.insertAdjacentHTML(
+          'beforebegin',
+          '<button class="btn">Elimina</button>',
+        )
+      }
+    }
+  })
   // A slab says the year the project started, as the public page's does: the
   // board's SDK one (2025–2026) says when it ended.
   if (state === 1) {
