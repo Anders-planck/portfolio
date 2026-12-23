@@ -40,6 +40,20 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   when immersive (where a chapter takes the Block), its middle when linear.
   Never uses the hash.
 
+Before any script the server's page already holds the first frame
+(`opening-frame-style.tsx`): the opening's, or that of the chapter the page
+lands on. The server cannot know which, so an inline script
+(`arrival-script.tsx`) goes there while the page is parsed (the anchor, or the
+position saved for a reload) and marks the chapter `data-here`; without
+scripts the anchor alone decides. Where the Stage is immersive the head of
+its pages (`stage-arrival-link.ts`) holds the first paint until that script
+has been parsed. What React lays out for a chapter (the
+column, the stage's shift) is said by the chapter's `data-arrival`
+(`stage-arrival.ts`) and held by the `shift-*` and `arriving-*` variants. The
+drive writes its first frame without easing and marks the Block `data-driven`,
+which drops the depth the rest classes give the faces. The gallery's slabs and
+the opened layers are the drive's: they appear only once it runs.
+
 The Block itself lives in `src/features/block/`: `toSceneFrame` (pure) turns
 the progress, the chapters' poses (yaw, turn and its easing, scale, stage
 offset, arrangement: `block`, `disassemble`, `gallery`) and the pointer into

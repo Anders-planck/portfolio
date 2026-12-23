@@ -8,6 +8,7 @@ import { loadRedirectRules } from '../widgets/site-shell/load-redirect-rules'
 import { loadSiteShell } from '../widgets/site-shell/load-site-shell'
 import { SiteDocument } from '../widgets/site-shell/site-document'
 import { toShellHead } from '../widgets/site-shell/to-shell-head'
+import { ArrivalScript } from '../widgets/stage/arrival-script'
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
@@ -38,6 +39,8 @@ function RootDocument() {
   return (
     <SiteDocument>
       <Outlet />
+      {/* After the outlet, so after its inline scroll restoration. */}
+      <ArrivalScript />
     </SiteDocument>
   )
 }

@@ -62,6 +62,11 @@ function escapeForStyleElement(css: string): string {
 
 // The mockups' own fallbacks (`--font-family-body`, `--font-family-code`).
 const SANS_FALLBACKS = 'system-ui, sans-serif'
+/** Figtree's stand-ins until it arrives (`globals.css`). */
+const FIGTREE_FALLBACKS = `"Figtree Fallback", "Figtree Fallback DejaVu", ${SANS_FALLBACKS}`
+function toSansFallbacks(family: string): string {
+  return family === 'Figtree' ? FIGTREE_FALLBACKS : SANS_FALLBACKS
+}
 const MONO_FALLBACKS = 'ui-monospace, monospace'
 
 function toThemeFromAppearance(
@@ -77,10 +82,13 @@ function toThemeFromAppearance(
   }
   const typography = {
     scale,
-    body: { family: theme.fonts.body, fallbacks: SANS_FALLBACKS },
+    body: {
+      family: theme.fonts.body,
+      fallbacks: toSansFallbacks(theme.fonts.body),
+    },
     heading: {
       family: theme.fonts.heading,
-      fallbacks: SANS_FALLBACKS,
+      fallbacks: toSansFallbacks(theme.fonts.heading),
       // Replacing the heading role drops the base theme's heading weights,
       // and the params own sizes, not weights: carry them over.
       weights: readHeadingWeights(base),

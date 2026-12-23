@@ -504,6 +504,16 @@
       "thing": "--duration-slow-max",
       "value": "1300ms",
       "source": "token"
+    },
+    {
+      "thing": "--font-family-body",
+      "value": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+      "source": "token"
+    },
+    {
+      "thing": "--font-family-heading",
+      "value": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+      "source": "token"
     }
   ],
   "lifted": []

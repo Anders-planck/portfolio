@@ -1,5 +1,5 @@
 import { Stack } from '@astryxdesign/core/Stack'
-import { useEffect, useMemo, useRef } from 'react'
+import { useId, useMemo, useRef } from 'react'
 
 import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
 import {
@@ -9,7 +9,9 @@ import {
 } from '../../features/block/block-settings'
 import type { BlockLayers } from '../../features/block/layer-stack'
 import { ChapterSection } from './chapter-section'
-import { keepReadingPosition } from './keep-reading-position'
+import { useKeptReadingPosition } from './keep-reading-position'
+import { OpeningFrameStyle } from './opening-frame-style'
+import { toArrival } from './stage-arrival'
 import type { StageChapter } from './stage-chapter'
 import { StageScene } from './stage-scene'
 import { useChapterNavigation } from './use-chapter-navigation'
@@ -83,11 +85,13 @@ export function Stage({
   const {
     stageRef,
     scrollRanges,
+    posedChapters,
     activeChapterIndex,
     scene,
     readChapterScrollTop,
   } = useStageScene(chapters, isImmersive)
   const stageElementRef = useRef<HTMLElement>(null)
+  const sceneId = useId()
   const chaptersRef = useRef<HTMLElement>(null)
   const chapterIds = useMemo(
     () => chapters.map((chapter) => chapter.id),
@@ -98,12 +102,7 @@ export function Stage({
     activeChapterIndex,
     readChapterScrollTop,
   )
-  useEffect(() => {
-    const chapterSections = chaptersRef.current
-    return chapterSections === null
-      ? undefined
-      : keepReadingPosition(chapterSections)
-  }, [])
+  useKeptReadingPosition(chaptersRef)
 
   const sections = chapters.map((chapter, chapterIndex) => (
     <ChapterSection
@@ -113,6 +112,7 @@ export function Stage({
       isPage={isPage}
       hasCentredColumn={hasCentredColumn}
       isActive={chapterIndex === activeChapterIndex}
+      arrival={toArrival(chapters, chapterIndex, isPage)}
       lengthInViewports={
         (scrollRanges[chapterIndex]?.lengthInViewports ?? 1) +
         (chapterIndex === chapters.length - 1 ? TRAILING_VIEWPORTS : 0)
@@ -133,6 +133,7 @@ export function Stage({
       activeChapterIndex={activeChapterIndex}
       arrangement={chapters[activeChapterIndex]?.blockPose.arrangement}
       scene={scene}
+      sceneId={sceneId}
       stageElementRef={stageElementRef}
       phone={PHONE_BLOCK_CLASSES[phoneBlock]}
       onGoToChapter={goToChapter}
@@ -143,9 +144,15 @@ export function Stage({
   return (
     <Stack
       ref={stageRef}
+      data-stage=""
       {...(isPage && { 'data-cursor-page': true })}
       className="immersive:-mt-header immersive:relative immersive:isolate"
     >
+      <OpeningFrameStyle
+        sceneId={sceneId}
+        chapters={posedChapters}
+        settings={blockSettings}
+      />
       <Stack
         ref={chaptersRef}
         gap={10}

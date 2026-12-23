@@ -44,6 +44,13 @@ function HeadingLines({
   ))
 }
 
+/**
+ * `arrival-script.tsx` adds `data-here` to a section before React hydrates it.
+ * This covers the section's own attributes only, not what is inside it. Spread,
+ * as `Stack` passes it on but does not type it.
+ */
+const MARKED_BEFORE_HYDRATION = { suppressHydrationWarning: true }
+
 function toClassName(...names: (string | undefined)[]): string {
   return names.filter(Boolean).join(' ')
 }
@@ -88,7 +95,10 @@ export function ChapterSection({
   isActive,
   isPage = false,
   hasCentredColumn = false,
+  arrival,
 }: {
+  /** What the scene brings here (`stage-arrival.ts`). */
+  arrival?: string
   /** Percorso and a project page: their mockups' column and spacing. */
   isPage?: boolean
   /** A project page's column: wider, centred between its top and foot. */
@@ -110,6 +120,8 @@ export function ChapterSection({
       id={chapter.id}
       aria-labelledby={headingId}
       data-active={isActive}
+      data-arrival={arrival}
+      {...MARKED_BEFORE_HYDRATION}
       ref={markOnEntry}
       className={toClassName(
         'group scroll-mt-header immersive:relative immersive:scroll-mt-0',

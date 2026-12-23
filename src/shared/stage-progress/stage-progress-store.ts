@@ -1,11 +1,11 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect } from 'react'
 
 /**
  * How far through an immersive Stage the reader is, in whole percents, or
  * `undefined` while no Stage moves (linear layout, other pages). The Stage
  * writes it; the header's counter and the Stage's progress bar read it and
  * write it to their elements themselves, so scrolling renders nothing
- * (UI-05): React only hears that a Stage starts or stops moving.
+ * (UI-05).
  */
 let percent: number | undefined
 const listeners = new Set<() => void>()
@@ -27,29 +27,15 @@ function subscribe(listener: () => void) {
   }
 }
 
-function readIsMoving() {
-  return percent !== undefined
-}
-
-function readServerIsMoving() {
-  return false
-}
-
-/** Whether a Stage moves. Changes when it starts or stops, not as it scrolls. */
-export function useIsStageMoving(): boolean {
-  return useSyncExternalStore(subscribe, readIsMoving, readServerIsMoving)
-}
-
 /**
  * Calls `onPercent` with the percent now and at every change, without
- * rendering: for writing it to an element.
+ * rendering: for writing it to an element. While no Stage moves it is 0, so
+ * the next page's Stage never starts from this one's figure.
  */
 export function useOnStageProgress(onPercent: (next: number) => void): void {
   useEffect(() => {
     const report = () => {
-      if (percent !== undefined) {
-        onPercent(percent)
-      }
+      onPercent(percent ?? 0)
     }
     report()
     return subscribe(report)

@@ -50,12 +50,84 @@
  * The sticky header's height, which AppShell measures onto its element
  * (`--_app-shell-header-height`), as a spacing token: `pt-header`,
  * `scroll-mt-header`. Inline, so it resolves where it is used, under the
- * shell. The fallback is the header's height in this theme, for the first
- * paint before AppShell measures. No public Astryx token exists (ADR 0012).
+ * shell. The fallback holds until AppShell measures; from 1024px it is the
+ * header's height in this theme, so nothing moves then. No public Astryx token
+ * exists (ADR 0012).
  */
 @theme inline {
-  --spacing-header: var(--_app-shell-header-height, 3.25rem);
+  --spacing-header: var(
+    --_app-shell-header-height,
+    var(--header-height-unmeasured, 3.25rem)
+  );
 }
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height-unmeasured: 5.5rem;
+  }
+}
+
+/*
+ * A Stage's chapter, as its scene lays out for it: the one being read
+ * (`data-shift`, React) and, until the drive has the Block, the one the
+ * server's page lands on. That one is marked by `arrival-script.tsx`
+ * (`data-here`); without scripts it is the anchor's.
+ */
+@custom-variant shift-disassemble (
+  &:is(
+    [data-shift='disassemble'],
+    body:is(
+    :has(section[data-arrival~='disassemble'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='disassemble']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  )
+);
+@custom-variant shift-layers (
+  &:is(
+    [data-shift='layers'],
+    body:is(
+    :has(section[data-arrival~='layers'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='layers']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  )
+);
+@custom-variant shift-closing (
+  &:is(
+    [data-shift='closing'],
+    body:is(
+    :has(section[data-arrival~='closing'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='closing']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  )
+);
+@custom-variant arriving-gallery (
+  body:is(
+    :has(section[data-arrival~='gallery'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='gallery']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  &
+);
+@custom-variant arriving-beside (
+  body:is(
+    :has(section[data-arrival~='beside'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='beside']:target)
+  )
+  [data-scene]:not(:has([data-driven]))
+  &
+);
+
+/* A Block's stage while the drive places it for the first time. */
+[data-still],
+[data-still] * {
+  transition: none;
+}
+
+/* A page with a Stage (`data-stage`): what the header shows only there. */
+@custom-variant with-stage (body:has([data-stage]) &);
 
 /*
  * Sizes and timings read by `var()` rather than by a utility of their own, so

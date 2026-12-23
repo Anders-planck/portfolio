@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import type { BlockArrangement } from './block-pose'
 import type { BlockSettings } from './block-settings'
@@ -16,6 +17,13 @@ export interface BlockScene {
   onChapterChange: (chapterIndex: number) => void
   /** Called when the scroll progress rounds to another whole percent. */
   onProgressPercent?: (percent: number) => void
+}
+
+function toArrangement(
+  chapters: readonly PosedChapter[],
+  chapterIndex: number,
+): BlockArrangement {
+  return chapters[chapterIndex]?.blockPose.arrangement ?? 'block'
 }
 
 /**
@@ -90,11 +98,15 @@ export function useBlockDrive(
         onLayerRest: () => {
           onPointRef.current?.(undefined)
         },
+        // The drive writes to the elements itself; what React lays out for
+        // the chapter (the column, the stage's shift) must reach the same
+        // paint. A page entered on the client has no server CSS to stand in,
+        // and only the drive knows the chapter: hence the synchronous render.
         onChapterChange: (chapterIndex) => {
-          setArrangement(
-            chaptersRef.current[chapterIndex]?.blockPose.arrangement ?? 'block',
-          )
-          onChapterChangeRef.current?.(chapterIndex)
+          flushSync(() => {
+            setArrangement(toArrangement(chaptersRef.current, chapterIndex))
+            onChapterChangeRef.current?.(chapterIndex)
+          })
         },
       },
     )

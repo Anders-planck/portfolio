@@ -105,7 +105,9 @@ function toFrameClasses(
   if (isOpenable) {
     return 'px-16 pt-12'
   }
-  return isBareOnPhones ? 'lg:px-20 lg:pt-12' : 'px-20 pt-12'
+  const room = isBareOnPhones ? 'lg:px-20 lg:pt-12' : 'px-20 pt-12'
+  // The server's page may land on the gallery (`stage-arrival.ts`).
+  return `${room} immersive:arriving-gallery:p-0`
 }
 
 /** The chapter's face is ringed only while it is the one at the front. */

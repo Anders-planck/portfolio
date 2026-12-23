@@ -6,6 +6,7 @@ import { toLocaleFromPathname } from '../../shared/i18n/locale'
 import { BUILT_IN_SEO } from '../../shared/i18n/to-built-in-seo'
 import { readSeo } from '../../widgets/site-shell/read-seo'
 import { toPageHead } from '../../widgets/site-shell/to-page-head'
+import { withStageArrival } from '../../widgets/stage/stage-arrival-link'
 
 export const Route = createFileRoute('/{-$locale}/percorso')({
   // Awaiting in the loader renders the published Percorso on the server.
@@ -15,8 +16,10 @@ export const Route = createFileRoute('/{-$locale}/percorso')({
     )
   },
   head: ({ match, matches }) =>
-    toPageHead(match.pathname, BUILT_IN_SEO.careerPath, {
-      seo: readSeo(matches, 'careerPath'),
-    }),
+    withStageArrival(
+      toPageHead(match.pathname, BUILT_IN_SEO.careerPath, {
+        seo: readSeo(matches, 'careerPath'),
+      }),
+    ),
   component: PercorsoPage,
 })

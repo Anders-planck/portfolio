@@ -2,17 +2,23 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 import { waitForStillness } from '../stillness.fixture'
 
+/**
+ * The site's stand-ins for Figtree while it loads (`globals.css`): they draw
+ * nothing once it has, and the mockups, which load it first, do not name them.
+ */
+const STAND_INS = '"Figtree Fallback", "Figtree Fallback DejaVu", '
+
 /** The computed values of one element, read the same way on both pages. */
 export function readStyles(element: Locator, properties: string[]) {
   return element.evaluate(
-    (node, names) =>
+    (node, { names, standIns }) =>
       Object.fromEntries(
         names.map((name) => [
           name,
-          getComputedStyle(node).getPropertyValue(name),
+          getComputedStyle(node).getPropertyValue(name).replace(standIns, ''),
         ]),
       ),
-    properties,
+    { names: properties, standIns: STAND_INS },
   )
 }
 

@@ -92,8 +92,8 @@ export const portfolioTheme = {
     "--_astryx-pre-tempo-duration-slow": "975ms",
     "--_astryx-pre-tempo-duration-slow-max": "1300ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
-    "--font-family-heading": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+    "--font-family-body": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+    "--font-family-heading": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -634,7 +634,9 @@ export const portfolioTheme = {
           "tokens": {
             "--text-display-1-weight": "800",
             "--text-display-2-weight": "800",
-            "--text-display-3-weight": "800"
+            "--text-display-3-weight": "800",
+            "--font-family-body": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+            "--font-family-heading": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
           }
         }
       },
@@ -653,6 +655,8 @@ export const portfolioTheme = {
             }
           },
           "tokens": {
+            "--font-family-body": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+            "--font-family-heading": "Figtree, \"Figtree Fallback\", \"Figtree Fallback DejaVu\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
             "--font-size-xs": "0.64rem",
             "--font-size-sm": "0.8rem",
             "--font-size-base": "1rem",

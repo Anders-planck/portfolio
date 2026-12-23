@@ -2,6 +2,7 @@ import type { BlockSettings } from './block-settings'
 import {
   type PartFrame,
   type PosedChapter,
+  RESTING_MOTION,
   type SceneFrame,
   type SceneMotion,
   toChapterPhase,
@@ -210,6 +211,8 @@ function clearPart(element: HTMLElement | null | undefined) {
 
 /** Takes back everything the drive wrote. */
 function clearParts(elements: BlockElements) {
+  delete elements.block.dataset.driven
+  delete elements.stage.dataset.still
   ;[
     elements.stage,
     elements.block,
@@ -218,6 +221,24 @@ function clearParts(elements: BlockElements) {
     ...elements.readCaps(),
     ...elements.readLayers(),
   ].forEach(clearPart)
+}
+
+/**
+ * The first frame is where the Block already is, or where the scroll has it:
+ * no easing into it. `data-still` (`globals.css`) holds every transition on
+ * the stage until that frame has been painted: two frames on, past what React
+ * renders for it. Returns how to cancel.
+ */
+function holdStill(stage: HTMLElement): () => void {
+  stage.dataset.still = ''
+  let frameId = requestAnimationFrame(() => {
+    frameId = requestAnimationFrame(() => {
+      delete stage.dataset.still
+    })
+  })
+  return () => {
+    cancelAnimationFrame(frameId)
+  }
 }
 
 function writeFrame(
@@ -254,16 +275,10 @@ export function driveBlock(
   let scrollYawDeg = 0
   // Off screen (the Stage scrolled away) no frame is drawn.
   let isOnScreen = true
-  const motion: SceneMotion = {
-    turnYawDeg: 0,
-    dragPitchDeg: 0,
-    pointer: undefined,
-    hasBeenTurned: false,
-    hoveredSlabIndex: undefined,
-    hoveredLayerIndex: undefined,
-  }
+  const motion: SceneMotion = { ...RESTING_MOTION }
 
   const announced: Announced = {}
+  let cancelHold: (() => void) | undefined
   const draw = () => {
     pendingFrameId = 0
     const chapters = readChapters()
@@ -280,7 +295,9 @@ export function driveBlock(
     }
     const frame = toSceneFrame({ progress, chapters, settings, motion })
     scrollYawDeg = frame.scrollYawDeg
+    cancelHold ??= holdStill(elements.stage)
     writeFrame(elements, frame)
+    block.dataset.driven = ''
     writeLayerStack(
       { stack: elements.readStack(), layers: elements.readLayers() },
       frame,
@@ -329,6 +346,7 @@ export function driveBlock(
       stopDragTracking()
       stopWatching()
       cancelAnimationFrame(pendingFrameId)
+      cancelHold?.()
       clearParts(elements)
     },
   }
