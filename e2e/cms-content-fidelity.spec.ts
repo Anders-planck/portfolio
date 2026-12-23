@@ -157,12 +157,14 @@ const addChecksRow = (mockup: Page) =>
     const percorso = document.querySelectorAll('main .stack').item(1)
     // The board's own icons: the check of "Salvato" and a row's chevron.
     const check = String(document.querySelector('main .sub svg')?.outerHTML)
+      // At the size a row's mark has.
+      .replace('width="15" height="15"', 'width="18" height="18"')
     const row = percorso.querySelector('.row')
     const style = String(row?.getAttribute('style'))
     const end = String(percorso.querySelector('.row .hide')?.outerHTML)
     percorso.insertAdjacentHTML(
       'afterend',
-      `<div class="list"><button class="row" style="${style}"><span class="th" style="background:none">${check}</span><span class="t c"><b>Controlli</b><small>Nessun avviso, nessun blocco</small></span><span></span>${end}</button></div>`,
+      `<div class="list"><button class="row" style="${style}"><span class="th" style="background:none;border-color:transparent">${check}</span><span class="t c"><b>Controlli</b><small>Nessun avviso, nessun blocco</small></span><span></span>${end}</button></div>`,
     )
   })
 

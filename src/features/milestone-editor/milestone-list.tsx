@@ -17,7 +17,14 @@ import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
 const LIST_COPY = CMS_PERCORSO_MESSAGES.milestones
 
 /** The colour of each face of the Block, as the board draws the squares. */
-const FACE_COLORS = ['surface', 'blue', 'yellow', 'teal'] as const
+/** The faces' colours, with the number as dark as the boards write it. */
+const FACE_CLASSES = [
+  PROJECT_COLOR_CLASSES.surface,
+  'bg-blue-subtle text-on-info-muted',
+  PROJECT_COLOR_CLASSES.yellow,
+  // No token is the boards' dark teal: the nearest one, darkened.
+  'bg-teal-subtle text-cyan-vivid *:brightness-85',
+]
 
 /**
  * The page's header and the steps of the career path in face order, each
@@ -53,8 +60,14 @@ export function MilestoneList({
         </Heading>
         <Button
           size="sm"
-          icon={<CmsIcon name="plus" />}
+          icon={
+            // 14px in a small button, as the boards draw it.
+            <Center className="*:size-3.5">
+              <CmsIcon name="plus" />
+            </Center>
+          }
           label={LIST_COPY.add}
+          className="gap-1.75 pl-2.25"
           isDisabled={!canAdd}
           onClick={onAdd}
         />
@@ -82,8 +95,11 @@ export function MilestoneList({
             }
             description={toMilestonePeriodText(row, 'it', LIST_COPY.ongoing)}
             meta={
-              <Text type="supporting" size="xsm" color="secondary">
-                {LIST_COPY.faceBadge(String(row.faceNumber))}
+              // In a line of body text, where the boards set it.
+              <Text type="body" as="div">
+                <Text type="supporting" size="xsm" color="secondary">
+                  {LIST_COPY.faceBadge(String(row.faceNumber))}
+                </Text>
               </Text>
             }
             isSelected={row.key === selectedKey}
@@ -106,7 +122,7 @@ function FaceMark({ faceNumber }: { faceNumber: number }) {
   return (
     <Center
       aria-hidden
-      className={`border-border size-10 rounded-md border ${PROJECT_COLOR_CLASSES[FACE_COLORS[faceNumber - 1] ?? 'surface']}`}
+      className={`border-black/10 size-10 rounded-md border ${FACE_CLASSES[faceNumber - 1] ?? FACE_CLASSES[0]}`}
     >
       <Text type="body" size="xsm" weight="semibold" color="inherit">
         {String(faceNumber)}

@@ -136,12 +136,18 @@ function ProfileHeader({
     <CmsPageHeader
       title={COPY.title}
       description={
-        <HStack align="center" gap={1} wrap="wrap">
-          <Text type="body" size="sm" color="secondary">
+        // One line of text, set as the boards' inline flow is.
+        <Text type="body" size="sm" color="secondary" as="p">
+          <Text
+            type="body"
+            size="sm"
+            color="secondary"
+            className="relative top-px inline-block align-middle"
+          >
             {`${COPY.description} ·`}
-          </Text>
+          </Text>{' '}
           <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
-        </HStack>
+        </Text>
       }
       actions={actions}
     />
