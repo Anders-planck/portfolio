@@ -577,6 +577,20 @@ const SCREENS: Screen[] = [
   },
 ]
 
+/**
+ * The boards draw the browser's own checkbox, the theme its copy of it: their
+ * edges and greys do not land on the same pixels (cms-parts-fidelity checks
+ * the theme's by its measures). Only the 18px boxes are left out: a box out of
+ * place still shows, as the board's sticks out of the mask.
+ */
+async function toCheckboxMasks(page: Page) {
+  const boxes = await page.locator('li .astryx-checkbox-indicator').all()
+  const found = await Promise.all(boxes.map((box) => box.boundingBox()))
+  return found
+    .filter((box) => box !== null)
+    .map(({ x: left, y: top, width, height }) => ({ left, top, width, height }))
+}
+
 for (const { path, heading, boards, act, prepare, data } of SCREENS) {
   for (const board of boards) {
     test(`${heading} matches ${board}`, async ({ ownerPage, browser }) => {
@@ -597,6 +611,7 @@ for (const { path, heading, boards, act, prepare, data } of SCREENS) {
         browser,
         board,
         ...(prepare && { prepare }),
+        masks: await toCheckboxMasks(ownerPage),
       })
     })
   }
