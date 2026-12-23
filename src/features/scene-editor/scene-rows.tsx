@@ -1,11 +1,10 @@
-import { Center } from '@astryxdesign/core/Center'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 
 import type { SceneFields } from '../../entities/scene/scene-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { RowMark } from '../../shared/ui/row-mark'
 import { type PreviewFace, toFaceToneClasses } from './face-tone'
 
 const COPY = CMS_HOME_MESSAGES.scene
@@ -16,16 +15,6 @@ export interface BehaviourRow {
   mark: string
   title: string
   description: string
-}
-
-function RowMark({ mark, tone }: { mark: string; tone: string }) {
-  return (
-    <Center aria-hidden className={`size-10 rounded-md border ${tone}`}>
-      <Text type="body" size="xsm" weight="semibold" color="inherit">
-        {mark}
-      </Text>
-    </Center>
-  )
 }
 
 /** What the behaviour rows say about the values as they are. */

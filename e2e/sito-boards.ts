@@ -1,4 +1,10 @@
-import { expect, type Page } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page } from '@playwright/test'
+
+import { waitForStillness } from './stillness.fixture'
+import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
+import { expectFramesToOverlay } from './visual/page-fidelity'
+import { PHONE } from './visual/phone-board'
+import type { MaskedArea } from './visual/pixel-diff'
 
 /**
  * The data of the "Sito" boards, answered on the wire like
@@ -298,18 +304,20 @@ export function toSliderShare(
  * The boards' ranges run 0 to 100 on whole numbers: each is given the share its
  * value really has of its field's limits, in the order the panel lists them.
  */
-export async function writeSliderShares(mockup: Page, shares: number[]) {
-  await mockup
-    .locator('aside input[type=range]')
-    .evaluateAll((ranges, list) => {
-      for (const [index, range] of (ranges as HTMLInputElement[]).entries()) {
-        const share = list[index]
-        if (share !== undefined) {
-          range.step = 'any'
-          range.value = String(share * 100)
-        }
+export async function writeSliderShares(
+  mockup: Page,
+  shares: number[],
+  selector = 'aside input[type=range]',
+) {
+  await mockup.locator(selector).evaluateAll((ranges, list) => {
+    for (const [index, range] of (ranges as HTMLInputElement[]).entries()) {
+      const share = list[index]
+      if (share !== undefined) {
+        range.step = 'any'
+        range.value = String(share * 100)
       }
-    }, shares)
+    }
+  }, shares)
 }
 
 /** Page against board: under 1px apart, the same three colours. */
@@ -333,9 +341,12 @@ export function expectSameSlider(
 }
 
 /** The field's box of each live slider, in the 24px the boards draw it in. */
-export async function readSliderBoxes(page: Page) {
+export async function readSliderBoxes(
+  page: Page,
+  controls = page.locator('.astryx-slider-control'),
+) {
   const boxes = []
-  for (const control of await page.locator('.astryx-slider-control').all()) {
+  for (const control of await controls.all()) {
     const box = await control.boundingBox()
     // The control is 2px wider on each side, and 44px high under a finger.
     boxes.push({
@@ -375,5 +386,152 @@ export async function relayoutSelects(mockup: Page) {
       select.getBoundingClientRect()
       select.style.display = ''
     }
+  })
+}
+
+/**
+ * The live sliders, measured from what they paint. Chromium paints a native
+ * range on whole pixels and the theme's slider sits where its share of the
+ * width falls, at a fraction: the pictures leave their strips out, and each
+ * slider is measured instead, against the board and against its own value.
+ */
+export async function readLiveSliders(page: Page, controls?: Locator) {
+  // A sheet still sliding in reads as something else.
+  await waitForStillness(page)
+  const boxes = await readSliderBoxes(page, controls)
+  const drawings = []
+  for (const box of boxes) {
+    drawings.push(await readSliderDrawing(page, toSliderStrip(box)))
+  }
+  return { boxes, drawings }
+}
+
+export async function readDrawnSliders(
+  mockup: Page,
+  selector = 'aside input[type=range]',
+) {
+  const drawings = []
+  for (const range of await mockup.locator(selector).all()) {
+    const box = await range.boundingBox()
+    drawings.push(
+      await readSliderDrawing(
+        mockup,
+        toSliderStrip(box ?? { x: 0, y: 0, width: 0 }),
+      ),
+    )
+  }
+  return drawings
+}
+
+export function expectSliders(
+  live: Awaited<ReturnType<typeof readLiveSliders>>,
+  drawn: Awaited<ReturnType<typeof readDrawnSliders>>,
+  shares: number[],
+) {
+  expect(live.drawings).toHaveLength(shares.length)
+  for (const [index, drawing] of live.drawings.entries()) {
+    expectSameSlider(drawing, drawn[index])
+    const box = live.boxes[index]
+    expectThumbAtShare(drawing, box ?? { x: 0, width: 0 }, shares[index] ?? 0)
+  }
+}
+
+/** The strips of the live sliders, to leave out of the pictures. */
+export function toSliderMasks(
+  boxes: Awaited<ReturnType<typeof readSliderBoxes>> = [],
+) {
+  return boxes.map((box) => {
+    const { x, y, width, height } = toSliderStrip(box)
+    return { left: x, top: y, width, height }
+  })
+}
+
+/** The appearance the Animazioni boards draw, the site words left unset. */
+export const BOARD_APPEARANCE_DRAFT = {
+  collection: 'appearance',
+  revision: 3,
+  savedAt: BOARD_SAVED_AT,
+  fields: {
+    theme: {
+      basePx: 16,
+      ratio: 1.25,
+      fonts: { body: 'Figtree', heading: 'Figtree', code: 'ui-monospace' },
+      radiusMultiplier: 1,
+      mode: 'system',
+    },
+    motion: {
+      tempo: 1,
+      character: 'standard',
+      entryDistancePx: 28,
+      staggerDelayMs: 60,
+      lineDelayMs: 70,
+      cursor: {
+        isEnabled: true,
+        ringInertia: 0.18,
+        ringDiameterPx: 32,
+        linkDiameterPx: 56,
+        labelDiameterPx: 84,
+      },
+      magnetic: { radiusPx: 200, strength: 0.35, textStrength: 0.12 },
+      cardTilt: { pitchDeg: 6, yawDeg: 8 },
+      entries: {
+        titleLines: true,
+        staggeredLists: true,
+        readingBar: true,
+        tocFollowsScroll: true,
+      },
+      cursorLabels: { slab: '', note: '', block: '' },
+    },
+  },
+  content: {},
+}
+
+/**
+ * The signs before the boards' behaviour rows (↻ ↔ ✓) are not in Figtree, and
+ * the board's page falls back to other fonts than the app's: given the theme's
+ * own stack, both pick the same one.
+ */
+export async function writeRowMarkFont(mockup: Page) {
+  await mockup.addStyleTag({
+    content: '.th { font-family: Figtree, system-ui, sans-serif }',
+  })
+}
+
+/**
+ * A phone sheet as the screen shows it, veil and page included: the board's
+ * footer sticks to the window as ours does, so nothing of the board is sized
+ * by hand. `expectToOverlayCmsBoard` pictures the whole page instead, and
+ * this page goes on under the sheet.
+ */
+export async function expectSheetScreenToOverlay(
+  { page, browser }: { page: Page; browser: Browser },
+  board: string,
+  prepare: (mockup: Page) => Promise<void>,
+  masks: MaskedArea[],
+) {
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+  })
+  const liveShot = await page.screenshot()
+  const viewport = page.viewportSize()
+  const context = await browser.newContext({
+    ...PHONE,
+    ...PHONE.contextOptions,
+    ...(viewport && { viewport }),
+  })
+  const shootMockup = async () => {
+    const mockup = await context.newPage()
+    await openMockupFrame(mockup, `cms/${board}`, 0, {})
+    await prepare(mockup)
+    return mockup.screenshot()
+  }
+  await expectFramesToOverlay({
+    context,
+    label: board,
+    liveShot,
+    mockupShot: await shootMockup(),
+    shootMockup,
+    masks,
   })
 }

@@ -1,261 +1,128 @@
-import { Grid } from '@astryxdesign/core/Grid'
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
+import { Button } from '@astryxdesign/core/Button'
+import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
-import { Switch } from '@astryxdesign/core/Switch'
-import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
 import type {
   AppearanceLimits,
   MotionFields,
 } from '../../entities/appearance/appearance-draft'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
-import { CmsCard } from '../../shared/ui/cms/cms-card'
-import { CmsSplit } from '../../shared/ui/cms/cms-split'
-import { CursorCard } from './cursor-card'
-import { Knob } from './knob'
-import { MotionTokensTable } from './motion-tokens-table'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { RowMark } from '../../shared/ui/row-mark'
+import { StepPanel } from '../../shared/ui/step-panel'
+import { type DetailKey, toDetails } from './motion-details'
+import { MotionDurations } from './motion-durations'
+import { MotionKnobs } from './motion-knobs'
 
 const COPY = CMS_MOTION_MESSAGES
-const CHARACTERS = ['crisp', 'standard', 'expressive'] as const
-
-function isCharacter(value: string): value is MotionFields['character'] {
-  return CHARACTERS.some((character) => character === value)
-}
-
-interface SectionProps {
-  motion: MotionFields
-  limits: AppearanceLimits
-  edit: (change: Partial<MotionFields>) => void
-}
-
-function ThemeKnobsCard({ motion, limits, edit }: SectionProps) {
-  return (
-    <CmsCard title={COPY.themeSection}>
-      <Grid columns={1} gap={4} className="cms-split:grid-cols-2">
-        <Knob
-          label={COPY.tempo}
-          description={COPY.tempoHint}
-          value={motion.tempo}
-          range={limits.tempo}
-          step={0.05}
-          format={COPY.tempoValue}
-          onChange={(tempo) => {
-            edit({ tempo })
-          }}
-        />
-        <VStack gap={1}>
-          <Text weight="semibold" aria-hidden>
-            {COPY.character}
-          </Text>
-          <SegmentedControl
-            label={COPY.character}
-            className="w-full"
-            value={motion.character}
-            onChange={(value) => {
-              if (isCharacter(value)) {
-                edit({ character: value })
-              }
-            }}
-          >
-            {CHARACTERS.map((character) => (
-              <SegmentedControlItem
-                key={character}
-                value={character}
-                label={COPY.characters[character]}
-              />
-            ))}
-          </SegmentedControl>
-          <Text type="supporting" as="p">
-            {COPY.characterHint}
-          </Text>
-        </VStack>
-      </Grid>
-      <MotionTokensTable motion={motion} />
-    </CmsCard>
-  )
-}
-
-const ENTRY_SWITCHES = [
-  { field: 'titleLines', label: COPY.entryTitleLines },
-  { field: 'staggeredLists', label: COPY.entryStaggeredLists },
-  { field: 'readingBar', label: COPY.entryReadingBar },
-  { field: 'tocFollowsScroll', label: COPY.entryTocFollows },
-] as const
-
-function EntryCard({ motion, limits, edit }: SectionProps) {
-  return (
-    <CmsCard title={COPY.entrySection}>
-      <Grid columns={1} gap={4} className="cms-split:grid-cols-3">
-        <Knob
-          label={COPY.entryDistance}
-          value={motion.entryDistancePx}
-          range={limits.entryDistancePx}
-          step={1}
-          format={COPY.pxValue}
-          onChange={(entryDistancePx) => {
-            edit({ entryDistancePx })
-          }}
-        />
-        <Knob
-          label={COPY.stagger}
-          value={motion.staggerDelayMs}
-          range={limits.staggerDelayMs}
-          step={1}
-          format={COPY.msValue}
-          onChange={(staggerDelayMs) => {
-            edit({ staggerDelayMs })
-          }}
-        />
-        <Knob
-          label={COPY.lineDelay}
-          value={motion.lineDelayMs}
-          range={limits.lineDelayMs}
-          step={1}
-          format={COPY.msValue}
-          onChange={(lineDelayMs) => {
-            edit({ lineDelayMs })
-          }}
-        />
-      </Grid>
-      {ENTRY_SWITCHES.map(({ field, label }) => (
-        <Switch
-          key={field}
-          label={label}
-          value={motion.entries[field]}
-          onChange={(isOn) => {
-            edit({ entries: { ...motion.entries, [field]: isOn } })
-          }}
-        />
-      ))}
-    </CmsCard>
-  )
-}
-
-function MagnetCard({ motion, limits, edit }: SectionProps) {
-  const { magnetic, cardTilt } = motion
-  return (
-    <CmsCard title={COPY.magneticSection}>
-      <Grid
-        columns={1}
-        gap={4}
-        className="cms-split:grid-cols-(--cms-magnet-columns)"
-      >
-        <Knob
-          label={COPY.magneticRadius}
-          value={magnetic.radiusPx}
-          range={limits.magneticRadiusPx}
-          step={1}
-          format={COPY.pxValue}
-          onChange={(radiusPx) => {
-            edit({ magnetic: { ...magnetic, radiusPx } })
-          }}
-        />
-        <Knob
-          label={COPY.magneticStrength}
-          value={magnetic.strength}
-          range={limits.magneticStrength}
-          step={0.01}
-          format={COPY.strengthValue}
-          onChange={(strength) => {
-            edit({ magnetic: { ...magnetic, strength } })
-          }}
-        />
-        <Knob
-          label={COPY.magneticTextStrength}
-          value={magnetic.textStrength}
-          range={limits.magneticTextStrength}
-          step={0.01}
-          format={COPY.strengthValue}
-          onChange={(textStrength) => {
-            edit({ magnetic: { ...magnetic, textStrength } })
-          }}
-        />
-      </Grid>
-      <Grid columns={1} gap={4} className="cms-split:grid-cols-2">
-        <Knob
-          label={COPY.tiltPitch}
-          value={cardTilt.pitchDeg}
-          range={limits.cardTiltPitchDeg}
-          step={1}
-          format={COPY.degValue}
-          onChange={(pitchDeg) => {
-            edit({ cardTilt: { ...cardTilt, pitchDeg } })
-          }}
-        />
-        <Knob
-          label={COPY.tiltYaw}
-          value={cardTilt.yawDeg}
-          range={limits.cardTiltYawDeg}
-          step={1}
-          format={COPY.degValue}
-          onChange={(yawDeg) => {
-            edit({ cardTilt: { ...cardTilt, yawDeg } })
-          }}
-        />
-      </Grid>
-    </CmsCard>
-  )
-}
-
-/** The rules that always apply: text, not switches (resolution 18). */
-function AccessibilityCard() {
-  return (
-    <CmsCard title={COPY.accessibilitySection}>
-      {COPY.accessibilityRules.map(({ title, note }) => (
-        <VStack key={title} gap={0}>
-          <Text weight="bold">{title}</Text>
-          <Text type="supporting" as="p">
-            {note}
-          </Text>
-        </VStack>
-      ))}
-    </CmsCard>
-  )
-}
 
 /**
- * Animazioni e cursore (cms-animazioni): tempo and character (the Astryx
- * knobs), the entrances, the cursor, and the magnet and tilt. It owns the
- * values being typed (LEN-05) and hands each change to `onChange` with the
- * whole motion, which the autosave saves. Reduced motion is the reader's:
- * it always wins, so it has no switch here.
+ * Animazioni e cursore (boards Animazioni): the two Astryx knobs with the
+ * durations they give, and our own details as rows, each opening its panel.
+ * It owns the values being typed (LEN-05) and hands each change to `onChange`
+ * with the whole motion, which the autosave saves. Reduced motion is the
+ * reader's: it always wins, so it has no switch here.
  */
 export function MotionEditor({
   initialMotion,
   limits,
+  isPublishable,
+  onPublish,
   onChange,
 }: {
   initialMotion: MotionFields
   limits: AppearanceLimits
+  /** Everything typed is saved, so publishing sends what is on screen. */
+  isPublishable: boolean
+  onPublish: () => Promise<void>
   onChange: (motion: MotionFields) => void
 }) {
   const [motion, setMotion] = useState(initialMotion)
+  const [openKey, setOpenKey] = useState<DetailKey | null>(null)
   const edit = (change: Partial<MotionFields>) => {
     const next = { ...motion, ...change }
     setMotion(next)
     onChange(next)
   }
-  const section = { motion, limits, edit }
+  const details = toDetails({ motion, limits, edit })
+  const openIndex = details.findIndex(({ key }) => key === openKey)
+  const open = details[openIndex]
+  // The sections go round: the first follows the last.
+  const stepTo = (offset: number) => {
+    const detail = details.at((openIndex + offset) % details.length)
+    return detail === undefined
+      ? undefined
+      : {
+          name: detail.short,
+          open: () => {
+            setOpenKey(detail.key)
+          },
+        }
+  }
 
   return (
-    <CmsSplit
-      wide={
-        <>
-          <ThemeKnobsCard {...section} />
-          <EntryCard {...section} />
-        </>
-      }
-      narrow={
-        <>
-          <CursorCard {...section} />
-          <MagnetCard {...section} />
-          <AccessibilityCard />
-        </>
-      }
-    />
+    <>
+      <MotionKnobs motion={motion} limits={limits} edit={edit} />
+      <VStack gap={3}>
+        <Heading level={3} accessibilityLevel={2}>
+          {COPY.durationsSection}
+        </Heading>
+        <MotionDurations motion={motion} />
+      </VStack>
+      <VStack gap={3}>
+        <Heading level={3} accessibilityLevel={2}>
+          {COPY.detailsSection}
+        </Heading>
+        <CmsList label={COPY.detailsSection}>
+          {details.map((detail) => (
+            <CmsRow
+              key={detail.key}
+              lead={
+                <RowMark
+                  mark={detail.mark}
+                  tone="bg-muted text-primary border-transparent"
+                />
+              }
+              title={detail.title}
+              description={detail.summary}
+              hasChevron
+              isSelected={openKey === detail.key}
+              onClick={() => {
+                setOpenKey(detail.key)
+              }}
+            />
+          ))}
+        </CmsList>
+      </VStack>
+      {open !== undefined && (
+        <StepPanel
+          itemKey={open.key}
+          title={open.title}
+          description={open.subtitle}
+          previous={stepTo(-1)}
+          next={openIndex === details.length - 1 ? undefined : stepTo(1)}
+          {...(openIndex === details.length - 1 && {
+            last: (
+              <Button
+                size="lg"
+                variant="primary"
+                className="flex-1"
+                label={CMS_MESSAGES.publish.action}
+                isDisabled={!isPublishable}
+                clickAction={onPublish}
+              />
+            ),
+          })}
+          hasPreviousIcon
+          onClose={() => {
+            setOpenKey(null)
+          }}
+        >
+          {open.body}
+        </StepPanel>
+      )}
+    </>
   )
 }

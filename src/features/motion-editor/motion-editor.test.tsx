@@ -12,54 +12,76 @@ runWithoutWebAnimations()
 
 const MOTION = createAppearance().motion
 
-function renderEditor() {
+function renderEditor({ isPublishable = true, onPublish = vi.fn() } = {}) {
   const onChange = vi.fn()
   render(
     <MotionEditor
       initialMotion={MOTION}
       limits={APPEARANCE_LIMITS}
+      isPublishable={isPublishable}
+      onPublish={onPublish}
       onChange={onChange}
     />,
   )
   return onChange
 }
 
+function openRow(name: string) {
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
+}
+
 function pressKey(slider: string, key: string) {
   fireEvent.keyDown(screen.getByRole('slider', { name: slider }), { key })
 }
 
-test('the editor shows its five cards', () => {
+test('the screen is the knobs, their durations and our details as rows', () => {
   renderEditor()
 
-  const titles = screen
-    .getAllByRole('heading', { level: 2 })
-    .map((heading) => heading.textContent)
-  expect(titles).toEqual([
-    'Manopole del tema (Astryx)',
-    'Ingressi',
-    'Cursore',
-    'Magnetico e inclinazione',
-    'Accessibilità',
-  ])
+  expect(
+    screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent),
+  ).toEqual(['Durate con questo tempo', 'Dettagli nostri'])
+  expect(screen.getByText('28 px · cascata 60 ms')).toBeDefined()
+  expect(screen.getByText('200 px · 35% · 0° e 6°')).toBeDefined()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('the accessibility rules are text: they always apply, so no switch', () => {
   renderEditor()
+  openRow('Accessibilità')
 
-  expect(screen.getByText('Rispetta «riduci movimento»')).toBeDefined()
-  expect(
-    screen.getByText('Su touch niente cursore personalizzato'),
-  ).toBeDefined()
-  expect(screen.getAllByText('Sempre attivo', { exact: false })).toHaveLength(2)
-  expect(screen.queryByRole('switch', { name: /riduci movimento/ })).toBeNull()
+  expect(screen.getByText('Riduci movimento')).toBeDefined()
+  expect(screen.getByText('Touch')).toBeDefined()
+  expect(screen.queryByRole('switch')).toBeNull()
 })
 
 test('the editor opens on the saved values', () => {
   renderEditor()
+  openRow('Ingressi')
 
-  expect(screen.getByText('1.0×')).toBeDefined()
-  expect(screen.getByText('28px')).toBeDefined()
-  expect(screen.getByText('60ms')).toBeDefined()
+  expect(screen.getByText('1,0×')).toBeDefined()
+  expect(screen.getByText('28 px')).toBeDefined()
+  expect(screen.getByText('60 ms')).toBeDefined()
+})
+
+test('the sections go round, and publish closes the round', () => {
+  const onPublish = vi.fn()
+  renderEditor({ onPublish })
+  openRow('Ingressi')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Accessibilità' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica' }))
+
+  expect(onPublish).toHaveBeenCalledOnce()
+})
+
+test('the panel does not publish what is not saved yet', () => {
+  renderEditor({ isPublishable: false })
+  openRow('Accessibilità')
+
+  const publish = screen.getByRole('button', { name: 'Pubblica' })
+  expect(publish.getAttribute('aria-disabled')).toBe('true')
 })
 
 test('choosing a character hands over the motion with it', () => {
@@ -91,6 +113,7 @@ test('the tempo slider stops at the limit', () => {
 
 test('the entry distance changes only that value', () => {
   const onChange = renderEditor()
+  openRow('Ingressi')
 
   pressKey('Distanza di ingresso', 'ArrowRight')
 
@@ -99,6 +122,7 @@ test('the entry distance changes only that value', () => {
 
 test('switching the cursor off keeps the rest of the cursor', () => {
   const onChange = renderEditor()
+  openRow('Cursore')
 
   fireEvent.click(
     screen.getByRole('switch', { name: 'Cursore personalizzato su desktop' }),
@@ -112,6 +136,7 @@ test('switching the cursor off keeps the rest of the cursor', () => {
 
 test('the magnet radius changes only that part of the magnet', () => {
   const onChange = renderEditor()
+  openRow('Magnetico')
 
   pressKey('Raggio magnetico', 'ArrowRight')
 
@@ -123,6 +148,7 @@ test('the magnet radius changes only that part of the magnet', () => {
 
 test('the strength on text changes only that part of the magnet', () => {
   const onChange = renderEditor()
+  openRow('Magnetico')
 
   pressKey('Forza sul testo', 'ArrowRight')
 
@@ -134,8 +160,9 @@ test('the strength on text changes only that part of the magnet', () => {
 
 test('the card tilt changes only the axis moved', () => {
   const onChange = renderEditor()
+  openRow('Magnetico')
 
-  pressKey('Inclinazione schede · Y', 'ArrowRight')
+  pressKey('Inclinazione · Y', 'ArrowRight')
 
   expect(onChange).toHaveBeenCalledWith({
     ...MOTION,
@@ -145,6 +172,7 @@ test('the card tilt changes only the axis moved', () => {
 
 test('an entrance switch hands the whole motion on with that one off', () => {
   const onChange = renderEditor()
+  openRow('Ingressi')
 
   fireEvent.click(
     screen.getByRole('switch', { name: 'Barra di lettura nelle note' }),
@@ -158,9 +186,10 @@ test('an entrance switch hands the whole motion on with that one off', () => {
 
 test('a cursor label typed for the notes goes into the motion', () => {
   const onChange = renderEditor()
+  openRow('Cursore')
 
   fireEvent.change(
-    screen.getByRole('textbox', { name: 'Etichetta · Righe delle note' }),
+    screen.getByRole('textbox', { name: 'Scritta su Righe delle note' }),
     { target: { value: 'Guarda' } },
   )
 
