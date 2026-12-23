@@ -24,41 +24,41 @@ const FIELD_LABELS: Readonly<Record<string, string>> = USAGE_COPY.fields
 const SEO_PAGE_NAMES: Readonly<Record<string, string>> =
   CMS_SITE_SETTINGS_MESSAGES.pages
 
-function toFieldLabel(field: string) {
-  const page = /^seo\.(\w+)\.ogMediaId$/.exec(field)?.[1]
-  return page === undefined
-    ? (FIELD_LABELS[field] ?? field)
-    : USAGE_COPY.shareImage(SEO_PAGE_NAMES[page] ?? page)
-}
-
 /** One use: the document, and the field, language and version of it. */
 export function toUsageView(usage: MediaUsage) {
-  const { collection, key, field, locale, state } = usage
-  const isSingle = collection === 'profile' || collection === 'siteSettings'
-  const name = USAGE_COPY.collections[collection]
-  const label = toFieldLabel(field)
+  const { collection, key, field, title, locale, state } = usage
+  // A share image is named by its page, as the site's visitors know it.
+  const page = /^seo\.(\w+)\.ogMediaId$/.exec(field)?.[1]
+  const collectionName = USAGE_COPY.collections[collection]
+  const name =
+    page !== undefined
+      ? (SEO_PAGE_NAMES[page] ?? page)
+      : collection === 'profile'
+        ? collectionName
+        : (title ?? `${collectionName} ${key}`)
+  const label =
+    page === undefined ? (FIELD_LABELS[field] ?? field) : USAGE_COPY.shareImage
+  const language = locale === null ? label : `${label} ${locale.toUpperCase()}`
   return {
-    name: isSingle ? name : `${name} ${key}`,
+    name,
     field: label,
-    detail: [
-      locale === null ? label : `${label} ${locale.toUpperCase()}`,
-      USAGE_COPY.states[state],
-    ].join(' · '),
+    detail: [language, USAGE_COPY.states[state]].join(' · '),
   }
 }
 
 /** The row's second line: the first place, and how many more there are. */
 export function toUsageSummary(usages: readonly MediaUsage[]) {
   // A draft and its live version, or two languages, are one place.
-  const places = [
-    ...new Set(
-      usages.map((usage) => {
-        const { name, field } = toUsageView(usage)
-        return `${name} · ${field}`
-      }),
-    ),
-  ]
-  const [first, ...others] = places
+  const places = new Map(
+    usages.map((usage) => {
+      const { name, field } = toUsageView(usage)
+      return [
+        `${usage.collection} ${usage.key} ${usage.field}`,
+        `${name} · ${field}`,
+      ]
+    }),
+  )
+  const [first, ...others] = places.values()
   if (first === undefined) {
     return LIST_COPY.unused
   }

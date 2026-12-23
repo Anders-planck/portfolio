@@ -100,6 +100,7 @@ test('an image gives the code a note writes to show it, and copies it', async ()
   expect(
     await screen.findByRole('button', { name: 'Codice copiato' }),
   ).toBeDefined()
+  // `convex/media.test.ts` publishes a note holding this same code.
   expect(writeText).toHaveBeenCalledWith(
     `::figure[didascalia]{media="${SCREENSHOT_ENTRY.mediaId}"}`,
   )

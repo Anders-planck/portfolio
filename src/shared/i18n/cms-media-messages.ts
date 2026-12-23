@@ -107,7 +107,7 @@ export const CMS_MEDIA_MESSAGES = {
     },
     fields: { cvMediaId: 'CV', body: 'testo' },
     /** The `seo.<page>.ogMediaId` field: the image a shared link shows. */
-    shareImage: (page: string) => `condivisione ${page}`,
+    shareImage: 'condivisione',
     states: { draft: 'bozza', live: 'pubblicato' },
   },
   locales: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch' },

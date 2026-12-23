@@ -81,7 +81,7 @@ function Usages({ usages }: { usages: MediaEntry['usages'] }) {
             return (
               <HStack
                 as="li"
-                key={`${name} ${detail}`}
+                key={`${usage.collection} ${usage.key} ${usage.field} ${detail}`}
                 align="center"
                 justify="between"
                 wrap="wrap"

@@ -73,6 +73,10 @@ const MEDIA = IMAGES.map(
               collection,
               key,
               field: collection === 'note' ? 'body' : 'seo.home.ogMediaId',
+              title:
+                collection === 'note'
+                  ? key.replace(/^./, (first) => first.toUpperCase())
+                  : null,
               locale: 'it',
               state: name === 'pannello-comanda' ? 'live' : 'draft',
             },
@@ -110,10 +114,10 @@ const MEDIA_DATA = {
 async function writeRows(mockup: Page) {
   await writeBoardTexts(mockup, [
     ['Manca: italiano', 'Manca: IT, EN, FR, DE'],
-    ['Bussola · capitolo AI', 'Nota bussola · testo'],
-    ['Ordini da QR · Architettura', 'Nota ordini · testo'],
-    ['Comanda · Problema', 'Nota comanda · testo'],
-    ['Home · condivisione', 'Navigazione e SEO · condivisione Home'],
+    // A note names its field, not a project's chapter: projects hold no image.
+    ['Bussola · capitolo AI', 'Bussola · testo'],
+    ['Ordini da QR · Architettura', 'Ordini · testo'],
+    ['Comanda · Problema', 'Comanda · testo'],
   ])
   await mockup.evaluate(
     (pictures) => {
@@ -138,7 +142,6 @@ async function writePanel(mockup: Page, state: number) {
   // The board's two sample panels: the first image and the third.
   const entry = MEDIA[state === 0 ? 0 : 2]
   await writeBoardTexts(mockup, [
-    state === 0 ? ['Bussola', 'Nota bussola'] : ['Comanda', 'Nota comanda'],
     state === 0
       ? ['capitolo AI · bozza', 'testo IT · bozza']
       : ['Problema · pubblicato', 'testo IT · pubblicato'],

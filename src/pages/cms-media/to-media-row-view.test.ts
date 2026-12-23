@@ -25,13 +25,14 @@ test('the share image of a page is named, never by its raw field', () => {
       collection: 'siteSettings',
       key: 'main',
       field: 'seo.careerPath.ogMediaId',
+      title: null,
       locale: 'it',
       state: 'draft',
     }),
   ).toEqual({
-    name: 'Navigazione e SEO',
-    field: 'condivisione Percorso',
-    detail: 'condivisione Percorso IT · bozza',
+    name: 'Percorso',
+    field: 'condivisione',
+    detail: 'condivisione IT · bozza',
   })
 })
 
@@ -39,6 +40,7 @@ test('a row names the first place and counts the others', () => {
   const note = {
     collection: 'note' as const,
     field: 'body',
+    title: null,
     locale: 'it' as const,
     state: 'draft' as const,
   }
@@ -55,6 +57,9 @@ test('a row names the first place and counts the others', () => {
   expect(
     toUsageSummary([first, { ...note, key: 'due' }, { ...note, key: 'tre' }]),
   ).toBe('Nota uno · testo e altri 2 usi')
+  expect(toUsageSummary([{ ...first, title: 'Una figura' }])).toBe(
+    'Una figura · testo',
+  )
 })
 
 test('the languages without alt are named, Italian by its name', () => {

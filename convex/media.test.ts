@@ -330,7 +330,11 @@ async function saveProfilePointingAt(
 }
 
 /** Saves an Italian note whose body shows `mediaId` as a figure. */
-async function saveNoteWithFigure(owner: SignedInBackend, mediaId: string) {
+async function saveNoteWithFigure(
+  owner: SignedInBackend,
+  mediaId: string,
+  figure = `::figure[La chat]{media="${mediaId}"}`,
+) {
   await owner.mutation(api.notes.createNote, { key: 'figure-note' })
   return owner.mutation(api.notes.saveDraft, {
     key: 'figure-note',
@@ -340,7 +344,7 @@ async function saveNoteWithFigure(owner: SignedInBackend, mediaId: string) {
       content: {
         title: 'Una figura',
         summary: 'Una nota con una figura.',
-        body: `Testo.\n\n::figure[La chat]{media="${mediaId}"}\n`,
+        body: `Testo.\n\n${figure}\n`,
       },
     },
   })
@@ -359,6 +363,29 @@ function publishDocument(
 }
 
 describe('publish and usage', () => {
+  test('the code «Copia il codice» gives is a figure a note publishes', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadMedia(owner, bucket)
+    // As the Media screen writes it (`media-page.test.tsx`).
+    const copied = `::figure[didascalia]{media="${mediaId}"}`
+    const { revision } = await saveNoteWithFigure(owner, mediaId, copied)
+    await owner.mutation(api.media.saveAlt, {
+      mediaId,
+      locale: 'it',
+      alt: 'Chat di Bussola',
+    })
+
+    expect(
+      await publishDocument(
+        owner,
+        { collection: 'note', key: 'figure-note' },
+        revision,
+      ),
+    ).toMatchObject({ status: 'published' })
+    const [entry] = (await owner.query(api.media.listMedia, {})).media
+    expect(entry?.usages.map(({ state }) => state)).toEqual(['draft', 'live'])
+  })
+
   test('a note figure without alt in the note’s locale blocks; with alt it publishes', async () => {
     const { owner, bucket } = await createConfiguredOwner()
     const mediaId = await uploadMedia(owner, bucket)
@@ -386,6 +413,7 @@ describe('publish and usage', () => {
         collection: 'note',
         key: 'figure-note',
         field: 'body',
+        title: 'Una figura',
         locale: 'it',
         state: 'draft',
       },
@@ -393,6 +421,7 @@ describe('publish and usage', () => {
         collection: 'note',
         key: 'figure-note',
         field: 'body',
+        title: 'Una figura',
         locale: 'it',
         state: 'live',
       },
@@ -524,6 +553,7 @@ describe('what else the media rule blocks, and the CV', () => {
         collection: 'profile',
         key: 'main',
         field: 'cvMediaId',
+        title: null,
         locale: null,
         state: 'draft',
       },
@@ -531,6 +561,7 @@ describe('what else the media rule blocks, and the CV', () => {
         collection: 'profile',
         key: 'main',
         field: 'cvMediaId',
+        title: null,
         locale: null,
         state: 'live',
       },

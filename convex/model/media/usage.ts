@@ -18,6 +18,8 @@ export const mediaUsageValidator = v.object({
   collection: collectionValidator,
   key: v.string(),
   field: v.string(),
+  /** The document's Italian title, when it has one of its own (a note). */
+  title: v.union(v.string(), v.null()),
   /** The locale whose content uses it; null for a shared field (the CV). */
   locale: v.union(localeValidator, v.null()),
   /** `live`: the published site shows it; `draft`: the next publish would. */
@@ -49,8 +51,18 @@ function toUsagesFromSnapshot(snapshot: Snapshot, state: MediaUsage['state']) {
       collection: snapshot.collection,
       key: snapshot.key,
       field,
+      title: toTitle(snapshot),
       locale,
       state,
     },
   }))
+}
+
+function toTitle(snapshot: Snapshot) {
+  if (snapshot.collection !== 'note') {
+    return null
+  }
+  const italian = snapshot.content.find(({ locale }) => locale === 'it')
+  const title = italian?.title.trim() ?? ''
+  return title === '' ? null : title
 }
