@@ -355,6 +355,8 @@ for (const [, title] of PANELS) {
   }) => {
     await openScreen(ownerPage)
     await openRow(ownerPage, title)
+    // A panel still fading in reads as low contrast.
+    await waitForStillness(ownerPage)
 
     const { violations } = await new AxeBuilder({ page: ownerPage }).analyze()
 
