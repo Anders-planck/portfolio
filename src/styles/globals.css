@@ -55,13 +55,17 @@
  * `scroll-mt-header`. Inline, so it resolves where it is used, under the
  * shell. The fallback holds until AppShell measures, and an anchor lands by it
  * before then: it is the header's height in this theme, so nothing moves. Under
- * 1024px that is the phone's header (mobile boards): `--spacing-3` above and
- * below a 44px row and a 1px line. No public Astryx token exists (ADR 0012).
+ * 1024px that is the phone's header (`phone-header.tsx`, mobile boards): its
+ * `py-3` above and below its `min-h-11` row, and its `border-b` line, 1px with
+ * no token. No public Astryx token exists for the whole (ADR 0012).
  */
 @theme inline {
   --spacing-header: var(
     --_app-shell-header-height,
-    var(--header-height-unmeasured, calc(var(--spacing-3) * 2 + 2.75rem + 1px))
+    var(
+      --header-height-unmeasured,
+      calc(--spacing(3) * 2 + --spacing(11) + 1px)
+    )
   );
 }
 
