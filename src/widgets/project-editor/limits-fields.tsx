@@ -49,7 +49,7 @@ function LimitList({ content, onContentChange }: ProjectTabProps) {
       ))}
       {limits.length < MAX_PROJECT_LIST_ITEMS && (
         <Button
-          className="self-start"
+          className="shrink-0 self-start"
           icon={<CmsIcon name="plus" />}
           label={FIELD_COPY.addLimit}
           onClick={() => {

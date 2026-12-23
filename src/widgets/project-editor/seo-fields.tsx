@@ -34,7 +34,7 @@ function SearchSnippet({
   const title = content.seoTitle === '' ? content.title : content.seoTitle
   return (
     <VStack gap={1} className="bg-muted rounded-lg p-4">
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" size="xsm" color="secondary">
         {path.join(' › ')}
       </Text>
       <Text type="large" className="text-blue-vivid">

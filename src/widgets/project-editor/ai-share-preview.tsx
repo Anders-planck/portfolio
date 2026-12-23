@@ -17,7 +17,7 @@ export function AiSharePreview({ share }: { share: AiShareFigures | null }) {
   return (
     <VStack gap={3} className="bg-muted rounded-lg p-4">
       {share === null ? (
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {FIELD_COPY.aiShareEmpty}
         </Text>
       ) : (
@@ -26,7 +26,7 @@ export function AiSharePreview({ share }: { share: AiShareFigures | null }) {
             <Text type="large" weight="semibold" className="text-3xl">
               {PERCENT.format(share.ratio)}
             </Text>
-            <Text type="supporting" color="secondary">
+            <Text type="supporting" size="xsm" color="secondary">
               {`${share.countText} / ${String(share.total)}`}
             </Text>
           </HStack>
@@ -35,7 +35,7 @@ export function AiSharePreview({ share }: { share: AiShareFigures | null }) {
             isLabelHidden
             value={share.ratio * 100}
           />
-          <Text type="supporting" color="secondary">
+          <Text type="supporting" size="xsm" color="secondary">
             {FIELD_COPY.aiShareHelp}
           </Text>
         </>

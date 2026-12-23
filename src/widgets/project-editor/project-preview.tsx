@@ -75,21 +75,24 @@ export function ProjectPreview({
       <Heading level={3} accessibilityLevel={2}>
         {PREVIEW_COPY.title}
       </Heading>
-      <VStack gap={2} className="bg-body border-border rounded-lg border p-4">
-        <Text type="supporting" color="secondary">
+      <VStack
+        gap={2}
+        className="bg-surface/40 border-border rounded-lg border p-4"
+      >
+        <Text type="supporting" size="xsm" color="secondary">
           {`${PREVIEW_COPY.works} / `}
-          <Text type="supporting" weight="bold">
+          <Text type="supporting" size="xsm" weight="bold">
             {title}
           </Text>
         </Text>
         <BlockSketch colorToken={fields.colorToken} />
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {PREVIEW_COPY.chapter}
         </Text>
         <Text type="large" weight="semibold" className="text-xl leading-tight">
           {toPreviewText(content.problemTitle, metricChoices)}
         </Text>
-        <Text type="body" color="secondary">
+        <Text type="body" color="secondary" className="leading-normal">
           {toPreviewText(content.problem, metricChoices)}
         </Text>
       </VStack>

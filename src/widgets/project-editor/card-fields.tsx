@@ -44,7 +44,7 @@ const LINK_FIELDS = [
 
 function ChoiceFields({ fields, onFieldsChange }: ProjectTabProps) {
   return (
-    <Grid columns={2} gap={3}>
+    <>
       <Selector
         label={FIELD_COPY.kind}
         options={KIND_OPTIONS}
@@ -67,31 +67,42 @@ function ChoiceFields({ fields, onFieldsChange }: ProjectTabProps) {
           }
         }}
       />
-    </Grid>
+    </>
   )
 }
 
-function PeriodFields({ fields, onFieldsChange }: ProjectTabProps) {
+function DateFields({ fields, onFieldsChange }: ProjectTabProps) {
   return (
     <>
-      <VStack gap={3}>
+      <MonthYearField
+        label={FIELD_COPY.startedOn}
+        value={fields.startedOn}
+        onChange={(startedOn) => {
+          onFieldsChange({ startedOn })
+        }}
+      />
+      {fields.endedOn !== null && (
         <MonthYearField
-          label={FIELD_COPY.startedOn}
-          value={fields.startedOn}
-          onChange={(startedOn) => {
-            onFieldsChange({ startedOn })
+          label={FIELD_COPY.endedOn}
+          value={fields.endedOn}
+          onChange={(endedOn) => {
+            onFieldsChange({ endedOn })
           }}
         />
-        {fields.endedOn !== null && (
-          <MonthYearField
-            label={FIELD_COPY.endedOn}
-            value={fields.endedOn}
-            onChange={(endedOn) => {
-              onFieldsChange({ endedOn })
-            }}
-          />
-        )}
-      </VStack>
+      )}
+    </>
+  )
+}
+
+/** Kind, stage and the period, in the boards' two columns. */
+function PeriodFields(props: ProjectTabProps) {
+  const { fields, onFieldsChange } = props
+  return (
+    <>
+      <Grid columns={2} gap={3}>
+        <ChoiceFields {...props} />
+        <DateFields {...props} />
+      </Grid>
       <Switch
         label={FIELD_COPY.isOngoing}
         description={FIELD_COPY.isOngoingHelp}
@@ -145,15 +156,13 @@ function LinkFields({ fields, onFieldsChange }: ProjectTabProps) {
           key={name}
           label={label}
           placeholder={placeholder}
+          {...(name === 'live' && { description: FIELD_COPY.linksHelp })}
           value={fields.links[name]}
           onChange={(href) => {
             onFieldsChange({ links: { ...fields.links, [name]: href } })
           }}
         />
       ))}
-      <Text type="supporting" color="secondary">
-        {FIELD_COPY.linksHelp}
-      </Text>
     </>
   )
 }
@@ -189,7 +198,6 @@ export function CardFields(props: ProjectTabProps) {
           onContentChange({ subtitle })
         },
       })}
-      <ChoiceFields {...props} />
       <PeriodFields {...props} />
       <TextInput
         label={FIELD_COPY.organization}
@@ -208,7 +216,7 @@ export function CardFields(props: ProjectTabProps) {
           onContentChange({ whenText })
         }}
       />
-      <Text type="supporting" color="secondary">
+      <Text type="supporting" size="xsm" color="secondary">
         {FIELD_COPY.nextNote}
       </Text>
     </>

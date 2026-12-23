@@ -68,12 +68,18 @@ export function ProjectHeader({
       title={title === '' ? EDITOR_COPY.untitled : title}
       badge={<StatusBadge projectKey={projectKey} />}
       description={
-        <HStack align="center" gap={1} wrap="wrap">
-          <Link href={`${CMS_PATHNAME}/progetti`} hasUnderline>
-            {EDITOR_COPY.back}
-          </Link>
+        <HStack align="center" wrap="wrap" className="pt-px">
           <Text type="body" size="sm" color="secondary">
-            ·
+            <Link
+              href={`${CMS_PATHNAME}/progetti`}
+              type="body"
+              size="sm"
+              color="primary"
+              hasUnderline
+            >
+              {EDITOR_COPY.back}
+            </Link>
+            {' · '}
           </Text>
           <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
         </HStack>

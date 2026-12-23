@@ -1,6 +1,5 @@
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
-import { HStack } from '@astryxdesign/core/Stack'
 
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 
@@ -38,7 +37,7 @@ export function MonthYearField({
   onChange: (value: MonthYear) => void
 }) {
   return (
-    <HStack gap={2} align="end">
+    <>
       <NumberInput
         label={`${label} · ${FIELD_COPY.year}`}
         value={value.year}
@@ -59,6 +58,6 @@ export function MonthYearField({
           })
         }}
       />
-    </HStack>
+    </>
   )
 }

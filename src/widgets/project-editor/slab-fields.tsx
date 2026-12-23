@@ -64,7 +64,7 @@ function SlabCard({ fields, content, metricChoices }: ProjectTabProps) {
         >
           {toPreviewText(content.line, metricChoices)}
         </Text>
-        <Text type="supporting" color="inherit">
+        <Text type="supporting" size="xsm" color="inherit">
           {toPreviewText(content.proof, metricChoices)}
         </Text>
       </VStack>
