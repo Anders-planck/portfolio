@@ -228,6 +228,22 @@ test('a draft that breaks a rule is blocked at publish and says why', async ({
   await expect(panel).toBeHidden()
   await expect(findProjectRow(ownerPage, title)).toBeFocused()
 
+  // The phone sheet closes for the confirmation: its row still gets the focus.
+  await ownerPage.setViewportSize({ width: 390, height: 844 })
+  await findProjectRow(ownerPage, title).press('Enter')
+  const sheet = ownerPage.getByRole('dialog', { name: title, exact: true })
+  const confirm = ownerPage.getByRole('dialog', {
+    name: `Eliminare ${title}?`,
+  })
+  await sheet.getByRole('button', { name: `Elimina ${title}` }).press('Enter')
+  await expect(confirm).toBeVisible()
+  await ownerPage.keyboard.press('Escape')
+  await expect(confirm).toBeHidden()
+  await expect(sheet.locator(':focus')).toHaveCount(1)
+  await ownerPage.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await expect(findProjectRow(ownerPage, title)).toBeFocused()
+
   await removeProject(ownerPage, title)
   await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 })

@@ -7,7 +7,8 @@ import {
 import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   type ProjectRow,
@@ -95,7 +96,9 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
   const [filter, setFilter] = useState<KindFilter>('all')
   const [openKey, setOpenKey] = useState<string | null>(null)
   // The confirmation takes the panel's place; cancelling brings it back.
-  const [isRemoving, setIsRemoving] = useState(false)
+  // `leaving` takes the confirmation away while the panel is still closed.
+  const [removal, setRemoval] = useState<'asking' | 'leaving' | null>(null)
+  const openedFrom = useRef<Element | null>(null)
   const kinds = toKindsOfRows(rows, PROJECT_KINDS)
   // A kind whose last project went away while open counts as all.
   const activeFilter =
@@ -129,8 +132,11 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
       <ProjectsList
         rows={shown}
         allRows={rows}
-        openKey={isRemoving ? null : openKey}
-        onOpen={setOpenKey}
+        openKey={removal === null ? openKey : null}
+        onOpen={(key) => {
+          openedFrom.current = document.activeElement
+          setOpenKey(key)
+        }}
       />
       <Text type="supporting" size="xsm" color="secondary">
         {`${LIST_COPY.homeNoteLead} `}
@@ -144,15 +150,23 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
         </Link>
         .
       </Text>
-      {open !== undefined && isRemoving && (
+      {open !== undefined && removal === 'asking' && (
         <RemoveProjectDialog
           projectKey={open.key}
           title={toRowTitle(open)}
           onClose={() => {
-            setIsRemoving(false)
+            // The phone sheet sends focus back to whatever holds it when it
+            // reopens: that has to be its row, not the dialog's gone button.
+            flushSync(() => {
+              setRemoval('leaving')
+            })
+            if (openedFrom.current instanceof HTMLElement) {
+              openedFrom.current.focus()
+            }
+            setRemoval(null)
           }}
           onRemoved={() => {
-            setIsRemoving(false)
+            setRemoval(null)
             setOpenKey(null)
           }}
         />
@@ -160,7 +174,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
       {/* Stays mounted under the confirmation, to remember its row. */}
       {open !== undefined && (
         <ProjectPanel
-          isOpen={!isRemoving}
+          isOpen={removal === null}
           row={open}
           rows={rows}
           mark={toOrderMark(rows, open.key)}
@@ -169,7 +183,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
             setOpenKey(null)
           }}
           onRemove={() => {
-            setIsRemoving(true)
+            setRemoval('asking')
           }}
         />
       )}
