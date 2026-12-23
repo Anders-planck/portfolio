@@ -18,6 +18,7 @@ import {
   percorsoEditorLimitsQueryOptions,
 } from '../../entities/percorso/percorso-query-options'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { CmsMilestonesSection } from './cms-milestones-section'
 import { useReportedSave } from './use-reported-save'
 
@@ -272,6 +273,26 @@ test('a save that fails after another step is opened is told by name', async () 
       'Le ultime modifiche di «Madisoft» non sono state salvate: riaprila e riscrivile.',
     ),
   ).toBeDefined()
+})
+
+test('while the open step is unsaved the panel says why it cannot move', () => {
+  renderSection([FIRST, SECOND], (queryClient) => {
+    // Untagged: the options type every collection's draft at once.
+    const draftKey: readonly unknown[] = milestoneDraftQueryOptions(
+      FIRST.key,
+      'it',
+    ).queryKey
+    queryClient.setQueryData(draftKey, STEP_DRAFT)
+  })
+  const waits = CMS_PERCORSO_MESSAGES.milestones.waitForSave
+  fireEvent.click(screen.getByRole('button', { name: /Madisoft/ }))
+  expect(screen.queryByText(waits)).toBeNull()
+
+  fireEvent.change(screen.getByLabelText('Ruolo e azienda'), {
+    target: { value: 'Nuovo' },
+  })
+
+  expect(screen.getByText(waits)).toBeDefined()
 })
 
 test('steps that cannot be read leave the header row', async () => {

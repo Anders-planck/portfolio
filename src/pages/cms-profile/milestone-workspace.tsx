@@ -1,4 +1,5 @@
 import { HStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { type ComponentProps, useEffect, useState } from 'react'
 
@@ -99,6 +100,11 @@ export function MilestoneWorkspace({
       {preview.notice}
       {saveState !== null && saveState.kind !== 'saved' && (
         <SaveStatus saveState={saveState} onRetry={retry} />
+      )}
+      {!isSaved && (
+        <Text type="supporting" size="xsm" color="secondary">
+          {CMS_PERCORSO_MESSAGES.milestones.waitForSave}
+        </Text>
       )}
       <MilestoneDraft
         milestoneKey={milestoneKey}
