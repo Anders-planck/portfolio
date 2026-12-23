@@ -180,12 +180,14 @@ function writeDescriptions(mockup: Page) {
       for (const panel of document.querySelectorAll('aside.dr')) {
         const title = panel.querySelector('h2')?.textContent ?? ''
         const [preview, value] = written[title] ?? []
-        const line = [...panel.querySelectorAll('section.grey span')].find(
-          (span) => span.textContent.startsWith('La descrizione'),
-        )
+        const line = [
+          ...panel.querySelectorAll<HTMLElement>('section.grey span'),
+        ].find((span) => /^(La|Senza) descrizione/.test(span.textContent))
         const area = panel.querySelector('textarea')
         if (line && preview !== undefined) {
           line.textContent = preview
+          // Words the page uses, not a warning: the colour of the others.
+          line.style.color = '#474747'
         }
         if (area && value !== undefined) {
           area.value = value
@@ -203,6 +205,10 @@ function writeDescriptions(mockup: Page) {
       Home: [toText(132), toText(132)],
       Lavori: [toText(98), toText(98)],
       Percorso: [toText(110), toText(110)],
+      // None written: the public page uses its own (`notes.intro`).
+      Note: [
+        'Come costruisco software con gli agenti senza perdere il controllo, e cosa imparo dai progetti. Scritte in Markdown, in quattro lingue quando le traduco.',
+      ],
       Progetto: ['dal sottotitolo'],
       Nota: ['dal sommario'],
     } as Record<string, string[]>,
@@ -297,6 +303,7 @@ for (const [board, title] of [
       board,
       async (mockup) => {
         await writeDifferences(mockup)
+        await writeDescriptions(mockup)
         await relayoutSelects(mockup)
         await writeTouchFields(mockup)
       },

@@ -25,7 +25,7 @@ const BUILT_IN = {
   },
   seo: {
     home: page,
-    projects: page,
+    projects: { ...page, description: 'Quello che ho costruito.' },
     careerPath: page,
     notes: page,
     project: page,
@@ -214,4 +214,18 @@ test('the assistant is offered only where the site has words to write from', () 
   expect(renderAssistant).toHaveBeenCalledWith(
     expect.objectContaining({ page: 'home', part: 'title' }),
   )
+})
+
+test('with none written the preview shows the description the page uses', () => {
+  renderEditor()
+
+  openRow('Lavori')
+  expect(screen.getByText('Quello che ho costruito.')).toBeDefined()
+
+  openRow('404')
+  expect(
+    screen.getByText(
+      'Senza descrizione Google sceglie una frase dalla pagina.',
+    ),
+  ).toBeDefined()
 })

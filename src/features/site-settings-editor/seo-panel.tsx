@@ -19,32 +19,29 @@ import type {
   SeoExamples,
 } from './seo-types'
 import { ASSISTED_PAGES } from './seo-types'
+import { FROM_DOCUMENT } from './to-description-badge'
 import { toSeoTitle } from './to-seo-title'
 
 const COPY = CMS_SITE_SETTINGS_MESSAGES
 
 type Entry = SiteSettingsContent['seo'][SeoPageKey]
 
-/** Where a template page's description comes from while none is written. */
-const FROM_DOCUMENT: Partial<Record<SeoPageKey, string>> = {
-  project: COPY.seoFromSubtitle,
-  note: COPY.seoFromSummary,
-}
-
 /** The page as a search result would show it. */
 function SearchResult({
   page,
   entry,
-  builtInTitle,
+  builtIn,
   example,
 }: {
   page: SeoPageKey
   entry: Entry
-  builtInTitle: string
+  builtIn: { title: string; description: string }
   example: string | undefined
 }) {
   const written = entry.description.trim()
-  const description = written === '' ? FROM_DOCUMENT[page] : written
+  // With none written the page says where it takes one from, or uses its own.
+  const description =
+    written === '' ? (FROM_DOCUMENT[page] ?? builtIn.description) : written
   return (
     <CmsBox>
       <VStack gap={1}>
@@ -56,19 +53,19 @@ function SearchResult({
           weight="normal"
           className="text-serp-title text-serp leading-figure wrap-anywhere"
         >
-          {toSeoTitle(entry.title, builtInTitle, example)}
+          {toSeoTitle(entry.title, builtIn.title, example)}
         </Text>
         <Text
           type="body"
           size="base"
           color="secondary"
           className={
-            description === undefined
+            description === ''
               ? 'text-serp-warning wrap-anywhere'
               : 'wrap-anywhere'
           }
         >
-          {description ?? COPY.seoNoDescription}
+          {description === '' ? COPY.seoNoDescription : description}
         </Text>
       </VStack>
     </CmsBox>
@@ -184,7 +181,7 @@ export function SeoPanelBody({
       <SearchResult
         page={page}
         entry={entry}
-        builtInTitle={builtIn[page].title}
+        builtIn={builtIn[page]}
         example={examples?.[page]}
       />
       <LabelField
