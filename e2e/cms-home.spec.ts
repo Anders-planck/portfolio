@@ -28,9 +28,13 @@ async function openPagesEditor(page: Page) {
   ).toBeVisible()
 }
 
-/** The section of one chapter in the editor, named by its heading. */
-function findChapterSection(page: Page, heading: string) {
-  return page.getByRole('region', { name: heading })
+/** Opens a chapter's panel from its row, and returns it. */
+async function openChapterPanel(page: Page, name: string) {
+  await page
+    .getByRole('list', { name: 'Capitoli della home' })
+    .getByRole('button', { name })
+    .click()
+  return page.getByRole('complementary', { name })
 }
 
 async function publish(page: Page) {
@@ -42,9 +46,8 @@ async function publish(page: Page) {
 
 async function publishPercorsoTitle(page: Page, title: string) {
   await openPagesEditor(page)
-  await findChapterSection(page, '04 · Percorso')
-    .getByLabel('Titolo', { exact: true })
-    .fill(title)
+  const panel = await openChapterPanel(page, 'Percorso')
+  await panel.getByLabel('Titolo', { exact: true }).fill(title)
   await expectSaved(page)
   await publish(page)
 }
@@ -56,7 +59,9 @@ test('Pagine e capitoli lists Home’s chapters, in the Sito group, with no axe 
   await ownerPage.getByRole('link', { name: 'Pagine e capitoli' }).click()
 
   await expect(
-    ownerPage.getByRole('heading', { level: 3, name: /^0\d · / }),
+    ownerPage
+      .getByRole('list', { name: 'Capitoli della home' })
+      .getByRole('listitem'),
   ).toHaveCount(6)
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
@@ -69,9 +74,8 @@ test('a chapter edit shows in preview, stays off Home, and publishing puts it th
 }) => {
   const title = `Da Ferrara ${createUniqueWord()}.`
   await openPagesEditor(ownerPage)
-  await findChapterSection(ownerPage, '04 · Percorso')
-    .getByLabel('Titolo', { exact: true })
-    .fill(title)
+  const panel = await openChapterPanel(ownerPage, 'Percorso')
+  await panel.getByLabel('Titolo', { exact: true }).fill(title)
   await expectSaved(ownerPage)
 
   await ownerPage.getByRole('button', { name: 'Anteprima' }).click()
@@ -111,21 +115,18 @@ test('a chapter moves down and back up with the keyboard', async ({
   ownerPage,
 }) => {
   await openPagesEditor(ownerPage)
-  const moveDown = ownerPage.getByRole('button', {
+  const panel = await openChapterPanel(ownerPage, 'AI')
+  const moveDown = panel.getByRole('button', {
     name: 'Sposta giù 03 · AI',
   })
   await moveDown.focus()
   await ownerPage.keyboard.press('Enter')
-  await expect(
-    ownerPage.getByRole('heading', { level: 3, name: '04 · AI' }),
-  ).toBeVisible()
+  await expect(panel.getByText('Capitolo 04 della home')).toBeVisible()
   await expectSaved(ownerPage)
 
   await ownerPage.getByRole('button', { name: 'Sposta su 04 · AI' }).focus()
   await ownerPage.keyboard.press('Enter')
-  await expect(
-    ownerPage.getByRole('heading', { level: 3, name: '03 · AI' }),
-  ).toBeVisible()
+  await expect(panel.getByText('Capitolo 03 della home')).toBeVisible()
   await expectSaved(ownerPage)
 })
 
@@ -188,12 +189,9 @@ test('reordering a chapter and publishing changes the order on Home after a relo
   ownerPage,
 }) => {
   await openPagesEditor(ownerPage)
-  await ownerPage
-    .getByRole('button', { name: 'Sposta su 04 · Percorso' })
-    .click()
-  await expect(
-    ownerPage.getByRole('heading', { level: 3, name: '03 · Percorso' }),
-  ).toBeVisible()
+  const panel = await openChapterPanel(ownerPage, 'Percorso')
+  await panel.getByRole('button', { name: 'Sposta su 04 · Percorso' }).click()
+  await expect(panel.getByText('Capitolo 03 della home')).toBeVisible()
   await expectSaved(ownerPage)
   expect(await readHomeChapterTitles(ownerPage)).toEqual(HOME_CHAPTER_TITLES)
 
@@ -208,6 +206,7 @@ test('reordering a chapter and publishing changes the order on Home after a relo
 
   // Put Home back as it was.
   await openPagesEditor(ownerPage)
+  await openChapterPanel(ownerPage, 'Percorso')
   await ownerPage
     .getByRole('button', { name: 'Sposta giù 03 · Percorso' })
     .click()
@@ -218,10 +217,8 @@ test('reordering a chapter and publishing changes the order on Home after a relo
 
 async function setPercorsoVisible(page: Page, isVisible: boolean) {
   await openPagesEditor(page)
-  const visible = findChapterSection(page, '04 · Percorso').getByRole(
-    'switch',
-    { name: 'Visibile' },
-  )
+  const panel = await openChapterPanel(page, 'Percorso')
+  const visible = panel.getByRole('switch', { name: 'Visibile' })
   if ((await visible.isChecked()) !== isVisible) {
     await visible.click()
     await expectSaved(page)
