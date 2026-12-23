@@ -323,7 +323,12 @@ async function writeExtras(mockup: Page, state: number) {
         add(field, 'span', copy.whenText, '')
         const input = add(field, 'input', '', 'in') as HTMLInputElement
         input.placeholder = copy.whenTextHelp
-        add(body, 'p', copy.nextNote)
+        // «→» is not in Figtree: the sentence the board lacks takes the
+        // theme's fallbacks, not the boards' own.
+        add(body, 'p', copy.nextNote).setAttribute(
+          'style',
+          'font-family: Figtree, system-ui, sans-serif',
+        )
       }
       if (panel === 2) {
         // The assistant shows the text it starts from, what the run cost, the

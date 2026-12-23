@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { HStack } from '@astryxdesign/core/Stack'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { Token } from '@astryxdesign/core/Token'
 
@@ -47,6 +48,8 @@ export function SectionList({
             </>
           }
           description={section.summary}
+          // The board keeps the flag's column, empty too: it costs a gap.
+          meta={section.badge === undefined && <HStack />}
           end={section.badge}
           isSelected={section.id === openId}
           onClick={() => {
