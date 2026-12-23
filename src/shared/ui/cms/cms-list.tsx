@@ -4,7 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
 
 import { CmsIcon } from './cms-icon'
-import { useIsPhoneCms } from './use-cms-viewport'
+import { useIsNarrowCms, useIsPhoneCms } from './use-cms-viewport'
 
 /** The bordered box dense rows sit in. */
 export function CmsList({
@@ -76,7 +76,8 @@ export function CmsRow({
 }: CmsRowProps) {
   const isPhone = useIsPhoneCms()
   const showsChevron = hasChevron ?? (href !== undefined || !!onClick)
-  const lines = isPhone ? 0 : 1
+  // Under 1100px the row wraps: nothing is cut.
+  const lines = useIsNarrowCms() ? 0 : 1
   return (
     <Item
       as="li"
