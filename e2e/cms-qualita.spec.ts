@@ -148,3 +148,27 @@ for (const { path, opens } of SCREENS) {
     })
   }
 }
+
+test.describe('the count day by touch', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  // A touch screen's date field draws its value in a span of its own, which
+  // the theme must not take for the placeholder.
+  test('a chosen day reads in the ink of the other fields', async ({
+    ownerPage,
+  }) => {
+    await open(ownerPage, '/cms/fonti', /LECO.*Conteggio/)
+    const sheet = ownerPage.getByRole('dialog')
+    const day = sheet.getByLabel(/Giorno del conteggio/)
+    await day.fill('2026-01-15')
+    // While it has the focus the input draws the date itself.
+    await day.blur()
+
+    const ink = await sheet
+      .getByRole('spinbutton')
+      .evaluate((input) => getComputedStyle(input).color)
+    const shown = sheet.locator('input[type="date"] + span[aria-hidden]')
+    await expect(shown).toContainText('2026')
+    await expect(shown).toHaveCSS('color', ink)
+  })
+})

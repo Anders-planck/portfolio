@@ -22,6 +22,7 @@ import {
   writeBoardTexts,
 } from './visual/cms-board'
 import { stubConvexQueries } from './visual/convex-stub'
+import { openMockupFrame } from './visual/mockup-page'
 
 /**
  * Fonti, Regole and Traduzioni against their boards. The data is the boards',
@@ -122,17 +123,112 @@ const PHONE_CAPPED_SHEET_CSS = `${PHONE_TARGETS_CSS}
   aside.dr .db { min-height: 0 }
   aside.dr .df { position: static }`
 
+/** Where something sits in `root`, what it says and in what type. */
+async function readDrawn(piece: Locator, root: Locator) {
+  const origin = await root.boundingBox()
+  const box = await piece.boundingBox()
+  expect(box).not.toBeNull()
+  return {
+    box: [
+      (box?.x ?? 0) - (origin?.x ?? 0),
+      (box?.y ?? 0) - (origin?.y ?? 0),
+      box?.width ?? 0,
+      box?.height ?? 0,
+    ].map(Math.round),
+    ...(await piece.evaluate((element) => {
+      const text =
+        element instanceof HTMLSelectElement
+          ? (element.selectedOptions[0]?.text ?? '')
+          : element.textContent.trim()
+      const worded = element.querySelector('[role="combobox"] span') ?? element
+      const { fontSize, fontWeight, color } = getComputedStyle(worded)
+      return { text, type: text === '' ? [] : [fontSize, fontWeight, color] }
+    })),
+  }
+}
+
+async function readAll(pieces: Locator, root: Locator) {
+  const all = await pieces.all()
+  expect(all.length).toBeGreaterThan(0)
+  return Promise.all(all.map((piece) => readDrawn(piece, root)))
+}
+
+/** Its text stops being drawn; boxes, borders and arrows stay. */
+const blankText = (pieces: Locator) =>
+  pieces.evaluateAll((elements) => {
+    for (const element of elements) {
+      ;(element as HTMLElement).style.setProperty(
+        '-webkit-text-fill-color',
+        'transparent',
+        'important',
+      )
+    }
+  })
+
+/**
+ * A value of a Selector against the same value of the board's native select:
+ * Chromium rasterises the two a pixel apart at the same place. Its text is
+ * blanked on both, after its box, words and type are checked to be the same.
+ */
+interface Values {
+  live: Locator
+  drawn: (mockup: Page) => Locator
+}
+
+/**
+ * The rounded corners of a list, which `overflow: hidden` antialiases a shade
+ * differently at the same place: squared on both, after its box, radius and
+ * border are checked to be the same.
+ */
+async function readFrame(list: Locator, root: Locator) {
+  const { box } = await readDrawn(list, root)
+  const frame = await list.evaluate((element) => {
+    const { borderRadius, borderTopWidth, borderTopColor } =
+      getComputedStyle(element)
+    return [borderRadius, borderTopWidth, borderTopColor]
+  })
+  return { box, frame }
+}
+
+const squareCorners = (list: Locator) =>
+  list.evaluate((element: HTMLElement) => {
+    element.style.setProperty('border-radius', '0', 'important')
+  })
+
 /** A board compared whole, with its controls at the height of ours. */
-const expectBoard: typeof expectToOverlayCmsBoard = (options) =>
-  expectToOverlayCmsBoard({
+async function expectBoard({
+  values,
+  prepare,
+  ...options
+}: Parameters<typeof expectToOverlayCmsBoard>[0] & { values?: Values }) {
+  const { page, board } = options
+  await waitForEntrances(page)
+  const shown = values && (await readAll(values.live, page.locator('body')))
+  await (values && blankText(values.live))
+  await expectToOverlayCmsBoard({
     ...options,
     prepare: async (mockup) => {
-      if (isPhone(options.board)) {
+      if (isPhone(board)) {
         await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
       }
-      await options.prepare?.(mockup)
+      await prepare?.(mockup)
+      if (values) {
+        const drawn = values.drawn(mockup)
+        expect(shown).toEqual(await readAll(drawn, mockup.locator('body')))
+        await blankText(drawn)
+      }
     },
   })
+}
+
+/** Under the Fonti's list, and behind their panels. */
+const toSeparatorValue = (page: Page): Values => ({
+  live: page
+    .locator('main .astryx-selector')
+    .filter({ hasText: 'Mostra il numero esatto' }),
+  drawn: (mockup) =>
+    mockup.locator('select').filter({ hasText: 'Mostra il numero esatto' }),
+})
 
 /** The boards' component state: which panel is open. */
 const toBoardState = (panel: number) => Object.fromEntries([['i', panel]])
@@ -147,8 +243,9 @@ async function expectPanelToOverlay(options: {
   prepare: (mockup: Page) => Promise<void>
   /** A phone sheet that needs more than the taller controls. */
   drawnCss?: string
+  values?: Values
 }) {
-  const { page, browser, board, panel, prepare } = options
+  const { page, browser, board, panel, prepare, values } = options
   const state = toBoardState(options.state)
   await settle(page)
   if (!isPhone(board)) {
@@ -157,6 +254,7 @@ async function expectPanelToOverlay(options: {
       browser,
       board,
       state,
+      ...(values && { values }),
       // The board's panel stretches with the page; ours stays in the window.
       prepare: async (mockup) => {
         await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
@@ -182,6 +280,22 @@ async function expectPanelToOverlay(options: {
   })
 }
 
+/** A phone board on its own, to measure what its sheet draws. */
+async function openSheet(browser: Browser, board: string, panel: number) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    baseURL: test.info().project.use.baseURL ?? '',
+  })
+  const mockup = await context.newPage()
+  await openMockupFrame(mockup, `cms/${board}`, 0, {
+    state: toBoardState(panel),
+  })
+  await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
+  return mockup
+}
+
 const openSources = (page: Page, board: string) =>
   openScreen(page, board, '/cms/fonti', {
     'metrics:getSourcesOverview': SOURCES,
@@ -199,6 +313,7 @@ for (const board of ['Fonti', 'TFonti']) {
       // The board's first state has the detail open; the page opens closed.
       state: toBoardState(-1),
       prepare: writeFontiTexts,
+      values: toSeparatorValue(ownerPage),
     })
   })
 }
@@ -229,6 +344,7 @@ for (const board of ['Fonti', 'TFontiD']) {
       board,
       panel,
       state: 0,
+      ...(!isPhone(board) && { values: toSeparatorValue(ownerPage) }),
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [
@@ -274,6 +390,7 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
       board,
       panel,
       state: 1,
+      ...(!isPhone(board) && { values: toSeparatorValue(ownerPage) }),
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [['750+ file di test', '750+']])
@@ -299,6 +416,7 @@ for (const board of ['FontiNuova', 'TFontiNuova']) {
       state: 2,
       prepare: writeFontiTexts,
       drawnCss: PHONE_CAPPED_SHEET_CSS,
+      ...(!isPhone(board) && { values: toSeparatorValue(ownerPage) }),
     })
   })
 }
@@ -341,6 +459,10 @@ for (const board of ['Regole', 'TRegole']) {
       page: ownerPage,
       browser,
       board,
+      values: {
+        live: ownerPage.locator('main .astryx-selector'),
+        drawn: (mockup) => mockup.locator('select'),
+      },
       // No save has happened yet, so no time to show.
       prepare: async (mockup) => {
         await mockup.getByLabel('Termine').fill('esempio')
@@ -386,6 +508,16 @@ for (const board of ['Traduzioni', 'TTraduzioni']) {
   test(`Traduzioni matches ${board}`, async ({ ownerPage, browser }) => {
     await openTranslationsScreen(ownerPage, board)
     await expect(ownerPage.getByText('4 termini')).toBeVisible()
+    // The phone's list holding the glossary's row, as in `readFrame`.
+    let shown: Awaited<ReturnType<typeof readFrame>> | undefined
+    if (isPhone(board)) {
+      const list = ownerPage
+        .locator('main ul')
+        .filter({ hasText: 'Glossario del sito' })
+      await waitForEntrances(ownerPage)
+      shown = await readFrame(list, ownerPage.locator('body'))
+      await squareCorners(list)
+    }
 
     await expectBoard({
       page: ownerPage,
@@ -393,12 +525,20 @@ for (const board of ['Traduzioni', 'TTraduzioni']) {
       board,
       state: toBoardState(-1),
       // The board rings a cell even with nothing open.
-      prepare: (mockup) =>
-        mockup
+      prepare: async (mockup) => {
+        await mockup
           .getByRole('button', { name: /Review agenti, EN/ })
           .evaluate((cell: HTMLElement) => {
             cell.style.outline = 'none'
-          }),
+          })
+        if (shown) {
+          const drawn = mockup
+            .locator('.row')
+            .filter({ hasText: 'Glossario del sito' })
+          expect(await readFrame(drawn, mockup.locator('body'))).toEqual(shown)
+          await squareCorners(drawn)
+        }
+      },
     })
   })
 }
@@ -520,8 +660,21 @@ test('a translated document matches TTraduzioniD', async ({
     ],
     ['foot', foot, 'aside .df'],
   ] as const
+  // The close cross is antialiased differently at the same place: checked
+  // here, left out of the head's picture.
+  const copy = await openSheet(browser, board, 0)
+  expect(await readAll(head.locator('svg'), head)).toEqual(
+    await readAll(
+      copy.locator('aside .dh svg'),
+      copy.locator('aside .dh').first(),
+    ),
+  )
+  await copy.context().close()
+  const noCross = 'svg { visibility: hidden }'
+
   for (const [name, live, drawn] of pieces) {
     await expectPartToOverlay({
+      ...(name === 'head' && { style: { live: noCross, drawn: noCross } }),
       page: ownerPage,
       browser,
       board,
@@ -544,12 +697,35 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
       await panel.getByRole('textbox', { name: label }).fill(value)
     }
 
+    // On the phone the chosen rule is blanked, as in `Values`.
+    let drawnCss = PHONE_TARGETS_CSS
+    if (isPhone(board)) {
+      const rule = panel.locator('.astryx-selector')
+      const copy = await openSheet(browser, board, 1)
+      expect(await readAll(rule, panel)).toEqual(
+        await readAll(copy.locator('select'), copy.locator('aside.dr:visible')),
+      )
+      const terms = panel.locator('ul')
+      expect(await readFrame(terms, panel)).toEqual(
+        await readFrame(
+          copy.locator('aside.dr:visible .list'),
+          copy.locator('aside.dr:visible'),
+        ),
+      )
+      await copy.context().close()
+      await blankText(rule)
+      await squareCorners(terms)
+      drawnCss += ` select.in { -webkit-text-fill-color: transparent }
+        aside .list { border-radius: 0 !important }`
+    }
+
     await expectPanelToOverlay({
       page: ownerPage,
       browser,
       board,
       panel,
       state: 1,
+      drawnCss,
       // The computer board keeps the ring of a document no longer open: one
       // panel at a time, so with the glossary open no cell is the open one.
       prepare: async (mockup) => {
