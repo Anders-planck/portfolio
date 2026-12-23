@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { PublishNoteControls } from './publish-note-controls'
+import { useNotePublishing } from './use-note-publishing'
 
 const publish = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => publish }))
@@ -22,14 +23,18 @@ afterEach(cleanup)
 // parallel, so give it longer than the one-second default.
 const BUSY_SUITE_WAIT = { timeout: 5000 }
 
-function renderControls(isDisabled = false) {
-  render(
+function Controls({ isDisabled }: { isDisabled: boolean }) {
+  return (
     <PublishNoteControls
-      noteKey="note-a"
+      publishing={useNotePublishing('note-a')}
       revision={4}
       isDisabled={isDisabled}
-    />,
+    />
   )
+}
+
+function renderControls(isDisabled = false) {
+  render(<Controls isDisabled={isDisabled} />)
 }
 
 test('publishing now sends the note at the reviewed revision', async () => {
