@@ -82,8 +82,9 @@ test('a source that reads itself shows its text code and copies it', async () =>
   vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText)
   renderPage()
 
+  // happy-dom puts a space where the name may break; a browser does not.
   fireEvent.click(
-    screen.getByRole('button', { name: /download\/anno SDK e-receipts/ }),
+    screen.getByRole('button', { name: /download\/ ?anno SDK e-receipts/ }),
   )
   expect(screen.getByText('{{m:sdk-downloads}}')).toBeDefined()
   fireEvent.click(
