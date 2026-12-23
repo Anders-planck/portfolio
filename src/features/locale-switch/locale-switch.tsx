@@ -12,10 +12,14 @@ export function LocaleSwitch({
   locale,
   isDisabled,
   onChange,
+  size,
+  className,
 }: {
   locale: Locale
   isDisabled: boolean
   onChange: (locale: Locale) => void
+  size?: 'lg'
+  className?: string
 }) {
   return (
     // Never narrower than its languages: the header's next action wraps.
@@ -24,6 +28,8 @@ export function LocaleSwitch({
         label={CMS_MESSAGES.locale.label}
         value={locale}
         isDisabled={isDisabled}
+        {...(size === undefined ? {} : { size })}
+        {...(className === undefined ? {} : { className })}
         onChange={(value) => {
           if (isLocale(value)) {
             onChange(value)
