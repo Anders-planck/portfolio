@@ -4,6 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
+  type EditableNote,
   noteDraftQueryOptions,
   type NoteRow,
 } from '../../entities/note/note-draft'
@@ -21,7 +22,10 @@ const COPY = CMS_NOTE_MESSAGES.panel
 
 afterEach(cleanup)
 
-function renderPanel(row: NoteRow | undefined) {
+function renderPanel(
+  row: NoteRow | undefined,
+  linkedProjectKeys = EDITABLE_NOTE.fields.linkedProjectKeys,
+) {
   if (!row) {
     throw new Error('fixture row missing')
   }
@@ -29,10 +33,11 @@ function renderPanel(row: NoteRow | undefined) {
     defaultOptions: { queries: { staleTime: Infinity } },
   })
   queryClient.setQueryData(projectChoicesQueryOptions().queryKey, [])
-  queryClient.setQueryData(
-    noteDraftQueryOptions(row.key, 'it').queryKey,
-    EDITABLE_NOTE,
-  )
+  const note: EditableNote = {
+    ...EDITABLE_NOTE,
+    fields: { ...EDITABLE_NOTE.fields, linkedProjectKeys },
+  }
+  queryClient.setQueryData(noteDraftQueryOptions(row.key, 'it').queryKey, note)
   render(
     <QueryClientProvider client={queryClient}>
       <NotePanel row={row} onClose={vi.fn()} />
@@ -54,4 +59,11 @@ test('a note with no text yet says it is still to write', () => {
 
   expect(screen.getByText(COPY.stillToWrite)).toBeDefined()
   expect(screen.queryByText('/note/review-agenti')).toBeNull()
+})
+
+test('a linked project that is gone shows its key, not an empty line', () => {
+  const [row] = NOTE_ROWS
+  renderPanel(row, ['rimosso'])
+
+  expect(screen.getByText('rimosso')).toBeDefined()
 })

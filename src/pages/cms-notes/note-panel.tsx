@@ -57,8 +57,9 @@ function useProjectNames(keys: readonly string[]) {
     return COPY.none
   }
   return keys
-    .map((key) => projects.data?.find((entry) => entry.key === key)?.title)
-    .filter((title) => title !== undefined)
+    .map(
+      (key) => projects.data?.find((entry) => entry.key === key)?.title ?? key,
+    )
     .join(', ')
 }
 

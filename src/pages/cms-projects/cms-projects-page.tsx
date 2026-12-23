@@ -26,6 +26,7 @@ import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsEmpty, CmsLoading } from '../../shared/ui/cms/cms-states'
+import { toSlabNumber } from '../../widgets/project-editor/slab-fields'
 import { ProjectPanel } from './project-panel'
 import { toRowTitle } from './project-row-facts'
 import {
@@ -33,7 +34,7 @@ import {
   type KindFilter,
   toKindsOfRows,
 } from './project-rows'
-import { ProjectsList, toOrderMark } from './projects-list'
+import { ProjectsList } from './projects-list'
 import {
   LeftOutProjects,
   PublishProjectsButton,
@@ -132,7 +133,6 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
       </HStack>
       <ProjectsList
         rows={shown}
-        allRows={rows}
         openKey={removal === null ? openKey : null}
         onOpen={(key) => {
           openedFrom.current = document.activeElement
@@ -183,7 +183,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
           removeRef={removeButton}
           row={open}
           rows={rows}
-          mark={toOrderMark(rows, open.key)}
+          mark={toSlabNumber(open.order)}
           isReorderEnabled={shown.length === rows.length}
           onClose={() => {
             setOpenKey(null)

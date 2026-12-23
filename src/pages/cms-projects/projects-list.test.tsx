@@ -11,12 +11,7 @@ afterEach(cleanup)
 test('a row shows order, title, kind, proof, checks, languages and status', async () => {
   const onOpen = vi.fn()
   renderAtPath(
-    <ProjectsList
-      rows={PROJECT_ROWS}
-      allRows={PROJECT_ROWS}
-      openKey={null}
-      onOpen={onOpen}
-    />,
+    <ProjectsList rows={PROJECT_ROWS} openKey={null} onOpen={onOpen} />,
     '/cms/progetti',
   )
 
@@ -32,4 +27,19 @@ test('a row shows order, title, kind, proof, checks, languages and status', asyn
 
   fireEvent.click(screen.getByRole('button', { name: /Gestionale/ }))
   expect(onOpen).toHaveBeenCalledWith('madisoft')
+})
+
+// A deleted project leaves a gap; the editor and the slab keep their numbers.
+test('the number of a row is the order of the project, as in its editor', async () => {
+  const [first] = PROJECT_ROWS
+  if (first === undefined) {
+    throw new Error('fixture row missing')
+  }
+  const rows = [{ ...first, order: 4 }]
+  renderAtPath(
+    <ProjectsList rows={rows} openKey={null} onOpen={vi.fn()} />,
+    '/cms/progetti',
+  )
+
+  expect(await screen.findByText('04')).toBeDefined()
 })

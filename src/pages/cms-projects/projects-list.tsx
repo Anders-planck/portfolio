@@ -10,14 +10,10 @@ import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsStatus } from '../../shared/ui/cms/cms-status'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import { toSlabNumber } from '../../widgets/project-editor/slab-fields'
 import { toRowChecks, toRowProof, toRowTitle } from './project-row-facts'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
-
-/** A project's place in the whole order, as two digits. */
-export function toOrderMark(rows: readonly ProjectRow[], key: string) {
-  return String(rows.findIndex((row) => row.key === key) + 1).padStart(2, '0')
-}
 
 /**
  * On the desktop a fixed column: a longer state overflows it, as on the board,
@@ -53,18 +49,13 @@ function RowState({ row, isPhone }: { row: ProjectRow; isPhone: boolean }) {
   )
 }
 
-/**
- * The projects as rows, in project order. `rows` are the rows shown;
- * `allRows` is the whole list the numbers belong to.
- */
+/** The projects as rows, in project order. */
 export function ProjectsList({
   rows,
-  allRows,
   openKey,
   onOpen,
 }: {
   rows: readonly ProjectRow[]
-  allRows: readonly ProjectRow[]
   openKey: string | null
   onOpen: (key: string) => void
 }) {
@@ -89,7 +80,7 @@ export function ProjectsList({
                 className={`size-10 rounded-md border border-rim ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
               >
                 <Text type="body" size="xsm" weight="semibold" color="inherit">
-                  {toOrderMark(allRows, row.key)}
+                  {toSlabNumber(row.order)}
                 </Text>
               </Center>
             }

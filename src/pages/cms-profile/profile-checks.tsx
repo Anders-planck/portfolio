@@ -51,7 +51,9 @@ export function ProfileChecksSection({
           lead={
             <CmsMark
               mark={
-                blocks + warnings === 0 ? (
+                findings.data === undefined ? (
+                  ''
+                ) : blocks + warnings === 0 ? (
                   <CmsIcon name="check" size="md" />
                 ) : (
                   <CmsToneIcon tone={blocks > 0 ? 'block' : 'warn'} />

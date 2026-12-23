@@ -63,3 +63,22 @@ test('one of a kind is named in the singular', () => {
 
   expect(screen.getByText('Un avviso, un blocco')).toBeDefined()
 })
+
+test('nothing is marked as passed while the checks load', () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { queryFn: () => new Promise<never>(() => undefined) },
+    },
+  })
+  const { container } = render(
+    <QueryClientProvider client={queryClient}>
+      <ProfileChecksSection
+        isOpen={false}
+        onOpen={() => undefined}
+        onClose={() => undefined}
+      />
+    </QueryClientProvider>,
+  )
+
+  expect(container.querySelector('.size-10 svg')).toBeNull()
+})
