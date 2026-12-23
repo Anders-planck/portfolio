@@ -122,7 +122,10 @@ test.describe('by touch', () => {
 
         for (const width of WIDTHS) {
           await ownerPage.setViewportSize({ width, height: 844 })
-          expect(await findSideways(ownerPage), String(width)).toEqual([])
+          // The rows take the phone's shape a moment after the resize.
+          await expect
+            .poll(() => findSideways(ownerPage), String(width))
+            .toEqual([])
         }
         expect(await findCutTexts(ownerPage), 'cut at 1024').toEqual([])
         // Opened again: a resized panel is not the phone's sheet at once.
