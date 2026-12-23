@@ -354,17 +354,17 @@ async function writeExtras(mockup: Page, state: number) {
         for (const mode of copy.modes) {
           const button = add(requests, 'button', '', 'btn')
           button.style.background = '#fff'
-          button.innerHTML = copy.sparkle + mode
+          // The buttons' icon is the small one.
+          button.innerHTML = copy.sparkle.replaceAll('"18"', '"16"') + mode
         }
         box.append(pair(copy.footnote, 'Questo mese 0,00 USD su 10,00 USD'))
       }
-      if (panel === 6) {
-        // Nothing computes the contrast of a slab's text.
-        const notice = find('.dr b', 'Contrasto ok.')
-        notice.closest('.dr .db > *')?.remove()
-      }
       if (panel === 7) {
         add(body, 'p', copy.seoSlugHelp).style.marginTop = '-12px'
+      }
+      if (panel === 8) {
+        // The app's finding is a sentence, with its full stop.
+        find('.dr b', 'Manca la traduzione').append('.')
       }
       if (panel === 3) {
         // A tag may also follow the slab or wear the neutral veil.
@@ -384,7 +384,7 @@ async function writeExtras(mockup: Page, state: number) {
         isHiddenHelp,
         before: CONTENT.problem,
         footnote: AI_FOOTNOTE,
-        sparkle: SPARKLE.replaceAll('18', '16'),
+        sparkle: SPARKLE,
         modes: [...PROSE, 'Trova le ripetizioni'],
       },
     },

@@ -187,6 +187,11 @@ export const CMS_PROJECT_MESSAGES = {
     line: 'Riga sulla lastra',
     proof: 'Prova sulla lastra',
     slabPreview: 'Così appare la lastra',
+    contrastOk: ['Contrasto ok.', 'Il testo si legge bene.'],
+    contrastLow: [
+      'Contrasto basso.',
+      'Il testo si legge a fatica: scegli un altro colore.',
+    ],
     subtitleAssist: 'Riscrive, accorcia, chiarisce o verifica le affermazioni.',
     seoAssist: 'Parte dai testi già scritti qui.',
     seoSite: 'anders/planck',

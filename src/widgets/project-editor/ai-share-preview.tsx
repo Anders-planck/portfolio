@@ -25,7 +25,11 @@ export function AiSharePreview({ share }: { share: AiShareFigures | null }) {
         ) : (
           <>
             <HStack justify="between" align="center">
-              <Text type="large" weight="semibold" className="text-3xl">
+              <Text
+                type="large"
+                weight="semibold"
+                className="text-(length:--cms-figure-narrow-size) leading-(--text-body-leading)"
+              >
                 {PERCENT.format(share.ratio)}
               </Text>
               <Text type="supporting" size="xsm" color="secondary">

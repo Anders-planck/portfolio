@@ -39,10 +39,14 @@ function SearchSnippet({
         <Text type="supporting" size="xsm" color="secondary">
           {path.join(' › ')}
         </Text>
-        <Text type="large" className="text-blue-vivid">
+        <Text
+          type="large"
+          weight="normal"
+          className="text-serp-title text-serp leading-figure"
+        >
           {`${toPreviewText(title, metricChoices)} · ${MESSAGES_IT.site.name}`}
         </Text>
-        <Text type="body" size="sm" color="secondary">
+        <Text type="body" color="secondary">
           {toPreviewText(
             content.seoDescription === ''
               ? content.subtitle

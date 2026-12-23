@@ -112,6 +112,8 @@ function StatEditor({
       />
       <TextInput
         label={FIELD_COPY.statValue}
+        // The value sits where the board’s select draws it, 1px up.
+        className="pb-2.25"
         aria-label={FIELD_COPY.openStatValue}
         width="100%"
         value={stat.value}

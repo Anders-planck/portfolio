@@ -2,13 +2,19 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { type Ref, useLayoutEffect, useRef, useState } from 'react'
 
 import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import {
   findChoice,
   PROJECT_COLOR_TOKENS,
 } from '../../entities/project/project-options'
+import {
+  AA_CONTRAST,
+  contrastRatio,
+} from '../../features/theme-editor/contrast'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { ColorChoice } from './color-choice'
 import { toPreviewText } from './metric-text'
 import type { ProjectTabProps } from './project-tab-props'
@@ -33,9 +39,15 @@ export function toSlabNumber(order: number): string {
 }
 
 /** How the slab reads in Lavori: number, year, line and proof. */
-function SlabCard({ fields, content, metricChoices }: ProjectTabProps) {
+function SlabCard({
+  fields,
+  content,
+  metricChoices,
+  ref,
+}: ProjectTabProps & { ref: Ref<HTMLDivElement> }) {
   return (
     <VStack
+      ref={ref}
       justify="between"
       role="img"
       aria-label={FIELD_COPY.slabPreview}
@@ -47,6 +59,7 @@ function SlabCard({ fields, content, metricChoices }: ProjectTabProps) {
             <Text
               key={index}
               type="supporting"
+              size="xsm"
               weight="semibold"
               color="inherit"
             >
@@ -55,21 +68,52 @@ function SlabCard({ fields, content, metricChoices }: ProjectTabProps) {
           ),
         )}
       </HStack>
-      <VStack>
+      {/* The proof is an inline run of the body's line, as on the board. */}
+      <Text type="body" color="inherit" display="block">
         <Text
           type="large"
+          display="block"
           weight="semibold"
           color="inherit"
-          className="text-xl leading-tight"
+          className="text-slab-preview leading-layer"
         >
           {toPreviewText(content.line, metricChoices)}
         </Text>
         <Text type="supporting" size="xsm" color="inherit">
           {toPreviewText(content.proof, metricChoices)}
         </Text>
-      </VStack>
+      </Text>
     </VStack>
   )
+}
+
+/**
+ * Whether the slab's text keeps the AA contrast on its colour, read from the
+ * slab itself so that it follows the theme in force.
+ */
+function ContrastNotice({ isReadable }: { isReadable: boolean }) {
+  const [lead, text] = isReadable
+    ? FIELD_COPY.contrastOk
+    : FIELD_COPY.contrastLow
+  return (
+    <CmsNotice tone={isReadable ? 'ok' : 'warn'} lead={lead}>
+      {text}
+    </CmsNotice>
+  )
+}
+
+function useSlabContrast(colorToken: string) {
+  const slab = useRef<HTMLDivElement>(null)
+  const [isReadable, setIsReadable] = useState<boolean | null>(null)
+  useLayoutEffect(() => {
+    if (slab.current === null) {
+      return
+    }
+    const style = getComputedStyle(slab.current)
+    const ratio = contrastRatio(style.color, style.backgroundColor)
+    setIsReadable(ratio === null ? null : ratio >= AA_CONTRAST)
+  }, [colorToken])
+  return { slab, isReadable }
 }
 
 /**
@@ -79,9 +123,10 @@ function SlabCard({ fields, content, metricChoices }: ProjectTabProps) {
  */
 export function SlabFields(props: ProjectTabProps) {
   const { fields, content, onFieldsChange, onContentChange } = props
+  const { slab, isReadable } = useSlabContrast(fields.colorToken)
   return (
     <>
-      <SlabCard {...props} />
+      <SlabCard {...props} ref={slab} />
       <ColorChoice
         label={FIELD_COPY.colorToken}
         value={fields.colorToken}
@@ -89,6 +134,7 @@ export function SlabFields(props: ProjectTabProps) {
           onFieldsChange({ colorToken })
         }}
       />
+      {isReadable !== null && <ContrastNotice isReadable={isReadable} />}
       <TextInput
         label={FIELD_COPY.line}
         value={content.line}
