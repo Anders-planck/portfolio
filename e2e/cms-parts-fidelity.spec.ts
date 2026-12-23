@@ -338,7 +338,10 @@ test('every control has the boards’ focus ring', async ({
   await expectRing(page.getByRole('button', { name: /Allegato/ }))
   await expectRing(
     page.getByRole('radio', { name: 'npm' }),
-    part('radio-indicator'),
+    page
+      .getByRole('radiogroup', { name: 'Fonte principale' })
+      .locator('.astryx-radio-indicator')
+      .first(),
   )
 })
 
@@ -389,9 +392,12 @@ test('ticks and placeholders are the boards’', async ({ ownerPage: page }) => 
   await expect(
     box('Tutti').locator('.astryx-checkbox-indicator-dash'),
   ).toBeVisible()
-  const radio = page.locator('.astryx-radio-indicator')
-  await expect(radio.first()).toHaveCSS('border-color', 'rgb(27, 27, 27)')
-  await expect(page.locator('.astryx-radio-indicator-dot')).toHaveCount(1)
+  const radios = page.getByRole('radiogroup', { name: 'Fonte principale' })
+  await expect(radios.locator('.astryx-radio-indicator').first()).toHaveCSS(
+    'border-color',
+    'rgb(27, 27, 27)',
+  )
+  await expect(radios.locator('.astryx-radio-indicator-dot')).toHaveCount(1)
 
   const date = page.getByRole('combobox', { name: 'Letto il' })
   expect(
@@ -431,6 +437,27 @@ test('on a phone the fields are 44px to the touch and keep the boards’ type', 
   ]) {
     expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44)
   }
+  // Its icon is where the other fields' text starts: 12px inside the border.
+  const icons = await page
+    .getByRole('button', { name: 'Apri il calendario', includeHidden: true })
+    .evaluateAll((buttons) =>
+      buttons.flatMap((button) => {
+        const field = button.closest(
+          '.astryx-date-input, [class*="astryx-date-time-input-"]',
+        )
+        const icon = button.querySelector('svg')
+        return field && icon
+          ? [
+              icon.getBoundingClientRect().x -
+                field.getBoundingClientRect().x -
+                field.clientLeft,
+            ]
+          : []
+      }),
+    )
+  expect(icons.length).toBeGreaterThan(0)
+  expect(icons).toEqual(icons.map(() => 12))
+  expect((await calendar.boundingBox())?.width).toBeGreaterThanOrEqual(44)
   // The calendar button stops where the text starts.
   const button = await calendar.boundingBox()
   expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(

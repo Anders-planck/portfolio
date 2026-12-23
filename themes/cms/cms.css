@@ -99,7 +99,7 @@
     --font-size-base: var(--_scaled-font-size-base);
     --_scaled-font-size-lg: min(calc(16px * var(--_dynamic-type-title3, 1)), var(--_scaled-font-size-xl));
     --font-size-lg: var(--_scaled-font-size-lg);
-    --_scaled-font-size-xl: min(calc(1.25rem * var(--_dynamic-type-title2, 1)), var(--_scaled-font-size-2xl));
+    --_scaled-font-size-xl: min(calc(20px * var(--_dynamic-type-title2, 1)), var(--_scaled-font-size-2xl));
     --font-size-xl: var(--_scaled-font-size-xl);
     --_scaled-font-size-2xl: min(calc(1.5rem * var(--_dynamic-type-title1, 1)), var(--_scaled-font-size-3xl));
     --font-size-2xl: var(--_scaled-font-size-2xl);
@@ -246,11 +246,11 @@
     --color-background-orange: light-dark(#ffc7a1, #503424);
     --color-border-orange: light-dark(#ffc7a1, #df843f);
     --color-icon-orange: light-dark(#622700, #ff9e55);
-    --color-text-orange: light-dark(#622700, #ffb37e);
+    --color-text-orange: light-dark(#5c2300, #ffb37e);
     --color-background-yellow: light-dark(#fae19e, #453a1c);
     --color-border-yellow: light-dark(#e3c36c, #c29900);
     --color-icon-yellow: light-dark(#4b3900, #e2b623);
-    --color-text-yellow: light-dark(#4b3900, #eec448);
+    --color-text-yellow: light-dark(#4a3700, #eec448);
     --color-background-green: light-dark(#bce0bb, #2b422b);
     --color-border-green: light-dark(#aad4a9, #6ab26b);
     --color-icon-green: light-dark(#00490b, #90ca90);
@@ -258,7 +258,7 @@
     --color-background-teal: light-dark(#a9e2d6, #28413c);
     --color-border-teal: light-dark(#90d7c8, #4fb1a0);
     --color-icon-teal: light-dark(#00463d, #81c9bb);
-    --color-text-teal: light-dark(#00463d, #90d7c8);
+    --color-text-teal: light-dark(#083943, #90d7c8);
     --color-background-cyan: light-dark(#9ae2f4, #274046);
     --color-border-cyan: light-dark(#85d5e9, #49adc4);
     --color-icon-cyan: light-dark(#004351, #71c7dd);
@@ -266,7 +266,7 @@
     --color-background-blue: light-dark(#b9d7ff, #253c5a);
     --color-border-blue: light-dark(#a1caff, #5aa0f8);
     --color-icon-blue: light-dark(#003978, #88bcff);
-    --color-text-blue: light-dark(#003978, #a1caff);
+    --color-text-blue: light-dark(#00316f, #a1caff);
     --color-background-purple: light-dark(#f7d5ff, #4a2f51);
     --color-border-purple: light-dark(#f3bfff, #d885eb);
     --color-icon-purple: light-dark(#5c0e6c, #e496f6);
@@ -295,6 +295,7 @@
     --shadow-inset-warning: inset 0px 0px 0px 2px #f8d36a4D;
     --shadow-inset-error: inset 0px 0px 0px 2px #de47454D;
     --size-element-md: 36px;
+    --color-info-pill: #dbe7ff;
     --color-track: #d4d4d4;
     --focus-outline-color: #0171e3;
     --focus-outline-offset: 2px;
@@ -530,7 +531,7 @@
   }
 
   .astryx-badge[data-variant="blue"] {
-    background-color: #dbe7ff;
+    background-color: var(--color-info-pill);
     color: #00316f;
   }
 
@@ -550,7 +551,7 @@
   }
 
   .astryx-badge[data-variant="info"] {
-    background-color: #dbe7ff;
+    background-color: var(--color-info-pill);
     color: #00316f;
   }
 
@@ -734,6 +735,7 @@
     width: calc(100% + 4px);
     margin-block: 4px;
     min-width: calc(100% + 4px);
+    margin-inline-start: -2px;
   }
 
   .astryx-text-input {
@@ -1008,7 +1010,7 @@
   }
 
   .astryx-token[data-color="blue"] {
-    background-color: #dbe7ff;
+    background-color: var(--color-info-pill);
     color: #00316f;
     --color-text-primary: #00316f;
     --color-text-secondary: #00316f;
@@ -1064,6 +1066,14 @@
     background-image: radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px);
     background-origin: border-box;
     background-color: transparent;
+  }
+
+  .astryx-slider-thumb:focus-visible {
+    outline-offset: 0px;
+  }
+
+  .astryx-slider-thumb[data-disabled="disabled"] {
+    background-image: radial-gradient(circle closest-side, var(--color-border-emphasized) 7.15px, transparent 7.75px);
   }
 
   .astryx-table-row:hover > td:where(:not(:disabled,[aria-disabled="true"])) {
@@ -1172,6 +1182,16 @@
     border-color: var(--color-accent);
   }
 
+  .astryx-checkbox-indicator[data-disabled="disabled"] {
+    opacity: 1;
+    border-color: #d1d1d1;
+    background-color: #f8f8f8;
+  }
+
+  .astryx-checkbox-indicator[data-disabled="disabled"][data-checked="checked"] {
+    background-color: #d1d1d1;
+  }
+
   .astryx-checkbox-indicator-check {
     visibility: hidden;
   }
@@ -1188,14 +1208,21 @@
   }
 
   .astryx-radio-indicator[data-checked="checked"] {
-    border: 2px solid var(--color-accent);
+    border-color: var(--color-accent);
     background-color: var(--color-background-surface);
+  }
+
+  .astryx-radio-indicator[data-disabled="disabled"] {
+    opacity: 1;
+    border-color: #d1d1d1;
+    background-color: #f8f8f8;
+    --cms-radio-dot: #d1d1d1;
   }
 
   .astryx-radio-indicator-dot {
     width: 10px;
     height: 10px;
-    background-color: var(--color-accent);
+    background-color: var(--cms-radio-dot, var(--color-accent));
   }
 
   .astryx-dialog {
@@ -1362,12 +1389,17 @@
     --size-element-md: 44px;
   }
 
+    .astryx-date-input {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-input:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-input:where(*) > span > input {
@@ -1376,7 +1408,11 @@
   }
 
     .astryx-date-input:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
+  }
+
+    .astryx-date-time-input-date-segment {
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-date-segment:where(*) > button {
@@ -1385,6 +1421,7 @@
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > input {
@@ -1393,7 +1430,11 @@
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
+  }
+
+    .astryx-date-time-input-time-segment {
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-time-segment:where(*) > button {
@@ -1402,6 +1443,7 @@
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > input {
@@ -1410,7 +1452,7 @@
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-switch-field:where(*) input {
@@ -1434,6 +1476,11 @@
     .astryx-radio-list:where(*) input {
     width: 44px;
     height: 44px;
+  }
+
+    .astryx-slider-control {
+    height: 44px;
+    margin-block: -10px;
   }
   }
 }
@@ -1445,12 +1492,17 @@
     --size-element-md: 44px;
   }
 
+    .astryx-date-input {
+    padding-inline-start: 12px;
+  }
+
     .astryx-date-input:where(*) > button {
     position: relative;
     z-index: 1;
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-input:where(*) > span > input {
@@ -1459,7 +1511,11 @@
   }
 
     .astryx-date-input:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
+  }
+
+    .astryx-date-time-input-date-segment {
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-date-segment:where(*) > button {
@@ -1468,6 +1524,7 @@
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > input {
@@ -1476,7 +1533,11 @@
   }
 
     .astryx-date-time-input-date-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
+  }
+
+    .astryx-date-time-input-time-segment {
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-time-segment:where(*) > button {
@@ -1485,6 +1546,7 @@
     min-width: 44px;
     min-height: 44px;
     margin: -14px -8px -14px -20px;
+    padding-inline-start: 12px;
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > input {
@@ -1493,7 +1555,7 @@
   }
 
     .astryx-date-time-input-time-segment:where(*) > span > span[aria-hidden] {
-    color: #757575;
+    --color-text-secondary: #757575;
   }
 
     .astryx-switch-field:where(*) input {
@@ -1517,6 +1579,19 @@
     .astryx-radio-list:where(*) input {
     width: 44px;
     height: 44px;
+  }
+
+    .astryx-slider-control {
+    height: 44px;
+    margin-block: -10px;
+  }
+  }
+}
+
+@media (pointer: coarse) {
+  @scope ([data-astryx-theme="cms"]) to ([data-astryx-theme]) {
+    .astryx-switch {
+    padding: 0px;
   }
   }
 }
@@ -1530,8 +1605,10 @@
     --font-size-sm: var(--_scaled-font-size-sm);
     --_scaled-font-size-base: min(calc(14px * var(--_dynamic-type-body, 1)), var(--_scaled-font-size-lg));
     --font-size-base: var(--_scaled-font-size-base);
-    --_scaled-font-size-lg: min(calc(16px * var(--_dynamic-type-title3, 1)), max(var(--_scaled-font-size-xl, 16px), 16px));
+    --_scaled-font-size-lg: min(calc(16px * var(--_dynamic-type-title3, 1)), var(--_scaled-font-size-xl));
     --font-size-lg: var(--_scaled-font-size-lg);
+    --_scaled-font-size-xl: min(calc(20px * var(--_dynamic-type-title2, 1)), max(var(--_scaled-font-size-2xl, 20px), 20px));
+    --font-size-xl: var(--_scaled-font-size-xl);
     --text-body-size: calc(14px * var(--_dynamic-type-body, 1));
     --text-label-size: calc(14px * var(--_dynamic-type-body, 1));
     --text-supporting-size: calc(12.5px * var(--_dynamic-type-footnote, 1));

@@ -5,6 +5,11 @@
  */
 
 export const LOOK_TOKENS = {
+  // The boards' text on a categorical ground (their tiles and tags).
+  '--color-text-blue': 'light-dark(#00316f, #a1caff)',
+  '--color-text-orange': 'light-dark(#5c2300, #ffb37e)',
+  '--color-text-yellow': 'light-dark(#4a3700, #eec448)',
+  '--color-text-teal': 'light-dark(#083943, #90d7c8)',
   '--color-background-body': '#f1f1f1',
   '--color-background-surface': '#ffffff',
   '--color-background-card': '#ffffff',
@@ -30,6 +35,8 @@ export const LOOK_TOKENS = {
   '--color-warning-muted': '#fff3c4',
   '--color-error-muted': '#ffd8d4',
   '--color-info-muted': '#e6efff',
+  // The boards' `.pill.info`, a shade stronger than the info notice.
+  '--color-info-pill': '#dbe7ff',
   '--color-on-success-muted': '#0b4a00',
   '--color-on-warning-muted': '#5a3d00',
   '--color-on-error-muted': '#76000c',
@@ -53,6 +60,7 @@ export const LOOK_TOKENS = {
   '--font-size-sm': '13px',
   '--font-size-base': '14px',
   '--font-size-lg': '16px',
+  '--font-size-xl': '20px',
   '--text-body-size': '14px',
   '--text-label-size': '14px',
   '--text-supporting-size': '12.5px',
@@ -88,6 +96,13 @@ const NATIVE_BOX = {
   width: '18px',
   height: '18px',
   border: '1px solid #767676',
+};
+
+/** The same box or ring switched off, not the accent state faded. */
+const NATIVE_OFF = {
+  opacity: '1',
+  borderColor: '#d1d1d1',
+  backgroundColor: '#f8f8f8',
 };
 
 /** Chromium's tick: the points and stroke it draws in an 18px box. */
@@ -212,12 +227,12 @@ export const LOOK_COMPONENTS = {
     'color:yellow': tone('#fff3c4', '#5a3d00'),
     'color:green': tone('#dff3d6', '#0b4a00'),
     'color:red': tone('#ffd8d4', '#76000c'),
-    'color:blue': tone('#dbe7ff', '#00316f'),
+    'color:blue': tone('var(--color-info-pill)', '#00316f'),
   },
   // The boards' `.pill.info` ground; notices keep the paler info one.
   badge: {
-    'variant:info': {backgroundColor: '#dbe7ff', color: '#00316f'},
-    'variant:blue': {backgroundColor: '#dbe7ff', color: '#00316f'},
+    'variant:info': {backgroundColor: 'var(--color-info-pill)', color: '#00316f'},
+    'variant:blue': {backgroundColor: 'var(--color-info-pill)', color: '#00316f'},
   },
   'status-dot': {
     base: {width: '8px', height: '8px'},
@@ -273,6 +288,8 @@ export const LOOK_COMPONENTS = {
       backgroundOrigin: 'border-box',
     },
     'checked:indeterminate': {borderColor: 'var(--color-accent)'},
+    'disabled:disabled': NATIVE_OFF,
+    'disabled:disabled+checked:checked': {backgroundColor: '#d1d1d1'},
   },
   'checkbox-indicator-check': {base: {visibility: 'hidden'}},
   'checkbox-label': {base: {fontSize: '14px', fontWeight: '500'}},
@@ -280,18 +297,21 @@ export const LOOK_COMPONENTS = {
   'radio-indicator': {
     base: NATIVE_BOX,
     checked: {
-      border: '2px solid var(--color-accent)',
+      borderColor: 'var(--color-accent)',
       backgroundColor: 'var(--color-background-surface)',
     },
+    'disabled:disabled': {...NATIVE_OFF, '--cms-radio-dot': '#d1d1d1'},
   },
   'radio-indicator-dot': {
     base: {
       width: '10px',
       height: '10px',
-      backgroundColor: 'var(--color-accent)',
+      backgroundColor: 'var(--cms-radio-dot, var(--color-accent))',
     },
   },
-  'slider-control': {base: {marginBlock: '4px'}},
+  // The boards' native range: the thumb travels edge to edge of the field. The
+  // control is 4px wider than the field (settings), 2px on each side.
+  'slider-control': {base: {marginBlock: '4px', marginInlineStart: '-2px'}},
   dialog: {
     base: {
       borderRadius: 'var(--radius-page)',
@@ -306,6 +326,8 @@ export const LOOK_COMPONENTS = {
  */
 const TOUCH_DATE = {
   base: {
+    // A date and time field's two halves start where the other fields do.
+    paddingInlineStart: '12px',
     // Direct children: the field's own calendar stays as it is.
     ':where(*) > button': {
       position: 'relative',
@@ -314,10 +336,15 @@ const TOUCH_DATE = {
       minHeight: '44px',
       // Most of it to the left: a tap at the start of the text reaches the text.
       margin: '-14px -8px -14px -20px',
+      // The icon stays where the field's text starts, inside the 44px.
+      paddingInlineStart: '12px',
     },
     ':where(*) > span > input': {minHeight: '44px', marginBlock: '-12px'},
-    // A touch screen's own date field draws its placeholder as text.
-    ':where(*) > span > span[aria-hidden]': {color: '#757575'},
+    // A touch screen's own date field draws its placeholder as text, in the
+    // secondary colour until a date is chosen.
+    ':where(*) > span > span[aria-hidden]': {
+      '--color-text-secondary': '#757575',
+    },
   },
 };
 
@@ -346,6 +373,12 @@ const TOUCH_RADIOS = {
   },
 };
 
+/**
+ * A slider answers in 44px to a finger. The negative margins keep it in the
+ * 24px the boards give it, so the drawing does not move.
+ */
+const TOUCH_SLIDER = {base: {height: '44px', marginBlock: '-10px'}};
+
 const TOUCH = {
   tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
   components: {
@@ -355,8 +388,16 @@ const TOUCH = {
     'switch-field': TOUCH_SWITCH,
     'checkbox-input': TOUCH_CHECK,
     'radio-list': TOUCH_RADIOS,
+    'slider-control': TOUCH_SLIDER,
   },
 };
+
+/**
+ * Under a finger Astryx places the switch's thumb by insets, which count from
+ * inside the border: with the padding a mouse needs, a thumb that is on would
+ * touch the end of the track.
+ */
+const FINGER = {components: {switch: {base: {padding: '0px'}}}};
 
 /**
  * Astryx restores its own scale on phones (width under lg, coarse pointer):
@@ -378,6 +419,7 @@ export const LOOK_ADAPTATIONS = {
   rules: [
     {when: {width: {below: 'md' as const}}, value: TOUCH},
     {when: {pointer: 'coarse' as const}, value: TOUCH},
+    {when: {pointer: 'coarse' as const}, value: FINGER},
     {
       when: {pointer: 'coarse' as const, width: {below: 'lg' as const}},
       value: PHONE_TYPE,

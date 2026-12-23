@@ -146,6 +146,8 @@
  * and never with reduced motion (it is part of the `immersive:` variant).
  */
 @theme inline {
+  /* The CMS theme's info pill, a utility like Astryx's own colours. */
+  --color-info-pill: var(--color-info-pill);
   /* The label on a face of the Block (mockup Home): tight. */
   --leading-face-label: 1.1;
   --tracking-face-label: -0.01em;

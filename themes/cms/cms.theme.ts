@@ -51,8 +51,8 @@ const CMS_TOKENS: Record<string, string> = {
  * The disc Chromium draws as the thumb of the mockups' ranges. A gradient: it
  * takes the accent of either colour scheme, which an image cannot.
  */
-const SLIDER_DISC =
-  'radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px)';
+const toSliderDisc = (color: string) =>
+  `radial-gradient(circle closest-side, ${color} 7.15px, transparent 7.75px)`;
 /** Chromium's own arrow of a select, which the mockups' selects show. */
 const SELECT_ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")`;
 
@@ -87,9 +87,15 @@ const CMS_COMPONENTS = {
   // padding and borders snap to whole pixels.
   'slider-thumb': {
     base: {
-      backgroundImage: SLIDER_DISC,
+      backgroundImage: toSliderDisc('var(--color-accent)'),
       backgroundOrigin: 'border-box',
       backgroundColor: 'transparent',
+      // The themed part is 2px wider than the disc on every side: an offset
+      // of 0 puts the ring 2px from what is drawn.
+      ':focus-visible': {outlineOffset: '0px'},
+    },
+    'disabled:disabled': {
+      backgroundImage: toSliderDisc('var(--color-border-emphasized)'),
     },
   },
   // The editor sets the selector and the text fields as one group, with the

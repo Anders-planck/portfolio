@@ -26,7 +26,7 @@ export const cmsTheme = {
     "--font-size-sm": "13px",
     "--font-size-base": "14px",
     "--font-size-lg": "16px",
-    "--font-size-xl": "1.25rem",
+    "--font-size-xl": "20px",
     "--font-size-2xl": "1.5rem",
     "--font-size-3xl": "1.8125rem",
     "--font-size-4xl": "2.1875rem",
@@ -168,11 +168,11 @@ export const cmsTheme = {
     "--color-background-orange": "light-dark(#ffc7a1, #503424)",
     "--color-border-orange": "light-dark(#ffc7a1, #df843f)",
     "--color-icon-orange": "light-dark(#622700, #ff9e55)",
-    "--color-text-orange": "light-dark(#622700, #ffb37e)",
+    "--color-text-orange": "light-dark(#5c2300, #ffb37e)",
     "--color-background-yellow": "light-dark(#fae19e, #453a1c)",
     "--color-border-yellow": "light-dark(#e3c36c, #c29900)",
     "--color-icon-yellow": "light-dark(#4b3900, #e2b623)",
-    "--color-text-yellow": "light-dark(#4b3900, #eec448)",
+    "--color-text-yellow": "light-dark(#4a3700, #eec448)",
     "--color-background-green": "light-dark(#bce0bb, #2b422b)",
     "--color-border-green": "light-dark(#aad4a9, #6ab26b)",
     "--color-icon-green": "light-dark(#00490b, #90ca90)",
@@ -180,7 +180,7 @@ export const cmsTheme = {
     "--color-background-teal": "light-dark(#a9e2d6, #28413c)",
     "--color-border-teal": "light-dark(#90d7c8, #4fb1a0)",
     "--color-icon-teal": "light-dark(#00463d, #81c9bb)",
-    "--color-text-teal": "light-dark(#00463d, #90d7c8)",
+    "--color-text-teal": "light-dark(#083943, #90d7c8)",
     "--color-background-cyan": "light-dark(#9ae2f4, #274046)",
     "--color-border-cyan": "light-dark(#85d5e9, #49adc4)",
     "--color-icon-cyan": "light-dark(#004351, #71c7dd)",
@@ -188,7 +188,7 @@ export const cmsTheme = {
     "--color-background-blue": "light-dark(#b9d7ff, #253c5a)",
     "--color-border-blue": "light-dark(#a1caff, #5aa0f8)",
     "--color-icon-blue": "light-dark(#003978, #88bcff)",
-    "--color-text-blue": "light-dark(#003978, #a1caff)",
+    "--color-text-blue": "light-dark(#00316f, #a1caff)",
     "--color-background-purple": "light-dark(#f7d5ff, #4a2f51)",
     "--color-border-purple": "light-dark(#f3bfff, #d885eb)",
     "--color-icon-purple": "light-dark(#5c0e6c, #e496f6)",
@@ -217,6 +217,7 @@ export const cmsTheme = {
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--size-element-md": "36px",
+    "--color-info-pill": "#dbe7ff",
     "--color-track": "#d4d4d4",
     "--focus-outline-color": "#0171e3",
     "--focus-outline-offset": "2px",
@@ -427,7 +428,7 @@ export const cmsTheme = {
         "color": "var(--color-text-cyan)"
       },
       "variant:blue": {
-        "backgroundColor": "#dbe7ff",
+        "backgroundColor": "var(--color-info-pill)",
         "color": "#00316f"
       },
       "variant:purple": {
@@ -443,7 +444,7 @@ export const cmsTheme = {
         "color": "var(--color-text-gray)"
       },
       "variant:info": {
-        "backgroundColor": "#dbe7ff",
+        "backgroundColor": "var(--color-info-pill)",
         "color": "#00316f"
       }
     },
@@ -605,7 +606,8 @@ export const cmsTheme = {
         "height": "16px",
         "width": "calc(100% + 4px)",
         "marginBlock": "4px",
-        "minWidth": "calc(100% + 4px)"
+        "minWidth": "calc(100% + 4px)",
+        "marginInlineStart": "-2px"
       }
     },
     "text-input": {
@@ -876,7 +878,7 @@ export const cmsTheme = {
         "--color-icon-primary": "#76000c"
       },
       "color:blue": {
-        "backgroundColor": "#dbe7ff",
+        "backgroundColor": "var(--color-info-pill)",
         "color": "#00316f",
         "--color-text-primary": "#00316f",
         "--color-text-secondary": "#00316f",
@@ -936,7 +938,13 @@ export const cmsTheme = {
       "base": {
         "backgroundImage": "radial-gradient(circle closest-side, var(--color-accent) 7.15px, transparent 7.75px)",
         "backgroundOrigin": "border-box",
-        "backgroundColor": "transparent"
+        "backgroundColor": "transparent",
+        ":focus-visible": {
+          "outlineOffset": "0px"
+        }
+      },
+      "disabled:disabled": {
+        "backgroundImage": "radial-gradient(circle closest-side, var(--color-border-emphasized) 7.15px, transparent 7.75px)"
       }
     },
     "table-row": {
@@ -1038,6 +1046,14 @@ export const cmsTheme = {
       },
       "checked:indeterminate": {
         "borderColor": "var(--color-accent)"
+      },
+      "disabled:disabled": {
+        "opacity": "1",
+        "borderColor": "#d1d1d1",
+        "backgroundColor": "#f8f8f8"
+      },
+      "disabled:disabled+checked:checked": {
+        "backgroundColor": "#d1d1d1"
       }
     },
     "checkbox-indicator-check": {
@@ -1058,15 +1074,21 @@ export const cmsTheme = {
         "border": "1px solid #767676"
       },
       "checked": {
-        "border": "2px solid var(--color-accent)",
+        "borderColor": "var(--color-accent)",
         "backgroundColor": "var(--color-background-surface)"
+      },
+      "disabled:disabled": {
+        "opacity": "1",
+        "borderColor": "#d1d1d1",
+        "backgroundColor": "#f8f8f8",
+        "--cms-radio-dot": "#d1d1d1"
       }
     },
     "radio-indicator-dot": {
       "base": {
         "width": "10px",
         "height": "10px",
-        "backgroundColor": "var(--color-accent)"
+        "backgroundColor": "var(--cms-radio-dot, var(--color-accent))"
       }
     },
     "dialog": {
@@ -1146,55 +1168,61 @@ export const cmsTheme = {
           "components": {
             "date-input": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
             "date-time-input-date-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
             "date-time-input-time-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1224,6 +1252,12 @@ export const cmsTheme = {
                   "width": "44px",
                   "height": "44px"
                 }
+              }
+            },
+            "slider-control": {
+              "base": {
+                "height": "44px",
+                "marginBlock": "-10px"
               }
             }
           }
@@ -1241,55 +1275,61 @@ export const cmsTheme = {
           "components": {
             "date-input": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
             "date-time-input-date-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
             "date-time-input-time-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
                 },
                 ":where(*) > span > span[aria-hidden]": {
-                  "color": "#757575"
+                  "--color-text-secondary": "#757575"
                 }
               }
             },
@@ -1319,6 +1359,26 @@ export const cmsTheme = {
                   "width": "44px",
                   "height": "44px"
                 }
+              }
+            },
+            "slider-control": {
+              "base": {
+                "height": "44px",
+                "marginBlock": "-10px"
+              }
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse"
+        },
+        "value": {
+          "components": {
+            "switch": {
+              "base": {
+                "padding": "0px"
               }
             }
           }
@@ -1337,6 +1397,7 @@ export const cmsTheme = {
             "--font-size-sm": "13px",
             "--font-size-base": "14px",
             "--font-size-lg": "16px",
+            "--font-size-xl": "20px",
             "--text-body-size": "14px",
             "--text-label-size": "14px",
             "--text-supporting-size": "12.5px",
