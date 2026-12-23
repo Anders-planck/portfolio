@@ -202,3 +202,37 @@ test('a failing source with a long name is not squeezed on a phone', async ({
   const name = await ownerPage.getByText(label).boundingBox()
   expect(name?.width).toBeGreaterThanOrEqual(100)
 })
+
+// The sheet scrolls; a message in it must not shrink under its own words.
+test.describe('the phone sheet with a refusal', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('a refused new source shows each reason whole on a phone', async ({
+    ownerPage,
+  }) => {
+    await open(ownerPage, '/cms/fonti', 'Nuova fonte')
+    await ownerPage.getByRole('combobox', { name: 'Tipo' }).click()
+    await ownerPage
+      .getByRole('option', { name: 'GitHub: commit miei nei repo' })
+      .click()
+    await ownerPage.getByRole('button', { name: 'Crea fonte' }).click()
+    await expect(ownerPage.getByRole('alert').first()).toContainText('Chiave')
+
+    expect(
+      await ownerPage.getByRole('alert').evaluateAll((alerts) =>
+        alerts
+          // Shorter than its words and padding: it was squeezed.
+          .filter((alert) => {
+            const words = alert.querySelector('span')
+            const { paddingTop, paddingBottom } = getComputedStyle(alert)
+            const needed =
+              (words?.getBoundingClientRect().height ?? 0) +
+              parseFloat(paddingTop) +
+              parseFloat(paddingBottom)
+            return alert.clientHeight < Math.floor(needed)
+          })
+          .map((alert) => alert.textContent),
+      ),
+    ).toEqual([])
+  })
+})

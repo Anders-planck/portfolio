@@ -163,7 +163,10 @@ export function NewSourcePanel({
       }
     >
       {errors.map((error) => (
-        <CmsNotice key={error} tone="err" lead={error} />
+        // Its own box: alone, a notice shrinks in the sheet under its words.
+        <VStack key={error}>
+          <CmsNotice tone="err" lead={error} />
+        </VStack>
       ))}
       <TextInput
         label={MESSAGES.label}

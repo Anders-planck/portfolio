@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Token } from '@astryxdesign/core/Token'
 import type { FunctionArgs, FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
@@ -154,7 +155,9 @@ export function ManualCountPanel({
       }
     >
       {errors.map((error) => (
-        <CmsNotice key={error} tone="err" lead={error} />
+        <VStack key={error}>
+          <CmsNotice tone="err" lead={error} />
+        </VStack>
       ))}
       <ExpiryNotice isExpired={row.status.kind === 'expired'} />
       <CountFields
