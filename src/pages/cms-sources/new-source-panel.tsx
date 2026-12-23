@@ -8,9 +8,9 @@ import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
-import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { markRequired } from './mark-required'
+import { RefusalNotices } from './refusal-notices'
 import { SourceFacts } from './source-facts'
 import { SourceKindFields } from './source-kind-fields'
 import { SOURCES_MESSAGES } from './sources-messages'
@@ -162,12 +162,7 @@ export function NewSourcePanel({
         </>
       }
     >
-      {errors.map((error) => (
-        // Its own box: alone, a notice shrinks in the sheet under its words.
-        <VStack key={error}>
-          <CmsNotice tone="err" lead={error} />
-        </VStack>
-      ))}
+      <RefusalNotices reasons={errors} />
       <TextInput
         label={MESSAGES.label}
         value={form.label}

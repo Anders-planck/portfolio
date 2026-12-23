@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { useState } from 'react'
 
@@ -152,10 +153,13 @@ export function GlossaryPanel({
       {opened !== undefined && <FullRule entry={opened} />}
       <GlossaryForm draft={draft} onChange={type} />
       {outcome !== null && (
-        <CmsNotice
-          tone={outcome === 'saved' ? 'ok' : 'err'}
-          lead={GLOSSARY_COPY.outcomes[outcome]}
-        />
+        // Its own box, or the sheet shrinks it under its words.
+        <VStack>
+          <CmsNotice
+            tone={outcome === 'saved' ? 'ok' : 'err'}
+            lead={GLOSSARY_COPY.outcomes[outcome]}
+          />
+        </VStack>
       )}
     </CmsPanel>
   )

@@ -1,5 +1,4 @@
 import { Button } from '@astryxdesign/core/Button'
-import { VStack } from '@astryxdesign/core/Stack'
 import { Token } from '@astryxdesign/core/Token'
 import type { FunctionArgs, FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
@@ -13,6 +12,7 @@ import {
   toEpochMsFromIsoDate,
   toTodayIsoDate,
 } from './count-fields'
+import { RefusalNotices } from './refusal-notices'
 import { SourceFacts } from './source-facts'
 import { SOURCE_BADGE_COLORS } from './source-panel'
 import { SOURCES_MESSAGES } from './sources-messages'
@@ -154,11 +154,7 @@ export function ManualCountPanel({
         </>
       }
     >
-      {errors.map((error) => (
-        <VStack key={error}>
-          <CmsNotice tone="err" lead={error} />
-        </VStack>
-      ))}
+      <RefusalNotices reasons={errors} />
       <ExpiryNotice isExpired={row.status.kind === 'expired'} />
       <CountFields
         count={count}

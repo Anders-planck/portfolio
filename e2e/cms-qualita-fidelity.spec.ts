@@ -128,13 +128,10 @@ async function readDrawn(piece: Locator, root: Locator) {
   const origin = await root.boundingBox()
   const box = await piece.boundingBox()
   expect(box).not.toBeNull()
+  const from = origin ?? { x: 0, y: 0 }
+  const at = box ?? { x: 0, y: 0, width: 0, height: 0 }
   return {
-    box: [
-      (box?.x ?? 0) - (origin?.x ?? 0),
-      (box?.y ?? 0) - (origin?.y ?? 0),
-      box?.width ?? 0,
-      box?.height ?? 0,
-    ].map(Math.round),
+    box: [at.x - from.x, at.y - from.y, at.width, at.height].map(Math.round),
     ...(await piece.evaluate((element) => {
       const text =
         element instanceof HTMLSelectElement
