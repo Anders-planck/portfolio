@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
 
@@ -93,54 +95,48 @@ async function openRow(page: Page, name: string) {
 const toSample = (page: Page, role: string) =>
   page.getByRole('main').getByText(role, { exact: true }).last()
 
-/** How the screen draws each step of the stored scale. */
-function readSamples(page: Page) {
-  const roles = [
-    'Titoli dei capitoli',
-    'Titoli di sezione',
-    'Titoli in pagina',
-    'Titoli delle lastre',
-    'Sottotitoli',
-    'Testo',
-    'Etichette',
-  ]
-  return Promise.all(
-    roles.map((role) =>
-      toSample(page, role).evaluate((element) => {
-        const style = getComputedStyle(element)
-        return {
-          fontSize: style.fontSize,
-          fontWeight: style.fontWeight,
-          // As a ratio, so the board rounds the line box as the screen does.
-          lineHeight: String(
-            Math.round(
-              (Number.parseFloat(style.lineHeight) /
-                Number.parseFloat(style.fontSize)) *
-                1000,
-            ) / 1000,
-          ),
-          letterSpacing: style.letterSpacing,
-        }
-      }),
-    ),
-  )
+/**
+ * The true values the boards' example ones give way to. Sizes: the stored 16px
+ * times 1.25 to the step. The three display titles: the site's theme.
+ */
+const SIZES = [61, 49, 39, 25, 20, 16, 13]
+const EXACT_SIZES = [61.04, 48.832, 39.056, 25.008, 20, 16, 12.8]
+/** A token of the site's theme, read from the CSS it ships. */
+function readSiteTheme(pattern: RegExp): string {
+  const css = readFileSync('src/themes/portfolio/portfolio.css', 'utf8')
+  const value = pattern.exec(css)?.[1]
+  if (value === undefined) {
+    throw new Error(`The site's theme has no ${String(pattern)}`)
+  }
+  return value
 }
 
-/** The boards' sizes are examples: the stored 16px and 1.25 give these. */
-const SIZES = [61, 49, 39, 25, 20, 16, 13]
+const DISPLAY_STYLES = [1, 2, 3].map((level) => ({
+  fontWeight: readSiteTheme(
+    new RegExp(`--text-display-${String(level)}-weight: ([\\d.]+);`),
+  ),
+  lineHeight: readSiteTheme(
+    new RegExp(`--text-display-${String(level)}-leading: ([\\d.]+);`),
+  ),
+  letterSpacing: readSiteTheme(
+    new RegExp(
+      `\\.astryx-heading\\[data-type="display-${String(level)}"\\] \\{[^}]*letter-spacing: ([^;]+);`,
+    ),
+  ),
+}))
 
 /** The true sizes, as numbers and as the sample each is drawn in. */
-async function writeScale(
-  mockup: Page,
-  samples: Awaited<ReturnType<typeof readSamples>>,
-) {
+async function writeScale(mockup: Page) {
   await mockup.evaluate(
-    ({ drawn, sizes }) => {
+    ({ sizes, exact, display }) => {
       const lines = document.querySelectorAll<HTMLElement>(
         '.grey .spl > span:first-child',
       )
       for (const [index, line] of lines.entries()) {
-        Object.assign(line.style, drawn[index])
+        Object.assign(line.style, {
+          fontSize: `${String(exact[index])}px`,
+          ...display[index],
+        })
         const size = line.nextElementSibling
         if (size) {
           size.textContent = String(sizes[index])
@@ -151,9 +147,54 @@ async function writeScale(
         size.textContent = `${String(sizes[index])} px`
       }
     },
-    { drawn: samples, sizes: SIZES },
+    { sizes: SIZES, exact: EXACT_SIZES, display: DISPLAY_STYLES },
   )
 }
+
+/**
+ * The boards are compared with their own face, not a fallback: the weights the
+ * true values ask for are loaded before the picture.
+ */
+async function expectFigtree(mockup: Page) {
+  const loaded = await mockup.evaluate(async () => {
+    const fonts = [600, 800].map((weight) => `${String(weight)} 16px Figtree`)
+    const faces = await Promise.all(
+      fonts.map((font) => document.fonts.load(font)),
+    )
+    return fonts.every(
+      (font, index) =>
+        document.fonts.check(font) && (faces[index]?.length ?? 0) > 0,
+    )
+  })
+  expect(loaded).toBe(true)
+}
+
+test('the three display titles follow the site’s theme', async ({
+  ownerPage,
+}) => {
+  await openBoard(ownerPage, 'Tema')
+
+  for (const [index, role] of [
+    'Titoli dei capitoli',
+    'Titoli di sezione',
+    'Titoli in pagina',
+  ].entries()) {
+    const size = EXACT_SIZES[index] ?? 0
+    const { fontWeight, lineHeight, letterSpacing } =
+      DISPLAY_STYLES[index] ?? {}
+    const sample = toSample(ownerPage, role)
+    await expect(sample).toHaveCSS('font-weight', fontWeight ?? '')
+    const drawn = await sample.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return [style.lineHeight, style.letterSpacing].map(Number.parseFloat)
+    })
+    expect(drawn[0]).toBeCloseTo(size * Number(lineHeight), 1)
+    expect(drawn[1]).toBeCloseTo(
+      size * Number.parseFloat(letterSpacing ?? ''),
+      1,
+    )
+  }
+})
 
 for (const [board, label, state, row] of [
   ['Tema', 'Tema', 3, 'Ordini da QR'],
@@ -174,7 +215,6 @@ for (const [board, label, state, row] of [
     const isSheet = board.startsWith('TTema') && row !== undefined
     const shares = SHARES[row?.split(' ')[0] ?? ''] ?? []
     const live = await readLiveSliders(ownerPage)
-    const samples = await readSamples(ownerPage)
     let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
 
     const prepare = async (mockup: Page) => {
@@ -184,7 +224,8 @@ for (const [board, label, state, row] of [
       if (!board.startsWith('TTema')) {
         await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
       }
-      await writeScale(mockup, samples)
+      await writeScale(mockup)
+      await expectFigtree(mockup)
       await writeRadii(mockup)
       const ranges = 'aside input[type=range]'
       await writeSliderShares(mockup, shares, ranges)

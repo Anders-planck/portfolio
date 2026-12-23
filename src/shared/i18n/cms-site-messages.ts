@@ -37,12 +37,8 @@ export const CMS_THEME_MESSAGES = {
   base: 'Base',
   ratio: 'Rapporto',
   ratioValue: (value: number) => toComma(value),
-  scaleNote:
-    'Il CMS usa la scala di default di Astryx (base 14, rapporto 1,2).',
   font: 'Font',
   fontSubtitle: 'Titoli, testo e codice',
-  fontsHint:
-    'Astryx non carica i font: il sito li carica da Google Fonts, con display=swap.',
   fontLabels: { text: 'Titoli e testo', code: 'Codice' },
   shape: 'Forma e modalità',
   shapeShort: 'Forma',

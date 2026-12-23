@@ -132,7 +132,6 @@ export function FontPanel({ theme: { fonts }, edit }: StylePanelProps) {
       <VStack>
         <Selector
           // Where the faces come from: said where the list is read out.
-          aria-description={COPY.fontsHint}
           label={COPY.fontLabels.code}
           value={fonts.code}
           options={toFamilies(FONT_CHOICES.code, fonts.code).map((family) => ({
