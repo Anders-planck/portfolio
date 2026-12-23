@@ -74,14 +74,11 @@ export function AltFields({
   return (
     <>
       {entry.missingAltLocales.length > 0 && (
-        // In the panel's scrolling column the notice would be squeezed.
-        <VStack className="shrink-0">
-          <CmsNotice tone="err" isTopAligned lead={COPY.missingLead}>
-            {entry.missingAltLocales.includes('it')
-              ? COPY.missingItalian
-              : COPY.missingOthers}
-          </CmsNotice>
-        </VStack>
+        <CmsNotice tone="err" isTopAligned lead={COPY.missingLead}>
+          {entry.missingAltLocales.includes('it')
+            ? COPY.missingItalian
+            : COPY.missingOthers}
+        </CmsNotice>
       )}
       <Text type="supporting" color="secondary">
         {COPY.guidance}

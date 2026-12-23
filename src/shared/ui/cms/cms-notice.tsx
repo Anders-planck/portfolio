@@ -31,7 +31,10 @@ export interface CmsNoticeProps {
   children?: ReactNode
 }
 
-/** A message that stays on the screen: what happened, or what waits. */
+/**
+ * A message that stays on the screen: what happened, or what waits. It never
+ * shrinks: in a panel's scrolling column it would be squeezed to its minimum.
+ */
 export function CmsNotice({
   tone = 'warn',
   icon,
@@ -44,7 +47,7 @@ export function CmsNotice({
     <HStack
       role={tone === 'err' ? 'alert' : 'status'}
       align={isTopAligned ? 'start' : 'center'}
-      className={`min-h-10 gap-2.5 rounded-lg px-3.5 py-2 ${TONES[tone].className}`}
+      className={`min-h-10 shrink-0 gap-2.5 rounded-lg px-3.5 py-2 ${TONES[tone].className}`}
     >
       <CmsIcon name={icon ?? TONES[tone].icon} size="md" />
       <VStack className="min-w-0 flex-1">

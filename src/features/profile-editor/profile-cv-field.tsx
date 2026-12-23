@@ -1,6 +1,5 @@
 import { Link } from '@astryxdesign/core/Link'
 import { Selector } from '@astryxdesign/core/Selector'
-import { VStack } from '@astryxdesign/core/Stack'
 
 import type { Id } from '../../../convex/_generated/dataModel'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -60,7 +59,7 @@ export function ProfileCvField({
                 label: fileName,
               })),
             ]}
-            value={cvChoices.kind === 'ready' ? (cvMediaId ?? NO_CV) : null}
+            {...(cvChoices.kind === 'ready' && { value: cvMediaId ?? NO_CV })}
             isDisabled={cvChoices.kind !== 'ready'}
             {...(cvChoices.kind === 'failed'
               ? { disabledMessage: CV_COPY.loadFailed }
@@ -75,20 +74,17 @@ export function ProfileCvField({
         )}
       </FieldHint>
       {hasNoPdf && (
-        // Its own box: a notice in the panel's column would be squeezed.
-        <VStack>
-          <CmsNotice lead={PROFILE_COPY.noPdfLead} isTopAligned>
-            <Link
-              href="/cms/media"
-              color="inherit"
-              weight="semibold"
-              hasUnderline
-            >
-              {PROFILE_COPY.noPdfLink}
-            </Link>
-            {PROFILE_COPY.noPdfRest}
-          </CmsNotice>
-        </VStack>
+        <CmsNotice lead={PROFILE_COPY.noPdfLead} isTopAligned>
+          <Link
+            href="/cms/media"
+            color="inherit"
+            weight="semibold"
+            hasUnderline
+          >
+            {PROFILE_COPY.noPdfLink}
+          </Link>
+          {PROFILE_COPY.noPdfRest}
+        </CmsNotice>
       )}
     </>
   )
