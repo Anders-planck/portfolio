@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { readFieldInError, useFieldInError } from './entry-errors'
 
@@ -104,12 +104,18 @@ export function useDraftAutosave<Edit>({
   )
 
   const fieldInError = useFieldInError()
-
-  return {
-    saveState:
+  // The same object until something changes: an effect that reports it to the
+  // screen would otherwise redraw the screen without end.
+  const shownState = useMemo<SaveState>(
+    () =>
       fieldInError === null
         ? saveState
-        : ({ kind: 'blocked', field: fieldInError } satisfies SaveState),
+        : { kind: 'blocked', field: fieldInError },
+    [fieldInError, saveState],
+  )
+
+  return {
+    saveState: shownState,
     queueEdit,
     retry: () => {
       void saveNow()
