@@ -20,6 +20,7 @@ export interface AiAssistProps {
   /** Which text the assistant is on, where the screen does not say it. */
   subject?: string
   modeLabels?: Partial<Record<AiMode, string>>
+  /** Nothing is drawn until something has been asked. */
   isQuiet?: boolean
 }
 
@@ -64,6 +65,7 @@ export function AiAssist({
   modes,
   currentText,
   onApply,
+  isQuiet = false,
   ...panel
 }: AiAssistProps) {
   const status = useQuery(STATUS_QUERY_OPTIONS)
@@ -71,6 +73,9 @@ export function AiAssist({
     convexQueryOptions(api.ai.listSuggestions, { target }),
   )
   const commands = useAiCommands(target)
+  if (isQuiet && suggestions.data?.[0] === undefined) {
+    return null
+  }
   return (
     <AiAssistPanel
       {...panel}

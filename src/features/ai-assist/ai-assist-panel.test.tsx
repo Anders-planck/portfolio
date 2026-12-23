@@ -372,14 +372,3 @@ describe('after the decision', () => {
     )
   })
 })
-
-test('a quiet assistant draws nothing until something was asked', () => {
-  renderPanel({ isQuiet: true })
-
-  expect(screen.queryByText('Assistente AI')).toBeNull()
-  cleanup()
-
-  renderPanel({ isQuiet: true, suggestion: toSuggestion() })
-
-  expect(screen.getByText('Assistente AI')).toBeDefined()
-})

@@ -54,6 +54,17 @@ export interface TranslationFieldRowProps {
   onMarkReviewed: (field: string) => Promise<TranslationReviewOutcome>
 }
 
+/** A reviewed text asks the assistant nothing until the owner is in it. */
+function useQuietUntilEntered(isReviewed: boolean) {
+  const [wasEntered, setWasEntered] = useState(false)
+  return {
+    isQuiet: isReviewed && !wasEntered,
+    enter: () => {
+      setWasEntered(true)
+    },
+  }
+}
+
 function FieldActions({
   label,
   canReview,
@@ -100,9 +111,9 @@ export function TranslationFieldRow({
 }: TranslationFieldRowProps) {
   const { draft, isHeld, type, send, unsent } = useFieldDraft(row.text)
   const [saveState, setSaveState] = useState<FieldSaveState>({ kind: 'idle' })
-  const [wasEntered, setWasEntered] = useState(false)
   const takeRefusal = useBackendRefusal()
   const label = toFieldLabel(row.field)
+  const assistant = useQuietUntilEntered(row.state === 'reviewed')
 
   /** Saves the text if it changed; false when it could not be saved. */
   const save = async (text: string) => {
@@ -143,9 +154,7 @@ export function TranslationFieldRow({
       as="section"
       aria-label={label}
       className="border-border gap-2 border-b pb-4"
-      onFocus={() => {
-        setWasEntered(true)
-      }}
+      onFocus={assistant.enter}
     >
       <HStack justify="between" align="center" gap={2}>
         <Text type="label" size="sm" weight="semibold">
@@ -181,7 +190,7 @@ export function TranslationFieldRow({
       {renderAssistant?.({
         field: row.field,
         currentText: draft,
-        isQuiet: row.state === 'reviewed' && !wasEntered,
+        isQuiet: assistant.isQuiet,
         onApply: (text) => {
           type(text)
           void save(text)

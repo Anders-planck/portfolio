@@ -1,5 +1,5 @@
 import { Center } from '@astryxdesign/core/Center'
-import { HStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
@@ -63,42 +63,51 @@ export function ProjectsList({
 }) {
   const isPhone = useIsPhoneCms()
   return (
-    <CmsList label={LIST_COPY.title}>
-      {rows.map((row) => (
-        <CmsRow
-          key={row.key}
-          lead={
-            <Center
-              className={`size-10 rounded-md border border-black/10 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
-            >
-              <Text type="body" size="xsm" weight="semibold" color="inherit">
-                {toOrderMark(allRows, row.key)}
+    // Beside a panel the list is narrow: the languages go, as on the phone, and
+    // a long line of real data wraps instead of being cut.
+    <VStack className="@container @max-3xl:[&_li_*]:line-clamp-none @max-3xl:[&_li_*]:break-normal @max-3xl:[&_li_*]:whitespace-normal">
+      <CmsList label={LIST_COPY.title}>
+        {rows.map((row) => (
+          <CmsRow
+            key={row.key}
+            lead={
+              <Center
+                className={`size-10 rounded-md border border-black/10 ${PROJECT_COLOR_CLASSES[row.colorToken]}`}
+              >
+                <Text type="body" size="xsm" weight="semibold" color="inherit">
+                  {toOrderMark(allRows, row.key)}
+                </Text>
+              </Center>
+            }
+            title={toRowTitle(row)}
+            description={[
+              CMS_PROJECT_MESSAGES.kinds[row.kind],
+              // Before the number: a long line is cut at its end.
+              toRowChecks(row),
+              toRowProof(row),
+            ]
+              .filter((part) => part !== null)
+              .join(LIST_COPY.localeSeparator)}
+            meta={
+              <Text
+                type="supporting"
+                size="xsm"
+                color="secondary"
+                className="@max-xl:hidden"
+              >
+                {row.locales
+                  .map((locale) => CMS_MESSAGES.locale.names[locale])
+                  .join(LIST_COPY.localeSeparator) || LIST_COPY.noLocales}
               </Text>
-            </Center>
-          }
-          title={toRowTitle(row)}
-          description={[
-            CMS_PROJECT_MESSAGES.kinds[row.kind],
-            // Before the number: a long line is cut at its end.
-            toRowChecks(row),
-            toRowProof(row),
-          ]
-            .filter((part) => part !== null)
-            .join(LIST_COPY.localeSeparator)}
-          meta={
-            <Text type="supporting" size="xsm" color="secondary">
-              {row.locales
-                .map((locale) => CMS_MESSAGES.locale.names[locale])
-                .join(LIST_COPY.localeSeparator) || LIST_COPY.noLocales}
-            </Text>
-          }
-          end={<RowState row={row} isPhone={isPhone} />}
-          isSelected={openKey === row.key}
-          onClick={() => {
-            onOpen(row.key)
-          }}
-        />
-      ))}
-    </CmsList>
+            }
+            end={<RowState row={row} isPhone={isPhone} />}
+            isSelected={openKey === row.key}
+            onClick={() => {
+              onOpen(row.key)
+            }}
+          />
+        ))}
+      </CmsList>
+    </VStack>
   )
 }

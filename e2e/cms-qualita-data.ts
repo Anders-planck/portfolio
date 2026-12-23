@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
-import { openForBoard } from './visual/cms-board'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
+import { openForBoard } from './visual/cms-board'
 
 /** The boards' data of Fonti, Regole and Traduzioni, answered on the wire. */
 

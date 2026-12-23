@@ -59,7 +59,7 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-function renderAssist() {
+function renderAssist(isQuiet = false) {
   render(
     <RefusalBoundary>
       <AiAssist
@@ -67,6 +67,7 @@ function renderAssist() {
         modes={['rewrite']}
         currentText="Testo"
         onApply={vi.fn()}
+        isQuiet={isQuiet}
       />
     </RefusalBoundary>,
   )
@@ -102,4 +103,10 @@ test('a call that fails for another reason is worded by the panel', async () => 
   fireEvent.click(screen.getByRole('button', { name: 'Riscrivi' }))
 
   expect(await screen.findByText(/Non sono riuscito/)).toBeDefined()
+})
+
+test('a quiet assistant draws nothing while nothing has been asked', () => {
+  renderAssist(true)
+
+  expect(screen.queryByText('Assistente AI')).toBeNull()
 })

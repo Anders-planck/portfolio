@@ -454,7 +454,7 @@ test('a release date spoilt after it was typed is not scheduled', async ({
   const field = page.getByLabel(CMS_NOTE_MESSAGES.editor.dateAndTime)
 
   // Month, day, year and time, as the keyboard fills the browser's field.
-  await field.click({ position: { x: 16, y: 16 } })
+  await field.focus()
   await page.keyboard.type('12122099')
   await page.keyboard.press('Tab')
   await page.keyboard.type('1000a')
