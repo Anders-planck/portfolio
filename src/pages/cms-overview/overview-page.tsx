@@ -1,6 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Heading } from '@astryxdesign/core/Heading'
+import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
@@ -33,6 +34,9 @@ const COPY = CMS_AUDIT_MESSAGES.overview
  */
 export function OverviewPage({ overview }: { overview: Overview }) {
   const isPhone = useIsPhoneCms()
+  // Under 375px «Rivedi e pubblica» is cut beside «Vedi il sito», measured.
+  const isOneActionPerRow = useMediaQuery('(max-width: 374px)')
+  const actionWidth = isOneActionPerRow ? 'basis-full!' : ''
   return (
     <>
       <CmsPageHeader
@@ -44,12 +48,14 @@ export function OverviewPage({ overview }: { overview: Overview }) {
               label={COPY.viewSite}
               icon={<CmsIcon name="external" />}
               href="/"
+              className={actionWidth}
             />
             <Button
               variant="primary"
               label={COPY.reviewAndPublish}
               icon={<CmsIcon name="publish" />}
               href={`${CMS_PATHNAME}/pubblica`}
+              className={actionWidth}
             />
           </>
         }

@@ -200,3 +200,42 @@ test('a draft edit stays off Home until it is published', async ({
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
 })
+
+test.describe('Panoramica on a narrow phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('no header action is cut at any width from 320 to 400', async ({
+    ownerPage,
+  }) => {
+    await ownerPage.setViewportSize({ width: 320, height: 700 })
+    await ownerPage.goto('/cms')
+    const actions = ownerPage
+      .getByRole('main')
+      .locator('header')
+      .getByRole('link')
+    await expect(actions).toHaveCount(2)
+    for (let width = 320; width <= 400; width += 1) {
+      await ownerPage.setViewportSize({ width, height: 700 })
+      // Polled: the screen redraws a frame or two after the resize.
+      await expect
+        .poll(
+          () =>
+            actions.evaluateAll((links) => ({
+              rows: new Set(
+                links.map((link) => link.getBoundingClientRect().top),
+              ).size,
+              isCut: links.some((link) =>
+                [link, ...link.querySelectorAll('*')].some(
+                  (element) =>
+                    element.scrollWidth > element.clientWidth &&
+                    getComputedStyle(element).overflowX !== 'visible',
+                ),
+              ),
+            })),
+          { message: `at ${String(width)}px` },
+        )
+        // One per row under 375px, side by side from there on.
+        .toEqual({ rows: width < 375 ? 2 : 1, isCut: false })
+    }
+  })
+})

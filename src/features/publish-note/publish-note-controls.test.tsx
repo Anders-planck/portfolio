@@ -182,7 +182,10 @@ test.each([
     target: { value: '2099-01-01T10:00' },
   })
 
-  fireEvent.click(screen.getByRole('button', { name: pressed }))
+  // A double click, then the other button.
+  fireEvent.click(screen.getByRole('button', { name: pressed }), { detail: 1 })
+  fireEvent.click(screen.getByRole('button', { name: pressed }), { detail: 2 })
+  fireEvent.click(screen.getByRole('button', { name: other }))
 
   await waitFor(() => {
     const button = screen.getByRole('button', { name: other })

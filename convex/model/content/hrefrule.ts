@@ -6,11 +6,12 @@ import type { Snapshot } from './snapshot'
  * Addresses a visitor can follow must be safe (pure): a web or mail address,
  * an anchor, or a site path (never `javascript:`, `data:` or `//host`). It
  * covers the calls to action of a page's chapters, the Profile's links and a
- * project's repository, npm and live addresses.
+ * project's repository, npm and live addresses, and the Profile's email,
+ * which may be left empty.
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
  */
 export function hrefRule(snapshot: Snapshot) {
-  return toAddressesFromSnapshot(snapshot)
+  const unsafe = toAddressesFromSnapshot(snapshot)
     .filter(({ href }) => !isSafeHref(href))
     .map(({ field, locale }) => ({
       rule: 'unsafe-address' as const,
@@ -19,6 +20,29 @@ export function hrefRule(snapshot: Snapshot) {
       locale,
       message: 'This address cannot be followed: use https, mailto or a /path',
     }))
+  return [...unsafe, ...emailFindings(snapshot)]
+}
+
+/** One `@`, no spaces, a dot in the domain; the CMS field refuses the same. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function emailFindings(snapshot: Snapshot) {
+  if (
+    snapshot.collection !== 'profile' ||
+    snapshot.fields.email === '' ||
+    EMAIL.test(snapshot.fields.email)
+  ) {
+    return []
+  }
+  return [
+    {
+      rule: 'invalid-email' as const,
+      severity: 'block' as const,
+      field: 'email',
+      locale: null,
+      message: 'The email is not an address',
+    },
+  ]
 }
 
 interface WrittenAddress {

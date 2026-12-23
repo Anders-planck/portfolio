@@ -118,3 +118,28 @@ test('after a delete the focus goes to the next row, not to the page', async () 
     expect(document.activeElement).toBe(next)
   })
 })
+
+test('a published project is asked for once, double click too, and told why it stays', async () => {
+  let answer: (outcome: unknown) => void = () => undefined
+  mutation.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve
+    }),
+  )
+  renderList(
+    PROJECT_ROWS.map((row) => ({ ...row, publication: 'published' as const })),
+  )
+  fireEvent.click(await screen.findByRole('button', { name: /SDK e-receipts/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^Elimina / }))
+
+  const confirm = () =>
+    screen.getByRole('button', { name: /Elimina il progetto/ })
+  fireEvent.click(confirm(), { detail: 1 })
+  fireEvent.click(confirm(), { detail: 2 })
+  answer({ kind: 'live' })
+
+  expect(
+    await screen.findByText(/già pubblicato: non si elimina/),
+  ).toBeDefined()
+  expect(mutation).toHaveBeenCalledOnce()
+})

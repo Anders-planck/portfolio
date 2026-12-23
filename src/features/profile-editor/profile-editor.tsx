@@ -8,6 +8,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import type { ProfileContent } from '../../entities/profile/profile-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { EmailInput } from './email-input'
 import { type CvChoices, ProfileCvField } from './profile-cv-field'
 import { ProfileLinksEditor } from './profile-links-editor'
 import { ProfilePercorsoSection } from './profile-percorso-section'
@@ -157,10 +158,8 @@ function ContactFields({
           editFields({ name })
         }}
       />
-      <TextInput
-        type="email"
-        label={PROFILE_COPY.fields.email}
-        value={fields.email}
+      <EmailInput
+        email={fields.email}
         onChange={(email) => {
           editFields({ email })
         }}

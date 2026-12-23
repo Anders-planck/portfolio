@@ -55,6 +55,8 @@ export const CMS_FINDING_MESSAGES = {
   'seo-length': 'Il testo SEO è più lungo di quanto Google mostra: accorcialo.',
   'site-menu':
     'Il menu deve avere Lavori, Note e Percorso, ciascuno una volta sola.',
+  'invalid-email':
+    'Non è un indirizzo email: scrivi nome@dominio.it, oppure lascia il campo vuoto.',
   'unsafe-address':
     'Un indirizzo non si può aprire: usa https://, mailto: o un /percorso del sito.',
   'appearance-range':
