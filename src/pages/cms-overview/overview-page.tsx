@@ -149,7 +149,13 @@ function LiveProblems({
         <CmsEmpty title={COPY.live.clean} />
       ) : (
         <>
-          <Text type="body" size="sm" color="secondary" as="p">
+          <Text
+            type="body"
+            size="sm"
+            color="secondary"
+            as="p"
+            className="max-w-(--cms-prose-width)"
+          >
             {CMS_PUBLISHING_MESSAGES.publish.liveViolations.description}
           </Text>
           <CmsList>

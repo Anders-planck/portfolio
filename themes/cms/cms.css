@@ -307,6 +307,7 @@
     --cms-changed-color: #ffce2f;
     --cms-panel-ease: cubic-bezier(.2,.8,.2,1);
     --cms-dialog-width: 28.75rem;
+    --cms-prose-width: 64ch;
     --cms-editor-columns: minmax(0, 1fr) minmax(0, 1.02fr);
     --cms-figure-narrow-size: 1.75rem;
     --cms-states-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -702,8 +703,8 @@
     min-height: 40px;
     border: 1px solid var(--color-border-emphasized);
     line-height: normal;
-    padding-inline-start: 12px;
-    padding-inline-end: 12px;
+    padding-inline-start: 0px;
+    padding-inline-end: 0px;
     border-radius: var(--radius-element);
     background-color: var(--color-background-surface);
   }
@@ -887,7 +888,7 @@
   .astryx-text-area-control {
     padding-block: 8px;
     line-height: 1.5;
-    padding-inline: 0px;
+    padding-inline: 12px;
   }
 
   .astryx-switch-field {

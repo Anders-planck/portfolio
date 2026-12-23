@@ -134,8 +134,12 @@ export const LOOK_COMPONENTS = {
   'number-input': FIELD,
   'date-input': FIELD,
   'time-input': FIELD,
-  'text-area': FIELD,
-  'text-area-control': {base: {lineHeight: '1.5', paddingBlock: '8px'}},
+  'text-area': {
+    base: {...FIELD.base, paddingInlineStart: '0px', paddingInlineEnd: '0px'},
+  },
+  'text-area-control': {
+    base: {lineHeight: '1.5', paddingBlock: '8px', paddingInline: '12px'},
+  },
   field: {base: {gap: '6px'}},
   'field-label': {base: {fontSize: '13px', fontWeight: '600'}},
   token: {

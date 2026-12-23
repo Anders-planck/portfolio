@@ -36,7 +36,7 @@ export function CmsPageHeader({
             size="sm"
             color="secondary"
             as={typeof description === 'string' ? 'p' : 'div'}
-            className="mt-1 max-w-prose"
+            className="mt-1 max-w-(--cms-prose-width)"
           >
             {description}
           </Text>

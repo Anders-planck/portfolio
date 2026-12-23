@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 
+import { CMS_PUBLISHING_MESSAGES } from '../src/shared/i18n/cms-publishing-messages'
 import { test } from './cms-test'
 import {
   expectToOverlayCmsBoard,
@@ -91,8 +92,21 @@ const BOARD_DATA = {
   },
 }
 
-const writePanoramica = (mockup: Page) =>
-  writeBoardTexts(mockup, [
+/** What the boards leave out and the screen keeps: what a live problem means. */
+const addLiveExplanation = (mockup: Page) =>
+  mockup
+    .getByRole('heading', { name: 'Online, ma non rispetta più le regole' })
+    .evaluate((heading, text) => {
+      const note = document.createElement('p')
+      note.className = 'sub'
+      note.style.margin = '0'
+      note.textContent = text
+      heading.after(note)
+    }, CMS_PUBLISHING_MESSAGES.publish.liveViolations.description)
+
+const writePanoramica = async (mockup: Page) => {
+  await addLiveExplanation(mockup)
+  await writeBoardTexts(mockup, [
     ['Progetto · sottotitolo', 'Progetto'],
     ['Nota · inglese', 'Nota'],
     ['Tappa · nota', 'Tappa'],
@@ -110,6 +124,7 @@ const writePanoramica = (mockup: Page) =>
     ['Questo mese', 'Questo mese · 3 richieste'],
     ['0,42 € su 5,00 €', '0,42\u00a0USD su 5,00\u00a0USD'],
   ])
+}
 
 async function openPanoramica(page: Page, board: string) {
   await stubConvexQueries(page, BOARD_DATA)

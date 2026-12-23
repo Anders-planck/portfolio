@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { type Browser, expect, type Page, test } from '@playwright/test'
+import {
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test'
 
 import { waitForEntrances } from '../stillness.fixture'
 import { FREEZE_MOTION_CSS, openMockupFrame } from './mockup-page'
@@ -130,5 +136,96 @@ export async function expectToOverlayCmsBoard({
     mockupShot,
     shootMockup,
     masks,
+  })
+}
+
+/**
+ * Where a piece starts depends on what is above it on each page, and a half
+ * pixel changes how its text is drawn: both are pinned to the same corner.
+ */
+const pinToCorner = (piece: Locator) =>
+  piece.evaluate((element: HTMLElement) => {
+    const box = element.getBoundingClientRect()
+    const width = box.width
+    // A whole height, so no row of what is behind shows under the piece.
+    const height = Math.ceil(box.height)
+    Object.assign(element.style, {
+      position: 'fixed',
+      inset: '0 auto auto 0',
+      zIndex: '2147483647',
+      margin: '0',
+      boxSizing: 'border-box',
+      width: `${String(width)}px`,
+      height: `${String(height)}px`,
+      backgroundColor: '#fff',
+      // Blanks what would show through its rounded corners.
+      boxShadow: '0 0 0 100vmax #fff',
+    })
+  })
+
+/**
+ * One piece of a screen against the same piece of a board: a list, a panel's
+ * head, a dialog. For parts whose screen is not built yet, so the rest of the
+ * page is not comparable.
+ */
+export async function expectPartToOverlay({
+  page,
+  browser,
+  board,
+  label,
+  state,
+  live,
+  drawn,
+  style,
+  hovered,
+  isPinned = true,
+}: {
+  page: Page
+  browser: Browser
+  board: string
+  label: string
+  /** A row of the live piece the pointer rests on, once the piece is pinned. */
+  hovered?: Locator
+  /** A dialog is already at the same place on both pages. */
+  isPinned?: boolean
+  state?: Record<string, unknown>
+  live: Locator
+  drawn: (mockup: Page) => Locator
+  /** Hides what is behind the piece (a dialog's rounded corners show it). */
+  style?: { live: string; drawn: string }
+}): Promise<void> {
+  await waitForEntrances(page)
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => document.fonts.ready)
+  if (isPinned) {
+    await pinToCorner(live)
+  }
+  await hovered?.hover()
+  const liveShot = await live.screenshot(style && { style: style.live })
+  const { baseURL } = test.info().project.use
+  const context = await browser.newContext({
+    ...(isPhoneBoard(board) ? { ...PHONE, ...PHONE.contextOptions } : {}),
+    viewport: toBoardViewport(board),
+    ...(baseURL !== undefined && { baseURL }),
+  })
+  const shootMockup = async () => {
+    const mockup = await context.newPage()
+    await openMockupFrame(mockup, `cms/${board}`, 0, {
+      ...(state && { state }),
+    })
+    const piece = drawn(mockup)
+    if (isPinned) {
+      await pinToCorner(piece)
+    }
+    return piece.screenshot(style && { style: style.drawn })
+  }
+  const mockupShot = await shootMockup()
+  await expectFramesToOverlay({
+    context,
+    label,
+    liveShot,
+    mockupShot,
+    shootMockup,
+    masks: [],
   })
 }

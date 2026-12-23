@@ -87,7 +87,7 @@ export function CmsRow({
       isSelected={isSelected}
       {...(href === undefined ? {} : { href })}
       {...(onClick === undefined ? {} : { onClick })}
-      className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25 first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)`}
+      className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone && showsChevron ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25 first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)`}
       startContent={lead}
       label={
         <Text type="body" weight="semibold" maxLines={lines}>

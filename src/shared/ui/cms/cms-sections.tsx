@@ -118,7 +118,7 @@ function SectionTitle({ title, hasDraftChange }: CmsSection) {
         <StatusDot
           variant="warning"
           label={CMS_UI_MESSAGES.changed}
-          className="bg-(--cms-changed-color)"
+          className="-translate-y-px bg-(--cms-changed-color)"
         />
       )}
     </HStack>
@@ -138,7 +138,8 @@ function SectionSteps({
     <>
       {previous !== undefined && (
         <Button
-          size="lg"
+          // Not `lg`: its leading icon sits in a 20px box, the board's is 16.
+          className="h-11"
           icon={<CmsIcon name="previous" />}
           label={previous.title}
           onClick={() => {

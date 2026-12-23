@@ -229,6 +229,7 @@ export const cmsTheme = {
     "--cms-changed-color": "#ffce2f",
     "--cms-panel-ease": "cubic-bezier(.2,.8,.2,1)",
     "--cms-dialog-width": "28.75rem",
+    "--cms-prose-width": "64ch",
     "--cms-editor-columns": "minmax(0, 1fr) minmax(0, 1.02fr)",
     "--cms-figure-narrow-size": "1.75rem",
     "--cms-states-columns": "repeat(auto-fit, minmax(340px, 1fr))",
@@ -582,8 +583,8 @@ export const cmsTheme = {
         "minHeight": "40px",
         "border": "1px solid var(--color-border-emphasized)",
         "lineHeight": "normal",
-        "paddingInlineStart": "12px",
-        "paddingInlineEnd": "12px",
+        "paddingInlineStart": "0px",
+        "paddingInlineEnd": "0px",
         "borderRadius": "var(--radius-element)",
         "backgroundColor": "var(--color-background-surface)"
       }
@@ -783,7 +784,7 @@ export const cmsTheme = {
       "base": {
         "paddingBlock": "8px",
         "lineHeight": "1.5",
-        "paddingInline": "0px"
+        "paddingInline": "12px"
       }
     },
     "switch-field": {

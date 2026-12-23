@@ -54,8 +54,16 @@ export function CmsNotice({
               {lead}
             </Text>
           )}
-          {lead !== undefined && children !== undefined && ' '}
-          {children}
+          {/* A string keeps its space in the same text run: split apart,
+              the words are not set where the boards set them. */}
+          {lead !== undefined && typeof children === 'string' ? (
+            ` ${children}`
+          ) : (
+            <>
+              {lead !== undefined && children !== undefined && ' '}
+              {children}
+            </>
+          )}
         </Text>
       </VStack>
       {action}

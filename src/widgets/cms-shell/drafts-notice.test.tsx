@@ -13,6 +13,8 @@ test('the notice counts the drafts and leads to Pubblica', () => {
     '4 modifiche in bozza.',
   )
   expect(
-    screen.getByRole('link', { name: 'Rivedi e pubblica' }).getAttribute('href'),
+    screen
+      .getByRole('link', { name: 'Rivedi e pubblica' })
+      .getAttribute('href'),
   ).toBe('/cms/pubblica')
 })
