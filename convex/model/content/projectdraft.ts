@@ -92,10 +92,11 @@ export async function listProjectChoices(ctx: QueryCtx) {
   const projects = await ctx.db.query('projects').take(MAX_PROJECTS)
   return [...projects]
     .sort((first, second) => first.order - second.order)
-    .map(({ key, colorToken, content }) => ({
+    .map(({ key, colorToken, content, startedOn }) => ({
       key,
       title: content.find((record) => record.locale === 'it')?.title ?? '',
       colorToken,
+      ...(startedOn && { year: startedOn.year }),
     }))
 }
 
