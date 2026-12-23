@@ -88,7 +88,12 @@ test('Scena, with the panel closed', async ({ ownerPage, browser }) => {
 test('TScena', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'TScena')
 
-  await expectToOverlayCmsBoard({ page: ownerPage, browser, board: 'TScena' })
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'TScena',
+    prepare: writeChapterName,
+  })
 })
 
 for (const [board, row] of [
