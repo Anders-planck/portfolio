@@ -1357,6 +1357,20 @@ export const cmsTheme = {
       },
       {
         "when": {
+          "pointer": "coarse"
+        },
+        "value": {
+          "components": {
+            "switch": {
+              "base": {
+                "padding": "0px"
+              }
+            }
+          }
+        }
+      },
+      {
+        "when": {
           "pointer": "coarse",
           "width": {
             "below": "lg"

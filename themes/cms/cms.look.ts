@@ -377,6 +377,13 @@ const TOUCH = {
 };
 
 /**
+ * Under a finger Astryx places the switch's thumb by insets, which count from
+ * inside the border: with the padding a mouse needs, a thumb that is on would
+ * touch the end of the track.
+ */
+const FINGER = {components: {switch: {base: {padding: '0px'}}}};
+
+/**
  * Astryx restores its own scale on phones (width under lg, coarse pointer):
  * the boards keep theirs, so their type is said again for them. Fields still
  * show 16px on iPhone, by Core's own `@supports (-webkit-touch-callout: none)`
@@ -396,6 +403,7 @@ export const LOOK_ADAPTATIONS = {
   rules: [
     {when: {width: {below: 'md' as const}}, value: TOUCH},
     {when: {pointer: 'coarse' as const}, value: TOUCH},
+    {when: {pointer: 'coarse' as const}, value: FINGER},
     {
       when: {pointer: 'coarse' as const, width: {below: 'lg' as const}},
       value: PHONE_TYPE,

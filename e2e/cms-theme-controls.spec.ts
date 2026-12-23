@@ -6,7 +6,8 @@ import { openForBoard } from './visual/cms-board'
 
 /**
  * Values the CMS theme takes from the boards where Astryx has its own: the
- * text on a categorical ground and the native range.
+ * text on a categorical ground, the native range, the switch and the large
+ * size under a finger.
  */
 
 /** A probe inside the theme, styled with its tokens. */
@@ -59,6 +60,27 @@ test('the text on a categorical ground is the boards’ and readable', async ({
     expect(toContrast(color, backgroundColor)).toBeGreaterThanOrEqual(4.5)
   }
 })
+
+for (const board of ['Stati', 'TStati']) {
+  test(`a switch that is on keeps inside its track on ${board}`, async ({
+    ownerPage: page,
+  }) => {
+    await openForBoard(page, board, '/cms/parti')
+    // The first switch of the parts page is the one that is on.
+    const track = page.locator('.astryx-switch').first()
+    await expect(track).toBeVisible()
+    // Both boxes of one frame: the page above may still be settling.
+    const [outer, thumb] = await track.evaluate((node) => [
+      node.getBoundingClientRect().toJSON() as DOMRect,
+      (node.querySelector('.astryx-switch-thumb') ?? node)
+        .getBoundingClientRect()
+        .toJSON() as DOMRect,
+    ])
+
+    expect(outer.x + outer.width - (thumb.x + thumb.width)).toBeCloseTo(3, 0)
+    expect(thumb.y - outer.y).toBeCloseTo(3, 0)
+  })
+}
 
 async function toBox(element: Locator) {
   const box = await element.boundingBox()

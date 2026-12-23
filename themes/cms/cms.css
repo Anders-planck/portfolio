@@ -1570,6 +1570,14 @@
   }
 }
 
+@media (pointer: coarse) {
+  @scope ([data-astryx-theme="cms"]) to ([data-astryx-theme]) {
+    .astryx-switch {
+    padding: 0px;
+  }
+  }
+}
+
 @media (width < 1024px) and (pointer: coarse) {
   @scope ([data-astryx-theme="cms"]) to ([data-astryx-theme]) {
     :scope {
