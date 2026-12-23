@@ -14,6 +14,7 @@ import {
   toRule,
 } from './cms-qualita-data'
 import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
 import {
   expectPartToOverlay,
   expectToOverlayCmsBoard,
@@ -34,6 +35,17 @@ import { stubConvexQueries } from './visual/convex-stub'
  * Regole is drawn with the board's kinds and order; the real catalog has other
  * always-on checks, and the screen shows whatever it is given.
  */
+
+/*
+ * The same screen has to give the same picture at every run. No partial raster
+ * and no GPU compositing: a moved panel or sheet keeps some lines of text a
+ * pixel off.
+ */
+test.use({
+  launchOptions: {
+    args: ['--disable-partial-raster', '--disable-gpu-compositing'],
+  },
+})
 
 /** Hidden from the screen's picture only; the board draws no icon. */
 const DATE_ICON_CSS = '.astryx-date-input svg { display: none }'
@@ -69,13 +81,29 @@ const isPhone = (board: string) => /^T(?!raduzioni)/.test(board)
 const toPanel = (page: Page, board: string, name: string) =>
   page.getByRole(isPhone(board) ? 'dialog' : 'complementary', { name })
 
-/** The pointer and the focus ring would light a button. */
+/**
+ * The pointer and the focus ring would light a button, and typing scrolls:
+ * the window by a different amount each run (the sticky menu and panel move
+ * with it), a sheet's body too.
+ */
 async function settle(page: Page) {
   await page.mouse.move(0, 0)
+  await waitForEntrances(page)
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
+    for (const element of document.querySelectorAll('*')) {
+      element.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    // Taking a whole page, Chromium now and then resizes the window to 1x1:
+    // the panel turns into the phone sheet and back, and the page scrolls.
+    window.addEventListener('scroll', () => {
+      if (window.scrollY !== 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      }
+    })
   })
 }
 
@@ -113,6 +141,11 @@ async function expectPanelToOverlay(options: {
     })
     return
   }
+  // A scrolling body is a layer of its own, and its text keeps the rounding it
+  // was first drawn with: the sheet fits, so it is drawn without one.
+  await page.addStyleTag({
+    content: 'dialog * { overflow: visible !important }',
+  })
   await expectPartToOverlay({
     page,
     browser,
