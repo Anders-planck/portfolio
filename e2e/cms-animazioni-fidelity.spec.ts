@@ -43,6 +43,17 @@ const PANEL_SHARES = {
 }
 
 /**
+ * Our sheet's body scrolls by the 12px its 44px fields add; the board's sheet
+ * grows instead. Chromium then paints our drawings in a scrolled layer, and
+ * the 92px circle's edge antialiases apart: the board's body scrolls too.
+ */
+const PHONE_CAPPED_SHEET_CSS = `
+  aside.dr { height: calc(100vh - 56px) !important }
+  aside.dr .db { min-height: 0; overflow: auto }
+  aside.dr .db > * { flex-shrink: 0 }
+  aside.dr .df { position: static }`
+
+/**
  * The one slider allowed 1px between the paints, by its place among the frame's:
  * Magnetico's `Inclinazione · Y`, the 6th, in a column starting at x 1216.5.
  */
@@ -119,6 +130,9 @@ for (const [board, label, state, row] of [
       await writeRowMarkFont(mockup)
       await writeBarWidths(mockup)
       await writeSliderShares(mockup, shares, ranges)
+      if (isSheet) {
+        await mockup.addStyleTag({ content: PHONE_CAPPED_SHEET_CSS })
+      }
       // Phone fields are 44px to the touch here (the theme's rule), 40 drawn.
       if (isSheet) {
         await writeTouchFields(mockup)
