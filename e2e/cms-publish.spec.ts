@@ -106,10 +106,10 @@ test('the owner edits, previews, publishes, reads the history and takes the site
 
   // Rollback: the dialog says the note goes offline, and the site follows.
   await ownerPage.goto('/cms/pubblica')
-  await ownerPage
-    .getByRole('button', { name: /^Torna qui/ })
-    .first()
-    .click()
+  const back = ownerPage.getByRole('button', { name: /^Torna qui/ }).first()
+  // "Torna qui: pubblicazione del <when>": the date it goes back to.
+  const when = (await back.getAttribute('aria-label'))?.split(' del ')[1]
+  await back.click()
   await expect(
     ownerPage.getByRole('heading', { name: 'Tornare a questa pubblicazione?' }),
   ).toBeVisible()
@@ -127,6 +127,9 @@ test('the owner edits, previews, publishes, reads the history and takes the site
   await ownerPage.goto('/cms/attivita')
   await expect(
     ownerPage.getByText('Sito riportato indietro').first(),
+  ).toBeVisible()
+  await expect(
+    ownerPage.getByText(`Com’era dopo il ${String(when)}`).first(),
   ).toBeVisible()
   await expect(ownerPage.getByText(`Prova ${word}`).first()).toBeVisible()
   await expectNoAxeViolations(ownerPage)

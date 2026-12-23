@@ -12,6 +12,11 @@ import { stubConvexQueries } from './visual/convex-stub'
  * What the screens say differently is written into the board, and each
  * difference has one of these reasons:
  * - dates are in the CMS's format, as on Panoramica, not "oggi alle …";
+ * - a row says how many warnings its document has, and the green notice
+ *   that there are some: nothing is published without them in sight;
+ * - the restore dialog also says that the translation itself is deleted;
+ * - CronologiaRipristina lost the highlight of the document being restored:
+ *   it is written back into the board;
  * - a release also says what it carried, a rollback effect which kind of
  *   document it is, and the rollback dialog where to look afterwards;
  * - the publish rules word their own findings, with field and language;
@@ -93,9 +98,9 @@ const versioned = (
   lastVersionAt: number,
 ) => ({ collection, key: title, title, versionCount, lastVersionAt })
 
-const effect = (collection: string, title: string) => ({
+const effect = (collection: string, title: string, key = title) => ({
   collection,
-  key: title,
+  key,
   title,
   effect: 'restored',
 })
@@ -108,9 +113,16 @@ const trashed = (collection: string, title: string, deletedAt: number) => ({
   deletedAt,
 })
 
-const event = (time: number, kind: string, more: object = {}) => ({
+const event = (
+  time: number,
+  kind: string,
+  more: object = {},
+  /** The document's name, when the log's reader finds it. */
+  title?: string,
+) => ({
   at: time,
   entry: { kind, ...more },
+  ...(title !== undefined && { title }),
 })
 
 const BOARD_DATA = {
@@ -171,15 +183,18 @@ const BOARD_DATA = {
     effects: [
       effect('project', 'Expo Mutual TLS'),
       effect('project', 'Comanda'),
-      effect('appearance', 'Tema e animazioni'),
+      effect('appearance', 'Tema e animazioni', 'site'),
     ],
   },
   'history:listDocuments': {
     documents: [
       versioned('project', 'Expo Mutual TLS', 4, at(22, 12, 20)),
       versioned('project', 'SDK e-receipts', 3, at(22, 12, 20)),
-      versioned('page', 'Pagina · Home', 5, at(21, 18, 40)),
-      versioned('appearance', 'Tema e animazioni', 2, at(21, 11, 5)),
+      { ...versioned('page', 'Pagina · Home', 5, at(21, 18, 40)), key: 'home' },
+      {
+        ...versioned('appearance', 'Tema e animazioni', 2, at(21, 11, 5)),
+        key: 'site',
+      },
       versioned('note', 'Review agenti', 1, at(20, 10)),
       versioned('profile', 'Profilo', 3, at(20, 9)),
     ],
@@ -208,19 +223,23 @@ const BOARD_DATA = {
   ],
   'activity:listActivity': [
     event(at(22, 12, 20), 'published', { releaseId: 'r1', documentCount: 2 }),
-    event(at(22, 10, 12), 'moved-to-trash', {
-      collection: 'project',
-      key: 'Prototipo vecchio',
-    }),
+    event(
+      at(22, 10, 12),
+      'moved-to-trash',
+      { collection: 'project', key: 'vecchio' },
+      'Prototipo vecchio',
+    ),
     event(at(22, 9, 31), 'rule-setting-changed', {
       rule: 'translation-coverage',
     }),
     event(at(22, 9, 2), 'signed-in'),
     event(at(21, 18, 40), 'published', { releaseId: 'r2', documentCount: 2 }),
-    event(at(21, 17, 15), 'version-restored', {
-      collection: 'page',
-      key: 'Home',
-    }),
+    event(
+      at(21, 17, 15),
+      'version-restored',
+      { collection: 'page', key: 'home' },
+      'Pagina · Home',
+    ),
     event(at(21, 16, 58), 'reserved-term-added'),
   ],
   'sessions:listSessions': [
@@ -288,6 +307,11 @@ const writePubblica = async (mockup: Page) => {
   })
   await rewrite(mockup, [
     ['Seleziona tutto', 'Deseleziona tutto'],
+    ['Progetto · 1 campo', 'Progetto · 1 campo · 1 avviso'],
+    [
+      'Una è bloccata: resta in bozza.',
+      'Una è bloccata: resta in bozza. 1 avviso nelle righe qui sotto.',
+    ],
     ['Progetto · nuovo · 2 campi', 'Progetto · nuovo · 1 campo'],
     ['Oggi alle 12:20', '22 dic 2026, 12:20 · Progetto · Expo Mutual TLS'],
     ['Ieri alle 18:40', '21 dic 2026, 18:40 · Progetto · Comanda'],
@@ -323,7 +347,6 @@ const writeRollback = async (mockup: Page) => {
       ],
       ['Expo Mutual TLS', 'Progetto · Expo Mutual TLS'],
       ['Comanda', 'Progetto · Comanda'],
-      ['Tema e animazioni', 'Tema e animazioni · Tema e animazioni'],
     ],
     '.dlg',
   )
@@ -334,7 +357,6 @@ const writeCronologia = (mockup: Page) =>
     ['Oggi alle 12:20', '22 dic 2026, 12:20'],
     ['Ieri alle 18:40', '21 dic 2026, 18:40'],
     ['21 dicembre', '21 dic 2026, 11:05'],
-    ['Sito · 2 versioni', 'Tema e animazioni · 2 versioni'],
   ])
 
 /** The board's one "20 dicembre" stands for two different times. */
@@ -381,7 +403,7 @@ const writeRestore = async (mockup: Page) => {
     [
       [
         'La bozza di Expo Mutual TLS torna a ieri alle 18:40. Perdi le modifiche non pubblicate, compresa la bozza in francese. Il sito non cambia finché non pubblichi.',
-        'La bozza di Expo Mutual TLS torna alla versione del 21 dic 2026, 18:40. Perdi le modifiche non pubblicate, compresa la bozza in francese. Il sito non cambia finché non pubblichi.',
+        'La bozza di Expo Mutual TLS torna alla versione del 21 dic 2026, 18:40. Perdi le modifiche non pubblicate, compresa la bozza in francese. Il sito non cambia finché non pubblichi. La versione non ha la traduzione in francese: viene eliminata.',
       ],
     ],
     '.dlg',
@@ -405,7 +427,16 @@ const writeAttivita = (mockup: Page) =>
   rewrite(mockup, [
     ['Traduzioni mancanti: avvisa', 'Traduzioni mancanti'],
     ['Con GitHub, da questo browser', 'Con GitHub'],
-    ['Pagina Home', 'Pagina «Home»'],
+    ['Pagina Home', 'Pagina · Home'],
+    // A publish also says how many documents went live.
+    [
+      'Pagine progetto nuove, numeri aggiornati',
+      'Pagine progetto nuove, numeri aggiornati · 2 documenti',
+    ],
+    [
+      'Testi delle pagine per il telefono',
+      'Testi delle pagine per il telefono · 2 documenti',
+    ],
   ])
 
 const writeAccessi = (mockup: Page) =>
@@ -718,3 +749,29 @@ for (const width of [320, 390, 768, 1024]) {
     expect(violations).toEqual([])
   })
 }
+
+test('a long release note is read whole on a wide screen', async ({
+  ownerPage,
+}) => {
+  const note = 'Una nota lunga, da leggere per intero. '.repeat(6).trim()
+  await stubConvexQueries(ownerPage, {
+    ...BOARD_DATA,
+    'publishing:listReleases': [
+      release(['r1', at(22, 12, 20)], note, 'Comanda', true),
+    ],
+  })
+  await ownerPage.goto('/cms/pubblica')
+
+  const clipped = await ownerPage
+    .getByText(note, { exact: true })
+    .evaluate((element) => {
+      // Any box around the text that hides what overflows it.
+      for (let box = element; box.tagName !== 'UL';) {
+        if (box.scrollWidth > box.clientWidth + 1) return true
+        if (box.parentElement === null) break
+        box = box.parentElement
+      }
+      return false
+    })
+  expect(clipped).toBe(false)
+})

@@ -34,7 +34,7 @@ export interface VersionDetailProps {
   /** When the chosen version was made; undefined: none is chosen. */
   createdAt: number | undefined
   /** Null while it is loading. */
-  detail: VersionDetailData | null
+  detail: VersionDetailData | 'failed' | null
   notice: RestoreNotice
   onRestore: () => Promise<void>
 }
@@ -57,7 +57,7 @@ export function VersionDetail({
   onRestore,
 }: VersionDetailProps) {
   const [isConfirming, setIsConfirming] = useState(false)
-  const found = detail?.kind === 'found' ? detail : null
+  const found = detail !== 'failed' && detail?.kind === 'found' ? detail : null
   const isShown = createdAt !== undefined
   return (
     <>
@@ -123,7 +123,12 @@ export function VersionDetail({
   )
 }
 
-function Changes({ detail }: { detail: VersionDetailData | null }) {
+function Changes({ detail }: { detail: VersionDetailProps['detail'] }) {
+  if (detail === 'failed') {
+    return (
+      <CmsNotice tone="err">{CMS_PUBLISHING_MESSAGES.loadFailed}</CmsNotice>
+    )
+  }
   if (detail === null) {
     return (
       <Text type="body" role="status">

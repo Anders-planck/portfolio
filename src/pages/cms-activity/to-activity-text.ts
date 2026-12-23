@@ -2,6 +2,7 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { isNamedByKind } from '../../entities/release/to-document-label'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 
@@ -37,11 +38,13 @@ export interface ReleaseFacts {
 export function toActivityText(
   entry: ActivityEntry,
   releases: ReadonlyMap<string, ReleaseFacts>,
+  /** The name of the document of the event, when it is known. */
+  title?: string,
 ): ActivityText {
   if ('releaseId' in entry) {
     return toReleaseText(entry, releases)
   }
-  return 'key' in entry ? toDocumentText(entry) : toAccessText(entry)
+  return 'key' in entry ? toDocumentText(entry, title) : toAccessText(entry)
 }
 
 function toReleaseText(
@@ -51,10 +54,10 @@ function toReleaseText(
   switch (entry.kind) {
     case 'published': {
       const note = releases.get(entry.releaseId)?.note ?? ''
+      const count = COPY.documents(String(entry.documentCount))
       return {
         title: COPY.published,
-        detail:
-          note === '' ? COPY.documents(String(entry.documentCount)) : note,
+        detail: note === '' ? count : `${note} · ${count}`,
       }
     }
     case 'scheduled':
@@ -83,11 +86,18 @@ function toReleaseText(
   }
 }
 
-function toDocumentText(entry: DocumentEntry): ActivityText {
-  const detail = COPY.document(
-    CMS_PUBLISHING_MESSAGES.collections[entry.collection],
-    entry.key,
-  )
+function toDocumentText(
+  entry: DocumentEntry,
+  title: string | undefined,
+): ActivityText {
+  // A document whose name is not known is said by its kind and key.
+  const detail =
+    title !== undefined && isNamedByKind(entry.collection)
+      ? title
+      : COPY.document(
+          CMS_PUBLISHING_MESSAGES.collections[entry.collection],
+          title ?? entry.key,
+        )
   switch (entry.kind) {
     case 'version-restored':
       return { title: COPY.versionRestored, detail }

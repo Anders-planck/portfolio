@@ -7,7 +7,9 @@ import type { api } from '../../../convex/_generated/api'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
+import { toKindAndTitle } from './to-document-label'
 import { toFindingPlace, toFindingText } from './to-finding-text'
+import { WholeText } from './whole-text'
 
 /** Live content that fails a rule now, as the rules engine reports it. */
 export type LiveViolation = FunctionReturnType<
@@ -43,8 +45,12 @@ export function LiveViolations({
             // Findings are recomputed on every save; their order is stable.
             key={position}
             lead={<CmsToneIcon tone={violation.severity} />}
-            title={toFindingText(violation.rule)}
-            description={`${CMS_PUBLISHING_MESSAGES.collections[violation.collection]} · ${violation.key} · ${toFindingPlace(violation)}`}
+            title={<WholeText>{toFindingText(violation.rule)}</WholeText>}
+            description={
+              <WholeText>
+                {`${toKindAndTitle(violation.collection, violation.title)} · ${toFindingPlace(violation)}`}
+              </WholeText>
+            }
           />
         ))}
       </CmsList>

@@ -5,6 +5,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
+import { toKindName } from '../../entities/release/to-document-label'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
@@ -26,6 +27,18 @@ export function toDocumentId(document: {
   return `${document.collection}/${document.key}`
 }
 
+/** How many of the rules only warn about this document. */
+export function toWarningCount(
+  document: PendingDocument,
+  findings: readonly PendingFinding[],
+): number {
+  return findings.filter(
+    (finding) =>
+      finding.severity === 'warn' &&
+      toDocumentId(finding) === toDocumentId(document),
+  ).length
+}
+
 /** Whether a rule blocks the document: publishing it would be refused. */
 export function isBlocked(
   document: PendingDocument,
@@ -45,19 +58,27 @@ export function isBlocked(
 export function toDocumentSummary(
   document: PendingDocument,
   blocked: boolean,
+  warningCount: number,
 ): string {
   const locales = new Set(
     document.changes.flatMap((change) => change.locale ?? []),
   )
   const [only] = locales
   return [
-    CMS_PUBLISHING_MESSAGES.collections[document.collection],
+    toKindName(document.collection),
     // The status of a blocked document no longer says it is new.
     ...(blocked && document.isNew ? [COPY.neverPublished] : []),
     COPY.fieldCount(String(document.changes.length)),
     ...(locales.size === 1 && only !== undefined && only !== 'it'
       ? [CMS_PUBLISHING_MESSAGES.localeNames[only]]
       : []),
+    ...(warningCount === 0
+      ? []
+      : [
+          CMS_PUBLISHING_MESSAGES.publish.releases.warnings(
+            String(warningCount),
+          ),
+        ]),
   ].join(' · ')
 }
 
@@ -145,7 +166,11 @@ export function PendingDocuments({
               title={<VStack className="pt-1.5">{document.title}</VStack>}
               description={
                 <VStack className="pb-1.5">
-                  {toDocumentSummary(document, blocked)}
+                  {toDocumentSummary(
+                    document,
+                    blocked,
+                    toWarningCount(document, findings),
+                  )}
                 </VStack>
               }
               end={<CmsStatus {...toDocumentStatus(document, blocked)} />}

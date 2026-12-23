@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { toKindName } from '../../entities/release/to-document-label'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
@@ -20,7 +21,7 @@ export type VersionEntry = FunctionReturnType<
 const COPY = CMS_PUBLISHING_MESSAGES.history
 
 export function toDocumentSummary(document: VersionedDocument): string {
-  return `${CMS_PUBLISHING_MESSAGES.collections[document.collection]} · ${COPY.documents.versions(String(document.versionCount))}`
+  return `${toKindName(document.collection)} · ${COPY.documents.versions(String(document.versionCount))}`
 }
 
 export interface HistoryPageProps {

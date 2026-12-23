@@ -4,6 +4,7 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { toKindAndTitle } from '../../entities/release/to-document-label'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
@@ -101,7 +102,7 @@ export function RollbackDialog({
                 className="gap-3.5 min-h-11 px-3.5 py-2.25"
               >
                 <Text type="body" weight="semibold" className="min-w-0">
-                  {`${CMS_PUBLISHING_MESSAGES.collections[effect.collection]} · ${effect.title}`}
+                  {toKindAndTitle(effect.collection, effect.title)}
                 </Text>
                 <Text
                   type="body"

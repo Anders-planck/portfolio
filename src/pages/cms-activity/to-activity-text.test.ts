@@ -17,7 +17,7 @@ test('a publish is named by its note, or says how many documents went live', () 
 
   expect(
     toActivityText(publish, new Map([['r1', { at: 0, note: 'Numeri' }]])),
-  ).toEqual({ title: 'Pubblicazione', detail: 'Numeri' })
+  ).toEqual({ title: 'Pubblicazione', detail: 'Numeri · 3 documenti' })
   expect(toActivityText(publish, NONE).detail).toBe('3 documenti')
   expect(toActivityText({ ...publish, documentCount: 1 }, NONE).detail).toBe(
     '1 documento',
@@ -79,4 +79,16 @@ test('session events say how many sessions ended', () => {
 
   expect(ended(2)).toBe('2 sessioni')
   expect(ended(1)).toBe('1 sessione')
+})
+
+test('a document whose name is known is said by it', () => {
+  const trashed = (collection: 'project' | 'page', title: string) =>
+    toActivityText(
+      { kind: 'moved-to-trash', collection, key: 'abc' },
+      NONE,
+      title,
+    ).detail
+
+  expect(trashed('project', 'Expo')).toBe('Progetto «Expo»')
+  expect(trashed('page', 'Pagina · Home')).toBe('Pagina · Home')
 })

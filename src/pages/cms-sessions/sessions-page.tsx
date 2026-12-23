@@ -9,6 +9,7 @@ import { useState } from 'react'
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
+import { toInitials } from '../../shared/text/to-initials'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
@@ -29,15 +30,6 @@ export interface SessionsPageProps {
   onRevoke: (session: OwnerSession) => Promise<void>
   onRevokeAll: () => Promise<void>
 }
-
-/** "Anders Planck" or "Anders-planck" → "AP", as the menu draws it. */
-const toInitials = (name: string) =>
-  name
-    .split(/[\s-]+/)
-    .map((word) => word.charAt(0))
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
 
 /**
  * `/cms/sessioni` (Accessi): the one account that can enter, and the

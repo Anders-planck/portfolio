@@ -5,6 +5,8 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { toKindAndTitle } from '../../entities/release/to-document-label'
+import { WholeText } from '../../entities/release/whole-text'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
@@ -33,10 +35,7 @@ export function toReleaseSummary(
   return release.documents.length === 0
     ? COPY.kinds.publish
     : release.documents
-        .map(
-          (document) =>
-            `${CMS_PUBLISHING_MESSAGES.collections[document.collection]} · ${document.title}`,
-        )
+        .map((document) => toKindAndTitle(document.collection, document.title))
         .join(', ')
 }
 
@@ -61,15 +60,18 @@ function toStatus(release: ReleaseEntry) {
 /** The note names the release; what it carried and its warnings follow. */
 function toLines(release: ReleaseEntry, releases: readonly ReleaseEntry[]) {
   const summary = toReleaseSummary(release, releases)
+  const details = [
+    formatCmsDateTime(release.at),
+    ...(release.note === '' ? [] : [summary]),
+    ...(release.warningCount === 0
+      ? []
+      : [COPY.warnings(String(release.warningCount))]),
+  ].join(' · ')
   return {
-    title: release.note === '' ? summary : release.note,
-    description: [
-      formatCmsDateTime(release.at),
-      ...(release.note === '' ? [] : [summary]),
-      ...(release.warningCount === 0
-        ? []
-        : [COPY.warnings(String(release.warningCount))]),
-    ].join(' · '),
+    title: (
+      <WholeText>{release.note === '' ? summary : release.note}</WholeText>
+    ),
+    description: <WholeText>{details}</WholeText>,
   }
 }
 

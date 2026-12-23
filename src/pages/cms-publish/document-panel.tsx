@@ -20,6 +20,7 @@ import {
   toDocumentId,
   toDocumentStatus,
   toDocumentSummary,
+  toWarningCount,
 } from './pending-documents'
 
 const COPY = CMS_PUBLISHING_MESSAGES.publish
@@ -63,7 +64,11 @@ export function DocumentPanel({
       isOpen
       itemKey={toDocumentId(document)}
       title={document.title}
-      description={toDocumentSummary(document, blocked)}
+      description={toDocumentSummary(
+        document,
+        blocked,
+        toWarningCount(document, findings),
+      )}
       badge={<Token color={color} label={label} size="sm" />}
       footer={
         <Button

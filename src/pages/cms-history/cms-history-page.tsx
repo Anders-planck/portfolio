@@ -46,7 +46,7 @@ export function CmsHistoryPage() {
       panel={
         selected !== null && (
           // A new key per document: its chosen version never carries over.
-          <DocumentPanel
+          <HistoryPanel
             key={`${selected.collection}/${selected.key}`}
             document={selected}
             onClose={() => {
@@ -60,7 +60,7 @@ export function CmsHistoryPage() {
 }
 
 /** The panel of one document: its versions and the one being looked at. */
-function DocumentPanel({
+function HistoryPanel({
   document,
   onClose,
 }: {
@@ -102,7 +102,7 @@ function DocumentPanel({
       description={toDocumentSummary(document)}
       onClose={onClose}
       versions={
-        versions.isError || detail.isError ? (
+        versions.isError ? (
           <CmsNotice tone="err">{CMS_PUBLISHING_MESSAGES.loadFailed}</CmsNotice>
         ) : versions.isPending ? (
           <CmsLoading />
@@ -116,13 +116,15 @@ function DocumentPanel({
             }}
             selectedId={selectedId}
             onSelect={(version) => {
+              // Coming back to a version later does not repeat its answer.
+              setAnswer(null)
               setSelectedId(version.versionId)
             }}
           />
         )
       }
       createdAt={selectedVersion?.createdAt}
-      detail={detail.data ?? null}
+      detail={detail.isError ? 'failed' : (detail.data ?? null)}
       notice={answer?.versionId === selectedId ? answer.notice : 'none'}
       onRestore={async () => {
         if (selectedId === null) {

@@ -22,6 +22,7 @@ import {
   PendingDocuments,
   type PendingFinding,
   toDocumentId,
+  toWarningCount,
 } from './pending-documents'
 import { PublishForm } from './publish-form'
 import { type ReleaseEntry, ReleaseList } from './release-list'
@@ -105,7 +106,18 @@ export function PublishPage({
     (document) => !isBlocked(document, findings),
   ).length
   const blockedCount = documents.length - readyCount
+  const warningCount = documents
+    .filter((document) => !isBlocked(document, findings))
+    .reduce((sum, document) => sum + toWarningCount(document, findings), 0)
+  const notes = [
+    ...(blockedCount === 0 ? [] : [COPY.heldBack(blockedCount)]),
+    ...(warningCount === 0 ? [] : [COPY.toRead(String(warningCount))]),
+  ].join(' ')
   const opened = documents.find((document) => toDocumentId(document) === openId)
+  // Its document is gone: the panel must not come back by itself if it returns.
+  if (openId !== null && opened === undefined) {
+    setOpenId(null)
+  }
 
   return (
     <>
@@ -115,7 +127,7 @@ export function PublishPage({
             tone={readyCount === 0 ? 'warn' : 'ok'}
             lead={COPY.ready(readyCount)}
           >
-            {blockedCount === 0 ? undefined : COPY.heldBack(blockedCount)}
+            {notes === '' ? undefined : notes}
           </CmsNotice>
         )}
       </CmsShellNotice>

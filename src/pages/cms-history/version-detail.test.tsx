@@ -34,7 +34,7 @@ const PANEL = {
 }
 
 function renderDetail(
-  detail: VersionDetailData | null,
+  detail: VersionDetailData | 'failed' | null,
   notice: RestoreNotice = 'none',
 ) {
   const onRestore = vi.fn(() => Promise.resolve())
@@ -74,13 +74,24 @@ test('the restore dialog names the locales it deletes, and says nothing when non
   )
   fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
   expect(
-    screen.getByText(/, comprese le bozze in inglese e francese\./),
+    screen.getByText(
+      /comprese le bozze in inglese e francese\..*La versione non ha le traduzioni in inglese e francese: vengono eliminate\./,
+    ),
   ).toBeDefined()
   unmount()
 
   renderDetail(FOUND)
   fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
-  expect(screen.queryByText(/compres/)).toBeNull()
+  expect(screen.queryByText(/eliminat|compres/)).toBeNull()
+})
+
+test('a detail that cannot be read says so, without waiting on', () => {
+  renderDetail('failed')
+
+  expect(screen.getByRole('alert').textContent).toContain(
+    'Non riesco a leggere i dati',
+  )
+  expect(screen.queryByText('Caricamento…')).toBeNull()
 })
 
 test('restoring asks first and then restores', () => {

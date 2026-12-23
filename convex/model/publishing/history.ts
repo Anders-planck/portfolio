@@ -11,6 +11,7 @@ import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { fieldChangeValidator, toFieldChanges } from './diff'
 import { toDroppedLocales } from './droplocales'
 import { restoreDraftFromSnapshot } from './restoredraft'
+import { toFixedTitle } from './title'
 
 /**
  * Version history (story 44): every document that was ever published, its
@@ -87,7 +88,8 @@ export async function readVersionedDocuments(
       .map(({ collection, key, title, versionCount, lastVersionAt }) => ({
         collection,
         key,
-        title,
+        // Rows written before the fixed names still store the key.
+        title: toFixedTitle(collection, key) ?? title,
         versionCount,
         lastVersionAt,
       })),

@@ -63,6 +63,27 @@ describe('activity log', () => {
     ])
   })
 
+  test('an event on a document says what the CMS calls it', async () => {
+    const backend = await createOwnerBackend()
+    await publishSubtitle(backend, 'Uno')
+    const ref = { collection: 'profile', key: 'main' } as const
+    const [listed] = (await backend.query(api.history.listDocuments, {}))
+      .documents
+    const { versions } = await backend.query(api.history.listVersions, ref)
+    const [version] = versions
+    if (version === undefined) {
+      throw new Error('Expected a version')
+    }
+
+    await backend.mutation(api.history.restore, {
+      versionId: version.versionId,
+    })
+
+    const [restored] = await backend.query(api.activity.listActivity, {})
+    expect(restored?.title).toBe(listed?.title)
+    expect(restored?.title).toBe('Profilo senza nome')
+  })
+
   test('a publish repeated with the same request is logged once', async () => {
     const backend = await createOwnerBackend()
     const requestId = crypto.randomUUID()

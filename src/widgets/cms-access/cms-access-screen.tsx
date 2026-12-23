@@ -80,10 +80,11 @@ export function CmsAccessScreen({
         )}
         <VStack className="w-full">
           {isSignedInAsOther ? (
-            <SignOutButton
-              variant="primary"
-              className="h-13 w-full [--text-label-size:var(--font-size-lg)]"
-            />
+            <SignOutButton variant="primary" className="h-13 w-full">
+              <Text type="label" size="lg" weight="semibold" color="inherit">
+                {COPY.signOut}
+              </Text>
+            </SignOutButton>
           ) : (
             <SignInWithGithubButton />
           )}

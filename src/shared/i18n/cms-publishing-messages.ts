@@ -1,3 +1,4 @@
+import { CMS_MESSAGES } from './cms-messages'
 /**
  * Copy of the CMS screens that publish and audit: Pubblica, Cronologia,
  * Cestino, Attività and Accessi (the CMS is in Italian, see
@@ -6,14 +7,14 @@
 
 /** What each collection of the content store is called in the CMS. */
 const COLLECTION_NAMES = {
-  profile: 'Profilo',
+  profile: CMS_MESSAGES.navigation.profile,
   note: 'Nota',
   page: 'Pagina',
-  scene: 'Scena 3D',
+  scene: CMS_MESSAGES.navigation.scene,
   project: 'Progetto',
   milestone: 'Tappa',
   appearance: 'Tema e animazioni',
-  siteSettings: 'Navigazione e SEO',
+  siteSettings: CMS_MESSAGES.navigation.navigation,
 } as const
 
 const LOCALE_NAMES = {
@@ -47,7 +48,7 @@ export const CMS_PUBLISHING_MESSAGES = {
   collections: COLLECTION_NAMES,
   loading: 'Caricamento…',
   loadFailed: 'Non riesco a leggere i dati: riprova tra qualche istante.',
-  sharedFields: 'tutte le lingue',
+  sharedFields: CMS_MESSAGES.checks.sharedField,
   localeNames: LOCALE_NAMES,
   /** A field change as the diff says it: nothing there before or after. */
   diff: {
@@ -72,6 +73,8 @@ export const CMS_PUBLISHING_MESSAGES = {
       count === 1
         ? 'Una è bloccata: resta in bozza.'
         : `${toCountWord(count)} sono bloccate: restano in bozza.`,
+    toRead: (count: string) =>
+      `${counted(count, 'avviso', 'avvisi')} nelle righe qui sotto.`,
     changes: {
       title: (count: string) => counted(count, 'modifica', 'modifiche'),
       empty: 'Non c’è niente da pubblicare: il sito mostra già le bozze.',
@@ -97,10 +100,10 @@ export const CMS_PUBLISHING_MESSAGES = {
       title: 'Pubblicazione',
       note: 'Nota della pubblicazione',
       notePlaceholder: 'Facoltativa: ti aiuta a ritrovarla',
-      publishNow: 'Pubblica ora',
+      publishNow: CMS_MESSAGES.release.publishNow,
       scheduleAt: 'Programma per',
-      schedule: 'Programma',
-      past: 'Scegli una data futura.',
+      schedule: CMS_MESSAGES.release.scheduleAction,
+      past: CMS_MESSAGES.release.schedulePast,
       nothingSelected: 'Scegli almeno un documento.',
       blockedSelection: 'Un documento scelto è bloccato dai controlli.',
     },
@@ -181,14 +184,20 @@ export const CMS_PUBLISHING_MESSAGES = {
         when: string,
         droppedLocales: readonly string[],
       ) => {
-        const last = droppedLocales.at(-1)
-        const dropped =
-          last === undefined
-            ? ''
-            : droppedLocales.length === 1
-              ? `, compresa la bozza in ${last}`
-              : `, comprese le bozze in ${droppedLocales.slice(0, -1).join(', ')} e ${last}`
-        return `La bozza di ${title} torna alla versione del ${when}. Perdi le modifiche non pubblicate${dropped}. Il sito non cambia finché non pubblichi.`
+        const last = droppedLocales.at(-1) ?? ''
+        const names =
+          droppedLocales.length > 1
+            ? `${droppedLocales.slice(0, -1).join(', ')} e ${last}`
+            : last
+        const sentence = (lost: string) =>
+          `La bozza di ${title} torna alla versione del ${when}. Perdi le modifiche non pubblicate${lost}. Il sito non cambia finché non pubblichi.`
+        if (droppedLocales.length === 0) {
+          return sentence('')
+        }
+        // The board's sentence, then that the translation itself goes.
+        return droppedLocales.length === 1
+          ? `${sentence(`, compresa la bozza in ${names}`)} La versione non ha la traduzione in ${names}: viene eliminata.`
+          : `${sentence(`, comprese le bozze in ${names}`)} La versione non ha le traduzioni in ${names}: vengono eliminate.`
       },
       confirm: 'Ripristina',
       cancel: 'Annulla',

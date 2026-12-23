@@ -108,7 +108,7 @@ function EmptyTrash() {
         <CmsIcon name="check" size="md" />
       </HStack>
       <Heading level={2}>{COPY.empty}</Heading>
-      <Text type="body" color="secondary" as="p" className="max-w-[40ch]">
+      <Text type="body" color="secondary" as="p" className="max-w-86">
         {COPY.emptyDescription}
       </Text>
     </VStack>
