@@ -1,7 +1,11 @@
-import type { Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
-import { expectPartToOverlay, openForBoard } from './visual/cms-board'
+import {
+  expectPartToOverlay,
+  expectSheetTopToOverlay,
+  openForBoard,
+} from './visual/cms-board'
 import { stubConvexQueries } from './visual/convex-stub'
 
 /**
@@ -131,6 +135,113 @@ for (const board of ['Progetto', 'TProgettoD']) {
   })
 }
 
+/** Each control against the first board that draws it, at 1440 and 390. */
+const CONTROLS = [
+  { name: 'switch-on', board: 'Pagine', drawn: '.sw[aria-checked="true"]' },
+  { name: 'switch-off', board: 'Progetto', drawn: '.sw[aria-checked="false"]' },
+  { name: 'locale', board: 'Pagine', drawn: '.hd .seg' },
+  { name: 'switch-on', board: 'TPagineD', drawn: '.sw[aria-checked="true"]' },
+  {
+    name: 'switch-off',
+    board: 'TProgettoD',
+    drawn: '.sw[aria-checked="false"]',
+  },
+  { name: 'locale', board: 'TPagine', drawn: '.hd .seg' },
+] as const
+
+for (const { name, board, drawn } of CONTROLS) {
+  test(`the ${name} control matches ${board}`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openParts(ownerPage, board)
+    const live = {
+      'switch-on': ownerPage.locator('.astryx-switch[data-checked]').first(),
+      'switch-off': ownerPage
+        .locator('.astryx-switch:not([data-checked])')
+        .first(),
+      locale: ownerPage.getByRole('radiogroup', { name: 'Lingua' }),
+    }[name]
+
+    await expectPartToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      label: `${board}-${name}`,
+      // Progetto draws its switches in its first panel.
+      ...(name === 'switch-off' && { state: toBoardState(0) }),
+      live,
+      drawn: (mockup) => mockup.locator(drawn).first(),
+    })
+  })
+}
+
+test('the top of a phone sheet matches TProgettoD', async ({
+  ownerPage,
+  browser,
+}) => {
+  await openParts(ownerPage, 'TProgettoD')
+  await openScheda(ownerPage)
+  await ownerPage.getByRole('dialog').waitFor()
+
+  await expectSheetTopToOverlay({
+    page: ownerPage,
+    browser,
+    board: 'TProgettoD',
+    label: 'TProgettoD-sheet',
+    state: toBoardState(0),
+  })
+})
+
+test('a list in a sheet keeps its height while the body scrolls', async ({
+  ownerPage,
+}) => {
+  await openParts(ownerPage, 'TProgetto')
+  await openScheda(ownerPage)
+  const body = ownerPage
+    .getByRole('dialog')
+    .getByRole('textbox', { name: 'Titolo' })
+    .first()
+  await body.waitFor()
+
+  // The page's own list, put in the scrolling body over content taller than it.
+  const [before, after] = await list(ownerPage).evaluate((element) => {
+    const scroller = [...document.querySelectorAll('dialog[open] *')].find(
+      (node) => getComputedStyle(node).overflowY === 'auto',
+    )
+    if (!scroller) throw new Error('no scrolling body')
+    const height = element.getBoundingClientRect().height
+    const copy = element.cloneNode(true) as HTMLElement
+    const tall = document.createElement('div')
+    tall.style.cssText = 'flex: none; height: 2000px'
+    scroller.append(copy, tall)
+    return [height, copy.getBoundingClientRect().height]
+  })
+
+  expect(after).toBe(before)
+})
+
+// The boards draw the browser's own box, whose greys differ between macOS and
+// Linux: the theme's is checked by its measures, not against a picture.
+test('the checkbox is the boards’ native box', async ({ ownerPage }) => {
+  await openParts(ownerPage, 'Progetto')
+  const box = ownerPage.locator('.astryx-checkbox-indicator').first()
+
+  await expect(box).toHaveCSS('width', '18px')
+  await expect(box).toHaveCSS('height', '18px')
+  await expect(box).toHaveCSS('border-radius', '2.5px')
+  await expect(box).toHaveCSS('border-color', 'rgb(118, 118, 118)')
+})
+
+// The track stays 40 by 24, as the comparisons above see it.
+test('a switch is 44px to the touch on a phone', async ({ ownerPage }) => {
+  await openParts(ownerPage, 'TProgetto')
+  const input = ownerPage.getByRole('switch', { name: 'Visibile' })
+
+  await expect(input).toHaveCSS('width', '44px')
+  await expect(input).toHaveCSS('height', '44px')
+})
+
 for (const board of ['ProgettiElimina', 'TProgettiElimina']) {
   test(`the confirmation matches ${board}`, async ({ ownerPage, browser }) => {
     await openParts(ownerPage, board)
@@ -162,3 +273,207 @@ for (const board of ['ProgettiElimina', 'TProgettiElimina']) {
     })
   })
 }
+
+// What Astryx's own styles decide, so that an upgrade cannot undo the theme.
+
+const openFields = async (page: Page, board: string) => {
+  await openParts(page, board)
+  await page.getByRole('button', { name: /^Numeri/ }).click()
+  await page.getByRole('radiogroup', { name: 'Fonte principale' }).waitFor()
+}
+
+const blue = 'rgb(1, 113, 227)'
+const placeholderGrey = 'rgb(117, 117, 117)'
+
+test('every control has the boards’ focus ring', async ({
+  ownerPage: page,
+}) => {
+  // The control that takes focus, and the element that draws its ring.
+  const expectRing = async (control: Locator, ring = control) => {
+    // After a key, focus moved by script counts as keyboard focus.
+    await page.keyboard.press('Shift')
+    await control.focus()
+    await expect(ring).toHaveCSS('outline', `2px solid ${blue}`)
+    await expect(ring).toHaveCSS('outline-offset', '2px')
+  }
+  const part = (name: string) => page.locator(`.astryx-${name}`).first()
+
+  await openParts(page, 'Progetto')
+  await expectRing(
+    page.getByRole('checkbox').first(),
+    part('checkbox-indicator'),
+  )
+  await expectRing(
+    page.getByRole('switch', { name: 'Visibile' }),
+    part('switch'),
+  )
+  await expectRing(page.getByRole('radio', { name: 'IT' }))
+
+  await openFields(page, 'Progetto')
+  await expectRing(
+    page.getByRole('combobox', { name: 'Letto il' }),
+    part('date-input'),
+  )
+  await expectRing(
+    page.getByRole('button', { name: 'Apri il calendario' }).first(),
+  )
+  await expectRing(
+    page.getByRole('spinbutton', { name: 'Quante volte' }),
+    part('number-input'),
+  )
+  await expectRing(
+    page.getByRole('textbox', { name: 'Indirizzo' }),
+    page.locator('.astryx-text-input', {
+      has: page.getByRole('textbox', { name: 'Indirizzo' }),
+    }),
+  )
+  await expectRing(
+    page.getByRole('combobox', { name: 'Fonte', exact: true }),
+    part('selector'),
+  )
+  await expectRing(
+    page.getByRole('combobox', { name: 'Altre fonti' }),
+    part('multi-selector'),
+  )
+  await expectRing(page.getByRole('button', { name: /Allegato/ }))
+  await expectRing(
+    page.getByRole('radio', { name: 'npm' }),
+    part('radio-indicator'),
+  )
+})
+
+test('a field’s help sits under it, 6px away', async ({ ownerPage: page }) => {
+  await openFields(page, 'Progetto')
+  const field = await page
+    .locator('.astryx-text-input', {
+      has: page.getByRole('textbox', { name: 'Indirizzo' }),
+    })
+    .boundingBox()
+  const help = await page.getByText('Inizia con una barra.').boundingBox()
+
+  expect(help?.y).toBe((field?.y ?? 0) + (field?.height ?? 0) + 6)
+})
+
+test('a selector’s error icon is 12px from the edge', async ({
+  ownerPage: page,
+}) => {
+  await openFields(page, 'Progetto')
+  const selector = page.locator('.astryx-selector', {
+    has: page.getByRole('combobox', { name: 'Fonte di riserva' }),
+  })
+  const field = await selector.boundingBox()
+  const icon = await selector.locator('svg').last().boundingBox()
+
+  expect(
+    (field?.x ?? 0) + (field?.width ?? 0) - (icon?.x ?? 0) - (icon?.width ?? 0),
+  ).toBe(13)
+})
+
+test('ticks and placeholders are the boards’', async ({ ownerPage: page }) => {
+  await openFields(page, 'Progetto')
+  const box = (name: string) =>
+    page
+      .locator('.astryx-checkbox-input', {
+        has: page.getByRole('checkbox', { name }),
+      })
+      .locator('.astryx-checkbox-indicator')
+  // One tick: the theme's, with Astryx's own hidden.
+  await expect(box('Bussola')).toHaveCSS('background-color', 'rgb(27, 27, 27)')
+  await expect(box('Bussola')).not.toHaveCSS('background-image', 'none')
+  await expect(
+    box('Bussola').locator('.astryx-checkbox-indicator-check'),
+  ).toBeHidden()
+  // One dash, and no tick under it.
+  await expect(box('Tutti')).toHaveCSS('background-color', 'rgb(27, 27, 27)')
+  await expect(box('Tutti')).toHaveCSS('background-image', 'none')
+  await expect(
+    box('Tutti').locator('.astryx-checkbox-indicator-dash'),
+  ).toBeVisible()
+  const radio = page.locator('.astryx-radio-indicator')
+  await expect(radio.first()).toHaveCSS('border-color', 'rgb(27, 27, 27)')
+  await expect(page.locator('.astryx-radio-indicator-dot')).toHaveCount(1)
+
+  const date = page.getByRole('combobox', { name: 'Letto il' })
+  expect(
+    await date.evaluate(
+      (input) => getComputedStyle(input, '::placeholder').color,
+    ),
+  ).toBe(placeholderGrey)
+})
+
+test('a mouse on a narrow window leaves the calendar as it is', async ({
+  ownerPage: page,
+}) => {
+  await openFields(page, 'Progetto')
+  await page.setViewportSize({ width: 800, height: 900 })
+  await page.getByRole('button', { name: 'Apri il calendario' }).first().click()
+  // The month arrows keep their place: the field's own 44px rules and its
+  // negative margins stop at the field.
+  for (const name of ['Mese precedente', 'Mese successivo']) {
+    await expect(page.getByRole('button', { name })).toHaveCSS('margin', '0px')
+  }
+})
+
+test('on a phone the fields are 44px to the touch and keep the boards’ type', async ({
+  ownerPage: page,
+}) => {
+  await openFields(page, 'TProgetto')
+  const input = page.locator('.astryx-date-input input').first()
+  const calendar = page
+    .getByRole('button', { name: 'Apri il calendario', includeHidden: true })
+    .first()
+
+  for (const target of [
+    input,
+    calendar,
+    page.locator('.astryx-date-time-input input[type=date]'),
+    page.locator('.astryx-date-time-input input[type=time]'),
+  ]) {
+    expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  }
+  // The calendar button stops where the text starts.
+  const button = await calendar.boundingBox()
+  expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(
+    (await input.boundingBox())?.x ?? 0,
+  )
+  await expect(page.getByText('Seleziona una data').first()).toHaveCSS(
+    'color',
+    placeholderGrey,
+  )
+  for (const row of [
+    '.astryx-checkbox-input:has(input):visible',
+    '.astryx-radio-list-item',
+  ]) {
+    expect(
+      (await page.locator(row).last().boundingBox())?.height,
+    ).toBeGreaterThanOrEqual(44)
+  }
+  expect(
+    await page.evaluate(() => {
+      const code = document.createElement('code')
+      document.querySelector('[data-astryx-theme="cms"]')?.append(code)
+      return getComputedStyle(code).getPropertyValue('--font-family-code')
+    }),
+  ).toBe('ui-monospace, "SF Mono", Menlo, monospace')
+})
+
+test('a tap just above or below a switch changes it once', async ({
+  ownerPage: page,
+}) => {
+  await openParts(page, 'TProgetto')
+  const toggle = page.getByRole('switch', { name: 'In corso' })
+  // The input is 44px and the track 24: 1px inside the input's edges is 9px
+  // above and 9px below the track. A click there fails if it lands elsewhere.
+  for (const [offset, isOn] of [
+    [1, true],
+    [43, false],
+  ] as const) {
+    await toggle.click({
+      position: Object.fromEntries([
+        ['x', 22],
+        ['y', offset],
+      ]) as Record<'x' | 'y', number>,
+    })
+    await expect(toggle).toBeChecked({ checked: isOn })
+  }
+})

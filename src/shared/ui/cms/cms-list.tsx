@@ -19,7 +19,7 @@ export function CmsList({
     <VStack
       as="ul"
       aria-label={label}
-      className="divide-overlay-pressed border-border bg-surface m-0 list-none divide-y overflow-hidden rounded-lg border p-0"
+      className="divide-overlay-pressed border-border bg-surface m-0 shrink-0 list-none divide-y overflow-hidden rounded-lg border p-0"
     >
       {children}
     </VStack>
@@ -62,8 +62,9 @@ function RowEnd({
   )
 }
 
+// Its ring follows the list's corners; the list clips every other row.
 const SELECTED_CLASS =
-  'bg-(--cms-selected-color) inset-ring-2 inset-ring-(--cms-selected-ring)'
+  'bg-(--cms-selected-color) inset-ring-2 inset-ring-(--cms-selected-ring) first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)'
 
 /** One dense row of a `CmsList`: the whole row is the link or the button. */
 export function CmsRow({
@@ -87,7 +88,7 @@ export function CmsRow({
       isSelected={isSelected}
       {...(href === undefined ? {} : { href })}
       {...(onClick === undefined ? {} : { onClick })}
-      className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone && showsChevron ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25 first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)`}
+      className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone && showsChevron ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25`}
       startContent={lead}
       label={
         <Text type="body" weight="semibold" maxLines={lines}>

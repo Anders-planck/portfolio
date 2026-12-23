@@ -40,6 +40,7 @@ export const LOOK_TOKENS = {
   '--color-text-info': '#00316f',
   '--color-track': '#d4d4d4',
   '--focus-outline-color': '#0171e3',
+  '--focus-outline-offset': '2px',
   '--radius-inner': '8px',
   '--radius-element': '10px',
   '--radius-container': '12px',
@@ -61,6 +62,7 @@ export const LOOK_TOKENS = {
   '--text-supporting-leading': '1.4',
   '--text-large-leading': '1.4',
   '--text-code-size': '12.5px',
+  '--font-family-code': 'ui-monospace, "SF Mono", Menlo, monospace',
   // The figure of a Panoramica tile.
   '--text-display-3-size': '34px',
   '--text-display-3-leading': '1.2',
@@ -81,12 +83,42 @@ const tone = (backgroundColor: string, color: string) => ({
   '--color-icon-primary': color,
 });
 
+/** Unchecked native checkbox and radio of the boards. */
+const NATIVE_BOX = {
+  width: '18px',
+  height: '18px',
+  border: '1px solid #767676',
+};
+
+/** Chromium's tick: the points and stroke it draws in an 18px box. */
+const NATIVE_TICK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M3.6 9l3.6 3.6 7-9.1'/%3E%3C/svg%3E")`;
+
+/** A segment of the boards' `.seg`; 44px to the touch with the sm token. */
+const SEGMENT = {
+  height: 'var(--size-element-sm)',
+  fontSize: '14px',
+  lineHeight: '1.4',
+  fontWeight: '500',
+};
+
+/** The boards' `:focus-visible`, drawn round the whole field. */
+export const RING = {
+  outline: '2px solid var(--focus-outline-color)',
+  outlineOffset: '2px',
+};
+
 const FIELD = {
   base: {
     minHeight: '40px',
     borderRadius: 'var(--radius-element)',
     border: '1px solid var(--color-border-emphasized)',
     backgroundColor: 'var(--color-background-surface)',
+    // The boards leave placeholders to the browser: its grey, 4.6:1 on white.
+    ':where(*) ::placeholder': {color: '#757575'},
+    // In place of Core's inner grey line. Not for the buttons inside a field,
+    // which have their own ring.
+    ':has(input:focus-visible, textarea:focus-visible, [role="combobox"]:focus-visible)':
+      {...RING, boxShadow: 'none'},
   },
 };
 
@@ -95,7 +127,12 @@ export const LOOK_COMPONENTS = {
     base: {backgroundColor: 'var(--color-border)', opacity: '1'},
   },
   'progress-bar-track': {base: {height: '6px'}},
-  'progress-bar-fill': {base: {borderRadius: '0'}},
+  'progress-bar-fill': {
+    base: {borderRadius: '0'},
+    'variant:success': {backgroundColor: '#198100'},
+    'variant:warning': {backgroundColor: '#d99a00'},
+    'variant:error': {backgroundColor: '#c9303a'},
+  },
   heading: {
     'level:1': heading('24px', '1.2'),
     'level:2': heading('20px', '1.25'),
@@ -111,6 +148,7 @@ export const LOOK_COMPONENTS = {
       borderRadius: 'var(--radius-element)',
     },
     'size:sm': {paddingInline: '10px', fontSize: '13px'},
+    'variant:primary': {':hover': {backgroundColor: '#000000'}},
     'variant:destructive': {backgroundColor: '#c9303a', color: '#ffffff'},
   },
   card: {
@@ -134,13 +172,31 @@ export const LOOK_COMPONENTS = {
   'number-input': FIELD,
   'date-input': FIELD,
   'time-input': FIELD,
+  'date-time-input-date-segment': FIELD,
+  'date-time-input-time-segment': FIELD,
+  'multi-selector': FIELD,
+  'file-input': {
+    base: {minHeight: '40px', ':where(*) button:focus-visible': RING},
+  },
   'text-area': {
     base: {...FIELD.base, paddingInlineStart: '0px', paddingInlineEnd: '0px'},
   },
   'text-area-control': {
     base: {lineHeight: '1.5', paddingBlock: '8px', paddingInline: '12px'},
   },
-  field: {base: {gap: '6px'}},
+  field: {
+    base: {
+      gap: '6px',
+      // The boards put a field's help under the control. Core groups it with
+      // the label: the group opens up and the help moves last.
+      ':where(*) > div:has(> .astryx-field-label)': {display: 'contents'},
+      ':where(*) > div > .astryx-field-label + span': {
+        order: '1',
+        fontSize: '12px',
+        color: '#474747',
+      },
+    },
+  },
   'field-label': {base: {fontSize: '13px', fontWeight: '600'}},
   token: {
     base: {
@@ -158,6 +214,11 @@ export const LOOK_COMPONENTS = {
     'color:red': tone('#ffd8d4', '#76000c'),
     'color:blue': tone('#dbe7ff', '#00316f'),
   },
+  // The boards' `.pill.info` ground; notices keep the paler info one.
+  badge: {
+    'variant:info': {backgroundColor: '#dbe7ff', color: '#00316f'},
+    'variant:blue': {backgroundColor: '#dbe7ff', color: '#00316f'},
+  },
   'status-dot': {
     base: {width: '8px', height: '8px'},
     'variant:success': {backgroundColor: '#198100'},
@@ -173,6 +234,64 @@ export const LOOK_COMPONENTS = {
     'status:success': tone('#dff3d6', '#0b4a00'),
     'status:error': tone('#ffd8d4', '#76000c'),
   },
+  switch: {
+    base: {
+      '--color-background-gray': '#8a8a8a',
+      width: '40px',
+      height: '24px',
+      padding: '3px',
+    },
+  },
+  'switch-thumb': {
+    base: {
+      width: '18px',
+      height: '18px',
+    },
+  },
+  // A switch row's title is the boards' `.t b`.
+  'switch-label': {base: {fontSize: '14px', fontWeight: '600'}},
+  'segmented-control': {
+    base: {
+      padding: '3px',
+      borderRadius: 'var(--radius-element)',
+      gap: '2px',
+    },
+  },
+  'segmented-control-item': {
+    base: SEGMENT,
+    // `sm` is the boards' `.tight .seg`: many segments across a panel.
+    'size:sm': {...SEGMENT, fontSize: '13px', paddingInline: '4px'},
+    'size:md': SEGMENT,
+    'size:lg': SEGMENT,
+    selected: {fontWeight: '600', boxShadow: '0 1px 2px rgb(0 0 0 / 0.12)'},
+  },
+  'checkbox-indicator': {
+    base: {...NATIVE_BOX, borderRadius: '2.5px'},
+    'checked:checked': {
+      borderColor: 'var(--color-accent)',
+      backgroundImage: NATIVE_TICK,
+      backgroundOrigin: 'border-box',
+    },
+    'checked:indeterminate': {borderColor: 'var(--color-accent)'},
+  },
+  'checkbox-indicator-check': {base: {visibility: 'hidden'}},
+  'checkbox-label': {base: {fontSize: '14px', fontWeight: '500'}},
+  // Chromium's checked radio: a ring and a disc of the accent, white between.
+  'radio-indicator': {
+    base: NATIVE_BOX,
+    checked: {
+      border: '2px solid var(--color-accent)',
+      backgroundColor: 'var(--color-background-surface)',
+    },
+  },
+  'radio-indicator-dot': {
+    base: {
+      width: '10px',
+      height: '10px',
+      backgroundColor: 'var(--color-accent)',
+    },
+  },
+  'slider-control': {base: {marginBlock: '4px'}},
   dialog: {
     base: {
       borderRadius: 'var(--radius-page)',
@@ -181,8 +300,76 @@ export const LOOK_COMPONENTS = {
   },
 };
 
+/**
+ * A date field's calendar button and input, 44px under a finger. The negative
+ * margins give the room back, so the field keeps its height and layout.
+ */
+const TOUCH_DATE = {
+  base: {
+    // Direct children: the field's own calendar stays as it is.
+    ':where(*) > button': {
+      position: 'relative',
+      zIndex: '1',
+      minWidth: '44px',
+      minHeight: '44px',
+      // Most of it to the left: a tap at the start of the text reaches the text.
+      margin: '-14px -8px -14px -20px',
+    },
+    ':where(*) > span > input': {minHeight: '44px', marginBlock: '-12px'},
+    // A touch screen's own date field draws its placeholder as text.
+    ':where(*) > span > span[aria-hidden]': {color: '#757575'},
+  },
+};
+
+/** The same for a switch: the input over the track grows, not the track. */
+const TOUCH_SWITCH = {
+  base: {
+    ':where(*) input': {
+      width: '44px',
+      height: '44px',
+    },
+  },
+};
+
+/** A checkbox or radio row is 44px, as the boards' phone rows are drawn. */
+const TOUCH_CHECK = {
+  base: {
+    minHeight: '44px',
+    ':where(*) input': {width: '44px', height: '44px'},
+  },
+};
+
+const TOUCH_RADIOS = {
+  base: {
+    ':where(*) .astryx-radio-list-item': {minHeight: '44px'},
+    ':where(*) input': {width: '44px', height: '44px'},
+  },
+};
+
 const TOUCH = {
   tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
+  components: {
+    'date-input': TOUCH_DATE,
+    'date-time-input-date-segment': TOUCH_DATE,
+    'date-time-input-time-segment': TOUCH_DATE,
+    'switch-field': TOUCH_SWITCH,
+    'checkbox-input': TOUCH_CHECK,
+    'radio-list': TOUCH_RADIOS,
+  },
+};
+
+/**
+ * Astryx restores its own scale on phones (width under lg, coarse pointer):
+ * the boards keep theirs, so their type is said again for them. Fields still
+ * show 16px on iPhone, by Core's own `@supports (-webkit-touch-callout: none)`
+ * rule, so Safari does not zoom on focus; the Chromium runs cannot see it.
+ */
+const PHONE_TYPE = {
+  tokens: Object.fromEntries(
+    Object.entries(LOOK_TOKENS).filter(([name]) =>
+      /^--(font-size|font-family-code|text-)/.test(name),
+    ),
+  ),
 };
 
 /** At and under 820px, and under a finger, every control is 44px. */
@@ -191,5 +378,9 @@ export const LOOK_ADAPTATIONS = {
   rules: [
     {when: {width: {below: 'md' as const}}, value: TOUCH},
     {when: {pointer: 'coarse' as const}, value: TOUCH},
+    {
+      when: {pointer: 'coarse' as const, width: {below: 'lg' as const}},
+      value: PHONE_TYPE,
+    },
   ],
 };
