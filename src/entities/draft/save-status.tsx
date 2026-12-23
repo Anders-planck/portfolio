@@ -38,15 +38,8 @@ export function SaveStatus({
   const icon = <CmsIcon name={toSaveIcon(saveState)} />
   return (
     <HStack
-      as={isInline ? 'span' : 'div'}
       align="center"
-      className={
-        isRow
-          ? 'flex-1 gap-4.5'
-          : isInline
-            ? 'inline-flex gap-1.25 align-top'
-            : 'gap-2'
-      }
+      className={isRow ? 'flex-1 gap-4.5' : isInline ? 'gap-1.25' : 'gap-2'}
     >
       {isInline ? <Center className="*:size-3.75">{icon}</Center> : icon}
       <Text

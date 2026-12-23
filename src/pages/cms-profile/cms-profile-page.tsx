@@ -136,18 +136,21 @@ function ProfileHeader({
     <CmsPageHeader
       title={COPY.title}
       description={
-        // One line of text, set as the boards' inline flow is.
-        <Text type="body" size="sm" color="secondary" as="p">
+        // One line of text, as the boards set it: the save state sits 3px
+        // under its baseline, without a length of our own.
+        <>
+          {`${COPY.description} · `}
           <Text
             type="body"
             size="sm"
             color="secondary"
-            className="relative top-px inline-block align-middle"
+            className="inline-block"
           >
-            {`${COPY.description} ·`}
-          </Text>{' '}
-          <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
-        </Text>
+            <HStack as="span" className="relative top-0.75 -mt-0.75">
+              <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+            </HStack>
+          </Text>
+        </>
       }
       actions={actions}
     />
