@@ -98,6 +98,25 @@ async function openRow(page: Page, name: string) {
   await page.mouse.move(0, 0)
 }
 
+/** The board only draws the cursor: the words under it say what it is. */
+function writeCursorHint(mockup: Page) {
+  return mockup.evaluate(() => {
+    for (const drawing of document.querySelectorAll<HTMLElement>(
+      '.db > div[style*="height:170px"]',
+    )) {
+      const line = document.createElement('span')
+      line.textContent = 'Punto di 6px + anello che lo insegue'
+      line.style.cssText =
+        'display:block;font-size:12px;color:#474747;line-height:16.8px'
+      const group = document.createElement('div')
+      group.style.cssText = 'display:flex;flex-direction:column;gap:6px'
+      drawing.replaceWith(group)
+      drawing.style.flexShrink = '0'
+      group.append(drawing, line)
+    }
+  })
+}
+
 for (const [board, label, state, row] of [
   ['Animazioni', 'Animazioni-ingressi', 0, 'Ingressi'],
   ['Animazioni', 'Animazioni', 1, 'Cursore'],
@@ -129,6 +148,7 @@ for (const [board, label, state, row] of [
 
     const prepare = async (mockup: Page) => {
       await writeRowMarkFont(mockup)
+      await writeCursorHint(mockup)
       await writeBarWidths(mockup)
       await writeSliderShares(mockup, shares, ranges)
       if (isSheet) {

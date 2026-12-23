@@ -11,7 +11,7 @@ import type {
   SceneEdit,
   SceneFields,
 } from '../../entities/scene/scene-draft'
-import { BlockPreview } from './block-preview'
+import { BlockPreview, type SiteBlock } from './block-preview'
 import type { PreviewFace } from './face-tone'
 import { ScenePanel } from './scene-panel'
 import { SceneRows, toBehaviourRows } from './scene-rows'
@@ -38,19 +38,17 @@ function toChapterMotions(
   )
 }
 
-/** The Block's rest turn: a little away from square, so its side shows. */
-const REST_TURN_DEG = 20
-
 /** How far the Block has turned halfway through a chapter. */
 function toMidTurnDeg(
   motions: readonly ChapterMotion[],
   chapterKey: string,
+  restYawDeg: number,
 ): number {
   const index = motions.findIndex((motion) => motion.chapterKey === chapterKey)
   const before = motions
     .slice(0, Math.max(index, 0))
     .reduce((turned, motion) => turned + motion.turnDeg, 0)
-  return REST_TURN_DEG + before + (motions[index]?.turnDeg ?? 0) / 2
+  return restYawDeg + before + (motions[index]?.turnDeg ?? 0) / 2
 }
 
 /** The chapter the preview opens on: the first with a turn of its own. */
@@ -67,6 +65,7 @@ export function SceneEditor({
   initialFields,
   initialContent,
   projects,
+  siteBlock,
   chapters,
   limits,
   isPublishable,
@@ -77,6 +76,7 @@ export function SceneEditor({
   initialFields: SceneFields
   initialContent: SceneContent
   projects: readonly ProjectChoice[]
+  siteBlock: SiteBlock
   chapters: readonly SceneChapter[]
   /** The limits saving checks (`home.getEditorLimits`). */
   limits: HomeEditorLimits['scene']
@@ -127,11 +127,12 @@ export function SceneEditor({
             onOpen={setOpenKey}
           />
           <BlockPreview
+            siteBlock={siteBlock}
             faces={faces}
             size={fields.size}
             perspective={fields.perspective}
             tiltDeg={fields.tiltDeg}
-            turnDeg={toMidTurnDeg(motions, chapterKey)}
+            turnDeg={toMidTurnDeg(motions, chapterKey, siteBlock.restYawDeg)}
             // The board's preview stops before the contacts, which the
             // motion panel can still open.
             chapters={chapters.filter(

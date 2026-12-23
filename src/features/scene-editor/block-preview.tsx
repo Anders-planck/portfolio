@@ -17,33 +17,39 @@ import {
 
 const COPY = CMS_HOME_MESSAGES.scene
 
-/** The drawing's face in px, at the middle size, as the boards draw it. */
-const FACE_WIDTH = 160
-const FACE_HEIGHT = 256
+/**
+ * The drawing is Home's Block, smaller: a middle face 10rem wide, as the boards
+ * draw it, against the site's own. Box and perspective shrink together, so it
+ * is seen exactly as Home shows it.
+ */
+const DRAWN_WIDTH_REM = 10
 const FACE_LABEL_PX = 17
-const SIZE_SCALES: Record<SceneFields['size'], number> = {
-  small: 0.8,
-  medium: 1,
-  large: 1.2,
-}
-const PERSPECTIVES_PX: Record<SceneFields['perspective'], number> = {
-  normal: 700,
-  midrange: 1100,
-  distant: 1800,
+
+/** Home's Block as the site draws it, handed in by the page. */
+export interface SiteBlock {
+  sizes: Record<SceneFields['size'], { widthRem: number; heightRem: number }>
+  restYawDeg: number
 }
 
 /** The four faces and the top of the Block, turned as asked. */
 function BlockDrawing({
   faces,
-  scale,
+  size,
+  sizes,
   transform,
 }: {
   faces: readonly PreviewFace[]
-  scale: number
+  size: SceneFields['size']
+  sizes: SiteBlock['sizes']
   transform: string
 }) {
-  const width = FACE_WIDTH * scale
-  const height = FACE_HEIGHT * scale
+  const { widthRem, heightRem } = sizes[size]
+  const siteWidthRem = sizes.medium.widthRem
+  const scale = widthRem / siteWidthRem
+  const toDrawnRem = (rem: number) =>
+    `${String(Math.round((rem * DRAWN_WIDTH_REM * 1000) / siteWidthRem) / 1000)}rem`
+  const width = toDrawnRem(widthRem)
+  const height = toDrawnRem(heightRem)
   return (
     <VStack
       className="relative transform-3d"
@@ -59,7 +65,7 @@ function BlockDrawing({
           justify="between"
           className={`absolute inset-0 rounded-sm border border-(--color-text-primary)/12 p-3 backface-hidden ${toFaceToneClasses(face.project)}`}
           style={{
-            transform: `rotateY(${String(faceIndex * 90)}deg) translateZ(${String(width / 2)}px)`,
+            transform: `rotateY(${String(faceIndex * 90)}deg) translateZ(${toDrawnRem(widthRem / 2)})`,
           }}
         >
           <Text
@@ -84,9 +90,9 @@ function BlockDrawing({
       <VStack
         className="bg-gray-subtle absolute inset-x-0 rounded-sm border border-(--color-text-primary)/8"
         style={{
-          top: (height - width) / 2,
+          top: toDrawnRem((heightRem - widthRem) / 2),
           height: width,
-          transform: `rotateX(90deg) translateZ(${String(height / 2)}px)`,
+          transform: `rotateX(90deg) translateZ(${toDrawnRem(heightRem / 2)})`,
         }}
       />
     </VStack>
@@ -99,6 +105,7 @@ function BlockDrawing({
  */
 export function BlockPreview({
   faces,
+  siteBlock,
   size,
   perspective,
   tiltDeg,
@@ -108,6 +115,7 @@ export function BlockPreview({
   onChapterChange,
 }: {
   faces: readonly PreviewFace[]
+  siteBlock: SiteBlock
   size: SceneFields['size']
   perspective: SceneFields['perspective']
   tiltDeg: number
@@ -134,13 +142,16 @@ export function BlockPreview({
         )}
         // The boards: 340px beside the rows, the drawing and 30px around it
         // on a phone.
-        className="cms-split:min-h-85 min-h-79 flex-1"
+        className="cms-split:min-h-85 flex-1 py-7.5"
         // Angles and measures are the draft's own values.
-        style={{ perspective: PERSPECTIVES_PX[perspective] }}
+        style={{
+          perspective: `calc(var(--perspective-${perspective}) * ${String(DRAWN_WIDTH_REM)} / ${String(siteBlock.sizes.medium.widthRem)})`,
+        }}
       >
         <BlockDrawing
           faces={faces}
-          scale={SIZE_SCALES[size]}
+          size={size}
+          sizes={siteBlock.sizes}
           transform={`rotateX(${String(-tiltDeg)}deg) rotateY(${String(turnDeg)}deg)`}
         />
       </Center>

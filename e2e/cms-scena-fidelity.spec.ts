@@ -30,11 +30,68 @@ import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 /** Scena 3D against Scena, ScenaMovimento and their phone boards. */
 
 /**
+ * The preview is Home's Block at five sixths, not the boards' own drawing: its
+ * middle face is 12 by 20rem and `midrange` stands 800px away (the boards draw
+ * 10 by 16 seen from 1100px).
+ */
+const SITE_DRAWING = {
+  perspectivePx: '666.667px',
+  heightPx: '266.667px',
+  capTopPx: '53.333px',
+  capLiftPx: '133.333px',
+}
+
+/** Each project's colour by name, and why it is not chosen here. */
+function writeColorWords(mockup: Page) {
+  return mockup.evaluate(
+    (names) => {
+      for (const title of document.querySelectorAll('.list .t > b')) {
+        const project = title.nextElementSibling?.textContent ?? ''
+        const name = names[project]
+        if (title.textContent === 'Dal progetto' && name !== undefined) {
+          title.textContent = `Dal progetto · ${name}`
+          const note = document.createElement('span')
+          note.textContent =
+            'I colori sono del progetto e del tema: se cambi tema, il blocco lo segue.'
+          note.style.cssText =
+            'display:block;font-weight:400;font-size:12px;color:#474747;line-height:16.8px'
+          title.closest('.list')?.after(note)
+        }
+      }
+    },
+    {
+      Madisoft: 'neutro',
+      'SDK e-receipts': 'blu',
+    } as Record<string, string>,
+  )
+}
+
+function writeSiteDrawing(mockup: Page) {
+  return mockup.evaluate((drawing) => {
+    for (const block of document.querySelectorAll<HTMLElement>(
+      '[style*="preserve-3d"]',
+    )) {
+      block.style.height = drawing.heightPx
+      if (block.parentElement) {
+        block.parentElement.style.perspective = drawing.perspectivePx
+      }
+      const cap = block.querySelector<HTMLElement>('[style*="rotateX(90deg)"]')
+      if (cap) {
+        cap.style.top = drawing.capTopPx
+        cap.style.transform = `rotateX(90deg) translateZ(${drawing.capLiftPx})`
+      }
+    }
+  }, SITE_DRAWING)
+}
+
+/**
  * The panel's chapters are named as the page names them: the boards shorten
  * "Discipline" there, and only there, to fit six across.
  */
 async function writeChapterName(mockup: Page) {
   await writeRowMarkFont(mockup)
+  await writeSiteDrawing(mockup)
+  await writeColorWords(mockup)
   await mockup
     .getByRole('button', { name: 'Discipl.', exact: true })
     .evaluateAll((buttons) => {

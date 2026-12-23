@@ -154,6 +154,15 @@ async function writeDifferences(mockup: Page) {
       }
     }
   })
+  // Each SEO row says whether the page has an image; none has one here.
+  await mockup.evaluate(() => {
+    for (const line of document.querySelectorAll('.list small')) {
+      const pill = line.closest('[class~="t"]')?.nextElementSibling
+      if (/\d+ \/ 155|mancante|dal so/.test(pill?.textContent ?? '')) {
+        line.textContent = `${line.textContent} · senza immagine`
+      }
+    }
+  })
   await addLine(mockup, '.stack .list', CV_HINT)
   await addLine(
     mockup,

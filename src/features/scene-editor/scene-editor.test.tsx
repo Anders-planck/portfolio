@@ -29,6 +29,15 @@ function renderEditor({ isPublishable = true } = {}) {
       initialFields={SCENE_FIELDS}
       initialContent={SCENE_CONTENT}
       projects={PROJECTS}
+      // Home's own, as the page hands them in (e2e compares the two).
+      siteBlock={{
+        sizes: {
+          small: { widthRem: 10, heightRem: 16 },
+          medium: { widthRem: 12, heightRem: 20 },
+          large: { widthRem: 14, heightRem: 24 },
+        },
+        restYawDeg: 20,
+      }}
       chapters={CHAPTERS}
       limits={HOME_EDITOR_LIMITS.scene}
       isPublishable={isPublishable}
@@ -203,4 +212,19 @@ test('a chapter keeps its place on the stage, arrangement and pacing', () => {
   handsOn({ arrangement: 'gallery' })
   choose('Ritmo della rotazione', 'Costante')
   handsOn({ turnEasing: 'linear' })
+})
+
+test('the preview draws Home’s own box and perspective, at five sixths', () => {
+  renderEditor()
+  const drawing = screen.getByRole('img', { name: /Anteprima|blocco/i })
+
+  // Medium: 12 × 20rem, seen from `--perspective-distant`.
+  const block = drawing.firstElementChild as HTMLElement
+  expect([block.style.width, block.style.height]).toEqual([
+    '10rem',
+    '16.667rem',
+  ])
+  expect(drawing.style.perspective).toBe(
+    'calc(var(--perspective-distant) * 10 / 12)',
+  )
 })

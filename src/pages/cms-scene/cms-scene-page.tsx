@@ -26,6 +26,8 @@ import {
   homeSceneDraftQueryOptions,
   toDraftEditFromSceneEdit,
 } from '../../entities/scene/scene-draft'
+import { BLOCK_REST_YAW_DEG } from '../../features/block/block-pose'
+import { BLOCK_SIZES_REM } from '../../features/block/block-size'
 import {
   type SceneChapter,
   SceneEditor,
@@ -36,6 +38,12 @@ import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
+
+/** What the preview draws is Home's own: its box sizes and its rest turn. */
+const SITE_BLOCK = {
+  sizes: BLOCK_SIZES_REM,
+  restYawDeg: BLOCK_REST_YAW_DEG,
+}
 
 /**
  * The page's chapters named by their short name in the locale on screen, by
@@ -137,6 +145,7 @@ function SceneDraftWorkspace({
         preview={{ document: HOME_SCENE_DOCUMENT, locale }}
       />
       <SceneEditor
+        siteBlock={SITE_BLOCK}
         initialFields={draft.fields}
         initialContent={draft.content}
         projects={projects}
