@@ -32,6 +32,21 @@ const CANVAS = JSON.parse(
 const isPhoneBoard = (board: string) =>
   CANVAS.boards[`${board}.dc.html`]?.w === 390
 
+/**
+ * Chromium on Linux draws a native select's arrow and right corners its own
+ * way: there its last 28px are cut out of both pictures. On macOS nothing is.
+ */
+const ARROWS_CSS = `select, .astryx-selector {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), #0000 0) !important
+}`
+
+/** Called on the page and on the board, before each is pictured. */
+export async function cutSelectArrows(page: Page): Promise<void> {
+  if (process.platform === 'linux') {
+    await page.addStyleTag({ content: ARROWS_CSS })
+  }
+}
+
 /** The window a board was drawn for (`canvas.json`). */
 function toBoardViewport(board: string) {
   const size = CANVAS.boards[`${board}.dc.html`]
@@ -131,6 +146,7 @@ export async function expectToOverlayCmsBoard({
   const viewport = toBoardViewport(board)
   await waitForEntrances(page)
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await cutSelectArrows(page)
   await page.evaluate(() => document.fonts.ready)
   const liveShot = await page.screenshot({ fullPage: true })
   const { baseURL } = test.info().project.use
@@ -144,6 +160,7 @@ export async function expectToOverlayCmsBoard({
     await openMockupFrame(mockup, `cms/${board}`, 0, {
       ...(state && { state }),
     })
+    await cutSelectArrows(mockup)
     // The boards' menu stretches with the page; ours stays in the window.
     if (!isPhoneBoard(board)) {
       await mockup.addStyleTag({ content: STICKY_MENU_CSS })
@@ -219,6 +236,7 @@ export async function expectPartToOverlay({
 }): Promise<void> {
   await waitForEntrances(page)
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await cutSelectArrows(page)
   await page.evaluate(() => document.fonts.ready)
   if (isPinned) {
     await pinToCorner(live)
@@ -236,6 +254,7 @@ export async function expectPartToOverlay({
     await openMockupFrame(mockup, `cms/${board}`, 0, {
       ...(state && { state }),
     })
+    await cutSelectArrows(mockup)
     const piece = drawn(mockup)
     if (isPinned) {
       await pinToCorner(piece)
@@ -286,6 +305,7 @@ export async function expectSheetTopToOverlay({
 }): Promise<void> {
   await waitForEntrances(page)
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await cutSelectArrows(page)
   await page.evaluate(() => document.fonts.ready)
   const viewport = toBoardViewport(board)
   const clip = {
@@ -310,6 +330,7 @@ export async function expectSheetTopToOverlay({
     await openMockupFrame(mockup, `cms/${board}`, 0, {
       ...(state && { state }),
     })
+    await cutSelectArrows(mockup)
     return mockup.screenshot({
       clip,
       style: toSheetAlone('.sheet', '.sheet .dr'),
