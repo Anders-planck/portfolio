@@ -123,6 +123,18 @@ const PHONE_CAPPED_SHEET_CSS = `${PHONE_TARGETS_CSS}
   aside.dr .db { min-height: 0 }
   aside.dr .df { position: static }`
 
+/**
+ * Chromium on Linux draws a native select's arrow its own way (as in
+ * `tema-fidelity`): there the arrow's strip is cut out of both pictures. The
+ * boxes are still compared, and measured where `Values` names them.
+ */
+const ARROWS_CSS =
+  process.platform === 'linux'
+    ? `select, .astryx-selector {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), #0000 0 calc(100% - 4px), #000 0) !important
+}`
+    : ''
+
 /** Where something sits in `root`, what it says and in what type. */
 async function readDrawn(piece: Locator, root: Locator) {
   const from = await root.elementHandle()
@@ -206,12 +218,14 @@ async function expectBoard({
   await waitForEntrances(page)
   const shown = values && (await readAll(values.live, page.locator('body')))
   await (values && blankText(values.live))
+  await page.addStyleTag({ content: ARROWS_CSS })
   await expectToOverlayCmsBoard({
     ...options,
     prepare: async (mockup) => {
       if (isPhone(board)) {
         await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
       }
+      await mockup.addStyleTag({ content: ARROWS_CSS })
       await prepare?.(mockup)
       if (values) {
         const drawn = values.drawn(mockup)
@@ -269,6 +283,7 @@ async function expectPanelToOverlay(options: {
   await page.addStyleTag({
     content: 'dialog * { overflow: visible !important }',
   })
+  await page.addStyleTag({ content: ARROWS_CSS })
   await expectPartToOverlay({
     page,
     browser,
@@ -277,7 +292,10 @@ async function expectPanelToOverlay(options: {
     state,
     live: panel,
     drawn: (mockup) => mockup.locator('aside.dr:visible'),
-    style: { live: '', drawn: options.drawnCss ?? PHONE_TARGETS_CSS },
+    style: {
+      live: '',
+      drawn: `${options.drawnCss ?? PHONE_TARGETS_CSS} ${ARROWS_CSS}`,
+    },
   })
 }
 
