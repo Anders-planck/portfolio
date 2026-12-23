@@ -10,6 +10,7 @@ export const LOOK_TOKENS = {
   '--color-text-orange': 'light-dark(#5c2300, #ffb37e)',
   '--color-text-yellow': 'light-dark(#4a3700, #eec448)',
   '--color-text-teal': 'light-dark(#083943, #90d7c8)',
+  '--color-text-purple': 'light-dark(#4d0b5c, #eaacf8)',
   '--color-background-body': '#f1f1f1',
   '--color-background-surface': '#ffffff',
   '--color-background-card': '#ffffff',
