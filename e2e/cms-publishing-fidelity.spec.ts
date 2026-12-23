@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
 import { waitForEntrances } from './stillness.fixture'
@@ -580,8 +580,8 @@ const SCREENS: Screen[] = [
 /**
  * The boards draw the browser's own checkbox, the theme its copy of it: their
  * edges and greys do not land on the same pixels (cms-parts-fidelity checks
- * the theme's by its measures). Only the 18px boxes are left out: a box out of
- * place still shows, as the board's sticks out of the mask.
+ * the theme's by its measures). Only the 18px boxes are left out, and what the
+ * mask hides of them is checked by `expectSameCheckboxes`.
  */
 async function toCheckboxMasks(page: Page) {
   const boxes = await page.locator('li .astryx-checkbox-indicator').all()
@@ -589,6 +589,50 @@ async function toCheckboxMasks(page: Page) {
   return found
     .filter((box) => box !== null)
     .map(({ x: left, y: top, width, height }) => ({ left, top, width, height }))
+}
+
+function toCheckboxes(boxes: Locator, inputs: Locator) {
+  return boxes.all().then((all) =>
+    Promise.all(
+      all.map(async (box, row) => ({
+        box: await box.boundingBox(),
+        checked: await inputs.nth(row).isChecked(),
+        disabled: await inputs.nth(row).isDisabled(),
+      })),
+    ),
+  )
+}
+
+/** Row by row: the same size and centre within 1px, and the same state. */
+async function expectSameCheckboxes(page: Page, mockup: Page) {
+  const drawn = mockup.locator('input[type="checkbox"]')
+  const board = await toCheckboxes(drawn, drawn)
+  const live = await toCheckboxes(
+    page.locator('li .astryx-checkbox-indicator'),
+    page.locator('li input[type="checkbox"]'),
+  )
+  expect(live.length).toBeGreaterThan(0)
+  expect(live).toHaveLength(board.length)
+  for (const [row, { box, checked, disabled }] of live.entries()) {
+    const other = board[row]
+    expect({ checked, disabled }, `row ${String(row)}`).toEqual({
+      checked: other?.checked,
+      disabled: other?.disabled,
+    })
+    for (const [name, of] of Object.entries(MEASURES)) {
+      const gap = box && other?.box ? Math.abs(of(box) - of(other.box)) : NaN
+      expect(gap, `row ${String(row)}, ${name}`).toBeLessThan(1)
+    }
+  }
+}
+
+type Box = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>
+
+const MEASURES = {
+  width: (box: Box) => box.width,
+  height: (box: Box) => box.height,
+  'centre across': (box: Box) => box.x + box.width / 2,
+  'centre down': (box: Box) => box.y + box.height / 2,
 }
 
 for (const { path, heading, boards, act, prepare, data } of SCREENS) {
@@ -610,7 +654,12 @@ for (const { path, heading, boards, act, prepare, data } of SCREENS) {
         page: ownerPage,
         browser,
         board,
-        ...(prepare && { prepare }),
+        prepare: async (mockup) => {
+          await prepare?.(mockup)
+          if (path === '/cms/pubblica') {
+            await expectSameCheckboxes(ownerPage, mockup)
+          }
+        },
         masks: await toCheckboxMasks(ownerPage),
       })
     })
