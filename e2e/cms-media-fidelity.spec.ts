@@ -232,7 +232,8 @@ async function writePanel(mockup: Page, state: number) {
 /**
  * The editor's count of the characters inside each alt field, which the board
  * does not draw: hidden from the comparison and checked in numbers, against the
- * board's small text (`.k`: 12px, #474747).
+ * board's small text (`.k`: 12px, #474747). The counter has a strip of its own
+ * under the text, which the textarea clips, so the two never cross.
  */
 async function expectCountersInsideTheirFields(page: Page) {
   const counters = page.locator('.astryx-text-area-counter')
@@ -248,8 +249,17 @@ async function expectCountersInsideTheirFields(page: Page) {
       }
       const own = element.getBoundingClientRect()
       const box = field.getBoundingClientRect()
-      return { right: box.right - own.right, bottom: box.bottom - own.bottom }
+      const text = field.querySelector('textarea')?.getBoundingClientRect()
+      if (!text) {
+        throw new Error('the field has no textarea')
+      }
+      return {
+        right: box.right - own.right,
+        bottom: box.bottom - own.bottom,
+        underText: own.top - text.bottom,
+      }
     })
+    expect(gaps.underText).toBeGreaterThanOrEqual(0)
     expect(gaps.right).toBeGreaterThan(0)
     expect(gaps.right).toBeLessThanOrEqual(16)
     expect(gaps.bottom).toBeGreaterThan(0)
@@ -296,6 +306,28 @@ for (const { board, states } of SCREENS) {
         }
         if (state !== -1) {
           await writePanel(mockup, state)
+          // Wanted difference: an alt field is 20px taller than the board's,
+          // with a strip under the text where the editor's counter covers
+          // none of it. The border goes round text and strip.
+          await mockup.evaluate(() => {
+            for (const text of document.querySelectorAll<HTMLElement>(
+              '.dr textarea',
+            )) {
+              const field = document.createElement('div')
+              const { border, borderRadius, background } =
+                getComputedStyle(text)
+              Object.assign(field.style, {
+                border,
+                borderRadius,
+                background,
+                paddingBottom: '20px',
+              })
+              text.style.cssText +=
+                ';border:0;border-radius:0;background:none;display:block;width:100%'
+              text.replaceWith(field)
+              field.append(text)
+            }
+          })
         }
         // The second panel's board forgets to mark its row.
         if (board === 'Media' && state === 1) {
