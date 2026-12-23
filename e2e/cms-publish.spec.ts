@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { openProjectSection } from './cms-editor'
 import { findProjectRow, removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
@@ -129,6 +130,7 @@ test('a deleted project draft waits in Cestino and comes back as a draft', async
   const title = `Cestino ${createUniqueWord()}`
   await ownerPage.goto('/cms/progetti')
   await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await openProjectSection(ownerPage, 'Scheda')
   await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),

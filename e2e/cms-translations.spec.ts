@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { openProjectSection } from './cms-editor'
 import { removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
@@ -23,6 +24,7 @@ async function createProject(page: Page, title: string) {
   await page.goto('/cms/progetti')
   await page.getByRole('button', { name: 'Nuovo progetto' }).click()
   await expect(page).toHaveURL(/\/cms\/progetti\/p-/)
+  await openProjectSection(page, 'Scheda')
   await page.getByLabel('Titolo', { exact: true }).fill(title)
   await expect(
     page.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -106,6 +108,7 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
 
   // The Italian changes: the English no longer matches it.
   await ownerPage.goto(editorUrl)
+  await openProjectSection(ownerPage, 'Scheda')
   await ownerPage.getByLabel('Titolo', { exact: true }).fill(`${title} bis`)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { openProjectSection, settleAnimations } from './cms-editor'
 import { removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
@@ -15,6 +16,7 @@ async function createProject(page: Page, title: string, subtitle: string) {
   await page.goto('/cms/progetti')
   await page.getByRole('button', { name: 'Nuovo progetto' }).click()
   await expect(page).toHaveURL(/\/cms\/progetti\/p-/)
+  await openProjectSection(page, 'Scheda')
   await page.getByLabel('Titolo', { exact: true }).fill(title)
   await page.getByLabel('Sottotitolo', { exact: true }).fill(subtitle)
   await expect(
@@ -47,13 +49,9 @@ test('a proposal is asked for, read, accepted into the draft and taken back', as
   ).toBeVisible()
   await expect(ownerPage.getByText('propone · decidi tu')).toBeVisible()
   await expect(ownerPage.getByText(/sonnet-5-5 · costo stimato/)).toBeVisible()
-  // The project form's own heading levels (Scheda's links) are not under test.
+  await settleAnimations(ownerPage)
   expect(
-    (
-      await new AxeBuilder({ page: ownerPage })
-        .disableRules(['heading-order'])
-        .analyze()
-    ).violations,
+    (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
 
   await ownerPage.getByRole('button', { name: 'Accetta' }).click()
@@ -96,7 +94,7 @@ test('a reserved project is never sent to the assistant', async ({
 
   await expect(
     ownerPage
-      .getByRole('tabpanel')
+      .getByRole('complementary', { name: 'Scheda' })
       .getByText(/Questo progetto è riservato: il suo testo non esce/),
   ).toBeVisible()
 
