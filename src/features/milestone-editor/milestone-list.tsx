@@ -16,8 +16,7 @@ import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
 
 const LIST_COPY = CMS_PERCORSO_MESSAGES.milestones
 
-/** The colour of each face of the Block, as the board draws the squares. */
-/** The faces' colours, with the number as dark as the boards write it. */
+/** The faces of the Block, their numbers as dark as the boards write them. */
 const FACE_CLASSES: readonly [string, string, string, string] = [
   PROJECT_COLOR_CLASSES.surface,
   'bg-blue-subtle text-on-info-muted',
