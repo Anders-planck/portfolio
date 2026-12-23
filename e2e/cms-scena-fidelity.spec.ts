@@ -172,3 +172,35 @@ for (const [board, row] of [
     }
   })
 }
+
+test('a year in error keeps what is typed and holds publishing', async ({
+  ownerPage,
+}) => {
+  await ownerPage.goto('/cms/scena')
+  await openRow(ownerPage, 'Backend')
+  const year = ownerPage.getByLabel('Anno', { exact: true })
+  const publish = ownerPage.getByRole('button', { name: /^Pubblica/ })
+  await year.fill('')
+  await year.pressSequentially('2031')
+  await year.press('Tab')
+  await expect(ownerPage.getByText(/^Salvato · /).first()).toBeVisible()
+  await expect(publish.first()).toBeEnabled()
+
+  await year.click()
+  await year.press('End')
+  await year.pressSequentially('x')
+  await year.press('Tab')
+
+  await expect(year).toHaveValue('2031x')
+  await expect(
+    // Written on the field and announced: the same words twice.
+    ownerPage.getByText('Correggi l’anno: un numero da 1990 a 2099.').first(),
+  ).toBeVisible()
+  for (const button of await publish.all()) {
+    await expect(button).toBeDisabled()
+  }
+  await ownerPage.reload()
+  await openRow(ownerPage, 'Backend')
+  await expect(year).toHaveValue('2031')
+  await expect(publish.first()).toBeEnabled()
+})

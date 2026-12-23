@@ -34,6 +34,7 @@ function renderEditor({ isPublishable = true } = {}) {
       isPublishable={isPublishable}
       onPublish={onPublish}
       onEdit={onEdit}
+      onErrorChange={() => undefined}
     />,
   )
   return { onEdit, onPublish }

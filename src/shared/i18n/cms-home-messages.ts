@@ -83,6 +83,8 @@ export const CMS_HOME_MESSAGES = {
     faceUnnamed: (faceNumber: string) => `Faccia ${faceNumber}`,
     faceLabel: 'Etichetta (disciplina)',
     faceYear: 'Anno',
+    faceYearError: (min: number, max: number) =>
+      `Correggi l’anno: un numero da ${String(min)} a ${String(max)}.`,
     faceProject: 'Progetto',
     noProject: 'Nessun progetto',
     faceColor: 'Colore',

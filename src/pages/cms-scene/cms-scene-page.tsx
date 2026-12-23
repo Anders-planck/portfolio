@@ -121,6 +121,7 @@ function SceneDraftWorkspace({
   )
 
   const { publishState, publishDraft } = usePublishDraft(HOME_SCENE_DOCUMENT)
+  const [isInError, setInError] = useState(false)
 
   return (
     <>
@@ -131,6 +132,7 @@ function SceneDraftWorkspace({
         revision={draft.revision}
         saveState={saveState}
         onRetry={retry}
+        isBlocked={isInError}
         locale={{ value: locale, onChange: onLocaleChange }}
         preview={{ document: HOME_SCENE_DOCUMENT, locale }}
       />
@@ -141,7 +143,10 @@ function SceneDraftWorkspace({
         projects={projects}
         chapters={chapters}
         limits={limits}
-        isPublishable={saveState.kind === 'saved' && draft.revision !== null}
+        isPublishable={
+          !isInError && saveState.kind === 'saved' && draft.revision !== null
+        }
+        onErrorChange={setInError}
         onPublish={async () => {
           if (draft.revision !== null) {
             await publishDraft(draft.revision)

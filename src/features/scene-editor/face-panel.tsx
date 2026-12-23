@@ -6,6 +6,7 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
 import type { SceneFace } from '../../entities/scene/scene-draft'
@@ -104,6 +105,7 @@ export function FacePanel({
   year,
   projects,
   yearLimits,
+  onYearErrorChange,
   onFaceChange,
   onLabelChange,
 }: {
@@ -111,9 +113,21 @@ export function FacePanel({
   year: number
   projects: readonly ProjectChoice[]
   yearLimits: { min: number; max: number }
+  /** Whether what is typed as the year cannot be saved. */
+  onYearErrorChange: (isInError: boolean) => void
   onFaceChange: (edit: Partial<SceneFace>) => void
   onLabelChange: (label: string) => void
 }) {
+  const [isYearInError, setYearInError] = useState(false)
+  const reportYearError = useEffectEvent(onYearErrorChange)
+  useEffect(() => {
+    reportYearError(isYearInError)
+    // A panel that closes drops what was typed with it.
+    return () => {
+      reportYearError(false)
+    }
+  }, [isYearInError])
+
   return (
     <VStack gap={4} className="gap-4.5">
       <TextInput
@@ -130,6 +144,15 @@ export function FacePanel({
           onChange={(next) => {
             onFaceChange({ year: next })
           }}
+          onEntryErrorChange={(error) => {
+            setYearInError(error !== null)
+          }}
+          {...(isYearInError && {
+            status: {
+              type: 'error' as const,
+              message: COPY.faceYearError(yearLimits.min, yearLimits.max),
+            },
+          })}
         />
         <Selector
           label={COPY.faceProject}

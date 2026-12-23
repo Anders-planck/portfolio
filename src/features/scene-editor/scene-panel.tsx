@@ -25,6 +25,7 @@ function ScenePanelBody({
   limits,
   onChapterOpen,
   onMotionChange,
+  onErrorChange,
 }: {
   panelKey: string
   /** The face open, when the section is a face. */
@@ -37,6 +38,7 @@ function ScenePanelBody({
   limits: HomeEditorLimits['scene']
   onChapterOpen: (chapterKey: string) => void
   onMotionChange: (edit: Partial<ChapterMotion>) => void
+  onErrorChange: (isInError: boolean) => void
 }) {
   const { fields, editFields, editFace, editLabel } = values
   if (face !== undefined) {
@@ -46,6 +48,7 @@ function ScenePanelBody({
         year={fields.faces.find(({ key }) => key === face.key)?.year ?? 0}
         projects={projects}
         yearLimits={limits.year}
+        onYearErrorChange={onErrorChange}
         onFaceChange={(edit) => {
           editFace(face.key, edit)
         }}

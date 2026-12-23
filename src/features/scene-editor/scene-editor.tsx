@@ -71,6 +71,7 @@ export function SceneEditor({
   isPublishable,
   onPublish,
   onEdit,
+  onErrorChange,
 }: {
   initialFields: SceneFields
   initialContent: SceneContent
@@ -82,6 +83,8 @@ export function SceneEditor({
   isPublishable: boolean
   onPublish: () => Promise<void>
   onEdit: (edit: SceneEdit) => void
+  /** Whether a field holds something that cannot be saved. */
+  onErrorChange: (isInError: boolean) => void
 }) {
   const values = useSceneValues(initialFields, initialContent, onEdit)
   const { fields, labels, editFields } = values
@@ -148,6 +151,7 @@ export function SceneEditor({
         limits={limits}
         onChapterOpen={setChapterKey}
         onMotionChange={editMotion}
+        onErrorChange={onErrorChange}
       />
     </>
   )
