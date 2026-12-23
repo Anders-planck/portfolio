@@ -21,6 +21,18 @@ import { SiteShell } from './site-shell'
 const SITE_THEME = themes[defaultThemeSlug]
 
 /**
+ * Without scripts the page has no immersive state (`globals.css`): the mark
+ * stays only where no script runs. The warning's switch, as the script takes
+ * it off before React hydrates.
+ */
+const NO_SCRIPTS_MARK = {
+  'data-no-scripts': '',
+  suppressHydrationWarning: true,
+}
+const TAKE_NO_SCRIPTS_OFF =
+  "document.documentElement.removeAttribute('data-no-scripts')"
+
+/**
  * The HTML document of every page: the locale on `<html lang>`, the
  * published appearance (ADR 0010), or the draft on Home's preview, and the
  * shell around the page. The CMS brings its own shell, so it gets the
@@ -38,13 +50,16 @@ export function SiteDocument({ children }: { children: ReactNode }) {
   const locale = useLocale()
   const { pathname } = useLocation()
   return (
-    // The mode is on <html> from the server; <Theme> keeps it in sync.
+    // The mode is on <html> from the server; <Theme> keeps it in sync. So is
+    // `data-no-scripts`, until the first script below takes it off.
     <html
       lang={locale}
       data-astryx-theme={SITE_THEME.name}
       data-theme={toHtmlDataThemeFromMode(mode)}
+      {...NO_SCRIPTS_MARK}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: TAKE_NO_SCRIPTS_OFF }} />
         <HeadContent />
         {fontsHref === undefined ? null : (
           <link rel="stylesheet" href={fontsHref} />

@@ -95,6 +95,6 @@ export function OpeningFrameStyle({
   const still = `${stage}:not(:has([data-driven])),${stage} [data-block]:not([data-driven]){transition:none}`
   const placed = `${stage} [data-block]>*>*{translate:none}`
   return (
-    <style>{`@media ${IMMERSIVE_MEDIA_QUERY}{${still}${placed}${rules.join('')}}`}</style>
+    <style>{`@media ${IMMERSIVE_MEDIA_QUERY}{:root:not([data-no-scripts]){${still}${placed}${rules.join('')}}}`}</style>
   )
 }
