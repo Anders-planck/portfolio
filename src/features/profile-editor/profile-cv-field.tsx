@@ -9,6 +9,8 @@ import { FieldHint } from '../../shared/ui/field-hint'
 
 const PROFILE_COPY = CMS_MESSAGES.profile
 const CV_COPY = PROFILE_COPY.cv
+/** The value of "no CV", a choice of its own: what goes back to none. */
+const NO_CV = 'none'
 
 export interface CvChoice {
   mediaId: Id<'media'>
@@ -51,12 +53,14 @@ export function ProfileCvField({
                 : CV_COPY.placeholder
             }
             emptyText={CV_COPY.empty}
-            options={choices.map(({ mediaId, fileName }) => ({
-              value: mediaId,
-              label: fileName,
-            }))}
-            value={cvMediaId}
-            hasClear
+            options={[
+              { value: NO_CV, label: CV_COPY.placeholder },
+              ...choices.map(({ mediaId, fileName }) => ({
+                value: mediaId,
+                label: fileName,
+              })),
+            ]}
+            value={cvChoices.kind === 'ready' ? (cvMediaId ?? NO_CV) : null}
             isDisabled={cvChoices.kind !== 'ready'}
             {...(cvChoices.kind === 'failed'
               ? { disabledMessage: CV_COPY.loadFailed }

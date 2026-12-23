@@ -26,7 +26,7 @@ export function ReorderButtons<Row>({
     onChange([...rest.slice(0, to), moved, ...rest.slice(to)])
   }
   return (
-    <HStack>
+    <HStack gap={0.5}>
       <Button
         isIconOnly
         variant="ghost"

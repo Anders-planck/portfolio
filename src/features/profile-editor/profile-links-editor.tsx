@@ -30,14 +30,16 @@ export function ProfileLinksEditor({
 
   return (
     <VStack gap={2}>
-      <Text type="label">{LINKS_COPY.title}</Text>
+      <Text type="body" size="sm" weight="semibold">
+        {LINKS_COPY.title}
+      </Text>
       {links.length === 0 && <Text type="body">{LINKS_COPY.empty}</Text>}
       {links.map((link, index) => {
         const name = link.label === '' ? LINKS_COPY.untitled : link.label
         return (
           // Rows have no id of their own; the position is the identity.
           <CmsBox key={index}>
-            <HStack align="center" className="w-full">
+            <HStack align="center" className="mb-0.5 w-full">
               <StackItem size="fill">
                 <Text type="body" weight="semibold">
                   {name}
@@ -52,7 +54,7 @@ export function ProfileLinksEditor({
               />
               <Button
                 isIconOnly
-                icon={<CmsIcon name="close" size="md" />}
+                icon={<CmsIcon name="close" />}
                 label={LINKS_COPY.remove(name)}
                 onClick={() => {
                   onChange(links.filter((_, at) => at !== index))

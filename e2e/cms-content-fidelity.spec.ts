@@ -227,6 +227,12 @@ const writeProfilo = (state: number) => async (mockup: Page) => {
   if (state === 7) {
     await addIndexHints(mockup)
   }
+  if (state === 5) {
+    // One link has nowhere to move: its arrows are off.
+    await mockup.addStyleTag({
+      content: '.dr [aria-label^="Sposta"] { opacity: .5 }',
+    })
+  }
 }
 
 async function openProfilo(page: Page, board: string) {
