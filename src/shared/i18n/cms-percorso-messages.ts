@@ -92,6 +92,8 @@ export const CMS_PERCORSO_MESSAGES = {
     percorsoTitleHint: 'Vuoto: ruolo e azienda',
     noteCount: (length: number, maxLength: number) =>
       `${String(length)} di ${String(maxLength)} caratteri`,
+    noteOverLimit: (maxLength: number) =>
+      `Troppo lunga: al massimo ${String(maxLength)} caratteri. Il testo non è stato salvato, accorcialo.`,
     linesHint: (maxLines: number, maxLength: number) =>
       `Al massimo ${String(maxLines)} righe, ciascuna di ${String(maxLength)} caratteri.`,
     linesOverLimit: (maxLines: number, maxLength: number) =>

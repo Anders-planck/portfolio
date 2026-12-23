@@ -3,8 +3,8 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
-import { useDraftAutosave } from '../../entities/draft/use-draft-autosave'
 import { useEntryError } from '../../entities/draft/entry-errors'
+import { useDraftAutosave } from '../../entities/draft/use-draft-autosave'
 import {
   type SaveReport,
   useReportedSave,
@@ -16,7 +16,7 @@ afterEach(cleanup)
 let renders = 0
 
 const save = () => Promise.resolve({ savedAt: 1 })
-const merge = (_: unknown, edit: string) => edit
+const merge = (_: string | null, edit: string) => edit
 
 function Editor({ report }: { report: SaveReport }) {
   renders += 1
@@ -25,7 +25,11 @@ function Editor({ report }: { report: SaveReport }) {
     throw new Error('rendering without end')
   }
   const onEntryError = useEntryError('Anno')
-  const { saveState, retry } = useDraftAutosave(save, merge)
+  const { saveState, retry } = useDraftAutosave({
+    saveEdit: save,
+    mergeEdits: merge,
+    lastSavedAt: null,
+  })
   useReportSave(report, saveState, retry)
   useEffect(() => {
     onEntryError('out of range')

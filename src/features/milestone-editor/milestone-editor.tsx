@@ -14,6 +14,7 @@ import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { FieldHint } from '../../shared/ui/field-hint'
 import { type KeptTexts, LinesInput } from './lines-input'
 import { MilestonePeriodFields } from './milestone-period-fields'
+import { NoteInput } from './note-input'
 
 const EDITOR_COPY = CMS_PERCORSO_MESSAGES.editor
 const INDEX_FIELDS = [
@@ -127,22 +128,14 @@ function MilestoneCopyFields({
 }) {
   return (
     <>
-      <FieldHint
-        hint={EDITOR_COPY.noteCount(content.note.length, limits.noteLength)}
-      >
-        {() => (
-          <TextInput
-            label={EDITOR_COPY.fields.note}
-            value={content.note}
-            {...(content.note.length > limits.noteLength && {
-              status: { type: 'error' as const },
-            })}
-            onChange={(note) => {
-              onContentChange({ note })
-            }}
-          />
-        )}
-      </FieldHint>
+      <NoteInput
+        note={content.note}
+        maxLength={limits.noteLength}
+        keep={keptTexts && { ...keptTexts, id: `${keptTexts.id}:note` }}
+        onChange={(note) => {
+          onContentChange({ note })
+        }}
+      />
       <LinesInput
         label={EDITOR_COPY.fields.bullets}
         lines={content.bullets}
