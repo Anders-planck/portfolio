@@ -54,7 +54,7 @@ function MatrixLine({
     <HStack
       role="row"
       align="center"
-      className={`bg-surface py-1.5 ${isPhone ? 'gap-1.5 px-2.5' : 'gap-2 px-3.5'} ${className}`}
+      className={`bg-surface py-1.5 ${isPhone ? 'gap-1.5 px-2.5 @max-xs:flex-wrap' : 'gap-2 px-3.5'} ${className}`}
     >
       {children}
     </HStack>
@@ -74,7 +74,7 @@ function MatrixColumn({
     <VStack
       role={role}
       align="center"
-      className={`shrink-0 ${isPhone ? 'w-17' : 'w-22'}`}
+      className={`shrink-0 ${isPhone ? 'w-17 @max-xs:flex-1' : 'w-22'}`}
     >
       {children}
     </VStack>
@@ -138,7 +138,7 @@ function MatrixHeader() {
   const isPhone = useIsPhoneCms()
   return (
     <MatrixLine className="min-h-8.5">
-      <VStack role="columnheader" className="min-w-0 flex-1">
+      <VStack role="columnheader" className="min-w-0 flex-1 @max-xs:basis-full">
         <ColumnName name={MATRIX_COPY.columns.content} />
       </VStack>
       {!isPhone && (
@@ -179,7 +179,8 @@ export function TranslationMatrix({
     <VStack
       role="table"
       aria-label={MATRIX_COPY.tableLabel}
-      className="border-border divide-overlay-pressed divide-y overflow-hidden rounded-lg border"
+      // Under 360px of window a name takes its own line, above its languages.
+      className="border-border divide-overlay-pressed @container divide-y overflow-hidden rounded-lg border"
     >
       <MatrixHeader />
       {overview.map((row) => {
@@ -189,7 +190,10 @@ export function TranslationMatrix({
             key={`${row.collection}/${row.key}`}
             className="min-h-12.5"
           >
-            <VStack role="rowheader" className="min-w-0 flex-1">
+            <VStack
+              role="rowheader"
+              className="min-w-0 flex-1 @max-xs:basis-full"
+            >
               <Text weight="semibold">{name}</Text>
               {kind !== null && (
                 <Text type="supporting" color="secondary">

@@ -10,6 +10,7 @@ import {
   SOURCES,
 } from './cms-qualita-data'
 import { test } from './cms-test'
+import { waitForStillness } from './stillness.fixture'
 
 /**
  * Fonti, Regole and Traduzioni at every width, with their panels open: nothing
@@ -315,5 +316,69 @@ test.describe('a manual count with a field in error', () => {
         panel.getByRole('button', { name: 'Apri il calendario' }),
       ).toBeVisible()
     })
+  }
+})
+
+/** Words of the lists drawn over two lines; a path may break anywhere. */
+const findBrokenWords = (page: Page) =>
+  page.evaluate(() => {
+    const broken: string[] = []
+    const walker = document.createTreeWalker(
+      document.querySelector('main') ?? document.body,
+      NodeFilter.SHOW_TEXT,
+    )
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement?.closest('li, [role="table"]') === null) {
+        continue
+      }
+      for (const match of (node.textContent ?? '').matchAll(/\p{L}{2,}/gu)) {
+        const word = document.createRange()
+        word.setStart(node, match.index)
+        word.setEnd(node, match.index + match[0].length)
+        const lines = new Set(
+          [...word.getClientRects()].map((box) => Math.round(box.top)),
+        )
+        if (lines.size > 1 && !node.textContent?.includes('/')) {
+          broken.push(match[0])
+        }
+      }
+    }
+    return broken
+  })
+
+for (const path of ['/cms/fonti', '/cms/traduzioni']) {
+  test(`${path} breaks no word at 320`, async ({ ownerPage }) => {
+    await open(ownerPage, path, null)
+    await ownerPage.setViewportSize({ width: 320, height: 800 })
+
+    await expect.poll(() => findBrokenWords(ownerPage)).toEqual([])
+  })
+}
+
+// Beside the open panel the list is narrow: the names still have to read.
+test('Fonti keeps its names beside a panel', async ({ ownerPage }) => {
+  await openScreen(ownerPage, 'Fonti', '/cms/fonti', QUERIES)
+  await ownerPage.getByRole('button', { name: /LECO.*Conteggio/ }).click()
+  for (const width of [1100, 1180, 1280, 1366]) {
+    await ownerPage.setViewportSize({ width, height: 900 })
+    // The rows redraw when the window passes a breakpoint.
+    await waitForStillness(ownerPage)
+    await expect
+      .poll(
+        () =>
+          ownerPage.locator('main li *').evaluateAll((elements) =>
+            elements
+              // Cut short of the width a name can be read in.
+              .filter(
+                (element) =>
+                  getComputedStyle(element).textOverflow === 'ellipsis' &&
+                  element.scrollWidth > element.clientWidth &&
+                  element.clientWidth < 120,
+              )
+              .map((element) => element.textContent),
+          ),
+        { message: `at ${String(width)}` },
+      )
+      .toEqual([])
   }
 })

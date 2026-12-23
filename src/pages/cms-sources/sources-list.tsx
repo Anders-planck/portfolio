@@ -25,8 +25,9 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
     )
   }
   return (
-    // The boards' Fonti rows are 54px, shorter than the shared 58.
-    <VStack className="[&_li]:min-h-13.5 [&_li]:py-1.5">
+    // The boards' Fonti rows are 54px, shorter than the shared 58. In a list
+    // too narrow for one line (under 360px of window) the name takes its own.
+    <VStack className="@container @max-xs:[&_li]:flex-wrap @max-xs:[&_li>button]:order-first @max-xs:[&_li>button]:basis-full [&_li]:min-h-13.5 [&_li]:py-1.5">
       <CmsList label={SOURCES_MESSAGES.listLabel}>
         {rows.map((row) => {
           const view = toSourceRowViewFromRow(row)
@@ -39,7 +40,7 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               key={row.key}
               lead={
                 <HStack
-                  className={`min-w-22 sm:w-26 ${row.display === null ? 'max-sm:w-22' : ''}`}
+                  className={`min-w-22 sm:w-26 @max-xl:w-auto ${row.display === null ? 'max-sm:w-22' : ''}`}
                 >
                   <Text
                     size="xl"
@@ -52,10 +53,12 @@ export function SourcesList({ rows, selectedKey, onOpen }: SourcesListProps) {
               }
               title={row.label}
               description={view.origin}
-              meta={<Token label={view.kind} />}
+              // Beside a panel the kind goes, as on the phone: the name needs
+              // the room.
+              meta={<Token label={view.kind} className="@max-xl:hidden" />}
               end={
                 <HStack
-                  className={`sm:min-w-29.5 ${failing ? 'max-sm:max-w-24 max-sm:[&_*]:whitespace-normal' : ''}`}
+                  className={`sm:min-w-29.5 @max-xl:min-w-0 ${failing ? 'max-sm:max-w-24 max-sm:[&_*]:whitespace-normal' : ''}`}
                 >
                   <CmsStatus
                     tone={view.status.tone}
