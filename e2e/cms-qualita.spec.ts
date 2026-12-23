@@ -338,7 +338,8 @@ const findBrokenWords = (page: Page) =>
         const lines = new Set(
           [...word.getClientRects()].map((box) => Math.round(box.top)),
         )
-        if (lines.size > 1 && !node.textContent?.includes('/')) {
+        // A path has a slash and no space; a name with a slash has both.
+        if (lines.size > 1 && !/^[^ ]*\/[^ ]*$/.test(node.textContent ?? '')) {
           broken.push(match[0])
         }
       }
@@ -382,3 +383,72 @@ test('Fonti keeps its names beside a panel', async ({ ownerPage }) => {
       .toEqual([])
   }
 })
+
+/** Names of rows drawn with an end or a line missing. */
+const findCutNames = (page: Page) =>
+  page
+    .locator('main li > button [data-type="body"]')
+    .evaluateAll((names) =>
+      names
+        .filter(
+          (name) =>
+            name.scrollWidth > name.clientWidth ||
+            name.scrollHeight > name.clientHeight + 1,
+        )
+        .map((name) => name.textContent),
+    )
+
+/** The longest names the seeded sources have; several share their start. */
+const LONG_NAMES = [
+  'commit con un agente in expo-mutual-tls',
+  'commit con un agente nella pizzeria',
+  'commit con un agente nell’SDK',
+  'commit con un agente in Parseur',
+  'download/anno expo-mutual-tls',
+]
+
+const FAILING = {
+  kind: 'failing',
+  failedAt: Date.UTC(2026, 11, 23, 8),
+  reason: { kind: 'http', status: 503 },
+}
+const NEVER_VALUED = { display: null, verifiedAt: null }
+
+/** Sources as they are, then with the long states on the longest names. */
+const STATES = {
+  answering: [],
+  silent: [
+    { status: FAILING },
+    { status: FAILING, ...NEVER_VALUED },
+    { status: { kind: 'awaiting-reading' }, ...NEVER_VALUED },
+  ],
+}
+
+// One load for each width: the rows are read as that window draws them.
+// The window is sized after `openScreen`, which sets its own.
+for (const width of [1100, 1180, 1300]) {
+  for (const [state, patches] of Object.entries(STATES)) {
+    test(`Fonti writes ${state} names whole beside a panel at ${String(width)}`, async ({
+      ownerPage,
+    }) => {
+      await openScreen(ownerPage, 'Fonti', '/cms/fonti', {
+        ...QUERIES,
+        'metrics:getSourcesOverview': {
+          ...SOURCES,
+          metrics: SOURCES.metrics.map((metric, index) => ({
+            ...metric,
+            ...patches[index],
+            label: LONG_NAMES[index] ?? metric.label,
+          })),
+        },
+      })
+      await ownerPage.setViewportSize({ width, height: 900 })
+      await waitForStillness(ownerPage)
+      await ownerPage.getByRole('button', { name: /LECO.*Conteggio/ }).click()
+      await waitForStillness(ownerPage)
+
+      await expect.poll(() => findCutNames(ownerPage)).toEqual([])
+      expect(await findBrokenWords(ownerPage)).toEqual([])
+    })
+  }
+}
