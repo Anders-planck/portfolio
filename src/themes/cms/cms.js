@@ -1120,6 +1120,14 @@ export const cmsTheme = {
                   "marginBlock": "-12px"
                 }
               }
+            },
+            "switch-field": {
+              "base": {
+                ":where(*) input": {
+                  "width": "44px",
+                  "height": "44px"
+                }
+              }
             }
           }
         }
@@ -1161,6 +1169,14 @@ export const cmsTheme = {
                 ":where(*) input": {
                   "minHeight": "44px",
                   "marginBlock": "-12px"
+                }
+              }
+            },
+            "switch-field": {
+              "base": {
+                ":where(*) input": {
+                  "width": "44px",
+                  "height": "44px"
                 }
               }
             }

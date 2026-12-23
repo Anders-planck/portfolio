@@ -233,6 +233,15 @@ test('the checkbox is the boards’ native box', async ({ ownerPage }) => {
   await expect(box).toHaveCSS('border-color', 'rgb(118, 118, 118)')
 })
 
+// The track stays 40 by 24, as the comparisons above see it.
+test('a switch is 44px to the touch on a phone', async ({ ownerPage }) => {
+  await openParts(ownerPage, 'TProgetto')
+  const input = ownerPage.getByRole('switch', { name: 'Visibile' })
+
+  await expect(input).toHaveCSS('width', '44px')
+  await expect(input).toHaveCSS('height', '44px')
+})
+
 for (const board of ['ProgettiElimina', 'TProgettiElimina']) {
   test(`the confirmation matches ${board}`, async ({ ownerPage, browser }) => {
     await openParts(ownerPage, board)

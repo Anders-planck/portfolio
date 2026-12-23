@@ -304,11 +304,22 @@ const TOUCH_DATE = {
   },
 };
 
+/** The same for a switch: the input over the track grows, not the track. */
+const TOUCH_SWITCH = {
+  base: {
+    ':where(*) input': {
+      width: '44px',
+      height: '44px',
+    },
+  },
+};
+
 const TOUCH = {
   tokens: {'--size-element-sm': '44px', '--size-element-md': '44px'},
   components: {
     'date-input': TOUCH_DATE,
     'date-time-input-date-segment': TOUCH_DATE,
+    'switch-field': TOUCH_SWITCH,
   },
 };
 
