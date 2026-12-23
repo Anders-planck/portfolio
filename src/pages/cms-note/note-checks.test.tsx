@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
+import { toFindingPlace } from '../../entities/release/to-finding-text'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import { NoteChecks } from './note-checks'
@@ -40,4 +41,18 @@ test('with a blocking finding nothing claims the note can be published', () => {
 
   expect(screen.queryByText(CMS_NOTE_MESSAGES.editor.noBlocks)).toBeNull()
   expect(screen.getAllByRole('listitem')).toHaveLength(1)
+})
+
+// The same words Pubblica says of it.
+test('a finding says where it is as every screen does', () => {
+  const finding = {
+    ...FINDING,
+    field: 'summary',
+    severity: 'warn',
+    locale: 'en',
+  } as const
+
+  render(<NoteChecks findings={[finding]} />)
+
+  expect(screen.getByText(`Avviso · ${toFindingPlace(finding)}`)).toBeDefined()
 })

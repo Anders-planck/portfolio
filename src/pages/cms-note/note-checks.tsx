@@ -3,7 +3,10 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { EditableNote } from '../../entities/note/note-draft'
-import { toFindingText } from '../../entities/release/to-finding-text'
+import {
+  toFindingPlace,
+  toFindingText,
+} from '../../entities/release/to-finding-text'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
@@ -11,18 +14,11 @@ import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 
 const CHECKS_COPY = CMS_MESSAGES.checks
-const FIELD_COPY: Readonly<Record<string, string>> =
-  CMS_MESSAGES.notes.findingFields
 
 type Finding = EditableNote['findings'][number]
 
-function toWhere({ severity, field, locale }: Finding) {
-  return `${CHECKS_COPY.severities[severity]} · ${CHECKS_COPY.findingWhere(
-    FIELD_COPY[field] ?? field,
-    locale === null
-      ? CHECKS_COPY.sharedField
-      : CMS_MESSAGES.locale.names[locale],
-  )}`
+function toWhere(finding: Finding) {
+  return `${CHECKS_COPY.severities[finding.severity]} · ${toFindingPlace(finding)}`
 }
 
 function PassedRow({ label }: { label: string }) {

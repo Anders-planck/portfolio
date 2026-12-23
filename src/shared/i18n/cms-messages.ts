@@ -231,14 +231,6 @@ export const CMS_MESSAGES = {
       checksPassed: 'Nessun problema: la nota si può pubblicare.',
       translatedIn: (locales: string) => `Tradotta in: ${locales}`,
     },
-    findingFields: {
-      title: 'Titolo',
-      summary: 'Sintesi',
-      body: 'Testo',
-      slug: 'Slug',
-      seoSlug: 'Indirizzo in questa lingua',
-      content: 'Tutti i testi',
-    },
   },
   /** How the editors word publish-rule findings (`entities/release`). */
   checks: {

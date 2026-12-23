@@ -305,7 +305,7 @@ async function writeNota(mockup: Page, state: number) {
   if (state === 1) {
     await writeBoardTexts(mockup, [
       ['Traduzione da rivedere', 'Manca la traduzione.'],
-      ['Avviso · testo · inglese', 'Avviso · Testo · EN'],
+      ['Avviso · testo · inglese', 'Avviso · Testo · inglese'],
     ])
   }
   await mockup.evaluate((help) => {

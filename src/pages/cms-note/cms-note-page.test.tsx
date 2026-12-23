@@ -218,7 +218,7 @@ test('what the checks found is counted in the header and worded in the panel', a
       'C’è un numero scritto a mano: usa un riferimento {{m:chiave}}.',
     ),
   ).toBeDefined()
-  expect(screen.getByText('Blocca la pubblicazione · Testo · IT')).toBeDefined()
+  expect(screen.getByText('Blocca la pubblicazione · Testo · italiano')).toBeDefined()
 })
 
 test('an unknown note key says the note does not exist', async () => {
