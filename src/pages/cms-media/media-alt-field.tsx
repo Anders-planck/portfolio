@@ -109,7 +109,7 @@ export function MediaAltField({
             size="sm"
             label={COPY.markReviewed}
             aria-label={COPY.markReviewedFor(localeName)}
-            clickAction={() => drafts.save(slot)}
+            clickAction={() => drafts.markReviewed(slot)}
           />
         </HStack>
       )}

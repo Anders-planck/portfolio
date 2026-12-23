@@ -72,7 +72,11 @@ export function useAltDrafts(onSaveAlt: SaveAlt) {
   }
 
   const edit = (slot: AltSlot, text: string) => {
-    write(slot, { ...read(slot), text, base: slot.savedAlt })
+    const draft = read(slot)
+    // The saved text typed back has nothing left to save, or to be refused.
+    const saveState =
+      text.trim() === slot.savedAlt ? 'unchanged' : draft.saveState
+    write(slot, { ...draft, text, base: slot.savedAlt, saveState })
   }
 
   const save = async (slot: AltSlot) => {
@@ -107,6 +111,18 @@ export function useAltDrafts(onSaveAlt: SaveAlt) {
     }
   }
 
+  /** Saves the alt as it is, which marks it reviewed; the typed text stays. */
+  const markReviewed = async ({ mediaId, locale, savedAlt }: AltSlot) => {
+    try {
+      await onSaveAlt({ mediaId, locale, alt: savedAlt })
+    } catch (error) {
+      if (!takeRefusal(error)) {
+        const slot = { mediaId, locale, savedAlt }
+        write(slot, { ...read(slot), saveState: 'failed' })
+      }
+    }
+  }
+
   /** True when a text of this image did not reach the backend. */
   const hasUnsaved = (mediaId: MediaEntry['mediaId']) =>
     Object.entries(drafts).some(
@@ -116,7 +132,7 @@ export function useAltDrafts(onSaveAlt: SaveAlt) {
         draft.saveState !== 'unchanged',
     )
 
-  return { read, edit, save, commit, hasUnsaved }
+  return { read, edit, commit, markReviewed, hasUnsaved }
 }
 
 export type AltDrafts = ReturnType<typeof useAltDrafts>

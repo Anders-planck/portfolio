@@ -23,7 +23,7 @@ function renderField(entry: MediaEntry = SCREENSHOT_ENTRY) {
     edit: vi.fn(),
     commit: vi.fn(),
     hasUnsaved: () => false,
-    save: vi.fn(() => Promise.resolve()),
+    markReviewed: vi.fn(() => Promise.resolve()),
   }
   const rendered = render(
     <MediaAltField
@@ -67,5 +67,5 @@ test('an alt to review can be marked as reviewed', () => {
     screen.getByRole('button', { name: COPY.markReviewedFor(ITALIAN) }),
   )
 
-  expect(drafts.save).toHaveBeenCalledWith(SLOT)
+  expect(drafts.markReviewed).toHaveBeenCalledWith(SLOT)
 })
