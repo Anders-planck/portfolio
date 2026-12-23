@@ -305,6 +305,9 @@ const writePubblica = async (mockup: Page) => {
     content:
       '@media(min-width:821px){.dr{position:sticky;top:0;height:100vh;align-self:flex-start}}',
   })
+  // A whole-page picture also shows what is under the phone's screen. There
+  // the sheet's shadow falls on the page; the board's frame clips its own.
+  await mockup.addStyleTag({ content: '.ph .sheet{overflow:visible}' })
   await rewrite(mockup, [
     ['Seleziona tutto', 'Deseleziona tutto'],
     ['Progetto · 1 campo', 'Progetto · 1 campo · 1 avviso'],
