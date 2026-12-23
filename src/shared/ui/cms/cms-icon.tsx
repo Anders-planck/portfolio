@@ -11,7 +11,7 @@ const PATHS = {
   check: 'm5 12.5 4.5 4.5L19 7.5',
   warning: 'M12 4 2.8 20h18.4zM12 10v4.5M12 17.4v.1',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
-  success: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m-4 9.3 2.7 2.7L16 9.5',
+  success: 'm8 12.3 2.7 2.7L16 9.5',
   error: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.5v5.5M12 16v.1',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8v.1',
 }
@@ -36,6 +36,8 @@ export function CmsIcon({
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {/* The boards draw its ring as a circle, not as arcs. */}
+      {name === 'success' && <circle cx="12" cy="12" r="9" />}
       <path d={PATHS[name]} />
     </svg>
   )

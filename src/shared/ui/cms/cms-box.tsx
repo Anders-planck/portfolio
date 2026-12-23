@@ -25,7 +25,7 @@ export function CmsAiBox({ children }: { children: ReactNode }) {
             {CMS_UI_MESSAGES.assistant}
           </Text>
         </HStack>
-        <Text type="supporting" color="secondary">
+        <Text type="supporting" size="xsm" color="secondary">
           {CMS_UI_MESSAGES.assistantRule}
         </Text>
       </HStack>
