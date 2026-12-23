@@ -1,8 +1,11 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
-import { DateInput } from '@astryxdesign/core/DateInput'
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput'
+import { DateInput, type DateInputProps } from '@astryxdesign/core/DateInput'
+import {
+  DateTimeInput,
+  type DateTimeInputProps,
+} from '@astryxdesign/core/DateTimeInput'
 import { FileInput } from '@astryxdesign/core/FileInput'
 import { Grid } from '@astryxdesign/core/Grid'
 import { MultiSelector } from '@astryxdesign/core/MultiSelector'
@@ -29,6 +32,7 @@ import { type CmsSection, CmsSections } from '../../shared/ui/cms/cms-sections'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import { CmsPartsMarks } from './cms-parts-marks'
 
 const keep = () => undefined
 
@@ -89,9 +93,12 @@ function toSections(): CmsSection[] {
 
 /** A calendar and a tooltip, the layers that open over a panel. */
 function NumberFields() {
+  // Kept, so that a date chosen is drawn and can be cleared.
+  const [date, setDate] = useState<DateInputProps['value']>()
+  const [moment, setMoment] = useState<DateTimeInputProps['value']>()
   return (
     <>
-      <DateInput label={COPY.fieldDate} value={undefined} onChange={keep} />
+      <DateInput label={COPY.fieldDate} value={date} onChange={setDate} />
       <Button label={COPY.refresh} tooltip={COPY.refreshHint} />
       <NumberInput label={COPY.fieldCount} value={3} onChange={keep} />
       <TextInput
@@ -102,8 +109,8 @@ function NumberFields() {
       />
       <DateTimeInput
         label={COPY.fieldMoment}
-        value={undefined}
-        onChange={keep}
+        value={moment}
+        onChange={setMoment}
       />
       <CheckboxInput label={COPY.boxEmpty} value={false} onChange={keep} />
       <CheckboxInput label={COPY.boxChecked} value onChange={keep} />
@@ -162,6 +169,7 @@ function Controls() {
           <SegmentedControlItem key={code} value={code} label={code} />
         ))}
       </SegmentedControl>
+      <CmsPartsMarks />
     </HStack>
   )
 }

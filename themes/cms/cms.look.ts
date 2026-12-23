@@ -35,6 +35,8 @@ export const LOOK_TOKENS = {
   '--color-warning-muted': '#fff3c4',
   '--color-error-muted': '#ffd8d4',
   '--color-info-muted': '#e6efff',
+  // The boards' `.pill.info`, a shade stronger than the info notice.
+  '--color-info-pill': '#dbe7ff',
   '--color-on-success-muted': '#0b4a00',
   '--color-on-warning-muted': '#5a3d00',
   '--color-on-error-muted': '#76000c',
@@ -94,6 +96,13 @@ const NATIVE_BOX = {
   width: '18px',
   height: '18px',
   border: '1px solid #767676',
+};
+
+/** The same box or ring switched off, not the accent state faded. */
+const NATIVE_OFF = {
+  opacity: '1',
+  borderColor: '#d1d1d1',
+  backgroundColor: '#f8f8f8',
 };
 
 /** Chromium's tick: the points and stroke it draws in an 18px box. */
@@ -218,12 +227,12 @@ export const LOOK_COMPONENTS = {
     'color:yellow': tone('#fff3c4', '#5a3d00'),
     'color:green': tone('#dff3d6', '#0b4a00'),
     'color:red': tone('#ffd8d4', '#76000c'),
-    'color:blue': tone('#dbe7ff', '#00316f'),
+    'color:blue': tone('var(--color-info-pill)', '#00316f'),
   },
   // The boards' `.pill.info` ground; notices keep the paler info one.
   badge: {
-    'variant:info': {backgroundColor: '#dbe7ff', color: '#00316f'},
-    'variant:blue': {backgroundColor: '#dbe7ff', color: '#00316f'},
+    'variant:info': {backgroundColor: 'var(--color-info-pill)', color: '#00316f'},
+    'variant:blue': {backgroundColor: 'var(--color-info-pill)', color: '#00316f'},
   },
   'status-dot': {
     base: {width: '8px', height: '8px'},
@@ -279,6 +288,8 @@ export const LOOK_COMPONENTS = {
       backgroundOrigin: 'border-box',
     },
     'checked:indeterminate': {borderColor: 'var(--color-accent)'},
+    'disabled:disabled': NATIVE_OFF,
+    'disabled:disabled+checked:checked': {backgroundColor: '#d1d1d1'},
   },
   'checkbox-indicator-check': {base: {visibility: 'hidden'}},
   'checkbox-label': {base: {fontSize: '14px', fontWeight: '500'}},
@@ -286,15 +297,16 @@ export const LOOK_COMPONENTS = {
   'radio-indicator': {
     base: NATIVE_BOX,
     checked: {
-      border: '2px solid var(--color-accent)',
+      borderColor: 'var(--color-accent)',
       backgroundColor: 'var(--color-background-surface)',
     },
+    'disabled:disabled': {...NATIVE_OFF, '--cms-radio-dot': '#d1d1d1'},
   },
   'radio-indicator-dot': {
     base: {
       width: '10px',
       height: '10px',
-      backgroundColor: 'var(--color-accent)',
+      backgroundColor: 'var(--cms-radio-dot, var(--color-accent))',
     },
   },
   // The boards' native range: the thumb travels edge to edge of the field. The
@@ -328,8 +340,11 @@ const TOUCH_DATE = {
       paddingInlineStart: '12px',
     },
     ':where(*) > span > input': {minHeight: '44px', marginBlock: '-12px'},
-    // A touch screen's own date field draws its placeholder as text.
-    ':where(*) > span > span[aria-hidden]': {color: '#757575'},
+    // A touch screen's own date field draws its placeholder as text, in the
+    // secondary colour until a date is chosen.
+    ':where(*) > span > span[aria-hidden]': {
+      '--color-text-secondary': '#757575',
+    },
   },
 };
 

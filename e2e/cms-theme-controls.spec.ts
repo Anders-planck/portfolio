@@ -1,3 +1,4 @@
+/* eslint-disable id-length -- A screenshot's clip and a pixel are x and y. */
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
@@ -172,4 +173,188 @@ test('a finger has 44px of slider and the same drawing', async ({
   await expect
     .poll(async () => Number(await slider.getAttribute('aria-valuenow')))
     .toBeLessThan(before)
+})
+
+/** The colour of each `[x, y]` of an 18px mark, as `[red, green, blue]`. */
+async function readPixels(
+  page: Page,
+  mark: Locator,
+  points: readonly (readonly [number, number])[],
+) {
+  await mark.scrollIntoViewIfNeeded()
+  const box = await mark.boundingBox()
+  // Whole pixels: a mark between two would widen its own screenshot.
+  const shot = await page.screenshot({
+    animations: 'disabled',
+    clip: {
+      x: Math.round(box?.x ?? 0),
+      y: Math.round(box?.y ?? 0),
+      width: 18,
+      height: 18,
+    },
+  })
+  const pixels = await page.evaluate(
+    async ({ source, at }) => {
+      const image = new Image()
+      image.src = source
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d')
+      context?.drawImage(image, 0, 0)
+      return at.map(([x, y]) => [
+        ...(context?.getImageData(x, y, 1, 1).data.slice(0, 3) ?? []),
+      ])
+    },
+    { source: `data:image/png;base64,${shot.toString('base64')}`, at: points },
+  )
+  return { size: [box?.width, box?.height], colors: pixels }
+}
+
+/** The middle of each side, at a depth into the mark. */
+const toSides = (depth: number) =>
+  [
+    [depth, 9],
+    [17 - depth, 9],
+    [9, depth],
+    [9, 17 - depth],
+  ] as const
+
+/** Border, what is just inside it and the ground (beside the tick, or the dot). */
+const BOX_POINTS = [
+  ...toSides(0),
+  ...toSides(1),
+  [4, 4],
+  [13, 13],
+  // The bend of the tick.
+  [7, 12],
+] as const
+const RADIO_POINTS = [
+  ...toSides(0),
+  ...toSides(1),
+  ...toSides(2),
+  [9, 9],
+  [6, 9],
+] as const
+
+for (const [type, points] of [
+  ['checkbox', BOX_POINTS],
+  ['radio', RADIO_POINTS],
+] as const) {
+  test(`the ${type} is the browser’s own in every state`, async ({
+    ownerPage: page,
+  }) => {
+    await openForBoard(page, 'Stati', '/cms/parti')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const names =
+      type === 'checkbox'
+        ? [
+            'Includi Expo Mutual TLS',
+            'Casella accesa',
+            'Casella spenta',
+            'Casella spenta e accesa',
+          ]
+        : [
+            'Scelta fatta: Seconda',
+            'Scelta fatta: Prima',
+            'Scelta spenta: Seconda',
+            'Scelta spenta: Prima',
+          ]
+
+    for (const name of names) {
+      const input = page.getByRole(type, { name, exact: true })
+      const state = await input.evaluate((node: HTMLInputElement) => ({
+        checked: node.checked,
+        disabled: node.disabled || node.ariaDisabled === 'true',
+      }))
+      const themed = page
+        .locator(
+          type === 'checkbox'
+            ? '.astryx-checkbox-input'
+            : '.astryx-radio-list-item',
+        )
+        .filter({ has: input })
+        .locator(`.astryx-${type}-indicator`)
+      // The browser's own, on the same ground in the same run.
+      await themed.evaluate(
+        (node, own) => {
+          const native = document.createElement('input')
+          Object.assign(native, own, { id: 'native-mark', name: 'native-mark' })
+          native.style.cssText =
+            'accent-color:#1b1b1b;width:18px;height:18px;margin:0;position:fixed;left:2px;top:2px;z-index:999'
+          const ground = document.createElement('span')
+          ground.style.cssText = `position:fixed;left:0;top:0;width:22px;height:22px;z-index:998;background:var(--color-background-surface)`
+          ground.id = 'native-ground'
+          node.closest('[data-astryx-theme]')?.append(ground, native)
+        },
+        { type, ...state },
+      )
+      const own = await readPixels(page, page.locator('#native-mark'), points)
+      await page.evaluate(() => {
+        document.querySelector('#native-mark')?.remove()
+        document.querySelector('#native-ground')?.remove()
+      })
+      const drawn = await readPixels(page, themed, points)
+
+      expect.soft(drawn.size, `${name}: size`).toEqual(own.size)
+      for (const [index, color] of own.colors.entries()) {
+        const off = color.map((channel, part) =>
+          Math.abs(channel - (drawn.colors[index]?.[part] ?? 0)),
+        )
+        expect
+          .soft(
+            Math.max(...off),
+            `${name} at ${String(points[index])}: ${String(drawn.colors[index])} for ${String(color)}`,
+          )
+          .toBeLessThanOrEqual(24)
+      }
+    }
+  })
+}
+
+// A field that starts filled would pass: a touch screen's date field keeps
+// what it was given, so only one that starts empty shows the change.
+test('a date chosen by touch is no longer grey', async ({
+  ownerPage: page,
+}) => {
+  await openForBoard(page, 'TStati', '/cms/parti')
+  await page.getByRole('button', { name: /^Numeri/ }).click()
+  await page.getByRole('radiogroup', { name: 'Fonte principale' }).waitFor()
+  const { color: text } = await readProbe(
+    page,
+    'color: var(--color-text-primary)',
+  )
+
+  for (const [part, chosen] of [
+    ['date-input', '2026-12-22'],
+    ['date-time-input-date-segment', '2026-12-22'],
+    ['date-time-input-time-segment', '14:32'],
+  ] as const) {
+    const field = page.locator(`.astryx-${part}`).first()
+    const input = field.locator('input')
+    const drawn = field.locator('span[aria-hidden]').last()
+    await expect(drawn, part).toHaveCSS('color', 'rgb(117, 117, 117)')
+
+    await input.fill(chosen)
+    await input.blur()
+    await expect(drawn, part).toHaveCSS('color', text)
+
+    await input.fill('')
+    await input.blur()
+    await expect(drawn, part).toHaveCSS('color', 'rgb(117, 117, 117)')
+  }
+})
+
+test('the info pill’s ground is a token, and a utility', async ({
+  ownerPage: page,
+}) => {
+  await openForBoard(page, 'Stati', '/cms/stati')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  const { backgroundColor } = await readProbe(
+    page,
+    'background-color: var(--color-info-pill)',
+  )
+  expect(backgroundColor).toBe('rgb(219, 231, 255)')
 })
