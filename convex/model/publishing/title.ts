@@ -2,11 +2,23 @@ import type { Snapshot } from '../content/snapshot'
 
 /**
  * What the CMS calls a document in its lists (pure): the Italian title (the
- * CMS is in Italian), the owner's name for the Profile, else the key.
+ * CMS is in Italian), the owner's name for the Profile, the key of the
+ * documents the code names. A document still untitled says so: its key is an
+ * internal id.
  */
 export function toDocumentTitle(snapshot: Snapshot): string {
   const title = toTitle(snapshot)
-  return title === '' ? snapshot.key : title
+  if (title !== '') {
+    return title
+  }
+  return UNTITLED[snapshot.collection] ?? snapshot.key
+}
+
+const UNTITLED: Partial<Record<Snapshot['collection'], string>> = {
+  profile: 'Profilo senza nome',
+  note: 'Nota senza titolo',
+  project: 'Progetto senza titolo',
+  milestone: 'Tappa senza titolo',
 }
 
 function toTitle(snapshot: Snapshot): string {

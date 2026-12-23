@@ -55,7 +55,7 @@ export function ConfirmDialog({
       purpose="form"
       aria-label={title}
       padding={0}
-      width={isPhone ? '100%' : '28.75rem'}
+      width={isPhone ? '100%' : 'var(--cms-dialog-width)'}
       {...(isPhone
         ? {
             position: { bottom: 0, start: 0, end: 0 },

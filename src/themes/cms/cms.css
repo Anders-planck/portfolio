@@ -300,6 +300,15 @@
     --size-element-sm: 30px;
     --size-element-lg: 44px;
     --cms-faint-color: #6a6a6a;
+    --cms-row-hover: #fafafa;
+    --cms-selected-color: #eef4ff;
+    --cms-selected-ring: rgba(1, 113, 227, 0.5);
+    --cms-list-inner-radius: 11px;
+    --cms-changed-color: #ffce2f;
+    --cms-panel-ease: cubic-bezier(.2,.8,.2,1);
+    --cms-dialog-width: 28.75rem;
+    --cms-figure-narrow-size: 1.75rem;
+    --cms-states-columns: repeat(auto-fit, minmax(340px, 1fr));
     --cms-tight-leading: 1.2;
     --cms-figure-tracking: -0.01em;
     --cms-overview-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -693,7 +702,7 @@
     border: 1px solid var(--color-border-emphasized);
     line-height: normal;
     padding-inline-start: 12px;
-    padding-inline-end: 0px;
+    padding-inline-end: 12px;
     border-radius: var(--radius-element);
     background-color: var(--color-background-surface);
   }

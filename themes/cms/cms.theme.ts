@@ -15,6 +15,17 @@ import {LOOK_ADAPTATIONS, LOOK_COMPONENTS, LOOK_TOKENS} from './cms.look';
 const CMS_TOKENS: Record<string, string> = {
   // A row's chevron, fainter than secondary text.
   '--cms-faint-color': '#6a6a6a',
+  // A dense row under the pointer and the one whose panel is open.
+  '--cms-row-hover': '#fafafa',
+  '--cms-selected-color': '#eef4ff',
+  '--cms-selected-ring': 'rgba(1, 113, 227, 0.5)',
+  // The corner of a row inside the list's border.
+  '--cms-list-inner-radius': '11px',
+  '--cms-changed-color': '#ffce2f',
+  '--cms-panel-ease': 'cubic-bezier(.2,.8,.2,1)',
+  '--cms-dialog-width': '28.75rem',
+  '--cms-figure-narrow-size': '1.75rem',
+  '--cms-states-columns': 'repeat(auto-fit, minmax(340px, 1fr))',
   // The brand's and the tile figures' own line and tracking.
   '--cms-tight-leading': '1.2',
   '--cms-figure-tracking': '-0.01em',

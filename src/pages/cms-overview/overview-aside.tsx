@@ -13,6 +13,7 @@ import { toCostLabel } from '../../features/ai-assist/to-cost-label'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 import type { Overview } from './overview-page'
+import { countSourceProblems } from './overview-tiles'
 
 const COPY = CMS_AUDIT_MESSAGES.overview
 
@@ -71,7 +72,8 @@ function LastReleaseCard({ overview }: { overview: Overview }) {
       {lastRelease.kind === 'none' ? (
         <Lines
           main={COPY.lastRelease.none}
-          detail={COPY.lastRelease.noneHint}
+          // A first publication may already be waiting for its time.
+          detail={scheduled.count === 0 ? COPY.lastRelease.noneHint : next}
         />
       ) : (
         <Lines
@@ -96,8 +98,7 @@ function LastReleaseCard({ overview }: { overview: Overview }) {
 
 /** Whether the numbers' sources are healthy, and where to look if not. */
 function SourcesCard({ sources }: { sources: Overview['sources'] }) {
-  const problems =
-    sources.failingCount + sources.expiredCount + sources.awaitingCount
+  const problems = countSourceProblems(sources)
   return (
     <AsideCard>
       <CardTitle>{COPY.sources.title}</CardTitle>
@@ -108,9 +109,9 @@ function SourcesCard({ sources }: { sources: Overview['sources'] }) {
           <Lines
             main={COPY.sources.problems(String(problems))}
             detail={COPY.sources.detail(
-              String(sources.failingCount),
-              String(sources.expiredCount),
-              String(sources.awaitingCount),
+              sources.failingCount,
+              sources.expiredCount,
+              sources.awaitingCount,
             )}
           />
         )}

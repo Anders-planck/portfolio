@@ -134,7 +134,7 @@ export const LOOK_COMPONENTS = {
   'number-input': FIELD,
   'date-input': FIELD,
   'time-input': FIELD,
-  'text-area': {base: {...FIELD.base, paddingInlineEnd: '0px'}},
+  'text-area': FIELD,
   'text-area-control': {base: {lineHeight: '1.5', paddingBlock: '8px'}},
   field: {base: {gap: '6px'}},
   'field-label': {base: {fontSize: '13px', fontWeight: '600'}},

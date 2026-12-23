@@ -2,7 +2,7 @@ import { type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
 import { aiStatusValidator, readAiStatus } from '../ai/overview'
-import { readLiveViolations } from '../content/liveviolations'
+import { readTitledLiveViolations } from '../content/liveviolations'
 import { documentFindingValidator } from '../content/rules'
 import { collectionValidator } from '../content/snapshot'
 import { readGithubToken } from '../env'
@@ -51,7 +51,9 @@ export const overviewValidator = v.object({
   /** The rules on the drafts waiting to be published. */
   draftChecks: v.object({ blockCount: v.number(), warnCount: v.number() }),
   /** Live content that fails a rule now (ADR 0003). */
-  liveViolations: v.array(documentFindingValidator),
+  liveViolations: v.array(
+    v.object({ ...documentFindingValidator.fields, title: v.string() }),
+  ),
   sources: v.object({
     total: v.number(),
     failingCount: v.number(),
@@ -85,7 +87,7 @@ export async function readOverview(
       blockCount: pending.blockCount,
       warnCount: pending.warnCount,
     },
-    liveViolations: await readLiveViolations(ctx),
+    liveViolations: await readTitledLiveViolations(ctx),
     sources: {
       total: sources.metrics.length,
       failingCount: countStatus(sources.metrics, 'failing'),

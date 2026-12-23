@@ -36,7 +36,7 @@ and behaviour. The shell (menu, white surface, drafts notice) is
     href="/cms/progetti/expo"
     title="Expo Mutual TLS"
     description="Progetto"
-    status={<CmsStatus tone="info" label="Modificato" />}
+    end={<CmsStatus tone="info" label="Modificato" />}
   />
 </CmsList>
 

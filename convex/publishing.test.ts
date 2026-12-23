@@ -149,7 +149,7 @@ describe('releases and rollback', () => {
           collection: 'profile',
           key: 'main',
           effect: 'restored',
-          title: 'main',
+          title: 'Profilo senza nome',
         },
       ],
     })

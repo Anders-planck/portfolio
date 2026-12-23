@@ -13,12 +13,14 @@ import { stubConvexQueries } from './visual/convex-stub'
  * the boards' (answered on the wire, nothing seeded). What the screen says
  * differently is written into the board:
  * - a draft's second line has no field name: the backend's summary has none;
- * - a live problem is worded by the rule that found it, with the document;
+ * - a live problem is worded by the rule that found it, with the document and
+ *   the field, under the words that say what happens next;
  * - the date is the CMS's format, the costs are in dollars, the month's
  *   requests stay (they are on screen today), and the sources say why.
  */
 
-const RELEASED_AT = Date.UTC(2026, 11, 22, 11, 20)
+// Local time: the screen shows 12:20 whatever the machine's zone (CI is UTC).
+const RELEASED_AT = new Date(2026, 11, 22, 12, 20).getTime()
 
 const draft = (
   collection: string,
@@ -66,6 +68,7 @@ const BOARD_DATA = {
       {
         collection: 'project',
         key: 'expo-mutual-tls',
+        title: 'Expo Mutual TLS',
         field: 'title',
         locale: 'de',
         rule: 'translation-coverage',
@@ -81,7 +84,7 @@ const BOARD_DATA = {
     ai: {
       isConfigured: true,
       budgetUsd: 5,
-      spentUsd: 0.4,
+      spentUsd: 0.42,
       pendingCount: 2,
       requestCount: 3,
     },
@@ -98,17 +101,14 @@ const writePanoramica = (mockup: Page) =>
       'Progetto · C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',
     ],
     ['Traduzioni mancanti', 'Manca la traduzione.'],
-    ['Expo Mutual TLS · tedesco', 'Progetto expo-mutual-tls · DE'],
+    ['Expo Mutual TLS · tedesco', 'Expo Mutual TLS · title · DE'],
     [
       'Oggi alle 12:20 · nessuna programmata',
       '22 dic 2026, 12:20 · nessuna programmata',
     ],
-    [
-      'File di test di LECO: da ricontare',
-      '0 in errore · 1 scadute · 0 senza lettura',
-    ],
+    ['File di test di LECO: da ricontare', '1 scaduta'],
     ['Questo mese', 'Questo mese · 3 richieste'],
-    ['0,42 € su 5,00 €', '0,40\u00a0USD su 5,00\u00a0USD'],
+    ['0,42 € su 5,00 €', '0,42\u00a0USD su 5,00\u00a0USD'],
   ])
 
 async function openPanoramica(page: Page, board: string) {
@@ -121,39 +121,12 @@ async function openPanoramica(page: Page, board: string) {
 for (const board of ['Main', 'TMain']) {
   test(`Panoramica matches ${board}`, async ({ ownerPage, browser }) => {
     await openPanoramica(ownerPage, board)
-    // TEMPORARY diagnosis, removed once CI has printed it.
-    const lines = (at: Page) =>
-      at.evaluate(() => {
-        const out: string[] = []
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          const range = document.createRange()
-          range.selectNodeContents(node)
-          for (const r of range.getClientRects()) {
-            const y = r.y + scrollY
-            if (y > 760 && y < 1420 && (node.textContent ?? '').trim()) {
-              out.push(`${Math.round(y * 10) / 10} x${Math.round(r.x * 10) / 10} w${Math.round(r.width * 10) / 10} ${(node.textContent ?? '').trim().slice(0, 24)}`)
-            }
-          }
-        }
-        return out.sort((a, b) => parseFloat(a) - parseFloat(b)).join(' | ')
-      })
-    if (board === 'TMain') {
-      await ownerPage.evaluate(() => document.fonts.ready)
-      console.log(`DIAG live ${await lines(ownerPage)}`)
-    }
 
     await expectToOverlayCmsBoard({
       page: ownerPage,
       browser,
       board,
-      prepare: async (mockup: Page) => {
-        await writePanoramica(mockup)
-        if (board === 'TMain') {
-          await mockup.evaluate(() => document.fonts.ready)
-          console.log(`DIAG mock ${await lines(mockup)}`)
-        }
-      },
+      prepare: writePanoramica,
     })
   })
 }

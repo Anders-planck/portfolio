@@ -37,7 +37,7 @@ export function CmsMenu({
   return (
     <>
       <HStack align="center" justify="between">
-        <CmsBrand />
+        <CmsBrand onNavigate={onNavigate} />
         {closeButton}
       </HStack>
       <Link
@@ -96,13 +96,18 @@ export function CmsMenu({
   )
 }
 
-export function CmsBrand() {
+export function CmsBrand({
+  onNavigate,
+}: {
+  onNavigate?: (() => void) | undefined
+}) {
   const isPhone = useIsPhoneCms()
   return (
     <Link
       href={CMS_PATHNAME}
       hasUnderline={false}
       color="primary"
+      {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
       className={`block ${isPhone ? 'p-1' : 'px-2 pt-1 pb-3'}`}
     >
       <HStack as="span" align="center" className="gap-2.5">

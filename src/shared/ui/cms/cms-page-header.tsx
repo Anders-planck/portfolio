@@ -7,8 +7,7 @@ import { useIsPhoneCms } from './use-cms-viewport'
 
 /**
  * The top of every CMS screen: its name, one line about it and its actions.
- * On phones the actions take the row and share it (pass buttons `w-full` is
- * not needed: they grow).
+ * On phones the actions take the whole row and grow to share it.
  */
 export function CmsPageHeader({
   title,
@@ -19,6 +18,7 @@ export function CmsPageHeader({
   title: string
   /** Beside the title: the document's state, e.g. a `Token`. */
   badge?: ReactNode
+  /** One line, or elements: a back link and the save state. */
   description?: ReactNode
   actions?: ReactNode
 }) {
@@ -35,7 +35,7 @@ export function CmsPageHeader({
             type="body"
             size="sm"
             color="secondary"
-            as="p"
+            as={typeof description === 'string' ? 'p' : 'div'}
             className="mt-1 max-w-prose"
           >
             {description}

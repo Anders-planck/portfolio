@@ -2,6 +2,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
@@ -124,7 +125,7 @@ function PendingDrafts({ drafts }: { drafts: Overview['drafts'] }) {
               href={`${CMS_PATHNAME}/${DRAFT_SCREENS[draft.collection](draft.key)}`}
               title={draft.title}
               description={toDraftDetail(draft)}
-              status={toDraftStatus(draft)}
+              end={toDraftStatus(draft)}
             />
           ))}
         </CmsList>
@@ -147,29 +148,36 @@ function LiveProblems({
       {violations.length === 0 ? (
         <CmsEmpty title={COPY.live.clean} />
       ) : (
-        <CmsList>
-          {violations.map((violation, position) => (
-            <CmsRow
-              // Findings are recomputed on every save; their order is stable.
-              key={position}
-              lead={<CmsToneIcon tone={violation.severity} />}
-              title={toFindingLabel(violation.rule)}
-              description={CMS_MESSAGES.checks.findingWhere(
-                `${CMS_PUBLISHING_MESSAGES.collections[violation.collection]} ${violation.key}`,
-                violation.locale === null
-                  ? CMS_MESSAGES.checks.sharedField
-                  : CMS_MESSAGES.locale.names[violation.locale],
-              )}
-              status={
-                <Button
-                  size="sm"
-                  label={COPY.live.open}
-                  href={`${CMS_PATHNAME}/${DRAFT_SCREENS[violation.collection](violation.key)}`}
-                />
-              }
-            />
-          ))}
-        </CmsList>
+        <>
+          <Text type="body" size="sm" color="secondary" as="p">
+            {CMS_PUBLISHING_MESSAGES.publish.liveViolations.description}
+          </Text>
+          <CmsList>
+            {violations.map((violation, position) => (
+              <CmsRow
+                // Findings are recomputed on every save; their order is stable.
+                key={position}
+                lead={<CmsToneIcon tone={violation.severity} />}
+                title={toFindingLabel(violation.rule)}
+                description={CMS_MESSAGES.checks.findingWhere(
+                  `${violation.title} · ${violation.field}`,
+                  violation.locale === null
+                    ? CMS_MESSAGES.checks.sharedField
+                    : CMS_MESSAGES.locale.names[violation.locale],
+                )}
+                end={
+                  <Button
+                    size="sm"
+                    label={COPY.live.openDocument(violation.title)}
+                    href={`${CMS_PATHNAME}/${DRAFT_SCREENS[violation.collection](violation.key)}`}
+                  >
+                    {COPY.live.open}
+                  </Button>
+                }
+              />
+            ))}
+          </CmsList>
+        </>
       )}
     </VStack>
   )

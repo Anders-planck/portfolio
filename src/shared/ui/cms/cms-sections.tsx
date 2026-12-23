@@ -12,8 +12,11 @@ import { CMS_UI_MESSAGES } from './cms-ui-messages'
 
 export interface CmsSection {
   id: string
-  /** The two or three characters in the row's square: `Aa`, `01`. */
-  mark: string
+  /**
+   * What leads the row: two or three characters for the grey square (`Aa`,
+   * `01`), or an element of the screen's own (a slab's square, a `CmsToneIcon`).
+   */
+  mark: ReactNode
   title: string
   /** What the row says the section holds. */
   summary: string
@@ -53,7 +56,7 @@ export function CmsSections({
             lead={<SectionMark mark={section.mark} />}
             title={<SectionTitle {...section} />}
             description={section.summary}
-            status={section.badge}
+            end={section.badge}
             isSelected={section.id === openId}
             onClick={() => {
               onOpenChange(section.id)
@@ -87,7 +90,10 @@ export function CmsSections({
   )
 }
 
-function SectionMark({ mark }: { mark: string }) {
+function SectionMark({ mark }: { mark: ReactNode }) {
+  if (typeof mark !== 'string') {
+    return <Center className="size-10">{mark}</Center>
+  }
   return (
     <Center className="bg-muted size-10 rounded-md">
       <Text type="body" size="xsm" weight="semibold">
@@ -102,7 +108,11 @@ function SectionTitle({ title, hasDraftChange }: CmsSection) {
     <HStack as="span" gap={1} align="center">
       {title}
       {hasDraftChange === true && (
-        <StatusDot variant="warning" label={CMS_UI_MESSAGES.changed} />
+        <StatusDot
+          variant="warning"
+          label={CMS_UI_MESSAGES.changed}
+          className="bg-(--cms-changed-color)"
+        />
       )}
     </HStack>
   )
@@ -122,7 +132,7 @@ function SectionSteps({
       {previous !== undefined && (
         <Button
           size="lg"
-          icon={<CmsIcon name="back" />}
+          icon={<CmsIcon name="previous" />}
           label={previous.title}
           onClick={() => {
             onOpenChange(previous.id)
@@ -134,7 +144,7 @@ function SectionSteps({
           size="lg"
           variant="primary"
           className="flex-1"
-          endContent={<CmsIcon name="forward" />}
+          endContent={<CmsIcon name="chevron" />}
           label={next.title}
           onClick={() => {
             onOpenChange(next.id)

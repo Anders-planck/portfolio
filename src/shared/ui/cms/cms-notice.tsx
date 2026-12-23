@@ -1,3 +1,4 @@
+import { Link } from '@astryxdesign/core/Link'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
@@ -24,8 +25,10 @@ export interface CmsNoticeProps {
   action?: ReactNode
   /** The icon stays on the first line when the text wraps. */
   isTopAligned?: boolean
-  /** `Text` with `color="inherit"`, so it takes the tone's colour. */
-  children: ReactNode
+  /** The bold first words of the message. */
+  lead?: ReactNode
+  /** The rest of it; its own `Text` takes `color="inherit"` for the tone's. */
+  children?: ReactNode
 }
 
 /** A message that stays on the screen: what happened, or what waits. */
@@ -34,6 +37,7 @@ export function CmsNotice({
   icon,
   action,
   isTopAligned = false,
+  lead,
   children,
 }: CmsNoticeProps) {
   return (
@@ -45,10 +49,37 @@ export function CmsNotice({
       <CmsIcon name={icon ?? TONES[tone].icon} size="md" />
       <VStack className="min-w-0 flex-1">
         <Text type="body" color="inherit">
+          {lead !== undefined && (
+            <Text type="body" weight="semibold" color="inherit">
+              {lead}
+            </Text>
+          )}
+          {lead !== undefined && children !== undefined && ' '}
           {children}
         </Text>
       </VStack>
       {action}
     </HStack>
+  )
+}
+
+/** The link that ends a notice, in the notice's colour, 44px to the touch. */
+export function CmsNoticeLink({
+  href,
+  children,
+}: {
+  href: string
+  children: ReactNode
+}) {
+  return (
+    <Link
+      href={href}
+      color="inherit"
+      weight="semibold"
+      hasUnderline
+      className="-my-3.5 py-3.5 whitespace-nowrap"
+    >
+      {children}
+    </Link>
   )
 }

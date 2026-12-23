@@ -13,7 +13,7 @@ test('a row links to its page and says its state', () => {
       <CmsRow
         href="/cms/note/a"
         title="Una nota"
-        status={<CmsStatus tone="ok" label="Nuovo" />}
+        end={<CmsStatus tone="ok" label="Nuovo" />}
       />
     </CmsList>,
   )

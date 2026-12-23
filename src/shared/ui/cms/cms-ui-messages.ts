@@ -6,4 +6,5 @@ export const CMS_UI_MESSAGES = {
   close: 'Chiudi',
   changed: 'Modificato in bozza',
   loading: 'Caricamento del CMS…',
+  severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
 } as const

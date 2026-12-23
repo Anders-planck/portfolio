@@ -86,16 +86,23 @@ export const CMS_AUDIT_MESSAGES = {
     reviewAndPublish: 'Rivedi e pubblica',
     tiles: {
       drafts: 'Da pubblicare',
-      documents: (newCount: number) =>
-        newCount === 0
-          ? 'documenti'
-          : `documenti · ${String(newCount)} mai pubblicati`,
+      documents: (total: number, newCount: number) => {
+        const noun = total === 1 ? 'documento' : 'documenti'
+        if (newCount === 0) {
+          return noun
+        }
+        const never = newCount === 1 ? 'mai pubblicato' : 'mai pubblicati'
+        return `${noun} · ${String(newCount)} ${never}`
+      },
       checks: 'Controlli',
       blocks: (count: number) =>
         count === 1 ? '1 blocco' : `${String(count)} blocchi`,
       warns: (count: number) =>
         count === 1 ? 'e un avviso' : `e ${String(count)} avvisi`,
       clean: 'Nessun problema',
+      warnings: (count: number) =>
+        count === 1 ? '1 avviso' : `${String(count)} avvisi`,
+      noBlocks: 'nessun blocco',
       sources: 'Fonti dei numeri',
       healthy: (healthy: number, total: number) =>
         `${String(healthy)} su ${String(total)}`,
@@ -124,13 +131,22 @@ export const CMS_AUDIT_MESSAGES = {
       title: 'Online, ma non rispetta più le regole',
       clean: 'Tutto il contenuto online rispetta le regole.',
       open: 'Apri',
+      openDocument: (title: string) => `Apri ${title}`,
     },
     sources: {
       title: 'Fonti dei numeri',
       healthy: 'Tutte aggiornate',
       problems: (count: string) => `${count} da controllare`,
-      detail: (failing: string, expired: string, awaiting: string) =>
-        `${failing} in errore · ${expired} scadute · ${awaiting} senza lettura`,
+      /** Only what is there: a zero says nothing. */
+      detail: (failing: number, expired: number, awaiting: number) =>
+        [
+          failing > 0 && `${String(failing)} in errore`,
+          expired === 1 && '1 scaduta',
+          expired > 1 && `${String(expired)} scadute`,
+          awaiting > 0 && `${String(awaiting)} senza lettura`,
+        ]
+          .filter(Boolean)
+          .join(' · '),
       open: 'Apri Fonti',
     },
     ai: {

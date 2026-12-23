@@ -33,9 +33,9 @@ export interface CmsRowProps {
   description?: ReactNode
   /** Between the text and the status, hidden on phones. */
   meta?: ReactNode
-  /** A `CmsStatus`, or the row's own control. */
-  status?: ReactNode
-  /** A row that leads somewhere; `href` implies it. */
+  /** A `CmsStatus`, a `Token`, or the row's own control. */
+  end?: ReactNode
+  /** A row that leads somewhere; `href` or `onClick` implies it. Never on phones. */
   hasChevron?: boolean
   href?: string
   onClick?: () => void
@@ -45,15 +45,15 @@ export interface CmsRowProps {
 /** What closes a row: the secondary datum, the state and the chevron. */
 function RowEnd({
   meta,
-  status,
+  end,
   hasChevron,
-}: Pick<CmsRowProps, 'meta' | 'status'> & { hasChevron: boolean }) {
+}: Pick<CmsRowProps, 'meta' | 'end'> & { hasChevron: boolean }) {
   const isPhone = useIsPhoneCms()
   return (
     <HStack className="gap-3.5" align="center">
       {!isPhone && meta}
-      {status}
-      {hasChevron && (
+      {end}
+      {hasChevron && !isPhone && (
         <HStack className="text-(--cms-faint-color)">
           <CmsIcon name="chevron" />
         </HStack>
@@ -62,13 +62,16 @@ function RowEnd({
   )
 }
 
+const SELECTED_CLASS =
+  'bg-(--cms-selected-color) inset-ring-2 inset-ring-(--cms-selected-ring)'
+
 /** One dense row of a `CmsList`: the whole row is the link or the button. */
 export function CmsRow({
   lead,
   title,
   description,
   meta,
-  status,
+  end,
   hasChevron,
   href,
   onClick,
@@ -84,7 +87,7 @@ export function CmsRow({
       isSelected={isSelected}
       {...(href === undefined ? {} : { href })}
       {...(onClick === undefined ? {} : { onClick })}
-      className="bg-surface min-h-14.5 gap-3.5 rounded-none px-3.5 py-2.25"
+      className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25 first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)`}
       startContent={lead}
       label={
         <Text type="body" weight="semibold" maxLines={lines}>
@@ -98,14 +101,7 @@ export function CmsRow({
           </Text>
         )
       }
-      endContent={
-        <RowEnd
-          {...{ meta, status }}
-          hasChevron={
-            showsChevron && !(isPhone && status !== undefined && href)
-          }
-        />
-      }
+      endContent={<RowEnd {...{ meta, end }} hasChevron={showsChevron} />}
     />
   )
 }

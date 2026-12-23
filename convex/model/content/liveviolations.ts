@@ -1,7 +1,9 @@
 import type { QueryCtx } from '../../_generated/server'
+import { toDocumentTitle } from '../publishing/title'
 import { readLiveSnapshots } from './pointers'
 import { readRuleContext } from './rulecontext'
 import { type DocumentFinding, PUBLISH_RULES, runPublishRules } from './rules'
+import { type Snapshot, toDocumentPath } from './snapshot'
 
 /**
  * Live content that fails a rule now (ADR 0003, resolution 15): a term
@@ -12,7 +14,29 @@ import { type DocumentFinding, PUBLISH_RULES, runPublishRules } from './rules'
 export async function readLiveViolations(
   ctx: QueryCtx,
 ): Promise<DocumentFinding[]> {
+  return toViolations(ctx, await readLiveSnapshots(ctx))
+}
+
+/** The same, each with what the CMS calls its document. */
+export async function readTitledLiveViolations(ctx: QueryCtx) {
   const snapshots = await readLiveSnapshots(ctx)
+  const titles = new Map(
+    snapshots.map((snapshot) => [
+      toDocumentPath(snapshot),
+      toDocumentTitle(snapshot),
+    ]),
+  )
+  const violations = await toViolations(ctx, snapshots)
+  return violations.map((violation) => ({
+    ...violation,
+    title: titles.get(toDocumentPath(violation)) ?? violation.key,
+  }))
+}
+
+async function toViolations(
+  ctx: QueryCtx,
+  snapshots: Snapshot[],
+): Promise<DocumentFinding[]> {
   const findings = runPublishRules(
     snapshots,
     PUBLISH_RULES,

@@ -107,7 +107,7 @@ test('sources that need a look are counted and linked', () => {
   expect(
     screen.getByRole('link', { name: /2 su 4.*2 da controllare/ }),
   ).toBeDefined()
-  expect(screen.getByText(/1 in errore · 1 scadute/)).toBeDefined()
+  expect(screen.getByText('1 in errore · 1 scaduta')).toBeDefined()
   expect(
     screen.getByRole('link', { name: 'Apri Fonti' }).getAttribute('href'),
   ).toBe('/cms/fonti')
@@ -137,4 +137,71 @@ test('the assistant shows its waiting proposals and the month’s spend', () => 
     screen.getByRole('progressbar', { name: 'Budget del mese usato' }),
   ).toBeDefined()
   expect(screen.getByText(/7 richieste/)).toBeDefined()
+})
+
+test('a first publication already scheduled is said while nothing is online', () => {
+  render(
+    <OverviewPage
+      overview={{
+        ...EMPTY,
+        scheduled: { count: 1, nextAt: Date.UTC(2026, 11, 24, 9, 0) },
+      }}
+    />,
+  )
+
+  expect(screen.getByText('Ancora niente online')).toBeDefined()
+  expect(
+    screen.getByText(/1 programmate · la prossima il 24 dic/),
+  ).toBeDefined()
+})
+
+test('warnings with nothing blocking are counted as warnings', () => {
+  render(
+    <OverviewPage
+      overview={{ ...EMPTY, draftChecks: { blockCount: 0, warnCount: 2 } }}
+    />,
+  )
+
+  expect(screen.getByRole('link', { name: /Controlli/ }).textContent).toBe(
+    'Controlli2 avvisinessun blocco',
+  )
+  expect(screen.getByText('2 avvisi').className).toContain('text-warning')
+})
+
+test('one document to publish is said in the singular', () => {
+  render(
+    <OverviewPage
+      overview={{ ...EMPTY, drafts: { total: 1, newCount: 1, listed: [] } }}
+    />,
+  )
+
+  expect(screen.getByText('documento · 1 mai pubblicato')).toBeDefined()
+})
+
+test('a problem online names the document and the field, and what happens next', () => {
+  render(
+    <OverviewPage
+      overview={{
+        ...EMPTY,
+        liveViolations: [
+          {
+            collection: 'project',
+            key: 'expo',
+            title: 'Expo Mutual TLS',
+            field: 'summary',
+            locale: 'de',
+            rule: 'translation-coverage',
+            severity: 'warn',
+          },
+        ],
+      }}
+    />,
+  )
+
+  expect(screen.getByText('Expo Mutual TLS · summary · DE')).toBeDefined()
+  expect(screen.getByText(/Correggili in bozza/)).toBeDefined()
+  expect(screen.getByText('Avviso')).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: 'Apri Expo Mutual TLS' }).textContent,
+  ).toBe('Apri')
 })

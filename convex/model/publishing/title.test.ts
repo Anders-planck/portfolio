@@ -22,7 +22,7 @@ test('a note is named by its Italian title', () => {
   expect(toDocumentTitle(note)).toBe('Titolo')
 })
 
-test('a document with no Italian title is named by its key', () => {
+test('a document with no Italian title says it has none, not its id', () => {
   const note: Snapshot = {
     collection: 'note',
     key: 'abc12345',
@@ -30,7 +30,7 @@ test('a document with no Italian title is named by its key', () => {
     content: [{ ...EMPTY_NOTE_CONTENT_FIELDS, locale: 'it', title: '' }],
   }
 
-  expect(toDocumentTitle(note)).toBe('abc12345')
+  expect(toDocumentTitle(note)).toBe('Nota senza titolo')
 })
 
 test('the Profile is named by the owner name', () => {

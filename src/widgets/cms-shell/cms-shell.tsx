@@ -59,6 +59,8 @@ export function CmsShell({
         <VStack
           as="main"
           id={CONTENT_ID}
+          // The skip link moves the focus here.
+          tabIndex={-1}
           gap={2}
           className={`min-w-0 flex-1 ${isPhone ? 'p-2' : 'basis-140 py-2 pr-2'}`}
         >
@@ -79,7 +81,8 @@ export function CmsShell({
 /** First in the menu or the phone header, so it sits inside a landmark. */
 function SkipLink() {
   return (
-    <Link href={`#${CONTENT_ID}`} className="sr-only focus:not-sr-only">
+    // A plain anchor, not the router's link: the browser moves the focus.
+    <Link as="a" href={`#${CONTENT_ID}`} className="sr-only focus:not-sr-only">
       {COPY.skipToContent}
     </Link>
   )
