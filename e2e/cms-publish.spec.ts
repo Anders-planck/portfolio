@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
-import { openProjectSection } from './cms-editor'
+import { openNoteSettings, openProjectSection } from './cms-editor'
 import { findProjectRow, removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
@@ -22,6 +22,7 @@ async function writeNote(page: Page, title: string, slug: string) {
   await page
     .getByLabel('Testo in Markdown')
     .fill('Una prova della pubblicazione.')
+  await openNoteSettings(page)
   await page.getByLabel('Slug', { exact: true }).fill(slug)
   await expect(
     page.getByRole('status').filter({ hasText: 'Salvato ·' }),

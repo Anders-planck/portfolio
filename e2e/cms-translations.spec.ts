@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
-import { openProjectSection } from './cms-editor'
+import {
+  openNotePublication,
+  openNoteSettings,
+  openProjectSection,
+} from './cms-editor'
 import { removeProject } from './cms-project-rows'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
@@ -157,6 +161,7 @@ test('one field translated and published shows English for it and Italian for th
   await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
   await ownerPage.getByLabel('Sintesi').fill(summary)
   await ownerPage.getByLabel('Testo in Markdown').fill('Il testo italiano.')
+  await openNoteSettings(ownerPage)
   await ownerPage.getByLabel('Slug', { exact: true }).fill(`parziale-${word}`)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
@@ -173,6 +178,7 @@ test('one field translated and published shows English for it and Italian for th
   await expect(ownerPage.getByText('Salvato', { exact: true })).toBeVisible()
 
   await ownerPage.goto(editorUrl)
+  await openNotePublication(ownerPage)
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
   await expect(
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),

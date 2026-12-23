@@ -20,3 +20,15 @@ export async function settleAnimations(page: Page): Promise<void> {
     ),
   )
 }
+
+/** Opens the note editor's settings (slug, topic, linked projects). */
+export async function openNoteSettings(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Impostazioni', exact: true }).click()
+  return page.getByRole('complementary', { name: 'Impostazioni' })
+}
+
+/** Opens the note editor's publication panel (checks, publish, schedule). */
+export async function openNotePublication(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Pubblica', exact: true }).click()
+  return page.getByRole('complementary', { name: 'Pubblicazione' })
+}

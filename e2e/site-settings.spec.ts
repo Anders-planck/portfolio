@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
+import { openNotePublication, openNoteSettings } from './cms-editor'
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
 
@@ -184,6 +185,7 @@ test('a note the owner names in a language answers there and moves from its slug
     .getByLabel('Titolo', { exact: true })
     .fill(`Indirizzi ${word}`)
   await ownerPage.getByLabel('Testo in Markdown').fill('Una prova.')
+  await openNoteSettings(ownerPage)
   await ownerPage.getByLabel('Slug', { exact: true }).fill(italianSlug)
   await expectSaved(ownerPage)
 
@@ -196,6 +198,7 @@ test('a note the owner names in a language answers there and moves from its slug
     .getByLabel('Indirizzo in questa lingua', { exact: true })
     .fill(englishSlug)
   await expectSaved(ownerPage)
+  await openNotePublication(ownerPage)
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
   await expect(
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { openNotePublication, openNoteSettings } from './cms-editor'
 import { test } from './cms-test'
 import { waitForEntrances } from './stillness.fixture'
 
@@ -184,10 +185,12 @@ test('a note with a figure shows the image from Media with its alt and caption',
   await ownerPage
     .getByLabel('Testo in Markdown')
     .fill(`Testo.\n\n${(directive ?? '').replace('didascalia', 'Il blocco')}\n`)
+  await openNoteSettings(ownerPage)
   await ownerPage.getByLabel('Slug', { exact: true }).fill(`figura-${word}`)
   await expect(
     ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
+  await openNotePublication(ownerPage)
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
   await expect(
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
