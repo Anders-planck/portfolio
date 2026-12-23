@@ -1146,12 +1146,14 @@ export const cmsTheme = {
           "components": {
             "date-input": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
@@ -1164,12 +1166,14 @@ export const cmsTheme = {
             },
             "date-time-input-date-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
@@ -1182,12 +1186,14 @@ export const cmsTheme = {
             },
             "date-time-input-time-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
@@ -1241,12 +1247,14 @@ export const cmsTheme = {
           "components": {
             "date-input": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
@@ -1259,12 +1267,14 @@ export const cmsTheme = {
             },
             "date-time-input-date-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",
@@ -1277,12 +1287,14 @@ export const cmsTheme = {
             },
             "date-time-input-time-segment": {
               "base": {
+                "paddingInlineStart": "12px",
                 ":where(*) > button": {
                   "position": "relative",
                   "zIndex": "1",
                   "minWidth": "44px",
                   "minHeight": "44px",
-                  "margin": "-14px -8px -14px -20px"
+                  "margin": "-14px -8px -14px -20px",
+                  "paddingInlineStart": "12px"
                 },
                 ":where(*) > span > input": {
                   "minHeight": "44px",

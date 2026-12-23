@@ -431,6 +431,27 @@ test('on a phone the fields are 44px to the touch and keep the boards’ type', 
   ]) {
     expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44)
   }
+  // Its icon is where the other fields' text starts: 12px inside the border.
+  const icons = await page
+    .getByRole('button', { name: 'Apri il calendario', includeHidden: true })
+    .evaluateAll((buttons) =>
+      buttons.flatMap((button) => {
+        const field = button.closest(
+          '.astryx-date-input, [class*="astryx-date-time-input-"]',
+        )
+        const icon = button.querySelector('svg')
+        return field && icon
+          ? [
+              icon.getBoundingClientRect().x -
+                field.getBoundingClientRect().x -
+                field.clientLeft,
+            ]
+          : []
+      }),
+    )
+  expect(icons.length).toBeGreaterThan(0)
+  expect(icons).toEqual(icons.map(() => 12))
+  expect((await calendar.boundingBox())?.width).toBeGreaterThanOrEqual(44)
   // The calendar button stops where the text starts.
   const button = await calendar.boundingBox()
   expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(
