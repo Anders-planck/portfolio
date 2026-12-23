@@ -34,8 +34,7 @@ export function VersionsList({
     return <CmsEmpty title={COPY.empty} />
   }
   return (
-    // Kept whole: the panel's body would squeeze the list to make it fit.
-    <VStack className="shrink-0 items-start gap-4.5 [&>ul]:self-stretch">
+    <VStack className="items-start gap-4.5 [&>ul]:self-stretch">
       <CmsList label={COPY.label(name)}>
         {versions.map((version) => (
           <CmsRow

@@ -103,7 +103,6 @@ function Side({
       </Text>
       <Text
         type="body"
-        color={text === null ? 'secondary' : 'primary'}
         className={`min-w-0 leading-normal wrap-anywhere ${text === null ? 'italic' : ''}`}
       >
         {text ?? COPY.absent}

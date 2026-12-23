@@ -39,3 +39,17 @@ test('a row with an action is a button that says it is open', () => {
   expect(onClick).toHaveBeenCalledOnce()
   expect(row.getAttribute('aria-current')).toBe('true')
 })
+
+test('a row with nothing to close it keeps no room on the right', () => {
+  render(
+    <CmsList>
+      <CmsRow title="Sola" />
+      <CmsRow title="Con stato" end="Nuovo" />
+    </CmsList>,
+  )
+  const [bare, closed] = screen.getAllByRole('listitem')
+
+  // Astryx draws a slot for any element it is given, even one with nothing in.
+  expect(bare?.querySelector('.astryx-hstack, .astryx-stack')).toBeNull()
+  expect(closed?.textContent).toContain('Nuovo')
+})

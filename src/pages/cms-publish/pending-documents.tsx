@@ -154,6 +154,9 @@ export function PendingDocuments({
                   <CheckboxInput
                     label={COPY.select(document.title)}
                     isLabelHidden
+                    // Under a finger the box is 44px tall: the tick stays in
+                    // the middle of the row, not at its top.
+                    className="flex flex-col justify-center"
                     value={selectedIds.has(id) && !blocked}
                     isDisabled={blocked}
                     onChange={(checked) => {

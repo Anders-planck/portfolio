@@ -42,13 +42,19 @@ export interface CmsRowProps {
   isSelected?: boolean
 }
 
-/** What closes a row: the secondary datum, the state and the chevron. */
-function RowEnd({
-  meta,
-  end,
-  hasChevron,
-}: Pick<CmsRowProps, 'meta' | 'end'> & { hasChevron: boolean }) {
-  const isPhone = useIsPhoneCms()
+/**
+ * What closes a row: the secondary datum, the state and the chevron; phones
+ * show only the state. Astryx makes room for any element, an empty one too,
+ * so a row with nothing to close it gets none.
+ */
+function toRowEnd(
+  { meta, end }: Pick<CmsRowProps, 'meta' | 'end'>,
+  isPhone: boolean,
+  hasChevron: boolean,
+): ReactNode {
+  if (!end && (isPhone || (!meta && !hasChevron))) {
+    return undefined
+  }
   return (
     <HStack className="gap-3.5" align="center">
       {!isPhone && meta}
@@ -62,7 +68,6 @@ function RowEnd({
   )
 }
 
-// Its ring follows the list's corners; the list clips every other row.
 const SELECTED_CLASS =
   'bg-(--cms-selected-color) inset-ring-2 inset-ring-(--cms-selected-ring) first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)'
 
@@ -102,7 +107,7 @@ export function CmsRow({
           </Text>
         )
       }
-      endContent={<RowEnd {...{ meta, end }} hasChevron={showsChevron} />}
+      endContent={toRowEnd({ meta, end }, isPhone, showsChevron)}
     />
   )
 }

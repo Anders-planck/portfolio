@@ -99,7 +99,7 @@ export function RollbackDialog({
                 key={`${effect.collection}/${effect.key}`}
                 align="center"
                 justify="between"
-                className="gap-3.5 min-h-11 px-3.5 py-2.25"
+                className="bg-surface gap-3.5 min-h-11 px-3.5 py-2.25"
               >
                 <Text type="body" weight="semibold" className="min-w-0">
                   {toKindAndTitle(effect.collection, effect.title)}
