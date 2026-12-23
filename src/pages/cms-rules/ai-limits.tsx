@@ -52,9 +52,9 @@ function LimitList({
         {entries.map((entry) => (
           <HStack as="li" key={entry} align="center" className="gap-2.5">
             <HStack className={iconClass}>
-              <CmsIcon name={icon} />
+              <CmsIcon name={icon} size="md" />
             </HStack>
-            <Text>{entry}</Text>
+            <Text weight="medium">{entry}</Text>
           </HStack>
         ))}
       </VStack>

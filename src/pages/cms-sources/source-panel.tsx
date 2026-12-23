@@ -79,7 +79,12 @@ export function SourcePanel({ row, onClose }: SourcePanelProps) {
         <VStack className="w-full gap-3">
           <Heading level={3}>{detail.whenFailingTitle}</Heading>
           {notes.map((note) => (
-            <Text key={note} color="secondary" as="p">
+            <Text
+              key={note}
+              color="secondary"
+              as="p"
+              className="leading-normal"
+            >
               {note}
             </Text>
           ))}

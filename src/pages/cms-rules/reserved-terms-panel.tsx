@@ -92,7 +92,7 @@ export function ReservedTermsPanel({
               (_chip, position) => (
                 <Center
                   key={position}
-                  className="border-border bg-surface h-7.5 rounded-md border tracking-widest"
+                  className="border-border bg-surface h-7.5 rounded-(--radius-inner) border tracking-(--spacing-0-5)"
                 >
                   <Text color="secondary">{TERMS_COPY.mask}</Text>
                 </Center>
@@ -129,7 +129,11 @@ export function ReservedTermsPanel({
             lead={TERMS_COPY.outcomes[outcomeKey]}
           />
         )}
-        <Text type="supporting" color="secondary" className="text-xs">
+        <Text
+          type="supporting"
+          color="secondary"
+          className="text-xs leading-(--text-body-leading)"
+        >
           {TERMS_COPY.storage}
         </Text>
       </VStack>

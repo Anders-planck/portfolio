@@ -48,7 +48,7 @@ test.use({
 })
 
 /** Hidden from the screen's picture only; the board draws no icon. */
-const DATE_ICON_CSS = '.astryx-date-input svg { display: none }'
+const DATE_ICON_CSS = '.astryx-date-input button { display: none }'
 
 /** The second line of each row: the board's measure, then where it is read. */
 const SOURCE_ORIGINS = [
@@ -111,7 +111,16 @@ const STICKY_PANEL_CSS =
   'aside.dr { position: sticky; top: 0; align-self: flex-start; height: 100vh }'
 
 /** A phone's controls are 44px to the touch here; its boards draw 40. */
-const PHONE_TARGETS_CSS = 'select.in, aside input.in { min-height: 44px }'
+const PHONE_TARGETS_CSS = 'select.in, input.in { min-height: 44px }'
+/**
+ * With those, the new source's five controls take its sheet to the cap, 56px
+ * of window left: the body shrinks and scrolls, as ours does. `!important`
+ * beats the height the harness fixes before the controls grow.
+ */
+const PHONE_CAPPED_SHEET_CSS = `${PHONE_TARGETS_CSS}
+  aside.dr { height: calc(100vh - 56px) !important }
+  aside.dr .db { min-height: 0 }
+  aside.dr .df { position: static }`
 
 /** A board compared whole, with its controls at the height of ours. */
 const expectBoard: typeof expectToOverlayCmsBoard = (options) =>
@@ -136,6 +145,8 @@ async function expectPanelToOverlay(options: {
   panel: Locator
   state: number
   prepare: (mockup: Page) => Promise<void>
+  /** A phone sheet that needs more than the taller controls. */
+  drawnCss?: string
 }) {
   const { page, browser, board, panel, prepare } = options
   const state = toBoardState(options.state)
@@ -167,7 +178,7 @@ async function expectPanelToOverlay(options: {
     state,
     live: panel,
     drawn: (mockup) => mockup.locator('aside.dr:visible'),
-    style: { live: '', drawn: PHONE_TARGETS_CSS },
+    style: { live: '', drawn: options.drawnCss ?? PHONE_TARGETS_CSS },
   })
 }
 
@@ -287,6 +298,7 @@ for (const board of ['FontiNuova', 'TFontiNuova']) {
       panel,
       state: 2,
       prepare: writeFontiTexts,
+      drawnCss: PHONE_CAPPED_SHEET_CSS,
     })
   })
 }

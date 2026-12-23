@@ -53,7 +53,12 @@ export function SourcesSettings({
   return (
     <CmsBox>
       <VStack className="w-full gap-3">
-        <HStack gap={2} align="center" justify="between" wrap="wrap">
+        <HStack
+          align="center"
+          justify="between"
+          wrap="wrap"
+          className="gap-2.5"
+        >
           <SettingName title={rounding.title} body={rounding.body} />
           <HStack className="w-52.5 shrink-0">
             <Selector
@@ -67,7 +72,7 @@ export function SourcesSettings({
           </HStack>
         </HStack>
         {hasSaveFailed && <CmsNotice tone="err" lead={rounding.saveFailed} />}
-        <HStack gap={2} align="center" justify="between">
+        <HStack align="center" justify="between" className="gap-2.5">
           <SettingName title={token.title} body={token.body} />
           <HStack className="shrink-0">
             <Token
@@ -85,7 +90,10 @@ export function SourcesSettings({
 function SettingName({ title, body }: { title: string; body: string }) {
   return (
     <VStack className="min-w-0">
-      <Heading level={2} className="text-(length:--font-size-base) leading-(--text-body-leading)">
+      <Heading
+        level={2}
+        className="text-(length:--font-size-base) leading-(--text-body-leading)"
+      >
         {title}
       </Heading>
       <Text type="supporting" color="secondary">

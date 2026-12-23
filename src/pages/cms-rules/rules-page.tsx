@@ -1,4 +1,5 @@
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Grid } from '@astryxdesign/core/Grid'
+import { VStack } from '@astryxdesign/core/Stack'
 import { useState } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
@@ -52,7 +53,7 @@ export function RulesPage({
   }
 
   const checks = (
-    <VStack className="min-w-0 flex-1">
+    <VStack className="min-w-0">
       <RuleChecksList
         checks={overview.checks}
         onChooseRuleSetting={chooseRuleSetting}
@@ -60,7 +61,7 @@ export function RulesPage({
     </VStack>
   )
   const aside = (
-    <VStack className={isNarrow ? 'gap-4' : 'w-105 shrink-0 gap-4'}>
+    <VStack className="min-w-0 gap-4">
       <ReservedTermsPanel
         reservedTermCount={overview.reservedTermCount}
         onAddTerm={onAddTerm}
@@ -93,10 +94,11 @@ export function RulesPage({
           {aside}
         </VStack>
       ) : (
-        <HStack align="start" className="gap-4">
+        /* The board's columns: no theme token has this ratio. */
+        <Grid className="grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-start gap-4">
           {checks}
           {aside}
-        </HStack>
+        </Grid>
       )}
     </>
   )
