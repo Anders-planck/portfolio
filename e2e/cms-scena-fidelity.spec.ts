@@ -196,6 +196,8 @@ test('a year in error keeps what is typed and holds publishing', async ({
     // Written on the field and announced: the same words twice.
     ownerPage.getByText('Correggi l’anno: un numero da 1990 a 2099.').first(),
   ).toBeVisible()
+  // Astryx's own words for the same error are Italian too.
+  await expect(ownerPage.getByText(/invalid/i)).toHaveCount(0)
   for (const button of await publish.all()) {
     await expect(button).toBeDisabled()
   }
