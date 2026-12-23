@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
 import { openForBoard } from './visual/cms-board'
-import { stubConvexQueries } from './visual/convex-stub'
+import { stubConvexQueriesByArgs } from './cms-content-stub'
 
 /** The boards' data of Fonti, Regole and Traduzioni, answered on the wire. */
 
@@ -214,6 +214,27 @@ export const DOCUMENT = {
   ],
 }
 
+/** The proposal the boards draw on the field still to review. */
+export const SUGGESTION = {
+  id: 'proposta',
+  target: {
+    kind: 'field',
+    collection: 'note',
+    key: 'review',
+    field: 'summary',
+    locale: 'en',
+  },
+  mode: 'translate',
+  status: 'ready',
+  before: DOCUMENT.rows[1]?.text ?? '',
+  after:
+    'When nobody checks, the agent breaks the architecture: a small change crosses layers it should never touch.',
+  rationale: 'Più vicina al tono dell’originale. Nessun numero aggiunto.',
+  model: 'claude-sonnet-5-5',
+  estimatedCostUsd: 0.01,
+  createdAt: 0,
+}
+
 /** What the board's form says. */
 export const GLOSSARY_FORM = [
   ['Termine', 'lastra'],
@@ -241,7 +262,7 @@ export async function openScreen(
   queries: Record<string, unknown>,
 ) {
   await page.clock.setFixedTime(TODAY)
-  await stubConvexQueries(page, { ...SHELL_DATA, ...queries })
+  await stubConvexQueriesByArgs(page, { ...SHELL_DATA, ...queries })
   await openForBoard(page, board, path)
   await expect(page.getByText(/in bozza/).first()).toBeVisible()
 }

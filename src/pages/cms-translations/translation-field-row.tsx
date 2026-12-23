@@ -41,6 +41,8 @@ export interface FieldAssistantProps {
   currentText: string
   /** Puts a text in the field and saves it. */
   onApply: (text: string) => void
+  /** A reviewed text nobody is on asks for nothing (board Traduzioni). */
+  isQuiet: boolean
 }
 
 export interface TranslationFieldRowProps {
@@ -98,6 +100,7 @@ export function TranslationFieldRow({
 }: TranslationFieldRowProps) {
   const { draft, isHeld, type, send, unsent } = useFieldDraft(row.text)
   const [saveState, setSaveState] = useState<FieldSaveState>({ kind: 'idle' })
+  const [wasEntered, setWasEntered] = useState(false)
   const takeRefusal = useBackendRefusal()
   const label = toFieldLabel(row.field)
 
@@ -140,6 +143,9 @@ export function TranslationFieldRow({
       as="section"
       aria-label={label}
       className="border-border gap-2 border-b pb-4"
+      onFocus={() => {
+        setWasEntered(true)
+      }}
     >
       <HStack justify="between" align="center" gap={2}>
         <Text type="label" size="sm" weight="semibold">
@@ -175,6 +181,7 @@ export function TranslationFieldRow({
       {renderAssistant?.({
         field: row.field,
         currentText: draft,
+        isQuiet: row.state === 'reviewed' && !wasEntered,
         onApply: (text) => {
           type(text)
           void save(text)

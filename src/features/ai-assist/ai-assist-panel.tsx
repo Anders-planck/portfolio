@@ -40,6 +40,8 @@ export interface AiAssistPanelProps {
   subject?: string
   /** The words of the buttons, where the screen has its own. */
   modeLabels?: Partial<Record<AiMode, string>>
+  /** Nothing is drawn until something has been asked. */
+  isQuiet?: boolean
 }
 
 function ModeButtons({
@@ -90,6 +92,7 @@ export function AiAssistPanel({
   hint,
   subject,
   modeLabels,
+  isQuiet = false,
 }: AiAssistPanelProps) {
   const [notice, setNotice] = useState('')
   const announce = useAnnounce()
@@ -100,6 +103,9 @@ export function AiAssistPanel({
     if (text !== '') {
       announce(text, 'assertive')
     }
+  }
+  if (isQuiet && suggestion === undefined) {
+    return null
   }
   if (hasLoadFailed) {
     return <CmsNotice tone="err">{COPY.loadFailed}</CmsNotice>

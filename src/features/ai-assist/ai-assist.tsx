@@ -20,6 +20,7 @@ export interface AiAssistProps {
   /** Which text the assistant is on, where the screen does not say it. */
   subject?: string
   modeLabels?: Partial<Record<AiMode, string>>
+  isQuiet?: boolean
 }
 
 /**

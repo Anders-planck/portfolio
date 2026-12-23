@@ -10,14 +10,17 @@ const COPY = AI_ASSIST_MESSAGES
 export function Proposal({ suggestion }: { suggestion: AiSuggestion }) {
   return (
     <VStack className="gap-2.5">
-      <VStack gap={1}>
-        <Text type="supporting" size="xsm" color="secondary">
-          {COPY.steps.before}
-        </Text>
-        <Text type="supporting" size="xsm" color="secondary" hasStrikethrough>
-          {suggestion.before === '' ? COPY.noBefore : suggestion.before}
-        </Text>
-      </VStack>
+      {/* A translation's current text is the field right above (board Traduzioni). */}
+      {suggestion.mode === 'translate' ? null : (
+        <VStack gap={1}>
+          <Text type="supporting" size="xsm" color="secondary">
+            {COPY.steps.before}
+          </Text>
+          <Text type="supporting" size="xsm" color="secondary" hasStrikethrough>
+            {suggestion.before === '' ? COPY.noBefore : suggestion.before}
+          </Text>
+        </VStack>
+      )}
       <Text type="supporting" size="xsm" color="secondary">
         {COPY.steps.after}
       </Text>
@@ -28,8 +31,8 @@ export function Proposal({ suggestion }: { suggestion: AiSuggestion }) {
         <Text type="supporting" size="xsm" color="secondary">
           <Text type="supporting" size="xsm" weight="semibold" color="primary">
             {`${COPY.steps.why}.`}
-          </Text>{' '}
-          {suggestion.rationale}
+          </Text>
+          {` ${suggestion.rationale}`}
         </Text>
       )}
     </VStack>

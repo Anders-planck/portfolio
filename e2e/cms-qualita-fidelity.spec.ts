@@ -10,6 +10,7 @@ import {
   RULES,
   SHELL_DATA,
   SOURCES,
+  SUGGESTION,
   TODAY,
   toRule,
 } from './cms-qualita-data'
@@ -31,8 +32,10 @@ import { openMockupFrame } from './visual/mockup-page'
  * - a source has one label and its origin, the board two lines of names;
  * - the manual panel keeps the text code, and the AI box of the rules keeps
  *   its fifth item: both are on screen today and on no board;
- * - the assistant of a translated field belongs to ticket 33: it is taken off
- *   both sides.
+ * - the assistant of a translated field also says what every assistant does:
+ *   the proposal's state and cost, the request's button, the line about what
+ *   the model is sent and the month's spend. The boards' box stops at the
+ *   decision.
  * Regole is drawn with the board's kinds and order; the real catalog has other
  * always-on checks, and the screen shows whatever it is given.
  */
@@ -514,6 +517,15 @@ const openTranslationsScreen = (page: Page, board: string) =>
     'translations:getOverview': OVERVIEW,
     'translations:listGlossaryTerms': GLOSSARY,
     'translations:getDocument': DOCUMENT,
+    'ai:getStatus': {
+      isConfigured: true,
+      budgetUsd: 10,
+      spentUsd: 0,
+      pendingCount: 1,
+      requestCount: 1,
+    },
+    'ai:listSuggestions': (args: { target: { field: string } }) =>
+      args.target.field === 'summary' ? [SUGGESTION] : [],
   })
 
 const writeDocumentTexts = async (mockup: Page) => {
@@ -525,11 +537,15 @@ const writeDocumentTexts = async (mockup: Page) => {
   await mockup.evaluate(() => {
     const first = document.querySelector<HTMLElement>('aside .act > button')
     if (first) first.style.visibility = 'hidden'
-    for (const box of document.querySelectorAll('aside section.grey')) {
-      if (box.textContent.includes('Assistente AI')) {
-        box.remove()
-      }
+    const box = document.querySelector('aside .db section.grey')
+    const mark = box?.querySelector('svg')?.outerHTML
+    if (!box || !mark) {
+      throw new Error('the board has no assistant box')
     }
+    box.insertAdjacentHTML(
+      'beforeend',
+      `<div class="stack" style="gap:4px"><p class="k">Proposta pronta: decidi tu.</p><p class="k">sonnet-5-5 · costo stimato 0,01\u00a0USD</p></div><button class="btn" style="background:#fff;align-self:flex-start">${mark.replace('width="18" height="18"', 'width="16" height="16"')}Traduci dall’italiano</button><div class="stack" style="gap:4px"><p class="k">Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.</p><p class="k">Questo mese 0,00\u00a0USD su 10,00\u00a0USD</p></div>`,
+    )
   })
 }
 
@@ -594,19 +610,8 @@ for (const board of ['Traduzioni']) {
         .getByText('Sommario', { exact: true })
         .evaluate((name) => (name.textContent = 'Paragrafo 2'))
     }
-    // Ticket 33's assistant, between each field and its buttons.
-    // It loads on its own: hidden only once it is there.
-    await expect(panel.getByText('Assistente AI')).toHaveCount(2)
-    await panel.getByRole('region').evaluateAll((regions) => {
-      for (const region of regions) {
-        const status = region.querySelector(':scope > [role="status"]')
-        let next = status?.nextElementSibling
-        while (next && next !== region.lastElementChild) {
-          ;(next as HTMLElement).style.display = 'none'
-          next = next.nextElementSibling
-        }
-      }
-    })
+    // The assistant loads on its own.
+    await expect(panel.getByRole('button', { name: 'Accetta' })).toBeVisible()
 
     await expectPanelToOverlay({
       page: ownerPage,
@@ -614,14 +619,20 @@ for (const board of ['Traduzioni']) {
       board,
       panel,
       state: 0,
-      prepare: writeDocumentTexts,
+      // With the assistant's box the text outgrows the panel: it scrolls, as ours.
+      prepare: async (mockup) => {
+        await mockup.addStyleTag({
+          content: 'aside.dr .db { min-height: 0; overflow: auto }',
+        })
+        await writeDocumentTexts(mockup)
+      },
     })
   })
 }
 
 /**
- * The phone sheet piece by piece: the board's holds the assistant of ticket
- * 33, which a sheet shot as a whole cannot leave out.
+ * The phone sheet piece by piece: its height is a fraction, which a sheet shot
+ * whole draws a pixel off here and there.
  */
 test('a translated document matches TTraduzioniD', async ({
   ownerPage,
@@ -635,7 +646,7 @@ test('a translated document matches TTraduzioniD', async ({
   const summary = panel.getByRole('region', { name: 'Sommario' })
   await expect(summary.getByRole('textbox')).toBeVisible()
   // The assistant's box loads on its own and moves what is under it.
-  await expect(panel.getByText('Assistente AI')).toHaveCount(2)
+  await expect(summary.getByRole('button', { name: 'Accetta' })).toBeVisible()
   // The sheet has no text to write into the board: the screen says its words.
   await panel
     .getByText('Nota · 1 testo da rivedere')
@@ -651,9 +662,8 @@ test('a translated document matches TTraduzioniD', async ({
   const foot = panel
     .getByRole('button', { name: 'Segna tutto come rivisto' })
     .locator('xpath=..')
-  // The gaps between the pieces are not compared: a field also holds the
-  // assistant's box (ticket 33 is redoing it) and a status line the board does
-  // not draw, so the sheet's heights differ.
+  // The gaps between the pieces are not compared: a field also holds a status
+  // line the board does not draw, so the sheet's heights differ.
   const pieces = [
     ['head', head, 'aside .dh'],
     [
@@ -683,6 +693,11 @@ test('a translated document matches TTraduzioniD', async ({
       'aside .db>section>label >> nth=1',
     ],
     [
+      'summary-assistant',
+      summary.locator(':scope > :nth-last-child(2)'),
+      'aside .db>section>section.grey',
+    ],
+    [
       'summary-actions',
       summary.locator(':scope > :last-child'),
       'aside .db>section>.act >> nth=1',
@@ -701,6 +716,8 @@ test('a translated document matches TTraduzioniD', async ({
   await copy.context().close()
   const noCross = 'svg { visibility: hidden }'
 
+  // `drawn` takes no promise: the words are sent before the shot, as above.
+  const written: Promise<void>[] = []
   for (const [name, live, drawn] of pieces) {
     await expectPartToOverlay({
       ...(name === 'head' && { style: { live: noCross, drawn: noCross } }),
@@ -710,9 +727,15 @@ test('a translated document matches TTraduzioniD', async ({
       label: `${board}-${name}`,
       state: toBoardState(0),
       live,
-      drawn: (mockup) => mockup.locator(drawn).first(),
+      drawn: (mockup) => {
+        if (name === 'summary-assistant') {
+          written.push(writeDocumentTexts(mockup))
+        }
+        return mockup.locator(drawn).first()
+      },
     })
   }
+  await Promise.all(written)
 })
 
 for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {

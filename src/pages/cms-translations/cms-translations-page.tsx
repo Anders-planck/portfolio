@@ -102,7 +102,7 @@ function OpenedDocument({
           }),
         )
       }
-      renderAssistant={({ field, currentText, onApply }) => (
+      renderAssistant={({ field, currentText, onApply, isQuiet }) => (
         <AiAssist
           target={{
             kind: 'field',
@@ -114,6 +114,7 @@ function OpenedDocument({
           modes={['translate']}
           currentText={currentText}
           onApply={onApply}
+          isQuiet={isQuiet}
         />
       )}
       onMarkReviewed={(fields) =>

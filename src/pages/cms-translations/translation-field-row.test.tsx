@@ -186,3 +186,24 @@ test('a text typed and never left is saved when the field goes away', () => {
   expect(onSaveText).toHaveBeenCalledWith('chapters.hero.title', 'Hi')
   expect(onSaveText).toHaveBeenCalledTimes(1)
 })
+
+test('the assistant of a reviewed text waits until the owner is in it', () => {
+  const asked: boolean[] = []
+  renderRow({
+    row: {
+      field: 'title',
+      source: 'Titolo',
+      text: 'Title',
+      state: 'reviewed',
+    },
+    renderAssistant: ({ isQuiet }) => {
+      asked.push(isQuiet)
+      return null
+    },
+  })
+  expect(asked.at(-1)).toBe(true)
+
+  fireEvent.focus(screen.getByRole('textbox'))
+
+  expect(asked.at(-1)).toBe(false)
+})
