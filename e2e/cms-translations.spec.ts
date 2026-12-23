@@ -23,6 +23,20 @@ async function openTranslations(page: Page) {
   ).toBeVisible()
 }
 
+/** The English of one field, in the open document's panel. */
+function englishOf(page: Page, field: string) {
+  return page
+    .getByRole('region', { name: field, exact: true })
+    .getByRole('textbox', { name: 'Inglese' })
+}
+
+async function openGlossary(page: Page) {
+  await page.getByRole('button', { name: /Glossario del sito/ }).click()
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Glossario del sito' }),
+  ).toBeVisible()
+}
+
 /** Creates a project draft titled `title` in Italian; returns its editor URL. */
 async function createProject(page: Page, title: string) {
   await page.goto('/cms/progetti')
@@ -54,10 +68,8 @@ test('Traduzioni shows the matrix and the glossary, with no axe violations', asy
       name: 'Stato delle traduzioni per contenuto',
     }),
   ).toBeVisible()
-  await expect(
-    ownerPage.getByRole('heading', { level: 2, name: 'Glossario del sito' }),
-  ).toBeVisible()
-  await expect(ownerPage.getByText('non tradurre').first()).toBeVisible()
+  await openGlossary(ownerPage)
+  await expect(ownerPage.getByText('Non tradurre').first()).toBeVisible()
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
@@ -72,41 +84,41 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
 
   await openTranslations(ownerPage)
   await ownerPage
-    .getByRole('button', { name: new RegExp(`${title} in EN: manca`) })
+    .getByRole('button', { name: new RegExp(`${title} in EN: Manca`) })
     .click()
   await expect(
     ownerPage.getByRole('heading', {
       level: 2,
-      name: `Progetto · ${title} · EN`,
+      name: `${title} · EN`,
     }),
   ).toBeVisible()
-  await expect(ownerPage.getByLabel('IT · originale · Titolo')).toHaveValue(
-    title,
-  )
+  await expect(
+    ownerPage.getByRole('region', { name: 'Titolo', exact: true }),
+  ).toContainText(title)
 
   expect(
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
 
-  const english = ownerPage.getByLabel('EN · Titolo')
+  const english = englishOf(ownerPage, 'Titolo')
   await english.fill(`Trial ${word}`)
   await english.blur()
   await expect(ownerPage.getByText('Salvato', { exact: true })).toBeVisible()
-  await expect(ownerPage.getByText('da rivedere').first()).toBeVisible()
+  await expect(ownerPage.getByText('Da rivedere').first()).toBeVisible()
 
   // Reloading shows what was saved, still to review.
   await openTranslations(ownerPage)
   await ownerPage
     .getByRole('button', { name: new RegExp(`${title} in EN`) })
     .click()
-  await expect(ownerPage.getByLabel('EN · Titolo')).toHaveValue(`Trial ${word}`)
+  await expect(englishOf(ownerPage, 'Titolo')).toHaveValue(`Trial ${word}`)
 
   await ownerPage
     .getByRole('button', { name: 'Segna come rivista: Titolo' })
     .click()
   await expect(
     ownerPage.getByRole('button', {
-      name: new RegExp(`${title} in EN: rivista`),
+      name: new RegExp(`${title} in EN: Rivista`),
     }),
   ).toBeVisible()
 
@@ -120,7 +132,7 @@ test('a text is translated beside the Italian, reviewed, and goes stale when the
   await openTranslations(ownerPage)
   await expect(
     ownerPage.getByRole('button', {
-      name: new RegExp(`${title} bis in EN: da aggiornare`),
+      name: new RegExp(`${title} bis in EN: Da aggiornare`),
     }),
   ).toBeVisible()
 
@@ -132,17 +144,18 @@ test('a glossary term is added, shown with its rule and removed', async ({
 }) => {
   const term = `termine${createUniqueWord()}`
   await openTranslations(ownerPage)
+  await openGlossary(ownerPage)
 
   await ownerPage.getByLabel('Termine', { exact: true }).fill(term)
   await ownerPage.getByRole('button', { name: 'Aggiungi al glossario' }).click()
   await expect(ownerPage.getByText('Termine salvato.')).toBeVisible()
   await expect(
-    ownerPage.getByRole('cell', { name: term, exact: true }),
+    ownerPage.getByRole('listitem').filter({ hasText: term }),
   ).toBeVisible()
 
   await ownerPage.getByRole('button', { name: `Rimuovi ${term}` }).click()
   await expect(
-    ownerPage.getByRole('cell', { name: term, exact: true }),
+    ownerPage.getByRole('listitem').filter({ hasText: term }),
   ).toHaveCount(0)
 })
 
@@ -172,7 +185,7 @@ test('one field translated and published shows English for it and Italian for th
   await ownerPage
     .getByRole('button', { name: new RegExp(`${title} in EN`) })
     .click()
-  const field = ownerPage.getByLabel('EN · Titolo')
+  const field = englishOf(ownerPage, 'Titolo')
   await field.fill(english)
   await field.blur()
   await expect(ownerPage.getByText('Salvato', { exact: true })).toBeVisible()

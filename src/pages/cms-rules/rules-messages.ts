@@ -4,14 +4,11 @@
  */
 export const RULES_MESSAGES = {
   title: 'Regole di pubblicazione',
-  intro:
-    'I controlli che girano mentre scrivi e di nuovo quando pubblichi. Un controllo che blocca ferma la pubblicazione finché il problema non è risolto.',
-  loading: 'Caricamento delle regole…',
+  intro: 'Girano mentre scrivi e di nuovo quando pubblichi.',
   loadFailed: 'Non riesco a leggere le regole: ricarica la pagina.',
   checks: {
     title: 'Controlli',
-    tableLabel: 'Controlli di pubblicazione',
-    columns: { check: 'Controllo', severity: 'Se fallisce', enabled: 'Attivo' },
+    listLabel: 'Controlli di pubblicazione',
     labels: {
       'metric-numbers': 'Ogni numero ha una fonte',
       placeholder: 'Nessun segnaposto tra parentesi quadre',
@@ -22,6 +19,16 @@ export const RULES_MESSAGES = {
       'image-weight': 'Immagini troppo pesanti',
       'unreviewed-ai': 'Proposte AI non ancora riviste',
     },
+    descriptions: {
+      'metric-numbers': 'Niente numeri scritti a mano nei testi',
+      placeholder: 'Testi ancora da scrivere',
+      'reserved-terms': 'Confronto con l’elenco cifrato',
+      'project-ai-section': 'Cosa ha fatto l’AI e cosa no',
+      'alt-text': 'Serve a chi usa un lettore di schermo',
+      'translation-coverage': 'Il sito mostra la lingua di riserva',
+      'image-weight': 'Rallentano il primo caricamento',
+      'unreviewed-ai': 'Nessun testo esce senza il tuo sì',
+    },
     severities: { block: 'Blocca', warn: 'Avvisa' },
     severityLabel: (check: string) => `Se fallisce: ${check}`,
     enabledLabel: (check: string) => `Attivo: ${check}`,
@@ -30,14 +37,16 @@ export const RULES_MESSAGES = {
   },
   reservedTerms: {
     title: 'Termini riservati',
-    count: (count: string) => `Termini salvati: ${count}`,
+    count: (count: number) =>
+      count === 1 ? '1 salvato' : `${String(count)} salvati`,
     none: 'Nessun termine salvato.',
     /** What a stored term looks like: it is never shown again. */
-    mask: '••••••••',
+    mask: '••••',
+    masks: 'Termini nascosti',
     storage:
-      'Salvati come impronte cifrate nel database del sito, mai nel codice: dopo il salvataggio nessuno li può rileggere, nemmeno da qui.',
+      'Salvati cifrati: nemmeno tu puoi rileggerli. Per rimuoverne uno, riscrivilo.',
     fieldLabel: 'Termine',
-    fieldDescription: 'Per toglierne uno, scrivilo di nuovo e premi «Rimuovi».',
+    fieldPlaceholder: 'Al massimo quattro parole',
     add: 'Aggiungi',
     remove: 'Rimuovi',
     outcomes: {
@@ -55,17 +64,18 @@ export const RULES_MESSAGES = {
   ai: {
     canTitle: 'Cosa può fare l’AI',
     can: [
-      'Riformulare, accorciare, proporre titoli',
-      'Preparare traduzioni in bozza',
-      'Scrivere testi alternativi e descrizioni SEO',
+      'Riformulare e accorciare',
+      'Tradurre in bozza',
+      'Descrivere le immagini',
+      'Proporre titoli e descrizioni',
       'Segnalare frasi da verificare',
     ],
-    cannotTitle: 'Cosa non può fare l’AI',
+    cannotTitle: 'Cosa non può fare',
     cannot: [
       'Aggiungere o cambiare numeri',
-      'Pubblicare da sola',
-      'Leggere o scrivere i progetti riservati',
-      'Accettare le sue stesse proposte',
+      'Pubblicare',
+      'Leggere progetti e termini riservati',
+      'Accettare le sue proposte',
     ],
   },
 } as const

@@ -1,6 +1,7 @@
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
+import type { CmsTone } from '../../shared/ui/cms/cms-status'
 import { SOURCES_MESSAGES } from './sources-messages'
 
 /**
@@ -15,14 +16,17 @@ export type SourceRow = SourcesOverview['metrics'][number]
 type Status = SourceRow['status']
 type FailureReason = Extract<Status, { kind: 'failing' }>['reason']
 
-type StatusTone = 'success' | 'warning' | 'error' | 'neutral'
-
 export interface SourceRowView {
   value: string
   kind: string
   origin: string
   cadence: string
-  status: { tone: StatusTone; label: string; detail: string | null }
+  status: {
+    tone: CmsTone
+    label: string
+    badge: string
+    detail: string | null
+  }
 }
 
 const CMS_DATE_FORMAT = new Intl.DateTimeFormat('it', {
@@ -33,7 +37,7 @@ const CMS_DATE_FORMAT = new Intl.DateTimeFormat('it', {
 })
 
 /** A CMS date, as in "23 nov 2026". */
-function formatCmsDate(epochMs: number) {
+export function formatCmsDate(epochMs: number) {
   return CMS_DATE_FORMAT.format(epochMs)
 }
 
@@ -57,13 +61,13 @@ function toOrigin(row: SourceRow) {
   const { origins } = SOURCES_MESSAGES
   switch (row.source.kind) {
     case 'npm': {
-      return origins.npm(row.source.packageName)
+      return row.source.packageName
     }
     case 'github-commits': {
-      return origins.commits(row.source.repos.join(', '))
+      return row.source.repos.join(', ')
     }
     case 'github-search': {
-      return origins.search(row.source.query)
+      return row.source.query
     }
     case 'manual': {
       return row.verifiedAt === null || row.evidence === null
@@ -80,38 +84,50 @@ function toFailureText(reason: FailureReason) {
     : failureReasons[reason.kind]
 }
 
-function toStatusView(status: Status): SourceRowView['status'] {
-  const { statuses } = SOURCES_MESSAGES
+function toStatusView(
+  status: Status,
+  rowCadence: string,
+): SourceRowView['status'] {
+  const { statuses, badges } = SOURCES_MESSAGES
   switch (status.kind) {
     case 'ok': {
-      return { tone: 'success', label: statuses.ok, detail: null }
+      return { tone: 'ok', label: rowCadence, badge: badges.ok, detail: null }
     }
     case 'awaiting-reading': {
-      return { tone: 'neutral', label: statuses.awaitingReading, detail: null }
+      return {
+        tone: 'muted',
+        label: statuses.awaitingReading,
+        badge: badges.awaitingReading,
+        detail: null,
+      }
     }
     case 'failing': {
       return {
-        tone: 'error',
+        tone: 'err',
         label: statuses.failing(formatCmsDate(status.failedAt)),
+        badge: badges.failing,
         detail: toFailureText(status.reason),
       }
     }
     case 'expired': {
-      return { tone: 'warning', label: statuses.expired, detail: null }
+      return {
+        tone: 'warn',
+        label: statuses.expired,
+        badge: badges.expired,
+        detail: null,
+      }
     }
   }
 }
 
 export function toSourceRowViewFromRow(row: SourceRow): SourceRowView {
+  const cadence = row.source.kind === 'manual' ? 'manual' : row.source.cadence
   return {
     // Never a placeholder figure: no verified reading reads "nessun valore".
     value: row.display ?? SOURCES_MESSAGES.noValue,
     kind: toKindLabel(row.source),
     origin: toOrigin(row),
-    cadence:
-      row.source.kind === 'manual'
-        ? SOURCES_MESSAGES.cadences.manual
-        : SOURCES_MESSAGES.cadences[row.source.cadence],
-    status: toStatusView(row.status),
+    cadence: SOURCES_MESSAGES.cadences[cadence],
+    status: toStatusView(row.status, SOURCES_MESSAGES.rowCadences[cadence]),
   }
 }

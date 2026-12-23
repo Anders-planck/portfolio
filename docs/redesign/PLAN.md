@@ -119,7 +119,7 @@ CMS
 22. Inputs use tokens and real pickers (date picker, multi-select of projects), not raw px.
 
 ### Seed content
-Seed only from the verified data in the mockups (`ProgettoView` data, `Percorso`, `Home`) and the metrics listed in `cms-fonti`. Placeholders the owner must fill before launch: "Cosa ho imparato" (9 projects), pizzeria client need, LECO users. Madisoft is reserved: method only, no product or domain words.
+Seed only from the verified data in the mockups (`ProgettoView` data, `Percorso`, `Home`) and the metrics listed in `cms/Fonti`. Placeholders the owner must fill before launch: "Cosa ho imparato" (9 projects), pizzeria client need, LECO users. Madisoft is reserved: method only, no product or domain words.
 
 ### Environments and secrets
 Convex env: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` (metrics on private repos), `OWNER_GITHUB_IDS`, `RESERVED_TERMS_SALT`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, R2 credentials, `PREVIEW_TOKEN_SECRET`. Workers env: `VITE_CONVEX_URL`. Use the `wizard` skill to walk the owner through creating the GitHub OAuth app, the R2 bucket and keys, the Cloudflare Workers project and the Convex production deployment.

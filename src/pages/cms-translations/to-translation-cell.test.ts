@@ -11,11 +11,11 @@ test('a document with nothing written in Italian has no cell state', () => {
 test('everything missing says missing, part missing says how many', () => {
   expect(toTranslationCell({ ...TALLY, missing: 4 })).toEqual({
     state: 'missing',
-    label: 'manca',
+    label: 'Manca',
   })
   expect(toTranslationCell({ ...TALLY, missing: 1, reviewed: 3 })).toEqual({
     state: 'missing',
-    label: 'mancano 1',
+    label: '1 manca',
   })
 })
 

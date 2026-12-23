@@ -11,6 +11,7 @@ import { themes } from '../../astryx-themes'
 import { OwnerAuthProvider } from '../../features/owner-auth/owner-auth-provider'
 import { useViewer } from '../../features/owner-auth/use-viewer'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
+import { ASTRYX_ITALIAN_OVERRIDES } from '../../shared/i18n/astryx-italian-overrides'
 import { AstryxLocaleProvider } from '../../shared/i18n/astryx-locale-provider'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { RouterLink } from '../../shared/router/router-link'
@@ -33,7 +34,7 @@ export function CmsPage() {
     // whatever the owner publishes for the site.
     <Theme theme={themes.cms} mode="light">
       <LinkProvider component={RouterLink}>
-        <AstryxLocaleProvider>
+        <AstryxLocaleProvider overrides={ASTRYX_ITALIAN_OVERRIDES}>
           <OwnerAuthProvider>
             <CmsGate />
           </OwnerAuthProvider>

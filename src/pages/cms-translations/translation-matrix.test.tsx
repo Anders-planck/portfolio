@@ -16,11 +16,13 @@ test('every locale cell says what is missing, stale or reviewed', () => {
     />,
   )
 
-  expect(screen.getByText('Progetto · Bussola')).toBeDefined()
-  expect(screen.getByRole('button', { name: /EN: manca/ })).toBeDefined()
-  expect(screen.getByRole('button', { name: /FR: mancano 1/ })).toBeDefined()
   expect(
-    screen.getByRole('button', { name: /DE: da aggiornare · 1/ }),
+    screen.getByRole('rowheader', { name: 'Bussola Progetto' }),
+  ).toBeDefined()
+  expect(screen.getByRole('button', { name: /EN: Manca/ })).toBeDefined()
+  expect(screen.getByRole('button', { name: /FR: 1 manca/ })).toBeDefined()
+  expect(
+    screen.getByRole('button', { name: /DE: Da aggiornare/ }),
   ).toBeDefined()
 })
 
@@ -34,7 +36,7 @@ test('a cell opens its document in its language', () => {
     />,
   )
 
-  fireEvent.click(screen.getByRole('button', { name: /FR: mancano 1/ }))
+  fireEvent.click(screen.getByRole('button', { name: /FR: 1 manca/ }))
 
   expect(onSelect).toHaveBeenCalledWith({
     document: { collection: 'project', key: 'bussola' },

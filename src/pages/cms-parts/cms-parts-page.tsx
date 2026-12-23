@@ -98,7 +98,12 @@ function NumberFields() {
   const [moment, setMoment] = useState<DateTimeInputProps['value']>()
   return (
     <>
-      <DateInput label={COPY.fieldDate} value={date} onChange={setDate} />
+      <DateInput
+        label={COPY.fieldDate}
+        weekStartsOn="mon"
+        value={date}
+        onChange={setDate}
+      />
       <Button label={COPY.refresh} tooltip={COPY.refreshHint} />
       <NumberInput label={COPY.fieldCount} value={3} onChange={keep} />
       <TextInput
@@ -109,6 +114,7 @@ function NumberFields() {
       />
       <DateTimeInput
         label={COPY.fieldMoment}
+        weekStartsOn="mon"
         value={moment}
         onChange={setMoment}
       />

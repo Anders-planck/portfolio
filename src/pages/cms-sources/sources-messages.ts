@@ -5,35 +5,23 @@
 export const SOURCES_MESSAGES = {
   title: 'Fonti dei numeri',
   intro:
-    'Ogni numero del sito viene da qui. Se una fonte non risponde, il sito mostra l’ultimo valore verificato con la sua data, mai un numero inventato.',
+    'Ogni numero del sito viene da qui. Se una fonte cade, resta l’ultimo valore con la sua data.',
   refreshNow: 'Aggiorna ora',
   refreshFailed: 'Aggiornamento non riuscito. Riprova.',
-  loading: 'Caricamento delle fonti…',
   loadFailed: 'Non riesco a leggere le fonti',
   newSource: 'Nuova fonte',
-  tableLabel: 'Fonti dei numeri',
-  empty: 'Nessuna fonte. Aggiungine una con «Nuova fonte».',
-  columns: {
-    value: 'Valore',
-    label: 'Cosa misura',
-    kind: 'Tipo',
-    origin: 'Da dove',
-    cadence: 'Aggiornamento',
-    status: 'Stato',
-  },
+  listLabel: 'Fonti dei numeri',
+  empty: 'Nessuna fonte',
+  emptyHint: 'Aggiungine una con «Nuova fonte».',
   noValue: 'nessun valore',
   reference: (key: string) => `{{m:${key}}}`,
   kinds: {
     npm: 'npm API',
     github: 'GitHub API',
-    githubWithToken: 'GitHub API · token',
-    manual: 'manuale',
+    githubWithToken: 'GitHub · token',
+    manual: 'Manuale',
   },
   origins: {
-    npm: (packageName: string) =>
-      `api.npmjs.org/downloads/point/last-year/${packageName}`,
-    commits: (repos: string) => `${repos}: contributors`,
-    search: (query: string) => `search: ${query}`,
     manual: (countedOn: string, evidence: string) =>
       `${evidence} del ${countedOn}`,
     manualNever: 'nessun conteggio',
@@ -43,11 +31,22 @@ export const SOURCES_MESSAGES = {
     weekly: 'ogni settimana',
     manual: 'a mano',
   },
+  /** The end of a row that answers: how often it is read. */
+  rowCadences: {
+    daily: 'Ogni giorno',
+    weekly: 'Ogni settimana',
+    manual: 'A mano',
+  },
   statuses: {
-    ok: 'ok',
-    awaitingReading: 'in attesa del primo valore',
-    failing: (failedOn: string) => `non risponde dal ${failedOn}`,
-    expired: 'da ricontare',
+    awaitingReading: 'In attesa del primo valore',
+    failing: (failedOn: string) => `Non risponde dal ${failedOn}`,
+    expired: 'Da ricontare',
+  },
+  badges: {
+    ok: 'Ok',
+    awaitingReading: 'In attesa',
+    failing: 'Non risponde',
+    expired: 'Da ricontare',
   },
   failureReasons: {
     network: 'nessuna risposta',
@@ -57,18 +56,38 @@ export const SOURCES_MESSAGES = {
     'author-not-found': 'autore non trovato tra i contributori',
     incomplete: 'risultato incompleto',
   },
-  recordCount: 'Registra conteggio',
-  recordCountFor: (label: string) => `Registra conteggio: ${label}`,
+  detail: {
+    kind: 'Tipo',
+    origin: 'Da dove',
+    cadence: 'Lettura',
+    reference: 'Nei testi',
+    whenFailingTitle: 'Se la fonte non risponde',
+    whenFailing:
+      'Il sito continua a mostrare l’ultimo valore verificato con la sua data. Qui compare da quando non risponde e perché.',
+    failingNow: (status: string, reason: string) =>
+      `${status}: ${reason}. La Panoramica lo segnala.`,
+    neverAnswered:
+      'Una fonte che non ha mai risposto non mostra nessun numero.',
+    copy: 'Copia il codice per i testi',
+    copied: 'Codice copiato.',
+    copyFailed: 'Non riesco a copiare: seleziona il codice qui sopra.',
+  },
   manualCount: {
-    title: 'Registra conteggio',
+    subtitle: (label: string) => `${label} · contati a mano`,
     value: 'Valore contato',
     countedOn: 'Giorno del conteggio',
     evidence: 'Prova',
-    evidenceHint: 'Come l’hai contato: comando, file, pagina.',
-    expiryHint: 'Il conteggio vale novanta giorni, poi va rifatto.',
+    lastCountedOn: 'Contato il',
+    lastEvidence: 'Ultima prova',
+    countedOnHint: 'Non può essere nel futuro.',
+    evidenceHint: 'Scrivi come l’hai contato: comando, elenco o link.',
+    expiryLead: 'Il conteggio vale 90 giorni.',
+    expiryHint: 'Registrane uno nuovo per tenerlo sul sito come aggiornato.',
     cancel: 'Annulla',
-    submit: 'Registra',
+    submit: 'Registra conteggio',
     failed: 'Conteggio non salvato. Riprova.',
+    wrongValue: 'Correggi il valore.',
+    wrongDay: 'Correggi il giorno del conteggio.',
     problems: {
       'unknown-metric': 'Questa fonte non esiste più.',
       'not-manual': 'Questa fonte si aggiorna da sola.',
@@ -79,8 +98,19 @@ export const SOURCES_MESSAGES = {
   },
   newSourceDialog: {
     title: 'Nuova fonte',
+    description: 'Un numero del sito, con la sua prova',
     key: 'Chiave',
-    keyHint: 'Lettere minuscole e trattini: nel testo diventa {{m:chiave}}.',
+    keyHint: 'Minuscole, cifre e trattini. Si usa nei testi.',
+    othersTitle: 'Cosa cambia con gli altri tipi',
+    others: {
+      npm: ['npm', 'Nome del pacchetto'],
+      'github-commits': [
+        'Commit',
+        'Repo, utente GitHub, fonte privata, totale miei su tutti',
+      ],
+      'github-search': ['Ricerca', 'Testo della ricerca, uso del token'],
+      manual: ['Manuale', 'È un minimo (mostra «+»)'],
+    },
     label: 'Cosa misura',
     kind: 'Tipo',
     kinds: {
@@ -114,21 +144,15 @@ export const SOURCES_MESSAGES = {
   },
   token: {
     title: 'Token GitHub',
-    body: 'Serve per i repo privati. Sta nelle variabili d’ambiente di Convex, mai nel repo.',
-    set: 'configurato',
-    missing: 'non configurato',
+    body: 'Serve per i repo privati. Si cambia solo dal server.',
+    set: 'Configurato',
+    missing: 'Non configurato',
   },
   rounding: {
-    title: 'Arrotondamenti',
-    label: 'Oltre diecimila',
+    title: 'Oltre diecimila',
+    body: 'Come si scrivono i numeri grandi sul sito. Il separatore segue la lingua della pagina.',
     compact: 'Arrotonda alle migliaia (k+)',
     exact: 'Mostra il numero esatto',
-    separator:
-      'Il separatore delle migliaia segue la lingua della pagina (italiano nel CMS).',
     saveFailed: 'Scelta non salvata. Riprova.',
-  },
-  whenSourceFails: {
-    title: 'Quando una fonte cade',
-    body: 'Il sito mostra l’ultimo valore verificato con la sua data e la Panoramica lo segnala. Una fonte che non ha mai risposto non mostra nessun numero.',
   },
 } as const

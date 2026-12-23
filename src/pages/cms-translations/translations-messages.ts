@@ -5,11 +5,10 @@
 export const TRANSLATIONS_MESSAGES = {
   title: 'Traduzioni',
   intro:
-    'Quattro lingue. Scrivi la traduzione accanto all’originale italiano e poi segnala che l’hai riletta: finché non è rivista resta «da rivedere», e se l’italiano cambia dopo diventa «da aggiornare». Un testo mancante si legge in inglese o in italiano, campo per campo.',
-  loading: 'Caricamento delle traduzioni…',
+    'Se cambi l’italiano, la traduzione torna da aggiornare. Dove manca, il sito mostra l’inglese o l’italiano.',
   loadFailed: 'Non riesco a leggere le traduzioni: ricarica la pagina.',
+  legend: 'Stati di una traduzione',
   matrix: {
-    title: 'Stato per contenuto',
     tableLabel: 'Stato delle traduzioni per contenuto',
     empty: 'Nessun contenuto da tradurre: scrivi prima il testo in italiano.',
     columns: { content: 'Contenuto', source: 'IT' },
@@ -31,28 +30,43 @@ export const TRANSLATIONS_MESSAGES = {
     named: (kind: string, title: string) => `${kind} · ${title}`,
   },
   states: {
-    missing: 'manca',
-    'to-review': 'da rivedere',
-    stale: 'da aggiornare',
-    reviewed: 'rivista',
+    missing: 'Manca',
+    'to-review': 'Da rivedere',
+    stale: 'Da aggiornare',
+    reviewed: 'Rivista',
   },
   cell: {
-    allMissing: 'manca',
-    someMissing: (count: string) => `mancano ${count}`,
-    stale: (count: string) => `da aggiornare · ${count}`,
-    toReview: (count: string) => `da rivedere · ${count}`,
-    allReviewed: 'rivista',
+    allMissing: 'Manca',
+    someMissing: (count: number) =>
+      count === 1 ? '1 manca' : `${String(count)} mancano`,
+    stale: (count: number) =>
+      count === 1 ? 'Da aggiornare' : `${String(count)} da aggiornare`,
+    toReview: (count: number) => `${String(count)} da rivedere`,
+    allReviewed: 'Rivista',
+  },
+  summary: {
+    missing: (count: number) =>
+      count === 1 ? '1 testo mancante' : `${String(count)} testi mancanti`,
+    stale: (count: number) =>
+      count === 1
+        ? '1 testo da aggiornare'
+        : `${String(count)} testi da aggiornare`,
+    toReview: (count: number) =>
+      count === 1
+        ? '1 testo da rivedere'
+        : `${String(count)} testi da rivedere`,
+    reviewed: 'tutto rivisto',
   },
   editor: {
     title: (content: string, language: string) => `${content} · ${language}`,
-    choose: 'Scegli un contenuto e una lingua nella tabella per tradurlo.',
     loadFailed: 'Non riesco a leggere questo contenuto: riprova.',
     gone: 'Questo contenuto non c’è più.',
     nothing: 'Questo contenuto non ha ancora testi in italiano.',
-    sourceLabel: (field: string) => `IT · originale · ${field}`,
-    targetLabel: (field: string, language: string) => `${language} · ${field}`,
-    copySource: (field: string) => `Copia l’originale in ${field}`,
-    markReviewed: (field: string) => `Segna come rivista: ${field}`,
+    sourceCaption: 'Italiano · originale',
+    copySource: 'Copia l’originale',
+    copySourceFor: (field: string) => `Copia l’originale in ${field}`,
+    markReviewed: 'Segna come rivista',
+    markReviewedFor: (field: string) => `Segna come rivista: ${field}`,
     markAllReviewed: 'Segna tutto come rivisto',
     saved: 'Salvato',
     saveFailed: 'Non salvato: riprova.',
@@ -64,14 +78,18 @@ export const TRANSLATIONS_MESSAGES = {
   },
   glossary: {
     title: 'Glossario del sito',
-    tableLabel: 'Glossario del sito',
-    hint: 'L’assistente lo legge prima di ogni traduzione.',
-    columns: { term: 'Termine', rule: 'Regola', actions: 'Azioni' },
-    keep: 'non tradurre',
+    loadFailed: 'Non riesco a leggere il glossario: ricarica la pagina.',
+    fullRule: 'Regola per intero',
+    listLabel: 'Glossario del sito',
+    hint: 'L’assistente lo legge prima di ogni traduzione',
+    count: (count: number) =>
+      count === 1 ? '1 termine' : `${String(count)} termini`,
+    keep: 'Non tradurre',
     translate: (en: string, fr: string, de: string) =>
       `EN ${en} · FR ${fr} · DE ${de}`,
     empty: 'Nessun termine nel glossario.',
-    remove: (term: string) => `Rimuovi ${term}`,
+    remove: 'Rimuovi',
+    removeTerm: (term: string) => `Rimuovi ${term}`,
     add: {
       title: 'Aggiungi un termine',
       term: 'Termine',
@@ -93,4 +111,5 @@ export const TRANSLATIONS_MESSAGES = {
     },
   },
   languages: { it: 'IT', en: 'EN', fr: 'FR', de: 'DE' },
+  languageNames: { en: 'Inglese', fr: 'Francese', de: 'Tedesco' },
 } as const

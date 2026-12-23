@@ -1,5 +1,3 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useMutation } from 'convex/react'
 import { useState } from 'react'
@@ -7,8 +5,11 @@ import { useState } from 'react'
 import { api } from '../../../convex/_generated/api'
 import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
+import type { GlossaryDraft } from './glossary-form'
 import { GlossaryPanel } from './glossary-panel'
-import { toContentLabel } from './to-translation-cell'
+import { toContentName, toTally, toTallySummary } from './to-translation-cell'
 import { TranslationEditor } from './translation-editor'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import { TranslationsPage } from './translations-page'
@@ -29,13 +30,28 @@ const GLOSSARY_QUERY_OPTIONS = convexQueryOptions(
 
 const { editor: EDITOR_COPY } = TRANSLATIONS_MESSAGES
 
+/** The name and kind the panel of a document starts from. */
+function toPanelName(target: TranslationTarget, overview: TranslationOverview) {
+  const row = overview.find(
+    ({ collection, key }) =>
+      collection === target.document.collection && key === target.document.key,
+  )
+  return row === undefined ? { name: '', kind: null } : toContentName(row)
+}
+
+function toTargetKey({ document, locale }: TranslationTarget) {
+  return `${document.collection}/${document.key}/${locale}`
+}
+
 /** The document the owner opened, Italian beside the chosen locale. */
 function OpenedDocument({
   target,
   overview,
+  onClose,
 }: {
   target: TranslationTarget
   overview: TranslationOverview
+  onClose: () => void
 }) {
   const document = useQuery(
     convexQueryOptions(api.translations.getDocument, target),
@@ -45,31 +61,36 @@ function OpenedDocument({
   const inTurn = useSerialSaves(
     document.data?.status === 'ready' ? document.data.revision : 0,
   )
+  const rows =
+    document.data?.status === 'ready' ? document.data.rows : undefined
+  const { name, kind } = toPanelName(target, overview)
+  const summary =
+    rows === undefined || rows.length === 0
+      ? null
+      : toTallySummary(toTally(rows))
 
-  if (document.isError) {
-    return <Banner status="error" title={EDITOR_COPY.loadFailed} />
+  const toPlaceholder = () => {
+    if (document.isError) {
+      return <CmsNotice tone="err" lead={EDITOR_COPY.loadFailed} />
+    }
+    if (document.data?.status === 'missing') {
+      return <CmsNotice tone="info" lead={EDITOR_COPY.gone} />
+    }
+    return rows === undefined ? <CmsLoading /> : undefined
   }
-  if (document.isPending) {
-    return <Text role="status">{TRANSLATIONS_MESSAGES.loading}</Text>
-  }
-  if (document.data.status === 'missing') {
-    return <Banner status="info" title={EDITOR_COPY.gone} />
-  }
-  const { rows } = document.data
-  const row = overview.find(
-    ({ collection, key }) =>
-      collection === target.document.collection && key === target.document.key,
-  )
-  const language = TRANSLATIONS_MESSAGES.languages[target.locale]
+
   return (
     <TranslationEditor
+      itemKey={toTargetKey(target)}
       title={EDITOR_COPY.title(
-        row === undefined ? '' : toContentLabel(row),
-        language,
+        name,
+        TRANSLATIONS_MESSAGES.languages[target.locale],
       )}
+      description={[kind, summary].filter((part) => part !== null).join(' · ')}
+      onClose={onClose}
       locale={target.locale}
-      language={language}
-      rows={rows}
+      rows={rows ?? []}
+      placeholder={toPlaceholder()}
       onSaveText={(field, text) =>
         inTurn((revision) =>
           saveText({
@@ -109,26 +130,13 @@ function OpenedDocument({
   )
 }
 
-function GlossarySection() {
-  const entries = useQuery(GLOSSARY_QUERY_OPTIONS)
-  const saveEntry = useMutation(api.translations.saveGlossaryEntry)
-  const removeEntry = useMutation(api.translations.removeGlossaryEntry)
-  if (entries.isError) {
-    return <Banner status="error" title={TRANSLATIONS_MESSAGES.loadFailed} />
-  }
-  if (entries.isPending) {
-    return <Text role="status">{TRANSLATIONS_MESSAGES.loading}</Text>
-  }
-  return (
-    <GlossaryPanel
-      entries={entries.data}
-      onSave={(entry) => saveEntry(entry)}
-      onRemove={async (term) => {
-        await removeEntry({ term })
-      }}
-    />
-  )
-}
+/** What is beside the screen. */
+type OpenPanel =
+  | { kind: 'closed' }
+  | { kind: 'glossary' }
+  | { kind: 'document'; target: TranslationTarget }
+
+const CLOSED: OpenPanel = { kind: 'closed' }
 
 /**
  * `/cms/traduzioni`: the Traduzioni screen on the owner's Convex functions
@@ -137,29 +145,65 @@ function GlossarySection() {
  */
 export function CmsTranslationsPage() {
   const overview = useQuery(OVERVIEW_QUERY_OPTIONS)
-  const [selected, setSelected] = useState<TranslationTarget | null>(null)
+  const entries = useQuery(GLOSSARY_QUERY_OPTIONS)
+  const saveEntry = useMutation(api.translations.saveGlossaryEntry)
+  const removeEntry = useMutation(api.translations.removeGlossaryEntry)
+  const [openPanel, setOpenPanel] = useState(CLOSED)
+  // A half-written term outlives its panel, while the screen is open.
+  const [glossaryDraft, setGlossaryDraft] = useState<GlossaryDraft>()
+  const close = () => {
+    setOpenPanel(CLOSED)
+  }
 
   if (overview.isError) {
-    return <Banner status="error" title={TRANSLATIONS_MESSAGES.loadFailed} />
+    return <CmsNotice tone="err" lead={TRANSLATIONS_MESSAGES.loadFailed} />
   }
   if (overview.isPending) {
-    return <Text role="status">{TRANSLATIONS_MESSAGES.loading}</Text>
+    return <CmsLoading />
   }
+
+  const toPanel = () => {
+    if (openPanel.kind === 'document') {
+      return (
+        <OpenedDocument
+          key={toTargetKey(openPanel.target)}
+          target={openPanel.target}
+          overview={overview.data}
+          onClose={close}
+        />
+      )
+    }
+    if (openPanel.kind === 'glossary' && entries.data !== undefined) {
+      return (
+        <GlossaryPanel
+          entries={entries.data}
+          keptDraft={glossaryDraft}
+          onKeepDraft={setGlossaryDraft}
+          onClose={close}
+          onSave={(entry) => saveEntry(entry)}
+          onRemove={async (term) => {
+            await removeEntry({ term })
+          }}
+        />
+      )
+    }
+    return null
+  }
+
   return (
     <TranslationsPage
       overview={overview.data}
-      selected={selected}
-      onSelect={setSelected}
-      editor={
-        selected === null ? null : (
-          <OpenedDocument
-            key={`${selected.document.collection}/${selected.document.key}/${selected.locale}`}
-            target={selected}
-            overview={overview.data}
-          />
-        )
-      }
-      glossary={<GlossarySection />}
+      selected={openPanel.kind === 'document' ? openPanel.target : null}
+      onSelect={(target) => {
+        setOpenPanel({ kind: 'document', target })
+      }}
+      glossaryCount={entries.data?.length}
+      hasGlossaryFailed={entries.isError}
+      isGlossaryOpen={openPanel.kind === 'glossary'}
+      onOpenGlossary={() => {
+        setOpenPanel({ kind: 'glossary' })
+      }}
+      panel={toPanel()}
     />
   )
 }
