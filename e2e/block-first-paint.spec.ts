@@ -243,7 +243,7 @@ for (const [path, copies] of Object.entries(ARRIVAL_COPIES)) {
       })),
     )
     expect(before.length).toBeGreaterThan(0)
-    expect(new Set(before.map(JSON.stringify))).toEqual(
+    expect(new Set(before.map((copy) => JSON.stringify(copy)))).toEqual(
       new Set([JSON.stringify({ isHidden: true, reachable: 0 })]),
     )
     await expect(page.locator(DRIVEN)).toBeAttached()
