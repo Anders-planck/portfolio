@@ -109,3 +109,50 @@ test('scheduling waits for a future time, and nothing publishes while unsaved', 
       schedule.getAttribute('aria-disabled') === 'true',
   ).toBe(true)
 })
+
+test('a time that has passed by the press is refused, not sent', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2027-01-01T09:00'))
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2027-01-01T10:00' },
+  })
+  vi.setSystemTime(new Date('2027-01-01T11:00'))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+  expect(publish).not.toHaveBeenCalled()
+  vi.useRealTimers()
+})
+
+test('a future time is sent as the instant to publish at', async () => {
+  publish.mockResolvedValue({
+    status: 'scheduled',
+    releaseId: 'r1',
+    findings: [],
+  })
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2099-01-01T10:00' },
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  await waitFor(() => {
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scheduledAt: new Date('2099-01-01T10:00').getTime(),
+      }),
+    )
+  })
+})
+
+test('scheduling with no time picked asks for one, and sends nothing', async () => {
+  renderControls()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  expect(await screen.findByText('Scegli una data futura.')).toBeDefined()
+  expect(publish).not.toHaveBeenCalled()
+})

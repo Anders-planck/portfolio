@@ -1,4 +1,3 @@
-import type { ISODateTimeString } from '@astryxdesign/core/DateTimeInput'
 import { useState } from 'react'
 
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
@@ -10,9 +9,8 @@ import { usePublishDraft } from '../../entities/release/use-publish-draft'
  */
 export function useNotePublishing(noteKey: string) {
   const publishing = usePublishDraft({ collection: 'note', key: noteKey })
-  const [dateTime, setDateTime] = useState<ISODateTimeString | undefined>(
-    undefined,
-  )
+  // `YYYY-MM-DDTHH:MM` in the owner's time zone, or `''`.
+  const [dateTime, setDateTime] = useState('')
   return { ...publishing, dateTime, setDateTime }
 }
 

@@ -1,7 +1,9 @@
 import { Button } from '@astryxdesign/core/Button'
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput'
+import { Field } from '@astryxdesign/core/Field'
+import { FieldStatus } from '@astryxdesign/core/FieldStatus'
 import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { useId, useState } from 'react'
 
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -13,9 +15,58 @@ import type { NotePublishing } from './use-note-publishing'
 
 const RELEASE_COPY = CMS_MESSAGES.release
 
+/** An instant as the field writes it: `YYYY-MM-DDTHH:MM`, in local time. */
+function toLocalDateTime(at: number): string {
+  const offset = new Date(at).getTimezoneOffset() * 60_000
+  return new Date(at - offset).toISOString().slice(0, 16)
+}
+
 /**
- * Publishes a note's draft at `revision` now, or schedules it with a date
- * and time picker (the content store's scheduled release). Busy while a
+ * The date and time of the release. A native input, against UI-01: Astryx has
+ * no single date-and-time field (`DateTimeInput` is two fields, where the
+ * board draws one), and the browser's own control is a real picker (PLAN 22).
+ */
+function ScheduleInput({
+  value,
+  onChange,
+  isRefused,
+}: {
+  value: string
+  onChange: (value: string) => void
+  isRefused: boolean
+}) {
+  const id = useId()
+  const errorId = `${id}-error`
+  return (
+    <VStack gap={1} className="w-full">
+      <Field label={CMS_NOTE_MESSAGES.editor.dateAndTime} inputID={id}>
+        <input
+          id={id}
+          type="datetime-local"
+          className="bg-surface border-border-strong aria-invalid:border-error h-10 pointer-coarse:h-11 w-full min-w-0 rounded-md border px-3 py-2"
+          value={value}
+          min={toLocalDateTime(Date.now())}
+          aria-invalid={isRefused}
+          {...(isRefused ? { 'aria-describedby': errorId } : {})}
+          onChange={(event) => {
+            onChange(event.target.value)
+          }}
+        />
+      </Field>
+      {isRefused && (
+        <FieldStatus
+          id={errorId}
+          type="error"
+          message={RELEASE_COPY.schedulePast}
+        />
+      )}
+    </VStack>
+  )
+}
+
+/**
+ * Publishes a note's draft at `revision` now, or schedules it at a date and
+ * time (the content store's scheduled release). Busy while a
  * publish runs.
  */
 export function PublishNoteControls({
@@ -28,40 +79,51 @@ export function PublishNoteControls({
   isDisabled: boolean
 }) {
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
+  // Set by a press with no future time: it redraws, and the field says so.
+  const [refusedAt, setRefusedAt] = useState<number | null>(null)
+  const schedule = () => {
+    // Read again at the press: the time may have passed since it was typed.
+    const now = Date.now()
+    const asked = toScheduledAtFromDateTime(dateTime, now)
+    if (asked.kind !== 'future') {
+      setRefusedAt(now)
+      return Promise.resolve()
+    }
+    return publishDraft(revision, asked.scheduledAt)
+  }
 
   return (
     <>
       <Button
         variant="primary"
         size="lg"
-        icon={<CmsIcon name="publish" />}
         label={RELEASE_COPY.publishNow}
         isDisabled={isDisabled}
         clickAction={() => publishDraft(revision)}
-      />
+      >
+        {/* The icon is a child: the `icon` slot is wider than the board's. */}
+        <HStack gap={2} align="center">
+          <CmsIcon name="publish" />
+          {RELEASE_COPY.publishNow}
+        </HStack>
+      </Button>
       <PublishOutcomeBanner publishState={publishState} />
       <CmsBox>
         <VStack gap={3} className="w-full">
           <Heading level={3}>{RELEASE_COPY.scheduleAt}</Heading>
-          <DateTimeInput
-            label={CMS_NOTE_MESSAGES.editor.dateAndTime}
+          <ScheduleInput
             value={dateTime}
             onChange={setDateTime}
-            {...(scheduledAt.kind === 'past'
-              ? {
-                  status: { type: 'error', message: RELEASE_COPY.schedulePast },
-                }
-              : {})}
+            isRefused={
+              scheduledAt.kind === 'past' ||
+              (refusedAt !== null && scheduledAt.kind === 'none')
+            }
           />
           <Button
             className="bg-surface"
             label={RELEASE_COPY.scheduleAction}
-            isDisabled={isDisabled || scheduledAt.kind !== 'future'}
-            clickAction={() =>
-              scheduledAt.kind === 'future'
-                ? publishDraft(revision, scheduledAt.scheduledAt)
-                : Promise.resolve()
-            }
+            isDisabled={isDisabled}
+            clickAction={schedule}
           />
         </VStack>
       </CmsBox>
