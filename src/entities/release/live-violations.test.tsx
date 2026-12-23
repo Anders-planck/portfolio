@@ -14,6 +14,7 @@ const VIOLATION: LiveViolation = {
   message: 'x',
   collection: 'profile',
   key: 'main',
+  title: 'Anders Planck',
 }
 
 test('nothing failing shows nothing', () => {
@@ -28,9 +29,10 @@ test('live content that fails a rule says where, never which term', () => {
   expect(
     screen.getByText('Online ora, ma non rispetta più le regole'),
   ).toBeDefined()
-  expect(screen.getByText('Profilo · main')).toBeDefined()
   expect(
     screen.getByText('Qui c’è un termine riservato: riscrivi il testo senza.'),
   ).toBeDefined()
-  expect(screen.getByText('subtitle · IT')).toBeDefined()
+  expect(
+    screen.getByText('Profilo · Anders Planck · Sottotitolo · italiano'),
+  ).toBeDefined()
 })

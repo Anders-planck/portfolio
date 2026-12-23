@@ -4,6 +4,7 @@ import { expect, type Page } from '@playwright/test'
 import { openNoteSettings, openProjectSection } from './cms-editor'
 import { findProjectRow, removeProject } from './cms-project-rows'
 import { test } from './cms-test'
+import { waitForEntrances } from './stillness.fixture'
 import { createUniqueWord } from './unique-word.fixture'
 
 // Publishes a note and takes the site back, so what the site shows is as it
@@ -12,6 +13,8 @@ import { createUniqueWord } from './unique-word.fixture'
 test.describe.configure({ mode: 'serial' })
 
 async function expectNoAxeViolations(page: Page) {
+  // A panel fades in: axe would read its text half faded.
+  await waitForEntrances(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 }
 
@@ -64,14 +67,21 @@ test('the owner edits, previews, publishes, reads the history and takes the site
   await expect(
     ownerPage.getByRole('heading', { level: 1, name: 'Pubblica' }),
   ).toBeVisible()
-  await ownerPage.getByRole('checkbox', { name: 'Seleziona tutto' }).uncheck()
-  await ownerPage.getByRole('checkbox', { name: `Nota · ${title}` }).check()
-  await ownerPage.getByRole('checkbox', { name: /Pagina · / }).check()
-  await ownerPage.getByText(`Cosa cambia in ${title}`).click()
-  await expect(
-    ownerPage.getByRole('cell', { name: title }).first(),
-  ).toBeVisible()
+  await ownerPage.getByRole('button', { name: 'Deseleziona tutto' }).click()
+  const changes = ownerPage.getByRole('list', { name: /modific/ })
+  await changes.getByRole('checkbox', { name: `Includi ${title}` }).check()
+  await changes
+    .getByRole('listitem')
+    .filter({ hasText: /Pagina · / })
+    .getByRole('checkbox')
+    .check()
+  // The panel says what the note would change.
+  await changes.getByText(title, { exact: true }).last().click()
+  const panel = ownerPage.getByRole('complementary')
+  await expect(panel.getByText('Cosa cambia')).toBeVisible()
+  await expect(panel.getByText(title).first()).toBeVisible()
   await expectNoAxeViolations(ownerPage)
+  await panel.getByRole('button', { name: 'Chiudi' }).click()
 
   await ownerPage.getByLabel('Nota della pubblicazione').fill(`Prova ${word}`)
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
@@ -79,7 +89,9 @@ test('the owner edits, previews, publishes, reads the history and takes the site
     ownerPage.getByText('Pubblicato: il sito mostra la bozza.'),
   ).toBeVisible()
   await expect(
-    ownerPage.getByRole('table').getByText(`Prova ${word}`),
+    ownerPage
+      .getByRole('list', { name: 'Pubblicazioni' })
+      .getByText(`Prova ${word}`, { exact: true }),
   ).toBeVisible()
   await ownerPage.goto('/note')
   await expect(
@@ -88,8 +100,8 @@ test('the owner edits, previews, publishes, reads the history and takes the site
 
   // Cronologia: the version is there, with what it changed.
   await ownerPage.goto('/cms/cronologia')
-  await ownerPage.getByRole('button', { name: `Nota · ${title}` }).click()
-  await ownerPage.getByRole('button', { name: /Versione del/ }).click()
+  await ownerPage.getByText(title, { exact: true }).click()
+  await ownerPage.getByText(`Prova ${word} · `).click()
   await expect(
     ownerPage.getByText('Cosa cambiava rispetto alla versione prima'),
   ).toBeVisible()
@@ -97,10 +109,10 @@ test('the owner edits, previews, publishes, reads the history and takes the site
 
   // Rollback: the dialog says the note goes offline, and the site follows.
   await ownerPage.goto('/cms/pubblica')
-  await ownerPage
-    .getByRole('button', { name: /Torna a questa versione/ })
-    .first()
-    .click()
+  const back = ownerPage.getByRole('button', { name: /^Torna qui/ }).first()
+  // "Torna qui: pubblicazione del <when>": the date it goes back to.
+  const when = (await back.getAttribute('aria-label'))?.split(' del ')[1]
+  await back.click()
   await expect(
     ownerPage.getByRole('heading', { name: 'Tornare a questa pubblicazione?' }),
   ).toBeVisible()
@@ -117,11 +129,12 @@ test('the owner edits, previews, publishes, reads the history and takes the site
   // Attività: the publish and the rollback are on record.
   await ownerPage.goto('/cms/attivita')
   await expect(
-    ownerPage.getByText(/Sito riportato a com’era dopo il/).first(),
+    ownerPage.getByText('Sito riportato indietro').first(),
   ).toBeVisible()
   await expect(
-    ownerPage.getByText('Pubblicati 2 documenti').first(),
+    ownerPage.getByText(`Com’era dopo il ${String(when)}`).first(),
   ).toBeVisible()
+  await expect(ownerPage.getByText(`Prova ${word}`).first()).toBeVisible()
   await expectNoAxeViolations(ownerPage)
 })
 

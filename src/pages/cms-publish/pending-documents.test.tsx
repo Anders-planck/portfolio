@@ -44,16 +44,19 @@ function renderList(
 ) {
   const onToggle = vi.fn()
   const onToggleAll = vi.fn()
+  const onOpen = vi.fn()
   render(
     <PendingDocuments
       documents={[NOTE, PROFILE]}
       findings={overrides.findings ?? []}
       selectedIds={new Set(overrides.selectedIds ?? ['note/uno'])}
+      openId={null}
+      onOpen={onOpen}
       onToggle={onToggle}
       onToggleAll={onToggleAll}
     />,
   )
-  return { onToggle, onToggleAll }
+  return { onToggle, onToggleAll, onOpen }
 }
 
 test('nothing pending says the site already shows the drafts', () => {
@@ -62,6 +65,8 @@ test('nothing pending says the site already shows the drafts', () => {
       documents={[]}
       findings={[]}
       selectedIds={new Set()}
+      openId={null}
+      onOpen={vi.fn()}
       onToggle={vi.fn()}
       onToggleAll={vi.fn()}
     />,
@@ -78,31 +83,39 @@ test('each document is listed with its kind, new or changed', () => {
   renderList()
 
   expect(screen.getByText('2 modifiche')).toBeDefined()
-  expect(screen.getByText('nuovo')).toBeDefined()
-  expect(screen.getByText('modificato')).toBeDefined()
+  expect(screen.getByText('Nuovo')).toBeDefined()
+  expect(screen.getByText('Modificato')).toBeDefined()
+  expect(screen.getByText('Nota · 1 campo')).toBeDefined()
+  expect(screen.getByText('Profilo · 0 campi')).toBeDefined()
   expect(
-    screen.getByRole('checkbox', { name: /Nota · Una nota/ }),
+    screen.getByRole('checkbox', { name: 'Includi Una nota' }),
   ).toBeDefined()
 })
 
 test('choosing a document tells the page which one and whether it is chosen', () => {
   const { onToggle } = renderList()
 
-  fireEvent.click(screen.getByRole('checkbox', { name: /Profilo · Anders/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Includi Anders' }))
 
   expect(onToggle).toHaveBeenCalledWith(PROFILE, true)
+})
+
+test('a row opens its document without choosing it', () => {
+  const { onOpen, onToggle } = renderList()
+
+  fireEvent.click(screen.getByText('Una nota'))
+
+  expect(onOpen).toHaveBeenCalledWith(NOTE)
+  expect(onToggle).not.toHaveBeenCalled()
 })
 
 test('a document a rule blocks cannot be chosen and says why', () => {
   renderList({ findings: [BLOCK], selectedIds: ['profile/main'] })
 
-  const checkbox = screen.getByRole('checkbox', { name: /Profilo · Anders/ })
+  const checkbox = screen.getByRole('checkbox', { name: 'Includi Anders' })
   expect(
     checkbox.hasAttribute('disabled') ||
       checkbox.getAttribute('aria-disabled') === 'true',
   ).toBe(true)
-  expect(screen.getByText('bloccato dai controlli')).toBeDefined()
-  expect(
-    screen.getByText('Qui c’è un termine riservato: riscrivi il testo senza.'),
-  ).toBeDefined()
+  expect(screen.getByText('Bloccato')).toBeDefined()
 })

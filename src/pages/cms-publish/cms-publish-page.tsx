@@ -1,5 +1,3 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useMutation } from 'convex/react'
 import { useRef, useState } from 'react'
@@ -8,6 +6,8 @@ import { api } from '../../../convex/_generated/api'
 import { usePublishSelection } from '../../entities/release/use-publish-selection'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { PublishPage } from './publish-page'
 import type { ReleaseEntry } from './release-list'
 import { RollbackDialog, type RollbackPreviewState } from './rollback-dialog'
@@ -42,14 +42,12 @@ export function CmsPublishPage() {
   const [hasRolledBack, setHasRolledBack] = useState(false)
 
   if (pending.isError || releases.isError || violations.isError) {
-    return <Banner status="error" title={CMS_PUBLISHING_MESSAGES.loadFailed} />
+    return (
+      <CmsNotice tone="err">{CMS_PUBLISHING_MESSAGES.loadFailed}</CmsNotice>
+    )
   }
   if (pending.isPending || releases.isPending || violations.isPending) {
-    return (
-      <Text type="body" role="status">
-        {CMS_PUBLISHING_MESSAGES.loading}
-      </Text>
-    )
+    return <CmsLoading />
   }
   return (
     <>

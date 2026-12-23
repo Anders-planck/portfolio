@@ -17,7 +17,9 @@ import type {
  */
 export function convexQueryOptions<Query extends FunctionReference<'query'>>(
   query: Query,
-  args: FunctionArgs<Query>,
+  // 'skip' for a query whose arguments are not known yet: the client then
+  // subscribes to nothing (`enabled` alone would not stop it).
+  args: FunctionArgs<Query> | 'skip',
 ) {
   const { queryKey, staleTime } = convexQuery(query, args)
   return queryOptions<

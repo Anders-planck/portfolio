@@ -2,6 +2,7 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { isNamedByKind } from '../../entities/release/to-document-label'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 
@@ -17,70 +18,112 @@ type ReleaseEntry = Extract<ActivityEntry, { releaseId: unknown }>
 type DocumentEntry = Extract<ActivityEntry, { key: string }>
 type AccessEntry = Exclude<ActivityEntry, ReleaseEntry | DocumentEntry>
 
+/** What happened, and on what. */
+export interface ActivityText {
+  title: string
+  detail?: string
+}
+
+/** What the releases list knows of a release, to say which one it was. */
+export interface ReleaseFacts {
+  at: number
+  note: string
+}
+
 /**
- * One activity entry as a sentence. `releaseTimes` holds when each release
- * went live, to say which one a rollback went back to; one the list no
- * longer reaches is said without its date.
+ * One activity entry in words. `releases` holds the releases by id: a
+ * publish is named by its note and a rollback by the date it went back to;
+ * one the list no longer reaches is said without them.
  */
 export function toActivityText(
   entry: ActivityEntry,
-  releaseTimes: ReadonlyMap<string, number>,
-): string {
+  releases: ReadonlyMap<string, ReleaseFacts>,
+  /** The name of the document of the event, when it is known. */
+  title?: string,
+): ActivityText {
   if ('releaseId' in entry) {
-    return toReleaseText(entry, releaseTimes)
+    return toReleaseText(entry, releases)
   }
-  return 'key' in entry ? toDocumentText(entry) : toAccessText(entry)
+  return 'key' in entry ? toDocumentText(entry, title) : toAccessText(entry)
 }
 
 function toReleaseText(
   entry: ReleaseEntry,
-  releaseTimes: ReadonlyMap<string, number>,
-): string {
+  releases: ReadonlyMap<string, ReleaseFacts>,
+): ActivityText {
   switch (entry.kind) {
-    case 'published':
-      return COPY.published(String(entry.documentCount))
+    case 'published': {
+      const note = releases.get(entry.releaseId)?.note ?? ''
+      const count = COPY.documents(String(entry.documentCount))
+      return {
+        title: COPY.published,
+        detail: note === '' ? count : `${note} · ${count}`,
+      }
+    }
     case 'scheduled':
-      return COPY.scheduled(formatCmsDateTime(entry.scheduledAt))
+      return {
+        title: COPY.scheduled,
+        detail: COPY.scheduledFor(formatCmsDateTime(entry.scheduledAt)),
+      }
     case 'schedule-applied':
-      return COPY['schedule-applied']
+      return { title: COPY.scheduled, detail: COPY.scheduleApplied }
     case 'schedule-failed':
-      return entry.reason === 'rules'
-        ? COPY['schedule-failed-rules']
-        : COPY['schedule-failed-conflict']
+      return {
+        title: COPY.scheduleFailed,
+        detail:
+          entry.reason === 'rules' ? COPY.failedRules : COPY.failedConflict,
+      }
     case 'rolled-back': {
-      const restoredAt = releaseTimes.get(entry.restoredReleaseId)
-      return restoredAt === undefined
-        ? COPY['rolled-back-unknown']
-        : COPY['rolled-back'](formatCmsDateTime(restoredAt))
+      const restored = releases.get(entry.restoredReleaseId)
+      return {
+        title: COPY.rolledBack,
+        detail:
+          restored === undefined
+            ? COPY.rolledBackToUnknown
+            : COPY.rolledBackTo(formatCmsDateTime(restored.at)),
+      }
     }
   }
 }
 
-function toDocumentText(entry: DocumentEntry): string {
-  const name = `${CMS_PUBLISHING_MESSAGES.collections[entry.collection]} · ${entry.key}`
+function toDocumentText(
+  entry: DocumentEntry,
+  title: string | undefined,
+): ActivityText {
+  // A document whose name is not known is said by its kind and key.
+  const detail =
+    title !== undefined && isNamedByKind(entry.collection)
+      ? title
+      : COPY.document(
+          CMS_PUBLISHING_MESSAGES.collections[entry.collection],
+          title ?? entry.key,
+        )
   switch (entry.kind) {
     case 'version-restored':
-      return COPY['version-restored'](name)
+      return { title: COPY.versionRestored, detail }
     case 'moved-to-trash':
-      return COPY['moved-to-trash'](name)
+      return { title: COPY.movedToTrash, detail }
     case 'restored-from-trash':
-      return COPY['restored-from-trash'](name)
+      return { title: COPY.restoredFromTrash, detail }
   }
 }
 
-function toAccessText(entry: AccessEntry): string {
+function toAccessText(entry: AccessEntry): ActivityText {
   switch (entry.kind) {
     case 'signed-in':
-      return COPY['signed-in']
+      return { title: COPY.signedIn, detail: COPY.signedInWith }
     case 'session-revoked':
-      return COPY['session-revoked']
+      return { title: COPY.sessionRevoked }
     case 'all-sessions-revoked':
-      return COPY['all-sessions-revoked'](String(entry.sessionCount))
+      return {
+        title: COPY.allSessionsRevoked,
+        detail: COPY.sessions(String(entry.sessionCount)),
+      }
     case 'rule-setting-changed':
-      return COPY['rule-setting-changed'](RULE_COPY[entry.rule])
+      return { title: COPY.ruleChanged, detail: RULE_COPY[entry.rule] }
     case 'reserved-term-added':
-      return COPY['reserved-term-added']
+      return { title: COPY.termAdded, detail: COPY.termHidden }
     case 'reserved-term-removed':
-      return COPY['reserved-term-removed']
+      return { title: COPY.termRemoved, detail: COPY.termHidden }
   }
 }

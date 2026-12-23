@@ -1,16 +1,15 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
-import { Table, type TableColumn } from '@astryxdesign/core/Table'
 import { Text } from '@astryxdesign/core/Text'
-import { Token } from '@astryxdesign/core/Token'
 import type { FunctionReturnType } from 'convex/server'
 import type { ReactNode } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
+import { toKindName } from '../../entities/release/to-document-label'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsEmpty } from '../../shared/ui/cms/cms-states'
 
 export type VersionedDocument = FunctionReturnType<
   typeof api.history.listDocuments
@@ -21,99 +20,67 @@ export type VersionEntry = FunctionReturnType<
 
 const COPY = CMS_PUBLISHING_MESSAGES.history
 
-export function toVersionedDocumentName(document: VersionedDocument): string {
-  return `${CMS_PUBLISHING_MESSAGES.collections[document.collection]} · ${document.title}`
-}
-
-interface DocumentRow extends Record<string, unknown> {
-  id: string
-  document: VersionedDocument
+export function toDocumentSummary(document: VersionedDocument): string {
+  return `${toKindName(document.collection)} · ${COPY.documents.versions(String(document.versionCount))}`
 }
 
 export interface HistoryPageProps {
   documents: readonly VersionedDocument[]
   /** Older documents are left out of the list. */
   isTruncated: boolean
+  onSelect: (document: VersionedDocument) => void
   /** The document whose versions are shown, if one is chosen. */
   selected: { collection: string; key: string } | null
-  onSelect: (document: VersionedDocument) => void
-  /** The versions of the selected document (it reads its own data). */
-  versions: ReactNode
+  /** The panel of the selected document (it reads its own data). */
+  panel: ReactNode
 }
 
 /**
  * `/cms/cronologia`: the documents that were ever published, to choose
- * from; the versions of the chosen one come next to the list.
+ * from; the versions of the chosen one open in the panel.
  */
 export function HistoryPage({
   documents,
   isTruncated,
-  selected,
   onSelect,
-  versions,
+  selected,
+  panel,
 }: HistoryPageProps) {
-  const columns: TableColumn<DocumentRow>[] = [
-    {
-      key: 'name',
-      header: COPY.documents.columns.name,
-      renderCell: ({ document }) => (
-        <Button
-          size="sm"
-          variant={
-            selected?.collection === document.collection &&
-            selected.key === document.key
-              ? 'primary'
-              : 'secondary'
-          }
-          label={toVersionedDocumentName(document)}
-          clickAction={() => {
-            onSelect(document)
-            return Promise.resolve()
-          }}
-        />
-      ),
-    },
-    {
-      key: 'count',
-      header: COPY.documents.columns.count,
-      renderCell: ({ document }) => (
-        <Token
-          label={COPY.documents.versions(String(document.versionCount))}
-          size="sm"
-        />
-      ),
-    },
-    {
-      key: 'last',
-      header: COPY.documents.columns.last,
-      renderCell: ({ document }) => formatCmsDateTime(document.lastVersionAt),
-    },
-  ]
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{COPY.title}</Heading>
-        <Text type="body" as="p">
-          {COPY.description}
-        </Text>
-      </VStack>
-      {isTruncated && (
-        <Banner status="warning" title={COPY.documents.truncated} />
-      )}
-      <Table
-        data={documents.map((document) => ({
-          id: `${document.collection}/${document.key}`,
-          document,
-        }))}
-        columns={columns}
-        idKey="id"
-        emptyState={<Text color="secondary">{COPY.documents.empty}</Text>}
+    <>
+      <CmsPageHeader
+        title={COPY.title}
+        description={COPY.description}
+        // The boards keep the empty actions line, which adds its gap on phones.
+        actions={<></>}
       />
-      {selected === null ? (
-        <Text color="secondary">{COPY.documents.choose}</Text>
+      {isTruncated && <CmsNotice>{COPY.documents.truncated}</CmsNotice>}
+      {documents.length === 0 ? (
+        <CmsEmpty title={COPY.documents.empty} />
       ) : (
-        versions
+        <CmsList label={COPY.documents.label}>
+          {documents.map((document) => (
+            <CmsRow
+              key={`${document.collection}/${document.key}`}
+              title={document.title}
+              description={toDocumentSummary(document)}
+              end={
+                <Text type="body" size="xsm" color="secondary">
+                  {formatCmsDateTime(document.lastVersionAt)}
+                </Text>
+              }
+              isSelected={
+                selected?.collection === document.collection &&
+                selected.key === document.key
+              }
+              onClick={() => {
+                onSelect(document)
+              }}
+            />
+          ))}
+        </CmsList>
       )}
-    </VStack>
+      {panel}
+    </>
   )
 }

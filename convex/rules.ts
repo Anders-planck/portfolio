@@ -1,7 +1,7 @@
 import { v } from 'convex/values'
 
 import { internalQuery, mutation, query } from './_generated/server'
-import { readLiveViolations } from './model/content/liveviolations'
+import { readTitledLiveViolations } from './model/content/liveviolations'
 import { localeValidator } from './model/content/locales'
 import { documentFindingValidator } from './model/content/rules'
 import { requireOwner } from './model/owner'
@@ -69,10 +69,12 @@ export const removeTerm = mutation({
 /** Panoramica: live content that fails a rule now (ADR 0003). */
 export const listLiveViolations = query({
   args: {},
-  returns: v.array(documentFindingValidator),
+  returns: v.array(
+    v.object({ ...documentFindingValidator.fields, title: v.string() }),
+  ),
   handler: async (ctx) => {
     await requireOwner(ctx)
-    return readLiveViolations(ctx)
+    return readTitledLiveViolations(ctx)
   },
 })
 

@@ -6,11 +6,10 @@
 export const CMS_AUDIT_MESSAGES = {
   activity: {
     title: 'Attività',
-    description:
-      'Cosa è successo al sito e al tuo accesso, dal più recente. Non contiene mai i testi dei contenuti né i termini riservati.',
-    label: 'Registro delle attività',
+    description: 'Le ultime cento azioni, dalla più recente.',
     empty: 'Ancora nessuna attività.',
-    columns: { when: 'Quando', what: 'Cosa' },
+    today: 'Oggi',
+    yesterday: 'Ieri',
     /** The checks the owner can set, by their name in Regole. */
     rules: {
       placeholder: 'Segnaposto',
@@ -20,49 +19,44 @@ export const CMS_AUDIT_MESSAGES = {
       'unreviewed-ai': 'Testi AI non rivisti',
     },
     entries: {
-      published: (count: string) =>
-        count === '1'
-          ? 'Pubblicato 1 documento'
-          : `Pubblicati ${count} documenti`,
-      scheduled: (when: string) => `Pubblicazione programmata per il ${when}`,
-      'schedule-applied': 'Pubblicazione programmata andata online',
-      'schedule-failed-rules':
-        'Pubblicazione programmata non riuscita: i controlli la bloccano',
-      'schedule-failed-conflict':
-        'Pubblicazione programmata non riuscita: c’erano contenuti più recenti',
-      'rolled-back': (when: string) =>
-        `Sito riportato a com’era dopo il ${when}`,
-      'rolled-back-unknown': 'Sito riportato a una pubblicazione precedente',
-      'version-restored': (what: string) =>
-        `Versione ripristinata in bozza: ${what}`,
-      'moved-to-trash': (what: string) => `Eliminato: ${what}`,
-      'restored-from-trash': (what: string) =>
-        `Ripristinato dal cestino: ${what}`,
-      'signed-in': 'Accesso al CMS',
-      'session-revoked': 'Sessione terminata',
-      'all-sessions-revoked': (count: string) =>
-        `Terminate tutte le sessioni (${count})`,
-      'rule-setting-changed': (rule: string) => `Regola modificata: ${rule}`,
-      'reserved-term-added': 'Termine riservato aggiunto',
-      'reserved-term-removed': 'Termine riservato rimosso',
+      published: 'Pubblicazione',
+      documents: (count: string) =>
+        count === '1' ? '1 documento' : `${count} documenti`,
+      scheduled: 'Pubblicazione programmata',
+      scheduledFor: (when: string) => `Per il ${when}`,
+      scheduleApplied: 'Andata online',
+      scheduleFailed: 'Pubblicazione programmata non riuscita',
+      failedRules: 'I controlli la bloccano',
+      failedConflict: 'C’erano contenuti più recenti',
+      rolledBack: 'Sito riportato indietro',
+      rolledBackTo: (when: string) => `Com’era dopo il ${when}`,
+      rolledBackToUnknown: 'A una pubblicazione precedente',
+      versionRestored: 'Versione ripristinata',
+      movedToTrash: 'Eliminato',
+      restoredFromTrash: 'Ripristinato dal cestino',
+      document: (kind: string, key: string) => `${kind} «${key}»`,
+      signedIn: 'Accesso',
+      signedInWith: 'Con GitHub',
+      sessionRevoked: 'Sessione terminata',
+      allSessionsRevoked: 'Tutte le sessioni terminate',
+      sessions: (count: string) =>
+        count === '1' ? '1 sessione' : `${count} sessioni`,
+      ruleChanged: 'Regola cambiata',
+      termAdded: 'Termine riservato aggiunto',
+      termRemoved: 'Termine riservato rimosso',
+      termHidden: 'Il termine non è mostrato',
     },
   },
   sessions: {
     title: 'Accessi',
-    description:
-      'Chi può entrare nel CMS e da quali browser è entrato. Termina una sessione e quel browser esce subito.',
+    description: 'Chi può entrare e da dove sei collegato.',
     owner: {
-      title: 'Proprietario',
-      description: (name: string, login: string) =>
-        `${name} (@${login}): l’unico account che può entrare.`,
+      description: 'Proprietario: l’unico account che può entrare',
     },
     label: 'Sessioni aperte',
     empty: 'Nessuna sessione aperta.',
-    columns: {
-      started: 'Iniziata',
-      lastActive: 'Ultima attività',
-      action: 'Azione',
-    },
+    started: (when: string) => `Iniziata il ${when}`,
+    lastActive: (when: string) => `Ultima attività il ${when}`,
     current: 'Questo browser',
     revoke: 'Termina',
     revokeFor: (started: string) =>
@@ -70,7 +64,7 @@ export const CMS_AUDIT_MESSAGES = {
     revokeAll: 'Termina tutte le sessioni',
     revokeAllTitle: 'Terminare tutte le sessioni?',
     revokeAllDescription:
-      'Tutti i browser escono, anche questo: per rientrare accedi di nuovo con GitHub.',
+      'Esci da ogni browser, anche da questo. Per rientrare serve di nuovo GitHub.',
     revokeCurrentTitle: 'Terminare questa sessione?',
     revokeCurrentDescription:
       'È la sessione di questo browser: esci subito. Per rientrare accedi di nuovo con GitHub.',
