@@ -83,7 +83,12 @@ function MatrixColumn({
 
 function ColumnName({ name }: { name: string }) {
   return (
-    <Text type="supporting" weight="semibold" color="secondary">
+    <Text
+      type="supporting"
+      weight="semibold"
+      color="secondary"
+      className="text-xs leading-(--text-body-leading)"
+    >
       {name}
     </Text>
   )
@@ -111,7 +116,7 @@ function LocaleCell({
     <Button
       variant="ghost"
       // 36px drawn, as the board; the touch area reaches 44px.
-      className={`relative h-auto min-h-9 w-full rounded-sm px-1 py-0.5 text-xs leading-tight whitespace-normal after:absolute after:inset-x-0 after:-inset-y-1 ${STATE_LOOKS[cell.state].cell} ${isSelected ? 'outline-2 outline-offset-2 outline-(--focus-outline-color) outline-solid' : ''}`}
+      className={`relative h-auto min-h-9 w-full rounded-sm px-1 py-0.5 text-xs leading-(--cms-tight-leading) whitespace-normal after:absolute after:inset-x-0 after:-inset-y-1 ${STATE_LOOKS[cell.state].cell} ${isSelected ? 'outline-2 outline-offset-2 outline-(--focus-outline-color) outline-solid' : ''}`}
       label={cell.label}
       aria-label={MATRIX_COPY.openCell(
         toContentLabel(row),
@@ -194,7 +199,11 @@ export function TranslationMatrix({
             </VStack>
             {!isPhone && (
               <MatrixColumn>
-                <Text type="supporting" color="secondary">
+                <Text
+                  type="supporting"
+                  color="secondary"
+                  className="text-xs leading-(--text-body-leading)"
+                >
                   {MATRIX_COPY.sourceCell}
                 </Text>
               </MatrixColumn>

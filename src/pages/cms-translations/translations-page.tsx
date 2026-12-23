@@ -85,7 +85,11 @@ export function TranslationsPage({
             description={GLOSSARY_COPY.hint}
             end={
               glossaryCount === undefined ? undefined : (
-                <Text type="supporting" color="secondary">
+                <Text
+                  type="supporting"
+                  color="secondary"
+                  className="text-xs leading-(--text-body-leading)"
+                >
                   {GLOSSARY_COPY.count(glossaryCount)}
                 </Text>
               )
