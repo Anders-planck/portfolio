@@ -11,6 +11,7 @@ import {
   type Snapshot,
   snapshotValidator,
 } from '../../../convex/model/content/snapshot'
+import { toTranslationFields } from '../../../convex/model/translations/fields'
 import { toFieldLabel } from './to-field-label'
 import { findValueName } from './to-value-label'
 
@@ -122,7 +123,13 @@ test('every field a rule or a stored shape names has an Italian name', () => {
       ({ name }) => name,
     ),
   ).toEqual([])
+  // The texts Traduzioni lists, named there as everywhere else.
+  const translated = snapshots.flatMap((snapshot) =>
+    toTranslationFields(snapshot, 'it'),
+  )
+  expect(translated.length).toBeGreaterThan(0)
   const names = new Set([
+    ...translated.flatMap(({ field }) => toNames(field)),
     ...found.flat().flatMap(({ field }) => toNames(field)),
     ...snapshotValidator.members.flatMap(({ fields }) => [
       ...listStoredNames(fields.fields),

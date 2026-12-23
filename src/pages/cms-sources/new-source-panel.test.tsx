@@ -8,15 +8,16 @@ import {
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { NewSourceDialog } from './new-source-dialog'
+import { NewSourcePanel } from './new-source-panel'
+import { EMPTY_NEW_SOURCE_FORM } from './to-metric-definition-from-form'
 
 afterEach(cleanup)
 
-type CreateMetric = Parameters<typeof NewSourceDialog>[0]['onCreateMetric']
+type CreateMetric = Parameters<typeof NewSourcePanel>[0]['onCreateMetric']
 
-function renderDialog(onCreateMetric: CreateMetric) {
+function renderPanel(onCreateMetric: CreateMetric) {
   const onClose = vi.fn()
-  render(<NewSourceDialog onClose={onClose} onCreateMetric={onCreateMetric} />)
+  render(<NewSourcePanel onClose={onClose} onCreateMetric={onCreateMetric} />)
   return { onClose }
 }
 
@@ -26,11 +27,11 @@ function fillText(name: RegExp, value: string) {
   })
 }
 
-test('an npm source is created from the form and the dialog closes', async () => {
+test('an npm source is created from the form and the panel closes', async () => {
   const onCreateMetric = vi.fn<CreateMetric>(() =>
     Promise.resolve({ kind: 'created' }),
   )
-  const { onClose } = renderDialog(onCreateMetric)
+  const { onClose } = renderPanel(onCreateMetric)
 
   fillText(/Chiave/, 'sdk-downloads')
   fillText(/Cosa misura/, 'download/anno SDK')
@@ -59,7 +60,7 @@ test('a refused source shows each problem and stays open', async () => {
       problems: [{ kind: 'key-taken' }, { kind: 'invalid-package' }],
     }),
   )
-  const { onClose } = renderDialog(onCreateMetric)
+  const { onClose } = renderPanel(onCreateMetric)
 
   fireEvent.click(screen.getByRole('button', { name: 'Crea fonte' }))
 
@@ -72,9 +73,42 @@ test('a lost connection says the source was not saved', async () => {
   const onCreateMetric = vi.fn<CreateMetric>(() =>
     Promise.reject(new Error('connection lost')),
   )
-  renderDialog(onCreateMetric)
+  renderPanel(onCreateMetric)
 
   fireEvent.click(screen.getByRole('button', { name: 'Crea fonte' }))
 
   expect(await screen.findByText('Fonte non salvata. Riprova.')).toBeDefined()
+})
+
+test('the panel says what the other kinds would ask', () => {
+  renderPanel(vi.fn<CreateMetric>())
+
+  expect(screen.getByText('Cosa cambia con gli altri tipi')).toBeDefined()
+  expect(screen.getByText('Testo della ricerca, uso del token')).toBeDefined()
+  expect(screen.queryByText('Nome del pacchetto')).toBeNull()
+})
+
+test('the fields a source cannot do without say so to a screen reader', () => {
+  renderPanel(vi.fn())
+
+  expect(
+    screen.getByLabelText(/Cosa misura/).getAttribute('aria-required'),
+  ).toBe('true')
+})
+
+test('a half-written source is found again, and Annulla gives it up', () => {
+  const onKeepForm = vi.fn()
+  render(
+    <NewSourcePanel
+      keptForm={{ ...EMPTY_NEW_SOURCE_FORM, label: 'Bozza' }}
+      onKeepForm={onKeepForm}
+      onClose={vi.fn()}
+      onCreateMetric={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByDisplayValue('Bozza')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+
+  expect(onKeepForm).toHaveBeenLastCalledWith(undefined)
 })

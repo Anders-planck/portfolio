@@ -38,8 +38,20 @@ function typeTerm(term: string) {
 test('stored terms are masked chips and a count, never text', () => {
   renderPanel()
 
-  expect(screen.getAllByText('••••••••')).toHaveLength(3)
-  expect(screen.getByText('Termini salvati: 3')).toBeDefined()
+  expect(screen.getAllByText('••••')).toHaveLength(3)
+  expect(screen.getByText('3 salvati')).toBeDefined()
+})
+
+test('one stored term reads in the singular', () => {
+  render(
+    <ReservedTermsPanel
+      reservedTermCount={1}
+      onAddTerm={vi.fn()}
+      onRemoveTerm={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText('1 salvato')).toBeDefined()
 })
 
 test('a term is typed in a password field and the field empties once added', async () => {

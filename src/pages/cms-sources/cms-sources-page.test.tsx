@@ -74,7 +74,5 @@ test('an overview that cannot be read says so', async () => {
 test('while the overview loads the page says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByRole('status').textContent).toBe(
-    'Caricamento delle fonti…',
-  )
+  expect(screen.getByRole('status').textContent).toBe('Caricamento del CMS…')
 })

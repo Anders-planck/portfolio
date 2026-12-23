@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import type { TranslationFieldRowProps } from './translation-field-row'
@@ -19,7 +25,6 @@ function renderRow(overrides: Partial<TranslationFieldRowProps> = {}) {
   const props: TranslationFieldRowProps = {
     row: ROW,
     locale: 'en',
-    language: 'EN',
     onSaveText: vi.fn(() =>
       Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
     ),
@@ -32,15 +37,18 @@ function renderRow(overrides: Partial<TranslationFieldRowProps> = {}) {
   return props
 }
 
-const TARGET_LABEL = 'EN · Capitolo · hero · Titolo'
+function findTarget() {
+  return within(
+    screen.getByRole('region', { name: 'Capitolo · hero · Titolo' }),
+  ).getByRole('textbox', { name: /^Inglese · / })
+}
 
 test('a field path is shown in the owner’s words', () => {
   renderRow()
 
-  expect(
-    screen.getByLabelText('IT · originale · Capitolo · hero · Titolo'),
-  ).toBeDefined()
-  expect(screen.getByLabelText(TARGET_LABEL)).toBeDefined()
+  expect(screen.getByText('Italiano · originale')).toBeDefined()
+  expect(screen.getByText('Ciao')).toBeDefined()
+  expect(findTarget()).toBeDefined()
 })
 
 test('a refused text says it can no longer be translated from here', async () => {
@@ -49,7 +57,7 @@ test('a refused text says it can no longer be translated from here', async () =>
       Promise.resolve({ kind: 'refused', reason: 'no-such-field' } as const),
     ),
   })
-  const field = screen.getByLabelText(TARGET_LABEL)
+  const field = findTarget()
 
   fireEvent.change(field, { target: { value: 'Hi' } })
   fireEvent.blur(field)
@@ -62,12 +70,10 @@ test('a refused text says it can no longer be translated from here', async () =>
 test('each text says its own language', () => {
   renderRow()
 
-  expect(
-    screen
-      .getByLabelText('IT · originale · Capitolo · hero · Titolo')
-      .getAttribute('lang'),
-  ).toBe('it')
-  expect(screen.getByLabelText(TARGET_LABEL).getAttribute('lang')).toBe('en')
+  expect(screen.getByText('Ciao').closest('[lang]')?.getAttribute('lang')).toBe(
+    'it',
+  )
+  expect(findTarget().getAttribute('lang')).toBe('en')
 })
 
 test('a text that is too long says so', async () => {
@@ -76,7 +82,7 @@ test('a text that is too long says so', async () => {
       Promise.resolve({ kind: 'refused', reason: 'too-long' } as const),
     ),
   })
-  const field = screen.getByLabelText(TARGET_LABEL)
+  const field = findTarget()
 
   fireEvent.change(field, { target: { value: 'Hi' } })
   fireEvent.blur(field)
@@ -85,7 +91,7 @@ test('a text that is too long says so', async () => {
 
 test('a save that fails says it was not saved', async () => {
   renderRow({ onSaveText: vi.fn(() => Promise.reject(new Error('offline'))) })
-  const field = screen.getByLabelText(TARGET_LABEL)
+  const field = findTarget()
 
   fireEvent.change(field, { target: { value: 'Hi' } })
   fireEvent.blur(field)
@@ -127,7 +133,7 @@ test('a review that marks nothing says there was nothing to mark', async () => {
 
 test('a text that changed elsewhere replaces what was shown', () => {
   const props = renderRow()
-  const field = screen.getByLabelText(TARGET_LABEL)
+  const field = findTarget()
 
   cleanup()
   const { rerender } = render(<TranslationFieldRow {...props} />)
@@ -135,7 +141,7 @@ test('a text that changed elsewhere replaces what was shown', () => {
     <TranslationFieldRow {...props} row={{ ...ROW, text: 'Hello there' }} />,
   )
 
-  const shown = screen.getByLabelText(TARGET_LABEL)
+  const shown = findTarget()
   expect(shown).not.toBe(field)
   expect('value' in shown ? shown.value : '').toBe('Hello there')
 })
@@ -165,5 +171,18 @@ test('the assistant of the field sits under it; a text it applies is saved', () 
   )
 
   expect(onSaveText).toHaveBeenCalledWith('chapters.hero.title', 'Hi')
-  expect(screen.getByLabelText(TARGET_LABEL)).toHaveProperty('value', 'Hi')
+  expect(findTarget()).toHaveProperty('value', 'Hi')
+})
+
+test('a text typed and never left is saved when the field goes away', () => {
+  const onSaveText = vi.fn(() =>
+    Promise.resolve({ kind: 'saved', savedAt: 1, revision: 2 } as const),
+  )
+  renderRow({ onSaveText })
+  fireEvent.change(findTarget(), { target: { value: 'Hi' } })
+
+  cleanup()
+
+  expect(onSaveText).toHaveBeenCalledWith('chapters.hero.title', 'Hi')
+  expect(onSaveText).toHaveBeenCalledTimes(1)
 })

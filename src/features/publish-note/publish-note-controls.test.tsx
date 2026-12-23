@@ -104,3 +104,11 @@ test('scheduling waits for a future time, and nothing publishes while unsaved', 
       schedule.getAttribute('aria-disabled') === 'true',
   ).toBe(true)
 })
+
+test('the calendar of a release starts the week on Monday', () => {
+  renderControls()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open calendar' }))
+
+  expect(screen.getAllByRole('columnheader')[0]?.textContent).toMatch(/^mo/i)
+})

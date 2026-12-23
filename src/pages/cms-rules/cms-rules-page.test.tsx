@@ -34,13 +34,11 @@ test('the overview read from Convex is shown', () => {
     queryClient.setQueryData(OVERVIEW_QUERY_KEY, RULES_OVERVIEW)
   })
 
-  expect(screen.getByText('Termini salvati: 3')).toBeDefined()
+  expect(screen.getByText('3 salvati')).toBeDefined()
 })
 
 test('while the overview loads the screen says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByRole('status').textContent).toBe(
-    'Caricamento delle regole…',
-  )
+  expect(screen.getByRole('status').textContent).toBe('Caricamento del CMS…')
 })

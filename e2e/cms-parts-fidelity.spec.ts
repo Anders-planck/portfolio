@@ -420,6 +420,19 @@ test('a mouse on a narrow window leaves the calendar as it is', async ({
   }
 })
 
+test('both calendars start the week on Monday', async ({ ownerPage: page }) => {
+  await openFields(page, 'Progetto')
+  const open = page.getByRole('button', { name: 'Apri il calendario' })
+  await expect(open).toHaveCount(2)
+  for (const calendar of [open.first(), open.last()]) {
+    await calendar.click()
+    const weekdays = page.getByRole('columnheader').filter({ visible: true })
+    await expect(weekdays.first()).toHaveText(/^lu/i)
+    await page.keyboard.press('Escape')
+    await expect(weekdays).toHaveCount(0)
+  }
+})
+
 test('on a phone the fields are 44px to the touch and keep the boards’ type', async ({
   ownerPage: page,
 }) => {

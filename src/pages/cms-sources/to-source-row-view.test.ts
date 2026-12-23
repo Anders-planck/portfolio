@@ -38,22 +38,23 @@ const SEARCH_ROW: SourceRow = {
 test('a manual count reads as its evidence and day, refreshed by hand', () => {
   expect(toSourceRowViewFromRow(MANUAL_ROW)).toEqual({
     value: '750+',
-    kind: 'manuale',
+    kind: 'Manuale',
     origin: 'Conteggio a mano del 23 nov 2026',
     cadence: 'a mano',
-    status: { tone: 'success', label: 'ok', detail: null },
+    status: { tone: 'ok', label: 'A mano', badge: 'Ok', detail: null },
   })
 })
 
 test('a failing private search shows no value, when it failed and why', () => {
   expect(toSourceRowViewFromRow(SEARCH_ROW)).toEqual({
     value: 'nessun valore',
-    kind: 'GitHub API · token',
-    origin: 'search: is:pr is:merged author:Anders-planck',
+    kind: 'GitHub · token',
+    origin: 'is:pr is:merged author:Anders-planck',
     cadence: 'ogni giorno',
     status: {
-      tone: 'error',
-      label: 'non risponde dal 24 nov 2026',
+      tone: 'err',
+      label: 'Non risponde dal 24 nov 2026',
+      badge: 'Non risponde',
       detail: 'manca il token GitHub',
     },
   })
@@ -66,8 +67,9 @@ test('an expired manual count must be counted again', () => {
   } as const
 
   expect(toSourceRowViewFromRow(expired).status).toEqual({
-    tone: 'warning',
-    label: 'da ricontare',
+    tone: 'warn',
+    label: 'Da ricontare',
+    badge: 'Da ricontare',
     detail: null,
   })
 })

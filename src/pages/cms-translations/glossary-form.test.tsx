@@ -2,41 +2,39 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { GlossaryForm } from './glossary-form'
-import type { GlossarySaveOutcome } from './translations-types'
+import { type GlossaryDraft, GlossaryForm } from './glossary-form'
 
 afterEach(cleanup)
 
-function renderForm(outcome: GlossarySaveOutcome) {
-  const onSave = vi.fn(() => Promise.resolve(outcome))
-  render(<GlossaryForm onSave={onSave} />)
-  return onSave
+const EMPTY: GlossaryDraft = {
+  term: '',
+  ruleKind: 'keep',
+  en: '',
+  fr: '',
+  de: '',
 }
 
-function submit() {
-  fireEvent.click(screen.getByRole('button', { name: 'Aggiungi al glossario' }))
-}
+test('what is typed is reported to whoever keeps the draft', () => {
+  const onChange = vi.fn()
+  render(<GlossaryForm draft={EMPTY} onChange={onChange} />)
 
-test.each([
-  ['empty-term', 'Scrivi il termine.'],
-  ['too-long', 'Un termine o una traduzione è troppo lungo.'],
-  ['reserved-term', 'Questo testo non può stare nel glossario.'],
-  ['limit-reached', 'Hai raggiunto il numero massimo di termini.'],
-] as const)('a term refused as %s says why', async (reason, message) => {
-  renderForm({ kind: 'refused', reason })
+  fireEvent.change(screen.getByLabelText(/Termine/), {
+    target: { value: 'commit' },
+  })
 
-  submit()
-
-  expect(await screen.findByText(message)).toBeDefined()
+  expect(onChange).toHaveBeenCalledWith({ ...EMPTY, term: 'commit' })
 })
 
-test('a saved term empties the field', async () => {
-  renderForm({ kind: 'saved' })
-  const field = screen.getByLabelText(/Termine/)
+test('only a translated term asks for its translations', () => {
+  const { rerender } = render(<GlossaryForm draft={EMPTY} onChange={vi.fn()} />)
+  expect(screen.queryByLabelText('EN')).toBeNull()
 
-  fireEvent.change(field, { target: { value: 'commit' } })
-  submit()
+  rerender(
+    <GlossaryForm
+      draft={{ ...EMPTY, ruleKind: 'translate' }}
+      onChange={vi.fn()}
+    />,
+  )
 
-  expect(await screen.findByText('Termine salvato.')).toBeDefined()
-  expect(field.getAttribute('value') ?? '').toBe('')
+  expect(screen.getByLabelText('EN')).toBeDefined()
 })
