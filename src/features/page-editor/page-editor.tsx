@@ -1,3 +1,4 @@
+import { Text } from '@astryxdesign/core/Text'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import { useState } from 'react'
 
@@ -125,7 +126,7 @@ export function PageEditor({
         onOpen={setOpenKey}
       />
       <VisuallyHidden as="p">
-        <span role="status">{movedAnnouncement}</span>
+        <Text role="status">{movedAnnouncement}</Text>
       </VisuallyHidden>
       {openKey !== null && (
         <OpenChapterPanel
