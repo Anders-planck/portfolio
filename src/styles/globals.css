@@ -132,6 +132,18 @@
   &
 );
 
+/*
+ * The chapter index before the drive has the Block: the entry of the chapter
+ * the server's page lands on (`data-here`, `arrival-script.tsx`) shows as the
+ * active one, and React's first active one as any other.
+ */
+@custom-variant index-arriving-here (
+  body:not(:has([data-driven])) &:is([data-index-chapter][data-here], [data-index-chapter][data-here] *)
+);
+@custom-variant index-arriving-elsewhere (
+  body:not(:has([data-driven])):has([data-index-chapter][data-here]) &:not([data-index-chapter][data-here], [data-index-chapter][data-here] *)
+);
+
 /* A Block's stage while the drive places it for the first time. */
 [data-still],
 [data-still] * {

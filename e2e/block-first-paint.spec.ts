@@ -395,6 +395,36 @@ for (const path of PAGES) {
   })
 }
 
+/** The chapter index as drawn (each entry's ink and bar) and the header counter. */
+async function readWhereShown(page: Page) {
+  const entries = page
+    .getByRole('navigation', { name: 'Capitoli' })
+    .getByRole('button')
+  const index = await entries.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const bar = button.lastElementChild
+      return `${getComputedStyle(button).color} ${bar === null ? '' : getComputedStyle(bar).width}`
+    }),
+  )
+  const counter = await page.getByText(/^\d{3} \/ 100$/).textContent()
+  return { index, counter }
+}
+
+// The index marks the chapter the page lands on, and the counter says how far
+// the reader is, as they will once the drive runs.
+for (const path of ['/#lavori', '/percorso#competenze', '/lavori/sdk#limiti']) {
+  test(`${path}: before the scripts the index and the counter show the chapter`, async ({
+    page,
+  }) => {
+    await openChapterLink(page, path, { width: 1280, height: 720 })
+    const before = await readWhereShown(page)
+    expect(before.counter).not.toBe('000 / 100')
+    await expect(page.locator(DRIVEN)).toBeAttached()
+    await page.waitForTimeout(SETTLE_MS)
+    expect(await readWhereShown(page)).toEqual(before)
+  })
+}
+
 test('the header counter shows only on a page with a Stage', async ({
   page,
 }) => {
