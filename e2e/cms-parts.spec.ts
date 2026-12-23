@@ -85,6 +85,39 @@ test('the computer panel is not modal: another row opens and is announced', asyn
   await expect(row(ownerPage, 'Numeri')).toBeFocused()
 })
 
+for (const [layer, control, shown] of [
+  ['a calendar', /Letto il/, 'dialog'],
+  ['a tooltip', 'Rileggi', 'tooltip'],
+] as const) {
+  test(`Escape with ${layer} open over the panel closes only that`, async ({
+    ownerPage,
+  }) => {
+    await openParts(ownerPage, 1440)
+    await row(ownerPage, 'Numeri').click()
+    const panel = ownerPage.getByRole('complementary', { name: 'Numeri' })
+    const trigger = panel.getByRole(
+      layer === 'a tooltip' ? 'button' : 'combobox',
+      {
+        name: control,
+      },
+    )
+    await trigger.focus()
+    if (layer === 'a calendar') {
+      await ownerPage.keyboard.press('Alt+ArrowDown')
+    } else {
+      await trigger.hover()
+    }
+    await expect(ownerPage.getByRole(shown)).toBeVisible()
+
+    await ownerPage.keyboard.press('Escape')
+
+    await expect(ownerPage.getByRole(shown)).toBeHidden()
+    await expect(panel).toBeVisible()
+    await ownerPage.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  })
+}
+
 test('the phone sheet keeps the focus and gives it back', async ({
   ownerPage,
 }) => {

@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
+import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { OverviewAside } from './overview-aside'
 import type { Overview } from './overview-page'
 import { OverviewTiles } from './overview-tiles'
@@ -38,4 +39,14 @@ test('the cards say the sources to check, without the zeros', () => {
   expect(screen.getByText('3 da controllare')).toBeDefined()
   expect(screen.getByText('1 in errore · 2 scadute')).toBeDefined()
   expect(screen.getByRole('progressbar')).toBeDefined()
+})
+
+test('one request and one scheduled release are singular', () => {
+  const { ai, lastRelease } = CMS_AUDIT_MESSAGES.overview
+
+  expect(ai.month('1')).toBe('Questo mese · 1 richiesta')
+  expect(ai.month('3')).toBe('Questo mese · 3 richieste')
+  expect(lastRelease.scheduled('2', 'oggi')).toBe(
+    '2 programmate · la prossima il oggi',
+  )
 })

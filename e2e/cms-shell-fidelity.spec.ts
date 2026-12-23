@@ -116,7 +116,7 @@ const writePanoramica = async (mockup: Page) => {
       'Progetto · C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',
     ],
     ['Traduzioni mancanti', 'Manca la traduzione.'],
-    ['Expo Mutual TLS · tedesco', 'Expo Mutual TLS · title · DE'],
+    ['Expo Mutual TLS · tedesco', 'Expo Mutual TLS · titolo · DE'],
     [
       'Oggi alle 12:20 · nessuna programmata',
       '22 dic 2026, 12:20 · nessuna programmata',

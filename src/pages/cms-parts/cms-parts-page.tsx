@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
+import { DateInput } from '@astryxdesign/core/DateInput'
 import { Grid } from '@astryxdesign/core/Grid'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
@@ -69,8 +70,18 @@ function toSections(): CmsSection[] {
       title === 'Limiti e lezioni' ? (
         <Token color="yellow" label={COPY.empty} />
       ) : undefined,
-    fields,
+    fields: title === 'Numeri' ? <NumberFields /> : fields,
   }))
+}
+
+/** A calendar and a tooltip, the layers that open over a panel. */
+function NumberFields() {
+  return (
+    <>
+      <DateInput label={COPY.fieldDate} value={undefined} onChange={keep} />
+      <Button label={COPY.refresh} tooltip={COPY.refreshHint} />
+    </>
+  )
 }
 
 /** The reference page of the panel, the section rows and the confirmation. */

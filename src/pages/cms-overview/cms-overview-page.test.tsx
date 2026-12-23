@@ -151,7 +151,7 @@ test('a first publication already scheduled is said while nothing is online', ()
 
   expect(screen.getByText('Ancora niente online')).toBeDefined()
   expect(
-    screen.getByText(/1 programmate · la prossima il 24 dic/),
+    screen.getByText(/1 programmata · la prossima il 24 dic/),
   ).toBeDefined()
 })
 
@@ -199,7 +199,7 @@ test('a problem online names the document and the field, and what happens next',
     />,
   )
 
-  expect(screen.getByText('Expo Mutual TLS · summary · DE')).toBeDefined()
+  expect(screen.getByText('Expo Mutual TLS · sommario · DE')).toBeDefined()
   expect(screen.getByText(/Correggili in bozza/)).toBeDefined()
   expect(screen.getByText('Avviso')).toBeDefined()
   expect(

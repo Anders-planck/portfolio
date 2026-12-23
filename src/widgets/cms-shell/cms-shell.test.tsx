@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { CmsShellNotice } from '../../shared/ui/cms/cms-shell-notice'
 import { CmsShell } from './cms-shell'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -88,4 +89,21 @@ test('a menu item carries its count as a description, not in its name', () => {
   const projects = screen.getByRole('link', { name: 'Progetti' })
   const countId = projects.getAttribute('aria-describedby') ?? ''
   expect(document.getElementById(countId)?.textContent).toBe('3')
+})
+
+test('a screen’s own notice takes the place of the drafts notice', () => {
+  const show = (hasOwnNotice: boolean) => (
+    <CmsShell counts={COUNTS} ownerName="Anders-planck">
+      {hasOwnNotice && <CmsShellNotice>Due blocchi fermano.</CmsShellNotice>}
+      <p>Schermata</p>
+    </CmsShell>
+  )
+  const { rerender } = render(show(true))
+
+  expect(screen.getByRole('main').textContent).toContain('Due blocchi fermano.')
+  expect(screen.queryByText(/2 modifiche in bozza/)).toBeNull()
+
+  rerender(show(false))
+
+  expect(screen.getByText(/2 modifiche in bozza/)).toBeDefined()
 })

@@ -2,11 +2,12 @@ import { Button } from '@astryxdesign/core/Button'
 import { Dialog } from '@astryxdesign/core/Dialog'
 import { Link } from '@astryxdesign/core/Link'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsPanelSlot } from '../../shared/ui/cms/cms-panel-slot'
+import { CmsNoticeSlot } from '../../shared/ui/cms/cms-shell-notice'
 import {
   useIsNarrowCms,
   useIsPhoneCms,
@@ -35,6 +36,9 @@ export function CmsShell({
   const isNarrow = useIsNarrowCms()
   const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null)
   const pendingCount = counts?.pendingCount ?? 0
+  const [noticeSlot, setNoticeSlot] = useState<HTMLElement | null>(null)
+  const [isNoticeTaken, setIsTaken] = useState(false)
+  const notice = useMemo(() => ({ slot: noticeSlot, setIsTaken }), [noticeSlot])
 
   return (
     <CmsPanelSlot value={panelSlot}>
@@ -64,12 +68,15 @@ export function CmsShell({
           gap={2}
           className={`min-w-0 flex-1 ${isPhone ? 'p-2' : 'basis-140 py-2 pr-2'}`}
         >
-          {pendingCount > 0 && <DraftsNotice count={pendingCount} />}
+          {pendingCount > 0 && !isNoticeTaken && (
+            <DraftsNotice count={pendingCount} />
+          )}
+          <VStack ref={setNoticeSlot} className="empty:hidden" />
           {/* A screen wider than the phone scrolls here, not the page. */}
           <VStack
             className={`gap-4.5 bg-surface min-w-0 flex-1 overflow-x-auto shadow-md ${isPhone ? 'rounded-3xl px-4 py-5' : 'rounded-xl px-7 pt-6 pb-7'}`}
           >
-            {children}
+            <CmsNoticeSlot value={notice}>{children}</CmsNoticeSlot>
           </VStack>
         </VStack>
         <HStack ref={setPanelSlot} className="contents" />

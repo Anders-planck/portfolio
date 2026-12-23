@@ -33,6 +33,10 @@ export const CMS_PARTS_MESSAGES = {
     'Un modulo Expo che autentica l’app con un certificato client, con un’unica API TypeScript per iOS e Android.',
   assistantDetail: 'Riscrive, accorcia, chiarisce o verifica le affermazioni.',
   rewrite: 'Riscrivi',
+  // Numeri only: something that opens over the panel, to try the keyboard.
+  fieldDate: 'Letto il',
+  refresh: 'Rileggi',
+  refreshHint: 'Legge di nuovo dalla fonte',
   openDialog: 'Elimina il progetto senza titolo',
   confirm: {
     title: 'Eliminare Progetto senza titolo?',

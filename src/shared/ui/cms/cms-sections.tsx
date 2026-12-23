@@ -1,12 +1,11 @@
 import { Button } from '@astryxdesign/core/Button'
-import { Center } from '@astryxdesign/core/Center'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
-import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import type { ReactNode } from 'react'
 
 import { CmsIcon } from './cms-icon'
 import { CmsList, CmsRow } from './cms-list'
+import { CmsMark } from './cms-mark'
 import { CmsPanel } from './cms-panel'
 import { CMS_UI_MESSAGES } from './cms-ui-messages'
 
@@ -53,7 +52,7 @@ export function CmsSections({
         {sections.map((section) => (
           <CmsRow
             key={section.id}
-            lead={<SectionMark mark={section.mark} />}
+            lead={<CmsMark mark={section.mark} />}
             title={<SectionTitle {...section} />}
             description={section.summary}
             end={section.badge}
@@ -67,6 +66,7 @@ export function CmsSections({
       {open !== undefined && (
         <CmsPanel
           isOpen
+          itemKey={open.id}
           title={open.title}
           description={open.description}
           badge={
@@ -93,19 +93,6 @@ export function CmsSections({
         </CmsPanel>
       )}
     </>
-  )
-}
-
-function SectionMark({ mark }: { mark: ReactNode }) {
-  if (typeof mark !== 'string') {
-    return <Center className="size-10">{mark}</Center>
-  }
-  return (
-    <Center className="bg-muted size-10 rounded-md">
-      <Text type="body" size="xsm" weight="semibold">
-        {mark}
-      </Text>
-    </Center>
   )
 }
 

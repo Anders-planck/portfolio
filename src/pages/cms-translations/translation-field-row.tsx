@@ -7,7 +7,7 @@ import { Token } from '@astryxdesign/core/Token'
 import { type ReactNode, useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
-import { toFieldLabel } from './to-field-label'
+import { toFieldLabel } from '../../shared/i18n/to-field-label'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
 import type {
   TranslationLocale,

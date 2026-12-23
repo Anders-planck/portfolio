@@ -9,6 +9,7 @@ import type { api } from '../../../convex/_generated/api'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { toFieldLabel } from '../../shared/i18n/to-field-label'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
@@ -166,7 +167,7 @@ function LiveProblems({
                 lead={<CmsToneIcon tone={violation.severity} />}
                 title={toFindingLabel(violation.rule)}
                 description={CMS_MESSAGES.checks.findingWhere(
-                  `${violation.title} · ${violation.field}`,
+                  `${violation.title} · ${toFieldLabel(violation.field).toLowerCase()}`,
                   violation.locale === null
                     ? CMS_MESSAGES.checks.sharedField
                     : CMS_MESSAGES.locale.names[violation.locale],

@@ -13,6 +13,11 @@ import { useIsNarrowCms, useIsPhoneCms } from './use-cms-viewport'
 
 export interface CmsPanelProps {
   isOpen: boolean
+  /**
+   * Which row or section is shown. A new one gets fresh fields, scrolled to
+   * the top, and the title takes the focus. Not the title: that may be typed.
+   */
+  itemKey: string
   title: string
   description?: string
   /** Beside the title: the state of what the panel edits. */
@@ -59,6 +64,16 @@ function PanelSheet(props: CmsPanelProps) {
   )
 }
 
+/** What can get the focus back: not the panel's own, nor a dialog's button. */
+function toOpener(element: Element | null, panel: HTMLElement | null) {
+  return element instanceof HTMLElement &&
+    element !== document.body &&
+    !panel?.contains(element) &&
+    element.closest('dialog') === null
+    ? element
+    : null
+}
+
 /**
  * The panel as a column: not modal, so another row can be opened from it.
  * Focus moves in, Escape closes it and focus returns to what opened it.
@@ -74,17 +89,9 @@ function PanelColumn(props: CmsPanelProps) {
     if (!isOpen) {
       return undefined
     }
-    const remember = (element: Element | null) => {
-      if (
-        element instanceof HTMLElement &&
-        element !== document.body &&
-        !panel.current?.contains(element)
-      ) {
-        opener.current = element
-      }
-    }
     const onFocusIn = () => {
-      remember(document.activeElement)
+      const element = toOpener(document.activeElement, panel.current)
+      opener.current = element ?? opener.current
     }
     document.addEventListener('focusin', onFocusIn)
     return () => {
@@ -113,9 +120,11 @@ function PanelColumn(props: CmsPanelProps) {
         onClose()
       }
     }
-    document.addEventListener('keydown', onKeyDown)
+    // On the window: layers above listen on the document, and one that takes
+    // the Escape has marked it by the time it gets here.
+    window.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keydown', onKeyDown)
     }
   }, [isOpen, onClose])
 
@@ -124,12 +133,8 @@ function PanelColumn(props: CmsPanelProps) {
     if (!isOpen) {
       return
     }
-    const active = document.activeElement
-    if (active instanceof HTMLElement && active !== document.body) {
-      if (!panel.current?.contains(active)) {
-        opener.current = active
-      }
-    }
+    opener.current =
+      toOpener(document.activeElement, panel.current) ?? opener.current
     panel.current?.querySelector('button')?.focus()
   }, [isOpen, slot])
 
@@ -157,6 +162,7 @@ function PanelColumn(props: CmsPanelProps) {
 }
 
 function PanelBody({
+  itemKey,
   title,
   description,
   badge,
@@ -166,16 +172,16 @@ function PanelBody({
 }: CmsPanelProps) {
   const isPhone = useIsPhoneCms()
   const heading = useRef<HTMLHeadingElement>(null)
-  const shownTitle = useRef(title)
+  const shownKey = useRef(itemKey)
 
   // Another section, by its row or by previous and next: say which.
   useEffect(() => {
-    if (shownTitle.current !== title && heading.current !== null) {
-      shownTitle.current = title
+    if (shownKey.current !== itemKey && heading.current !== null) {
+      shownKey.current = itemKey
       heading.current.tabIndex = -1
       heading.current.focus()
     }
-  }, [title])
+  }, [itemKey])
 
   return (
     <VStack className="min-h-0 flex-1">
@@ -208,11 +214,12 @@ function PanelBody({
         />
       </HStack>
       <VStack
+        key={itemKey}
         className={`gap-4.5 min-h-0 flex-1 overflow-y-auto ${isPhone ? 'p-4' : 'px-6 py-4.5'}`}
       >
         {children}
       </VStack>
-      {footer !== undefined && (
+      {footer !== undefined && footer !== false && footer !== null && (
         <HStack
           gap={2}
           className={`border-border bg-surface border-t ${isPhone ? 'px-4 pt-3 pb-5' : 'px-6 py-3.5'}`}

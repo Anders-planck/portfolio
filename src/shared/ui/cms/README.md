@@ -12,6 +12,8 @@ and behaviour. The shell (menu, white surface, drafts notice) is
 | `CmsStatus` | The dot and word at the end of a row |
 | `CmsToneIcon` | The round sign of a blocking problem or a warning, as a row's `lead` |
 | `CmsPanel` | The detail beside a list; a bottom sheet on phones |
+| `CmsMark` | The square that leads a row: characters on grey, or the screen's own element |
+| `CmsShellNotice` | A screen's own banner, in place of the shell's drafts notice |
 | `CmsSections` | An editor split into rows, one section open in the panel |
 | `CmsNotice`, `CmsNoticeLink` | A message that stays on the screen (`lead` is its bold start), and the link that ends it |
 | `CmsBox`, `CmsAiBox` | The grey box of a form; the assistant's, with its name and rule |
@@ -46,6 +48,7 @@ and behaviour. The shell (menu, white surface, drafts notice) is
 
 <CmsPanel
   isOpen={isOpen}
+  itemKey={source.id}
   title="Fonte"
   onClose={close}
   footer={<Button size="lg" variant="primary" label="Salva" />}
@@ -64,8 +67,8 @@ and behaviour. The shell (menu, white surface, drafts notice) is
   ]}
 />
 
-<CmsNotice tone="err">
-  <Text weight="semibold" color="inherit">Pubblicazione non confermata:</Text> riprova.
+<CmsNotice tone="err" lead="Pubblicazione non confermata:">
+  riprova.
 </CmsNotice>
 
 <CmsLoading />

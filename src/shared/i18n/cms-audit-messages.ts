@@ -116,7 +116,7 @@ export const CMS_AUDIT_MESSAGES = {
       noneHint: 'Pubblica la prima volta da Pubblica.',
       rollback: 'Ritorno indietro',
       scheduled: (count: string, next: string) =>
-        `${count} programmate · la prossima il ${next}`,
+        `${count} ${count === '1' ? 'programmata' : 'programmate'} · la prossima il ${next}`,
       noScheduled: 'nessuna programmata',
       open: 'Vedi le pubblicazioni',
     },
@@ -155,7 +155,8 @@ export const CMS_AUDIT_MESSAGES = {
       notConfiguredDetail:
         'Manca la chiave del modello: finché non c’è, nessuna proposta parte.',
       pending: 'Proposte da rivedere',
-      month: (requests: string) => `Questo mese · ${requests} richieste`,
+      month: (requests: string) =>
+        `Questo mese · ${requests} ${requests === '1' ? 'richiesta' : 'richieste'}`,
       spend: (spent: string, budget: string) => `${spent} su ${budget}`,
       budget: 'Budget del mese usato',
     },

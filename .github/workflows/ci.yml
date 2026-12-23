@@ -24,6 +24,8 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
+      # The CMS reference pages carry sample text: they must not ship.
+      - run: "! grep -rlE 'Parti comuni|Stati comuni' dist --exclude='*.map'"
       - run: bun run doctor
 
   e2e:

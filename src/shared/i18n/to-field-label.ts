@@ -1,6 +1,6 @@
-import { TRANSLATIONS_MESSAGES } from './translations-messages'
+import { CMS_FIELD_MESSAGES } from './cms-field-messages'
 
-const { fieldNames: FIELD_NAMES } = TRANSLATIONS_MESSAGES
+const { fieldNames: FIELD_NAMES } = CMS_FIELD_MESSAGES
 
 type FieldName = keyof typeof FIELD_NAMES
 
@@ -20,5 +20,5 @@ export function toFieldLabel(field: string): string {
     }
     return isFieldName(segment) ? FIELD_NAMES[segment] : segment
   })
-  return TRANSLATIONS_MESSAGES.fieldPath(parts)
+  return CMS_FIELD_MESSAGES.fieldPath(parts)
 }
