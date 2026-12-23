@@ -79,7 +79,12 @@ test('a create whose answer was lost is retried with the same project key', asyn
 
   fireEvent.click(await screen.findByRole('button', { name: 'Nuovo progetto' }))
   await screen.findByText('Non riesco a creare il progetto: riprova.')
-  fireEvent.click(screen.getByRole('button', { name: 'Nuovo progetto' }))
+  // The message can show while the button still ignores clicks as busy.
+  const retry = screen.getByRole('button', { name: 'Nuovo progetto' })
+  await waitFor(() => {
+    expect(retry.getAttribute('aria-busy')).toBeNull()
+  })
+  fireEvent.click(retry)
 
   await waitFor(() => {
     expect(mutation).toHaveBeenCalledTimes(2)

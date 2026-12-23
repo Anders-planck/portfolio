@@ -54,7 +54,7 @@ export function ProjectPanel({
   /** Asks to delete the project; the confirmation is the page's. */
   onRemove: () => void
 }) {
-  const { problem, move, toggleHidden } = useProjectRowChanges(row)
+  const { problem, move, changeVisibility } = useProjectRowChanges(row)
   const index = rows.findIndex((entry) => entry.key === row.key)
   const title = toRowTitle(row)
   const status = toRowStatus(row)
@@ -123,7 +123,7 @@ export function ProjectPanel({
         labelSpacing="spread"
         width="100%"
         value={!row.isHidden}
-        changeAction={toggleHidden}
+        changeAction={changeVisibility}
       />
     </CmsPanel>
   )

@@ -38,7 +38,7 @@ export function useProjectRowChanges(
       setProblem(LIST_COPY.reorderFailed)
     }
   }
-  const toggleHidden = async () => {
+  const changeVisibility = async () => {
     setProblem(null)
     try {
       await saveDraft({
@@ -53,5 +53,5 @@ export function useProjectRowChanges(
     }
   }
 
-  return { problem, move, toggleHidden }
+  return { problem, move, changeVisibility }
 }
