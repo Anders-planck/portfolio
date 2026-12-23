@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
@@ -277,3 +277,20 @@ for (const { board, states } of SCREENS) {
     })
   }
 }
+
+test('the longest state overflows its column and stops short of the chevron', async ({
+  ownerPage,
+}) => {
+  await openState(ownerPage, 'Progetti', -1)
+  const row = ownerPage
+    .getByRole('list', { name: 'Progetti' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Progetto senza titolo' })
+
+  const state = await row
+    .getByText('Mai pubblicato', { exact: true })
+    .boundingBox()
+  const chevron = await row.locator('svg').last().boundingBox()
+
+  expect(chevron?.x).toBeGreaterThan((state?.x ?? 0) + (state?.width ?? 0))
+})
