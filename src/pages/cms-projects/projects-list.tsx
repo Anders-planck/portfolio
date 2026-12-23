@@ -26,7 +26,12 @@ export function toOrderMark(rows: readonly ProjectRow[], key: string) {
 function RowState({ row, isPhone }: { row: ProjectRow; isPhone: boolean }) {
   const status = toRowStatus(row)
   if (isPhone) {
-    return <CmsStatus {...status} />
+    // A two-part state takes two lines, so the title keeps its room.
+    return (
+      <HStack className="max-w-28 [&_*]:whitespace-normal">
+        <CmsStatus {...status} />
+      </HStack>
+    )
   }
   return (
     <HStack className="w-23 shrink-0">
@@ -40,7 +45,9 @@ function RowState({ row, isPhone }: { row: ProjectRow; isPhone: boolean }) {
           {status.label}
         </Text>
       ) : (
-        <CmsStatus {...status} />
+        <HStack className="[&_*]:whitespace-normal">
+          <CmsStatus {...status} />
+        </HStack>
       )}
     </HStack>
   )
@@ -68,7 +75,8 @@ export function ProjectsList({
     <VStack
       className={
         isPhone
-          ? ''
+          ? // Under 360px of window the name takes its own line, as in Fonti.
+            '@container @max-xs:[&_li]:flex-wrap @max-xs:[&_li>button]:order-first @max-xs:[&_li>button]:basis-full'
           : '@container @max-xl:[&_li_*]:line-clamp-none @max-xl:[&_li_*]:break-normal @max-xl:[&_li_*]:whitespace-normal'
       }
     >

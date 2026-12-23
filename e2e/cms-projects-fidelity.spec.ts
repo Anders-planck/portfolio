@@ -294,3 +294,39 @@ test('the longest state overflows its column and stops short of the chevron', as
 
   expect(chevron?.x).toBeGreaterThan((state?.x ?? 0) + (state?.width ?? 0))
 })
+
+for (const width of [320, 1440]) {
+  test(`a private project never published keeps its title readable at ${String(width)}px`, async ({
+    ownerPage,
+  }) => {
+    await ownerPage.setViewportSize({ width, height: 900 })
+    await stubConvexQueriesByArgs(ownerPage, {
+      ...PROJECTS_DATA,
+      'projects:listProjects': ROWS.map((entry) =>
+        entry.key === 'nuovo' ? { ...entry, visibility: 'reserved' } : entry,
+      ),
+    })
+    await ownerPage.goto('/cms/progetti')
+    const row = ownerPage
+      .getByRole('list', { name: 'Progetti' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Progetto senza titolo' })
+
+    const title = await row
+      .getByText('Progetto senza titolo', { exact: true })
+      .boundingBox()
+    const state = await row
+      .getByText('Mai pubblicato · Riservato', { exact: true })
+      .boundingBox()
+    const list = await ownerPage
+      .getByRole('list', { name: 'Progetti' })
+      .boundingBox()
+
+    // Room for «Progetto» on one line.
+    expect(title?.width).toBeGreaterThan(70)
+    // Short of the chevron (30px) of a computer row.
+    expect((state?.x ?? 0) + (state?.width ?? 0)).toBeLessThan(
+      (list?.x ?? 0) + (list?.width ?? 0) - (width === 320 ? 0 : 30),
+    )
+  })
+}
