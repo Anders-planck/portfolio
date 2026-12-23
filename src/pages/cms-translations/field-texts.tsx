@@ -23,8 +23,12 @@ export function SourceText({ text }: { text: string }) {
       className="bg-muted rounded-lg px-3 py-2.5"
       ref={toLanguageRef(SOURCE_LANGUAGE)}
     >
-      <Text type="supporting" color="secondary" className="leading-5.25">
-        {EDITOR_COPY.sourceCaption}
+      {/* A line of body text holding a small one, so the caption sits on the
+          board's baseline. */}
+      <Text as="p" className="leading-normal">
+        <Text type="supporting" color="secondary" className="text-xs">
+          {EDITOR_COPY.sourceCaption}
+        </Text>
       </Text>
       <Text as="p" className="leading-normal whitespace-pre-wrap">
         {text}
@@ -58,7 +62,7 @@ export function TargetText({
         type="supporting"
         weight="medium"
         color="secondary"
-        className="leading-5"
+        className="text-sm leading-(--text-body-leading)"
         aria-hidden
       >
         {name}

@@ -426,6 +426,8 @@ for (const board of ['Traduzioni']) {
         .evaluate((name) => (name.textContent = 'Paragrafo 2'))
     }
     // Ticket 33's assistant, between each field and its buttons.
+    // It loads on its own: hidden only once it is there.
+    await expect(panel.getByText('Assistente AI')).toHaveCount(2)
     await panel.getByRole('region').evaluateAll((regions) => {
       for (const region of regions) {
         const status = region.querySelector(':scope > [role="status"]')
@@ -463,6 +465,8 @@ test('a translated document matches TTraduzioniD', async ({
   const title = panel.getByRole('region', { name: 'Titolo' })
   const summary = panel.getByRole('region', { name: 'Sommario' })
   await expect(summary.getByRole('textbox')).toBeVisible()
+  // The assistant's box loads on its own and moves what is under it.
+  await expect(panel.getByText('Assistente AI')).toHaveCount(2)
   // The sheet has no text to write into the board: the screen says its words.
   await panel
     .getByText('Nota · 1 testo da rivedere')
@@ -546,7 +550,13 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
       board,
       panel,
       state: 1,
-      prepare: () => Promise.resolve(),
+      // The computer board keeps the ring of a document no longer open: one
+      // panel at a time, so with the glossary open no cell is the open one.
+      prepare: async (mockup) => {
+        await mockup.addStyleTag({
+          content: 'button { outline: 0 !important }',
+        })
+      },
     })
   })
 }
