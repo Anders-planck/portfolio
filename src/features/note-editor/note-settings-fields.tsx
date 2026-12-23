@@ -53,7 +53,7 @@ function LinkedProjects({
               <CheckboxInput
                 label={project.title}
                 // Under a finger its box is 44px: the row stays in the middle.
-                className="flex flex-col justify-center"
+                className="flex flex-col justify-center *:gap-3.5"
                 value={linkedKeys.includes(project.key)}
                 onChange={(isLinked) => {
                   onChange(

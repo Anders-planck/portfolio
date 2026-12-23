@@ -10,8 +10,12 @@ export async function toFitHeight(page: Page): Promise<number> {
   let height = size.height
   for (let pass = 0; pass < 6; pass += 1) {
     const hidden = await page.evaluate(async () => {
-      await new Promise((done) => requestAnimationFrame(() => done(undefined)))
-      await new Promise((done) => requestAnimationFrame(() => done(undefined)))
+      await new Promise((done) => {
+        requestAnimationFrame(done)
+      })
+      await new Promise((done) => {
+        requestAnimationFrame(done)
+      })
       const panels = document.querySelectorAll(
         'aside, aside *, dialog, dialog *',
       )

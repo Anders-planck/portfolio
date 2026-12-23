@@ -6,6 +6,7 @@ import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { test } from './cms-test'
 import { SHEET_LAUNCH_ARGS, toFitHeight } from './fit-height'
+import { relayoutSelects } from './relayout-selects'
 import { waitForEntrances } from './stillness.fixture'
 import {
   expectToOverlayCmsBoard,
@@ -388,6 +389,7 @@ for (const { board, state } of EDITOR_SCREENS) {
         const width = mockup.viewportSize()?.width ?? 0
         await mockup.setViewportSize({ width, height })
         await writeNota(mockup, state)
+        await relayoutSelects(mockup)
       },
     })
   })
