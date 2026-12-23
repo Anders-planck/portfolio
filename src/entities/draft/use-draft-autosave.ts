@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { readFieldInError, useFieldInError } from './entry-errors'
+
 /** Typing pauses this long before an edit is saved. */
 export const AUTOSAVE_DELAY_MS = 800
 
@@ -12,6 +14,8 @@ export type SaveState =
   | { kind: 'unsaved' }
   | { kind: 'saving' }
   | { kind: 'failed' }
+  /** A field's text is refused: nothing is saved until it is corrected. */
+  | { kind: 'blocked'; field: string }
 
 export interface DraftAutosaveOptions<Edit> {
   /** Saves one merged edit; keep it stable (useCallback) between renders. */
@@ -47,6 +51,12 @@ export function useDraftAutosave<Edit>({
     clearTimer(timer)
     const edit = pendingEdit.current
     if (isSaving.current || edit === null) {
+      return
+    }
+    if (readFieldInError() !== null) {
+      timer.current = setTimeout(() => {
+        void saveNow()
+      }, AUTOSAVE_DELAY_MS)
       return
     }
     pendingEdit.current = null
@@ -93,8 +103,13 @@ export function useDraftAutosave<Edit>({
     [saveNow],
   )
 
+  const fieldInError = useFieldInError()
+
   return {
-    saveState,
+    saveState:
+      fieldInError === null
+        ? saveState
+        : ({ kind: 'blocked', field: fieldInError } satisfies SaveState),
     queueEdit,
     retry: () => {
       void saveNow()

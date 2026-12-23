@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { readFieldInError } from '../../entities/draft/entry-errors'
 import { LinesInput } from './lines-input'
 
 afterEach(cleanup)
@@ -45,6 +46,7 @@ test('lines past the limits are kept as typed, not saved, and the error shows', 
   fireEvent.change(input, { target: { value: 'React\nDockerfile\nPHP' } })
 
   expect(onChange).not.toHaveBeenCalled()
+  expect(readFieldInError()).toBe('Tag')
   expect((input as HTMLTextAreaElement).value).toBe('React\nDockerfile\nPHP')
   expect(
     screen.getByText(/Troppo lungo: al massimo 2 righe di 5/),

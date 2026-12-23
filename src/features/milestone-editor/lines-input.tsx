@@ -1,6 +1,7 @@
 import { TextArea } from '@astryxdesign/core/TextArea'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
+import { useEntryError } from '../../entities/draft/entry-errors'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { FieldHint } from '../../shared/ui/field-hint'
 
@@ -53,6 +54,10 @@ export function LinesInput({
   const filled = toFilledLines(text)
   const isOverLimits =
     filled.length > maxLines || filled.some((line) => line.length > maxLength)
+  const onEntryError = useEntryError(label)
+  useEffect(() => {
+    onEntryError(isOverLimits ? 'over-limits' : null)
+  }, [isOverLimits, onEntryError])
 
   return (
     <FieldHint

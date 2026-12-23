@@ -93,6 +93,43 @@ test('a new project is created, edited in its six tabs, hidden and deleted', asy
   await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 })
 
+test('a refused year saves nothing and stops publishing until corrected', async ({
+  ownerPage,
+}) => {
+  const title = `Anno ${String(Date.now())}`
+  await openList(ownerPage)
+  await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await expect(ownerPage).toHaveURL(/\/cms\/progetti\/p-/)
+  const card = await openProjectSection(ownerPage, 'Scheda')
+  const year = card.getByLabel('Inizio · Anno')
+  const saved = await year.inputValue()
+
+  await year.fill('')
+  await year.pressSequentially('41x')
+  await year.press('Tab')
+  await card.getByLabel('Titolo', { exact: true }).fill(title)
+
+  await expect(
+    ownerPage.getByText('Correggi «Inizio · Anno» per salvare.'),
+  ).toBeVisible()
+  // Longer than the autosave's pause: the title is held too.
+  await ownerPage.waitForTimeout(1500)
+  await expect(year).toHaveValue('41x')
+  await expect(
+    ownerPage.getByText('Correggi «Inizio · Anno» per salvare.'),
+  ).toBeVisible()
+
+  await year.fill(saved)
+  await year.press('Tab')
+  await expectSaved(ownerPage)
+  await ownerPage.reload()
+  await expect(
+    ownerPage.getByRole('heading', { level: 1, name: title }),
+  ).toBeVisible()
+  await openList(ownerPage)
+  await removeProject(ownerPage, title)
+})
+
 test('a project moves up and down with the keyboard, and goes back', async ({
   ownerPage,
 }) => {

@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { readFieldInError } from '../../entities/draft/entry-errors'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import { MilestonePeriodFields } from './milestone-period-fields'
 
@@ -52,4 +53,16 @@ test('turning "in corso" on drops the end date', () => {
     startedOn: { year: 2023, month: 3 },
     endedOn: null,
   })
+})
+
+test('a refused year of a step is reported until the field goes', () => {
+  renderPeriod(null)
+  const year = screen.getByLabelText('Anno di inizio')
+
+  fireEvent.change(year, { target: { value: '41x' } })
+  fireEvent.blur(year)
+
+  expect(readFieldInError()).toBe('Anno di inizio')
+  cleanup()
+  expect(readFieldInError()).toBeNull()
 })

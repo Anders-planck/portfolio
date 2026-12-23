@@ -3,6 +3,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { Switch } from '@astryxdesign/core/Switch'
 
+import { useEntryError } from '../../entities/draft/entry-errors'
 import type { MonthOfYear } from '../../entities/milestone/milestone-draft'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
@@ -32,10 +33,12 @@ export function MonthOfYearFields({
   limits: Pick<PercorsoEditorLimits, 'year'>
   onChange: (value: MonthOfYear) => void
 }) {
+  const onYearError = useEntryError(yearLabel)
   return (
     <>
       <NumberInput
         label={yearLabel}
+        onEntryErrorChange={onYearError}
         value={value.year}
         min={limits.year.min}
         max={limits.year.max}
