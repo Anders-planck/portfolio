@@ -78,7 +78,11 @@ const findSmallTargets = (page: Page) =>
     return [...controls]
       .filter((control) => {
         // The whole row or field answers for what is drawn smaller inside it.
-        const target = control.closest('label') ?? control
+        const target =
+          control.closest('label') ??
+          (control instanceof HTMLInputElement
+            ? (control.parentElement ?? control)
+            : control)
         if (!scope.contains(target) || target.offsetParent === null) {
           return false
         }
@@ -91,11 +95,12 @@ const findSmallTargets = (page: Page) =>
         const middle = box.y + box.height / 2
         return [-21, 21].some((offset) => {
           const hit = document.elementFromPoint(across, middle + offset)
-          return !(hit && (target.contains(hit) || hit.contains(target)))
+          return !target.contains(hit)
         })
       })
       .map(
-        (control) => control.getAttribute('aria-label') ?? control.textContent,
+        (control) =>
+          `${control.tagName} ${control.getAttribute('aria-label') ?? control.textContent} ${String(control.getBoundingClientRect().height)}`,
       )
   })
 
@@ -114,7 +119,9 @@ test.describe('by touch', () => {
           expect(await findSideways(ownerPage), String(width)).toEqual([])
         }
         expect(await findCutTexts(ownerPage), 'cut at 1024').toEqual([])
+        // Opened again: a resized panel is not the phone's sheet at once.
         await ownerPage.setViewportSize({ width: 390, height: 844 })
+        await open(ownerPage, path, name)
         expect(await findSmallTargets(ownerPage)).toEqual([])
       })
     }
