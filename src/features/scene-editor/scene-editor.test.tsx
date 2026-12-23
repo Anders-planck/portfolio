@@ -203,7 +203,7 @@ test('a chapter keeps its place on the stage, arrangement and pacing', () => {
   fireEvent.keyDown(panel.getByRole('slider', { name: 'Palco, a destra' }), {
     key: 'ArrowRight',
   })
-  handsOn({ stageOffset: expect.any(Object) as unknown })
+  handsOn({ stageOffset: { xRem: 0.5, yRem: 0 } })
   const choose = (selector: string, option: string) => {
     fireEvent.click(panel.getByRole('combobox', { name: selector }))
     fireEvent.click(screen.getByRole('option', { name: option }))

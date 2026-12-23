@@ -127,6 +127,9 @@ test('a chapter moves down and back up with the keyboard', async ({
   await ownerPage.getByRole('button', { name: 'Sposta su 04 · AI' }).focus()
   await ownerPage.keyboard.press('Enter')
   await expect(panel.getByText('Capitolo 03 della home')).toBeVisible()
+  await expect(
+    ownerPage.getByRole('button', { name: 'Sposta giù 03 · AI' }),
+  ).toBeVisible()
   await expectSaved(ownerPage)
 })
 

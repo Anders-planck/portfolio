@@ -17,6 +17,7 @@ import {
   PAGE_FIELDS,
 } from '../../features/page-editor/page-editor.fixture'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
+import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
 import { CmsPagesPage } from './cms-pages-page'
 
 vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
@@ -77,5 +78,5 @@ test('Pagine e capitoli opens on Home’s saved chapters, with when they were sa
 test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByRole('status')).toBeDefined()
+  expect(screen.getByRole('status').textContent).toBe(CMS_UI_MESSAGES.loading)
 })
