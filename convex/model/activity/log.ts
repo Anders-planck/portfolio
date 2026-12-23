@@ -1,7 +1,9 @@
 import { type Infer, v } from 'convex/values'
 
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
-import { toFixedTitle } from '../publishing/title'
+import { readDraftSnapshot } from '../content/drafts'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
+import { toDocumentTitle, toFixedTitle } from '../publishing/title'
 import { activityEntryValidator } from './tables'
 
 export type ActivityEntry = Infer<typeof activityEntryValidator>
@@ -53,11 +55,20 @@ async function readEntryTitle(
   if (fixed !== null) {
     return fixed
   }
-  const versioned = await ctx.db
-    .query('versionedDocuments')
+  // The draft holds the name the CMS shows now; once deleted the trash keeps
+  // it, and nothing leaves the trash for good.
+  const draft = await readDraftSnapshot(ctx, { collection, key })
+  if (draft !== null) {
+    return toDocumentTitle(draft)
+  }
+  const trashed = await ctx.db
+    .query('trash')
     .withIndex('by_collection_and_key', (query) =>
       query.eq('collection', collection).eq('key', key),
     )
-    .unique()
-  return versioned?.title ?? null
+    .order('desc')
+    .first()
+  return trashed === null
+    ? null
+    : toDocumentTitle(toSnapshotFromStored(trashed.snapshot))
 }

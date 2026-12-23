@@ -16,7 +16,9 @@ export const TRASH_TABLES = {
     /** The draft as it was when deleted, in the shape versions store. */
     snapshot: storedSnapshotValidator,
     deletedAt: v.number(),
-  }).index('by_deleted_at', ['deletedAt']),
+  })
+    .index('by_deleted_at', ['deletedAt'])
+    .index('by_collection_and_key', ['collection', 'key']),
 }
 
 /** What one read of the trash lists: the latest deletions. */

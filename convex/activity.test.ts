@@ -42,6 +42,63 @@ async function listKinds(backend: SignedInBackend) {
   return rows.map(({ entry }) => entry.kind)
 }
 
+describe('the name an activity row shows', () => {
+  test('a project never published keeps its title once deleted and restored', async () => {
+    const backend = await createOwnerBackend()
+    const titles = async () =>
+      (await backend.query(api.activity.listActivity, {})).map(
+        ({ title }) => title,
+      )
+    await backend.mutation(api.projects.createProject, { key: 'p-1' })
+    await backend.mutation(api.content.saveDraft, {
+      edit: {
+        collection: 'project',
+        key: 'p-1',
+        localeEdit: { locale: 'it', content: { title: 'Da buttare' } },
+      },
+    })
+
+    await backend.mutation(api.projects.deleteProject, { key: 'p-1' })
+
+    expect(await titles()).toEqual(['Da buttare'])
+
+    const [trashed] = await backend.query(api.trash.listTrash, {})
+    if (trashed === undefined) {
+      throw new Error('Expected a trashed draft')
+    }
+    await backend.mutation(api.trash.restore, { trashId: trashed.trashId })
+
+    expect(await titles()).toEqual(['Da buttare', 'Da buttare'])
+  })
+
+  test('a published document is logged under the name its draft has now', async () => {
+    const backend = await createOwnerBackend()
+    await publishSubtitle(backend, 'Uno')
+    const { versions } = await backend.query(api.history.listVersions, {
+      collection: 'profile',
+      key: 'main',
+    })
+    const [version] = versions
+    if (version === undefined) {
+      throw new Error('Expected a version')
+    }
+    await backend.mutation(api.history.restore, {
+      versionId: version.versionId,
+    })
+    await backend.mutation(api.content.saveDraft, {
+      edit: {
+        collection: 'profile',
+        key: 'main',
+        fields: { name: 'Nome nuovo' },
+      },
+    })
+
+    const [restored] = await backend.query(api.activity.listActivity, {})
+
+    expect(restored?.title).toBe('Nome nuovo')
+  })
+})
+
 describe('activity log', () => {
   test('a publish and a rollback are logged, newest first', async () => {
     const backend = await createOwnerBackend()
