@@ -234,8 +234,8 @@ test.describe('Panoramica on a narrow phone', () => {
             })),
           { message: `at ${String(width)}px` },
         )
-        // One per row under 375px, side by side from there on.
-        .toEqual({ rows: width < 375 ? 2 : 1, isCut: false })
+        // One per row under 384px, side by side from there on.
+        .toEqual({ rows: width < 384 ? 2 : 1, isCut: false })
     }
   })
 })

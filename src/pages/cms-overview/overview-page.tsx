@@ -34,8 +34,9 @@ const COPY = CMS_AUDIT_MESSAGES.overview
  */
 export function OverviewPage({ overview }: { overview: Overview }) {
   const isPhone = useIsPhoneCms()
-  // Under 375px «Rivedi e pubblica» is cut beside «Vedi il sito», measured.
-  const isOneActionPerRow = useMediaQuery('(max-width: 374px)')
+  // Beside «Vedi il sito», «Rivedi e pubblica» is whole from 375px on macOS and
+  // only later on Linux, whose text is wider: under 384px one per row.
+  const isOneActionPerRow = useMediaQuery('(max-width: 383px)')
   const actionWidth = isOneActionPerRow ? 'basis-full!' : ''
   return (
     <>
