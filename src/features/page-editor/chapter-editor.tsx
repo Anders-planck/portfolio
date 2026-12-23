@@ -1,23 +1,21 @@
 import { Button } from '@astryxdesign/core/Button'
 import { FormLayout } from '@astryxdesign/core/FormLayout'
-import { Heading } from '@astryxdesign/core/Heading'
-import { NumberInput } from '@astryxdesign/core/NumberInput'
-import { Section } from '@astryxdesign/core/Section'
 import { Selector } from '@astryxdesign/core/Selector'
-import { HStack, Stack } from '@astryxdesign/core/Stack'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 
-import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import type {
   ChapterCopy,
   ChapterFields,
   ChapterSource,
 } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
+import { FieldHint } from '../../shared/ui/field-hint'
+import { RangeField } from '../../shared/ui/cms/range-field'
 import { CtaListEditor } from './cta-list-editor'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 
@@ -61,20 +59,27 @@ function ChapterCopyFields({
 }) {
   return (
     <>
-      <TextInput
-        label={PAGES_COPY.fields.eyebrow}
-        value={copy.eyebrow}
-        onChange={(eyebrow) => {
-          onCopyChange({ eyebrow })
-        }}
-      />
-      <TextInput
-        label={PAGES_COPY.fields.indexLabel}
-        value={copy.indexLabel ?? ''}
-        onChange={(indexLabel) => {
-          onCopyChange({ indexLabel })
-        }}
-      />
+      <FormLayout direction="horizontal">
+        <TextInput
+          label={PAGES_COPY.fields.eyebrow}
+          value={copy.eyebrow}
+          onChange={(eyebrow) => {
+            onCopyChange({ eyebrow })
+          }}
+        />
+        <FieldHint hint={PAGES_COPY.fields.indexLabelHint}>
+          {(hintId) => (
+            <TextInput
+              label={PAGES_COPY.fields.indexLabel}
+              aria-describedby={hintId}
+              value={copy.indexLabel ?? ''}
+              onChange={(indexLabel) => {
+                onCopyChange({ indexLabel })
+              }}
+            />
+          )}
+        </FieldHint>
+      </FormLayout>
       {source === 'profile' ? (
         <Text type="supporting">{PAGES_COPY.profileSourceNote}</Text>
       ) : (
@@ -105,12 +110,6 @@ function ChapterCopyFields({
           }}
         />
       )}
-      <CtaListEditor
-        ctas={copy.ctas}
-        onChange={(ctas) => {
-          onCopyChange({ ctas })
-        }}
-      />
     </>
   )
 }
@@ -126,52 +125,119 @@ export interface ChapterLimits {
   slabCount: number
 }
 
-function toSourceLabel(source: ChapterSource, slabCount: number) {
+export function toSourceLabel(source: ChapterSource, slabCount: number) {
   const label = PAGES_COPY.sources[source]
   return typeof label === 'string' ? label : label(String(slabCount))
 }
 
-function ChapterSettingsFields({
+function ArrowIcon({ step }: { step: -1 | 1 }) {
+  return (
+    <svg
+      className="size-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path
+        d={step === -1 ? 'M12 19V6M6 11l6-6 6 6' : 'M12 5v13M6 13l6 6 6-6'}
+      />
+    </svg>
+  )
+}
+
+/** Resolutions 17, 18: every move is a button, so the keyboard does it too. */
+function MoveButtons({
+  heading,
+  canMoveUp,
+  canMoveDown,
+  onMove,
+}: {
+  heading: string
+  canMoveUp: boolean
+  canMoveDown: boolean
+  onMove: (step: -1 | 1) => void
+}) {
+  return (
+    <HStack gap={3}>
+      <Button
+        className="flex-1"
+        icon={<ArrowIcon step={-1} />}
+        label={PAGES_COPY.moveUp(heading)}
+        isDisabled={!canMoveUp}
+        onClick={() => {
+          onMove(-1)
+        }}
+      >
+        {PAGES_COPY.moveUpShort}
+      </Button>
+      <Button
+        className="flex-1"
+        icon={<ArrowIcon step={1} />}
+        label={PAGES_COPY.moveDown(heading)}
+        isDisabled={!canMoveDown}
+        onClick={() => {
+          onMove(1)
+        }}
+      >
+        {PAGES_COPY.moveDownShort}
+      </Button>
+    </HStack>
+  )
+}
+
+/**
+ * One chapter of a page, in its panel: the moves, its visibility, its copy in
+ * the locale on screen (eyebrow, title, copy, points, calls to action) and
+ * its source and scroll share. The hero's title and copy come from the
+ * Profile.
+ */
+export function ChapterEditor({
+  heading,
   chapter,
+  copy,
   scrollRange,
   limits,
+  canMoveUp,
+  canMoveDown,
   onChapterChange,
+  onCopyChange,
+  onMove,
 }: {
+  /** The chapter as the move buttons name it: number and name. */
+  heading: string
   chapter: ChapterFields
+  copy: ChapterCopy
   scrollRange: ScrollRangePercents | null
   limits: ChapterLimits
+  canMoveUp: boolean
+  canMoveDown: boolean
   onChapterChange: (edit: Partial<ChapterFields>) => void
+  onCopyChange: (edit: Partial<ChapterCopy>) => void
+  onMove: (step: -1 | 1) => void
 }) {
-  const { fields } = PAGES_COPY
-  const description = PAGES_COPY.scrollShareDescription(
-    scrollRange === null
-      ? null
-      : {
-          start: String(scrollRange.scrollRangeStartPercent),
-          end: String(scrollRange.scrollRangeEndPercent),
-        },
-  )
   return (
     <>
-      <NumberInput
-        label={fields.scrollShare}
-        description={description}
-        value={chapter.scrollShare}
-        min={limits.scrollShare.min}
-        max={limits.scrollShare.max}
-        onChange={(scrollShare) => {
-          onChapterChange({ scrollShare })
-        }}
-      />
+      <MoveButtons {...{ heading, canMoveUp, canMoveDown, onMove }} />
       <Switch
-        label={fields.isVisible}
+        label={PAGES_COPY.fields.isVisible}
+        labelPosition="start"
+        labelSpacing="spread"
         value={chapter.isVisible}
         onChange={(isVisible) => {
           onChapterChange({ isVisible })
         }}
       />
+      <ChapterCopyFields
+        source={chapter.source}
+        copy={copy}
+        onCopyChange={onCopyChange}
+      />
       <Selector
-        label={fields.source}
+        label={PAGES_COPY.fields.source}
         value={chapter.source}
         options={limits.chapterSources.map((source) => ({
           value: source,
@@ -186,84 +252,31 @@ function ChapterSettingsFields({
           }
         }}
       />
+      <RangeField
+        label={PAGES_COPY.fields.scrollShare}
+        description={PAGES_COPY.scrollShareDescription(
+          scrollRange === null
+            ? null
+            : {
+                start: String(scrollRange.scrollRangeStartPercent),
+                end: String(scrollRange.scrollRangeEndPercent),
+              },
+        )}
+        value={chapter.scrollShare}
+        min={limits.scrollShare.min}
+        max={limits.scrollShare.max}
+        step={1}
+        format={String}
+        onChange={(scrollShare) => {
+          onChapterChange({ scrollShare })
+        }}
+      />
+      <CtaListEditor
+        ctas={copy.ctas}
+        onChange={(ctas) => {
+          onCopyChange({ ctas })
+        }}
+      />
     </>
-  )
-}
-
-/**
- * One chapter of a page: its copy in the locale on screen (eyebrow, title,
- * copy, points, calls to action) and its shared settings (scroll share,
- * visibility, source), with the buttons that move it by keyboard
- * (resolutions 17, 18). The hero's title and copy come from the Profile.
- */
-export function ChapterEditor({
-  chapterNumber,
-  chapter,
-  copy,
-  scrollRange,
-  limits,
-  canMoveUp,
-  canMoveDown,
-  onChapterChange,
-  onCopyChange,
-  onMove,
-}: {
-  chapterNumber: string
-  chapter: ChapterFields
-  copy: ChapterCopy
-  scrollRange: ScrollRangePercents | null
-  limits: ChapterLimits
-  canMoveUp: boolean
-  canMoveDown: boolean
-  onChapterChange: (edit: Partial<ChapterFields>) => void
-  onCopyChange: (edit: Partial<ChapterCopy>) => void
-  onMove: (step: -1 | 1) => void
-}) {
-  const heading = PAGES_COPY.chapterHeading(
-    chapterNumber,
-    toChapterShortName(copy),
-  )
-  const headingId = useId()
-  return (
-    <Section>
-      <Stack as="section" aria-labelledby={headingId}>
-        <FormLayout>
-          <HStack gap={2} align="center" justify="between">
-            <Heading level={3} id={headingId}>
-              {heading}
-            </Heading>
-            <HStack gap={2}>
-              <Button
-                size="sm"
-                label={PAGES_COPY.moveUp(heading)}
-                isDisabled={!canMoveUp}
-                onClick={() => {
-                  onMove(-1)
-                }}
-              />
-              <Button
-                size="sm"
-                label={PAGES_COPY.moveDown(heading)}
-                isDisabled={!canMoveDown}
-                onClick={() => {
-                  onMove(1)
-                }}
-              />
-            </HStack>
-          </HStack>
-          <ChapterCopyFields
-            source={chapter.source}
-            copy={copy}
-            onCopyChange={onCopyChange}
-          />
-          <ChapterSettingsFields
-            chapter={chapter}
-            scrollRange={scrollRange}
-            limits={limits}
-            onChapterChange={onChapterChange}
-          />
-        </FormLayout>
-      </Stack>
-    </Section>
   )
 }

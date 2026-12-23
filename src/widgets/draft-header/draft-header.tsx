@@ -1,0 +1,150 @@
+import { Button } from '@astryxdesign/core/Button'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@astryxdesign/core/SegmentedControl'
+import { HStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+import type { ReactNode } from 'react'
+
+import { SaveStatus } from '../../entities/draft/save-status'
+import type { SaveState } from '../../entities/draft/use-draft-autosave'
+import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import {
+  type DraftDocument,
+  usePublishDraft,
+} from '../../entities/release/use-publish-draft'
+import {
+  type HomePreviewTarget,
+  useHomePreviewLink,
+} from '../../features/home-preview/home-preview-link'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { isLocale, type Locale, LOCALES } from '../../shared/i18n/locale'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+
+interface DraftHeaderProps {
+  title: string
+  /** One line about the screen; the save state follows it. */
+  description: string
+  document: DraftDocument
+  revision: number | null
+  saveState: SaveState
+  onRetry: () => void
+  /** The locale of the copy; a document with no copy to switch has none. */
+  locale?: { value: Locale; onChange: (locale: Locale) => void }
+  /** The draft's preview, where the screen has one. */
+  preview?: Omit<HomePreviewTarget, 'isDisabled'>
+}
+
+/**
+ * The top of an editor of a draft document: its name, the autosave state
+ * (resolution 14), the locale, the preview and publish. The locale switch,
+ * preview and publish wait until every edit is saved, so they always act on
+ * the draft the owner sees. What they answer is said under the header.
+ */
+export function DraftHeader({
+  title,
+  description,
+  document,
+  revision,
+  saveState,
+  onRetry,
+  locale,
+  preview,
+}: DraftHeaderProps) {
+  const isEverythingSaved = saveState.kind === 'saved'
+  const { publishState, publishDraft } = usePublishDraft(document)
+  const publish = (
+    <Button
+      variant="primary"
+      label={CMS_MESSAGES.publish.action}
+      isDisabled={!isEverythingSaved || revision === null}
+      clickAction={async () => {
+        if (revision !== null) {
+          await publishDraft(revision)
+        }
+      }}
+    />
+  )
+  const header = (actions: ReactNode) => (
+    <CmsPageHeader
+      title={title}
+      description={
+        <HStack wrap="wrap" align="center" className="gap-x-1">
+          <Text type="body" size="sm" color="inherit">
+            {description} ·
+          </Text>
+          <HStack className="*:gap-1.25 **:text-sm **:text-secondary">
+            <SaveStatus saveState={saveState} onRetry={onRetry} />
+          </HStack>
+        </HStack>
+      }
+      actions={
+        <>
+          {locale !== undefined && (
+            <SegmentedControl
+              label={CMS_MESSAGES.locale.label}
+              value={locale.value}
+              isDisabled={!isEverythingSaved}
+              size="lg"
+              // On phones the header's actions share the row: the codes keep
+              // their own width.
+              className="flex-auto!"
+              onChange={(value) => {
+                if (isLocale(value)) {
+                  locale.onChange(value)
+                }
+              }}
+            >
+              {LOCALES.map((entry) => (
+                <SegmentedControlItem
+                  key={entry}
+                  value={entry}
+                  label={CMS_MESSAGES.locale.names[entry]}
+                />
+              ))}
+            </SegmentedControl>
+          )}
+          {actions}
+          {publish}
+        </>
+      }
+    />
+  )
+  const outcome = <PublishOutcomeBanner publishState={publishState} />
+  return preview === undefined ? (
+    <>
+      {header(null)}
+      {outcome}
+    </>
+  ) : (
+    <PreviewedHeader
+      target={{
+        ...preview,
+        isDisabled: !isEverythingSaved || revision === null,
+      }}
+      header={header}
+      outcome={outcome}
+    />
+  )
+}
+
+/** The header with the preview button, and the link it answers under it. */
+function PreviewedHeader({
+  target,
+  header,
+  outcome,
+}: {
+  target: HomePreviewTarget
+  header: (actions: ReactNode) => ReactNode
+  outcome: ReactNode
+}) {
+  const { button, notice } = useHomePreviewLink(target)
+  return (
+    <>
+      {header(button)}
+      {notice}
+      {outcome}
+    </>
+  )
+}

@@ -13,6 +13,8 @@ import {
   PAGE_CONTENT,
   PAGE_FIELDS,
 } from '../../features/page-editor/page-editor.fixture'
+import { PUBLISHED_PROFILE } from '../../entities/profile/profile.fixture'
+import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsPagesPage } from './cms-pages-page'
 
@@ -51,17 +53,24 @@ test('Pagine e capitoli opens on Home’s saved chapters, with when they were sa
       homeEditorLimitsQueryOptions().queryKey,
       HOME_EDITOR_LIMITS,
     )
+    queryClient.setQueryData(profileDraftQueryOptions('it').queryKey, {
+      collection: 'profile',
+      revision: 1,
+      savedAt: SAVED_DRAFT.savedAt,
+      fields: PUBLISHED_PROFILE.fields,
+      content: PUBLISHED_PROFILE.content,
+    })
   })
 
   expect(
     screen.getByRole('heading', { level: 1, name: 'Pagine e capitoli' }),
   ).toBeDefined()
-  expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3)
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
   expect(screen.getByText('Salvato · 11:30')).toBeDefined()
 })
 
 test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
-  expect(screen.getByText('Caricamento della bozza…')).toBeDefined()
+  expect(screen.getByRole('status')).toBeDefined()
 })

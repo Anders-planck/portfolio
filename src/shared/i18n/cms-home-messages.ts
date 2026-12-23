@@ -6,21 +6,29 @@
 export const CMS_HOME_MESSAGES = {
   pages: {
     title: 'Pagine e capitoli',
-    description:
-      'Ogni pagina immersiva è una sequenza di capitoli legati allo scroll. Qui scegli ordine, titoli, quanto scroll occupa ciascuno e da dove prende i contenuti.',
-    homeHeading: 'Home · capitoli',
+    description: 'I capitoli della home, nell’ordine dello scroll',
     loading: 'Caricamento della bozza…',
     errorTitle: 'Non riesco a leggere la bozza',
     empty: 'La pagina non ha ancora capitoli.',
-    chapterHeading: (chapterNumber: string, eyebrow: string) =>
-      `${chapterNumber} · ${eyebrow === '' ? 'capitolo senza nome' : eyebrow}`,
+    listLabel: 'Capitoli della home',
+    unnamed: 'capitolo senza nome',
+    chapterHeading: (chapterNumber: string, name: string) =>
+      `${chapterNumber} · ${name === '' ? 'capitolo senza nome' : name}`,
+    panelDescription: (chapterNumber: string) =>
+      `Capitolo ${chapterNumber} della home`,
+    stripLabel: 'Quota di scroll di ogni capitolo',
+    stripChapter: (name: string, percent: string) =>
+      `${name}, ${percent} per cento`,
+    percent: (percent: string) => `${percent}%`,
+    hidden: 'Nascosto',
     scrollShareDescription: (range: { start: string; end: string } | null) =>
       range === null
-        ? 'Più alto = capitolo più lento.'
-        : `Più alto = capitolo più lento. Scroll ${range.start}–${range.end}%`,
+        ? 'Nascosto: non occupa scroll.'
+        : `Dal ${range.start}% al ${range.end}% della pagina`,
     fields: {
       eyebrow: 'Occhiello',
-      indexLabel: 'Nome nell’indice (vuoto: l’occhiello)',
+      indexLabel: 'Nome nell’indice',
+      indexLabelHint: 'Vuoto: l’occhiello',
       title: 'Titolo',
       body: 'Testo',
       points: 'Punti, uno per riga',
@@ -38,15 +46,20 @@ export const CMS_HOME_MESSAGES = {
       milestones: 'Profilo · tappe',
       contacts: 'Profilo · contatti',
     },
+    /** A row's source where the choice's own words are longer than it needs. */
+    pageRowSource: 'Questa pagina',
     ctas: {
       title: 'Inviti all’azione',
       label: 'Etichetta',
       href: 'Indirizzo',
       add: 'Aggiungi invito',
       remove: (label: string) => `Rimuovi ${label}`,
+      removeShort: 'Rimuovi',
       empty: 'Nessun invito.',
       untitled: 'invito senza etichetta',
     },
+    moveUpShort: 'Sposta su',
+    moveDownShort: 'Sposta giù',
     moveUp: (name: string) => `Sposta su ${name}`,
     moveDown: (name: string) => `Sposta giù ${name}`,
     moved: (name: string, position: string, total: string) =>

@@ -1,7 +1,3 @@
-import { Banner } from '@astryxdesign/core/Banner'
-import { Heading } from '@astryxdesign/core/Heading'
-import { VStack } from '@astryxdesign/core/Stack'
-import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
@@ -13,60 +9,68 @@ import {
   homePageDraftQueryOptions,
   toDraftEditFromPageEdit,
 } from '../../entities/page/page-draft'
+import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import type { ChapterLimits } from '../../features/page-editor/chapter-editor'
 import { PageEditor } from '../../features/page-editor/page-editor'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
-import { DraftToolbar } from '../../widgets/draft-toolbar/draft-toolbar'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { CmsLoading } from '../../shared/ui/cms/cms-states'
+import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const PAGES_COPY = CMS_HOME_MESSAGES.pages
 
 /**
- * `/cms/pagine` (cms-pagine): Home's chapters, saved as you type, with a
- * preview of the draft on Home and publish.
+ * `/cms/pagine`: Home's chapters, saved as you type, with a preview of the
+ * draft on Home and publish.
  */
 export function CmsPagesPage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const draft = useQuery(homePageDraftQueryOptions(locale))
   const limits = useQuery(homeEditorLimitsQueryOptions())
-  const isError = draft.isError || limits.isError
+  const profile = useQuery(profileDraftQueryOptions(locale))
+  const isError = draft.isError || limits.isError || profile.isError
 
+  if (draft.isSuccess && limits.isSuccess && profile.isSuccess) {
+    const { titleLine1 = '', titleLine2 = '' } = profile.data.content
+    return (
+      // Keyed by locale: each locale opens with its own saved values.
+      <PageDraftWorkspace
+        key={locale}
+        draft={draft.data}
+        limits={limits.data}
+        heroTitle={`${titleLine1} ${titleLine2}`.trim()}
+        locale={locale}
+        onLocaleChange={setLocale}
+      />
+    )
+  }
   return (
-    <VStack gap={6}>
-      <VStack gap={2}>
-        <Heading level={1}>{PAGES_COPY.title}</Heading>
-        <Text type="body" as="p">
-          {PAGES_COPY.description}
-        </Text>
-      </VStack>
-      {(draft.isPending || limits.isPending) && !isError && (
-        <Text type="body" role="status">
-          {PAGES_COPY.loading}
-        </Text>
+    <>
+      <CmsPageHeader
+        title={PAGES_COPY.title}
+        description={PAGES_COPY.description}
+      />
+      {isError ? (
+        <CmsNotice tone="err">{PAGES_COPY.errorTitle}</CmsNotice>
+      ) : (
+        <CmsLoading />
       )}
-      {isError && <Banner status="error" title={PAGES_COPY.errorTitle} />}
-      {draft.isSuccess && limits.isSuccess && (
-        // Keyed by locale: each locale opens with its own saved values.
-        <PageDraftWorkspace
-          key={locale}
-          draft={draft.data}
-          limits={limits.data}
-          locale={locale}
-          onLocaleChange={setLocale}
-        />
-      )}
-    </VStack>
+    </>
   )
 }
 
 function PageDraftWorkspace({
   draft,
   limits,
+  heroTitle,
   locale,
   onLocaleChange,
 }: {
   draft: EditablePageDraft
   limits: ChapterLimits
+  heroTitle: string
   locale: Locale
   onLocaleChange: (locale: Locale) => void
 }) {
@@ -77,21 +81,24 @@ function PageDraftWorkspace({
   )
 
   return (
-    <VStack gap={6}>
-      <DraftToolbar
+    <>
+      <DraftHeader
+        title={PAGES_COPY.title}
+        description={PAGES_COPY.description}
         document={HOME_PAGE_DOCUMENT}
-        locale={locale}
         revision={draft.revision}
         saveState={saveState}
-        onLocaleChange={onLocaleChange}
         onRetry={retry}
+        locale={{ value: locale, onChange: onLocaleChange }}
+        preview={{ document: HOME_PAGE_DOCUMENT, locale }}
       />
       <PageEditor
         initialFields={draft.fields}
         initialContent={draft.content}
         limits={limits}
+        heroTitle={heroTitle}
         onEdit={queueEdit}
       />
-    </VStack>
+    </>
   )
 }
