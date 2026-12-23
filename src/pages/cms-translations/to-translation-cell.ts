@@ -57,7 +57,7 @@ export const STATE_LOOKS = {
   stale: {
     tone: 'info',
     color: 'blue',
-    cell: 'bg-info-muted text-on-info-muted',
+    cell: 'bg-info-pill text-on-info-muted',
   },
   missing: { tone: 'muted', color: 'default', cell: 'bg-muted text-secondary' },
 } as const

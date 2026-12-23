@@ -138,6 +138,8 @@ test.describe('a tap at the edge of a box', () => {
 
   test('opens a selector', async ({ ownerPage }) => {
     await open(ownerPage, '/cms/regole', null)
+    // The rows are redrawn when the rules arrive.
+    await expect(ownerPage.getByText('8 salvati')).toBeVisible()
     const selector = ownerPage.locator('.astryx-selector').first()
     await selector.scrollIntoViewIfNeeded()
     const box = await selector.boundingBox()

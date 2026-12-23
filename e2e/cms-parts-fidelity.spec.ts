@@ -338,7 +338,10 @@ test('every control has the boards’ focus ring', async ({
   await expectRing(page.getByRole('button', { name: /Allegato/ }))
   await expectRing(
     page.getByRole('radio', { name: 'npm' }),
-    part('radio-indicator'),
+    page
+      .getByRole('radiogroup', { name: 'Fonte principale' })
+      .locator('.astryx-radio-indicator')
+      .first(),
   )
 })
 
@@ -389,9 +392,12 @@ test('ticks and placeholders are the boards’', async ({ ownerPage: page }) => 
   await expect(
     box('Tutti').locator('.astryx-checkbox-indicator-dash'),
   ).toBeVisible()
-  const radio = page.locator('.astryx-radio-indicator')
-  await expect(radio.first()).toHaveCSS('border-color', 'rgb(27, 27, 27)')
-  await expect(page.locator('.astryx-radio-indicator-dot')).toHaveCount(1)
+  const radios = page.getByRole('radiogroup', { name: 'Fonte principale' })
+  await expect(radios.locator('.astryx-radio-indicator').first()).toHaveCSS(
+    'border-color',
+    'rgb(27, 27, 27)',
+  )
+  await expect(radios.locator('.astryx-radio-indicator-dot')).toHaveCount(1)
 
   const date = page.getByRole('combobox', { name: 'Letto il' })
   expect(
