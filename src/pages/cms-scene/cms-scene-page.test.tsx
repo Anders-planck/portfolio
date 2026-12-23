@@ -75,8 +75,9 @@ test('Scena 3D opens on the saved scene, its chapters named by the page chapters
   )
   const panel = within(screen.getByRole('complementary'))
   expect(panel.getByRole('radio', { name: 'Come uso l’AI' })).toBeDefined()
-  // A chapter with no eyebrow in the locale is named by its anchor.
-  expect(panel.getByRole('radio', { name: 'contatti' })).toBeDefined()
+  // A chapter with no eyebrow in the locale goes by its number, not its key.
+  expect(panel.getByRole('radio', { name: /^Cap\. \d\d$/ })).toBeDefined()
+  expect(panel.queryByRole('radio', { name: 'contatti' })).toBeNull()
 })
 
 test('while the drafts load the page says so', () => {

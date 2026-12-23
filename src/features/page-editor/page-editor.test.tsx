@@ -47,7 +47,7 @@ test('every chapter has its row, an untranslated one without a name, the hero wi
   expect(hero).toContain('00')
   expect(hero).toContain('Software Engineer.')
   expect(ai).toContain('Come uso l’AI')
-  expect(contacts).toContain('capitolo senza nome')
+  expect(contacts).toContain('capitolo 02 senza nome')
 })
 
 test('a copy edit hands on only the copy of the chapters edited, never an empty record for the rest', () => {
@@ -156,7 +156,7 @@ test('the first chapter cannot move up and the last cannot move down', () => {
   openChapter('Hero')
   expect(isDisabled('Sposta su 00 · Hero')).toBe('true')
   openChapter('senza nome')
-  expect(isDisabled('Sposta giù 02 · capitolo senza nome')).toBe('true')
+  expect(isDisabled('Sposta giù capitolo 02 senza nome')).toBe('true')
 })
 
 test('the hero says its title and copy come from the Profile', () => {

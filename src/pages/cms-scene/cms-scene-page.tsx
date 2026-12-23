@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import {
@@ -37,14 +38,16 @@ import { DraftHeader } from '../../widgets/draft-header/draft-header'
 
 const SCENE_COPY = CMS_HOME_MESSAGES.scene
 
-/** The page's chapters named by their short name in the locale on screen. */
+/**
+ * The page's chapters named by their short name in the locale on screen, by
+ * their number where the locale has none: a key is not a name.
+ */
 function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {
-  return toChapterCopies(page.fields, page.content).map((copy) => ({
+  return toChapterCopies(page.fields, page.content).map((copy, index) => ({
     key: copy.chapterKey,
     name:
-      toChapterShortName(copy) === ''
-        ? copy.chapterKey
-        : toChapterShortName(copy),
+      toChapterShortName(copy) ||
+      SCENE_COPY.unnamedChapter(toChapterNumber(index)),
   }))
 }
 

@@ -122,7 +122,9 @@ export function BlockPreview({
       gap={3}
       className="bg-muted cms-split:order-none order-first self-stretch rounded-lg p-4"
     >
-      <Heading level={3} accessibilityLevel={2}>{COPY.preview}</Heading>
+      <Heading level={3} accessibilityLevel={2}>
+        {COPY.preview}
+      </Heading>
       <Center
         role="img"
         aria-label={COPY.previewLabel(

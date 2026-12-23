@@ -91,13 +91,17 @@ export function PageEditor({
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [movedAnnouncement, setMovedAnnouncement] = useState('')
   const scrollRanges = toScrollRangePercents(chapters)
-  const rows = chapters.map((chapter, chapterIndex) => ({
-    chapter,
-    copy: toCopy(chapter.key),
-    name: toChapterShortName(toCopy(chapter.key)) || PAGES_COPY.unnamed,
-    number: toChapterNumber(chapterIndex),
-    range: scrollRanges[chapterIndex] ?? null,
-  }))
+  const rows = chapters.map((chapter, chapterIndex) => {
+    const number = toChapterNumber(chapterIndex)
+    const copy = toCopy(chapter.key)
+    return {
+      chapter,
+      copy,
+      name: toChapterShortName(copy) || PAGES_COPY.unnamed(number),
+      number,
+      range: scrollRanges[chapterIndex] ?? null,
+    }
+  })
 
   if (chapters.length === 0) {
     return <CmsEmpty title={PAGES_COPY.empty} />

@@ -76,7 +76,9 @@ export function SceneRows({
   return (
     <VStack gap={4}>
       <VStack gap={3}>
-        <Heading level={3} accessibilityLevel={2}>{COPY.facesSection}</Heading>
+        <Heading level={3} accessibilityLevel={2}>
+          {COPY.facesSection}
+        </Heading>
         <CmsList label={COPY.facesSection}>
           {faces.map((face) => (
             <CmsRow
@@ -99,7 +101,9 @@ export function SceneRows({
         </CmsList>
       </VStack>
       <VStack gap={3} className="pt-0.5">
-        <Heading level={3} accessibilityLevel={2}>{COPY.behaviourSection}</Heading>
+        <Heading level={3} accessibilityLevel={2}>
+          {COPY.behaviourSection}
+        </Heading>
         <CmsList label={COPY.behaviourSection}>
           {behaviours.map((row) => (
             <CmsRow

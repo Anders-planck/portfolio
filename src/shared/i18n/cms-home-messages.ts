@@ -11,9 +11,13 @@ export const CMS_HOME_MESSAGES = {
     errorTitle: 'Non riesco a leggere la bozza',
     empty: 'La pagina non ha ancora capitoli.',
     listLabel: 'Capitoli della home',
-    unnamed: 'capitolo senza nome',
+    // Numbered: with no translation the rows would all read the same.
+    unnamed: (chapterNumber: string) => `capitolo ${chapterNumber} senza nome`,
+    // An unnamed chapter's name already says its number.
     chapterHeading: (chapterNumber: string, name: string) =>
-      `${chapterNumber} · ${name === '' ? 'capitolo senza nome' : name}`,
+      name === `capitolo ${chapterNumber} senza nome`
+        ? name
+        : `${chapterNumber} · ${name}`,
     panelDescription: (chapterNumber: string) =>
       `Capitolo ${chapterNumber} della home`,
     stripLabel: 'Quota di scroll di ogni capitolo',
@@ -68,6 +72,7 @@ export const CMS_HOME_MESSAGES = {
       `${name}: posizione ${position} di ${total}`,
   },
   scene: {
+    unnamedChapter: (chapterNumber: string) => `Cap. ${chapterNumber}`,
     title: 'Scena 3D',
     description: 'Il blocco della home',
     loading: 'Caricamento della bozza…',
