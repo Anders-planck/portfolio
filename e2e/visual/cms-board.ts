@@ -122,6 +122,29 @@ export async function writeBoardTexts(
 const STICKY_MENU_CSS =
   '.root > .nav { position: sticky; top: 0; align-self: flex-start; height: 100vh }'
 
+const readBoxes = () =>
+  JSON.stringify(
+    [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter(
+        (element) =>
+          element.checkVisibility() &&
+          (element.matches('input, select, textarea, button, dialog, aside') ||
+            [...element.childNodes].some(
+              (node) => node.nodeType === 3 && node.textContent?.trim() !== '',
+            )),
+      )
+      .map((element) => {
+        const box = element.getBoundingClientRect()
+        return [
+          element.tagName,
+          element.textContent?.trim().slice(0, 14),
+          ...[box.x, box.y, box.width, box.height].map(
+            (value) => Math.round(value * 100) / 100,
+          ),
+        ]
+      }),
+  )
+
 export async function expectToOverlayCmsBoard({
   page,
   browser,
@@ -149,6 +172,9 @@ export async function expectToOverlayCmsBoard({
   await cutSelectArrows(page)
   await page.evaluate(() => document.fonts.ready)
   const liveShot = await page.screenshot({ fullPage: true })
+  if (label.startsWith('TProfilo')) {
+    console.log(`BOXES ${label} ${String(state?.i)} live ${await page.evaluate(readBoxes)}`)
+  }
   const { baseURL } = test.info().project.use
   const context = await browser.newContext({
     ...(isPhoneBoard(board) ? { ...PHONE, ...PHONE.contextOptions } : {}),
@@ -166,6 +192,9 @@ export async function expectToOverlayCmsBoard({
       await mockup.addStyleTag({ content: STICKY_MENU_CSS })
     }
     await prepare?.(mockup)
+    if (label.startsWith('TProfilo')) {
+      console.log(`BOXES ${label} ${String(state?.i)} board ${await mockup.evaluate(readBoxes)}`)
+    }
     return mockup.screenshot({ fullPage: true })
   }
   const mockupShot = await shootMockup()
