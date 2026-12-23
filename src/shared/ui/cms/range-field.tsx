@@ -29,7 +29,7 @@ export function RangeField({
 }) {
   return (
     <VStack gap={1.5}>
-      <HStack justify="between" align="start">
+      <HStack justify="between" align="center">
         <Text size="sm" weight="semibold" aria-hidden>
           {label}
         </Text>

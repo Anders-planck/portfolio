@@ -72,7 +72,9 @@ export function DraftHeader({
       description={
         // One line of text with the save state in it, as the boards write it.
         <>
-          {description} ·{' '}
+          {/* One run of text, as the boards write it: split, it is shaped
+              a third of a pixel narrower. */}
+          {`${description} · `}
           <HStack className="inline-flex align-[-3px] *:gap-1.25 **:text-(length:--font-size-sm) **:leading-[1.4] **:text-secondary [&_svg]:size-3.75">
             <SaveStatus saveState={saveState} onRetry={onRetry} />
           </HStack>
