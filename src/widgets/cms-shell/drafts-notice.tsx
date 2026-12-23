@@ -19,7 +19,7 @@ export function DraftsNotice({ count }: { count: number }) {
           color="inherit"
           weight="semibold"
           hasUnderline
-          className="whitespace-nowrap"
+          className="-my-3.5 py-3.5 whitespace-nowrap"
         >
           {isPhone ? COPY.review : COPY.reviewAndPublish}
         </Link>

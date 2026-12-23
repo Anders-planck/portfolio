@@ -61,7 +61,11 @@ function LastReleaseCard({ overview }: { overview: Overview }) {
       <HStack justify="between" align="center" gap={2}>
         <CardTitle>{COPY.lastRelease.title}</CardTitle>
         {lastRelease.kind === 'release' && (
-          <Token color="green" label={COPY.lastRelease.online} />
+          <Token
+            color="green"
+            label={COPY.lastRelease.online}
+            className="shrink-0"
+          />
         )}
       </HStack>
       {lastRelease.kind === 'none' ? (
@@ -115,7 +119,7 @@ function SourcesCard({ sources }: { sources: Overview['sources'] }) {
           weight="semibold"
           size="sm"
           hasUnderline
-          className="whitespace-nowrap"
+          className="-my-3.5 py-3.5 whitespace-nowrap"
         >
           {COPY.sources.open}
         </Link>

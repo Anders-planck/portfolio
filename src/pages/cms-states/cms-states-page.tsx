@@ -121,7 +121,13 @@ function PreviewStates() {
         lead={COPY.previewLink.lead}
         rest={COPY.previewLink.rest}
         action={
-          <Link href="#" color="inherit" weight="semibold" hasUnderline>
+          <Link
+            href="#"
+            color="inherit"
+            weight="semibold"
+            hasUnderline
+            className="-my-3.5 py-3.5"
+          >
             {COPY.previewLink.open}
           </Link>
         }

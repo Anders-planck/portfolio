@@ -81,7 +81,8 @@ function PanelColumn(props: CmsPanelProps) {
       aria-label={props.title}
       className={
         isNarrow
-          ? 'border-border-strong bg-surface w-full rounded-t-xl border-t'
+          ? // Under the content, and over the menu, which stays in the window.
+            'border-border-strong bg-surface relative z-10 w-full rounded-t-xl border-t shadow-md'
           : 'border-border-strong bg-surface sticky top-0 h-dvh w-115 shrink-0 self-start border-l'
       }
     >
