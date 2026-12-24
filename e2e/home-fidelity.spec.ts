@@ -36,12 +36,6 @@ const LINUX_TEXT_MASKS: MaskedArea[] =
     : []
 
 const HEADER_MASK: MaskedArea = { left: 590, top: 24, width: 260, height: 40 }
-const HEADER_END_MASK: MaskedArea = {
-  left: 1120,
-  top: 16,
-  width: 160,
-  height: 56,
-}
 const NAVIGATION_MARGIN = 6
 
 /** `hasDial`: the chapters where the mockup draws its own dial there. */
@@ -64,6 +58,31 @@ async function readMask(target: Locator, margin = 0): Promise<MaskedArea> {
     top: box.y - margin,
     width: box.width + margin * 2,
     height: box.height + margin * 2,
+  }
+}
+
+/**
+ * The language pill and the CV button, where they are now: the button comes
+ * with a published CV and its label, so the pill moves with the data the
+ * other specs leave (a fixed box let 4px of the pill through in the full
+ * suite). Read just before the shot, like the navigation's.
+ */
+async function readHeaderEndMask(page: Page): Promise<MaskedArea> {
+  const header = page.getByRole('banner')
+  const cv = header.getByRole('link', { name: 'CV · PDF' })
+  const boxes = await Promise.all([
+    readMask(header.getByRole('button', { name: /^Lingua: / })),
+    ...((await cv.count()) === 0 ? [] : [readMask(cv)]),
+  ])
+  const left = Math.min(...boxes.map((box) => box.left))
+  const top = Math.min(...boxes.map((box) => box.top))
+  const right = Math.max(...boxes.map((box) => box.left + box.width))
+  const bottom = Math.max(...boxes.map((box) => box.top + box.height))
+  return {
+    left: left - NAVIGATION_MARGIN,
+    top: top - NAVIGATION_MARGIN,
+    width: right - left + NAVIGATION_MARGIN * 2,
+    height: bottom - top + NAVIGATION_MARGIN * 2,
   }
 }
 
@@ -96,6 +115,7 @@ for (const chapter of CHAPTERS) {
     await expect(page.locator('section[data-active="true"]')).toBeVisible()
     const copy = await readLiveCopy(page)
     const navigationMasks = await readNavigationMasks(page, chapter.hasDial)
+    const headerEndMask = await readHeaderEndMask(page)
     const liveShot = await page.screenshot()
 
     const { baseURL } = test.info().project.use
@@ -112,7 +132,7 @@ for (const chapter of CHAPTERS) {
     const mockupShot = await shootMockup()
     const masks = [
       HEADER_MASK,
-      HEADER_END_MASK,
+      headerEndMask,
       ...LINUX_TEXT_MASKS,
       ...navigationMasks,
     ]
