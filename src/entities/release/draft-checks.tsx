@@ -6,6 +6,7 @@ import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 
 /** One publish-rule finding on a draft, as the editors receive it. */
 export type DraftFinding = FunctionReturnType<
@@ -57,7 +58,7 @@ export function DraftChecks({
                 toFieldLabel(finding.field),
                 finding.locale === null
                   ? CHECKS_COPY.sharedField
-                  : CMS_MESSAGES.locale.names[finding.locale],
+                  : CMS_PUBLISHING_MESSAGES.localeNames[finding.locale],
               )}
             </Text>
           }

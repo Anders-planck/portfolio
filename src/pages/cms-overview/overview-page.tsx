@@ -166,7 +166,7 @@ function LiveProblems({
                   `${violation.title} · ${toFieldLabel(violation.field).toLowerCase()}`,
                   violation.locale === null
                     ? CMS_MESSAGES.checks.sharedField
-                    : CMS_MESSAGES.locale.names[violation.locale],
+                    : CMS_PUBLISHING_MESSAGES.localeNames[violation.locale],
                 )}
                 end={
                   <Button

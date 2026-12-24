@@ -35,7 +35,7 @@ test('blocking and warning findings are worded, with field and language', () => 
   expect(screen.getByText('Un’altra nota usa già questo slug.')).toBeDefined()
   expect(screen.getByText('Slug · tutte le lingue')).toBeDefined()
   expect(screen.getByText('Regola non rispettata: some-new-rule')).toBeDefined()
-  expect(screen.getByText('Slug · DE')).toBeDefined()
+  expect(screen.getByText('Slug · tedesco')).toBeDefined()
 })
 
 test('a reserved term is reported by field and language only', () => {
@@ -52,7 +52,7 @@ test('a reserved term is reported by field and language only', () => {
   expect(
     screen.getByText('Qui c’è un termine riservato: riscrivi il testo senza.'),
   ).toBeDefined()
-  expect(screen.getByText('Slug · IT')).toBeDefined()
+  expect(screen.getByText('Slug · italiano')).toBeDefined()
 })
 
 test('a draft that breaks no rule says it can be published', () => {

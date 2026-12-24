@@ -45,7 +45,7 @@ test('a finding names the Profile field the way the editor labels it', () => {
   ])
 
   expect(screen.getByText('Nessun avviso, 3 blocchi')).toBeDefined()
-  expect(screen.getByText('Sottotitolo · IT')).toBeDefined()
+  expect(screen.getByText('Sottotitolo · italiano')).toBeDefined()
   expect(screen.getByText('Link social · tutte le lingue')).toBeDefined()
   expect(screen.getByText('Frontend · tutte le lingue')).toBeDefined()
 })

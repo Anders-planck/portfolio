@@ -80,7 +80,9 @@ test('a finding names the field in the owner’s words and the locale', async ()
   ])
 
   expect(
-    await screen.findByText('Blocca la pubblicazione · AI nello sviluppo · EN'),
+    await screen.findByText(
+      'Blocca la pubblicazione · AI nello sviluppo · inglese',
+    ),
   ).toBeDefined()
   expect(screen.getByText('Un blocco')).toBeDefined()
   expect(screen.getByText('1 blocco')).toBeDefined()

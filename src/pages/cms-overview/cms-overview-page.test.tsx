@@ -199,7 +199,7 @@ test('a problem online names the document and the field, and what happens next',
     />,
   )
 
-  expect(screen.getByText('Expo Mutual TLS · sommario · DE')).toBeDefined()
+  expect(screen.getByText('Expo Mutual TLS · sommario · tedesco')).toBeDefined()
   expect(screen.getByText(/Correggili in bozza/)).toBeDefined()
   expect(screen.getByText('Avviso')).toBeDefined()
   expect(

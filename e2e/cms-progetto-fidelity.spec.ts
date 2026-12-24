@@ -245,9 +245,9 @@ async function writeProgetto(mockup: Page, state: number) {
     ])
   }
   if (state === 8) {
-    // A finding says its rule, field and language.
+    // The stub's finding is on the title: the field is data.
     await writeBoardTexts(mockup, [
-      ['Avviso · tutti i campi · tedesco', 'Avviso · Titolo · DE'],
+      ['Avviso · tutti i campi · tedesco', 'Avviso · Titolo · tedesco'],
     ])
   }
   if (state === 8) {

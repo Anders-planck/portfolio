@@ -15,6 +15,7 @@ import { toFindingText } from '../../entities/release/to-finding-text'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
@@ -107,7 +108,7 @@ function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
                 toProjectFieldLabel(finding.field),
                 finding.locale === null
                   ? CHECKS_COPY.sharedField
-                  : CMS_MESSAGES.locale.names[finding.locale],
+                  : CMS_PUBLISHING_MESSAGES.localeNames[finding.locale],
               ].join(' · ')}
             </Text>
           }
