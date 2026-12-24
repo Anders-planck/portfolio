@@ -188,6 +188,13 @@ export async function expectToOverlayCmsBoard({
 /**
  * Where a piece starts depends on what is above it on each page, and a half
  * pixel changes how its text is drawn: both are pinned to the same corner.
+ * Pinned, the piece hides the rest of its page, which is compared whole in
+ * the board's own shots: Progetto and TProgettoD in cms-progetto-fidelity
+ * (Progetto -1…8, TProgettoD 0–8), Pagine, TPagine and TPagineD in
+ * cms-pagine-fidelity, ProgettiElimina in cms-projects-fidelity («Progetti
+ * matches ProgettiElimina», state 10); in cms-qualita, a phone sheet's page
+ * behind in the list shots (TFonti, TRegole, TTraduzioni) and its frame in
+ * `readFrame`.
  */
 const pinToCorner = (piece: Locator) =>
   piece.evaluate((element: HTMLElement) => {

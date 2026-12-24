@@ -337,7 +337,7 @@
     },
     "Accessi.dc.html": {
       "x": 12160,
-      "y": 4590,
+      "y": 4710,
       "w": 1440,
       "h": 900,
       "title": "Accessi",
@@ -347,7 +347,7 @@
     },
     "AccessiTermina.dc.html": {
       "x": 13680,
-      "y": 4590,
+      "y": 4710,
       "w": 1440,
       "h": 900,
       "title": "Accessi · termina tutte",
@@ -357,7 +357,7 @@
     },
     "Accesso.dc.html": {
       "x": 0,
-      "y": 5927,
+      "y": 6047,
       "w": 1440,
       "h": 900,
       "title": "Accesso",
@@ -366,7 +366,7 @@
     },
     "AccessoErrore.dc.html": {
       "x": 1520,
-      "y": 5927,
+      "y": 6047,
       "w": 1440,
       "h": 900,
       "title": "Accesso · scaduto",
@@ -375,7 +375,7 @@
     },
     "AccessoNegato.dc.html": {
       "x": 3040,
-      "y": 5927,
+      "y": 6047,
       "w": 1440,
       "h": 900,
       "title": "Accesso · account sbagliato",
@@ -384,7 +384,7 @@
     },
     "Stati.dc.html": {
       "x": 4560,
-      "y": 5927,
+      "y": 6047,
       "w": 1440,
       "h": 1514,
       "title": "Stati comuni",
@@ -962,7 +962,7 @@
     },
     "ErroreCms.dc.html": {
       "x": 6080,
-      "y": 5927,
+      "y": 6047,
       "w": 1440,
       "h": 900,
       "title": "Errore del CMS",
@@ -1289,7 +1289,7 @@
     },
     "CestinoErrori.dc.html": {
       "x": 21280,
-      "y": 4590,
+      "y": 4710,
       "w": 1440,
       "h": 900,
       "title": "Cestino · errori e ripristino di un media",
@@ -1336,7 +1336,7 @@
     },
     "AttivitaMedia.dc.html": {
       "x": 24320,
-      "y": 4590,
+      "y": 4710,
       "w": 1440,
       "h": 900,
       "title": "Attività · media",
