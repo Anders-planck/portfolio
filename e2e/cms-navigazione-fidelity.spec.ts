@@ -139,6 +139,9 @@ async function openRow(page: Page, title: string) {
   // The picture waits for the panel itself: nothing else says it is there yet.
   const panel = page.getByRole('complementary').or(page.getByRole('dialog'))
   await expect(panel.getByRole('heading').first()).toBeVisible()
+  // The assistant's boxes size the panel: until they answer it is shorter,
+  // and a body it cannot yet scroll keeps no scroll position.
+  await expect(panel.getByText('Sto controllando l’assistente…')).toHaveCount(0)
   let box = ''
   await expect
     .poll(async () => {
