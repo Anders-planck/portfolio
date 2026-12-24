@@ -337,11 +337,6 @@ for (const board of ['Fonti', 'TFontiD']) {
 
 for (const board of ['FontiConteggio', 'TFontiConteggio']) {
   test(`a manual count matches ${board}`, async ({ ownerPage, browser }) => {
-    // FontiConteggio 0.010%, TFontiConteggio 0.049%, all of it the date's
-    // calendar, at the same place on both: the board draws Lucide's older
-    // Calendar (`M8 2v4`, `rect y=4`, `M3 10h18`), the app's lucide-react
-    // 1.79.0 draws `M8 2v3`, `rect y=3`, `M3 9h18`. The board's to fix.
-    test.fixme(true, 'the board draws an older Lucide calendar')
     await openSources(ownerPage, board)
     await ownerPage.getByRole('button', { name: /LECO.*Conteggio del/ }).click()
     const panel = toPanel(ownerPage, board, '750+')
