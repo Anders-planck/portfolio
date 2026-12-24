@@ -15,6 +15,7 @@ import {
   toRule,
 } from './cms-qualita-data'
 import { test } from './cms-test'
+import { relayoutSelects } from './relayout-selects'
 import { waitForEntrances } from './stillness.fixture'
 import {
   expectPartToOverlay,
@@ -175,20 +176,6 @@ async function readFrame(list: Locator, root: Locator) {
 const squareCorners = (list: Locator) =>
   list.evaluate((element: HTMLElement) => {
     element.style.setProperty('border-radius', '0', 'important')
-  })
-
-/**
- * A native select first laid out before Figtree arrives is painted 1px high:
- * laid out again, it paints as the screen's. As in `relayoutSelects` of ticket
- * 34.
- */
-const relayoutSelects = (mockup: Page) =>
-  mockup.evaluate(() => {
-    for (const select of document.querySelectorAll('select')) {
-      select.style.display = 'none'
-      select.getBoundingClientRect()
-      select.style.display = ''
-    }
   })
 
 /**

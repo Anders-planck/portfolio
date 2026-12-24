@@ -6,10 +6,10 @@ import { expect } from '@playwright/test'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../src/shared/i18n/cms-site-messages'
 import { writeAiBoxes, writeProposal } from './ai-board'
 import { test } from './cms-test'
+import { relayoutSelects } from './relayout-selects'
 import {
   BOARD_SAVED_AT,
   expectSheetScreenToOverlay,
-  relayoutSelects,
   stubSiteBoard,
   writeRowMarkFont,
   writeTouchFields,

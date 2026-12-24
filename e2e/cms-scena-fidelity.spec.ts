@@ -5,6 +5,7 @@ import { expect } from '@playwright/test'
 // eslint-disable-next-line boundaries/dependencies -- The sliders' limits are the server's own.
 import { SCENE_LIMITS } from '../convex/model/content/scene'
 import { test } from './cms-test'
+import { relayoutSelects } from './relayout-selects'
 import {
   BOARD_PAGE_DRAFT,
   BOARD_SCENE_DRAFT,
@@ -16,7 +17,6 @@ import {
   readDrawnSliders,
   readLiveSliders,
   readSelectBoxes,
-  relayoutSelects,
   stubSiteBoard,
   toSliderMasks,
   toSliderShare,

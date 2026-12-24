@@ -423,21 +423,6 @@ export function expectThumbAtShare(
 }
 
 /**
- * A native select laid out before Figtree arrived keeps the fallback font's
- * baseline: 1px above where the same select paints once laid out again. Its
- * own CSS and values are untouched.
- */
-export async function relayoutSelects(mockup: Page) {
-  await mockup.locator('select').evaluateAll((selects: HTMLSelectElement[]) => {
-    for (const select of selects) {
-      select.style.display = 'none'
-      select.getBoundingClientRect()
-      select.style.display = ''
-    }
-  })
-}
-
-/**
  * The live sliders, measured from what they paint. Chromium paints a native
  * range on whole pixels and the theme's slider sits where its share of the
  * width falls, at a fraction: the pictures leave their strips out, and each
