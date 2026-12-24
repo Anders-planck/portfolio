@@ -16,6 +16,7 @@ import { AstryxLocaleProvider } from '../../shared/i18n/astryx-locale-provider'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { RouterLink } from '../../shared/router/router-link'
 import { CmsAccessScreen } from '../../widgets/cms-access/cms-access-screen'
+import { CmsErrorBoundary } from '../../widgets/cms-shell/cms-error-boundary'
 import { CmsShell } from '../../widgets/cms-shell/cms-shell'
 
 const MENU_COUNTS_QUERY_OPTIONS = convexQueryOptions(
@@ -79,7 +80,9 @@ function OwnerCms({ ownerName }: { ownerName: string }) {
   const counts = useQuery(MENU_COUNTS_QUERY_OPTIONS)
   return (
     <CmsShell counts={counts.data} ownerName={ownerName}>
-      <Outlet />
+      <CmsErrorBoundary>
+        <Outlet />
+      </CmsErrorBoundary>
     </CmsShell>
   )
 }

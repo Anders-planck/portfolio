@@ -25,6 +25,8 @@ vi.mock('../../widgets/cms-shell/cms-shell', () => ({
 }))
 vi.mock('@tanstack/react-router', () => ({
   Outlet: () => <p>Schermata del CMS</p>,
+  CatchBoundary: ({ children }: { children: ReactNode }) => children,
+  useRouterState: () => '/cms',
 }))
 vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: undefined }),

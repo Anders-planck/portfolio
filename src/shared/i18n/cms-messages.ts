@@ -71,6 +71,13 @@ export const CMS_MESSAGES = {
     loading: 'Caricamento del CMS…',
     errorTitle: 'Il CMS non risponde',
     errorDescription: 'Ricarica la pagina tra qualche istante.',
+    /** A screen that broke while it rendered (ErroreCms). */
+    brokenTitle: 'Questa schermata non si è aperta',
+    brokenBody:
+      'Qualcosa si è rotto mentre la caricavo. Quello che avevi già salvato è al sicuro: ricarica la pagina o torna alla Panoramica.',
+    reload: 'Ricarica',
+    toOverview: 'Vai alla Panoramica',
+    errorCode: (code: string) => `Codice dell’errore: ${code}`,
   },
   profile: {
     title: 'Profilo',
