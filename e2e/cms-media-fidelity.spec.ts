@@ -209,34 +209,6 @@ const SCREENS = [
 const TOO_LONG_ALT =
   'Schermata di Bussola: a sinistra la chat con l’assistente, che risponde a una domanda sul regolamento della scuola e cita i documenti da cui la prende; a destra l’elenco dei documenti caricati, ognuno con il suo stato di lettura; in alto c’è la ricerca, il nome della scuola e il pulsante per aprirla.'
 
-/**
- * The lines the long alt takes in the app, whose field grows with its text
- * (`field-sizing: content`); the board sizes the same field with `rows`, one
- * too many on the phone (7 for 6 lines). The count is read from the text.
- */
-function readAltLines(page: Page) {
-  return page
-    .getByRole('textbox', { name: 'Alt · Italiano' })
-    .evaluate((field) => {
-      const style = getComputedStyle(field)
-      const text =
-        field.clientHeight -
-        Number.parseFloat(style.paddingTop) -
-        Number.parseFloat(style.paddingBottom)
-      return Math.round(text / Number.parseFloat(style.lineHeight))
-    })
-}
-
-async function writeAltRows(mockup: Page, rows: number) {
-  await mockup.evaluate((count) => {
-    const field = document.querySelector('textarea[aria-invalid="true"]')
-    if (field === null) {
-      throw new Error('the board has no alt over the limit')
-    }
-    field.setAttribute('rows', String(count))
-  }, rows)
-}
-
 async function openState(page: Page, board: string, state: number) {
   const isDelete = board.includes('Elimina')
   const answer = isDelete ? DELETE_ANSWERS[state] : undefined
@@ -294,13 +266,7 @@ for (const { board, states } of SCREENS) {
       await openState(ownerPage, board, state)
       const hasPanel = state !== -1 && !board.includes('Elimina')
 
-      const altLines = board.includes('MediaLimite')
-        ? await readAltLines(ownerPage)
-        : undefined
       const prepare = async (mockup: Page) => {
-        if (altLines !== undefined) {
-          await writeAltRows(mockup, altLines)
-        }
         if (!board.startsWith('TMediaD')) {
           await writeRows(mockup)
         }

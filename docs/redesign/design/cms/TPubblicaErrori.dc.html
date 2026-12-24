@@ -66,9 +66,9 @@ input[type=range]{accent-color:#1b1b1b;width:100%;margin:0;height:24px}input[typ
 </style>
 <style>
 .ph input.in,.ph select.in,.ph .in.dt{min-height:44px}
-.ph .sheet{overflow:visible}
+.ph .sheet{overflow:hidden}
 .ph .sheet .dr{max-height:100%}
-.ph .sheet .db{min-height:0;overflow-y:auto}
+.ph .sheet .db{min-height:0;overflow-y:auto}.ph .sheet .db>*{flex-shrink:0}
 .ph .sheet .df{position:static}
 .ph .sheet:has(> .dlg){background:transparent}
 </style>

@@ -206,12 +206,6 @@ for (const [board, label, state, row] of [
   ['TTemaScala', 'TTemaScala', 9, 'Scala del testo'],
 ] as const) {
   test(label, async ({ ownerPage, browser }) => {
-    // 0.016% (52 px): the redrawn board's `.ph .sheet { overflow: visible }`
-    // stops clipping the sheet, which the app's dialog clips, and the close
-    // cross and the chosen swatch's ring are antialiased differently. Same
-    // geometry; with the board's sheet clipped the picture matches. The board's
-    // to fix (tavole-iniezioni), not the app.
-    test.fixme(label === 'TTemaD', 'the TTemaD board unclips its sheet')
     await openBoard(ownerPage, board)
     if (row !== undefined) {
       await openRow(ownerPage, row)

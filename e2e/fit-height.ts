@@ -57,7 +57,8 @@ export async function toBoardWindow(
   }: {
     browser: Browser
     board: string
-    state: number
+    /** The open panel `i`; none keeps the board's own first state. */
+    state?: number
     prepare: (mockup: Page) => Promise<void>
   },
 ): Promise<number> {
@@ -73,10 +74,13 @@ export async function toBoardWindow(
     ...(baseURL !== undefined && { baseURL }),
   })
   const mockup = await context.newPage()
-  await openMockupFrame(mockup, `cms/${board}`, 0, {
+  await openMockupFrame(
+    mockup,
+    `cms/${board}`,
+    0,
     // The board component calls its open panel `i`.
-    state: Object.fromEntries([['i', state]]),
-  })
+    state === undefined ? {} : { state: Object.fromEntries([['i', state]]) },
+  )
   await prepare(mockup)
   const height = await toFitHeight(mockup)
   await context.close()

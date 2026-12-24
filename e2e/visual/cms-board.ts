@@ -232,6 +232,7 @@ export async function expectPartToOverlay({
   style,
   hovered,
   hoveredDrawn,
+  prepare,
   isPinned = true,
 }: {
   page: Page
@@ -249,6 +250,8 @@ export async function expectPartToOverlay({
   drawn: (mockup: Page) => Locator
   /** Hides what is behind the piece (a dialog's rounded corners show it). */
   style?: { live: string; drawn: string }
+  /** What the spec writes into the board (its data), before the shot. */
+  prepare?: (mockup: Page) => Promise<void>
 }): Promise<void> {
   await waitForEntrances(page)
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
@@ -271,6 +274,7 @@ export async function expectPartToOverlay({
       ...(state && { state }),
     })
     await cutSelectArrows(mockup)
+    await prepare?.(mockup)
     const piece = drawn(mockup)
     if (isPinned) {
       await pinToCorner(piece)

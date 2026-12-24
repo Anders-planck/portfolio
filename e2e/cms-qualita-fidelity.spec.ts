@@ -262,6 +262,7 @@ async function expectPanelToOverlay(options: {
     label: board,
     state,
     live: panel,
+    prepare,
     drawn: (mockup) => {
       relayouts.push(relayoutSelects(mockup))
       return mockup.locator('aside.dr:visible')
@@ -315,18 +316,6 @@ for (const board of ['Fonti', 'TFontiD']) {
       .getByRole('button', { name: /SDK e-receipts.*ereceipts-js-sdk/ })
       .click()
     const panel = toPanel(ownerPage, board, '9.987')
-    // The sheet is shot on its own, with no text to write into the board:
-    // the board's two longer lines are written into the screen instead.
-    if (isPhone(board)) {
-      await panel
-        .getByRole('heading', { name: '9.987' })
-        .evaluate((title) => (title.textContent = '9.987 download'))
-      await panel
-        .getByText('SDK e-receipts', { exact: true })
-        .evaluate(
-          (line) => (line.textContent = 'SDK e-receipts · nell’ultimo anno'),
-        )
-    }
 
     await expectPanelToOverlay({
       page: ownerPage,
@@ -348,20 +337,15 @@ for (const board of ['Fonti', 'TFontiD']) {
 
 for (const board of ['FontiConteggio', 'TFontiConteggio']) {
   test(`a manual count matches ${board}`, async ({ ownerPage, browser }) => {
-    // FontiConteggio 0.011%, TFontiConteggio 0.056%, all of it the date's
-    // calendar: the board draws the CMS icon set's glyph (stroke 1.8,
-    // #474747), the field is Astryx's DateInput, whose icon is the theme's.
-    // Everything else matches. The board's to fix, not the app.
-    test.fixme(true, 'the board draws another calendar glyph')
+    // FontiConteggio 0.010%, TFontiConteggio 0.049%, all of it the date's
+    // calendar, at the same place on both: the board draws Lucide's older
+    // Calendar (`M8 2v4`, `rect y=4`, `M3 10h18`), the app's lucide-react
+    // 1.79.0 draws `M8 2v3`, `rect y=3`, `M3 9h18`. The board's to fix.
+    test.fixme(true, 'the board draws an older Lucide calendar')
     await openSources(ownerPage, board)
     await ownerPage.getByRole('button', { name: /LECO.*Conteggio del/ }).click()
     const panel = toPanel(ownerPage, board, '750+')
     await panel.getByRole('spinbutton', { name: /Valore contato/ }).fill('750')
-    if (isPhone(board)) {
-      await panel
-        .getByRole('heading', { name: '750+' })
-        .evaluate((title) => (title.textContent = '750+ file di test'))
-    }
 
     await expectPanelToOverlay({
       page: ownerPage,

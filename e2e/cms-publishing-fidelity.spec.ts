@@ -747,6 +747,7 @@ const SCREENS: Screen[] = [
     path: '/cms/pubblica',
     heading: 'Pubblica',
     boards: ['Pubblica', 'TPubblicaD'],
+    isFitToBoard: true,
     act: (page) => openRow(page, 'Expo Mutual TLS'),
     prepare: all(writePubblica, writeWarning),
   },
@@ -761,6 +762,7 @@ const SCREENS: Screen[] = [
     path: '/cms/pubblica',
     heading: 'Pubblica',
     boards: ['PubblicaMedia', 'TPubblicaMediaD'],
+    isFitToBoard: true,
     act: (page) => openRow(page, 'pannello-comanda.png'),
     prepare: all(writePubblica, writeReplacedMedia),
     data: REPLACED_MEDIA_DATA,
@@ -776,6 +778,7 @@ const SCREENS: Screen[] = [
     path: '/cms/pubblica',
     heading: 'Pubblica',
     boards: ['PubblicaErrori', 'TPubblicaErroriD'],
+    isFitToBoard: true,
     state: 5,
     act: (page) => openRow(page, 'Nota vecchia'),
     prepare: writeErrors,
@@ -785,6 +788,7 @@ const SCREENS: Screen[] = [
     path: '/cms/pubblica',
     heading: 'Pubblica',
     boards: ['PubblicaErrori', 'TPubblicaErroriD'],
+    isFitToBoard: true,
     state: 6,
     act: (page) => openRow(page, 'Anders Planck'),
     prepare: writeErrors,
@@ -795,6 +799,7 @@ const SCREENS: Screen[] = [
     path: '/cms/pubblica',
     heading: 'Pubblica',
     boards: ['PubblicaBloccato', 'TPubblicaBloccato'],
+    isFitToBoard: true,
     act: (page) => openRow(page, 'Progetto senza titolo'),
     prepare: all(writePubblica, writeBlock),
   },
@@ -870,21 +875,6 @@ const SCREENS: Screen[] = [
   },
 ]
 
-/**
- * The redrawn Cronologia boards' panel body scrolls (`.db { min-height: 0;
- * overflow: auto }`) while its children may still shrink: the versions list,
- * `overflow: hidden`, shrinks to its border and the button squeezes. Measured
- * as drawn: Cronologia 0.160%, CronologiaRipristina 0.160%, TCronologiaD
- * 0.445%, TCronologiaRipristina 0.347%. With `.db > * { flex-shrink: 0 }` on
- * the boards all four pass under the margin. The boards' to fix, not the app.
- */
-const SHRUNK_LISTS = new Set([
-  'Cronologia',
-  'CronologiaRipristina',
-  'TCronologiaD',
-  'TCronologiaRipristina',
-])
-
 const toFitWindow = async (
   page: Page,
   browser: Browser,
@@ -894,7 +884,7 @@ const toFitWindow = async (
   const height = await toBoardWindow(page, {
     browser,
     board,
-    state: state ?? -1,
+    ...(state !== undefined && { state }),
     prepare: prepare ?? (() => Promise.resolve()),
   })
   return async (mockup: Page) => {
@@ -908,7 +898,6 @@ for (const screen of SCREENS) {
   for (const board of boards) {
     const label = state === undefined ? board : `${board}-${String(state)}`
     test(`${heading} matches ${label}`, async ({ ownerPage, browser }) => {
-      test.fixme(SHRUNK_LISTS.has(board), 'the board shrinks its versions list')
       await ownerPage.clock.setFixedTime(NOW)
       await stubConvexQueries(ownerPage, { ...BOARD_DATA, ...data })
       await openForBoard(ownerPage, board, path)
@@ -946,8 +935,8 @@ for (const screen of SCREENS) {
   }
 }
 
-// TCronologiaRipristina is fixme above for its board, so its one veil is
-// checked here: the sheet's backdrop gives way to the dialog's.
+// One veil on the phone, read from the page: the sheet's backdrop gives way
+// to the dialog's.
 test('on the phone a restore over the version sheet leaves one veil', async ({
   ownerPage,
 }) => {
