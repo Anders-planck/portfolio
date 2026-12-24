@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -25,6 +25,7 @@ afterEach(cleanup)
 function renderPanel(
   row: NoteRow | undefined,
   linkedProjectKeys = EDITABLE_NOTE.fields.linkedProjectKeys,
+  onRemove = vi.fn(),
 ) {
   if (!row) {
     throw new Error('fixture row missing')
@@ -40,7 +41,7 @@ function renderPanel(
   queryClient.setQueryData(noteDraftQueryOptions(row.key, 'it').queryKey, note)
   render(
     <QueryClientProvider client={queryClient}>
-      <NotePanel row={row} onClose={vi.fn()} />
+      <NotePanel row={row} onClose={vi.fn()} onRemove={onRemove} />
     </QueryClientProvider>,
   )
 }
@@ -52,6 +53,17 @@ test('a written note shows its address and leads to its editor', () => {
   expect(
     screen.getByRole('link', { name: COPY.openEditor }).getAttribute('href'),
   ).toBe('/cms/note/note-published')
+})
+
+test('Elimina asks to delete the note', () => {
+  const onRemove = vi.fn()
+  renderPanel(NOTE_ROWS[0], undefined, onRemove)
+
+  fireEvent.click(
+    screen.getByRole('button', { name: COPY.removeFor('Pubblicata da tempo') }),
+  )
+
+  expect(onRemove).toHaveBeenCalled()
 })
 
 test('a note with no text yet says it is still to write', () => {

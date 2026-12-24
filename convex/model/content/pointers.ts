@@ -104,15 +104,22 @@ export function findPublishedPointer(
     .unique()
 }
 
-/** The live versions of the whole site once `versions` are made live too. */
+/**
+ * The live versions of the whole site once `versions` are made live too and
+ * the `removed` documents are taken off.
+ */
 export async function readLiveVersionIdsAfter(
   ctx: QueryCtx,
   versions: Doc<'versions'>[],
+  removed: readonly DocumentRef[] = [],
 ): Promise<Id<'versions'>[]> {
   const pointers = await readAllPointers(ctx)
   return [
     ...pointers
-      .filter((pointer) => !hasVersionOf(versions, pointer))
+      .filter(
+        (pointer) =>
+          !hasVersionOf(versions, pointer) && !isAmong(removed, pointer),
+      )
       .map((pointer) => pointer.versionId),
     ...versions.map((version) => version._id),
   ]
@@ -162,6 +169,20 @@ export async function replaceLiveSite(
   await movePublishedPointers(ctx, releaseId, versions)
 }
 
+/** Takes documents off the site: a deleted document that was still live. */
+export async function unpublishDocuments(
+  ctx: MutationCtx,
+  removed: readonly DocumentRef[],
+) {
+  for (const ref of removed) {
+    const pointer = await findPublishedPointer(ctx, ref)
+    if (pointer !== null) {
+      await retireAddressesOf(ctx, pointer, null)
+      await ctx.db.delete(pointer._id)
+    }
+  }
+}
+
 async function retireAddressesOf(
   ctx: MutationCtx,
   { versionId }: Doc<'publishedPointers'>,
@@ -171,6 +192,10 @@ async function retireAddressesOf(
   if (before !== null) {
     await recordRetiredAddresses(ctx, before, after)
   }
+}
+
+function isAmong(refs: readonly DocumentRef[], ref: DocumentRef) {
+  return refs.some((other) => toDocumentPath(other) === toDocumentPath(ref))
 }
 
 function hasVersionOf(versions: Doc<'versions'>[], ref: DocumentRef) {

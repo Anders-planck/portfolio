@@ -65,6 +65,9 @@ export function toDocumentSummary(
     document.changes.flatMap((change) => change.locale ?? []),
   )
   const [only] = locales
+  if (document.isRemoval) {
+    return toKindName(document.collection)
+  }
   return [
     toKindName(document.collection),
     // The status of a blocked document no longer says it is new.
@@ -86,6 +89,9 @@ export function toDocumentSummary(
 export function toDocumentStatus(document: PendingDocument, blocked: boolean) {
   if (blocked) {
     return { tone: 'err', color: 'red', label: COPY.blocked } as const
+  }
+  if (document.isRemoval) {
+    return { tone: 'info', color: 'blue', label: COPY.isRemoval } as const
   }
   return document.isNew
     ? ({ tone: 'ok', color: 'green', label: COPY.isNew } as const)

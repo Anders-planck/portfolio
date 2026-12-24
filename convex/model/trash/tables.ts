@@ -6,8 +6,8 @@ import { storedSnapshotValidator } from '../content/storedsnapshot'
 
 /**
  * The trash: a deleted draft kept whole, so the owner can bring it back
- * (story 44). Only a document that was never published can be deleted
- * (`projects.deleteProject`), so a trashed document has no versions.
+ * (story 44). A note may be deleted while live: its versions stay, and the
+ * next publish that carries the removal takes it off the site.
  */
 export const TRASH_TABLES = {
   trash: defineTable({

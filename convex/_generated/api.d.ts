@@ -86,6 +86,7 @@ import type * as model_content_prose from "../model/content/prose.js";
 import type * as model_content_redirectrule from "../model/content/redirectrule.js";
 import type * as model_content_referencerule from "../model/content/referencerule.js";
 import type * as model_content_releases from "../model/content/releases.js";
+import type * as model_content_removal from "../model/content/removal.js";
 import type * as model_content_requests from "../model/content/requests.js";
 import type * as model_content_reservedrule from "../model/content/reservedrule.js";
 import type * as model_content_retiredaddresses from "../model/content/retiredaddresses.js";
@@ -105,6 +106,7 @@ import type * as model_content_snapshotslugs from "../model/content/snapshotslug
 import type * as model_content_storedsnapshot from "../model/content/storedsnapshot.js";
 import type * as model_content_textfields from "../model/content/textfields.js";
 import type * as model_content_translationrule from "../model/content/translationrule.js";
+import type * as model_content_unschedule from "../model/content/unschedule.js";
 import type * as model_content_updatepages from "../model/content/updatepages.js";
 import type * as model_content_versions from "../model/content/versions.js";
 import type * as model_env from "../model/env.js";
@@ -152,6 +154,7 @@ import type * as model_metrics_tables from "../model/metrics/tables.js";
 import type * as model_metrics_targets from "../model/metrics/targets.js";
 import type * as model_notes_anchors from "../model/notes/anchors.js";
 import type * as model_notes_cms from "../model/notes/cms.js";
+import type * as model_notes_delete from "../model/notes/delete.js";
 import type * as model_notes_directive from "../model/notes/directive.js";
 import type * as model_notes_drafts from "../model/notes/drafts.js";
 import type * as model_notes_fields from "../model/notes/fields.js";
@@ -336,6 +339,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/redirectrule": typeof model_content_redirectrule;
   "model/content/referencerule": typeof model_content_referencerule;
   "model/content/releases": typeof model_content_releases;
+  "model/content/removal": typeof model_content_removal;
   "model/content/requests": typeof model_content_requests;
   "model/content/reservedrule": typeof model_content_reservedrule;
   "model/content/retiredaddresses": typeof model_content_retiredaddresses;
@@ -355,6 +359,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/storedsnapshot": typeof model_content_storedsnapshot;
   "model/content/textfields": typeof model_content_textfields;
   "model/content/translationrule": typeof model_content_translationrule;
+  "model/content/unschedule": typeof model_content_unschedule;
   "model/content/updatepages": typeof model_content_updatepages;
   "model/content/versions": typeof model_content_versions;
   "model/env": typeof model_env;
@@ -402,6 +407,7 @@ declare const fullApi: ApiFromModules<{
   "model/metrics/targets": typeof model_metrics_targets;
   "model/notes/anchors": typeof model_notes_anchors;
   "model/notes/cms": typeof model_notes_cms;
+  "model/notes/delete": typeof model_notes_delete;
   "model/notes/directive": typeof model_notes_directive;
   "model/notes/drafts": typeof model_notes_drafts;
   "model/notes/fields": typeof model_notes_fields;

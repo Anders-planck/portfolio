@@ -16,6 +16,7 @@ const NOTE: PendingDocument = {
   title: 'Una nota',
   revision: 3,
   isNew: true,
+  isRemoval: false,
   changes: [{ field: 'title', locale: 'it', before: null, after: 'Una nota' }],
 }
 const PROFILE: PendingDocument = {
@@ -24,6 +25,7 @@ const PROFILE: PendingDocument = {
   title: 'Anders',
   revision: 5,
   isNew: false,
+  isRemoval: false,
   changes: [],
 }
 const BLOCK: PendingFinding = {
@@ -38,6 +40,7 @@ const BLOCK: PendingFinding = {
 
 function renderList(
   overrides: {
+    documents?: PendingDocument[]
     findings?: PendingFinding[]
     selectedIds?: string[]
   } = {},
@@ -47,7 +50,7 @@ function renderList(
   const onOpen = vi.fn()
   render(
     <PendingDocuments
-      documents={[NOTE, PROFILE]}
+      documents={overrides.documents ?? [NOTE, PROFILE]}
       findings={overrides.findings ?? []}
       selectedIds={new Set(overrides.selectedIds ?? ['note/uno'])}
       openId={null}
@@ -90,6 +93,15 @@ test('each document is listed with its kind, new or changed', () => {
   expect(
     screen.getByRole('checkbox', { name: 'Includi Una nota' }),
   ).toBeDefined()
+})
+
+test('a deleted note still live is listed as leaving the site', () => {
+  renderList({
+    documents: [{ ...NOTE, isNew: false, isRemoval: true, changes: [] }],
+  })
+
+  expect(screen.getByText('Esce dal sito')).toBeDefined()
+  expect(screen.getByText('Nota')).toBeDefined()
 })
 
 test('choosing a document tells the page which one and whether it is chosen', () => {

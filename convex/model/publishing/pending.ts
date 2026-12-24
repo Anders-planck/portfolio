@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 import type { QueryCtx } from '../../_generated/server'
 import { findDraftHead, readAllDraftSnapshots } from '../content/drafts'
 import { readLiveSnapshots } from '../content/pointers'
+import { isRemovable } from '../content/removal'
 import { readRuleContext } from '../content/rulecontext'
 import {
   documentFindingValidator,
@@ -31,6 +32,8 @@ export const pendingDocumentValidator = v.object({
   revision: v.number(),
   /** Never published: every written field is a change. */
   isNew: v.boolean(),
+  /** Deleted while live: publishing it takes it off the site. */
+  isRemoval: v.boolean(),
   changes: v.array(fieldChangeValidator),
 })
 export type PendingDocument = Infer<typeof pendingDocumentValidator>
@@ -66,6 +69,31 @@ async function readPendingDrafts(
   })
 }
 
+/**
+ * Deleted documents still live. They have no draft, so their revision is
+ * -1, which no draft has: one restored meanwhile makes the publish stale.
+ */
+async function readPendingRemovals(
+  ctx: QueryCtx,
+  drafts: readonly Snapshot[],
+): Promise<PendingDocument[]> {
+  const draftPaths = new Set(drafts.map(toDocumentPath))
+  return (await readLiveSnapshots(ctx))
+    .filter(
+      (live) =>
+        isRemovable(live.collection) && !draftPaths.has(toDocumentPath(live)),
+    )
+    .map((live) => ({
+      collection: live.collection,
+      key: live.key,
+      title: toDocumentTitle(live),
+      revision: -1,
+      isNew: false,
+      isRemoval: true,
+      changes: [],
+    }))
+}
+
 async function runRulesOn(ctx: QueryCtx, pending: readonly PendingDraft[]) {
   const snapshots = pending.map(({ draft }) => draft)
   return runPublishRules(
@@ -78,14 +106,18 @@ async function runRulesOn(ctx: QueryCtx, pending: readonly PendingDraft[]) {
 export async function readPendingChanges(
   ctx: QueryCtx,
 ): Promise<PendingChanges> {
-  const pending = await readPendingDrafts(ctx, await readAllDraftSnapshots(ctx))
+  const drafts = await readAllDraftSnapshots(ctx)
+  const pending = await readPendingDrafts(ctx, drafts)
   const listed = await Promise.all(
     pending.map(({ draft, isNew, changes }) =>
       toPendingDocument(ctx, draft, { isNew, changes }),
     ),
   )
   return {
-    documents: listed.filter((document) => document !== null),
+    documents: [
+      ...listed.filter((document) => document !== null),
+      ...(await readPendingRemovals(ctx, drafts)),
+    ],
     findings: await runRulesOn(ctx, pending),
   }
 }
@@ -131,7 +163,8 @@ export async function readMenuCounts(ctx: QueryCtx) {
   return {
     projectCount: countOf('project'),
     noteCount: countOf('note'),
-    pendingCount: pending.length,
+    pendingCount:
+      pending.length + (await readPendingRemovals(ctx, drafts)).length,
   }
 }
 
@@ -152,6 +185,7 @@ async function toPendingDocument(
     title: toDocumentTitle(draft),
     revision: head.revision,
     isNew,
+    isRemoval: false,
     changes,
   }
 }

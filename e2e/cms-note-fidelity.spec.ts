@@ -364,6 +364,39 @@ for (const { board, states } of LIST_SCREENS) {
   }
 }
 
+const REMOVE_SCREENS = [
+  { board: 'NoteElimina', note: 0 },
+  { board: 'TNoteElimina', note: 1 },
+]
+
+for (const { board, note } of REMOVE_SCREENS) {
+  test(`the ${board} board`, async ({ ownerPage: page, browser }) => {
+    await openList(page, board, note)
+    await page
+      .getByRole('button', { name: `Elimina ${TITLES[note] ?? ''}` })
+      .click()
+    await page.getByRole('button', { name: 'Elimina la nota' }).waitFor()
+    await page.mouse.move(0, 0)
+    await expectToOverlayCmsBoard({
+      page,
+      browser,
+      board,
+      label: board,
+      state: Object.fromEntries([
+        ['i', 5],
+        ['j', note],
+      ]),
+      // The phone board veils its confirmation twice (sheet and dialog);
+      // the screen keeps the one veil of the shared parts.
+      prepare: async (mockup) => {
+        await mockup.addStyleTag({
+          content: '.sheet:has(> .dlg) { background: none }',
+        })
+      },
+    })
+  })
+}
+
 const EDITOR_SCREENS = [
   { board: 'Nota', state: -1 },
   { board: 'Nota', state: 0 },

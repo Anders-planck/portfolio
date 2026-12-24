@@ -25,6 +25,7 @@ import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsEmpty, CmsLoading } from '../../shared/ui/cms/cms-states'
+import { useRemoval } from '../../shared/ui/cms/use-removal'
 import { toSlabNumber } from '../../widgets/project-editor/slab-fields'
 import { ProjectPanel } from './project-panel'
 import { toRowTitle } from './project-row-facts'
@@ -40,7 +41,6 @@ import {
 } from './publish-projects-button'
 import { RemoveProjectDialog } from './remove-project-dialog'
 import { useCreateProject } from './use-create-project'
-import { useProjectRemoval } from './use-project-removal'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
@@ -97,7 +97,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
   const [filter, setFilter] = useState<KindFilter>('all')
   const [openKey, setOpenKey] = useState<string | null>(null)
   const { removal, removeButton, rememberRow, ask, cancel, finish } =
-    useProjectRemoval(() => {
+    useRemoval(() => {
       setOpenKey(null)
     })
   const kinds = toKindsOfRows(rows, PROJECT_KINDS)

@@ -87,6 +87,8 @@ export const CMS_PUBLISHING_MESSAGES = {
       select: (title: string) => `Includi ${title}`,
       isNew: 'Nuovo',
       isChanged: 'Modificato',
+      /** A deleted document still live: no board yet, words of NoteElimina. */
+      isRemoval: 'Esce dal sito',
       blocked: 'Bloccato',
       /** Said in the second line of a new document the status calls blocked. */
       neverPublished: 'nuovo',

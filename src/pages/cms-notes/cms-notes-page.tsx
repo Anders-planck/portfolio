@@ -17,8 +17,10 @@ import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsEmpty, CmsLoading } from '../../shared/ui/cms/cms-states'
+import { useRemoval } from '../../shared/ui/cms/use-removal'
 import { NotePanel } from './note-panel'
-import { NotesList } from './notes-list'
+import { NotesList, toRowTitle } from './notes-list'
+import { RemoveNoteDialog } from './remove-note-dialog'
 import {
   filterRowsByStatus,
   isStatusFilter,
@@ -33,6 +35,10 @@ const NOTES_COPY = CMS_MESSAGES.notes
 function FilteredNotes({ rows }: { rows: NoteRow[] }) {
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [openKey, setOpenKey] = useState<string | null>(null)
+  const { removal, removeButton, rememberRow, ask, cancel, finish } =
+    useRemoval(() => {
+      setOpenKey(null)
+    })
   const shown = filterRowsByStatus(rows, filter)
   const open = rows.find((row) => row.key === openKey)
   return (
@@ -64,14 +70,34 @@ function FilteredNotes({ rows }: { rows: NoteRow[] }) {
       {shown.length === 0 ? (
         <CmsEmpty title={NOTES_COPY.emptyFilterTitle} />
       ) : (
-        <NotesList rows={shown} openKey={openKey} onOpen={setOpenKey} />
+        <NotesList
+          rows={shown}
+          openKey={removal === null ? openKey : null}
+          onOpen={(key) => {
+            rememberRow()
+            setOpenKey(key)
+          }}
+        />
       )}
-      {open && (
+      {open !== undefined && removal === 'asking' && (
+        <RemoveNoteDialog
+          noteKey={open.key}
+          title={toRowTitle(open)}
+          isLive={open.publication.kind === 'published'}
+          onClose={cancel}
+          onRemoved={finish}
+        />
+      )}
+      {/* Stays mounted under the confirmation, to remember its row. */}
+      {open !== undefined && (
         <NotePanel
           row={open}
+          isOpen={removal === null}
+          removeRef={removeButton}
           onClose={() => {
             setOpenKey(null)
           }}
+          onRemove={ask}
         />
       )}
     </>

@@ -8,6 +8,7 @@ import {
   noteRowValidator,
   readEditableNote,
 } from './model/notes/cms'
+import { deleteNoteDraft } from './model/notes/delete'
 import {
   createNoteDraft,
   noteDraftEditValidator,
@@ -89,5 +90,18 @@ export const saveDraft = mutation({
     const savedAt = Date.now()
     const { revision } = await saveNoteDraftEdit(ctx, edit, savedAt)
     return { savedAt, revision }
+  },
+})
+
+/** Moves a note to the Cestino; a live one goes offline with the next publish. */
+export const deleteNote = mutation({
+  args: { key: v.string() },
+  returns: v.union(
+    v.object({ kind: v.literal('deleted') }),
+    v.object({ kind: v.literal('not-found') }),
+  ),
+  handler: async (ctx, { key }) => {
+    await requireOwner(ctx)
+    return deleteNoteDraft(ctx, key, Date.now())
   },
 })

@@ -1,0 +1,30 @@
+import type { MutationCtx } from '../../_generated/server'
+import { readScheduledReleases } from '../notes/publication'
+import { type DocumentRef, toDocumentPath } from './snapshot'
+import { readVersions } from './versions'
+
+/**
+ * Takes a document out of every release waiting to go live; the other
+ * documents keep their schedule, and a release left with nothing is dropped
+ * (its job then finds nothing to publish).
+ */
+export async function unscheduleDocument(ctx: MutationCtx, ref: DocumentRef) {
+  const path = toDocumentPath(ref)
+  for (const release of await readScheduledReleases(ctx)) {
+    const versions = await readVersions(ctx, release.versionIds)
+    const kept = versions.filter((version) => toDocumentPath(version) !== path)
+    if (kept.length === versions.length) {
+      continue
+    }
+    if (kept.length === 0 && release.removedDocuments === undefined) {
+      await ctx.db.delete(release._id)
+    } else {
+      await ctx.db.patch(release._id, {
+        versionIds: kept.map(({ _id }) => _id),
+        expectedPointers: release.expectedPointers.filter(
+          (pointer) => toDocumentPath(pointer) !== path,
+        ),
+      })
+    }
+  }
+}

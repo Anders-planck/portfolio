@@ -15,6 +15,7 @@ test('the panel says what blocks a document, by field and language, and links it
         title: 'Una nota',
         revision: 3,
         isNew: true,
+        isRemoval: false,
         changes: [
           { field: 'title', locale: 'it', before: null, after: 'Una nota' },
         ],
@@ -43,4 +44,25 @@ test('the panel says what blocks a document, by field and language, and links it
   expect(
     screen.getByRole('link', { name: 'Apri l’editor' }).getAttribute('href'),
   ).toBe('/cms/note/uno')
+})
+
+test('a deleted note leaving the site has no editor to open', () => {
+  render(
+    <DocumentPanel
+      document={{
+        collection: 'note',
+        key: 'uno',
+        title: 'Una nota',
+        revision: -1,
+        isNew: false,
+        isRemoval: true,
+        changes: [],
+      }}
+      findings={[]}
+      onClose={() => undefined}
+    />,
+  )
+
+  expect(screen.getByText('Esce dal sito')).toBeDefined()
+  expect(screen.queryByRole('link', { name: 'Apri l’editor' })).toBeNull()
 })

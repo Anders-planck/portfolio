@@ -18,6 +18,7 @@ function renderPage(overrides: Partial<PublishPageProps> = {}) {
           title: 'Una nota',
           revision: 3,
           isNew: true,
+          isRemoval: false,
           changes: [],
         },
         {
@@ -26,6 +27,7 @@ function renderPage(overrides: Partial<PublishPageProps> = {}) {
           title: 'Anders',
           revision: 5,
           isNew: false,
+          isRemoval: false,
           changes: [],
         },
       ]}
@@ -115,6 +117,7 @@ const PROPS: PublishPageProps = {
       title: 'Una nota',
       revision: 3,
       isNew: true,
+      isRemoval: false,
       changes: [],
     },
   ],

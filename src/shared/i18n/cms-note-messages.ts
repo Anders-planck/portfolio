@@ -3,6 +3,15 @@ export const CMS_NOTE_MESSAGES = {
   status: { draft: 'Bozza', scheduled: 'Programmata', published: 'Pubblicata' },
   panel: {
     openEditor: 'Apri l’editor',
+    remove: 'Elimina',
+    removeFor: (title: string) => `Elimina ${title}`,
+    removeTitle: (title: string) => `Eliminare ${title}?`,
+    removeDescription:
+      'La nota va nel Cestino con tutte le sue lingue: da lì puoi ripristinarla.',
+    removeLive: 'È pubblicata: esce dal sito con la prossima pubblicazione.',
+    removeCancel: 'Annulla',
+    removeConfirm: 'Elimina la nota',
+    removeFailed: 'Non riesco a eliminare la nota: riprova.',
     address: 'Indirizzo',
     noAddress: 'nessuno',
     length: 'Lunghezza',

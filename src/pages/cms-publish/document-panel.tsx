@@ -71,13 +71,16 @@ export function DocumentPanel({
       )}
       badge={<Token color={color} label={label} size="sm" />}
       footer={
-        <Button
-          size="lg"
-          variant="primary"
-          label={COPY.changes.openEditor}
-          href={toEditorPath(document)}
-          className="flex-1"
-        />
+        // A deleted document has no editor: it waits in the Cestino.
+        !document.isRemoval && (
+          <Button
+            size="lg"
+            variant="primary"
+            label={COPY.changes.openEditor}
+            href={toEditorPath(document)}
+            className="flex-1"
+          />
+        )
       }
       onClose={onClose}
     >

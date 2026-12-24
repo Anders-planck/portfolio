@@ -4,7 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 import { formatNoteCount } from '../../entities/note/format-note-count'
 import {
@@ -139,30 +139,46 @@ function toSubtitle({ topic, publication }: NoteRow) {
 /** One note opened from the list, and the way to its editor. */
 export function NotePanel({
   row,
+  isOpen = true,
+  removeRef,
   onClose,
+  onRemove,
 }: {
   row: NoteRow
+  /** False while the delete confirmation takes its place. */
+  isOpen?: boolean
+  removeRef?: RefObject<HTMLButtonElement | null>
   onClose: () => void
+  onRemove: () => void
 }) {
   const draft = useQuery(noteDraftQueryOptions(row.key, 'it'))
   const status = toNoteStatus(row.publication)
   const Body = row.readingMinutes === null ? EmptyNote : WrittenNote
   return (
     <CmsPanel
-      isOpen
+      isOpen={isOpen}
       itemKey={row.key}
       title={toRowTitle(row)}
       description={toSubtitle(row)}
       badge={<Token color={status.color} label={status.label} />}
       onClose={onClose}
       footer={
-        <Button
-          size="lg"
-          variant="primary"
-          className="flex-1"
-          label={COPY.openEditor}
-          href={`${CMS_PATHNAME}/note/${row.key}`}
-        />
+        <>
+          <Button
+            ref={removeRef ?? null}
+            size="lg"
+            label={COPY.remove}
+            aria-label={COPY.removeFor(toRowTitle(row))}
+            onClick={onRemove}
+          />
+          <Button
+            size="lg"
+            variant="primary"
+            className="flex-1"
+            label={COPY.openEditor}
+            href={`${CMS_PATHNAME}/note/${row.key}`}
+          />
+        </>
       }
     >
       {draft.isError && (

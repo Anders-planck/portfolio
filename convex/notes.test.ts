@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { api } from './_generated/api'
+import type { Id } from './_generated/dataModel'
 import type { Locale } from './model/content/locales'
 import { MAX_NOTES } from './model/notes/tables'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
@@ -444,4 +445,91 @@ test('a listed note carries its key, which a renamed slug does not change', asyn
   expect(await backend.query(api.notes.listPublished, {})).toMatchObject([
     { key: 'note-first', slug: 'rinominata' },
   ])
+})
+
+async function restoreFromTrash(
+  backend: Backend,
+  entry: { trashId: Id<'trash'> } | undefined,
+) {
+  if (entry === undefined) {
+    throw new Error('Nothing in the trash')
+  }
+  await backend.mutation(api.trash.restore, { trashId: entry.trashId })
+}
+
+describe('deleting a note', () => {
+  test('a draft goes to the trash whole, and comes back as a draft', async () => {
+    const backend = await createOwnerBackend()
+    await writeNote(backend, { key: 'note-bozza', slug: 'bozza' })
+
+    expect(
+      await backend.mutation(api.notes.deleteNote, { key: 'note-bozza' }),
+    ).toEqual({ kind: 'deleted' })
+
+    expect(await backend.query(api.notes.listNotes, {})).toEqual([])
+    const [entry] = await backend.query(api.trash.listTrash, {})
+    expect(entry).toMatchObject({ collection: 'note', title: 'Nota bozza' })
+    await restoreFromTrash(backend, entry)
+    expect(await backend.query(api.notes.listNotes, {})).toMatchObject([
+      { key: 'note-bozza', publication: { kind: 'draft' } },
+    ])
+  })
+
+  test('a published note stays online until the next publish takes it off in every locale', async () => {
+    const backend = await createOwnerBackend()
+    await writeAndPublishNote(backend, { key: 'note-via', slug: 'via' })
+    const { revision } = await saveNote(backend, {
+      key: 'note-via',
+      slug: 'via',
+      locale: 'en',
+      title: 'Gone note',
+    })
+    await publishNote(backend, 'note-via', revision)
+
+    await backend.mutation(api.notes.deleteNote, { key: 'note-via' })
+
+    expect(await listPublishedSlugs(backend)).toEqual(['via'])
+    const { documents } = await backend.query(
+      api.publishing.getPendingChanges,
+      {},
+    )
+    expect(documents).toMatchObject([
+      { collection: 'note', key: 'note-via', isRemoval: true },
+    ])
+    const outcome = await publishNote(
+      backend,
+      'note-via',
+      documents[0]?.revision ?? 0,
+    )
+
+    expect(outcome.status).toBe('published')
+    expect(await listPublishedSlugs(backend)).toEqual([])
+    expect(
+      await backend.query(api.notes.getPublished, { slug: 'via' }),
+    ).toBeNull()
+    expect(
+      (await backend.query(api.publishing.getPendingChanges, {})).documents,
+    ).toEqual([])
+  })
+
+  test('a scheduled note is unscheduled: it never goes live', async () => {
+    vi.useFakeTimers()
+    const backend = await createOwnerBackend()
+    const { revision } = await writeNote(backend, {
+      key: 'note-poi',
+      slug: 'poi',
+    })
+    await publishNote(backend, 'note-poi', revision, Date.now() + ONE_DAY_MS)
+
+    await backend.mutation(api.notes.deleteNote, { key: 'note-poi' })
+    vi.advanceTimersByTime(ONE_DAY_MS)
+    await backend.finishInProgressScheduledFunctions()
+
+    expect(await listPublishedSlugs(backend)).toEqual([])
+    const [entry] = await backend.query(api.trash.listTrash, {})
+    await restoreFromTrash(backend, entry)
+    expect(await backend.query(api.notes.listNotes, {})).toMatchObject([
+      { key: 'note-poi', publication: { kind: 'draft' } },
+    ])
+  })
 })

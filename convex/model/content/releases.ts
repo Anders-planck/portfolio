@@ -1,18 +1,20 @@
-import { ConvexError, type Infer, v } from 'convex/values'
+import { type Infer, v } from 'convex/values'
 
 import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { recordActivity } from '../activity/log'
 import { recordNoteFirstPublications } from '../notes/firstpublication'
-import { readDraftRevision, readDraftSnapshot } from './drafts'
+import { readDraftRevision } from './drafts'
 import { checkPublishLimits } from './limits'
 import {
   expectedPointerValidator,
   findPublishedPointer,
   movePublishedPointers,
   readLiveVersionIdsAfter,
+  unpublishDocuments,
 } from './pointers'
+import { readSelection } from './removal'
 import { findRepeatedRequest, requestKindValidator } from './requests'
 import { readRuleContext } from './rulecontext'
 import {
@@ -26,7 +28,6 @@ import {
   type DocumentRef,
   documentRefValidator,
   type ReviewedDraft,
-  type Snapshot,
 } from './snapshot'
 import { toSnapshotFromStored } from './storedsnapshot'
 import { readVersions, writeVersions } from './versions'
@@ -44,6 +45,8 @@ const RELEASE_BASE_FIELDS = {
   requestKind: requestKindValidator,
   /** Rule findings at publish: warnings, or the blocks that failed it. */
   findings: v.array(documentFindingValidator),
+  /** Deleted documents this release takes off the site. */
+  removedDocuments: v.optional(v.array(documentRefValidator)),
 }
 
 /** Why a scheduled release did not go live when it came due. */
@@ -140,7 +143,7 @@ export async function publishSelection(
   if (staleDocuments.length > 0) {
     return { status: 'stale', documents: staleDocuments }
   }
-  const snapshots = await readSelectedDrafts(ctx, selection)
+  const { snapshots, removed } = await readSelection(ctx, selection)
   const findings = runPublishRules(
     snapshots,
     PUBLISH_RULES,
@@ -152,6 +155,7 @@ export async function publishSelection(
   const versionIds = await writeVersions(ctx, snapshots, now)
   const releaseFields = {
     versionIds,
+    ...(removed.length === 0 ? {} : { removedDocuments: removed }),
     note,
     requestId,
     requestKind: 'publish' as const,
@@ -181,13 +185,18 @@ export async function publishSelection(
     ...releaseFields,
     status: 'published',
     publishedAt: now,
-    liveVersionIds: await readLiveVersionIdsAfter(ctx, versions),
+    liveVersionIds: await readLiveVersionIdsAfter(ctx, versions, removed),
   })
   await movePublishedPointers(ctx, releaseId, versions)
+  await unpublishDocuments(ctx, removed)
   await recordNoteFirstPublications(ctx, versions, now)
   await recordActivity(
     ctx,
-    { kind: 'published', releaseId, documentCount: versions.length },
+    {
+      kind: 'published',
+      releaseId,
+      documentCount: versions.length + removed.length,
+    },
     now,
   )
   return { status: 'published', releaseId, findings }
@@ -208,6 +217,7 @@ export async function publishScheduledRelease(
     return
   }
   const { versionIds, note, requestId, requestKind, scheduledAt } = release
+  const removed = release.removedDocuments ?? []
   const versions = await readVersions(ctx, versionIds)
   const snapshots = versions.map(({ snapshot }) =>
     toSnapshotFromStored(snapshot),
@@ -217,7 +227,14 @@ export async function publishScheduledRelease(
     PUBLISH_RULES,
     await readRuleContext(ctx, snapshots),
   )
-  const releaseFields = { versionIds, note, requestId, requestKind, findings }
+  const releaseFields = {
+    versionIds,
+    ...(removed.length === 0 ? {} : { removedDocuments: removed }),
+    note,
+    requestId,
+    requestKind,
+    findings,
+  }
   const conflicts = await findMovedPointers(ctx, release.expectedPointers)
   const failure = toReleaseFailure({ conflicts, findings })
   if (failure !== null) {
@@ -240,9 +257,10 @@ export async function publishScheduledRelease(
     status: 'published',
     scheduledAt,
     publishedAt: now,
-    liveVersionIds: await readLiveVersionIdsAfter(ctx, versions),
+    liveVersionIds: await readLiveVersionIdsAfter(ctx, versions, removed),
   })
   await movePublishedPointers(ctx, releaseId, versions)
+  await unpublishDocuments(ctx, removed)
   await recordNoteFirstPublications(ctx, versions, now)
   await recordActivity(ctx, { kind: 'schedule-applied', releaseId }, now)
 }
@@ -279,7 +297,7 @@ async function findStaleDrafts(
   return selection
     .filter((draft, index) => {
       const revision = revisions[index]
-      // A missing draft is not stale: readSelectedDrafts reports it.
+      // A missing draft is not stale: readSelection handles it.
       return revision !== null && revision !== draft.revision
     })
     .map(({ collection, key }) => ({ collection, key }))
@@ -305,24 +323,4 @@ async function findMovedPointers(
         pointer.releaseId !== expectedPointers[index]?.releaseId,
     )
     .map(({ collection, key }) => ({ collection, key }))
-}
-
-// The CMS only offers documents that have a draft, so a missing one is a
-// programming error, not a result the owner has to handle.
-async function readSelectedDrafts(
-  ctx: QueryCtx,
-  selection: DocumentRef[],
-): Promise<Snapshot[]> {
-  return Promise.all(
-    selection.map(async (ref) => {
-      const snapshot = await readDraftSnapshot(ctx, ref)
-      if (snapshot === null) {
-        throw new ConvexError({
-          code: 'NO_DRAFT',
-          message: `No draft for ${ref.collection}/${ref.key}`,
-        })
-      }
-      return snapshot
-    }),
-  )
 }
