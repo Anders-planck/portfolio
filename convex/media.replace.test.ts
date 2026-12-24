@@ -229,6 +229,42 @@ describe('a file chosen, then changed before it goes out', () => {
       reason: 'conflict',
     })
   })
+
+  test('the same file published by hand fails its scheduled release, documents included', async () => {
+    const { owner, mediaId } = await publishThenReplace()
+    const { revision } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: {
+        locale: 'it',
+        content: { summary: 'Sintesi programmata.' },
+      },
+    })
+    const scheduled = await publish(owner, {
+      revision,
+      media: [{ mediaId, objectKey: NEW_KEY }],
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    if (scheduled.status !== 'scheduled') {
+      throw new Error(`Expected a schedule, got ${scheduled.status}`)
+    }
+    await publish(owner, { media: [{ mediaId, objectKey: NEW_KEY }] })
+
+    await comeDue(owner)
+
+    expect(
+      await owner.run((ctx) => ctx.db.get(scheduled.releaseId)),
+    ).toMatchObject({
+      status: 'failed',
+      failure: { kind: 'conflict', mediaIds: [mediaId] },
+    })
+    const live = await owner.query(api.notes.getPublished, {
+      slug: 'con-figura',
+    })
+    // The note keeps what was live: the schedule took nothing out.
+    expect(JSON.stringify(live?.translations[0]?.summary)).toContain(
+      'Una nota con una figura.',
+    )
+  })
 })
 
 describe('a media gone from Media before its release comes due', () => {
