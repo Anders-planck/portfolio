@@ -148,6 +148,12 @@ export async function expectToOverlayCmsBoard({
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
   await cutSelectArrows(page)
   await page.evaluate(() => document.fonts.ready)
+  // The board is drawn from the top. A click on a row near the fold can
+  // scroll the window a few pixels, and a full-page picture then draws the
+  // sticky menu and panel that much lower.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+  })
   const liveShot = await page.screenshot({ fullPage: true })
   const { baseURL } = test.info().project.use
   const context = await browser.newContext({

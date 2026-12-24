@@ -118,6 +118,33 @@ for (const path of PATHS) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)
     await expect(page.getByRole('contentinfo')).toBeAttached()
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+    // Only what changes a value moves. Astryx's SegmentedControl keeps a
+    // constant opacity animation (0 to 0) on its ::after once it hydrates:
+    // counting it made the result depend on when hydration ran.
+    const movingCount = await page.evaluate(
+      () =>
+        document.getAnimations().filter((animation) => {
+          const keyframes =
+            animation.effect instanceof KeyframeEffect
+              ? animation.effect.getKeyframes()
+              : []
+          const properties = new Set(
+            keyframes.flatMap((keyframe) => Object.keys(keyframe)),
+          )
+          return [...properties]
+            .filter(
+              (property) =>
+                !['offset', 'computedOffset', 'easing', 'composite'].includes(
+                  property,
+                ),
+            )
+            .some(
+              (property) =>
+                new Set(keyframes.map((keyframe) => String(keyframe[property])))
+                  .size > 1,
+            )
+        }).length,
+    )
+    expect(movingCount).toBe(0)
   })
 }

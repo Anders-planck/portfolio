@@ -21,6 +21,9 @@ test.beforeAll(publishSeedNote)
 async function expectNoAxeViolations(page: Page) {
   // A row or a title still fading in would read as low contrast.
   await waitForEntrances(page)
+  // Other tests publish notes meanwhile, and a row that arrives live fades in
+  // during the scan; with reduced motion it arrives still.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 }
 

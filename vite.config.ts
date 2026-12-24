@@ -5,7 +5,8 @@ import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  server: { port: 3000 },
+  // Agents' worktrees live under .claude/; watching them breaks `vite dev`.
+  server: { port: 3000, watch: { ignored: ['**/.claude/**'] } },
   resolve: { tsconfigPaths: true },
   plugins: [
     // Builds the server for Cloudflare Workers (wrangler.jsonc).
