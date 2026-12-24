@@ -125,6 +125,7 @@ import type * as model_media_figures from "../model/media/figures.js";
 import type * as model_media_files from "../model/media/files.js";
 import type * as model_media_library from "../model/media/library.js";
 import type * as model_media_references from "../model/media/references.js";
+import type * as model_media_remove from "../model/media/remove.js";
 import type * as model_media_rulemedia from "../model/media/rulemedia.js";
 import type * as model_media_storage from "../model/media/storage.js";
 import type * as model_media_tables from "../model/media/tables.js";
@@ -379,6 +380,7 @@ declare const fullApi: ApiFromModules<{
   "model/media/files": typeof model_media_files;
   "model/media/library": typeof model_media_library;
   "model/media/references": typeof model_media_references;
+  "model/media/remove": typeof model_media_remove;
   "model/media/rulemedia": typeof model_media_rulemedia;
   "model/media/storage": typeof model_media_storage;
   "model/media/tables": typeof model_media_tables;

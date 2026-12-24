@@ -152,7 +152,7 @@ const STATE_TONES = {
   failed: 'err',
 } as const satisfies Record<string, CmsNoticeTone>
 
-function UploadStatus({
+export function UploadStatus({
   uploadState,
   limits,
   hasSkippedFiles,

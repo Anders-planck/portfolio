@@ -224,6 +224,8 @@ export const CMS_PUBLISHING_MESSAGES = {
     deletedAt: (kind: string, when: string) => `${kind} · eliminato il ${when}`,
     restore: 'Ripristina',
     restoreFor: (title: string) => `Ripristina ${title}`,
+    /** A deleted media's kind; no board draws one in the Cestino yet. */
+    media: CMS_MESSAGES.navigation.media,
     outcomes: {
       restored: 'Ripristinato in bozza.',
       'not-found': 'Non è più nel cestino.',

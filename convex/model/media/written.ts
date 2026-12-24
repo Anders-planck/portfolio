@@ -25,7 +25,7 @@ export async function readWrittenMedia(
     [...new Set(writtenIds)].map(async (writtenId) => {
       const mediaId = ctx.db.normalizeId('media', writtenId)
       const media = mediaId === null ? null : await ctx.db.get(mediaId)
-      if (media === null) {
+      if (media === null || media.deletedAt !== undefined) {
         return null
       }
       const records = await readAltRecords(ctx, media._id)

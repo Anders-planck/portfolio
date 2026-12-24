@@ -274,3 +274,61 @@ test('a note with a figure shows the image from Media with its alt and caption',
     (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
   ).toEqual([])
 })
+
+test('a file is replaced in place, then deleted to the Cestino and restored', async ({
+  ownerPage,
+}) => {
+  const word = createUniqueWord()
+  const buffer = await createJpegWithExif(ownerPage)
+  await ownerPage.goto('/cms/media')
+  await uploadFile(ownerPage, {
+    name: `vecchia-${word}.jpg`,
+    mimeType: 'image/jpeg',
+    buffer,
+  })
+  let panel = await openMedia(ownerPage, `vecchia-${word}.jpg`)
+  const italian = panel.getByRole('textbox', { name: 'Alt · Italiano' })
+  await italian.fill('Un rettangolo verde acqua.')
+  await italian.blur()
+  await expect(panel.getByText('Salvato')).toBeVisible()
+  const code = await panel.getByText(/^::figure/).textContent()
+
+  const fileChooser = ownerPage.waitForEvent('filechooser')
+  await panel.getByRole('button', { name: 'Sostituisci il file' }).click()
+  await (
+    await fileChooser
+  ).setFiles({ name: `nuova-${word}.jpg`, mimeType: 'image/jpeg', buffer })
+  panel = ownerPage.getByRole('complementary', { name: `nuova-${word}.jpg` })
+  await expect(panel).toBeVisible()
+  await expect(panel.getByText(/^::figure/)).toHaveText(code ?? '')
+  await expect(
+    panel.getByRole('textbox', { name: 'Alt · Italiano' }),
+  ).toHaveValue('Un rettangolo verde acqua.')
+
+  await panel.getByRole('button', { name: 'Elimina', exact: true }).click()
+  const dialog = ownerPage.getByRole('dialog', {
+    name: `Eliminare nuova-${word}.jpg?`,
+  })
+  await dialog.getByRole('button', { name: 'Annulla' }).click()
+  await expect(
+    ownerPage.getByRole('button', { name: 'Elimina', exact: true }),
+  ).toBeFocused()
+  await ownerPage.getByRole('button', { name: 'Elimina', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Elimina il file' }).click()
+  await expect(findRow(ownerPage, `nuova-${word}.jpg`)).toHaveCount(0)
+
+  await ownerPage.goto('/cms/cestino')
+  const row = ownerPage
+    .getByRole('listitem')
+    .filter({ hasText: `nuova-${word}.jpg` })
+  await expect(row).toContainText('Media · eliminato il')
+  await row
+    .getByRole('button', { name: `Ripristina nuova-${word}.jpg` })
+    .click()
+  await expect(row).toHaveCount(0)
+  await ownerPage.goto('/cms/media')
+  panel = await openMedia(ownerPage, `nuova-${word}.jpg`)
+  await expect(
+    panel.getByRole('textbox', { name: 'Alt · Italiano' }),
+  ).toHaveValue('Un rettangolo verde acqua.')
+})

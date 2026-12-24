@@ -4,6 +4,7 @@ import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { recordActivity } from '../activity/log'
+import { applyMediaReplacements } from '../media/remove'
 import { recordNoteFirstPublications } from '../notes/firstpublication'
 import { readDraftRevision } from './drafts'
 import { checkPublishLimits } from './limits'
@@ -189,6 +190,7 @@ export async function publishSelection(
   })
   await movePublishedPointers(ctx, releaseId, versions)
   await unpublishDocuments(ctx, removed)
+  await applyMediaReplacements(ctx)
   await recordNoteFirstPublications(ctx, versions, now)
   await recordActivity(
     ctx,
@@ -261,6 +263,7 @@ export async function publishScheduledRelease(
   })
   await movePublishedPointers(ctx, releaseId, versions)
   await unpublishDocuments(ctx, removed)
+  await applyMediaReplacements(ctx)
   await recordNoteFirstPublications(ctx, versions, now)
   await recordActivity(ctx, { kind: 'schedule-applied', releaseId }, now)
 }

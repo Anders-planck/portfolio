@@ -95,6 +95,24 @@ export const CMS_MEDIA_MESSAGES = {
     copied: 'Codice copiato',
     copyFailed: 'Non riesco a copiare: seleziona il codice.',
     open: 'Apri il file',
+    unused: 'Non è usata da nessuna parte.',
+    fileTitle: 'File',
+    replace: 'Sostituisci il file',
+    remove: 'Elimina',
+    /** Under the file's buttons: what a replace keeps, and why «Elimina» waits. */
+    fileNote: (places: number) =>
+      `Sostituisci tiene alt, usi e codice. ${
+        places === 0
+          ? 'Non è usata da nessuna parte: puoi eliminarla.'
+          : `È usata in ${places === 1 ? '1 posto' : `${String(places)} posti`}: toglila da lì prima di eliminarla.`
+      }`,
+    removeTitle: (fileName: string) => `Eliminare ${fileName}?`,
+    removeDescription:
+      'Il file va nel Cestino con i suoi testi alternativi: da lì puoi ripristinarlo.',
+    removeCancel: 'Annulla',
+    removeConfirm: 'Elimina il file',
+    /** No board says it yet: the words of the other failed deletes. */
+    removeFailed: 'Non riesco a eliminare il file: riprova.',
   },
   usage: {
     collections: {

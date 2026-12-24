@@ -13,12 +13,14 @@ import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { AltFields, type AltFieldsProps } from './media-alt-fields'
+import { type MediaFileProps, MediaFileSection } from './media-file-section'
 import { toAltStatus, toMediaDetails, toUsageView } from './to-media-row-view'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 
 export interface MediaPanelProps extends AltFieldsProps {
   onClose: () => void
+  file: MediaFileProps
 }
 
 function toBadge(entry: MediaEntry) {
@@ -71,8 +73,14 @@ function Usages({ usages }: { usages: MediaEntry['usages'] }) {
   return (
     <Section title={COPY.usagesTitle}>
       {usages.length === 0 ? (
-        <Text type="body" color="secondary">
-          {CMS_MEDIA_MESSAGES.list.unused}
+        <Text
+          type="body"
+          size="sm"
+          color="secondary"
+          as="p"
+          className="leading-normal"
+        >
+          {COPY.unused}
         </Text>
       ) : (
         <CmsList label={COPY.usagesTitle}>
@@ -148,9 +156,10 @@ function PanelActions({ entry }: { entry: MediaEntry }) {
 
 /**
  * One media opened from the list: its picture, the alt text of an image in
- * each language, where it is used and the code that puts it in a note.
+ * each language, where it is used, the code that puts it in a note, and its
+ * file to replace or delete.
  */
-export function MediaPanel({ onClose, ...fields }: MediaPanelProps) {
+export function MediaPanel({ onClose, file, ...fields }: MediaPanelProps) {
   const { entry } = fields
   return (
     <CmsPanel
@@ -175,6 +184,7 @@ export function MediaPanel({ onClose, ...fields }: MediaPanelProps) {
           </Text>
         </Section>
       )}
+      <MediaFileSection key={entry.mediaId} entry={entry} file={file} />
     </CmsPanel>
   )
 }

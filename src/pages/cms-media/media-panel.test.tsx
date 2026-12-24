@@ -4,6 +4,7 @@ import { ConvexError } from 'convex/values'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
+  CV_ENTRY,
   MEDIA_LIMITS,
   SCREENSHOT_ENTRY,
 } from '../../entities/media/media.fixture'
@@ -24,11 +25,13 @@ function Panel({
   entry = SCREENSHOT_ENTRY,
   onSaveAlt,
   onClose = vi.fn(),
+  onRemove = vi.fn(),
   isOpen = true,
 }: {
   entry?: MediaEntry
   onSaveAlt: (edit: { locale: string; alt: string }) => Promise<AltSaveOutcome>
   onClose?: () => void
+  onRemove?: () => void
   isOpen?: boolean
 }) {
   const drafts = useAltDrafts(
@@ -41,6 +44,12 @@ function Panel({
       maxAltLength={MEDIA_LIMITS.maxAltLength}
       drafts={drafts}
       onClose={onClose}
+      file={{
+        limits: MEDIA_LIMITS,
+        onCreateUploadUrl: vi.fn(),
+        onCompleteUpload: vi.fn(),
+        onRemove,
+      }}
     />
   ) : null
 }
@@ -256,4 +265,45 @@ test('a refused text is still there when the panel is opened again', async () =>
   expect(english().value).toBe('Il logo')
   expect(screen.getByText(/termine riservato/)).toBeDefined()
   expect(onSaveAlt).toHaveBeenCalledOnce()
+})
+
+test('an unused media says so, and «Elimina» asks to delete it', () => {
+  const onRemove = vi.fn()
+  render(
+    <RefusalBoundary>
+      <Panel onSaveAlt={vi.fn()} onRemove={onRemove} />
+    </RefusalBoundary>,
+  )
+
+  expect(screen.getByText('Non è usata da nessuna parte.')).toBeDefined()
+  expect(
+    screen.getByText(
+      'Sostituisci tiene alt, usi e codice. Non è usata da nessuna parte: puoi eliminarla.',
+    ),
+  ).toBeDefined()
+  expect(
+    screen.getByRole('button', { name: 'Sostituisci il file' }),
+  ).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Elimina' }))
+
+  expect(onRemove).toHaveBeenCalled()
+})
+
+test('a media in use cannot be deleted, and says where to remove it first', () => {
+  render(
+    <RefusalBoundary>
+      <Panel entry={CV_ENTRY} onSaveAlt={vi.fn()} />
+    </RefusalBoundary>,
+  )
+
+  expect(
+    screen.getByText(
+      'Sostituisci tiene alt, usi e codice. È usata in 1 posto: toglila da lì prima di eliminarla.',
+    ),
+  ).toBeDefined()
+  expect(
+    screen
+      .getByRole<HTMLButtonElement>('button', { name: 'Elimina' })
+      .getAttribute('aria-disabled') ?? 'false',
+  ).not.toBe('false')
 })

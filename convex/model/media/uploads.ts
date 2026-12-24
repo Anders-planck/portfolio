@@ -100,9 +100,31 @@ export async function recordStoredUpload(
   if (placement !== 'placed') {
     return { kind: 'refused', reason: placement }
   }
+  const objectKey = toObjectKeyFromUpload(upload)
+  const { replacesMediaId } = upload
+  if (replacesMediaId !== undefined) {
+    const { fileName, mime, bytes, widthPx, heightPx } = upload
+    const staged: 'staged' | 'mismatch' = await ctx.runMutation(
+      internal.media.stageReplacement,
+      {
+        mediaId: replacesMediaId,
+        file: {
+          objectKey,
+          fileName: fileName.trim(),
+          mime,
+          bytes,
+          widthPx,
+          heightPx,
+        },
+      },
+    )
+    return staged === 'staged'
+      ? { kind: 'recorded', mediaId: replacesMediaId }
+      : { kind: 'refused', reason: 'mismatch' }
+  }
   const mediaId: Id<'media'> = await ctx.runMutation(
     internal.media.recordUploadedMedia,
-    { ...upload, objectKey: toObjectKeyFromUpload(upload) },
+    { ...upload, objectKey },
   )
   return { kind: 'recorded', mediaId }
 }

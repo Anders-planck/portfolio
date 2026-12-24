@@ -13,9 +13,11 @@ import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
+import { useRemoval } from '../../shared/ui/cms/use-removal'
 import type { RenderAssistant } from './media-alt-fields'
 import { MediaList } from './media-list'
 import { MediaPanel } from './media-panel'
+import { RemoveMediaDialog } from './remove-media-dialog'
 import { type SaveAlt, useAltDrafts } from './use-alt-drafts'
 
 export interface MediaPageProps {
@@ -44,6 +46,9 @@ export function MediaPage({
   const open = library.media.find((entry) => entry.mediaId === openId)
   const { acceptedMimes, maxBytes, maxAltLength } = library.limits
   const drafts = useAltDrafts(onSaveAlt, maxAltLength)
+  const removal = useRemoval(() => {
+    setOpenId(null)
+  })
   const upload = useMediaUploadParts({
     isDisabled: !library.isStorageConfigured,
     acceptedMimes,
@@ -71,13 +76,16 @@ export function MediaPage({
       ) : (
         <MediaList
           entries={library.media}
-          openId={openId}
-          onOpen={setOpenId}
+          openId={removal.removal === null ? openId : null}
+          onOpen={(mediaId) => {
+            removal.rememberRow()
+            setOpenId(mediaId)
+          }}
           hasUnsaved={drafts.hasUnsaved}
         />
       )}
       {upload.dropZone}
-      {open !== undefined && (
+      {open !== undefined && removal.removal === null && (
         <MediaPanel
           entry={open}
           maxAltLength={maxAltLength}
@@ -86,6 +94,21 @@ export function MediaPage({
           onClose={() => {
             setOpenId(null)
           }}
+          file={{
+            limits: library.limits,
+            onCreateUploadUrl,
+            onCompleteUpload,
+            onRemove: removal.ask,
+            removeRef: removal.removeButton,
+          }}
+        />
+      )}
+      {open !== undefined && removal.removal === 'asking' && (
+        <RemoveMediaDialog
+          mediaId={open.mediaId}
+          fileName={open.fileName}
+          onClose={removal.cancel}
+          onRemoved={removal.finish}
         />
       )}
     </>

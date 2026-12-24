@@ -7,36 +7,47 @@ import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
-import { type TrashNotice, TrashPage } from './trash-page'
+import {
+  type TrashNotice,
+  TrashPage,
+  type TrashRestoreOutcome,
+} from './trash-page'
 
 const TRASH_QUERY_OPTIONS = convexQueryOptions(api.trash.listTrash, {})
+const MEDIA_QUERY_OPTIONS = convexQueryOptions(api.media.listDeletedMedia, {})
 
 /** `/cms/cestino` on the owner's Convex functions. */
 export function CmsTrashPage() {
   const entries = useQuery(TRASH_QUERY_OPTIONS)
+  const media = useQuery(MEDIA_QUERY_OPTIONS)
   const restore = useMutation(api.trash.restore)
+  const restoreMedia = useMutation(api.media.restoreMedia)
   const [notice, setNotice] = useState<TrashNotice>({ kind: 'none' })
 
-  if (entries.isError) {
+  const answer = async (
+    outcome: Promise<{ kind: TrashRestoreOutcome['kind'] }>,
+  ) => {
+    try {
+      setNotice({ kind: 'answered', outcome: (await outcome).kind })
+    } catch {
+      setNotice({ kind: 'failed' })
+    }
+  }
+  if (entries.isError || media.isError) {
     return (
       <CmsNotice tone="err">{CMS_PUBLISHING_MESSAGES.loadFailed}</CmsNotice>
     )
   }
-  if (entries.isPending) {
+  if (entries.isPending || media.isPending) {
     return <CmsLoading />
   }
   return (
     <TrashPage
       entries={entries.data}
+      media={media.data}
       notice={notice}
-      onRestore={async (entry) => {
-        try {
-          const outcome = await restore({ trashId: entry.trashId })
-          setNotice({ kind: 'answered', outcome: outcome.kind })
-        } catch {
-          setNotice({ kind: 'failed' })
-        }
-      }}
+      onRestore={(entry) => answer(restore({ trashId: entry.trashId }))}
+      onRestoreMedia={(file) => answer(restoreMedia({ mediaId: file.mediaId }))}
     />
   )
 }

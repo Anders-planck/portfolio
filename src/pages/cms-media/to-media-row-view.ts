@@ -46,10 +46,12 @@ export function toUsageView(usage: MediaUsage) {
   }
 }
 
-/** The row's second line: the first place, and how many more there are. */
-export function toUsageSummary(usages: readonly MediaUsage[]) {
-  // A draft and its live version, or two languages, are one place.
-  const places = new Map(
+/**
+ * The places a media is used, each named: a draft and its live version, or
+ * two languages, are one place.
+ */
+export function toUsagePlaces(usages: readonly MediaUsage[]) {
+  return new Map(
     usages.map((usage) => {
       const { name, field } = toUsageView(usage)
       return [
@@ -58,6 +60,11 @@ export function toUsageSummary(usages: readonly MediaUsage[]) {
       ]
     }),
   )
+}
+
+/** The row's second line: the first place, and how many more there are. */
+export function toUsageSummary(usages: readonly MediaUsage[]) {
+  const places = toUsagePlaces(usages)
   const [first, ...others] = places.values()
   if (first === undefined) {
     return LIST_COPY.unused

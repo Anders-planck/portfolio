@@ -12,6 +12,7 @@ import {
   mediaMimeValidator,
   toMediaKindFromMime,
 } from './files'
+import { toShownFile } from './remove'
 import { toPublicObjectUrl } from './storage'
 import { altReviewStateValidator, MAX_MEDIA } from './tables'
 import { type MediaUsage, mediaUsageValidator, readMediaUsages } from './usage'
@@ -66,14 +67,17 @@ export async function readMediaLibrary(ctx: QueryCtx) {
     readMediaUsages(ctx),
   ])
   const media = await Promise.all(
-    rows.map(async (row) =>
-      toMediaEntryFromRow(row, {
-        publicOrigin: settings?.publicOrigin ?? null,
-        transformOrigin,
-        alts: await readAltRecords(ctx, row._id),
-        usages: usages.get(row._id) ?? [],
-      }),
-    ),
+    // A media in the Cestino is listed there, not here.
+    rows
+      .filter((row) => row.deletedAt === undefined)
+      .map(async (row) =>
+        toMediaEntryFromRow(row, {
+          publicOrigin: settings?.publicOrigin ?? null,
+          transformOrigin,
+          alts: await readAltRecords(ctx, row._id),
+          usages: usages.get(row._id) ?? [],
+        }),
+      ),
   )
   return {
     isStorageConfigured: settings !== null,
@@ -96,20 +100,22 @@ function toMediaEntryFromRow(
     usages: MediaUsage[]
   },
 ): MediaEntry {
-  const kind = toMediaKindFromMime(row.mime)
+  // The CMS shows a replacing file at once; the site, after the publish.
+  const file = toShownFile(row)
+  const kind = toMediaKindFromMime(file.mime)
   const url =
     related.publicOrigin === null
       ? null
-      : toPublicObjectUrl(related.publicOrigin, row.objectKey)
-  const preview = toPreview(url, row.widthPx, related.transformOrigin)
+      : toPublicObjectUrl(related.publicOrigin, file.objectKey)
+  const preview = toPreview(url, file.widthPx, related.transformOrigin)
   return {
     mediaId: row._id,
-    fileName: row.fileName,
-    mime: row.mime,
+    fileName: file.fileName,
+    mime: file.mime,
     kind,
-    bytes: row.bytes,
-    widthPx: row.widthPx,
-    heightPx: row.heightPx,
+    bytes: file.bytes,
+    widthPx: file.widthPx,
+    heightPx: file.heightPx,
     uploadedAt: row.uploadedAt,
     url,
     preview,

@@ -2,6 +2,7 @@ import { v } from 'convex/values'
 
 import {
   action,
+  internalAction,
   internalMutation,
   internalQuery,
   mutation,
@@ -13,6 +14,16 @@ import { altSaveOutcomeValidator, saveOwnerAlt } from './model/media/alts'
 import { publishedCvValidator, readPublishedCv } from './model/media/cv'
 import { mediaMimeValidator, uploadRequestValidator } from './model/media/files'
 import { mediaLibraryValidator, readMediaLibrary } from './model/media/library'
+import {
+  deleteUnusedMedia,
+  mediaDeleteOutcomeValidator,
+  readDeletedMedia,
+  restoreDeletedMedia,
+  stageReplacement as stageMediaReplacement,
+  toShownFile,
+} from './model/media/remove'
+import { deleteStoredObject } from './model/media/storage'
+import { replacingFileValidator } from './model/media/tables'
 import {
   createSignedUpload,
   findMediaByUploadRequest,
@@ -89,4 +100,69 @@ export const recordUploadedMedia = internalMutation({
   },
   returns: v.id('media'),
   handler: (ctx, upload) => insertUploadedMediaOnce(ctx, upload, Date.now()),
+})
+
+/** The media in the Cestino, latest deletion first. */
+export const listDeletedMedia = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      mediaId: v.id('media'),
+      fileName: v.string(),
+      deletedAt: v.number(),
+    }),
+  ),
+  handler: async (ctx) => {
+    await requireOwner(ctx)
+    return (await readDeletedMedia(ctx)).map((media) => ({
+      mediaId: media._id,
+      fileName: toShownFile(media).fileName,
+      deletedAt: media.deletedAt ?? 0,
+    }))
+  },
+})
+
+/** «Elimina»: an unused media goes to the Cestino with its alts. */
+export const deleteMedia = mutation({
+  args: { mediaId: v.id('media') },
+  returns: mediaDeleteOutcomeValidator,
+  handler: async (ctx, { mediaId }) => {
+    await requireOwner(ctx)
+    return deleteUnusedMedia(ctx, mediaId, Date.now())
+  },
+})
+
+/** Cestino «Ripristina» of a media: back in Media, alts and all. */
+export const restoreMedia = mutation({
+  args: { mediaId: v.id('media') },
+  returns: v.union(
+    v.object({ kind: v.literal('restored') }),
+    v.object({ kind: v.literal('not-found') }),
+  ),
+  handler: async (ctx, { mediaId }) => {
+    await requireOwner(ctx)
+    return restoreDeletedMedia(ctx, mediaId)
+  },
+})
+
+export const stageReplacement = internalMutation({
+  args: {
+    mediaId: v.id('media'),
+    file: replacingFileValidator,
+  },
+  returns: v.union(v.literal('staged'), v.literal('mismatch')),
+  handler: (ctx, replacement) => stageMediaReplacement(ctx, replacement),
+})
+
+/** Drops a file no media shows any more from storage. */
+export const deleteStoredFile = internalAction({
+  args: { objectKey: v.string() },
+  returns: v.null(),
+  handler: async (_ctx, { objectKey }) => {
+    const settings = readMediaStorageSettings()
+    if (settings !== null) {
+      await deleteStoredObject(settings, objectKey)
+    }
+    return null
+  },
 })

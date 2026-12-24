@@ -28,10 +28,17 @@ function toPicture(background: string, width: number, height: number) {
 const SPARKLE =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>'
 
-const IT =
-  'Il pannello di Comanda con la lista degli ordini e il dettaglio aperto a destra.'
-const EN =
-  'Comanda’s panel with the order list and the detail open on the right.'
+/** The alts the board writes, by image and locale. */
+const BOARD_ALTS: Readonly<Record<string, string | undefined>> = {
+  'pannello-comanda it':
+    'Il pannello di Comanda con la lista degli ordini e il dettaglio aperto a destra.',
+  'pannello-comanda en':
+    'Comanda’s panel with the order list and the detail open on the right.',
+  'og-review-agenti it':
+    'Copertina della nota sulle review del codice scritto dagli agenti.',
+  'og-review-agenti en':
+    'Cover of the note on reviewing code written by agents.',
+}
 
 /** Name, colour, kilobytes, pixels, the one that uses it, and its alts. */
 const IMAGES = [
@@ -56,12 +63,7 @@ const MEDIA = IMAGES.map(
     preview: { src: toPicture(color, width, height), srcSet: null },
     alts: alts.map((locale) => ({
       locale,
-      alt:
-        name === 'pannello-comanda' && locale === 'it'
-          ? IT
-          : name === 'pannello-comanda' && locale === 'en'
-            ? EN
-            : 'Testo',
+      alt: BOARD_ALTS[`${name} ${locale}`] ?? 'Testo',
       reviewState:
         name === 'pannello-comanda' && locale === 'en'
           ? 'to-review'
@@ -142,15 +144,17 @@ async function writeRows(mockup: Page) {
  * alts, the note's code).
  */
 async function writePanel(mockup: Page, state: number) {
-  // The board's two sample panels: the first image and the third.
-  const entry = MEDIA[state === 0 ? 0 : 2]
-  await writeBoardTexts(mockup, [
-    state === 0
-      ? ['capitolo AI · bozza', 'testo IT · bozza']
-      : ['Problema · pubblicato', 'testo IT · pubblicato'],
-  ])
+  // The board's three sample panels: the first image, the third, the fifth.
+  const entry = MEDIA[PANEL_ROWS[state] ?? 0]
+  if (state !== 2) {
+    await writeBoardTexts(mockup, [
+      state === 0
+        ? ['capitolo AI · bozza', 'testo IT · bozza']
+        : ['Problema · pubblicato', 'testo IT · pubblicato'],
+    ])
+  }
   await mockup.evaluate(
-    ({ picture, isSecond, SPARKLE }) => {
+    ({ picture, mediaId, isSecond, SPARKLE }) => {
       const find = (selector: string, root: ParentNode = document) => {
         const found = root.querySelector<HTMLElement>(selector)
         if (found === null) {
@@ -204,7 +208,7 @@ async function writePanel(mockup: Page, state: number) {
         add(
           usages,
           'afterend',
-          '<div class="stack" style="gap:8px"><span class="lb">Per inserirla in una nota</span><code class="in mono wrap" style="background:#f1f1f1">::figure[didascalia]{media="pannello-comanda"}</code></div>',
+          `<div class="stack" style="gap:8px"><span class="lb">Per inserirla in una nota</span><code class="in mono wrap" style="background:#f1f1f1">::figure[didascalia]{media="${mediaId}"}</code></div>`,
         )
         add(
           find('.dr a.btn'),
@@ -218,7 +222,12 @@ async function writePanel(mockup: Page, state: number) {
         '<button class="btn" style="align-self:flex-start">Assistente AI per le altre lingue</button>',
       )
     },
-    { picture: entry?.preview.src ?? '', isSecond: state === 1, SPARKLE },
+    {
+      picture: entry?.preview.src ?? '',
+      mediaId: entry?.mediaId ?? '',
+      isSecond: state !== 0,
+      SPARKLE,
+    },
   )
 }
 
@@ -267,10 +276,33 @@ async function expectCountersInsideTheirFields(page: Page) {
   }
 }
 
+/** The row each panel state opens; 3 asks to delete the fifth. */
+const PANEL_ROWS: Readonly<Record<number, number>> = { 0: 0, 1: 2, 2: 4, 3: 4 }
+
+/**
+ * The first phone panel's sheet starts 0.67px into a pixel, on both pages
+ * alike (same boxes to the hundredth), and the two pages round that edge
+ * apart. The same 0.67px under the last line, on both, puts the sheet's top
+ * on a whole pixel: what is compared is the drawing, not the rounding.
+ */
+async function alignSheetToPixel(target: Page) {
+  await target.evaluate(() => {
+    const note = [...document.querySelectorAll('p')].find((paragraph) =>
+      paragraph.textContent.startsWith('Sostituisci tiene'),
+    )
+    if (note === undefined) {
+      throw new Error('the panel has no file note')
+    }
+    note.style.marginBottom = '0.67px'
+  })
+}
+
 const SCREENS = [
-  { board: 'Media', states: [-1, 0, 1] },
+  { board: 'Media', states: [-1, 0, 1, 2] },
   { board: 'TMedia', states: [-1] },
-  { board: 'TMediaD', states: [0, 1] },
+  { board: 'TMediaD', states: [0, 1, 2] },
+  { board: 'MediaElimina', states: [3] },
+  { board: 'TMediaElimina', states: [3] },
 ]
 
 async function openState(page: Page, board: string, state: number) {
@@ -281,8 +313,13 @@ async function openState(page: Page, board: string, state: number) {
     .getByRole('button')
   await rows.first().waitFor()
   if (state !== -1) {
-    await rows.nth(state === 0 ? 0 : 2).click()
+    await rows.nth(PANEL_ROWS[state] ?? 0).click()
     await page.getByRole('button', { name: 'Descrivi l’immagine' }).waitFor()
+  }
+  if (state === 3) {
+    await page.getByRole('button', { name: 'Elimina', exact: true }).click()
+    await page.getByRole('button', { name: 'Elimina il file' }).waitFor()
+  } else if (state !== -1) {
     // Opening focuses a button; the board shows none focused.
     await page.evaluate(() => {
       ;(document.activeElement as HTMLElement | null)?.blur()
@@ -299,12 +336,19 @@ for (const { board, states } of SCREENS) {
       browser,
     }) => {
       await openState(ownerPage, board, state)
+      const hasPanel = state !== -1 && state !== 3
 
       const prepare = async (mockup: Page) => {
         if (!board.startsWith('TMediaD')) {
           await writeRows(mockup)
         }
-        if (state !== -1) {
+        if (state === 3) {
+          // The phone board veils the page twice: once is the sheet's.
+          await mockup.addStyleTag({
+            content: '.sheet:has(> .dlg) { background: none }',
+          })
+        }
+        if (hasPanel) {
           await writePanel(mockup, state)
           // Wanted difference: an alt field is 20px taller than the board's,
           // with a strip under the text where the editor's counter covers
@@ -329,13 +373,16 @@ for (const { board, states } of SCREENS) {
             }
           })
         }
-        // The second panel's board forgets to mark its row.
-        if (board === 'Media' && state === 1) {
-          await mockup.evaluate(() => {
+        if (board === 'TMediaD' && state === 0) {
+          await alignSheetToPixel(mockup)
+        }
+        // The second and third panels' board forgets to mark their row.
+        if (board === 'Media' && (state === 1 || state === 2)) {
+          await mockup.evaluate((row) => {
             document
-              .querySelectorAll('.list > .row, .list > button')[2]
-              ?.classList.add('on')
-          })
+              .querySelectorAll('.list > .row, .list > button')
+              [row]?.classList.add('on')
+          }, PANEL_ROWS[state] ?? 0)
         }
       }
       const height = await toBoardWindow(ownerPage, {
@@ -344,8 +391,11 @@ for (const { board, states } of SCREENS) {
         state,
         prepare,
       })
+      if (board === 'TMediaD' && state === 0) {
+        await alignSheetToPixel(ownerPage)
+      }
 
-      if (state !== -1) {
+      if (hasPanel) {
         await expectCountersInsideTheirFields(ownerPage)
         await ownerPage.addStyleTag({
           content: '.astryx-text-area-counter { visibility: hidden }',

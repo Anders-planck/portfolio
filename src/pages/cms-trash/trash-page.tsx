@@ -13,6 +13,9 @@ import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 
 export type TrashEntry = FunctionReturnType<typeof api.trash.listTrash>[number]
+export type DeletedMedia = FunctionReturnType<
+  typeof api.media.listDeletedMedia
+>[number]
 export type TrashRestoreOutcome = FunctionReturnType<typeof api.trash.restore>
 
 /** What the last restore did: nothing yet, an answer, or no answer. */
@@ -25,8 +28,44 @@ const COPY = CMS_PUBLISHING_MESSAGES.trash
 
 export interface TrashPageProps {
   entries: readonly TrashEntry[]
+  media: readonly DeletedMedia[]
   notice: TrashNotice
   onRestore: (entry: TrashEntry) => Promise<void>
+  onRestoreMedia: (media: DeletedMedia) => Promise<void>
+}
+
+/** A row of the list: a deleted draft or a deleted media, as it reads. */
+interface TrashRowView {
+  id: string
+  title: string
+  kind: string
+  deletedAt: number
+  restore: () => Promise<void>
+}
+
+/** Drafts and media in one list, the latest deletion first. */
+function toRows({
+  entries,
+  media,
+  onRestore,
+  onRestoreMedia,
+}: TrashPageProps): TrashRowView[] {
+  return [
+    ...entries.map((entry) => ({
+      id: entry.trashId,
+      title: entry.title === '' ? entry.key : entry.title,
+      kind: CMS_PUBLISHING_MESSAGES.collections[entry.collection],
+      deletedAt: entry.deletedAt,
+      restore: () => onRestore(entry),
+    })),
+    ...media.map((file) => ({
+      id: file.mediaId,
+      title: file.fileName,
+      kind: COPY.media,
+      deletedAt: file.deletedAt,
+      restore: () => onRestoreMedia(file),
+    })),
+  ].sort((first, second) => second.deletedAt - first.deletedAt)
 }
 
 function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
@@ -40,7 +79,9 @@ function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
  * puts it back as a draft (never online by itself) unless its address is
  * taken again or the limit of documents is reached; then it says so.
  */
-export function TrashPage({ entries, notice, onRestore }: TrashPageProps) {
+export function TrashPage(props: TrashPageProps) {
+  const { notice } = props
+  const rows = toRows(props)
   return (
     <>
       <CmsPageHeader
@@ -60,25 +101,21 @@ export function TrashPage({ entries, notice, onRestore }: TrashPageProps) {
           {toNoticeText(notice)}
         </CmsNotice>
       )}
-      {entries.length === 0 ? (
+      {rows.length === 0 ? (
         <EmptyTrash />
       ) : (
         <CmsList label={COPY.label}>
-          {entries.map((entry) => {
-            const title = entry.title === '' ? entry.key : entry.title
+          {rows.map(({ id, title, kind, deletedAt, restore }) => {
             return (
               <CmsRow
-                key={entry.trashId}
+                key={id}
                 title={title}
-                description={COPY.deletedAt(
-                  CMS_PUBLISHING_MESSAGES.collections[entry.collection],
-                  formatCmsDateTime(entry.deletedAt),
-                )}
+                description={COPY.deletedAt(kind, formatCmsDateTime(deletedAt))}
                 end={
                   <Button
                     size="sm"
                     label={COPY.restoreFor(title)}
-                    clickAction={() => onRestore(entry)}
+                    clickAction={restore}
                   >
                     {COPY.restore}
                   </Button>

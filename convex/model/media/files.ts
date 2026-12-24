@@ -50,6 +50,8 @@ export const uploadRequestValidator = v.object({
   /** Pixel size of an image; null for a file. */
   widthPx: v.union(v.number(), v.null()),
   heightPx: v.union(v.number(), v.null()),
+  /** «Sostituisci il file»: the media the file replaces at the next publish. */
+  replacesMediaId: v.optional(v.id('media')),
 })
 export type UploadRequest = Infer<typeof uploadRequestValidator>
 
