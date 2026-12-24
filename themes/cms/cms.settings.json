@@ -497,12 +497,44 @@
       "thing": "--font-family-heading",
       "value": "Figtree, system-ui, sans-serif",
       "source": "token"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-error)",
+      "source": "property",
+      "on": "text-area",
+      "when": "status:error",
+      "only": true
+    },
+    {
+      "thing": "box-shadow",
+      "value": "inset 0 0 0 var(--border-width) var(--color-error)",
+      "source": "property",
+      "on": "text-area",
+      "when": "status:error",
+      "only": true
+    },
+    {
+      "thing": "display",
+      "value": "none",
+      "source": "property",
+      "on": "input-status-icon",
+      "when": "status:error"
     }
   ],
   "lifted": [
     "card variant:muted border",
+    "text-area status:error border",
+    "segmented-control-item size:sm line-height",
+    "segmented-control-item size:sm font-weight",
     "segmented-control-item size:sm height",
+    "segmented-control-item size:sm padding-inline",
+    "segmented-control-item size:md line-height",
+    "segmented-control-item size:md font-weight",
     "segmented-control-item size:md height",
-    "segmented-control-item size:lg height"
+    "segmented-control-item size:lg line-height",
+    "segmented-control-item size:lg font-weight",
+    "segmented-control-item size:lg height",
+    "segmented-control-item selected:selected font-weight"
   ]
 }

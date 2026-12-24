@@ -33,7 +33,7 @@ export function FieldHint({
               type="supporting"
               size="xsm"
               color="inherit"
-              className="leading-[1.45]"
+              className="leading-(--cms-hint-leading)"
               id={hintId}
             >
               {hint}

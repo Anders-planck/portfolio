@@ -228,9 +228,10 @@ const SCREENS = [
   { board: 'TProgettiEliminaPubblicato', states: [10] },
 ]
 const PUBLISHED_ROW = 2
+const UNTITLED_ROW = 9
 
 function toConfirmedRow(board: string) {
-  return board.endsWith('Pubblicato') ? PUBLISHED_ROW : 9
+  return board.endsWith('Pubblicato') ? PUBLISHED_ROW : UNTITLED_ROW
 }
 
 async function openState(page: Page, board: string, state: number) {

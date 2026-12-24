@@ -96,6 +96,7 @@ import type * as model_content_rules from "../model/content/rules.js";
 import type * as model_content_scene from "../model/content/scene.js";
 import type * as model_content_scenedraft from "../model/content/scenedraft.js";
 import type * as model_content_scenerule from "../model/content/scenerule.js";
+import type * as model_content_scheduledreleases from "../model/content/scheduledreleases.js";
 import type * as model_content_seed from "../model/content/seed.js";
 import type * as model_content_seorule from "../model/content/seorule.js";
 import type * as model_content_sitesettings from "../model/content/sitesettings.js";
@@ -351,6 +352,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/scene": typeof model_content_scene;
   "model/content/scenedraft": typeof model_content_scenedraft;
   "model/content/scenerule": typeof model_content_scenerule;
+  "model/content/scheduledreleases": typeof model_content_scheduledreleases;
   "model/content/seed": typeof model_content_seed;
   "model/content/seorule": typeof model_content_seorule;
   "model/content/sitesettings": typeof model_content_sitesettings;

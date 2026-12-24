@@ -4,12 +4,15 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
-import { DeleteForeverDialog } from './delete-forever-dialog'
+import {
+  DeleteForeverDialog,
+  type DeleteForeverOutcome,
+} from './delete-forever-dialog'
 
 runWithoutWebAnimations()
 afterEach(cleanup)
 
-function renderDialog(onDelete: () => Promise<{ kind: string }>) {
+function renderDialog(onDelete: () => Promise<DeleteForeverOutcome>) {
   const onDeleted = vi.fn()
   renderAtPath(
     <DeleteForeverDialog
@@ -24,7 +27,7 @@ function renderDialog(onDelete: () => Promise<{ kind: string }>) {
 }
 
 test('confirming deletes, then lets the page move on', async () => {
-  const onDelete = vi.fn(() => Promise.resolve({ kind: 'deleted' }))
+  const onDelete = vi.fn(() => Promise.resolve({ kind: 'deleted' as const }))
   const onDeleted = renderDialog(onDelete)
 
   fireEvent.click(
@@ -51,7 +54,9 @@ test('a failed delete stays in the dialog and says so', async () => {
 })
 
 test('a media used again stays in the Cestino and says so', async () => {
-  const onDeleted = renderDialog(() => Promise.resolve({ kind: 'in-use' }))
+  const onDeleted = renderDialog(() =>
+    Promise.resolve({ kind: 'in-use' as const }),
+  )
 
   fireEvent.click(
     await screen.findByRole('button', { name: 'Elimina per sempre' }),

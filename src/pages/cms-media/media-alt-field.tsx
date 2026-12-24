@@ -9,7 +9,12 @@ import type { MediaEntry } from '../../entities/media/media-library-query-option
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { FieldHint } from '../../shared/ui/field-hint'
-import type { AltDrafts, AltSlot, SaveState } from './use-alt-drafts'
+import {
+  type AltDrafts,
+  isAltOverLimit,
+  type SaveState,
+  toAltSlot,
+} from './use-alt-drafts'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 
@@ -76,13 +81,9 @@ export function MediaAltField({
   drafts,
 }: MediaAltFieldProps) {
   const saved = entry.alts.find((record) => record.locale === locale)
-  const slot: AltSlot = {
-    mediaId: entry.mediaId,
-    locale,
-    savedAlt: saved?.alt ?? '',
-  }
+  const slot = toAltSlot(entry, locale)
   const { text, saveState } = drafts.read(slot)
-  const isOverLimit = text.length > maxAltLength
+  const isOverLimit = isAltOverLimit(text, maxAltLength)
   const localeName = CMS_MEDIA_MESSAGES.locales[locale]
   const label = COPY.fieldLabel(localeName)
   // Closing with Escape or opening another image leaves no blur behind.
@@ -115,11 +116,13 @@ export function MediaAltField({
             rows={2}
             value={text}
             aria-describedby={hintId}
-            // Over the limit the field is as tall as its text, and red, with
-            // no glyph on it: the count under it says why.
+            // Over the limit the field is as tall as its text (TextArea has
+            // no prop for it), and the room Astryx keeps for the status icon,
+            // which the cms theme hides on an error, goes back to the text.
+            // Its red is the theme's error look.
             {...(isOverLimit && {
               containerClassName:
-                '[&_textarea]:[field-sizing:content] [&_textarea]:pe-3! [&_.astryx-text-area]:border-(--color-error)! [&_.astryx-text-area]:shadow-[inset_0_0_0_1px_var(--color-error)] [&_.astryx-text-area>span]:hidden',
+                '[&_textarea]:[field-sizing:content] [&_textarea]:pe-3!',
             })}
             onChange={(value) => {
               drafts.edit(slot, value)

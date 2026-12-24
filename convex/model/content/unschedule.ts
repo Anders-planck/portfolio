@@ -1,5 +1,5 @@
 import type { MutationCtx } from '../../_generated/server'
-import { readScheduledReleases } from '../notes/publication'
+import { readScheduledReleases } from './scheduledreleases'
 import { type DocumentRef, toDocumentPath } from './snapshot'
 import { readVersions } from './versions'
 

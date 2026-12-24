@@ -1,7 +1,7 @@
 import type { Doc } from '../../_generated/dataModel'
 import type { QueryCtx } from '../../_generated/server'
+import { readScheduledReleases } from '../content/scheduledreleases'
 import { readVersions } from '../content/versions'
-import { readScheduledReleases } from './publication'
 import { MAX_NOTES } from './tables'
 
 /** A slug a note holds somewhere: in its draft, live, or in a pending release. */

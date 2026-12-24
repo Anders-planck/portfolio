@@ -93,7 +93,7 @@ test('a document whose name is known is said by it', () => {
   expect(trashed('page', 'Pagina · Home')).toBe('Pagina · Home')
 })
 
-test('a document deleted for good is said like one sent to the Cestino', () => {
+test('a document deleted for good is named like one sent to the Cestino', () => {
   expect(
     toActivityText(
       {
@@ -109,11 +109,8 @@ test('a document deleted for good is said like one sent to the Cestino', () => {
 })
 
 test('a media is said by its file name', () => {
-  const said = (kind: ActivityEntry['kind']) =>
-    toActivityText(
-      { kind, fileName: 'bussola-chat.png' } as ActivityEntry,
-      NONE,
-    )
+  const said = (kind: Extract<ActivityEntry, { fileName: string }>['kind']) =>
+    toActivityText({ kind, fileName: 'bussola-chat.png' }, NONE)
 
   expect(said('media-moved-to-trash')).toEqual({
     title: 'Eliminato',

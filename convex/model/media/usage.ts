@@ -4,10 +4,10 @@ import type { QueryCtx } from '../../_generated/server'
 import { readAllDraftSnapshots } from '../content/drafts'
 import { localeValidator } from '../content/locales'
 import { readLiveSnapshots } from '../content/pointers'
+import { readScheduledReleases } from '../content/scheduledreleases'
 import { collectionValidator, type Snapshot } from '../content/snapshot'
 import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { readVersions } from '../content/versions'
-import { readScheduledReleases } from '../notes/publication'
 import { findMediaReferences } from './references'
 
 /**

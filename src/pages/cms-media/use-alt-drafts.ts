@@ -37,6 +37,20 @@ export interface AltSlot {
   savedAlt: string
 }
 
+/** One language's alt of an image, with what the backend holds for it. */
+export function toAltSlot(entry: MediaEntry, locale: Locale): AltSlot {
+  return {
+    mediaId: entry.mediaId,
+    locale,
+    savedAlt: entry.alts.find((record) => record.locale === locale)?.alt ?? '',
+  }
+}
+
+/** Longer than the backend keeps: it stays in the field and is not sent. */
+export function isAltOverLimit(text: string, maxAltLength: number) {
+  return text.length > maxAltLength
+}
+
 function toSaveState(outcome: AltSaveOutcome): SaveState {
   if (outcome.kind === 'saved') {
     return 'saved'
@@ -131,9 +145,11 @@ export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
     }
   }
 
-  /** True when a text of this image did not reach the backend. */
-  // An alt over the limit says so in its panel (MediaLimite); its row keeps
-  // the alt's state.
+  /**
+   * True when a text of this image failed to reach the backend. One over the
+   * limit is not counted: its panel says so (MediaLimite), its row keeps the
+   * alt's state.
+   */
   const hasUnsaved = (mediaId: MediaEntry['mediaId']) =>
     Object.entries(drafts).some(
       ([key, draft]) =>

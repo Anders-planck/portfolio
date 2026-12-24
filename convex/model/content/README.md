@@ -57,6 +57,7 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `requests.ts` | Idempotency: `requestId` with its kind (publish or rollback). |
 | `releases.ts` | Release shapes, publish, scheduled publish and its conflict check. |
 | `removal.ts` | Which collections can be removed while live, and splitting a selection into drafts and removals. |
+| `scheduledreleases.ts` | The releases waiting to go live, of any document. |
 | `unschedule.ts` | Taking a document out of the releases waiting to go live. |
 | `rollback.ts` | Restoring the site of an earlier release. |
 | `preview.ts` | Signing and verifying preview tokens (pure). |

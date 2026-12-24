@@ -85,12 +85,9 @@ describe('the name an activity row shows', () => {
     })
     await backend.mutation(api.notes.deleteNote, { key: 'appunto-1' })
     const [trashed] = await backend.query(api.trash.listTrash, {})
-    if (trashed === undefined) {
-      throw new Error('Expected a trashed draft')
-    }
 
     await backend.mutation(api.trash.deleteForever, {
-      trashId: trashed.trashId,
+      trashId: trashed?.trashId ?? fail(),
     })
 
     const [forever] = await backend.query(api.activity.listActivity, {})

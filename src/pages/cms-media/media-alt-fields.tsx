@@ -10,7 +10,7 @@ import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messag
 import { type Locale, LOCALES } from '../../shared/i18n/locale'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { MediaAltField } from './media-alt-field'
-import type { AltDrafts, AltSlot } from './use-alt-drafts'
+import { type AltDrafts, isAltOverLimit, toAltSlot } from './use-alt-drafts'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 
@@ -46,11 +46,7 @@ function Assistant({
   locale: Locale
   renderAssistant: RenderAssistant
 }) {
-  const slot: AltSlot = {
-    mediaId: entry.mediaId,
-    locale,
-    savedAlt: entry.alts.find((record) => record.locale === locale)?.alt ?? '',
-  }
+  const slot = toAltSlot(entry, locale)
   return renderAssistant({
     mediaId: entry.mediaId,
     locale,
@@ -68,27 +64,28 @@ export function findOverLimitLocale({
   drafts,
   maxAltLength,
 }: Pick<AltFieldsProps, 'entry' | 'drafts' | 'maxAltLength'>) {
-  return LOCALES.find((locale) => {
-    const savedAlt =
-      entry.alts.find((record) => record.locale === locale)?.alt ?? ''
-    const { text } = drafts.read({ mediaId: entry.mediaId, locale, savedAlt })
-    return text.length > maxAltLength
-  })
+  return LOCALES.find((locale) =>
+    isAltOverLimit(drafts.read(toAltSlot(entry, locale)).text, maxAltLength),
+  )
 }
 
 function AltNotice({
   entry,
-  overLimit,
+  overLimitLocale,
 }: {
   entry: MediaEntry
-  overLimit: Locale | undefined
+  overLimitLocale: Locale | undefined
 }) {
-  if (overLimit !== undefined) {
+  if (overLimitLocale !== undefined) {
     return (
       <CmsNotice
         tone="err"
         isTopAligned
-        lead={COPY.tooLongLead(CMS_PUBLISHING_MESSAGES.localeNames[overLimit])}
+        // «in italiano», as the board writes it: the lower-case names, not the
+        // field labels' «Italiano».
+        lead={COPY.tooLongLead(
+          CMS_PUBLISHING_MESSAGES.localeNames[overLimitLocale],
+        )}
       >
         {COPY.tooLongBody}
       </CmsNotice>
@@ -119,7 +116,7 @@ export function AltFields({
     <>
       <AltNotice
         entry={entry}
-        overLimit={findOverLimitLocale({ entry, drafts, maxAltLength })}
+        overLimitLocale={findOverLimitLocale({ entry, drafts, maxAltLength })}
       />
       <Text type="supporting" size="xsm" color="secondary">
         {COPY.guidance}

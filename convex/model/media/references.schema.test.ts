@@ -19,12 +19,21 @@ const MEDIA_FIELDS: Readonly<Record<string, string>> = {
   'aiSuggestions.target.mediaId': 'not a place: an alt the assistant drafts',
 }
 
-/** A validator's JSON form: Convex keeps it out of the public types. */
+/**
+ * A validator's JSON form. It rests on a Convex internal (`json` is out of
+ * the public types): if that goes, this throws rather than passing.
+ */
 function toJson(validator: object): ValidatorJSON {
-  if (!('json' in validator)) {
+  const json = 'json' in validator ? validator.json : undefined
+  if (
+    typeof json !== 'object' ||
+    json === null ||
+    !('type' in json) ||
+    typeof json.type !== 'string'
+  ) {
     throw new Error('A validator without its JSON form')
   }
-  return validator.json as ValidatorJSON
+  return json as ValidatorJSON
 }
 
 /** The paths of fields that hold a media id, or a string named like one. */

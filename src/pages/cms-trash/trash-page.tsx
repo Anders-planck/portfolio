@@ -14,7 +14,10 @@ import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import { useRemoval } from '../../shared/ui/cms/use-removal'
-import { DeleteForeverDialog } from './delete-forever-dialog'
+import {
+  DeleteForeverDialog,
+  type DeleteForeverOutcome,
+} from './delete-forever-dialog'
 
 export type TrashEntry = FunctionReturnType<typeof api.trash.listTrash>[number]
 export type DeletedMedia = FunctionReturnType<
@@ -36,8 +39,8 @@ export interface TrashPageProps {
   notice: TrashNotice
   onRestore: (entry: TrashEntry) => Promise<void>
   onRestoreMedia: (media: DeletedMedia) => Promise<void>
-  onDeleteForever: (entry: TrashEntry) => Promise<{ kind: string }>
-  onDeleteMediaForever: (media: DeletedMedia) => Promise<{ kind: string }>
+  onDeleteForever: (entry: TrashEntry) => Promise<DeleteForeverOutcome>
+  onDeleteMediaForever: (media: DeletedMedia) => Promise<DeleteForeverOutcome>
 }
 
 /** A row of the list: a deleted draft or a deleted media, as it reads. */
@@ -47,7 +50,7 @@ interface TrashRowView {
   kind: string
   deletedAt: number
   restore: () => Promise<void>
-  deleteForever: () => Promise<{ kind: string }>
+  deleteForever: () => Promise<DeleteForeverOutcome>
 }
 
 /** Drafts and media in one list, the latest deletion first. */

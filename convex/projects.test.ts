@@ -388,6 +388,33 @@ describe('deleting a project (owner)', () => {
     ).toEqual({ kind: 'not-found' })
   })
 
+  test('a deleted project leaves the release scheduled for it', async () => {
+    const backend = await createSeededBackend()
+    const { revision } = await backend.mutation(api.content.saveDraft, {
+      edit: {
+        collection: 'project',
+        key: 'comanda',
+        localeEdit: { locale: 'it', content: { subtitle: 'Più tardi.' } },
+      },
+    })
+    const outcome = await backend.mutation(api.content.publish, {
+      selection: [{ collection: 'project', key: 'comanda', revision }],
+      note: '',
+      requestId: crypto.randomUUID(),
+      scheduledAt: Date.now() + 24 * 60 * 60 * 1000,
+    })
+    expect(outcome.status).toBe('scheduled')
+    const scheduled = async () =>
+      (await backend.query(api.publishing.listReleases, {})).filter(
+        ({ status }) => status === 'scheduled',
+      )
+    expect(await scheduled()).toHaveLength(1)
+
+    await backend.mutation(api.projects.deleteProject, { key: 'comanda' })
+
+    expect(await scheduled()).toEqual([])
+  })
+
   test('a draft that was never published is deleted at once', async () => {
     const backend = await createSeededBackend()
     await backend.mutation(api.projects.createProject, { key: 'bozza' })
