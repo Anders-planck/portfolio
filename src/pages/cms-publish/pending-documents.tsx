@@ -1,22 +1,21 @@
 import { Button } from '@astryxdesign/core/Button'
-import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { toKindName } from '../../entities/release/to-document-label'
-import { WholeText } from '../../entities/release/whole-text'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
-import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
-import { CmsStatus } from '../../shared/ui/cms/cms-status'
+import { ChangeRow } from './change-row'
 
 type PendingChanges = FunctionReturnType<
   typeof api.publishing.getPendingChanges
 >
 export type PendingDocument = PendingChanges['documents'][number]
 export type PendingFinding = PendingChanges['findings'][number]
+export type PendingMedia = PendingChanges['media'][number]
 
 const COPY = CMS_PUBLISHING_MESSAGES.publish.changes
 
@@ -26,6 +25,11 @@ export function toDocumentId(document: {
   key: string
 }): string {
   return `${document.collection}/${document.key}`
+}
+
+/** A replaced file the way the page keys it, beside the documents. */
+export function toMediaId(media: Pick<PendingMedia, 'mediaId'>): string {
+  return `media/${media.mediaId}`
 }
 
 /** How many of the rules only warn about this document. */
@@ -103,101 +107,108 @@ export function toDocumentStatus(document: PendingDocument, blocked: boolean) {
 export interface PendingDocumentsProps {
   documents: readonly PendingDocument[]
   findings: readonly PendingFinding[]
-  /** Ids (`collection/key`) of the documents chosen for the release. */
+  /** Replaced files: listed before the blocked documents (PubblicaMedia). */
+  media?: readonly PendingMedia[]
+  /** Ids (`collection/key`, `media/id`) of the changes chosen for the release. */
   selectedIds: ReadonlySet<string>
-  /** The document whose detail is open, if any. */
+  /** The change whose detail is open, if any. */
   openId: string | null
-  onOpen: (document: PendingDocument) => void
-  onToggle: (document: PendingDocument, isSelected: boolean) => void
+  onOpen: (id: string) => void
+  onToggle: (id: string, isSelected: boolean) => void
   onToggleAll: (isSelected: boolean) => void
 }
 
 /**
- * Pubblica's review: every draft that differs from what is live, to choose
- * from (a blocked one cannot be chosen). Choosing is per document: a
- * document is published whole, as one version. A row opens its detail.
+ * Pubblica's review: every draft that differs from what is live, and each
+ * replaced file, to choose from (a blocked one cannot be chosen). Choosing
+ * is per document: a document is published whole, as one version. A row
+ * opens its detail.
  */
 export function PendingDocuments({
   documents,
   findings,
+  media = [],
   selectedIds,
   openId,
   onOpen,
   onToggle,
   onToggleAll,
 }: PendingDocumentsProps) {
-  if (documents.length === 0) {
+  const count = documents.length + media.length
+  if (count === 0) {
     return <CmsEmpty title={COPY.empty} />
   }
-  const choosable = documents.filter(
-    (document) => !isBlocked(document, findings),
-  )
+  const choosableIds = [
+    ...documents
+      .filter((document) => !isBlocked(document, findings))
+      .map(toDocumentId),
+    ...media.map(toMediaId),
+  ]
   const areAllChosen =
-    choosable.length > 0 &&
-    choosable.every((document) => selectedIds.has(toDocumentId(document)))
+    choosableIds.length > 0 && choosableIds.every((id) => selectedIds.has(id))
+  const documentRows = documents.map((document) => {
+    const id = toDocumentId(document)
+    const blocked = isBlocked(document, findings)
+    return {
+      blocked,
+      row: (
+        <ChangeRow
+          key={id}
+          id={id}
+          title={document.title}
+          description={toDocumentSummary(
+            document,
+            blocked,
+            toWarningCount(document, findings),
+          )}
+          status={toDocumentStatus(document, blocked)}
+          isBlocked={blocked}
+          isSelected={selectedIds.has(id)}
+          isOpen={openId === id}
+          onOpen={onOpen}
+          onToggle={onToggle}
+        />
+      ),
+    }
+  })
+  const mediaRows = media.map((entry) => {
+    const id = toMediaId(entry)
+    return (
+      <ChangeRow
+        key={id}
+        id={id}
+        title={entry.fileName}
+        description={COPY.replacedFile}
+        status={{ tone: 'info', label: COPY.isChanged }}
+        isBlocked={false}
+        isSelected={selectedIds.has(id)}
+        isOpen={openId === id}
+        onOpen={onOpen}
+        onToggle={onToggle}
+      />
+    )
+  })
+  const blockedAt = documentRows.findIndex(({ blocked }) => blocked)
+  const firstBlocked = blockedAt === -1 ? documentRows.length : blockedAt
   return (
     <VStack gap={3}>
       <HStack justify="between" align="center" className="gap-2.5">
         <Heading level={3} accessibilityLevel={2}>
-          {COPY.title(String(documents.length))}
+          {COPY.title(String(count))}
         </Heading>
         <Button
           size="sm"
           label={areAllChosen ? COPY.selectNone : COPY.selectAll}
-          isDisabled={choosable.length === 0}
+          isDisabled={choosableIds.length === 0}
           onClick={() => {
             onToggleAll(!areAllChosen)
           }}
         />
       </HStack>
-      <CmsList label={COPY.title(String(documents.length))}>
-        {documents.map((document) => {
-          const id = toDocumentId(document)
-          const blocked = isBlocked(document, findings)
-          return (
-            <CmsRow
-              key={id}
-              lead={
-                // The board's 22px column for the box.
-                <HStack className="w-5.5">
-                  <CheckboxInput
-                    label={COPY.select(document.title)}
-                    isLabelHidden
-                    // Under a finger the box is 44px tall: the tick stays in
-                    // the middle of the row, not at its top.
-                    className="flex flex-col justify-center"
-                    value={selectedIds.has(id) && !blocked}
-                    isDisabled={blocked}
-                    onChange={(checked) => {
-                      onToggle(document, checked)
-                    }}
-                  />
-                </HStack>
-              }
-              // The board's rows are 68px: 6px above and below the two lines.
-              title={
-                <WholeText>
-                  <VStack className="pt-1.5">{document.title}</VStack>
-                </WholeText>
-              }
-              description={
-                <VStack className="pb-1.5">
-                  {toDocumentSummary(
-                    document,
-                    blocked,
-                    toWarningCount(document, findings),
-                  )}
-                </VStack>
-              }
-              end={<CmsStatus {...toDocumentStatus(document, blocked)} />}
-              hasChevron={false}
-              isSelected={openId === id}
-              onClick={() => {
-                onOpen(document)
-              }}
-            />
-          )
-        })}
+      <CmsList label={COPY.title(String(count))}>
+        {documentRows.slice(0, firstBlocked).map(({ row }) => row)}
+        {mediaRows}
+        {documentRows.slice(firstBlocked).map(({ row }) => row)}
       </CmsList>
     </VStack>
   )

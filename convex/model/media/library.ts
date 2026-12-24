@@ -142,6 +142,18 @@ function toMissingAltLocales(
   return LOCALES.filter((locale) => !altByLocale.has(locale))
 }
 
+/** A stored file's preview for the CMS (Media, Pubblica). */
+export function toFilePreview(
+  file: { objectKey: string; widthPx: number | null },
+  origins: { publicOrigin: string | null; transformOrigin: string | null },
+) {
+  const url =
+    origins.publicOrigin === null
+      ? null
+      : toPublicObjectUrl(origins.publicOrigin, file.objectKey)
+  return toPreview(url, file.widthPx, origins.transformOrigin)
+}
+
 /** Image sources for a preview; none for a file or while storage is off. */
 function toPreview(
   url: string | null,

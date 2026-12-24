@@ -7,6 +7,7 @@ import type {
   MediaEntry,
   MediaLibrary,
 } from '../../entities/media/media-library-query-options'
+import { toUsagePlaces } from '../../entities/media/to-media-labels'
 import {
   type MediaUploadProps,
   toLimitsCopy,
@@ -14,7 +15,6 @@ import {
 } from '../../features/media-upload/media-upload'
 import { useMediaUpload } from '../../features/media-upload/use-media-upload'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
-import { toUsagePlaces } from './to-media-row-view'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 

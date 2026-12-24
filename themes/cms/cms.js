@@ -238,6 +238,7 @@ export const cmsTheme = {
     "--cms-states-columns": "repeat(auto-fit, minmax(340px, 1fr))",
     "--cms-tight-leading": "1.2",
     "--cms-hint-leading": "1.45",
+    "--cms-thumb-radius": "6px",
     "--cms-figure-tracking": "-0.01em",
     "--cms-overview-columns": "minmax(0, 1.65fr) minmax(0, 1fr)",
     "--cms-split-columns": "minmax(0, 1.6fr) minmax(0, 1fr)",

@@ -33,7 +33,7 @@ Domain words for the portfolio and its CMS. Code identifiers use the English ter
 | AI suggestion | proposta AI | A change proposed by the assistant for one field in one locale. States: running · ready · accepted · rejected · failed · cancelled. Never applied without the owner. The text it offers is the "proposal" in code (`Proposal`, `proposalOutput`). |
 | Translation state | stato della traduzione | Per field and locale: missing (manca) · to review (da rivedere: nobody has read it against the Italian, or it was edited since) · stale (da aggiornare: the Italian changed after the review) · reviewed (rivista). Only the owner marks a text reviewed. Fallback to another locale is always field by field. |
 | Glossary | glossario | The site's words a translation keeps as they are or renames per locale. The assistant reads it before translating. |
-| Media | media | An image or file the owner uploaded to R2 (the CV is one). Documents point at it by id; it is live data, not released. |
+| Media | media | An image or file the owner uploaded to R2 (the CV is one). Documents point at it by id. Its alt text is live data; a replaced file (file sostituito) waits for a release like a draft, and «Torna qui» brings back the file a release showed. |
 | Alt text | testo alternativo | What a screen reader says for an image, one per locale. Required in every locale that shows the image (publish rule); never blank. |
 | Theme | tema | The look the owner can change without a deploy: type scale, fonts, corner radius, colour mode. Published like content. |
 | Motion | movimento | How the site moves: tempo (speed) and character (crisp, standard, expressive). Reduced motion always wins over it. |

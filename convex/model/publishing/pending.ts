@@ -16,6 +16,11 @@ import {
   toDocumentPath,
 } from '../content/snapshot'
 import { type FieldChange, fieldChangeValidator, toFieldChanges } from './diff'
+import {
+  countPendingMedia,
+  pendingMediaValidator,
+  readPendingMedia,
+} from './pendingmedia'
 import { toDocumentTitle } from './title'
 
 /**
@@ -46,6 +51,8 @@ export const pendingChangesValidator = v.object({
   documents: v.array(pendingDocumentValidator),
   /** The rules on all of these drafts; the CMS shows those of the selected ones. */
   findings: v.array(documentFindingValidator),
+  /** Replaced files, each a change of its own. */
+  media: v.array(pendingMediaValidator),
 })
 export type PendingChanges = Infer<typeof pendingChangesValidator>
 
@@ -122,6 +129,7 @@ export async function readPendingChanges(
       ...(await readPendingRemovals(ctx, drafts)),
     ],
     findings: await runRulesOn(ctx, pending),
+    media: await readPendingMedia(ctx),
   }
 }
 
@@ -167,7 +175,9 @@ export async function readMenuCounts(ctx: QueryCtx) {
     projectCount: countOf('project'),
     noteCount: countOf('note'),
     pendingCount:
-      pending.length + (await readPendingRemovals(ctx, drafts)).length,
+      pending.length +
+      (await readPendingRemovals(ctx, drafts)).length +
+      (await countPendingMedia(ctx)),
   }
 }
 

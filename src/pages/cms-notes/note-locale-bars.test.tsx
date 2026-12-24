@@ -29,6 +29,7 @@ test('each language says whether it is on the site, changed or missing', () => {
     convexQueryOptions(api.publishing.getPendingChanges, {}).queryKey,
     {
       findings: [],
+      media: [],
       documents: [
         {
           collection: 'note',

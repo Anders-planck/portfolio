@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import type { Id } from '../../../convex/_generated/dataModel'
 import { CmsNoticeSlot } from '../../shared/ui/cms/cms-shell-notice'
 import { PublishPage, type PublishPageProps } from './publish-page'
 
@@ -147,4 +148,76 @@ test('the panel of a document that left the list does not reopen', () => {
   rerender(<PublishPage {...PROPS} />)
 
   expect(screen.queryByRole('link', { name: 'Apri l’editor' })).toBeNull()
+})
+
+const REPLACED = {
+  mediaId: 'media-1' as Id<'media'>,
+  fileName: 'pannello-comanda.png',
+  objectKey: 'media/2/pannello-comanda.png',
+  from: { bytes: 301_000, widthPx: 1440, heightPx: 900, preview: null },
+  to: { bytes: 318_000, widthPx: 1440, heightPx: 900, preview: null },
+  usages: [
+    {
+      collection: 'note' as const,
+      key: 'comanda',
+      field: 'body',
+      title: 'Comanda',
+      locale: 'it' as const,
+      state: 'live' as const,
+    },
+  ],
+}
+
+test('a replaced file is a change of its own, chosen with the documents', () => {
+  const { onPublish } = renderPage({ media: [REPLACED] })
+
+  expect(screen.getByText('3 modifiche')).toBeDefined()
+  expect(screen.getByText('Media · file sostituito')).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+  expect(onPublish).toHaveBeenLastCalledWith(
+    [
+      { collection: 'note', key: 'uno', revision: 3 },
+      { collection: 'profile', key: 'main', revision: 5 },
+    ],
+    {
+      note: '',
+      media: [
+        { mediaId: 'media-1', objectKey: 'media/2/pannello-comanda.png' },
+      ],
+    },
+  )
+})
+
+test('a replaced file taken out of the choice stays a draft', () => {
+  const { onPublish } = renderPage({ media: [REPLACED] })
+
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Includi pannello-comanda.png' }),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+  expect(onPublish).toHaveBeenLastCalledWith(
+    [
+      { collection: 'note', key: 'uno', revision: 3 },
+      { collection: 'profile', key: 'main', revision: 5 },
+    ],
+    { note: '' },
+  )
+})
+
+test('a replaced file opens to the file before and after, and to Media', () => {
+  renderPage({ media: [REPLACED] })
+
+  fireEvent.click(screen.getByText('pannello-comanda.png'))
+
+  expect(screen.getByRole('heading', { name: 'Cosa cambia' })).toBeDefined()
+  expect(screen.getByText('301 KB · 1440 × 900')).toBeDefined()
+  expect(screen.getByText('318 KB · 1440 × 900')).toBeDefined()
+  expect(
+    screen.getByText(
+      'Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo in Comanda · testo.',
+    ),
+  ).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: 'Apri in Media' }).getAttribute('href'),
+  ).toBe('/cms/media')
 })

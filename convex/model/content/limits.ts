@@ -14,13 +14,17 @@ export const MAX_NOTE_LENGTH = 500
 export function checkPublishLimits({
   selection,
   note,
+  mediaCount = 0,
 }: {
   selection: DocumentRef[]
   note: string
+  /** Replaced files chosen too: a release may hold only those. */
+  mediaCount?: number
 }) {
-  if (selection.length === 0 || selection.length > MAX_SELECTION) {
+  const count = selection.length + mediaCount
+  if (count === 0 || count > MAX_SELECTION) {
     throwInvalidPublishRequest(
-      `A release holds at least one and at most ${String(MAX_SELECTION)} documents`,
+      `A release holds at least one and at most ${String(MAX_SELECTION)} changes`,
     )
   }
   const paths = selection.map(toDocumentPath)

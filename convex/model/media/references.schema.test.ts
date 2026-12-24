@@ -17,6 +17,10 @@ const MEDIA_FIELDS: Readonly<Record<string, string>> = {
   'snapshot.content[].seo.*.ogMediaId': 'counted: a share image (OG)',
   'mediaAlt.mediaId': 'not a place: the alt of the media itself',
   'aiSuggestions.target.mediaId': 'not a place: an alt the assistant drafts',
+  'releases.mediaFiles[].mediaId':
+    'read by rollback; «Elimina per sempre» counts it through releaseFiles',
+  'releaseFiles.mediaId':
+    'counted by «Elimina per sempre»: a release in Cronologia swapped its file',
 }
 
 /**

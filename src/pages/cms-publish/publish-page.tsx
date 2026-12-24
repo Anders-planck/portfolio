@@ -16,12 +16,15 @@ import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsShellNotice } from '../../shared/ui/cms/cms-shell-notice'
 import { DocumentPanel } from './document-panel'
+import { MediaChangePanel } from './media-change-panel'
 import {
   isBlocked,
   type PendingDocument,
   PendingDocuments,
   type PendingFinding,
+  type PendingMedia,
   toDocumentId,
+  toMediaId,
   toWarningCount,
 } from './pending-documents'
 import { PublishForm } from './publish-form'
@@ -41,39 +44,88 @@ function toFormKey(publishState: PublishState): string {
 }
 
 /**
- * A document is chosen unless the owner took it out; one that appears later
- * (a new draft) is chosen too, and a blocked one never is.
+ * A change is chosen unless the owner took it out; one that appears later
+ * (a new draft, a replaced file) is chosen too, and a blocked one never is.
  */
 function useChoice(
   documents: readonly PendingDocument[],
   findings: readonly PendingFinding[],
+  media: readonly PendingMedia[],
 ) {
   const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set())
+  const selected = documents.filter(
+    (document) =>
+      !isBlocked(document, findings) && !leftOut.has(toDocumentId(document)),
+  )
+  const selectedMedia = media.filter((entry) => !leftOut.has(toMediaId(entry)))
   return {
-    selected: documents.filter(
-      (document) =>
-        !isBlocked(document, findings) && !leftOut.has(toDocumentId(document)),
-    ),
-    toggle: (document: PendingDocument, isSelected: boolean) => {
+    selected,
+    selectedMedia,
+    selectedIds: new Set([
+      ...selected.map(toDocumentId),
+      ...selectedMedia.map(toMediaId),
+    ]),
+    toggle: (id: string, isSelected: boolean) => {
       setLeftOut((current) => {
         const next = new Set(current)
         if (isSelected) {
-          next.delete(toDocumentId(document))
+          next.delete(id)
         } else {
-          next.add(toDocumentId(document))
+          next.add(id)
         }
         return next
       })
     },
     toggleAll: (isSelected: boolean) => {
-      setLeftOut(isSelected ? new Set() : new Set(documents.map(toDocumentId)))
+      setLeftOut(
+        isSelected
+          ? new Set()
+          : new Set([...documents.map(toDocumentId), ...media.map(toMediaId)]),
+      )
     },
   }
+}
+
+/** What the notice on top says: how many changes are ready, what is held back. */
+function toReadyNotice(
+  documents: readonly PendingDocument[],
+  findings: readonly PendingFinding[],
+  mediaCount: number,
+) {
+  const ready = documents.filter((document) => !isBlocked(document, findings))
+  const blockedCount = documents.length - ready.length
+  const warningCount = ready.reduce(
+    (sum, document) => sum + toWarningCount(document, findings),
+    0,
+  )
+  const notes = [
+    ...(blockedCount === 0 ? [] : [COPY.heldBack(blockedCount)]),
+    ...(warningCount === 0 ? [] : [COPY.toRead(String(warningCount))]),
+  ].join(' ')
+  return {
+    readyCount: ready.length + mediaCount,
+    notes: notes === '' ? undefined : notes,
+  }
+}
+
+/** The release's options, with the replaced files chosen to go out. */
+function withMedia(
+  options: ReleaseOptions,
+  media: readonly PendingMedia[],
+): ReleaseOptions {
+  return media.length === 0
+    ? options
+    : {
+        ...options,
+        media: media.map(({ mediaId, objectKey }) => ({ mediaId, objectKey })),
+      }
 }
 
 export interface PublishPageProps {
   documents: readonly PendingDocument[]
   findings: readonly PendingFinding[]
+  /** Replaced files waiting to go live, each a change of its own. */
+  media?: readonly PendingMedia[]
   releases: readonly ReleaseEntry[]
   violations: readonly LiveViolation[]
   publishState: PublishState
@@ -92,6 +144,7 @@ export interface PublishPageProps {
 export function PublishPage({
   documents,
   findings,
+  media = [],
   releases,
   violations,
   publishState,
@@ -99,35 +152,33 @@ export function PublishPage({
   onPublish,
   onRollback,
 }: PublishPageProps) {
-  const { selected, toggle, toggleAll } = useChoice(documents, findings)
+  const { selected, selectedMedia, selectedIds, toggle, toggleAll } = useChoice(
+    documents,
+    findings,
+    media,
+  )
   const [openId, setOpenId] = useState<string | null>(null)
-  const selectedIds = new Set(selected.map(toDocumentId))
-  const readyCount = documents.filter(
-    (document) => !isBlocked(document, findings),
-  ).length
-  const blockedCount = documents.length - readyCount
-  const warningCount = documents
-    .filter((document) => !isBlocked(document, findings))
-    .reduce((sum, document) => sum + toWarningCount(document, findings), 0)
-  const notes = [
-    ...(blockedCount === 0 ? [] : [COPY.heldBack(blockedCount)]),
-    ...(warningCount === 0 ? [] : [COPY.toRead(String(warningCount))]),
-  ].join(' ')
+  const { readyCount, notes } = toReadyNotice(documents, findings, media.length)
+  const hasChanges = documents.length + media.length > 0
   const opened = documents.find((document) => toDocumentId(document) === openId)
-  // Its document is gone: the panel must not come back by itself if it returns.
-  if (openId !== null && opened === undefined) {
+  const openedMedia = media.find((entry) => toMediaId(entry) === openId)
+  // Its change is gone: the panel must not come back by itself if it returns.
+  if (openId !== null && opened === undefined && openedMedia === undefined) {
+    setOpenId(null)
+  }
+  const close = () => {
     setOpenId(null)
   }
 
   return (
     <>
       <CmsShellNotice>
-        {documents.length > 0 && (
+        {hasChanges && (
           <CmsNotice
             tone={readyCount === 0 ? 'warn' : 'ok'}
             lead={COPY.ready(readyCount)}
           >
-            {notes === '' ? undefined : notes}
+            {notes}
           </CmsNotice>
         )}
       </CmsShellNotice>
@@ -150,19 +201,18 @@ export function PublishPage({
       <PendingDocuments
         documents={documents}
         findings={findings}
+        media={media}
         selectedIds={selectedIds}
         openId={openId}
-        onOpen={(document) => {
-          setOpenId(toDocumentId(document))
-        }}
+        onOpen={setOpenId}
         onToggle={toggle}
         onToggleAll={toggleAll}
       />
-      {documents.length > 0 && (
+      {hasChanges && (
         <PublishForm
           // A release that went out starts the form again: a new note.
           key={toFormKey(publishState)}
-          selectedCount={selected.length}
+          selectedCount={selected.length + selectedMedia.length}
           onPublish={(options) =>
             onPublish(
               selected.map(({ collection, key, revision }) => ({
@@ -170,7 +220,7 @@ export function PublishPage({
                 key,
                 revision,
               })),
-              options,
+              withMedia(options, selectedMedia),
             )
           }
         />
@@ -183,10 +233,11 @@ export function PublishPage({
           findings={findings.filter(
             (finding) => toDocumentId(finding) === openId,
           )}
-          onClose={() => {
-            setOpenId(null)
-          }}
+          onClose={close}
         />
+      )}
+      {openedMedia !== undefined && (
+        <MediaChangePanel media={openedMedia} onClose={close} />
       )}
     </>
   )

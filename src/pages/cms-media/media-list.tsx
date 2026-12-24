@@ -3,15 +3,12 @@ import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import type { MediaEntry } from '../../entities/media/media-library-query-options'
+import { toMediaDetails } from '../../entities/media/to-media-labels'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsStatus } from '../../shared/ui/cms/cms-status'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
-import {
-  toAltStatus,
-  toMediaDetails,
-  toUsageSummary,
-} from './to-media-row-view'
+import { toAltStatus, toUsageSummary } from './to-media-row-view'
 
 const LIST_COPY = CMS_MEDIA_MESSAGES.list
 

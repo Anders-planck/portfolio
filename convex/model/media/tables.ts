@@ -5,9 +5,9 @@ import { localeValidator } from '../content/locales'
 import { mediaMimeValidator } from './files'
 
 /**
- * The media tables (README), spread into `convex/schema.ts`. Media and alt
- * text are live data like metrics: a new upload or alt shows at once
- * wherever a published document already points at the media.
+ * The media tables (README), spread into `convex/schema.ts`. Alt text is
+ * live data like metrics: it shows at once wherever a published document
+ * points at the media. A replaced file waits for a publish (`filechanges.ts`).
  */
 
 /** The most media one read lists; a portfolio has tens. */
@@ -49,6 +49,7 @@ export const MEDIA_TABLES = {
     replacement: v.optional(replacingFileValidator),
   })
     .index('by_upload_request_id', ['uploadRequestId'])
+    .index('by_object_key', ['objectKey'])
     .index('by_deleted_at', ['deletedAt'])
     .index('by_replacement', ['replacement.objectKey']),
 
@@ -60,4 +61,17 @@ export const MEDIA_TABLES = {
     reviewState: altReviewStateValidator,
     updatedAt: v.number(),
   }).index('by_media_and_locale', ['mediaId', 'locale']),
+
+  /**
+   * Each file a release swapped, before and after: what keeps an object in
+   * R2 and a media out of «Elimina per sempre» while «Torna qui» may want it.
+   */
+  releaseFiles: defineTable({
+    releaseId: v.id('releases'),
+    mediaId: v.id('media'),
+    objectKey: v.string(),
+  })
+    .index('by_object_key', ['objectKey'])
+    .index('by_media_id', ['mediaId'])
+    .index('by_release_id', ['releaseId']),
 }

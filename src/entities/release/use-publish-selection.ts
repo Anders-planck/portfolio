@@ -12,6 +12,8 @@ export interface ReleaseOptions {
   note?: string
   /** Epoch ms; without it the release goes live now. */
   scheduledAt?: number
+  /** Replaced files that go out too (Pubblica). */
+  media?: FunctionArgs<typeof api.content.publish>['media']
 }
 
 /**
@@ -28,6 +30,7 @@ export function toRequestIdForSelection(
     selection,
     options.note,
     options.scheduledAt,
+    options.media,
   ])
   return unconfirmed?.signature === signature
     ? unconfirmed
@@ -68,6 +71,7 @@ export function usePublishSelection() {
         ...(options.scheduledAt === undefined
           ? {}
           : { scheduledAt: options.scheduledAt }),
+        ...(options.media === undefined ? {} : { media: options.media }),
       })
       unconfirmed.current = null
       setPublishState({ kind: 'answered', outcome })

@@ -96,6 +96,17 @@ export const CMS_PUBLISHING_MESSAGES = {
       fieldCount: (count: string) => counted(count, 'campo', 'campi'),
       panel: 'Dettaglio',
       openEditor: 'Apri l’editor',
+      /** A media whose file waits to replace the live one (PubblicaMedia). */
+      replacedFile: 'Media · file sostituito',
+      file: 'File',
+      allLocales: 'tutte le lingue',
+      fileBefore: 'Prima: anteprima',
+      fileAfter: 'Dopo: anteprima',
+      fileStays: (places: string | null) =>
+        places === null
+          ? 'Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo.'
+          : `Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo in ${places}.`,
+      openMedia: 'Apri in Media',
     },
     checks: {
       passed: 'Nessun problema nei documenti scelti.',
@@ -234,6 +245,9 @@ export const CMS_PUBLISHING_MESSAGES = {
     /** No board says it yet: the words of the other failed deletes. */
     deleteForeverFailed: 'Non riesco a eliminarlo: riprova.',
     deleteForeverInUse: CMS_MEDIA_MESSAGES.panel.removeInUse,
+    /** No board draws it: provisional (testi-provvisori). */
+    deleteForeverInHistory:
+      'Una pubblicazione in Cronologia la mostra: resta finché «Torna qui» può riportarla.',
     /** A deleted media's kind; no board draws one in the Cestino yet. */
     media: CMS_MESSAGES.navigation.media,
     outcomes: {

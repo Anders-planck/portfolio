@@ -107,7 +107,7 @@ test('choosing a document tells the page which one and whether it is chosen', ()
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Includi Anders' }))
 
-  expect(onToggle).toHaveBeenCalledWith(PROFILE, true)
+  expect(onToggle).toHaveBeenCalledWith('profile/main', true)
 })
 
 test('a row opens its document without choosing it', () => {
@@ -115,7 +115,7 @@ test('a row opens its document without choosing it', () => {
 
   fireEvent.click(screen.getByText('Una nota'))
 
-  expect(onOpen).toHaveBeenCalledWith(NOTE)
+  expect(onOpen).toHaveBeenCalledWith('note/uno')
   expect(onToggle).not.toHaveBeenCalled()
 })
 

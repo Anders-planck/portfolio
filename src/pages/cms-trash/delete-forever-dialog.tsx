@@ -42,6 +42,10 @@ export function DeleteForeverDialog({
             case 'in-use':
               setProblem(COPY.deleteForeverInUse)
               return
+            // «Torna qui» to that release would want it back.
+            case 'in-history':
+              setProblem(COPY.deleteForeverInHistory)
+              return
             // Already gone is what was asked for.
             case 'deleted':
             case 'not-found':

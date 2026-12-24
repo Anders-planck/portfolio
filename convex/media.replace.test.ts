@@ -1,0 +1,321 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { api } from './_generated/api'
+import type { Id } from './_generated/dataModel'
+import {
+  createConfiguredOwner,
+  CV,
+  listMedia,
+  NEW_PICTURE,
+  PICTURE,
+  saveNoteWithFigure,
+  uploadMedia,
+  uploadRecorded,
+} from './media.fixture'
+import type { SignedInBackend } from './owner.fixture'
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+const OLD_KEY = `media/${PICTURE.requestId}/og-review-agenti.png`
+const NEW_KEY = `media/${NEW_PICTURE.requestId}/og-review-agenti-2.png`
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+function publish(
+  owner: SignedInBackend,
+  release: {
+    revision?: number
+    media?: { mediaId: Id<'media'>; objectKey: string }[]
+    scheduledAt?: number
+  },
+) {
+  return owner.mutation(api.content.publish, {
+    selection:
+      release.revision === undefined
+        ? []
+        : [
+            {
+              collection: 'note',
+              key: 'figure-note',
+              revision: release.revision,
+            },
+          ],
+    ...(release.media === undefined ? {} : { media: release.media }),
+    ...(release.scheduledAt === undefined
+      ? {}
+      : { scheduledAt: release.scheduledAt }),
+    note: '',
+    requestId: crypto.randomUUID(),
+  })
+}
+
+async function figureSource(owner: SignedInBackend) {
+  const page = await owner.query(api.notes.getPublished, {
+    slug: 'con-figura',
+  })
+  const figure = page?.translations[0]?.blocks.find(
+    (block) => block.kind === 'figure',
+  )
+  return figure?.kind === 'figure' ? figure.image.src : null
+}
+
+async function rollback(owner: SignedInBackend, releaseId: Id<'releases'>) {
+  await owner.mutation(api.content.rollback, {
+    releaseId,
+    requestId: crypto.randomUUID(),
+  })
+  await owner.finishAllScheduledFunctions(vi.runAllTimers)
+}
+
+async function pendingMedia(owner: SignedInBackend) {
+  return (await owner.query(api.publishing.getPendingChanges, {})).media
+}
+
+/** A live note showing the picture, and the picture's file replaced. */
+async function publishThenReplace() {
+  const { owner, bucket } = await createConfiguredOwner()
+  const mediaId = await uploadRecorded(owner, bucket)
+  await owner.mutation(api.media.saveAlt, {
+    mediaId,
+    locale: 'it',
+    alt: 'Copertina della nota.',
+  })
+  const { revision } = await saveNoteWithFigure(owner, mediaId)
+  const first = await publish(owner, { revision })
+  if (first.status !== 'published') {
+    throw new Error(`Expected a publish, got ${first.status}`)
+  }
+  expect(
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      replacesMediaId: mediaId,
+    }),
+  ).toEqual({ kind: 'recorded', mediaId })
+  return { owner, bucket, mediaId, firstReleaseId: first.releaseId }
+}
+
+describe('a replaced file is a change of its own', () => {
+  test('Pubblica lists it with both files; the site keeps the old one till it is published', async () => {
+    const { owner, mediaId } = await publishThenReplace()
+
+    expect(await listMedia(owner)).toMatchObject([
+      {
+        mediaId,
+        fileName: 'og-review-agenti-2.png',
+        alts: [{ locale: 'it', alt: 'Copertina della nota.' }],
+      },
+    ])
+    expect(await pendingMedia(owner)).toMatchObject([
+      {
+        mediaId,
+        fileName: 'og-review-agenti-2.png',
+        objectKey: NEW_KEY,
+        from: { bytes: 88_000, widthPx: 1200, heightPx: 630 },
+        to: { bytes: 91_000, widthPx: 1200, heightPx: 630 },
+      },
+    ])
+    expect(
+      (await owner.query(api.overview.getMenuCounts, {})).pendingCount,
+    ).toBe(1)
+    expect(await figureSource(owner)).toContain('/og-review-agenti.png')
+
+    // Another change goes out without it: the file stays a draft.
+    const { revision } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { summary: 'Un’altra sintesi.' } },
+    })
+    await publish(owner, { revision })
+    expect(await figureSource(owner)).toContain('/og-review-agenti.png')
+    expect(await pendingMedia(owner)).toHaveLength(1)
+
+    // Published alone.
+    expect(
+      await publish(owner, { media: [{ mediaId, objectKey: NEW_KEY }] }),
+    ).toMatchObject({ status: 'published' })
+    expect(await figureSource(owner)).toContain('/og-review-agenti-2.png')
+    expect(await pendingMedia(owner)).toEqual([])
+  })
+
+  test('a file replaced again after the review makes the publish stale', async () => {
+    const { owner, bucket, mediaId } = await publishThenReplace()
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      requestId: '4b8c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e',
+      replacesMediaId: mediaId,
+    })
+
+    expect(
+      await publish(owner, { media: [{ mediaId, objectKey: NEW_KEY }] }),
+    ).toMatchObject({ status: 'stale' })
+    expect(await figureSource(owner)).toContain('/og-review-agenti.png')
+  })
+
+  test('a scheduled release swaps the file when it comes due', async () => {
+    const { owner, mediaId } = await publishThenReplace()
+
+    expect(
+      await publish(owner, {
+        media: [{ mediaId, objectKey: NEW_KEY }],
+        scheduledAt: Date.now() + ONE_DAY_MS,
+      }),
+    ).toMatchObject({ status: 'scheduled' })
+    expect(await figureSource(owner)).toContain('/og-review-agenti.png')
+
+    vi.advanceTimersByTime(ONE_DAY_MS + 1)
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await figureSource(owner)).toContain('/og-review-agenti-2.png')
+    expect(await pendingMedia(owner)).toEqual([])
+  })
+})
+
+describe('a release keeps the file it made live', () => {
+  test('going back to the release before the replace shows the old file, which stayed in storage', async () => {
+    const { owner, bucket, mediaId, firstReleaseId } =
+      await publishThenReplace()
+    await publish(owner, { media: [{ mediaId, objectKey: NEW_KEY }] })
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(bucket.hasObject(OLD_KEY)).toBe(true)
+
+    await rollback(owner, firstReleaseId)
+
+    expect(await figureSource(owner)).toContain('/og-review-agenti.png')
+    // As with documents, the draft is untouched: the new file waits again.
+    expect(await pendingMedia(owner)).toMatchObject([
+      { mediaId, objectKey: NEW_KEY },
+    ])
+    expect(bucket.hasObject(NEW_KEY)).toBe(true)
+  })
+
+  test('going back, then forward again, leaves no file waiting that is already live', async () => {
+    const { owner, mediaId, firstReleaseId } = await publishThenReplace()
+    const second = await publish(owner, {
+      media: [{ mediaId, objectKey: NEW_KEY }],
+    })
+    if (second.status !== 'published') {
+      throw new Error(`Expected a publish, got ${second.status}`)
+    }
+
+    await rollback(owner, firstReleaseId)
+    await rollback(owner, second.releaseId)
+
+    expect(await figureSource(owner)).toContain('/og-review-agenti-2.png')
+    expect(await pendingMedia(owner)).toEqual([])
+  })
+})
+
+describe('storage keeps a file while something names it', () => {
+  test('a scheduled release that fails lets go of a file nothing else uses', async () => {
+    const { owner, bucket, mediaId } = await publishThenReplace()
+    const { revision } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { summary: 'Più tardi.' } },
+    })
+    expect(
+      await publish(owner, {
+        revision,
+        media: [{ mediaId, objectKey: NEW_KEY }],
+        scheduledAt: Date.now() + ONE_DAY_MS,
+      }),
+    ).toMatchObject({ status: 'scheduled' })
+    // The note goes live before it comes due, and the file is replaced again.
+    const { revision: now } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { summary: 'Subito.' } },
+    })
+    await publish(owner, { revision: now })
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      requestId: '4b8c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e',
+      replacesMediaId: mediaId,
+    })
+    // Only what is due now: the release itself waits a day.
+    vi.advanceTimersByTime(1)
+    await owner.finishInProgressScheduledFunctions()
+    expect(bucket.hasObject(NEW_KEY)).toBe(true)
+
+    vi.advanceTimersByTime(ONE_DAY_MS + 1)
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(bucket.hasObject(NEW_KEY)).toBe(false)
+    expect(await figureSource(owner)).toContain('/og-review-agenti.png')
+  })
+
+  test('a file replaced before it was ever published leaves storage', async () => {
+    const { owner, bucket, mediaId } = await publishThenReplace()
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      requestId: '4b8c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e',
+      replacesMediaId: mediaId,
+    })
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(bucket.hasObject(NEW_KEY)).toBe(false)
+    expect(bucket.hasObject(OLD_KEY)).toBe(true)
+  })
+
+  test('«Elimina per sempre» refuses a media a release in Cronologia shows', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await owner.mutation(api.media.saveAlt, {
+      mediaId,
+      locale: 'it',
+      alt: 'Copertina della nota.',
+    })
+    const { revision } = await saveNoteWithFigure(owner, mediaId)
+    expect(await publish(owner, { revision })).toMatchObject({
+      status: 'published',
+    })
+    // The note stops showing it, and that goes live too.
+    const { revision: next } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { body: 'Testo.' } },
+    })
+    await publish(owner, { revision: next })
+    expect(await owner.mutation(api.media.deleteMedia, { mediaId })).toEqual({
+      kind: 'deleted',
+    })
+
+    expect(
+      await owner.mutation(api.media.deleteMediaForever, { mediaId }),
+    ).toEqual({ kind: 'in-history' })
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(bucket.hasObject(OLD_KEY)).toBe(true)
+    expect(await owner.query(api.media.listDeletedMedia, {})).toMatchObject([
+      { mediaId },
+    ])
+  })
+
+  test('a file of another kind does not replace an image', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+
+    expect(
+      await uploadMedia(owner, bucket, { ...CV, replacesMediaId: mediaId }),
+    ).toEqual({ kind: 'refused', reason: 'mismatch' })
+    expect(await listMedia(owner)).toMatchObject([
+      { mediaId, fileName: 'og-review-agenti.png' },
+    ])
+  })
+
+  test('a replaced media deleted before the publish is listed by its new file', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      replacesMediaId: mediaId,
+    })
+
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+
+    expect(await owner.query(api.media.listDeletedMedia, {})).toMatchObject([
+      { mediaId, fileName: 'og-review-agenti-2.png' },
+    ])
+  })
+})

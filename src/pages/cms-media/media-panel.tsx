@@ -8,6 +8,10 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 
 import type { MediaEntry } from '../../entities/media/media-library-query-options'
+import {
+  toMediaDetails,
+  toUsageView,
+} from '../../entities/media/to-media-labels'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
@@ -18,7 +22,7 @@ import {
   findOverLimitLocale,
 } from './media-alt-fields'
 import { type MediaFileProps, MediaFileSection } from './media-file-section'
-import { toAltStatus, toMediaDetails, toUsageView } from './to-media-row-view'
+import { toAltStatus } from './to-media-row-view'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 

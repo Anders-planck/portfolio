@@ -38,6 +38,7 @@ import {
   reviewedDraftValidator,
 } from './model/content/snapshot'
 import { readPreviewTokenSecret } from './model/env'
+import { reviewedMediaValidator } from './model/media/filechanges'
 import { requireOwner } from './model/owner'
 
 /**
@@ -68,6 +69,7 @@ export const saveDraft = mutation({
 export const publish = mutation({
   args: {
     selection: v.array(reviewedDraftValidator),
+    media: v.optional(v.array(reviewedMediaValidator)),
     note: v.string(),
     requestId: v.string(),
     scheduledAt: v.optional(v.number()),

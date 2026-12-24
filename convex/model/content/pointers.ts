@@ -1,4 +1,4 @@
-import { v } from 'convex/values'
+import { type Infer, v } from 'convex/values'
 
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
@@ -213,4 +213,31 @@ export async function readAllPointers(ctx: QueryCtx) {
     throw new Error(`More than ${String(MAX_LIVE_DOCUMENTS)} live documents`)
   }
   return pointers
+}
+
+/** Each document's live release now: what a scheduled release expects. */
+export async function readCurrentPointers(
+  ctx: QueryCtx,
+  selection: DocumentRef[],
+) {
+  return Promise.all(
+    selection.map(async ({ collection, key }) => {
+      const pointer = await findPublishedPointer(ctx, { collection, key })
+      return { collection, key, releaseId: pointer?.releaseId ?? null }
+    }),
+  )
+}
+
+/** The documents published or rolled back since a release was scheduled. */
+export async function findMovedPointers(
+  ctx: QueryCtx,
+  expectedPointers: Infer<typeof expectedPointerValidator>[],
+): Promise<DocumentRef[]> {
+  const current = await readCurrentPointers(ctx, expectedPointers)
+  return current
+    .filter(
+      (pointer, index) =>
+        pointer.releaseId !== expectedPointers[index]?.releaseId,
+    )
+    .map(({ collection, key }) => ({ collection, key }))
 }

@@ -498,6 +498,58 @@ const all =
     }
   }
 
+/** A picture of the board's colour: both pages show the same thumbnail. */
+function toPicture(background: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900"><rect width="100%" height="100%" fill="${background}"/></svg>`
+  return { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, srcSet: null }
+}
+
+/** The replaced file PubblicaMedia lists, with the board's two pictures. */
+const REPLACED_MEDIA_DATA = {
+  'overview:getMenuCounts': { projectCount: 10, noteCount: 5, pendingCount: 5 },
+  'publishing:getPendingChanges': {
+    ...BOARD_DATA['publishing:getPendingChanges'],
+    media: [
+      {
+        mediaId: 'pannello-comanda',
+        fileName: 'pannello-comanda.png',
+        objectKey: 'media/2/pannello-comanda.png',
+        from: {
+          bytes: 301_000,
+          widthPx: 1440,
+          heightPx: 900,
+          preview: toPicture('#b9d7ff'),
+        },
+        to: {
+          bytes: 318_000,
+          widthPx: 1440,
+          heightPx: 900,
+          preview: toPicture('#7fb5ff'),
+        },
+        usages: [
+          {
+            collection: 'note',
+            key: 'comanda',
+            field: 'body',
+            title: 'Comanda',
+            locale: 'it',
+            state: 'live',
+          },
+        ],
+      },
+    ],
+  },
+}
+
+/** Where the site shows the file: a note's text, not a project chapter. */
+const writeReplacedMedia = (mockup: Page) =>
+  rewrite(mockup, [
+    [
+      'Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo in Comanda · Problema.',
+      'Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo in Comanda · testo.',
+    ],
+  ])
+
 const SCREENS: Screen[] = [
   {
     path: '/cms/pubblica',
@@ -511,6 +563,21 @@ const SCREENS: Screen[] = [
     boards: ['Pubblica', 'TPubblicaD'],
     act: (page) => openRow(page, 'Expo Mutual TLS'),
     prepare: all(writePubblica, writeWarning),
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['TPubblicaMedia'],
+    prepare: writePubblica,
+    data: REPLACED_MEDIA_DATA,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaMedia', 'TPubblicaMediaD'],
+    act: (page) => openRow(page, 'pannello-comanda.png'),
+    prepare: all(writePubblica, writeReplacedMedia),
+    data: REPLACED_MEDIA_DATA,
   },
   {
     path: '/cms/pubblica',

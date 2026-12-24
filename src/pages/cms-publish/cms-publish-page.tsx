@@ -54,6 +54,7 @@ export function CmsPublishPage() {
       <PublishPage
         documents={pending.data.documents}
         findings={pending.data.findings}
+        media={pending.data.media}
         releases={releases.data}
         violations={violations.data}
         publishState={publishState}

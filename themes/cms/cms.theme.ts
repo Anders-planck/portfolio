@@ -34,6 +34,8 @@ const CMS_TOKENS: Record<string, string> = {
   '--cms-tight-leading': '1.2',
   // The line under a field (its count, its error), as «Errori nei campi».
   '--cms-hint-leading': '1.45',
+  // The corners of a file's thumbnail in Pubblica (PubblicaMedia).
+  '--cms-thumb-radius': '6px',
   '--cms-figure-tracking': '-0.01em',
   // Panoramica's two columns.
   '--cms-overview-columns': 'minmax(0, 1.65fr) minmax(0, 1fr)',

@@ -1,40 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { CV_ENTRY, SCREENSHOT_ENTRY } from '../../entities/media/media.fixture'
-import {
-  toAltStatus,
-  toMediaDetails,
-  toUsageSummary,
-  toUsageView,
-} from './to-media-row-view'
-
-test('an image shows its size and pixels, a file only its size', () => {
-  expect(toMediaDetails(SCREENSHOT_ENTRY)).toBe('240 KB · 1440 × 900')
-  expect(toMediaDetails(CV_ENTRY)).toBe('90 KB')
-})
-
-test('each usage names the document, the field and whether it is live', () => {
-  expect(CV_ENTRY.usages.map(toUsageView)).toEqual([
-    { name: 'Profilo', field: 'CV', detail: 'CV · pubblicato' },
-  ])
-})
-
-test('the share image of a page is named, never by its raw field', () => {
-  expect(
-    toUsageView({
-      collection: 'siteSettings',
-      key: 'main',
-      field: 'seo.careerPath.ogMediaId',
-      title: null,
-      locale: 'it',
-      state: 'draft',
-    }),
-  ).toEqual({
-    name: 'Percorso',
-    field: 'condivisione',
-    detail: 'condivisione IT · bozza',
-  })
-})
+import { toAltStatus, toUsageSummary } from './to-media-row-view'
 
 test('a row names the first place and counts the others', () => {
   const note = {

@@ -69,3 +69,20 @@ test('a media used again stays in the Cestino and says so', async () => {
   ).toBeDefined()
   expect(onDeleted).not.toHaveBeenCalled()
 })
+
+test('a media a release in Cronologia shows stays in the Cestino and says so', async () => {
+  const onDeleted = renderDialog(() =>
+    Promise.resolve({ kind: 'in-history' as const }),
+  )
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Elimina per sempre' }),
+  )
+
+  expect(
+    await screen.findByText(
+      'Una pubblicazione in Cronologia la mostra: resta finché «Torna qui» può riportarla.',
+    ),
+  ).toBeDefined()
+  expect(onDeleted).not.toHaveBeenCalled()
+})

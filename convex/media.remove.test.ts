@@ -3,45 +3,20 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { api } from './_generated/api'
 import type { Id } from './_generated/dataModel'
 import {
+  createConfiguredOwner,
+  CV,
+  listMedia,
+  PICTURE,
+  saveNoteWithFigure,
+  uploadRecorded,
+} from './media.fixture'
+import {
   EMPTY_SEO_ENTRY,
   EMPTY_SITE_SETTINGS_CONTENT_FIELDS,
 } from './model/content/sitesettings'
-import {
-  toIncomingObjectKeyFromUpload,
-  type UploadRequest,
-} from './model/media/files'
-import {
-  stubMediaStorageEnv,
-  stubR2Bucket,
-} from './model/media/storage.fixture'
-import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import type { SignedInBackend } from './owner.fixture'
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000
-
-const PICTURE: UploadRequest = {
-  requestId: '3c0f6a1e-8d2b-4f7a-9e15-6b4d2c7a8f01',
-  fileName: 'og-review-agenti.png',
-  mime: 'image/png',
-  bytes: 88_000,
-  widthPx: 1200,
-  heightPx: 630,
-}
-const NEW_PICTURE: UploadRequest = {
-  requestId: '9a7e2b4c-1f3d-4c8e-a6b0-5d2e8f1c7a93',
-  fileName: 'og-review-agenti-2.png',
-  mime: 'image/png',
-  bytes: 91_000,
-  widthPx: 1200,
-  heightPx: 630,
-}
-const CV: UploadRequest = {
-  requestId: '6a1d0b7e-2c4f-4d8a-b3e9-5f7c1a2b3c4d',
-  fileName: 'cv.pdf',
-  mime: 'application/pdf',
-  bytes: 90_000,
-  widthPx: null,
-  heightPx: null,
-}
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -52,59 +27,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
-
-async function createConfiguredOwner() {
-  const owner = await createOwnerBackend()
-  stubMediaStorageEnv()
-  return { owner, bucket: stubR2Bucket() }
-}
-
-/** Upload URL, the browser's PUT, completion: the whole "Carica". */
-async function uploadMedia(
-  owner: SignedInBackend,
-  bucket: ReturnType<typeof stubR2Bucket>,
-  request: UploadRequest,
-) {
-  await owner.action(api.media.createUploadUrl, request)
-  bucket.putObject(toIncomingObjectKeyFromUpload(request), {
-    contentType: request.mime,
-    contentLength: request.bytes,
-  })
-  return owner.action(api.media.completeUpload, request)
-}
-
-async function uploadRecorded(
-  owner: SignedInBackend,
-  bucket: ReturnType<typeof stubR2Bucket>,
-  request: UploadRequest = PICTURE,
-) {
-  const completion = await uploadMedia(owner, bucket, request)
-  if (completion.kind !== 'recorded') {
-    throw new Error(`Expected a recorded upload, got ${completion.kind}`)
-  }
-  return completion.mediaId
-}
-
-async function listMedia(owner: SignedInBackend) {
-  return (await owner.query(api.media.listMedia, {})).media
-}
-
-function saveNoteWithFigure(owner: SignedInBackend, mediaId: string) {
-  return owner.mutation(api.notes.createNote, { key: 'figure-note' }).then(() =>
-    owner.mutation(api.notes.saveDraft, {
-      key: 'figure-note',
-      fields: { slug: 'con-figura' },
-      localeEdit: {
-        locale: 'it',
-        content: {
-          title: 'Una figura',
-          summary: 'Una nota con una figura.',
-          body: `Testo.\n\n::figure[La chat]{media="${mediaId}"}\n`,
-        },
-      },
-    }),
-  )
-}
 
 /** Each place a media can be used, written as the CMS writes it. */
 const USES = {
@@ -260,90 +182,6 @@ describe('deleting a media for good', () => {
     expect(
       bucket.hasObject(`media/${PICTURE.requestId}/og-review-agenti.png`),
     ).toBe(true)
-  })
-})
-
-describe('replacing the file of a media', () => {
-  test('the media keeps its id, alts and uses; the site shows the new file after the next publish', async () => {
-    const { owner, bucket } = await createConfiguredOwner()
-    const mediaId = await uploadRecorded(owner, bucket)
-    await owner.mutation(api.media.saveAlt, {
-      mediaId,
-      locale: 'it',
-      alt: 'Copertina della nota.',
-    })
-    const { revision } = await saveNoteWithFigure(owner, mediaId)
-    const publish = (selection: { revision: number }) =>
-      owner.mutation(api.content.publish, {
-        selection: [{ collection: 'note', key: 'figure-note', ...selection }],
-        note: '',
-        requestId: crypto.randomUUID(),
-      })
-    await publish({ revision })
-    const figureSource = async () => {
-      const page = await owner.query(api.notes.getPublished, {
-        slug: 'con-figura',
-      })
-      const figure = page?.translations[0]?.blocks.find(
-        (block) => block.kind === 'figure',
-      )
-      return figure?.kind === 'figure' ? figure.image.src : null
-    }
-
-    expect(
-      await uploadMedia(owner, bucket, {
-        ...NEW_PICTURE,
-        replacesMediaId: mediaId,
-      }),
-    ).toEqual({ kind: 'recorded', mediaId })
-    expect(await listMedia(owner)).toMatchObject([
-      {
-        mediaId,
-        fileName: 'og-review-agenti-2.png',
-        alts: [{ locale: 'it', alt: 'Copertina della nota.' }],
-        usages: [{ key: 'figure-note' }, { key: 'figure-note' }],
-      },
-    ])
-    expect(await figureSource()).toContain('/og-review-agenti.png')
-
-    const { revision: next } = await owner.mutation(api.notes.saveDraft, {
-      key: 'figure-note',
-      localeEdit: { locale: 'it', content: { summary: 'Un’altra sintesi.' } },
-    })
-    await publish({ revision: next })
-    await owner.finishAllScheduledFunctions(vi.runAllTimers)
-
-    expect(await figureSource()).toContain('/og-review-agenti-2.png')
-    expect(
-      bucket.hasObject(`media/${PICTURE.requestId}/og-review-agenti.png`),
-    ).toBe(false)
-  })
-
-  test('a file of another kind does not replace an image', async () => {
-    const { owner, bucket } = await createConfiguredOwner()
-    const mediaId = await uploadRecorded(owner, bucket)
-
-    expect(
-      await uploadMedia(owner, bucket, { ...CV, replacesMediaId: mediaId }),
-    ).toEqual({ kind: 'refused', reason: 'mismatch' })
-    expect(await listMedia(owner)).toMatchObject([
-      { mediaId, fileName: 'og-review-agenti.png' },
-    ])
-  })
-
-  test('a replaced media deleted before the publish is listed by its new file', async () => {
-    const { owner, bucket } = await createConfiguredOwner()
-    const mediaId = await uploadRecorded(owner, bucket)
-    await uploadMedia(owner, bucket, {
-      ...NEW_PICTURE,
-      replacesMediaId: mediaId,
-    })
-
-    await owner.mutation(api.media.deleteMedia, { mediaId })
-
-    expect(await owner.query(api.media.listDeletedMedia, {})).toMatchObject([
-      { mediaId, fileName: 'og-review-agenti-2.png' },
-    ])
   })
 })
 

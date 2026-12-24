@@ -123,6 +123,7 @@ import type * as model_loopback from "../model/loopback.js";
 import type * as model_media_alts from "../model/media/alts.js";
 import type * as model_media_cv from "../model/media/cv.js";
 import type * as model_media_figures from "../model/media/figures.js";
+import type * as model_media_filechanges from "../model/media/filechanges.js";
 import type * as model_media_files from "../model/media/files.js";
 import type * as model_media_library from "../model/media/library.js";
 import type * as model_media_references from "../model/media/references.js";
@@ -203,6 +204,7 @@ import type * as model_publishing_droplocales from "../model/publishing/droploca
 import type * as model_publishing_history from "../model/publishing/history.js";
 import type * as model_publishing_overview from "../model/publishing/overview.js";
 import type * as model_publishing_pending from "../model/publishing/pending.js";
+import type * as model_publishing_pendingmedia from "../model/publishing/pendingmedia.js";
 import type * as model_publishing_releaselist from "../model/publishing/releaselist.js";
 import type * as model_publishing_restoredraft from "../model/publishing/restoredraft.js";
 import type * as model_publishing_rollbackeffects from "../model/publishing/rollbackeffects.js";
@@ -379,6 +381,7 @@ declare const fullApi: ApiFromModules<{
   "model/media/alts": typeof model_media_alts;
   "model/media/cv": typeof model_media_cv;
   "model/media/figures": typeof model_media_figures;
+  "model/media/filechanges": typeof model_media_filechanges;
   "model/media/files": typeof model_media_files;
   "model/media/library": typeof model_media_library;
   "model/media/references": typeof model_media_references;
@@ -459,6 +462,7 @@ declare const fullApi: ApiFromModules<{
   "model/publishing/history": typeof model_publishing_history;
   "model/publishing/overview": typeof model_publishing_overview;
   "model/publishing/pending": typeof model_publishing_pending;
+  "model/publishing/pendingmedia": typeof model_publishing_pendingmedia;
   "model/publishing/releaselist": typeof model_publishing_releaselist;
   "model/publishing/restoredraft": typeof model_publishing_restoredraft;
   "model/publishing/rollbackeffects": typeof model_publishing_rollbackeffects;

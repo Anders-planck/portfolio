@@ -4,14 +4,23 @@ import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { recordActivity } from '../activity/log'
-import { applyMediaReplacements } from '../media/remove'
+import {
+  applyMediaChanges,
+  dropStoredFiles,
+  forgetReleaseFiles,
+  mediaFileChangeValidator,
+  readMediaChanges,
+  recordReleaseFiles,
+  type ReviewedMedia,
+} from '../media/filechanges'
 import { recordNoteFirstPublications } from '../notes/firstpublication'
 import { readDraftRevision } from './drafts'
 import { checkPublishLimits } from './limits'
 import {
   expectedPointerValidator,
-  findPublishedPointer,
+  findMovedPointers,
   movePublishedPointers,
+  readCurrentPointers,
   readLiveVersionIdsAfter,
   unpublishDocuments,
 } from './pointers'
@@ -48,6 +57,8 @@ const RELEASE_BASE_FIELDS = {
   findings: v.array(documentFindingValidator),
   /** Deleted documents this release takes off the site. */
   removedDocuments: v.optional(v.array(documentRefValidator)),
+  /** Media whose file this release swapped, with the file each had before. */
+  mediaFiles: v.optional(v.array(mediaFileChangeValidator)),
 }
 
 /** Why a scheduled release did not go live when it came due. */
@@ -116,6 +127,8 @@ type ReleaseFailure = Infer<typeof releaseFailureValidator>
 
 interface PublishRequest {
   selection: ReviewedDraft[]
+  /** Replaced files chosen with the documents, or alone. */
+  media?: ReviewedMedia[]
   note: string
   requestId: string
   /** Epoch ms, in the future: schedule the release. Omitted: publish now. */
@@ -127,7 +140,7 @@ export async function publishSelection(
   request: PublishRequest,
   now: number,
 ): Promise<PublishOutcome> {
-  const { selection, note, requestId, scheduledAt } = request
+  const { selection, note, requestId, scheduledAt, media = [] } = request
   const repeated = await findRepeatedRequest(ctx, {
     requestId,
     kind: 'publish',
@@ -139,9 +152,11 @@ export async function publishSelection(
   if (scheduledAt !== undefined && scheduledAt <= now) {
     return { status: 'past' }
   }
-  checkPublishLimits({ selection, note })
+  checkPublishLimits({ selection, note, mediaCount: media.length })
   const staleDocuments = await findStaleDrafts(ctx, selection)
-  if (staleDocuments.length > 0) {
+  const mediaChanges = await readMediaChanges(ctx, media)
+  if (staleDocuments.length > 0 || mediaChanges === null) {
+    // A media has no document to name: the CMS says "review again" all the same.
     return { status: 'stale', documents: staleDocuments }
   }
   const { snapshots, removed } = await readSelection(ctx, selection)
@@ -157,6 +172,7 @@ export async function publishSelection(
   const releaseFields = {
     versionIds,
     ...(removed.length === 0 ? {} : { removedDocuments: removed }),
+    ...(mediaChanges.length === 0 ? {} : { mediaFiles: mediaChanges }),
     note,
     requestId,
     requestKind: 'publish' as const,
@@ -171,6 +187,7 @@ export async function publishSelection(
       scheduledAt,
       expectedPointers: await readCurrentPointers(ctx, selection),
     })
+    await recordReleaseFiles(ctx, releaseId, mediaChanges)
     await ctx.scheduler.runAt(scheduledAt, internal.content.publishScheduled, {
       releaseId,
     })
@@ -190,14 +207,15 @@ export async function publishSelection(
   })
   await movePublishedPointers(ctx, releaseId, versions)
   await unpublishDocuments(ctx, removed)
-  await applyMediaReplacements(ctx)
+  await applyMediaChanges(ctx, mediaChanges)
+  await recordReleaseFiles(ctx, releaseId, mediaChanges)
   await recordNoteFirstPublications(ctx, versions, now)
   await recordActivity(
     ctx,
     {
       kind: 'published',
       releaseId,
-      documentCount: versions.length + removed.length,
+      documentCount: versions.length + removed.length + mediaChanges.length,
     },
     now,
   )
@@ -247,6 +265,8 @@ export async function publishScheduledRelease(
       failedAt: now,
       failure,
     })
+    // It swapped no file: one it alone kept in R2 goes.
+    await dropStoredFiles(ctx, await forgetReleaseFiles(ctx, releaseId))
     await recordActivity(
       ctx,
       { kind: 'schedule-failed', releaseId, reason: failure.kind },
@@ -254,8 +274,14 @@ export async function publishScheduledRelease(
     )
     return
   }
+  // A failed release swapped no file: only a published one records them.
+  const mediaFiles = await applyMediaChanges(ctx, release.mediaFiles ?? [])
+  const scheduledFiles = await forgetReleaseFiles(ctx, releaseId)
+  await recordReleaseFiles(ctx, releaseId, mediaFiles)
+  await dropStoredFiles(ctx, scheduledFiles)
   await ctx.db.replace(releaseId, {
     ...releaseFields,
+    ...(mediaFiles.length === 0 ? {} : { mediaFiles }),
     status: 'published',
     scheduledAt,
     publishedAt: now,
@@ -263,7 +289,6 @@ export async function publishScheduledRelease(
   })
   await movePublishedPointers(ctx, releaseId, versions)
   await unpublishDocuments(ctx, removed)
-  await applyMediaReplacements(ctx)
   await recordNoteFirstPublications(ctx, versions, now)
   await recordActivity(ctx, { kind: 'schedule-applied', releaseId }, now)
 }
@@ -303,27 +328,5 @@ async function findStaleDrafts(
       // A missing draft is not stale: readSelection handles it.
       return revision !== null && revision !== draft.revision
     })
-    .map(({ collection, key }) => ({ collection, key }))
-}
-
-async function readCurrentPointers(ctx: QueryCtx, selection: DocumentRef[]) {
-  return Promise.all(
-    selection.map(async ({ collection, key }) => {
-      const pointer = await findPublishedPointer(ctx, { collection, key })
-      return { collection, key, releaseId: pointer?.releaseId ?? null }
-    }),
-  )
-}
-
-async function findMovedPointers(
-  ctx: QueryCtx,
-  expectedPointers: Infer<typeof expectedPointerValidator>[],
-): Promise<DocumentRef[]> {
-  const current = await readCurrentPointers(ctx, expectedPointers)
-  return current
-    .filter(
-      (pointer, index) =>
-        pointer.releaseId !== expectedPointers[index]?.releaseId,
-    )
     .map(({ collection, key }) => ({ collection, key }))
 }
