@@ -5,6 +5,9 @@ import { readAllDraftSnapshots } from '../content/drafts'
 import { localeValidator } from '../content/locales'
 import { readLiveSnapshots } from '../content/pointers'
 import { collectionValidator, type Snapshot } from '../content/snapshot'
+import { toSnapshotFromStored } from '../content/storedsnapshot'
+import { readVersions } from '../content/versions'
+import { readScheduledReleases } from '../notes/publication'
 import { findMediaReferences } from './references'
 
 /**
@@ -22,26 +25,42 @@ export const mediaUsageValidator = v.object({
   title: v.union(v.string(), v.null()),
   /** The locale whose content uses it; null for a shared field (the CV). */
   locale: v.union(localeValidator, v.null()),
-  /** `live`: the published site shows it; `draft`: the next publish would. */
-  state: v.union(v.literal('draft'), v.literal('live')),
+  /**
+   * `live`: the published site shows it; `scheduled`: a release set for later
+   * will; `draft`: the next publish would.
+   */
+  state: v.union(v.literal('draft'), v.literal('scheduled'), v.literal('live')),
 })
 export type MediaUsage = Infer<typeof mediaUsageValidator>
 
 export async function readMediaUsages(
   ctx: QueryCtx,
 ): Promise<ReadonlyMap<string, MediaUsage[]>> {
-  const [drafts, live] = await Promise.all([
+  const [drafts, scheduled, live] = await Promise.all([
     readAllDraftSnapshots(ctx),
+    readScheduledSnapshots(ctx),
     readLiveSnapshots(ctx),
   ])
   const references = [
     ...drafts.flatMap((snapshot) => toUsagesFromSnapshot(snapshot, 'draft')),
+    ...scheduled.flatMap((snapshot) =>
+      toUsagesFromSnapshot(snapshot, 'scheduled'),
+    ),
     ...live.flatMap((snapshot) => toUsagesFromSnapshot(snapshot, 'live')),
   ]
   return references.reduce((usagesByMedia, { mediaId, usage }) => {
     usagesByMedia.set(mediaId, [...(usagesByMedia.get(mediaId) ?? []), usage])
     return usagesByMedia
   }, new Map<string, MediaUsage[]>())
+}
+
+async function readScheduledSnapshots(ctx: QueryCtx) {
+  const releases = await readScheduledReleases(ctx)
+  const versions = await readVersions(
+    ctx,
+    releases.flatMap(({ versionIds }) => versionIds),
+  )
+  return versions.map((version) => toSnapshotFromStored(version.snapshot))
 }
 
 function toUsagesFromSnapshot(snapshot: Snapshot, state: MediaUsage['state']) {

@@ -53,15 +53,19 @@ export async function restoreDeletedMedia(
 
 /**
  * «Elimina per sempre» of a media in the Cestino: its alts, its row and its
- * stored files (a waiting replacement too) go.
+ * stored files (a waiting replacement too) go. Asked again whether anything
+ * uses it: a note restored from the Cestino can name it again.
  */
 export async function deleteTrashedMedia(
   ctx: MutationCtx,
   mediaId: Id<'media'>,
-): Promise<{ kind: 'deleted' } | { kind: 'not-found' }> {
+): Promise<MediaDeleteOutcome> {
   const media = await ctx.db.get(mediaId)
   if (media?.deletedAt === undefined) {
     return { kind: 'not-found' }
+  }
+  if ((await readMediaUsages(ctx)).has(mediaId)) {
+    return { kind: 'in-use' }
   }
   for (const alt of await readAltRecords(ctx, mediaId)) {
     await ctx.db.delete(alt._id)
@@ -124,7 +128,12 @@ export async function stageReplacement(
 
 /** At a publish: every waiting file takes its media's place on the site. */
 export async function applyMediaReplacements(ctx: MutationCtx) {
-  const rows = await ctx.db.query('media').take(MAX_MEDIA)
+  const rows = await ctx.db
+    .query('media')
+    .withIndex('by_replacement', (query) =>
+      query.gt('replacement.objectKey', ''),
+    )
+    .take(MAX_MEDIA)
   for (const { _id, objectKey, replacement } of rows) {
     if (replacement !== undefined) {
       await ctx.db.patch(_id, { ...replacement, replacement: undefined })

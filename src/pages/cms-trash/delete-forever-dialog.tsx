@@ -13,11 +13,12 @@ export function DeleteForeverDialog({
   onDeleted,
 }: {
   title: string
-  onDelete: () => Promise<void>
+  /** `in-use`: a media something uses again; it stays. */
+  onDelete: () => Promise<{ kind: string }>
   onClose: () => void
   onDeleted: () => void
 }) {
-  const [hasFailed, setHasFailed] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
   return (
     <ConfirmDialog
       title={COPY.deleteForeverTitle(title)}
@@ -25,14 +26,17 @@ export function DeleteForeverDialog({
       confirmLabel={COPY.deleteForever}
       cancelLabel={COPY.deleteForeverCancel}
       isDestructive
-      error={hasFailed ? COPY.deleteForeverFailed : null}
+      error={problem}
       onConfirm={async () => {
-        setHasFailed(false)
+        setProblem(null)
         try {
-          await onDelete()
+          if ((await onDelete()).kind === 'in-use') {
+            setProblem(COPY.deleteForeverInUse)
+            return
+          }
           onDeleted()
         } catch {
-          setHasFailed(true)
+          setProblem(COPY.deleteForeverFailed)
         }
       }}
       onClose={onClose}

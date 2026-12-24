@@ -51,12 +51,10 @@ export function CmsTrashPage() {
       onRestore={(entry) => answer(restore({ trashId: entry.trashId }))}
       onRestoreMedia={(file) => answer(restoreMedia({ mediaId: file.mediaId }))}
       // Gone already (another tab) is what was asked: the row leaves.
-      onDeleteForever={async (entry) => {
-        await deleteForever({ trashId: entry.trashId })
-      }}
-      onDeleteMediaForever={async (file) => {
-        await deleteMediaForever({ mediaId: file.mediaId })
-      }}
+      onDeleteForever={(entry) => deleteForever({ trashId: entry.trashId })}
+      onDeleteMediaForever={(file) =>
+        deleteMediaForever({ mediaId: file.mediaId })
+      }
     />
   )
 }

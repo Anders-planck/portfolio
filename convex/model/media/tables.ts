@@ -49,7 +49,8 @@ export const MEDIA_TABLES = {
     replacement: v.optional(replacingFileValidator),
   })
     .index('by_upload_request_id', ['uploadRequestId'])
-    .index('by_deleted_at', ['deletedAt']),
+    .index('by_deleted_at', ['deletedAt'])
+    .index('by_replacement', ['replacement.objectKey']),
 
   /** Alt text of an image, one record per locale. */
   mediaAlt: defineTable({

@@ -1,3 +1,4 @@
+import { CMS_MEDIA_MESSAGES } from './cms-media-messages'
 import { CMS_MESSAGES } from './cms-messages'
 /**
  * Copy of the CMS screens that publish and audit: Pubblica, Cronologia,
@@ -232,6 +233,7 @@ export const CMS_PUBLISHING_MESSAGES = {
     deleteForeverCancel: 'Annulla',
     /** No board says it yet: the words of the other failed deletes. */
     deleteForeverFailed: 'Non riesco a eliminarlo: riprova.',
+    deleteForeverInUse: CMS_MEDIA_MESSAGES.panel.removeInUse,
     /** A deleted media's kind; no board draws one in the Cestino yet. */
     media: CMS_MESSAGES.navigation.media,
     outcomes: {

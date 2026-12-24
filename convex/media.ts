@@ -149,10 +149,7 @@ export const restoreMedia = mutation({
 /** Cestino «Elimina per sempre» of a media: file, row and alts go. */
 export const deleteMediaForever = mutation({
   args: { mediaId: v.id('media') },
-  returns: v.union(
-    v.object({ kind: v.literal('deleted') }),
-    v.object({ kind: v.literal('not-found') }),
-  ),
+  returns: mediaDeleteOutcomeValidator,
   handler: async (ctx, { mediaId }) => {
     await requireOwner(ctx)
     return deleteTrashedMedia(ctx, mediaId)
@@ -174,9 +171,11 @@ export const deleteStoredFile = internalAction({
   returns: v.null(),
   handler: async (_ctx, { objectKey }) => {
     const settings = readMediaStorageSettings()
-    if (settings !== null) {
-      await deleteStoredObject(settings, objectKey)
+    if (settings === null) {
+      // A failed run shows in the deployment's logs: the object is left over.
+      throw new Error(`No media storage settings: ${objectKey} stays in R2`)
     }
+    await deleteStoredObject(settings, objectKey)
     return null
   },
 })

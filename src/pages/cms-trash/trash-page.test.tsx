@@ -40,8 +40,8 @@ function renderPage(
 ) {
   const onRestore = vi.fn(() => Promise.resolve())
   const onRestoreMedia = vi.fn(() => Promise.resolve())
-  const onDeleteForever = vi.fn(() => Promise.resolve())
-  const onDeleteMediaForever = vi.fn(() => Promise.resolve())
+  const onDeleteForever = vi.fn(() => Promise.resolve({ kind: 'deleted' }))
+  const onDeleteMediaForever = vi.fn(() => Promise.resolve({ kind: 'deleted' }))
   render(
     <TrashPage
       entries={entries}

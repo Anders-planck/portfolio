@@ -36,8 +36,8 @@ export interface TrashPageProps {
   notice: TrashNotice
   onRestore: (entry: TrashEntry) => Promise<void>
   onRestoreMedia: (media: DeletedMedia) => Promise<void>
-  onDeleteForever: (entry: TrashEntry) => Promise<void>
-  onDeleteMediaForever: (media: DeletedMedia) => Promise<void>
+  onDeleteForever: (entry: TrashEntry) => Promise<{ kind: string }>
+  onDeleteMediaForever: (media: DeletedMedia) => Promise<{ kind: string }>
 }
 
 /** A row of the list: a deleted draft or a deleted media, as it reads. */
@@ -47,7 +47,7 @@ interface TrashRowView {
   kind: string
   deletedAt: number
   restore: () => Promise<void>
-  deleteForever: () => Promise<void>
+  deleteForever: () => Promise<{ kind: string }>
 }
 
 /** Drafts and media in one list, the latest deletion first. */

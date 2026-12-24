@@ -130,7 +130,7 @@ export const CMS_MEDIA_MESSAGES = {
     fields: { cvMediaId: 'CV', body: 'testo' },
     /** The `seo.<page>.ogMediaId` field: the image a shared link shows. */
     shareImage: 'condivisione',
-    states: { draft: 'bozza', live: 'pubblicato' },
+    states: { draft: 'bozza', scheduled: 'programmato', live: 'pubblicato' },
   },
   locales: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch' },
 } as const

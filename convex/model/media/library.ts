@@ -63,21 +63,23 @@ export async function readMediaLibrary(ctx: QueryCtx) {
   const settings = readMediaStorageSettings()
   const transformOrigin = readImageTransformOrigin()
   const [rows, usages] = await Promise.all([
-    ctx.db.query('media').order('desc').take(MAX_MEDIA),
+    // A media in the Cestino is listed there, not here.
+    ctx.db
+      .query('media')
+      .withIndex('by_deleted_at', (query) => query.eq('deletedAt', undefined))
+      .order('desc')
+      .take(MAX_MEDIA),
     readMediaUsages(ctx),
   ])
   const media = await Promise.all(
-    // A media in the Cestino is listed there, not here.
-    rows
-      .filter((row) => row.deletedAt === undefined)
-      .map(async (row) =>
-        toMediaEntryFromRow(row, {
-          publicOrigin: settings?.publicOrigin ?? null,
-          transformOrigin,
-          alts: await readAltRecords(ctx, row._id),
-          usages: usages.get(row._id) ?? [],
-        }),
-      ),
+    rows.map(async (row) =>
+      toMediaEntryFromRow(row, {
+        publicOrigin: settings?.publicOrigin ?? null,
+        transformOrigin,
+        alts: await readAltRecords(ctx, row._id),
+        usages: usages.get(row._id) ?? [],
+      }),
+    ),
   )
   return {
     isStorageConfigured: settings !== null,

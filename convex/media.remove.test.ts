@@ -16,6 +16,8 @@ import {
 } from './model/media/storage.fixture'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+
 const PICTURE: UploadRequest = {
   requestId: '3c0f6a1e-8d2b-4f7a-9e15-6b4d2c7a8f01',
   fileName: 'og-review-agenti.png',
@@ -151,6 +153,36 @@ describe('deleting a media', () => {
     })
   }
 
+  test('a media a scheduled release shows is not deleted', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await owner.mutation(api.media.saveAlt, {
+      mediaId,
+      locale: 'it',
+      alt: 'La chat.',
+    })
+    const { revision } = await saveNoteWithFigure(owner, mediaId)
+    const outcome = await owner.mutation(api.content.publish, {
+      selection: [{ collection: 'note', key: 'figure-note', revision }],
+      note: '',
+      requestId: crypto.randomUUID(),
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    expect(outcome.status).toBe('scheduled')
+    // The draft no longer shows it; the release set for tomorrow still does.
+    await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { body: 'Testo.' } },
+    })
+
+    expect(await owner.mutation(api.media.deleteMedia, { mediaId })).toEqual({
+      kind: 'in-use',
+    })
+    expect(await listMedia(owner)).toMatchObject([
+      { mediaId, usages: [{ key: 'figure-note', state: 'scheduled' }] },
+    ])
+  })
+
   test('an unused media goes to the Cestino with its alts and comes back', async () => {
     const { owner, bucket } = await createConfiguredOwner()
     const mediaId = await uploadRecorded(owner, bucket)
@@ -205,6 +237,29 @@ describe('deleting a media for good', () => {
     expect(
       await owner.run((ctx) => ctx.db.query('mediaAlt').collect()),
     ).toEqual([])
+  })
+  test('a media a restored note uses again stays', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await saveNoteWithFigure(owner, mediaId)
+    await owner.mutation(api.notes.deleteNote, { key: 'figure-note' })
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+    const [entry] = await owner.query(api.trash.listTrash, {})
+    if (entry === undefined) {
+      throw new Error('The note is not in the Cestino')
+    }
+    await owner.mutation(api.trash.restore, { trashId: entry.trashId })
+
+    expect(
+      await owner.mutation(api.media.deleteMediaForever, { mediaId }),
+    ).toEqual({ kind: 'in-use' })
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+    expect(await owner.query(api.media.listDeletedMedia, {})).toMatchObject([
+      { mediaId },
+    ])
+    expect(
+      bucket.hasObject(`media/${PICTURE.requestId}/og-review-agenti.png`),
+    ).toBe(true)
   })
 })
 

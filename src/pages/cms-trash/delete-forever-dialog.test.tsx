@@ -9,7 +9,7 @@ import { DeleteForeverDialog } from './delete-forever-dialog'
 runWithoutWebAnimations()
 afterEach(cleanup)
 
-function renderDialog(onDelete: () => Promise<void>) {
+function renderDialog(onDelete: () => Promise<{ kind: string }>) {
   const onDeleted = vi.fn()
   renderAtPath(
     <DeleteForeverDialog
@@ -24,7 +24,7 @@ function renderDialog(onDelete: () => Promise<void>) {
 }
 
 test('confirming deletes, then lets the page move on', async () => {
-  const onDelete = vi.fn(() => Promise.resolve())
+  const onDelete = vi.fn(() => Promise.resolve({ kind: 'deleted' }))
   const onDeleted = renderDialog(onDelete)
 
   fireEvent.click(
@@ -46,6 +46,21 @@ test('a failed delete stays in the dialog and says so', async () => {
 
   expect(
     await screen.findByText('Non riesco a eliminarlo: riprova.'),
+  ).toBeDefined()
+  expect(onDeleted).not.toHaveBeenCalled()
+})
+
+test('a media used again stays in the Cestino and says so', async () => {
+  const onDeleted = renderDialog(() => Promise.resolve({ kind: 'in-use' }))
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Elimina per sempre' }),
+  )
+
+  expect(
+    await screen.findByText(
+      'È usata da qualche parte: toglila da lì prima di eliminarla.',
+    ),
   ).toBeDefined()
   expect(onDeleted).not.toHaveBeenCalled()
 })
