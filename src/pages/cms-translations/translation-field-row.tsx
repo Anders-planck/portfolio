@@ -83,6 +83,8 @@ function FieldActions({
         label={EDITOR_COPY.markReviewed}
         aria-label={EDITOR_COPY.markReviewedFor(label)}
         isDisabled={!canReview}
+        // The board fades it a little more than the theme does.
+        className="aria-disabled:opacity-45! disabled:opacity-45!"
         clickAction={onMarkReviewed}
       />
       <Button

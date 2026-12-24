@@ -237,7 +237,6 @@
   /* A result’s title as a search engine shows it (board Progetto, SEO). */
   --color-serp-title: #0b3fa8;
   --text-serp: 1.1875rem;
-  --color-serp-warning: #6a4b00;
   /* A project's slab as the CMS previews it: its title and the number on a
      face (boards Progetti, Progetto). */
   --text-slab-preview: 1.375rem;

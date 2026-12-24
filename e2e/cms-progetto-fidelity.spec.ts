@@ -1,8 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
-import { CMS_PROJECT_MESSAGES } from '../src/shared/i18n/cms-project-messages'
-import { type AiBox, writeAiBoxes, writeProposal } from './ai-board'
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { openProjectSection, settleAnimations } from './cms-editor'
 import { test } from './cms-test'
@@ -210,109 +208,6 @@ const PANELS = [
   'Controlli',
 ]
 
-const PROSE = [
-  'Riscrivi',
-  'Accorcia',
-  'Rendi più chiaro',
-  'Verifica le affermazioni',
-]
-/**
- * The assistant's boxes as the screen has them: `features/ai-assist` offers
- * every request the text allows and says its rule under them; a box the board
- * does not draw is a text the backend can also help with.
- */
-const AI_BOXES: Record<number, readonly AiBox[]> = {
-  0: [
-    {
-      after: 'Sottotitolo',
-      hint: 'Riscrive, accorcia, chiarisce o verifica le affermazioni.',
-      modes: PROSE,
-    },
-  ],
-  4: [
-    { after: 'AI nello sviluppo', modes: PROSE },
-    { after: 'AI nel prodotto', modes: PROSE },
-  ],
-  7: [
-    {
-      after: 'Titolo per i motori di ricerca',
-      modes: ['Proponi il titolo SEO'],
-    },
-    {
-      after: 'Descrizione per i motori di ricerca',
-      hint: 'Parte dai testi già scritti qui.',
-      modes: ['Proponi la descrizione SEO'],
-    },
-  ],
-}
-
-/** What the screen has and the board does not draw: nothing is taken away. */
-async function writeExtras(mockup: Page, state: number) {
-  const { whenTextHelp, nextNote, seoSlugHelp, isHiddenHelp, whenText } =
-    CMS_PROJECT_MESSAGES.fields
-  await mockup.evaluate(
-    ({ panel, copy }) => {
-      const body = document.querySelector('.dr .db') ?? document.body
-      const add = (parent: Element, tag: string, text: string, of = 'k') => {
-        const element = document.createElement(tag)
-        element.className = of
-        element.textContent = text
-        parent.append(element)
-        return element
-      }
-      const find = (selector: string, text: string) => {
-        const found = [...document.querySelectorAll(selector)].find(
-          (element) => element.textContent.trim() === text,
-        )
-        if (found === undefined) {
-          throw new Error(`The board has no ${text}`)
-        }
-        return found
-      }
-      if (panel === 0) {
-        // Hiding says what it does, and the period can be said in words.
-        const hidden = find('.dr span, .dr b', 'Nascosto dal sito')
-        add(hidden.closest('.t') ?? hidden, 'small', copy.isHiddenHelp, '')
-        const field = add(body, 'label', '', 'f')
-        add(field, 'span', copy.whenText, '')
-        const input = add(field, 'input', '', 'in') as HTMLInputElement
-        input.placeholder = copy.whenTextHelp
-        // «→» is not in Figtree: the sentence the board lacks takes the
-        // theme's fallbacks, not the boards' own.
-        add(body, 'p', copy.nextNote).setAttribute(
-          'style',
-          'font-family: Figtree, system-ui, sans-serif',
-        )
-      }
-      if (panel === 7) {
-        // Help sits inside its field, as the board places its own.
-        add(body.lastElementChild ?? body, 'small', copy.seoSlugHelp, '')
-      }
-      if (panel === 8) {
-        // The app's finding is a sentence, with its full stop.
-        find('.dr b', 'Manca la traduzione').append('.')
-      }
-      if (panel === 3) {
-        // A tag may also follow the slab or wear the neutral veil.
-        const row = add(body.lastElementChild ?? body, 'div', '', '')
-        row.setAttribute('style', 'display:flex;gap:8px')
-        add(row, 'button', 'Come la lastra', 'btn')
-        add(row, 'button', 'Velo neutro', 'btn')
-      }
-    },
-    {
-      panel: state,
-      copy: {
-        whenText,
-        whenTextHelp,
-        nextNote,
-        seoSlugHelp,
-        isHiddenHelp,
-      },
-    },
-  )
-}
-
 /**
  * The sketch wears the public page's colours: an accent project has its third
  * face teal, the boards' example draws it blue.
@@ -333,13 +228,6 @@ async function writePreview(mockup: Page) {
 /** What the screen says differently from the board, state by state. */
 async function writeProgetto(mockup: Page, state: number) {
   await writePreview(mockup)
-  // On a touch screen the theme draws a field at `--size-element-md` (44px).
-  if ((mockup.viewportSize()?.width ?? 0) < 500) {
-    await mockup.addStyleTag({
-      content:
-        '.dr.dr input.in, .dr.dr select.in, .dr.dr textarea.in[rows="1"] { min-height: 44px }',
-    })
-  }
   // The row says each number with its own label.
   await writeBoardTexts(mockup, [
     [
@@ -362,16 +250,11 @@ async function writeProgetto(mockup: Page, state: number) {
       ['Avviso · tutti i campi · tedesco', 'Avviso · Titolo · DE'],
     ])
   }
-  const boxes = AI_BOXES[state]
-  if (boxes !== undefined) {
-    await writeAiBoxes(mockup, boxes)
-  }
-  await writeExtras(mockup, state)
-  if (PANELS[state] === 'Problema') {
-    await writeProposal(mockup, {
-      before: CONTENT.problem,
-      modes: [...PROSE, 'Trova le ripetizioni'],
-    })
+  if (state === 8) {
+    // The app's finding is a sentence, with its full stop.
+    await writeBoardTexts(mockup, [
+      ['Manca la traduzione', 'Manca la traduzione.'],
+    ])
   }
 }
 

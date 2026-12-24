@@ -110,13 +110,6 @@ async function settle(page: Page) {
 const STICKY_PANEL_CSS =
   'aside.dr { position: sticky; top: 0; align-self: flex-start; height: 100vh }'
 
-/**
- * A phone's controls are 44px to the touch here. The Traduzioni boards, not
- * yet redrawn, still draw 40.
- */
-const PHONE_TARGETS_CSS = 'select.in, input.in { min-height: 44px }'
-const isDrawnAt40 = (board: string) => board.includes('Traduzioni')
-
 /** Where something sits in `root`, what it says and in what type. */
 async function readDrawn(piece: Locator, root: Locator) {
   const from = await root.elementHandle()
@@ -208,9 +201,6 @@ async function expectBoard({
   await expectToOverlayCmsBoard({
     ...options,
     prepare: async (mockup) => {
-      if (isPhone(options.board) && isDrawnAt40(options.board)) {
-        await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
-      }
       await prepare?.(mockup)
       await relayoutSelects(mockup)
       if (widths && shown) {
@@ -262,13 +252,6 @@ async function expectPanelToOverlay(options: {
     })
     return
   }
-  // A scrolling body is a layer of its own, and its text keeps the rounding it
-  // was first drawn with. The Traduzioni boards' sheet does not scroll yet.
-  if (isDrawnAt40(board)) {
-    await page.addStyleTag({
-      content: 'dialog * { overflow: visible !important }',
-    })
-  }
   // `drawn` takes no promise: the relayout is sent before the shot, on the same
   // connection, and awaited after.
   const relayouts: Promise<void>[] = []
@@ -283,10 +266,7 @@ async function expectPanelToOverlay(options: {
       relayouts.push(relayoutSelects(mockup))
       return mockup.locator('aside.dr:visible')
     },
-    style: {
-      live: '',
-      drawn: options.drawnCss ?? (isDrawnAt40(board) ? PHONE_TARGETS_CSS : ''),
-    },
+    style: { live: '', drawn: options.drawnCss ?? '' },
   })
   await Promise.all(relayouts)
 }
@@ -303,7 +283,6 @@ async function openSheet(browser: Browser, board: string, panel: number) {
   await openMockupFrame(mockup, `cms/${board}`, 0, {
     state: toBoardState(panel),
   })
-  await mockup.addStyleTag({ content: PHONE_TARGETS_CSS })
   return mockup
 }
 
@@ -532,19 +511,6 @@ const writeDocumentTexts = async (mockup: Page) => {
     ['Nota · 2 testi da rivedere', 'Nota · 1 testo da rivedere'],
     ['Paragrafo 2', 'Sommario'],
   ])
-  await mockup.evaluate(() => {
-    const first = document.querySelector<HTMLElement>('aside .act > button')
-    if (first) first.style.visibility = 'hidden'
-    const box = document.querySelector('aside .db section.grey')
-    const mark = box?.querySelector('svg')?.outerHTML
-    if (!box || !mark) {
-      throw new Error('the board has no assistant box')
-    }
-    box.insertAdjacentHTML(
-      'beforeend',
-      `<div class="stack" style="gap:4px"><p class="k">Proposta pronta: decidi tu.</p><p class="k">sonnet-5-5 · costo stimato 0,01\u00a0USD</p></div><button class="btn" style="background:#fff;align-self:flex-start">${mark.replace('width="18" height="18"', 'width="16" height="16"')}Traduci dall’italiano</button><div class="stack" style="gap:4px"><p class="k">Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.</p><p class="k">Questo mese 0,00\u00a0USD su 10,00\u00a0USD</p></div>`,
-    )
-  })
 }
 
 for (const board of ['Traduzioni', 'TTraduzioni']) {
@@ -567,13 +533,7 @@ for (const board of ['Traduzioni', 'TTraduzioni']) {
       browser,
       board,
       state: toBoardState(-1),
-      // The board rings a cell even with nothing open.
       prepare: async (mockup) => {
-        await mockup
-          .getByRole('button', { name: /Review agenti, EN/ })
-          .evaluate((cell: HTMLElement) => {
-            cell.style.outline = 'none'
-          })
         if (shown) {
           const drawn = mockup
             .locator('.row')
@@ -595,11 +555,6 @@ for (const board of ['Traduzioni']) {
     await ownerPage.getByRole('button', { name: /Review agenti in EN/ }).click()
     const panel = toPanel(ownerPage, board, 'Review agenti · EN')
     await expect(panel.getByRole('textbox', { name: 'Inglese' })).toHaveCount(2)
-    // The board's button is on for a reviewed text; the screen keeps it off,
-    // as today: out of both pictures.
-    await panel
-      .getByRole('button', { name: 'Segna come rivista: Titolo' })
-      .evaluate((button: HTMLElement) => (button.style.visibility = 'hidden'))
     if (isPhone(board)) {
       await panel
         .getByText('Nota · 1 testo da rivedere')
@@ -617,13 +572,7 @@ for (const board of ['Traduzioni']) {
       board,
       panel,
       state: 0,
-      // With the assistant's box the text outgrows the panel: it scrolls, as ours.
-      prepare: async (mockup) => {
-        await mockup.addStyleTag({
-          content: 'aside.dr .db { min-height: 0; overflow: auto }',
-        })
-        await writeDocumentTexts(mockup)
-      },
+      prepare: writeDocumentTexts,
     })
   })
 }
@@ -660,8 +609,9 @@ test('a translated document matches TTraduzioniD', async ({
   const foot = panel
     .getByRole('button', { name: 'Segna tutto come rivisto' })
     .locator('xpath=..')
-  // The gaps between the pieces are not compared: a field also holds a status
-  // line the board does not draw, so the sheet's heights differ.
+  // The gaps between the pieces are not compared: the sheet's height is a
+  // fraction (above). Each field's status line is empty and only for screen
+  // readers, on both.
   const pieces = [
     ['head', head, 'aside .dh'],
     [
@@ -669,7 +619,11 @@ test('a translated document matches TTraduzioniD', async ({
       title.locator(':scope > *').nth(0),
       'aside .db>section>.spl',
     ],
-    ['title-source', title.locator(':scope > *').nth(1), 'aside .db>section>p'],
+    [
+      'title-source',
+      title.locator(':scope > *').nth(1),
+      'aside .db>section>p:not([role=status])',
+    ],
     [
       'title-text',
       title.locator(':scope > *').nth(2),
@@ -683,7 +637,7 @@ test('a translated document matches TTraduzioniD', async ({
     [
       'summary-source',
       summary.locator(':scope > *').nth(1),
-      'aside .db>section>p >> nth=1',
+      'aside .db>section>p:not([role=status]) >> nth=1',
     ],
     [
       'summary-text',
@@ -750,7 +704,7 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
     // The rounded corners of the phone's list, which `overflow: hidden`
     // antialiases a shade differently: squared on both, after its box, radius
     // and border are checked to be the same.
-    let drawnCss = PHONE_TARGETS_CSS
+    let drawnCss = ''
     if (isPhone(board)) {
       const copy = await openSheet(browser, board, 1)
       const terms = panel.locator('ul')
@@ -762,7 +716,7 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
       )
       await copy.context().close()
       await squareCorners(terms)
-      drawnCss += ' aside .list { border-radius: 0 !important }'
+      drawnCss = 'aside .list { border-radius: 0 !important }'
     }
 
     await expectPanelToOverlay({
@@ -772,13 +726,7 @@ for (const board of ['TraduzioniGlossario', 'TTraduzioniGlossario']) {
       panel,
       state: 1,
       drawnCss,
-      // The computer board keeps the ring of a document no longer open: one
-      // panel at a time, so with the glossary open no cell is the open one.
-      prepare: async (mockup) => {
-        await mockup.addStyleTag({
-          content: 'button { outline: 0 !important }',
-        })
-      },
+      prepare: () => Promise.resolve(),
     })
   })
 }

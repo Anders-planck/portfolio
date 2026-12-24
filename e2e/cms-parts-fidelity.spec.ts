@@ -1,11 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
-import {
-  expectPartToOverlay,
-  expectSheetTopToOverlay,
-  openForBoard,
-} from './visual/cms-board'
+import { expectPartToOverlay, openForBoard } from './visual/cms-board'
 import { stubConvexQueries } from './visual/convex-stub'
 
 /**
@@ -59,12 +55,9 @@ test('the rows with one open and one hovered match Progetto', async ({
     state: toBoardState(0),
     live: list(ownerPage),
     hovered: list(ownerPage).getByRole('button', { name: /^Numeri/ }),
+    // The board's second row under the pointer, as here.
     drawn: (mockup) => mockup.locator('.list').first(),
-    // Hovering the board's second row, as here.
-    style: {
-      live: '',
-      drawn: '.lr .list > :nth-child(2) { background: #fafafa }',
-    },
+    hoveredDrawn: (mockup) => mockup.locator('.lr .list > :nth-child(2)'),
   })
 })
 
@@ -126,10 +119,6 @@ for (const board of ['Progetto', 'TProgettoD']) {
         state: toBoardState(0),
         live,
         drawn: (mockup) => mockup.locator(drawn),
-        // Phone fields are 44px to the touch here, 40 on the board.
-        ...(board === 'TProgettoD' && {
-          style: { live: '', drawn: 'input.in { min-height: 44px }' },
-        }),
       })
     }
   })
@@ -175,23 +164,6 @@ for (const { name, board, drawn } of CONTROLS) {
     })
   })
 }
-
-test('the top of a phone sheet matches TProgettoD', async ({
-  ownerPage,
-  browser,
-}) => {
-  await openParts(ownerPage, 'TProgettoD')
-  await openScheda(ownerPage)
-  await ownerPage.getByRole('dialog').waitFor()
-
-  await expectSheetTopToOverlay({
-    page: ownerPage,
-    browser,
-    board: 'TProgettoD',
-    label: 'TProgettoD-sheet',
-    state: toBoardState(0),
-  })
-})
 
 test('a list in a sheet keeps its height while the body scrolls', async ({
   ownerPage,

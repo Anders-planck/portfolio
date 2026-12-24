@@ -27,18 +27,18 @@ const SUGGESTION: AiSuggestion = {
   createdAt: 1,
 }
 
-test('a proposal shows the old text, the new one and why', () => {
+test('a proposal shows the new text and why, never the old one struck', () => {
   render(<Proposal suggestion={SUGGESTION} />)
 
-  expect(screen.getByText('Prima')).toBeDefined()
+  expect(screen.queryByText('Prima')).toBeNull()
+  expect(screen.queryByText('Testo attuale')).toBeNull()
   expect(screen.getByText('Dopo')).toBeDefined()
   expect(screen.getByText('Perché.')).toBeDefined()
   expect(screen.getByText('Più chiara.', { exact: false })).toBeDefined()
 })
 
-test('a text that was empty shows a dash and no reason shows none', () => {
-  render(<Proposal suggestion={{ ...SUGGESTION, before: '', rationale: '' }} />)
+test('no reason shows none', () => {
+  render(<Proposal suggestion={{ ...SUGGESTION, rationale: '' }} />)
 
-  expect(screen.getByText('—')).toBeDefined()
   expect(screen.queryByText('Perché.')).toBeNull()
 })

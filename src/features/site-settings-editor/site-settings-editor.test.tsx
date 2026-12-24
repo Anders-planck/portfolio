@@ -225,6 +225,8 @@ test('with none written the preview shows the description the page uses', () => 
   expect(screen.getByText('Quello che ho costruito.')).toBeDefined()
 
   openRow('404')
+  // Said as the page's words; their colour is checked against the board
+  // (cms-navigazione-fidelity, Navigazione 404).
   expect(
     screen.getByText(
       'Senza descrizione Google sceglie una frase dalla pagina.',

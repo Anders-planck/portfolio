@@ -6,21 +6,10 @@ import type { AiSuggestion } from './ai-assist-types'
 
 const COPY = AI_ASSIST_MESSAGES
 
-/** The old text struck through and the new one, then why (the board). */
+/** The new text, then why (the boards): the old one is the field itself. */
 export function Proposal({ suggestion }: { suggestion: AiSuggestion }) {
   return (
     <VStack className="gap-2.5">
-      {/* A translation's current text is the field right above (board Traduzioni). */}
-      {suggestion.mode === 'translate' ? null : (
-        <VStack gap={1}>
-          <Text type="supporting" size="xsm" color="secondary">
-            {COPY.steps.before}
-          </Text>
-          <Text type="supporting" size="xsm" color="secondary" hasStrikethrough>
-            {suggestion.before === '' ? COPY.noBefore : suggestion.before}
-          </Text>
-        </VStack>
-      )}
       <Text type="supporting" size="xsm" color="secondary">
         {COPY.steps.after}
       </Text>

@@ -3,16 +3,12 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
-import { CMS_SITE_SETTINGS_MESSAGES } from '../src/shared/i18n/cms-site-messages'
-import { writeAiBoxes, writeProposal } from './ai-board'
 import { test } from './cms-test'
 import { relayoutSelects } from './relayout-selects'
 import {
   BOARD_SAVED_AT,
   expectSheetScreenToOverlay,
   stubSiteBoard,
-  writeRowMarkFont,
-  writeTouchFields,
 } from './sito-boards'
 import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
@@ -25,15 +21,11 @@ const toText = (length: number) =>
     ? ''
     : `${'La descrizione che hai scritto. '.repeat(8).slice(0, length - 1)}.`
 
-const CV_HINT = 'Porta al CV indicato in Profilo.'
-const PREFIX_HINT = 'Prefisso lingua (/en/…) per tutte, tranne l’italiano'
 const STICKY_PANEL_CSS = `
   @media (min-width: 1101px) {
     aside.dr { position: sticky; top: 0; height: 100vh; align-self: flex-start }
     aside.dr > .db { min-height: 0; overflow-y: auto }
   }`
-const REDIRECT_HINT =
-  'Un :nome nel vecchio indirizzo si ripete nel nuovo; niente catene, niente indirizzi di altri siti.'
 /** The proposal the Note panel's board draws, ready to be decided. */
 const PROPOSAL = {
   id: 'proposal',
@@ -162,32 +154,8 @@ async function openRow(page: Page, title: string) {
   await waitForStillness(page)
 }
 
-/** A line the screen says and the board does not, after `selector`. */
-function addLine(mockup: Page, selector: string, line: string) {
-  return mockup.evaluate(
-    ([target, text]) => {
-      const element = document.querySelector(target ?? '')
-      if (element) {
-        const added = document.createElement('span')
-        added.textContent = text ?? ''
-        added.setAttribute(
-          'style',
-          'font-size:12px;color:#474747;line-height:16.8px',
-        )
-        element.after(added)
-      }
-    },
-    [selector, line],
-  )
-}
-
-/**
- * What the screen says and the board does not: where the CV button leads, and
- * the address prefix of each language (text, as resolution 18 asks). The marks'
- * arrow is drawn in the page's font.
- */
+/** What the screen says and the board does not, as data. */
 async function writeDifferences(mockup: Page) {
-  await writeRowMarkFont(mockup)
   // The panel stays in the window, as ours does when a page is longer.
   await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
   // Each SEO row says whether the page has an image; none has one here.
@@ -199,40 +167,15 @@ async function writeDifferences(mockup: Page) {
       }
     }
   })
-  await addLine(mockup, '.stack .list', CV_HINT)
-  await addLine(
-    mockup,
-    '.dr .db > .list:has([aria-label="English"])',
-    PREFIX_HINT,
-  )
-  await addLine(mockup, '.dr .db > section.grey:has(h3)', REDIRECT_HINT)
 }
 
-const { aiHint, aiModes } = CMS_SITE_SETTINGS_MESSAGES
+/** The board's TNavigazioneD state: Note's body scrolled to its proposal. */
+const NOTE_BODY_SCROLL = 164
 
-/**
- * One box for each of the two texts, where the board draws one on Note and none
- * elsewhere. Note's description keeps the board's box, with its proposal.
- */
-async function writeAssistants(mockup: Page, title: string) {
-  const boxes = [
-    { after: 'Titolo', hint: aiHint, modes: [aiModes['seo-title']] },
-    {
-      after: 'Descrizione',
-      hint: aiHint,
-      modes: [aiModes['seo-description']],
-    },
-  ]
-  if (title === 'Home') {
-    await writeAiBoxes(mockup, boxes)
-  }
-  if (title === 'Note') {
-    await writeAiBoxes(mockup, boxes.slice(0, 1), { isDrawnKept: true })
-    await writeProposal(mockup, {
-      before: PROPOSAL.before,
-      modes: [aiModes['seo-description']],
-    })
-  }
+function scrollSheetBody(page: Page, selector: string) {
+  return page.locator(selector).evaluate((body, top) => {
+    body.scrollTop = top
+  }, NOTE_BODY_SCROLL)
 }
 
 /** The address the board shows written and not yet added. */
@@ -258,18 +201,9 @@ function writeDescriptions(mockup: Page) {
         const area = panel.querySelector('textarea')
         if (line && preview !== undefined) {
           line.textContent = preview
-          // Words the page uses, not a warning: the colour of the others.
-          line.style.color = '#474747'
         }
         if (area && value !== undefined) {
           area.value = value
-        }
-        for (const small of panel.querySelectorAll('small')) {
-          // The board's own slip: the badge's words before "caratteri".
-          small.textContent = small.textContent.replace(
-            /^(dal \w+) caratteri$/,
-            '$1',
-          )
         }
       }
     },
@@ -323,7 +257,6 @@ for (const [state, title] of PANELS) {
       prepare: async (mockup) => {
         await writeDifferences(mockup)
         await writeDescriptions(mockup)
-        await writeAssistants(mockup, title)
         await relayoutSelects(mockup)
       },
     })
@@ -355,7 +288,6 @@ test('TNavigazione', async ({ ownerPage, browser }) => {
     board: 'TNavigazione',
     prepare: async (mockup) => {
       await writeDifferences(mockup)
-      await writeTouchFields(mockup)
     },
   })
 })
@@ -370,6 +302,9 @@ for (const [board, title] of [
     if (board === 'TNavigazioneIndirizzi') {
       await fillAddress(ownerPage)
     }
+    if (board === 'TNavigazioneD') {
+      await scrollSheetBody(ownerPage, 'dialog .overflow-y-auto')
+    }
 
     await expectSheetScreenToOverlay(
       { page: ownerPage, browser },
@@ -377,9 +312,12 @@ for (const [board, title] of [
       async (mockup) => {
         await writeDifferences(mockup)
         await writeDescriptions(mockup)
-        await writeAssistants(mockup, title)
         await relayoutSelects(mockup)
-        await writeTouchFields(mockup)
+        // The board opens Note's body at its proposal (state `s`); its static
+        // frame drops the ref that scrolls it.
+        if (board === 'TNavigazioneD') {
+          await scrollSheetBody(mockup, '.ph aside.dr .db')
+        }
       },
       [],
     )

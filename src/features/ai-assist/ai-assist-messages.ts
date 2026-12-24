@@ -4,7 +4,6 @@ import type { AiMode, AiSuggestion } from './ai-assist-types'
 export const AI_ASSIST_MESSAGES = {
   loading: 'Sto controllando l’assistente…',
   loadFailed: 'Non riesco a leggere l’assistente: ricarica la pagina.',
-  noBefore: '—',
   notConfigured:
     'L’assistente non è ancora attivo: manca la chiave del servizio. Il resto del CMS funziona come sempre.',
   footnote:
@@ -32,11 +31,13 @@ export const AI_ASSIST_MESSAGES = {
     cancelled: 'Annullata.',
   } satisfies Record<AiSuggestion['status'], string>,
   steps: {
-    before: 'Testo attuale',
     after: 'Proposta',
     why: 'Perché',
   },
   costLine: (model: string, cost: string) => `${model} · costo stimato ${cost}`,
+  /** The line over a proposal waiting for the owner (the boards). */
+  readyLine: (model: string, cost: string) =>
+    `Proposta pronta · ${model} · costo stimato ${cost}`,
   monthLine: (spent: string, budget: string) =>
     `Questo mese ${spent} su ${budget}`,
   accept: 'Accetta',

@@ -211,16 +211,6 @@ export const BOARD_SCENE_PROJECTS = [
   },
 ]
 
-/**
- * The boards' phone fields are 40px; under a finger ours are 44px, as every
- * control is (the theme's touch rule). A select is a field too.
- */
-export async function writeTouchFields(mockup: Page) {
-  await mockup.addStyleTag({
-    content: '.ph input.in, .ph select.in { min-height: 44px }',
-  })
-}
-
 /* eslint-disable id-length -- Playwright's clip and the canvas take x and y. */
 
 /** What a slider's strip looks like, in whole pixels of its own box. */
@@ -532,17 +522,6 @@ export const BOARD_APPEARANCE_DRAFT = {
     },
   },
   content: {},
-}
-
-/**
- * The signs before the boards' behaviour rows (↻ ↔ ✓) are not in Figtree, and
- * the board's page falls back to other fonts than the app's: given the theme's
- * own stack, both pick the same one.
- */
-export async function writeRowMarkFont(mockup: Page) {
-  await mockup.addStyleTag({
-    content: '.th { font-family: Figtree, system-ui, sans-serif }',
-  })
 }
 
 /**

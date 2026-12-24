@@ -205,6 +205,14 @@ export function CardFields(props: ProjectTabProps) {
       })}
       <PeriodFields {...props} />
       <TextInput
+        label={FIELD_COPY.whenText}
+        placeholder={FIELD_COPY.whenTextHelp}
+        value={content.whenText}
+        onChange={(whenText) => {
+          onContentChange({ whenText })
+        }}
+      />
+      <TextInput
         label={FIELD_COPY.organization}
         value={fields.organization}
         onChange={(organization) => {
@@ -213,14 +221,6 @@ export function CardFields(props: ProjectTabProps) {
       />
       <VisibilityFields {...props} />
       <LinkFields {...props} />
-      <TextInput
-        label={FIELD_COPY.whenText}
-        placeholder={FIELD_COPY.whenTextHelp}
-        value={content.whenText}
-        onChange={(whenText) => {
-          onContentChange({ whenText })
-        }}
-      />
       <Text type="supporting" size="xsm" color="secondary">
         {FIELD_COPY.nextNote}
       </Text>

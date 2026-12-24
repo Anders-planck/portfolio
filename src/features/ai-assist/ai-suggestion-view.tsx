@@ -260,10 +260,22 @@ export function AiSuggestionView(props: AiSuggestionViewProps) {
   const { suggestion, currentText } = props
   const handlers = useSuggestionHandlers(props)
   useAnnounceOutcome(suggestion)
-  const cost = COPY.costLine(
-    toModelLabel(suggestion.model),
-    toCostLabel(suggestion.estimatedCostUsd),
-  )
+  const model = toModelLabel(suggestion.model)
+  const cost = toCostLabel(suggestion.estimatedCostUsd)
+  if (suggestion.status === 'ready') {
+    return (
+      <VStack className="w-full gap-2.5">
+        <Text type="supporting" size="xsm" color="secondary">
+          {COPY.readyLine(model, cost)}
+        </Text>
+        <SuggestionBody
+          suggestion={suggestion}
+          currentText={currentText}
+          {...handlers}
+        />
+      </VStack>
+    )
+  }
   return (
     <VStack className="w-full gap-2.5">
       <SuggestionBody
@@ -279,7 +291,7 @@ export function AiSuggestionView(props: AiSuggestionViewProps) {
           </Text>
         )}
         <Text type="supporting" size="xsm" color="secondary">
-          {cost}
+          {COPY.costLine(model, cost)}
         </Text>
       </VStack>
     </VStack>

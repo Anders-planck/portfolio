@@ -192,14 +192,31 @@ describe('before there is anything to show', () => {
 })
 
 describe('reading a proposal', () => {
-  test('shows the old text struck, the new one, why, the model and the cost', () => {
+  test('reads in one order: ready with model and cost, the proposal, why, the decision, the budget', () => {
     renderPanel({ suggestion: toSuggestion() })
 
-    expect(screen.getByText(BEFORE)).toBeDefined()
-    expect(screen.getByText(AFTER)).toBeDefined()
-    expect(screen.getByText(/Più diretta/)).toBeDefined()
-    expect(screen.getByText(/sonnet-5-5 · costo stimato/)).toBeDefined()
-    expect(screen.getByText(/Questo mese/)).toBeDefined()
+    const text = document.body.textContent
+    const order = [
+      'Proposta pronta · sonnet-5-5 · costo stimato',
+      'Proposta',
+      AFTER,
+      'Perché.',
+      'Accetta',
+      'Rifiuta',
+      'Rigenera',
+      'Questo mese',
+    ].map((part) => text.indexOf(part))
+    expect(order.every((at) => at >= 0)).toBe(true)
+    expect(order).toEqual([...order].sort((first, second) => first - second))
+    expect(screen.queryByText(BEFORE)).toBeNull()
+    expect(screen.queryByText('Testo attuale')).toBeNull()
+  })
+
+  test('while a proposal waits, the requests and the foot note are not shown', () => {
+    renderPanel({ suggestion: toSuggestion() })
+
+    expect(screen.queryByRole('button', { name: 'Riscrivi' })).toBeNull()
+    expect(screen.queryByText(/Non aggiunge numeri/)).toBeNull()
   })
 
   test('the text being written is shown but never announced; the final one is', async () => {
@@ -358,7 +375,9 @@ describe('after the decision', () => {
 
     expect(props.onApply).toHaveBeenCalledWith(AFTER)
   })
+})
 
+describe('where focus goes after a decision', () => {
   test('a refused decision is said aloud and focus goes to a button that stays', async () => {
     renderPanel({
       suggestion: toSuggestion(),
@@ -369,11 +388,42 @@ describe('after the decision', () => {
       }),
     })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Accetta' }))
+    const accept = screen.getByRole('button', { name: 'Accetta' })
+    accept.focus()
+    fireEvent.click(accept)
 
     await waitFor(() => {
       expect(liveRegionText()).toContain('Il testo è cambiato')
     })
+    // The proposal stays, and with it the button pressed.
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Accetta' }),
+    )
+  })
+
+  test('once a decision takes the proposal away, focus goes to the first request', async () => {
+    const onApply = vi.fn()
+    const props: AiAssistPanelProps = {
+      modes: ['rewrite', 'shorten'],
+      status: STATUS,
+      hasLoadFailed: false,
+      suggestion: toSuggestion(),
+      currentText: BEFORE,
+      commands: toCommands(),
+      onApply,
+    }
+    const { rerender } = render(<AiAssistPanel {...props} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Accetta' }))
+    await waitFor(() => {
+      expect(onApply).toHaveBeenCalled()
+    })
+    rerender(
+      <AiAssistPanel
+        {...props}
+        suggestion={toSuggestion({ status: 'accepted' })}
+      />,
+    )
+
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Riscrivi' }),
     )

@@ -59,11 +59,7 @@ function SearchResult({
           type="body"
           size="base"
           color="secondary"
-          className={
-            description === ''
-              ? 'text-serp-warning wrap-anywhere'
-              : 'wrap-anywhere'
-          }
+          className="wrap-anywhere"
         >
           {description === '' ? COPY.seoNoDescription : description}
         </Text>

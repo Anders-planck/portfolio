@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { useAnnounce } from '@astryxdesign/core/hooks'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { type Ref, useRef, useState } from 'react'
+import { type Ref, useEffect, useRef, useState } from 'react'
 
 import { CmsAiBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
@@ -76,9 +76,73 @@ function ModeButtons({
 }
 
 /**
+ * Where focus goes once a decision is taken, as where it was taken may be gone:
+ * the first request, which a waiting proposal hides until it is decided.
+ */
+function useFocusAfterDecision(isWaiting: boolean) {
+  const firstModeButton = useRef<HTMLButtonElement>(null)
+  const isFocusOwed = useRef(false)
+  useEffect(() => {
+    if (!isWaiting && isFocusOwed.current) {
+      isFocusOwed.current = false
+      firstModeButton.current?.focus()
+    }
+  }, [isWaiting])
+  const onDecided = () => {
+    if (isWaiting) {
+      isFocusOwed.current = true
+    } else {
+      firstModeButton.current?.focus()
+    }
+  }
+  return { firstModeButton, onDecided }
+}
+
+/** The month's spending once the box has run, and whether a proposal waits. */
+function toFootState(status: AiStatus, suggestion: AiSuggestion | undefined) {
+  return {
+    monthLine:
+      suggestion &&
+      COPY.monthLine(
+        toCostLabel(status.spentUsd),
+        toCostLabel(status.budgetUsd),
+      ),
+    isWaiting: suggestion?.status === 'ready',
+  }
+}
+
+/**
+ * The box's last lines: its rule, which a waiting proposal leaves out, and the
+ * month's spending once it has run.
+ */
+function AssistFoot({
+  footnote,
+  monthLine,
+  isWaiting,
+}: {
+  footnote: string
+  monthLine: string | undefined
+  isWaiting: boolean
+}) {
+  const rule = isWaiting ? undefined : footnote
+  return (
+    <VStack gap={1}>
+      {[rule, monthLine].map((line) =>
+        line === undefined ? null : (
+          <Text key={line} type="supporting" size="xsm" color="secondary">
+            {line}
+          </Text>
+        ),
+      )}
+    </VStack>
+  )
+}
+
+/**
  * The AI assistant of one field or image (ticket 14, mockup `AiAssist`): the
- * requests it offers, the proposal with the old text and the new one, and the
- * owner's decision. It only proposes; accepting puts the text in the draft
+ * requests it offers, or, while a proposal waits, the line that it is ready
+ * (model and cost), the proposal, why, and the owner's decision, then the
+ * month's budget. It only proposes; accepting puts the text in the draft
  * the owner is editing, and publishing stays the owner's.
  */
 export function AiAssistPanel({
@@ -96,7 +160,9 @@ export function AiAssistPanel({
 }: AiAssistPanelProps) {
   const [notice, setNotice] = useState('')
   const announce = useAnnounce()
-  const firstModeButton = useRef<HTMLButtonElement>(null)
+  /** While a proposal waits for the owner, the box holds only it (the boards). */
+  const isWaiting = suggestion?.status === 'ready'
+  const { firstModeButton, onDecided } = useFocusAfterDecision(isWaiting)
   /** Shown, and said aloud every time: a repeated refusal is a new answer. */
   const notify = (text: string) => {
     setNotice(text)
@@ -137,32 +203,20 @@ export function AiAssistPanel({
           commands={commands}
           onApply={onApply}
           onNotice={notify}
-          onDecided={() => {
-            firstModeButton.current?.focus()
-          }}
+          onDecided={onDecided}
         />
       )}
-      <ModeButtons
-        modes={modes}
-        labels={modeLabels}
-        isBusy={suggestion?.status === 'running'}
-        onAsk={ask}
-        firstButtonRef={firstModeButton}
-      />
+      {isWaiting ? null : (
+        <ModeButtons
+          modes={modes}
+          labels={modeLabels}
+          isBusy={suggestion?.status === 'running'}
+          onAsk={ask}
+          firstButtonRef={firstModeButton}
+        />
+      )}
       {notice === '' ? null : <Text color="secondary">{notice}</Text>}
-      <VStack gap={1}>
-        <Text type="supporting" size="xsm" color="secondary">
-          {footnote}
-        </Text>
-        {suggestion === undefined ? null : (
-          <Text type="supporting" size="xsm" color="secondary">
-            {COPY.monthLine(
-              toCostLabel(status.spentUsd),
-              toCostLabel(status.budgetUsd),
-            )}
-          </Text>
-        )}
-      </VStack>
+      <AssistFoot footnote={footnote} {...toFootState(status, suggestion)} />
     </CmsAiBox>
   )
 }

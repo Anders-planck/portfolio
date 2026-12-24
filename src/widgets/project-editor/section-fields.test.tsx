@@ -217,6 +217,20 @@ test('Scheda keeps the words that replace the period', () => {
   expect(props.onContentChange).toHaveBeenCalledWith({ whenText: '2026' })
 })
 
+test('Scheda says the period in words right after the dates and «In corso»', () => {
+  render(<CardFields {...createProps()} />)
+
+  const words = screen.getByLabelText('Quando, in parole')
+  const ongoing = screen.getByRole('switch', { name: /In corso/ })
+  const organization = screen.getByLabelText('Organizzazione')
+  const follows = (first: Element, second: Element) =>
+    (first.compareDocumentPosition(second) &
+      Node.DOCUMENT_POSITION_FOLLOWING) !==
+    0
+  expect(follows(ongoing, words)).toBe(true)
+  expect(follows(words, organization)).toBe(true)
+})
+
 test('AI edits the product and the development parts', () => {
   const props = createProps()
   render(<AiFields {...props} />)

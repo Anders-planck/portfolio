@@ -231,7 +231,7 @@ export const SUGGESTION = {
     'When nobody checks, the agent breaks the architecture: a small change crosses layers it should never touch.',
   rationale: 'Più vicina al tono dell’originale. Nessun numero aggiunto.',
   model: 'claude-sonnet-5-5',
-  estimatedCostUsd: 0.01,
+  estimatedCostUsd: 0.002,
   createdAt: 0,
 }
 

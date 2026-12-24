@@ -224,6 +224,7 @@ export async function expectPartToOverlay({
   drawn,
   style,
   hovered,
+  hoveredDrawn,
   isPinned = true,
 }: {
   page: Page
@@ -232,6 +233,8 @@ export async function expectPartToOverlay({
   label: string
   /** A row of the live piece the pointer rests on, once the piece is pinned. */
   hovered?: Locator
+  /** The board's row under the pointer, as `hovered`. */
+  hoveredDrawn?: (mockup: Page) => Locator
   /** A dialog is already at the same place on both pages. */
   isPinned?: boolean
   state?: Record<string, unknown>
@@ -265,6 +268,7 @@ export async function expectPartToOverlay({
     if (isPinned) {
       await pinToCorner(piece)
     }
+    await hoveredDrawn?.(mockup).hover()
     return piece.screenshot(style && { style: style.drawn })
   }
   const mockupShot = await shootMockup()
@@ -273,80 +277,6 @@ export async function expectPartToOverlay({
     label,
     liveShot,
     mockupShot,
-    shootMockup,
-    masks: [],
-  })
-}
-
-/** A height with a fraction, as a sheet sized by its content has. */
-const SHEET_HEIGHT = 531.66
-/** Above the sheet for its shadow, and down past the line under the header. */
-const SHADOW_ROOM = 24
-const HEAD_ROOM = 96
-
-/** Only `kept` shows, at the given height, on a white page. */
-const toSheetAlone = (kept: string, sheet: string) => `
-  html, body { background: #fff !important }
-  body * { visibility: hidden }
-  ${kept}, ${sheet}, ${sheet} * { visibility: visible }
-  ${sheet} { height: ${String(SHEET_HEIGHT)}px }
-`
-
-/**
- * The top of the phone sheet on screen against the board's: the shadow over
- * it, its header and the line under it, with the veil and nothing else behind.
- */
-export async function expectSheetTopToOverlay({
-  page,
-  browser,
-  board,
-  label,
-  state,
-}: {
-  page: Page
-  browser: Browser
-  board: string
-  label: string
-  state?: Record<string, unknown>
-}): Promise<void> {
-  await waitForEntrances(page)
-  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
-  await cutSelectArrows(page)
-  await page.evaluate(() => document.fonts.ready)
-  const viewport = toBoardViewport(board)
-  const clip = {
-    // eslint-disable-next-line id-length
-    x: 0,
-    // eslint-disable-next-line id-length
-    y: Math.floor(viewport.height - SHEET_HEIGHT) - SHADOW_ROOM,
-    width: viewport.width,
-    height: SHADOW_ROOM + HEAD_ROOM,
-  }
-  const liveShot = await page.screenshot({
-    clip,
-    style: toSheetAlone('dialog[open]', 'dialog[open]'),
-  })
-  const context = await browser.newContext({
-    ...PHONE,
-    ...PHONE.contextOptions,
-    viewport,
-  })
-  const shootMockup = async () => {
-    const mockup = await context.newPage()
-    await openMockupFrame(mockup, `cms/${board}`, 0, {
-      ...(state && { state }),
-    })
-    await cutSelectArrows(mockup)
-    return mockup.screenshot({
-      clip,
-      style: toSheetAlone('.sheet', '.sheet .dr'),
-    })
-  }
-  await expectFramesToOverlay({
-    context,
-    label,
-    liveShot,
-    mockupShot: await shootMockup(),
     shootMockup,
     masks: [],
   })
