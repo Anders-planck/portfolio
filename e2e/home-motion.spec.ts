@@ -102,8 +102,12 @@ test.describe('with reduced motion', () => {
   test('nothing drifts or leans', async ({ page }) => {
     await page.goto('/')
     const button = page.getByRole('link', { name: 'Scrivimi' })
-    await button.scrollIntoViewIfNeeded()
-    await button.hover()
+    // Retried: without the Block there is no sign of hydration, and a node
+    // found before it is replaced by it (under load, mid-scroll).
+    await expect(async () => {
+      await button.scrollIntoViewIfNeeded({ timeout: 1000 })
+      await button.hover({ timeout: 1000 })
+    }).toPass()
     for (const selector of [
       'a[href^="mailto:"]:has-text("Scrivimi")',
       '[data-magnet-label]',
