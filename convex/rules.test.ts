@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { api, internal } from './_generated/api'
-import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import {
+  createOwnerBackend,
+  saveWrittenProfile,
+  type SignedInBackend,
+} from './owner.fixture'
 import { keepBlockingFindings } from './publish.fixture'
 
 // Synthetic salt and terms: real reserved terms never appear in the repo.
@@ -61,6 +65,7 @@ describe('reserved terms', () => {
 
   test('a term blocks a publish in the field and locale that hold it', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await backend.mutation(api.rules.addTerm, { term: TERM })
 
     const outcome = await publishSubtitle(backend, 'Built at Qüüxbrand.')
@@ -83,6 +88,7 @@ describe('reserved terms', () => {
 
   test('removing the term by typing it again lets the same text publish', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await backend.mutation(api.rules.addTerm, { term: TERM })
 
     expect(
@@ -110,6 +116,7 @@ describe('reserved terms', () => {
   test('without terms, publish needs no salt', async () => {
     vi.stubEnv('RESERVED_TERMS_SALT', undefined)
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
 
     expect(await publishSubtitle(backend, 'Built things.')).toMatchObject({
       status: 'published',
@@ -132,6 +139,7 @@ describe('reserved terms', () => {
 
   test('live content that holds a term added later is a live violation', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await publishSubtitle(backend, 'Built at Quuxbrand.')
     expect(await backend.query(api.rules.listLiveViolations, {})).toEqual([])
 
@@ -170,6 +178,7 @@ describe('rule settings', () => {
 
   test('a check turned off stops blocking; turned back to warn it only warns', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const placeholderText = 'Built for [client name].'
     expect(await publishSubtitle(backend, placeholderText)).toMatchObject({
       status: 'blocked',

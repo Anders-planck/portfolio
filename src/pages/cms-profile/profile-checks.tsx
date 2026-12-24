@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { profileFindingsQueryOptions } from '../../entities/profile/profile-draft'
 import { DraftChecks } from '../../entities/release/draft-checks'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsMark } from '../../shared/ui/cms/cms-mark'
@@ -13,6 +14,7 @@ import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 const PROFILE_COPY = CMS_MESSAGES.profile
 const FIELD_LABELS: Readonly<Record<string, string>> = {
   ...PROFILE_COPY.fields,
+  percorsoTitle: CMS_PERCORSO_MESSAGES.header.fields.percorsoTitle,
   ...PROFILE_COPY.findingFields,
 }
 

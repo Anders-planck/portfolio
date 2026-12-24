@@ -7,6 +7,7 @@ import type { Id } from './_generated/dataModel'
 import {
   type AuthBackend,
   createAuthBackend,
+  saveWrittenProfile,
   type SignedInBackend,
   signInAsOwner,
   stubLocalOwnerEnv,
@@ -175,6 +176,7 @@ async function createBackendWithExistingRecords() {
 /** Publishes one release with a fresh owner session on `backend`. */
 async function publishFirstRelease(backend: AuthBackend) {
   const owner = await signInAsOwner(backend)
+  await saveWrittenProfile(owner)
   vi.stubEnv('PREVIEW_TOKEN_SECRET', PREVIEW_SECRET)
   vi.stubEnv('RESERVED_TERMS_SALT', RESERVED_TERMS_SALT)
   const { revision } = await owner.mutation(api.content.saveDraft, {

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { type APIRequestContext, expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
 import { createUniqueWord } from './unique-word.fixture'
@@ -212,6 +212,69 @@ test('the header of Percorso is edited in the Profile and published from there',
   await ownerPage.getByLabel('Titolo di Percorso').fill(PERCORSO_TITLE)
   await expectSaved(ownerPage)
   await publish(ownerPage, 'Pubblica il profilo')
+})
+
+/** The texts the site always shows, by the Profile row whose panel holds them. */
+const SHOWN_TEXTS = [
+  [
+    /Hero della home/,
+    ['Etichetta di stato', 'Titolo · riga 1', 'Titolo · riga 2', 'Sottotitolo'],
+  ],
+  [/Contatti e link/, ['Nome', 'Testo del pulsante di contatto']],
+  [/Competenze e lingue/, ['Frontend', 'Backend', 'Infra']],
+  [/Intestazione/, ['Titolo di Percorso']],
+] as const
+
+/**
+ * Home and Percorso as the server renders them, footer included, in every
+ * locale. Scripts left out: they carry the time each query was read.
+ */
+async function readSitePages(request: APIRequestContext) {
+  const pages: string[] = []
+  for (const prefix of ['', '/en', '/fr', '/de']) {
+    for (const path of ['/', '/percorso']) {
+      const response = await request.get(`${prefix}${path}`)
+      expect(response.ok()).toBe(true)
+      pages.push(
+        (await response.text()).replace(/<script[\s\S]*?<\/script>/g, ''),
+      )
+    }
+  }
+  return pages
+}
+
+test('an emptied Profile is blocked, and the site stays as it was in every locale', async ({
+  ownerPage,
+}) => {
+  const before = await readSitePages(ownerPage.request)
+  await openProfile(ownerPage)
+  const originals: { row: RegExp; label: string; value: string }[] = []
+  try {
+    for (const [row, labels] of SHOWN_TEXTS) {
+      await ownerPage.getByRole('button', { name: row }).click()
+      for (const label of labels) {
+        const field = ownerPage.getByLabel(label, { exact: true })
+        originals.push({ row, label, value: await field.inputValue() })
+        await field.fill('')
+      }
+    }
+    await expectSaved(ownerPage)
+    await ownerPage
+      .getByRole('button', { name: 'Pubblica il profilo', exact: true })
+      .click()
+
+    await expect(
+      ownerPage.getByText('Pubblicazione bloccata dai controlli'),
+    ).toBeVisible()
+    expect(await readSitePages(ownerPage.request)).toEqual(before)
+  } finally {
+    // Put the draft back as it was, whatever the outcome.
+    for (const { row, label, value } of originals) {
+      await ownerPage.getByRole('button', { name: row }).click()
+      await ownerPage.getByLabel(label, { exact: true }).fill(value)
+    }
+    await expectSaved(ownerPage)
+  }
 })
 
 test('a figure typed into a bullet instead of a metric is refused at publish', async ({

@@ -4,7 +4,8 @@ import authTest, { sessionIdentity } from '@convex-dev/auth/test'
 import { convexTest } from 'convex-test'
 import { vi } from 'vitest'
 
-import { internal } from './_generated/api'
+import { api, internal } from './_generated/api'
+import { SEED_PROFILE } from './model/content/seed'
 import schema from './schema'
 
 /**
@@ -49,6 +50,25 @@ export async function signInAsOwner(backend: AuthBackend) {
 /** A backend and the owner's session on it, for tests that only edit. */
 export async function createOwnerBackend() {
   return signInAsOwner(createAuthBackend())
+}
+
+/**
+ * Saves the seed's Profile as the draft, without its stats (their metrics
+ * are not on an empty backend): every text the site shows is written, so a
+ * test that publishes the Profile is not blocked by `profile-text` before
+ * it gets to what it checks.
+ */
+export async function saveWrittenProfile(backend: SignedInBackend) {
+  const { localeEdit } = SEED_PROFILE
+  return backend.mutation(api.content.saveDraft, {
+    edit: {
+      ...SEED_PROFILE,
+      localeEdit: {
+        ...localeEdit,
+        content: { ...localeEdit.content, stats: [] },
+      },
+    },
+  })
 }
 
 /** The first of `items`; a test that needs one fails clearly when there is none. */

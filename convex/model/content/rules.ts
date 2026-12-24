@@ -14,6 +14,7 @@ import { mediaRule } from './mediarule'
 import { milestoneFaceRule, milestoneNameRule } from './milestonerule'
 import { numeralRule } from './numeralrule'
 import { placeholderRule } from './placeholderrule'
+import { profileTextRule } from './profiletextrule'
 import { projectTitleRule } from './projecttitlerule'
 import { redirectRule } from './redirectrule'
 import { referenceRule } from './referencerule'
@@ -73,6 +74,7 @@ export const PUBLISH_RULES: readonly Rule[] = [
   sceneFacesRule,
   sceneMotionRule,
   hrefRule,
+  profileTextRule,
   milestoneNameRule,
   milestoneFaceRule,
   appearanceRule,

@@ -78,6 +78,7 @@ import type * as model_content_pointers from "../model/content/pointers.js";
 import type * as model_content_preview from "../model/content/preview.js";
 import type * as model_content_profile from "../model/content/profile.js";
 import type * as model_content_profiledraft from "../model/content/profiledraft.js";
+import type * as model_content_profiletextrule from "../model/content/profiletextrule.js";
 import type * as model_content_project from "../model/content/project.js";
 import type * as model_content_projectdraft from "../model/content/projectdraft.js";
 import type * as model_content_projecttitlerule from "../model/content/projecttitlerule.js";
@@ -327,6 +328,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/preview": typeof model_content_preview;
   "model/content/profile": typeof model_content_profile;
   "model/content/profiledraft": typeof model_content_profiledraft;
+  "model/content/profiletextrule": typeof model_content_profiletextrule;
   "model/content/project": typeof model_content_project;
   "model/content/projectdraft": typeof model_content_projectdraft;
   "model/content/projecttitlerule": typeof model_content_projecttitlerule;

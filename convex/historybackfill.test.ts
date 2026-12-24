@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { api, internal } from './_generated/api'
 import {
   createAuthBackend,
+  saveWrittenProfile,
   type SignedInBackend,
   signInAsOwner,
 } from './owner.fixture'
@@ -46,6 +47,7 @@ describe('backfill of the versioned documents', () => {
   test('it recreates the missing rows from the versions, in pages, and running it twice changes nothing', async () => {
     const root = createAuthBackend()
     const backend = await signInAsOwner(root)
+    await saveWrittenProfile(backend)
     await publishSubtitle(backend, 'Uno')
     await publishSubtitle(backend, 'Due')
     await publishSubtitle(backend, 'Tre')
@@ -74,6 +76,7 @@ describe('backfill of the versioned documents', () => {
   test('it corrects a row that missed the older versions', async () => {
     const root = createAuthBackend()
     const backend = await signInAsOwner(root)
+    await saveWrittenProfile(backend)
     await publishSubtitle(backend, 'Uno')
     await publishSubtitle(backend, 'Due')
     await backend.run(async (ctx) => {

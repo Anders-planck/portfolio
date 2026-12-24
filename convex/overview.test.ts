@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { api } from './_generated/api'
-import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import {
+  createOwnerBackend,
+  saveWrittenProfile,
+  type SignedInBackend,
+} from './owner.fixture'
 
 const SALT = 'a-test-salt-that-is-at-least-thirty-two-bytes'
 
@@ -54,6 +58,7 @@ describe('overview', () => {
 
   test('it names the last release and flags live content that fails a rule now', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const { revision } = await saveSubtitle(backend, 'Fatto con Quuxbrand')
     await backend.mutation(api.content.publish, {
       selection: [{ collection: 'profile', key: 'main', revision }],

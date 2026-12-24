@@ -3,7 +3,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { api, internal } from './_generated/api'
 import { toJsonResponse } from './model/metrics/http.fixture'
 import { MANUAL_READING_TTL_MS } from './model/metrics/status'
-import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import {
+  createOwnerBackend,
+  saveWrittenProfile,
+  type SignedInBackend,
+} from './owner.fixture'
 import { keepBlockingFindings } from './publish.fixture'
 
 const NOW = Date.UTC(2026, 10, 25, 6)
@@ -322,6 +326,7 @@ async function publishSubtitle(backend: Backend, subtitle: string) {
 
 test('copy can be published only with references to metrics that exist', async () => {
   const backend = await createOwnerBackend()
+  await saveWrittenProfile(backend)
   await createNpmMetric(backend)
 
   expect(

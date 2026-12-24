@@ -4,6 +4,7 @@ import { api } from './_generated/api'
 import {
   createOwnerBackend,
   requireFirst,
+  saveWrittenProfile,
   type SignedInBackend,
 } from './owner.fixture'
 
@@ -51,6 +52,7 @@ async function readDraftSubtitles(backend: SignedInBackend) {
 describe('version history', () => {
   test('a published document has its versions listed with their note and change count', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await saveSubtitle(backend, 'it', 'Uno')
     await publishCurrentDraft(backend, 'Prima')
     await saveSubtitle(backend, 'it', 'Due')
@@ -80,7 +82,8 @@ describe('version history', () => {
       })),
     ).toEqual([
       { note: 'Seconda', isLive: true, changeCount: 1 },
-      { note: 'Prima', isLive: false, changeCount: 2 },
+      // The first version writes the whole Profile (`saveWrittenProfile`).
+      { note: 'Prima', isLive: false, changeCount: 21 },
     ])
   })
 })
@@ -88,6 +91,7 @@ describe('version history', () => {
 describe('version detail, paging and restore', () => {
   test('the oldest version listed is diffed against its real predecessor, and more can be asked for', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await saveSubtitle(backend, 'it', 'Uno')
     await publishCurrentDraft(backend, 'Prima')
     await saveSubtitle(backend, 'it', 'Due')
@@ -115,6 +119,7 @@ describe('version detail, paging and restore', () => {
 
   test('a version shows what it changed and what restoring it would change in the draft', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await saveSubtitle(backend, 'it', 'Uno')
     await publishCurrentDraft(backend, 'Prima')
     await saveSubtitle(backend, 'it', 'Due')
@@ -139,6 +144,7 @@ describe('version detail, paging and restore', () => {
 
   test('a version names the draft locales restoring it would delete, and none when there are none', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await saveSubtitle(backend, 'it', 'Uno')
     await publishCurrentDraft(backend, 'Prima')
     const { versions } = await backend.query(api.history.listVersions, {
@@ -160,6 +166,7 @@ describe('version detail, paging and restore', () => {
 
   test('restoring a version makes the draft exactly it, a locale added since included, and publishes nothing', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await saveSubtitle(backend, 'it', 'Uno')
     await publishCurrentDraft(backend, 'Prima')
     await saveSubtitle(backend, 'it', 'Due')

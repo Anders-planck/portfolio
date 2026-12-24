@@ -43,6 +43,8 @@ export const CMS_FINDING_MESSAGES = {
   'unreviewed-ai': 'Testo scritto dall’AI e non ancora rivisto.',
   'note-linked-project':
     'Un progetto collegato non è pubblicato o è nascosto: toglilo dalla nota o rendilo visibile.',
+  'profile-text':
+    'Il sito mostra questo testo: scrivilo in italiano, non può restare vuoto.',
   'milestone-name':
     'Alla tappa manca un nome in italiano: scrivi il ruolo e il nome breve.',
   'milestone-face':

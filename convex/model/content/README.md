@@ -41,6 +41,7 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `placeholderrule.ts` | No `[…]` placeholder in prose. |
 | `reservedrule.ts` | No reserved term in any text, nor in the file name or alt of a media shown (ADR 0009, `model/reserved/`). |
 | `aisectionrule.ts` | Every project locale fills its AI section (applies once projects exist, ticket 09). |
+| `profiletextrule.ts` | The texts of the Profile that Home, the footer and Percorso always show are written in Italian (`profile-text`, structural: always blocks); empty translations fall back. |
 | `projecttitlerule.ts` | A project has its title in Italian (`project-title`, structural: always blocks), so a project just created cannot go online empty. |
 | `hrefrule.ts` | Call-to-action and Profile link addresses must be safe (`isSafeHref`): https, mailto, an anchor or a site path. |
 | `scenerule.ts` | A scene has its four faces, and its chapter motion names chapters of the page it goes with. |

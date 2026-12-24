@@ -13,7 +13,11 @@ import {
   TEST_R2_BUCKET,
   TEST_R2_ENDPOINT,
 } from './model/media/storage.fixture'
-import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import {
+  createOwnerBackend,
+  saveWrittenProfile,
+  type SignedInBackend,
+} from './owner.fixture'
 import { keepBlockingFindings } from './publish.fixture'
 
 const NOW = Date.UTC(2026, 10, 25, 9)
@@ -514,6 +518,7 @@ describe('what else the media rule blocks, and the CV', () => {
 
   test('a CV that is an image, not a PDF, blocks', async () => {
     const { owner, bucket } = await createConfiguredOwner()
+    await saveWrittenProfile(owner)
     const mediaId = await uploadMedia(owner, bucket)
     const { revision } = await saveProfilePointingAt(owner, mediaId)
 
@@ -533,6 +538,7 @@ describe('what else the media rule blocks, and the CV', () => {
 
   test('the published CV is the site’s CV link, and Media shows where it is used', async () => {
     const { owner, bucket } = await createConfiguredOwner()
+    await saveWrittenProfile(owner)
     expect(await owner.query(api.media.getPublishedCv, {})).toBeNull()
     const cvMediaId = await uploadMedia(owner, bucket, CV)
     const { revision } = await saveProfilePointingAt(owner, cvMediaId)

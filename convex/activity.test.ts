@@ -4,6 +4,7 @@ import { api } from './_generated/api'
 import {
   createAuthBackend,
   createOwnerBackend,
+  saveWrittenProfile,
   type SignedInBackend,
   signInAsOwner,
 } from './owner.fixture'
@@ -73,6 +74,7 @@ describe('the name an activity row shows', () => {
 
   test('a published document is logged under the name its draft has now', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await publishSubtitle(backend, 'Uno')
     const { versions } = await backend.query(api.history.listVersions, {
       collection: 'profile',
@@ -96,12 +98,18 @@ describe('the name an activity row shows', () => {
     const [restored] = await backend.query(api.activity.listActivity, {})
 
     expect(restored?.title).toBe('Nome nuovo')
+    await backend.mutation(api.content.saveDraft, {
+      edit: { collection: 'profile', key: 'main', fields: { name: '' } },
+    })
+    const [unnamed] = await backend.query(api.activity.listActivity, {})
+    expect(unnamed?.title).toBe('Profilo senza nome')
   })
 })
 
 describe('activity log', () => {
   test('a publish and a rollback are logged, newest first', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const first = await publishSubtitle(backend, 'Uno')
     if (first.status !== 'published') {
       throw new Error('Expected published')
@@ -122,6 +130,7 @@ describe('activity log', () => {
 
   test('an event on a document says what the CMS calls it', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await publishSubtitle(backend, 'Uno')
     const ref = { collection: 'profile', key: 'main' } as const
     const [listed] = (await backend.query(api.history.listDocuments, {}))
@@ -138,11 +147,12 @@ describe('activity log', () => {
 
     const [restored] = await backend.query(api.activity.listActivity, {})
     expect(restored?.title).toBe(listed?.title)
-    expect(restored?.title).toBe('Profilo senza nome')
+    expect(restored?.title).toBe('Anders Planck')
   })
 
   test('a publish repeated with the same request is logged once', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const requestId = crypto.randomUUID()
 
     await publishSubtitle(backend, 'Uno', requestId)
@@ -153,6 +163,7 @@ describe('activity log', () => {
 
   test('a scheduled publish is logged as scheduled', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const { revision } = await backend.mutation(api.content.saveDraft, {
       edit: { collection: 'profile', key: 'main' },
     })

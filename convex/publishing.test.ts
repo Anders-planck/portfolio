@@ -4,6 +4,7 @@ import { api, internal } from './_generated/api'
 import {
   createAuthBackend,
   createOwnerBackend,
+  saveWrittenProfile,
   type SignedInBackend,
   signInAsOwner,
 } from './owner.fixture'
@@ -75,6 +76,7 @@ describe('pending changes', () => {
 
   test('after a publish nothing is pending, and an edit shows as a field change', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     await publishSubtitle(backend, 'Ciao')
     expect(
       (await backend.query(api.publishing.getPendingChanges, {})).documents,
@@ -114,6 +116,7 @@ describe('pending changes', () => {
 describe('releases and rollback', () => {
   test('the release list marks the current release and holds the note and documents', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const first = await publishSubtitle(backend, 'Uno')
     const second = await publishSubtitle(backend, 'Due')
 
@@ -135,6 +138,7 @@ describe('releases and rollback', () => {
 
   test('the rollback preview says which documents go back or offline', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const first = await publishSubtitle(backend, 'Uno')
     await publishSubtitle(backend, 'Due')
 
@@ -149,7 +153,7 @@ describe('releases and rollback', () => {
           collection: 'profile',
           key: 'main',
           effect: 'restored',
-          title: 'Profilo senza nome',
+          title: 'Anders Planck',
         },
       ],
     })
@@ -157,6 +161,7 @@ describe('releases and rollback', () => {
 
   test('a rollback is listed as its own release and does not re-run the rules', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const first = await publishSubtitle(backend, `Fatto con ${TERM}`)
     await publishSubtitle(backend, 'Pulito')
     await backend.mutation(api.rules.addTerm, { term: TERM })
@@ -181,6 +186,7 @@ describe('releases and rollback', () => {
 
   test('a release that is not published cannot be rolled back to', async () => {
     const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
     const { revision } = await saveSubtitle(backend, 'Domani')
     const outcome = await backend.mutation(api.content.publish, {
       selection: [{ collection: 'profile', key: 'main', revision }],
