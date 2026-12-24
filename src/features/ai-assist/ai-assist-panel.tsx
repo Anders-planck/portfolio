@@ -36,6 +36,8 @@ export interface AiAssistPanelProps {
   onApply: (text: string) => void
   /** What the assistant does here, said while nothing has been asked. */
   hint?: string
+  /** The line at the foot; the assistant's own where the screen has none. */
+  footnote?: string
   /** Which text it is on, always said. */
   subject?: string
   /** The words of the buttons, where the screen has its own. */
@@ -88,6 +90,7 @@ export function AiAssistPanel({
   commands,
   onApply,
   hint,
+  footnote = COPY.footnote,
   subject,
   modeLabels,
 }: AiAssistPanelProps) {
@@ -149,7 +152,7 @@ export function AiAssistPanel({
       {notice === '' ? null : <Text color="secondary">{notice}</Text>}
       <VStack gap={1}>
         <Text type="supporting" size="xsm" color="secondary">
-          {COPY.footnote}
+          {footnote}
         </Text>
         {suggestion === undefined ? null : (
           <Text type="supporting" size="xsm" color="secondary">

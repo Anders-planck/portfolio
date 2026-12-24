@@ -24,10 +24,6 @@ function toPicture(background: string, width: number, height: number) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
-/** The assistant's mark, for the board that has no box to take it from. */
-const SPARKLE =
-  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>'
-
 /** The alts the board writes, by image and locale. */
 const BOARD_ALTS: Readonly<Record<string, string | undefined>> = {
   'pannello-comanda it':
@@ -38,6 +34,14 @@ const BOARD_ALTS: Readonly<Record<string, string | undefined>> = {
     'Copertina della nota sulle review del codice scritto dagli agenti.',
   'og-review-agenti en':
     'Cover of the note on reviewing code written by agents.',
+  'pannello-comanda fr':
+    'Le panneau de Comanda avec la liste des commandes et le détail ouvert à droite.',
+  'pannello-comanda de':
+    'Das Panel von Comanda mit der Bestellliste und dem rechts geöffneten Detail.',
+  'og-review-agenti fr':
+    'Couverture de la note sur la revue du code écrit par des agents.',
+  'og-review-agenti de':
+    'Titelbild der Notiz über das Review von Code, den Agenten geschrieben haben.',
 }
 
 /** Name, colour, kilobytes, pixels, the one that uses it, and its alts. */
@@ -137,98 +141,27 @@ async function writeRows(mockup: Page) {
   )
 }
 
-/**
- * What the panel says beyond the board: the guidance line of the old editor,
- * the assistant's footnote, the assistant of the other three languages, and
- * on the second image the parts its sample leaves out (the French and German
- * alts, the note's code).
- */
+/** The panel's picture and where the image is used, from the real data. */
 async function writePanel(mockup: Page, state: number) {
-  // The board's three sample panels: the first image, the third, the fifth.
-  const entry = MEDIA[PANEL_ROWS[state] ?? 0]
   if (state !== 2) {
+    // A note names its field, not a project's chapter.
     await writeBoardTexts(mockup, [
       state === 0
         ? ['capitolo AI · bozza', 'testo IT · bozza']
         : ['Problema · pubblicato', 'testo IT · pubblicato'],
     ])
   }
-  await mockup.evaluate(
-    ({ picture, mediaId, isSecond, SPARKLE }) => {
-      const find = (selector: string, root: ParentNode = document) => {
-        const found = root.querySelector<HTMLElement>(selector)
-        if (found === null) {
-          throw new Error(`the board has no ${selector}`)
-        }
-        return found
-      }
-      const body = find('.dr .db')
-      const preview = find(':scope > :first-child', body)
-      const stackOf = (element: Element) => element.closest('.stack') ?? element
-      preview.innerHTML = `<img src="${picture}" alt="" style="width:100%;height:100%;object-fit:contain">`
-      preview.style.cssText +=
-        ';flex-shrink:0;overflow:hidden;background:#f1f1f1'
-      const add = (where: Element, position: InsertPosition, html: string) => {
-        where.insertAdjacentHTML(position, html)
-      }
-      const italian = stackOf(find('label.f', body))
-      const small = (text: string) => `<p class="k">${text}</p>`
-      add(
-        italian,
-        'beforebegin',
-        small('Descrivi cosa mostra l’immagine, senza numeri.'),
-      )
-      const sparkle =
-        document.querySelector('.dr .grey svg')?.outerHTML ?? SPARKLE
-      // The second image's board draws no assistant box: the first one's words.
-      if (isSecond) {
-        add(
-          italian,
-          'afterend',
-          `<section class="grey" style="gap:10px"><div class="spl"><span style="display:flex;gap:8px;align-items:center;font-weight:600">${sparkle}Assistente AI</span><span class="k">propone · decidi tu</span></div>${small('Guarda l’immagine e propone un testo. Non aggiunge numeri.')}<button class="btn" style="background:#fff;align-self:flex-start">${sparkle.replace('width="18" height="18"', 'width="16" height="16"')}Descrivi l’immagine</button></section>`,
-        )
-      }
-      // The line about what the model is sent, in the board's own box.
-      add(
-        find('.grey', body),
-        'beforeend',
-        small(
-          'Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.',
-        ),
-      )
-      if (isSecond) {
-        const usages = stackOf(find('.lb', body))
-        for (const name of ['Français', 'Deutsch']) {
-          add(
-            usages,
-            'beforebegin',
-            `<label class="f"><span class="spl">Alt · ${name}<span class="pill ok">Completo</span></span><textarea class="in" rows="2">Testo</textarea></label>`,
-          )
-        }
-        add(
-          usages,
-          'afterend',
-          `<div class="stack" style="gap:8px"><span class="lb">Per inserirla in una nota</span><code class="in mono wrap" style="background:#f1f1f1">::figure[didascalia]{media="${mediaId}"}</code></div>`,
-        )
-        add(
-          find('.dr a.btn'),
-          'beforebegin',
-          '<button class="btn">Copia il codice</button>',
-        )
-      }
-      add(
-        stackOf(find('.lb', body)),
-        'beforebegin',
-        '<button class="btn" style="align-self:flex-start">Assistente AI per le altre lingue</button>',
-      )
-    },
-    {
-      picture: entry?.preview.src ?? '',
-      mediaId: entry?.mediaId ?? '',
-      isSecond: state !== 0,
-      SPARKLE,
-    },
-  )
+  const picture = MEDIA[PANEL_ROWS[state] ?? 0]?.preview.src ?? ''
+  await mockup.evaluate((src) => {
+    const preview = document.querySelector<HTMLElement>(
+      '.dr .db > :first-child',
+    )
+    if (preview === null) {
+      throw new Error('the board has no panel picture')
+    }
+    preview.innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain">`
+    preview.style.cssText += ';flex-shrink:0;overflow:hidden;background:#f1f1f1'
+  }, picture)
 }
 
 /** The row each panel state opens; 3 asks to delete the fifth. */
@@ -243,7 +176,7 @@ const PANEL_ROWS: Readonly<Record<number, number>> = { 0: 0, 1: 2, 2: 4, 3: 4 }
  * checking that both tops are the same: the same margin under the last line,
  * on both, puts the top on a whole pixel, so what is compared is the drawing.
  */
-const SHEETS_OFF_PIXEL = new Set(['TMediaD-0', 'TMediaD-1', 'TMediaLimite-0'])
+const SHEETS_OFF_PIXEL = new Set(['TMediaD-0', 'TMediaLimite-0'])
 
 /** The top of the open panel's sheet: the app's dialog, the board's aside. */
 function readSheetTop(target: Page) {
@@ -327,12 +260,37 @@ async function openState(page: Page, board: string, state: number) {
   await page.mouse.move(0, 0)
 }
 
+/**
+ * States the app cannot match without UI written into the board: open until
+ * the owner decides (launch-report-0-2c.md, open items).
+ */
+const OPEN_STATES = new Map([
+  [
+    'TMediaD-1',
+    '0.009%: the app’s dialog scrolls and Chrome puts its content on whole pixels; the board’s aside does not scroll (overflow:visible on the dialog gives 0.008%)',
+  ],
+  [
+    'TMediaElimina-3',
+    'the board dims the page twice (the sheet’s veil and the dialog’s) and hides the sheet; the app dims it once',
+  ],
+  [
+    'MediaLimite-0',
+    'the board draws the panel before 0-2c: no guide line, the old AI texts, no counts',
+  ],
+  [
+    'TMediaLimite-0',
+    'the board draws the panel before 0-2c: no guide line, the old AI texts, no counts',
+  ],
+])
+
 for (const { board, states } of SCREENS) {
   for (const state of states) {
     test(`Media matches ${board}, state ${String(state)}`, async ({
       ownerPage,
       browser,
     }) => {
+      const reason = OPEN_STATES.get(`${board}-${String(state)}`)
+      test.fixme(reason !== undefined, reason)
       await openState(ownerPage, board, state)
       const hasPanel = state !== -1 && state !== 3
 
@@ -340,48 +298,8 @@ for (const { board, states } of SCREENS) {
         if (!board.startsWith('TMediaD')) {
           await writeRows(mockup)
         }
-        if (state === 3) {
-          // The phone board veils the page twice: once is the sheet's.
-          await mockup.addStyleTag({
-            content: '.sheet:has(> .dlg) { background: none }',
-          })
-        }
         if (hasPanel) {
           await writePanel(mockup, state)
-          // Wanted difference: under an alt with text, its count (the model of
-          // «Errori nei campi»), which the Media boards predate.
-          await mockup.evaluate(() => {
-            for (const text of document.querySelectorAll<HTMLTextAreaElement>(
-              '.dr textarea',
-            )) {
-              const { length } = text.value
-              if (length > 0 && length <= 300) {
-                text.insertAdjacentHTML(
-                  'afterend',
-                  `<small>${String(length)} di 300 caratteri</small>`,
-                )
-              }
-            }
-          })
-        }
-        if (board === 'TMediaLimite') {
-          // Wanted difference: the field is as tall as its text, as the
-          // computer board draws it; the phone board leaves a seventh, empty
-          // line under the six the text takes.
-          await mockup.evaluate(() => {
-            const field = document.querySelector('.dr textarea')
-            if (field instanceof HTMLTextAreaElement) {
-              field.rows = 6
-            }
-          })
-        }
-        // The second and third panels' board forgets to mark their row.
-        if (board === 'Media' && (state === 1 || state === 2)) {
-          await mockup.evaluate((row) => {
-            document
-              .querySelectorAll('.list > .row, .list > button')
-              [row]?.classList.add('on')
-          }, PANEL_ROWS[state] ?? 0)
         }
       }
       const height = await toBoardWindow(ownerPage, {

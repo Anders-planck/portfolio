@@ -24,6 +24,7 @@ export interface AltAssistantRequest {
   onApply: (text: string) => void
   /** What the assistant does here. */
   hint: string
+  footnote: string
 }
 
 export type RenderAssistant = (request: AltAssistantRequest) => ReactNode
@@ -55,6 +56,7 @@ function Assistant({
       drafts.edit(slot, text)
     },
     hint: COPY.assistantHint,
+    footnote: COPY.assistantFootnote,
   })
 }
 

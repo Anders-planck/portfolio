@@ -44,6 +44,19 @@ test('four alts, warning about the missing ones, without an assistant', () => {
   ).toBeNull()
 })
 
+test('the Italian assistant says what it does and that edits stay in draft', () => {
+  const asked = vi.fn<RenderAssistant>(() => null)
+  renderFields(asked)
+
+  expect(asked).toHaveBeenCalledWith(
+    expect.objectContaining({
+      locale: 'it',
+      hint: 'Guarda l’immagine e propone un testo. Non aggiunge numeri: se servono, li prende dalle Fonti.',
+      footnote: 'Ogni modifica resta in bozza finché non pubblichi.',
+    }),
+  )
+})
+
 test('the other languages get their assistant on demand, which fills their field', () => {
   const drafts = renderFields(({ locale, onApply }) => (
     <button

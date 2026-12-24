@@ -113,6 +113,13 @@ describe('asking', () => {
     expect(screen.getByText(/Non aggiunge numeri/)).toBeDefined()
   })
 
+  test('a screen with its own foot line shows that one', () => {
+    renderPanel({ footnote: 'Resta in bozza.' })
+
+    expect(screen.getByText('Resta in bozza.')).toBeDefined()
+    expect(screen.queryByText(/Non aggiunge numeri/)).toBeNull()
+  })
+
   test('a request goes to the backend with its mode', async () => {
     const props = renderPanel()
 

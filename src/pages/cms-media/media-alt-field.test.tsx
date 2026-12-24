@@ -12,11 +12,14 @@ const ITALIAN = CMS_MEDIA_MESSAGES.locales.it
 
 afterEach(cleanup)
 
-function renderField(entry: MediaEntry = SCREENSHOT_ENTRY) {
+function renderField(
+  entry: MediaEntry = SCREENSHOT_ENTRY,
+  text = 'Chat di Bussola',
+) {
   const drafts = {
     read: () => ({
-      text: 'Chat di Bussola',
-      base: 'Chat di Bussola',
+      text,
+      base: text,
       sent: null,
       saveState: 'unchanged' as const,
     }),
@@ -68,4 +71,10 @@ test('an alt to review can be marked as reviewed', () => {
   )
 
   expect(drafts.markReviewed).toHaveBeenCalledWith(SLOT)
+})
+
+test('an empty alt counts its characters too, as the Media boards draw it', () => {
+  renderField(SCREENSHOT_ENTRY, '')
+
+  expect(screen.getByText('0 di 300 caratteri')).toBeDefined()
 })

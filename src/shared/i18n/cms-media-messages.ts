@@ -68,7 +68,9 @@ export const CMS_MEDIA_MESSAGES = {
     missingOthers:
       'Le pagine con testi in quelle lingue non si possono pubblicare.',
     guidance: 'Descrivi cosa mostra l’immagine, senza numeri.',
-    assistantHint: 'Guarda l’immagine e propone un testo. Non aggiunge numeri.',
+    assistantHint:
+      'Guarda l’immagine e propone un testo. Non aggiunge numeri: se servono, li prende dalle Fonti.',
+    assistantFootnote: 'Ogni modifica resta in bozza finché non pubblichi.',
     otherAssistants: 'Assistente AI per le altre lingue',
     assistantFor: (localeName: string) => `Assistente AI · ${localeName}`,
     fieldLabel: (localeName: string) => `Alt · ${localeName}`,

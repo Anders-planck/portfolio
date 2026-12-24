@@ -31,11 +31,8 @@ const SAVE_STATUS_PROPS = {
   failed: { status: { type: 'error', message: COPY.saveFailed } },
 } as const satisfies Record<SaveState, object>
 
-/** The count under a field with text; over the limit, what to cut. */
+/** The count under the field, empty too; over the limit, what to cut. */
 function toCount(length: number, maxLength: number) {
-  if (length === 0) {
-    return null
-  }
   return length > maxLength
     ? COPY.overLimit(length, maxLength)
     : COPY.count(length, maxLength)
