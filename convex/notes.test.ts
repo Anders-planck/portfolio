@@ -499,7 +499,7 @@ describe('deleting a note', () => {
       {},
     )
     expect(documents).toMatchObject([
-      { collection: 'note', key: 'note-via', isRemoval: true },
+      { collection: 'note', key: 'note-via', change: 'removal' },
     ])
     const outcome = await publishNote(
       backend,

@@ -35,8 +35,7 @@ test('each language says whether it is on the site, changed or missing', () => {
           key: row.key,
           title: row.title,
           revision: 1,
-          isNew: false,
-          isRemoval: false,
+          change: 'edited',
           changes: [
             {
               field: 'title',

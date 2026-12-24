@@ -5,6 +5,8 @@ import { flushSync } from 'react-dom'
  * The confirmation a delete asks for, and where the focus is around it: it
  * takes the panel's place, so neither end may leave the focus on `body`.
  */
+export type Removal = ReturnType<typeof useRemoval>
+
 export function useRemoval(closePanel: () => void) {
   // `leaving` takes the confirmation away while the panel is still closed.
   const [removal, setRemoval] = useState<'asking' | 'leaving' | null>(null)

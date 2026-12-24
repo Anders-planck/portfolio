@@ -13,14 +13,14 @@ export async function unscheduleDocument(
   ref: DocumentRef,
 ): Promise<{ kind: 'cancelled' } | { kind: 'not-scheduled' }> {
   const path = toDocumentPath(ref)
-  let found = false
+  let hasCancelled = false
   for (const release of await readScheduledReleases(ctx)) {
     const versions = await readVersions(ctx, release.versionIds)
     const kept = versions.filter((version) => toDocumentPath(version) !== path)
     if (kept.length === versions.length) {
       continue
     }
-    found = true
+    hasCancelled = true
     if (kept.length === 0 && release.removedDocuments === undefined) {
       await ctx.db.delete(release._id)
     } else {
@@ -32,5 +32,5 @@ export async function unscheduleDocument(
       })
     }
   }
-  return found ? { kind: 'cancelled' } : { kind: 'not-scheduled' }
+  return hasCancelled ? { kind: 'cancelled' } : { kind: 'not-scheduled' }
 }

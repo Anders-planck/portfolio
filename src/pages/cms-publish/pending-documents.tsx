@@ -65,13 +65,13 @@ export function toDocumentSummary(
     document.changes.flatMap((change) => change.locale ?? []),
   )
   const [only] = locales
-  if (document.isRemoval) {
+  if (document.change === 'removal') {
     return toKindName(document.collection)
   }
   return [
     toKindName(document.collection),
     // The status of a blocked document no longer says it is new.
-    ...(blocked && document.isNew ? [COPY.neverPublished] : []),
+    ...(blocked && document.change === 'new' ? [COPY.neverPublished] : []),
     COPY.fieldCount(String(document.changes.length)),
     ...(locales.size === 1 && only !== undefined && only !== 'it'
       ? [CMS_PUBLISHING_MESSAGES.localeNames[only]]
@@ -90,12 +90,14 @@ export function toDocumentStatus(document: PendingDocument, blocked: boolean) {
   if (blocked) {
     return { tone: 'err', color: 'red', label: COPY.blocked } as const
   }
-  if (document.isRemoval) {
-    return { tone: 'info', color: 'blue', label: COPY.isRemoval } as const
+  switch (document.change) {
+    case 'removal':
+      return { tone: 'info', color: 'blue', label: COPY.isRemoval } as const
+    case 'new':
+      return { tone: 'ok', color: 'green', label: COPY.isNew } as const
+    case 'edited':
+      return { tone: 'info', color: 'blue', label: COPY.isChanged } as const
   }
-  return document.isNew
-    ? ({ tone: 'ok', color: 'green', label: COPY.isNew } as const)
-    : ({ tone: 'info', color: 'blue', label: COPY.isChanged } as const)
 }
 
 export interface PendingDocumentsProps {

@@ -77,11 +77,14 @@ export async function deleteTrashedMedia(
 
 /** The media in the Cestino, latest deletion first. */
 export async function readDeletedMedia(ctx: QueryCtx) {
-  return ctx.db
+  const rows = await ctx.db
     .query('media')
     .withIndex('by_deleted_at', (query) => query.gt('deletedAt', 0))
     .order('desc')
     .take(MAX_MEDIA)
+  return rows.flatMap(({ deletedAt, ...media }) =>
+    deletedAt === undefined ? [] : [{ ...media, deletedAt }],
+  )
 }
 
 type ReplacingFile = Infer<typeof replacingFileValidator>

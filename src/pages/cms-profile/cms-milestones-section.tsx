@@ -14,7 +14,7 @@ import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
-import { useRemoval } from '../../shared/ui/cms/use-removal'
+import { type Removal, useRemoval } from '../../shared/ui/cms/use-removal'
 import { MilestoneWorkspace } from './milestone-workspace'
 import { RemoveMilestoneDialog } from './remove-milestone-dialog'
 import { type SwappedPair, useMilestoneChanges } from './use-milestone-changes'
@@ -87,24 +87,24 @@ function PublishPairNotice({ pair }: { pair: SwappedPair }) {
   )
 }
 
-/** The delete confirmation of the open step, once its row is read. */
-function RemoveOpenStep({
-  step,
+/** The delete confirmation of the open milestone, once its row is read. */
+function RemoveOpenMilestone({
+  milestone,
   name,
   removal,
 }: {
-  step: MilestoneRow | undefined
+  milestone: MilestoneRow | undefined
   name: string
-  removal: ReturnType<typeof useRemoval>
+  removal: Pick<Removal, 'removal' | 'cancel' | 'finish'>
 }) {
   return (
-    step !== undefined &&
+    milestone !== undefined &&
     removal.removal === 'asking' && (
       <RemoveMilestoneDialog
-        milestoneKey={step.key}
-        // The role without the company, as the panel heads it.
+        milestoneKey={milestone.key}
+        // The title is one field, «Ruolo e azienda»; the board names the role.
         name={name.replace(/ · .*$/, '')}
-        isLive={step.isLive}
+        isLive={milestone.isLive}
         onClose={removal.cancel}
         onRemoved={removal.finish}
       />
@@ -195,7 +195,7 @@ export function CmsMilestonesSection({
         }}
       />
       {swapped !== null && <PublishPairNotice pair={swapped} />}
-      <RemoveOpenStep step={open} name={openName} removal={removal} />
+      <RemoveOpenMilestone milestone={open} name={openName} removal={removal} />
       {/* Stays mounted under the confirmation, to remember its row. */}
       {openKey !== null && (
         <MilestoneWorkspace

@@ -15,8 +15,7 @@ const NOTE: PendingDocument = {
   key: 'uno',
   title: 'Una nota',
   revision: 3,
-  isNew: true,
-  isRemoval: false,
+  change: 'new',
   changes: [{ field: 'title', locale: 'it', before: null, after: 'Una nota' }],
 }
 const PROFILE: PendingDocument = {
@@ -24,8 +23,7 @@ const PROFILE: PendingDocument = {
   key: 'main',
   title: 'Anders',
   revision: 5,
-  isNew: false,
-  isRemoval: false,
+  change: 'edited',
   changes: [],
 }
 const BLOCK: PendingFinding = {
@@ -97,7 +95,7 @@ test('each document is listed with its kind, new or changed', () => {
 
 test('a deleted note still live is listed as leaving the site', () => {
   renderList({
-    documents: [{ ...NOTE, isNew: false, isRemoval: true, changes: [] }],
+    documents: [{ ...NOTE, change: 'removal', changes: [] }],
   })
 
   expect(screen.getByText('Esce dal sito')).toBeDefined()

@@ -50,7 +50,14 @@ const pending = (
   [key, title]: readonly [string, string],
   isNew: boolean,
   changes: ReturnType<typeof change>[],
-) => ({ collection, key, title, revision: 1, isNew, changes })
+) => ({
+  collection,
+  key,
+  title,
+  revision: 1,
+  change: isNew ? 'new' : 'edited',
+  changes,
+})
 
 const finding = (
   key: string,

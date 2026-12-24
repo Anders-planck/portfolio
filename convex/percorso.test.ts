@@ -171,7 +171,7 @@ describe('deleting a step', () => {
       {},
     )
     expect(documents).toMatchObject([
-      { collection: 'milestone', key: 'progetti-miei', isRemoval: true },
+      { collection: 'milestone', key: 'progetti-miei', change: 'removal' },
     ])
     await backend.mutation(api.content.publish, {
       selection: [

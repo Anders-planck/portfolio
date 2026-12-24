@@ -28,7 +28,7 @@ export function RemoveMediaDialog({
     try {
       // Used since the panel opened: it stays, and the dialog says so.
       if ((await deleteMedia({ mediaId })).kind === 'in-use') {
-        setProblem(COPY.removeFailed)
+        setProblem(COPY.removeInUse)
         return
       }
       onRemoved()

@@ -72,7 +72,7 @@ export function DocumentPanel({
       badge={<Token color={color} label={label} size="sm" />}
       footer={
         // A deleted document has no editor: it waits in the Cestino.
-        !document.isRemoval && (
+        document.change !== 'removal' && (
           <Button
             size="lg"
             variant="primary"

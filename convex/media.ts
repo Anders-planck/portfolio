@@ -118,7 +118,7 @@ export const listDeletedMedia = query({
     return (await readDeletedMedia(ctx)).map((media) => ({
       mediaId: media._id,
       fileName: toShownFile(media).fileName,
-      deletedAt: media.deletedAt ?? 0,
+      deletedAt: media.deletedAt,
     }))
   },
 })

@@ -60,7 +60,9 @@ test('a media used since the panel opened stays, and the dialog says so', async 
   )
 
   expect(
-    await screen.findByText('Non riesco a eliminare il file: riprova.'),
+    await screen.findByText(
+      'È usata da qualche parte: toglila da lì prima di eliminarla.',
+    ),
   ).toBeDefined()
   expect(onRemoved).not.toHaveBeenCalled()
 })

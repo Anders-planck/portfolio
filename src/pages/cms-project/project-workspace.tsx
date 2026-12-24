@@ -35,7 +35,7 @@ function useChangedSections(projectKey: string): ReadonlySet<string> {
     ({ collection, key }) => collection === 'project' && key === projectKey,
   )
   return toChangedSections(
-    document === undefined || document.isNew
+    document === undefined || document.change === 'new'
       ? []
       : document.changes.map(({ field }) => field),
   )

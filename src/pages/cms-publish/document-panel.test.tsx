@@ -14,8 +14,7 @@ test('the panel says what blocks a document, by field and language, and links it
         key: 'uno',
         title: 'Una nota',
         revision: 3,
-        isNew: true,
-        isRemoval: false,
+        change: 'new',
         changes: [
           { field: 'title', locale: 'it', before: null, after: 'Una nota' },
         ],
@@ -54,8 +53,7 @@ test('a deleted note leaving the site has no editor to open', () => {
         key: 'uno',
         title: 'Una nota',
         revision: -1,
-        isNew: false,
-        isRemoval: true,
+        change: 'removal',
         changes: [],
       }}
       findings={[]}

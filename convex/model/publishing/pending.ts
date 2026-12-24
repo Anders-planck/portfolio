@@ -28,12 +28,16 @@ export const pendingDocumentValidator = v.object({
   collection: collectionValidator,
   key: v.string(),
   title: v.string(),
-  /** The draft revision the owner is reviewing; publish checks it (stale guard). */
+  /**
+   * The draft revision the owner is reviewing; publish checks it (stale
+   * guard). A removal has no draft, so nothing to check: `-1`.
+   */
   revision: v.number(),
-  /** Never published: every written field is a change. */
-  isNew: v.boolean(),
-  /** Deleted while live: publishing it takes it off the site. */
-  isRemoval: v.boolean(),
+  /**
+   * `new`: never published, every written field is a change. `removal`:
+   * deleted while live, publishing it takes it off the site.
+   */
+  change: v.union(v.literal('new'), v.literal('edited'), v.literal('removal')),
   changes: v.array(fieldChangeValidator),
 })
 export type PendingDocument = Infer<typeof pendingDocumentValidator>
@@ -88,8 +92,7 @@ async function readPendingRemovals(
       key: live.key,
       title: toDocumentTitle(live),
       revision: -1,
-      isNew: false,
-      isRemoval: true,
+      change: 'removal' as const,
       changes: [],
     }))
 }
@@ -171,7 +174,7 @@ export async function readMenuCounts(ctx: QueryCtx) {
 async function toPendingDocument(
   ctx: QueryCtx,
   draft: Snapshot,
-  { isNew, changes }: Pick<PendingDocument, 'isNew' | 'changes'>,
+  { isNew, changes }: Pick<PendingDraft, 'isNew' | 'changes'>,
 ): Promise<PendingDocument | null> {
   const head = await findDraftHead(ctx, draft)
   // A snapshot was just read from this draft, so its head exists; without
@@ -184,8 +187,7 @@ async function toPendingDocument(
     key: draft.key,
     title: toDocumentTitle(draft),
     revision: head.revision,
-    isNew,
-    isRemoval: false,
+    change: isNew ? 'new' : 'edited',
     changes,
   }
 }

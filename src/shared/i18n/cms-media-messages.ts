@@ -113,6 +113,8 @@ export const CMS_MEDIA_MESSAGES = {
     removeConfirm: 'Elimina il file',
     /** No board says it yet: the words of the other failed deletes. */
     removeFailed: 'Non riesco a eliminare il file: riprova.',
+    /** Used since the panel opened; the words of the panel's own note. */
+    removeInUse: 'È usata da qualche parte: toglila da lì prima di eliminarla.',
   },
   usage: {
     collections: {

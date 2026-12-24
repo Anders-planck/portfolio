@@ -63,9 +63,9 @@ describe('pending changes', () => {
         collection: document.collection,
         key: document.key,
         revision: document.revision,
-        isNew: document.isNew,
+        change: document.change,
       })),
-    ).toEqual([{ collection: 'profile', key: 'main', revision, isNew: true }])
+    ).toEqual([{ collection: 'profile', key: 'main', revision, change: 'new' }])
     expect(pending.documents[0]?.changes).toContainEqual({
       field: 'subtitle',
       locale: 'it',
@@ -90,7 +90,7 @@ describe('pending changes', () => {
     )
     expect(documents).toEqual([
       expect.objectContaining({
-        isNew: false,
+        change: 'edited',
         changes: [
           { field: 'subtitle', locale: 'it', before: 'Ciao', after: 'Salve' },
         ],

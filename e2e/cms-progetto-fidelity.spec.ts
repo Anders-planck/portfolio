@@ -177,7 +177,7 @@ const DATA = {
         key: 'mtls',
         title: CONTENT.title,
         revision: 1,
-        isNew: false,
+        change: 'edited',
         changes: [{ field: 'subtitle', locale: 'it', before: 'a', after: 'b' }],
       },
     ],
