@@ -117,7 +117,7 @@ test('a media is said by its file name', () => {
     detail: 'Media «bussola-chat.png»',
   })
   expect(said('media-restored-from-trash')).toEqual({
-    title: 'Ripristinato dal cestino',
+    title: 'Ripristinato',
     detail: 'Media «bussola-chat.png»',
   })
   expect(said('media-deleted-forever')).toEqual({

@@ -587,6 +587,23 @@ const ERRORS_DATA = {
     ],
   },
 }
+/** AttivitaMedia: Attività with a media deleted for good and one restored. */
+const MEDIA_ACTIVITY_DATA = {
+  'activity:listActivity': BOARD_DATA['activity:listActivity'].flatMap((row) =>
+    row.at === at(22, 9, 31)
+      ? [
+          event(at(22, 9, 40), 'media-deleted-forever', {
+            fileName: 'bussola-chat.png',
+          }),
+          event(at(22, 9, 38), 'media-restored-from-trash', {
+            fileName: 'og-review-agenti.png',
+          }),
+          row,
+        ]
+      : [row],
+  ),
+}
+
 const writeErrors = toPubblicaWriter('Due sono bloccate: restano in bozza.')
 
 const SCREENS: Screen[] = [
@@ -701,6 +718,13 @@ const SCREENS: Screen[] = [
     heading: 'Attività',
     boards: ['Attivita', 'TAttivita'],
     prepare: writeAttivita,
+  },
+  {
+    path: '/cms/attivita',
+    heading: 'Attività',
+    boards: ['AttivitaMedia', 'TAttivitaMedia'],
+    prepare: writeAttivita,
+    data: MEDIA_ACTIVITY_DATA,
   },
   {
     path: '/cms/sessioni',

@@ -1333,6 +1333,23 @@
       "title": "Pubblica · profilo bloccato, dettaglio",
       "page": "telefono",
       "is_interactive": true
+    },
+    "AttivitaMedia.dc.html": {
+      "x": 24320,
+      "y": 4590,
+      "w": 1440,
+      "h": 900,
+      "title": "Attività · media",
+      "page": "computer",
+      "expand": "fill"
+    },
+    "TAttivitaMedia.dc.html": {
+      "x": 9400,
+      "y": 6024,
+      "w": 390,
+      "h": 849,
+      "title": "Attività · media",
+      "page": "telefono"
     }
   },
   "order": [
@@ -1391,6 +1408,7 @@
     "CestinoErrori.dc.html",
     "CestinoVuoto.dc.html",
     "Attivita.dc.html",
+    "AttivitaMedia.dc.html",
     "Accessi.dc.html",
     "AccessiTermina.dc.html",
     "Accesso.dc.html",
@@ -1471,6 +1489,7 @@
     "TCestinoErrori.dc.html",
     "TCestinoVuoto.dc.html",
     "TAttivita.dc.html",
+    "TAttivitaMedia.dc.html",
     "TAccessi.dc.html",
     "TAccessiTermina.dc.html",
     "TAccesso.dc.html",

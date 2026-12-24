@@ -63,7 +63,7 @@ function toMediaText(entry: MediaEntry): ActivityText {
     case 'media-moved-to-trash':
       return { title: COPY.movedToTrash, detail }
     case 'media-restored-from-trash':
-      return { title: COPY.restoredFromTrash, detail }
+      return { title: COPY.mediaRestored, detail }
     case 'media-deleted-forever':
       return { title: COPY.deletedForever, detail }
   }
