@@ -77,4 +77,48 @@ describe('trash', () => {
     expect(await listProjectTitles(backend)).toEqual(['bozza:Seconda'])
     expect(await backend.query(api.trash.listTrash, {})).toHaveLength(1)
   })
+
+  test('a note whose slug was taken since stays in the trash, with no copy made', async () => {
+    const backend = await createOwnerBackend()
+    for (const key of ['nota-prima', 'nota-seconda']) {
+      await backend.mutation(api.notes.createNote, { key })
+      await backend.mutation(api.notes.saveDraft, {
+        key,
+        fields: { slug: 'stesso-indirizzo' },
+        localeEdit: { locale: 'it', content: { title: key } },
+      })
+      if (key === 'nota-prima') {
+        await backend.mutation(api.notes.deleteNote, { key })
+      }
+    }
+    const { trashId } = requireFirst(
+      await backend.query(api.trash.listTrash, {}),
+    )
+
+    expect(await backend.mutation(api.trash.restore, { trashId })).toEqual({
+      kind: 'slug-taken',
+    })
+
+    expect(
+      (await backend.query(api.notes.listNotes, {})).map(({ key }) => key),
+    ).toEqual(['nota-seconda'])
+    expect(await backend.query(api.trash.listTrash, {})).toHaveLength(1)
+  })
+
+  test('deleting for good empties the entry, every language with it', async () => {
+    const backend = await createOwnerBackend()
+    await createTitledProject(backend, 'Per sempre')
+    await backend.mutation(api.projects.deleteProject, { key: 'bozza' })
+    const { trashId } = requireFirst(
+      await backend.query(api.trash.listTrash, {}),
+    )
+
+    expect(
+      await backend.mutation(api.trash.deleteForever, { trashId }),
+    ).toEqual({ kind: 'deleted' })
+    expect(await backend.query(api.trash.listTrash, {})).toEqual([])
+    expect(await backend.mutation(api.trash.restore, { trashId })).toEqual({
+      kind: 'not-found',
+    })
+  })
 })

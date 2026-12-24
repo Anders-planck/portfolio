@@ -1,5 +1,12 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import type { Id } from '../../../convex/_generated/dataModel'
@@ -33,6 +40,8 @@ function renderPage(
 ) {
   const onRestore = vi.fn(() => Promise.resolve())
   const onRestoreMedia = vi.fn(() => Promise.resolve())
+  const onDeleteForever = vi.fn(() => Promise.resolve())
+  const onDeleteMediaForever = vi.fn(() => Promise.resolve())
   render(
     <TrashPage
       entries={entries}
@@ -40,9 +49,11 @@ function renderPage(
       notice={notice}
       onRestore={onRestore}
       onRestoreMedia={onRestoreMedia}
+      onDeleteForever={onDeleteForever}
+      onDeleteMediaForever={onDeleteMediaForever}
     />,
   )
-  return { onRestore, onRestoreMedia }
+  return { onRestore, onRestoreMedia, onDeleteForever, onDeleteMediaForever }
 }
 
 test('a deleted media is listed with the drafts, latest first, and can be restored', () => {
@@ -86,4 +97,54 @@ test('a restore that worked says the draft is back, not online', () => {
   renderPage({ kind: 'answered', outcome: 'restored' })
 
   expect(screen.getByText('Ripristinato in bozza.')).toBeDefined()
+})
+
+test('deleting for good asks first, and says it cannot be undone', async () => {
+  const { onDeleteForever } = renderPage()
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Elimina per sempre SDK' }),
+  )
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Eliminare per sempre SDK?',
+  })
+  expect(dialog.textContent).toContain(
+    'Non si può annullare: sparisce anche dal Cestino, con tutte le sue lingue.',
+  )
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Elimina per sempre' }),
+  )
+
+  await waitFor(() => {
+    expect(onDeleteForever).toHaveBeenCalledWith(ENTRY)
+  })
+})
+
+test('a media is deleted for good from its own row', async () => {
+  const { onDeleteMediaForever } = renderPage({ kind: 'none' }, [], [MEDIA])
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Elimina per sempre og-review-agenti.png',
+    }),
+  )
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Elimina per sempre',
+    }),
+  )
+
+  await waitFor(() => {
+    expect(onDeleteMediaForever).toHaveBeenCalledWith(MEDIA)
+  })
+})
+
+test('a note whose address another note took says so, and stays', () => {
+  renderPage({ kind: 'answered', outcome: 'slug-taken' })
+
+  expect(
+    screen.getByText(
+      'Un’altra nota usa lo stesso indirizzo: cambia il suo prima di ripristinare questa.',
+    ),
+  ).toBeDefined()
 })

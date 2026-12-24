@@ -22,6 +22,8 @@ export function CmsTrashPage() {
   const media = useQuery(MEDIA_QUERY_OPTIONS)
   const restore = useMutation(api.trash.restore)
   const restoreMedia = useMutation(api.media.restoreMedia)
+  const deleteForever = useMutation(api.trash.deleteForever)
+  const deleteMediaForever = useMutation(api.media.deleteMediaForever)
   const [notice, setNotice] = useState<TrashNotice>({ kind: 'none' })
 
   const answer = async (
@@ -48,6 +50,13 @@ export function CmsTrashPage() {
       notice={notice}
       onRestore={(entry) => answer(restore({ trashId: entry.trashId }))}
       onRestoreMedia={(file) => answer(restoreMedia({ mediaId: file.mediaId }))}
+      // Gone already (another tab) is what was asked: the row leaves.
+      onDeleteForever={async (entry) => {
+        await deleteForever({ trashId: entry.trashId })
+      }}
+      onDeleteMediaForever={async (file) => {
+        await deleteMediaForever({ mediaId: file.mediaId })
+      }}
     />
   )
 }

@@ -14,6 +14,8 @@ const PATHS = {
   success: 'm8 12.3 2.7 2.7L16 9.5',
   error: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.5v5.5M12 16v.1',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8v.1',
+  trash:
+    'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
 }
 
 export type CmsIconName = keyof typeof PATHS

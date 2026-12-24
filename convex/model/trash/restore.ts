@@ -4,8 +4,10 @@ import type { Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { recordActivity } from '../activity/log'
 import { findDraftHead } from '../content/drafts'
-import { collectionValidator } from '../content/snapshot'
+import { collectionValidator, type Snapshot } from '../content/snapshot'
 import { toSnapshotFromStored } from '../content/storedsnapshot'
+import { readNoteDrafts } from '../notes/drafts'
+import { readNoteSlugClaims } from '../notes/slugclaims'
 import { createProjectDraft } from '../projects/manage'
 import { restoreDraftFromSnapshot } from '../publishing/restoredraft'
 import { toDocumentTitle } from '../publishing/title'
@@ -27,6 +29,8 @@ export const trashRestoreOutcomeValidator = v.union(
   v.object({ kind: v.literal('not-found') }),
   /** A document with the same key exists again: rename or delete it first. */
   v.object({ kind: v.literal('key-taken') }),
+  /** Another note holds the note's address since: change one of them first. */
+  v.object({ kind: v.literal('slug-taken') }),
   v.object({ kind: v.literal('limit-reached') }),
 )
 export type TrashRestoreOutcome = Infer<typeof trashRestoreOutcomeValidator>
@@ -63,13 +67,17 @@ export async function restoreFromTrash(
   if ((await findDraftHead(ctx, { collection, key })) !== null) {
     return { kind: 'key-taken' }
   }
+  const snapshot = toSnapshotFromStored(entry.snapshot)
+  if (snapshot.collection === 'note' && (await isSlugTaken(ctx, snapshot))) {
+    return { kind: 'slug-taken' }
+  }
   if (collection === 'project') {
     const creation = await createProjectDraft(ctx, key, now)
     if (creation.kind === 'limit-reached') {
       return creation
     }
   }
-  await restoreDraftFromSnapshot(ctx, toSnapshotFromStored(entry.snapshot), now)
+  await restoreDraftFromSnapshot(ctx, snapshot, now)
   await ctx.db.delete(trashId)
   await recordActivity(
     ctx,
@@ -77,4 +85,28 @@ export async function restoreFromTrash(
     now,
   )
   return { kind: 'restored' }
+}
+
+/** Another note holds the slug, in a draft, live or scheduled. */
+async function isSlugTaken(
+  ctx: QueryCtx,
+  { key, fields: { slug } }: Extract<Snapshot, { collection: 'note' }>,
+) {
+  if (slug === '') {
+    return false
+  }
+  const claims = await readNoteSlugClaims(ctx, await readNoteDrafts(ctx))
+  return claims.some((claim) => claim.key !== key && claim.slug === slug)
+}
+
+/** Deletes a trashed draft for good: the entry holds every language. */
+export async function deleteFromTrash(
+  ctx: MutationCtx,
+  trashId: Id<'trash'>,
+): Promise<{ kind: 'deleted' } | { kind: 'not-found' }> {
+  if ((await ctx.db.get(trashId)) === null) {
+    return { kind: 'not-found' }
+  }
+  await ctx.db.delete(trashId)
+  return { kind: 'deleted' }
 }

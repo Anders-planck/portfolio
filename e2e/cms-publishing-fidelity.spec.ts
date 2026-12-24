@@ -222,6 +222,7 @@ const BOARD_DATA = {
     trashed('note', 'Appunti sulle review', at(20, 9)),
     trashed('milestone', 'Stage', at(18, 9)),
   ],
+  'media:listDeletedMedia': [],
   'activity:listActivity': [
     event(at(22, 12, 20), 'published', { releaseId: 'r1', documentCount: 2 }),
     event(
@@ -555,7 +556,7 @@ const SCREENS: Screen[] = [
     path: '/cms/cestino',
     heading: 'Cestino',
     boards: ['CestinoVuoto', 'TCestinoVuoto'],
-    data: { 'trash:listTrash': [] },
+    data: { 'trash:listTrash': [], 'media:listDeletedMedia': [] },
   },
   {
     path: '/cms/attivita',
@@ -604,6 +605,37 @@ for (const { path, heading, boards, act, prepare, data } of SCREENS) {
           }
         },
         masks: await toCheckboxMasks(ownerPage),
+      })
+    })
+  }
+}
+
+const TRASHED_TITLES = ['Prototipo vecchio', 'Appunti sulle review', 'Stage']
+
+for (const board of ['CestinoElimina', 'TCestinoElimina']) {
+  for (const [row, title] of TRASHED_TITLES.entries()) {
+    test(`Cestino asks before deleting for good, as ${board} row ${String(row)}`, async ({
+      ownerPage,
+      browser,
+    }) => {
+      await ownerPage.clock.setFixedTime(NOW)
+      await stubConvexQueries(ownerPage, BOARD_DATA)
+      await openForBoard(ownerPage, board, '/cms/cestino')
+      await ownerPage.getByRole('status').first().waitFor()
+      await press(ownerPage, `Elimina per sempre ${title}`)
+      await ownerPage.getByText(`Eliminare per sempre ${title}?`).waitFor()
+      await ownerPage.mouse.move(0, 0)
+
+      await expectToOverlayCmsBoard({
+        page: ownerPage,
+        browser,
+        board,
+        label: `${board}-${String(row)}`,
+        state: Object.fromEntries([
+          ['i', 0],
+          ['j', row],
+        ]),
+        prepare: all(writeOneVeil, writeCestino),
       })
     })
   }

@@ -178,6 +178,36 @@ describe('deleting a media', () => {
   })
 })
 
+describe('deleting a media for good', () => {
+  test('its file leaves storage and its alts go with it', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await owner.mutation(api.media.saveAlt, {
+      mediaId,
+      locale: 'it',
+      alt: 'Copertina della nota.',
+    })
+    // Only from the Cestino.
+    expect(
+      await owner.mutation(api.media.deleteMediaForever, { mediaId }),
+    ).toEqual({ kind: 'not-found' })
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+
+    expect(
+      await owner.mutation(api.media.deleteMediaForever, { mediaId }),
+    ).toEqual({ kind: 'deleted' })
+    await owner.finishAllScheduledFunctions(vi.runAllTimers)
+
+    expect(await owner.query(api.media.listDeletedMedia, {})).toEqual([])
+    expect(
+      bucket.hasObject(`media/${PICTURE.requestId}/og-review-agenti.png`),
+    ).toBe(false)
+    expect(
+      await owner.run((ctx) => ctx.db.query('mediaAlt').collect()),
+    ).toEqual([])
+  })
+})
+
 describe('replacing the file of a media', () => {
   test('the media keeps its id, alts and uses; the site shows the new file after the next publish', async () => {
     const { owner, bucket } = await createConfiguredOwner()

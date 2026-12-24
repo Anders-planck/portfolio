@@ -3,6 +3,7 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
+import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
@@ -11,6 +12,9 @@ import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
+import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import { useRemoval } from '../../shared/ui/cms/use-removal'
+import { DeleteForeverDialog } from './delete-forever-dialog'
 
 export type TrashEntry = FunctionReturnType<typeof api.trash.listTrash>[number]
 export type DeletedMedia = FunctionReturnType<
@@ -32,6 +36,8 @@ export interface TrashPageProps {
   notice: TrashNotice
   onRestore: (entry: TrashEntry) => Promise<void>
   onRestoreMedia: (media: DeletedMedia) => Promise<void>
+  onDeleteForever: (entry: TrashEntry) => Promise<void>
+  onDeleteMediaForever: (media: DeletedMedia) => Promise<void>
 }
 
 /** A row of the list: a deleted draft or a deleted media, as it reads. */
@@ -41,6 +47,7 @@ interface TrashRowView {
   kind: string
   deletedAt: number
   restore: () => Promise<void>
+  deleteForever: () => Promise<void>
 }
 
 /** Drafts and media in one list, the latest deletion first. */
@@ -49,6 +56,8 @@ function toRows({
   media,
   onRestore,
   onRestoreMedia,
+  onDeleteForever,
+  onDeleteMediaForever,
 }: TrashPageProps): TrashRowView[] {
   return [
     ...entries.map((entry) => ({
@@ -57,6 +66,7 @@ function toRows({
       kind: CMS_PUBLISHING_MESSAGES.collections[entry.collection],
       deletedAt: entry.deletedAt,
       restore: () => onRestore(entry),
+      deleteForever: () => onDeleteForever(entry),
     })),
     ...media.map((file) => ({
       id: file.mediaId,
@@ -64,6 +74,7 @@ function toRows({
       kind: COPY.media,
       deletedAt: file.deletedAt,
       restore: () => onRestoreMedia(file),
+      deleteForever: () => onDeleteMediaForever(file),
     })),
   ].sort((first, second) => second.deletedAt - first.deletedAt)
 }
@@ -82,6 +93,11 @@ function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
 export function TrashPage(props: TrashPageProps) {
   const { notice } = props
   const rows = toRows(props)
+  const [asked, setAsked] = useState<TrashRowView | null>(null)
+  // Focus goes back to the row's button, or to its neighbour once it is gone.
+  const removal = useRemoval(() => {
+    setAsked(null)
+  })
   return (
     <>
       <CmsPageHeader
@@ -105,27 +121,78 @@ export function TrashPage(props: TrashPageProps) {
         <EmptyTrash />
       ) : (
         <CmsList label={COPY.label}>
-          {rows.map(({ id, title, kind, deletedAt, restore }) => {
-            return (
-              <CmsRow
-                key={id}
-                title={title}
-                description={COPY.deletedAt(kind, formatCmsDateTime(deletedAt))}
-                end={
+          {rows.map((row) => (
+            <CmsRow
+              key={row.id}
+              title={row.title}
+              description={COPY.deletedAt(
+                row.kind,
+                formatCmsDateTime(row.deletedAt),
+              )}
+              end={
+                <HStack gap={2} align="center">
+                  <DeleteForeverButton
+                    title={row.title}
+                    onClick={() => {
+                      removal.rememberRow()
+                      removal.ask()
+                      setAsked(row)
+                    }}
+                  />
                   <Button
                     size="sm"
-                    label={COPY.restoreFor(title)}
-                    clickAction={restore}
+                    label={COPY.restoreFor(row.title)}
+                    clickAction={row.restore}
                   >
                     {COPY.restore}
                   </Button>
-                }
-              />
-            )
-          })}
+                </HStack>
+              }
+            />
+          ))}
         </CmsList>
       )}
+      {asked !== null && (
+        <DeleteForeverDialog
+          title={asked.title}
+          onDelete={asked.deleteForever}
+          onClose={() => {
+            setAsked(null)
+            removal.cancel()
+          }}
+          onDeleted={removal.finish}
+        />
+      )}
     </>
+  )
+}
+
+/** Red, beside «Ripristina»: a word on the computer, a bin on the phone. */
+function DeleteForeverButton({
+  title,
+  onClick,
+}: {
+  title: string
+  onClick: () => void
+}) {
+  const isPhone = useIsPhoneCms()
+  return isPhone ? (
+    <Button
+      isIconOnly
+      className="text-(--color-error)!"
+      icon={<CmsIcon name="trash" size="md" />}
+      label={COPY.deleteForeverFor(title)}
+      onClick={onClick}
+    />
+  ) : (
+    <Button
+      size="sm"
+      className="text-(--color-error)!"
+      label={COPY.deleteForeverFor(title)}
+      onClick={onClick}
+    >
+      {COPY.deleteForever}
+    </Button>
   )
 }
 

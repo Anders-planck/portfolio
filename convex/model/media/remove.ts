@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import { readAltRecords } from './alts'
 import { toMediaKindFromMime } from './files'
 import { MAX_MEDIA, type replacingFileValidator } from './tables'
 import { readMediaUsages } from './usage'
@@ -48,6 +49,30 @@ export async function restoreDeletedMedia(
   }
   await ctx.db.patch(mediaId, { deletedAt: undefined })
   return { kind: 'restored' }
+}
+
+/**
+ * «Elimina per sempre» of a media in the Cestino: its alts, its row and its
+ * stored files (a waiting replacement too) go.
+ */
+export async function deleteTrashedMedia(
+  ctx: MutationCtx,
+  mediaId: Id<'media'>,
+): Promise<{ kind: 'deleted' } | { kind: 'not-found' }> {
+  const media = await ctx.db.get(mediaId)
+  if (media?.deletedAt === undefined) {
+    return { kind: 'not-found' }
+  }
+  for (const alt of await readAltRecords(ctx, mediaId)) {
+    await ctx.db.delete(alt._id)
+  }
+  await ctx.db.delete(mediaId)
+  for (const file of [media, media.replacement]) {
+    if (file !== undefined) {
+      await dropStoredFile(ctx, file.objectKey)
+    }
+  }
+  return { kind: 'deleted' }
 }
 
 /** The media in the Cestino, latest deletion first. */

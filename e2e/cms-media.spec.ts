@@ -332,3 +332,37 @@ test('a file is replaced in place, then deleted to the Cestino and restored', as
     panel.getByRole('textbox', { name: 'Alt · Italiano' }),
   ).toHaveValue('Un rettangolo verde acqua.')
 })
+
+test('a media deleted for good from the Cestino leaves storage', async ({
+  ownerPage,
+}) => {
+  const name = `per-sempre-${createUniqueWord()}.jpg`
+  await ownerPage.goto('/cms/media')
+  await uploadFile(ownerPage, {
+    name,
+    mimeType: 'image/jpeg',
+    buffer: await createJpegWithExif(ownerPage),
+  })
+  const panel = await openMedia(ownerPage, name)
+  const href = await readFileHref(panel)
+  expect((await ownerPage.request.get(href ?? '')).status()).toBe(200)
+  await panel.getByRole('button', { name: 'Elimina', exact: true }).click()
+  await ownerPage.getByRole('button', { name: 'Elimina il file' }).click()
+  await expect(findRow(ownerPage, name)).toHaveCount(0)
+
+  await ownerPage.goto('/cms/cestino')
+  await ownerPage
+    .getByRole('button', { name: `Elimina per sempre ${name}` })
+    .click()
+  const dialog = ownerPage.getByRole('dialog', {
+    name: `Eliminare per sempre ${name}?`,
+  })
+  await dialog.getByRole('button', { name: 'Elimina per sempre' }).click()
+
+  await expect(
+    ownerPage.getByRole('listitem').filter({ hasText: name }),
+  ).toHaveCount(0)
+  await expect
+    .poll(async () => (await ownerPage.request.get(href ?? '')).status())
+    .toBe(404)
+})

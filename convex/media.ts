@@ -15,6 +15,7 @@ import { publishedCvValidator, readPublishedCv } from './model/media/cv'
 import { mediaMimeValidator, uploadRequestValidator } from './model/media/files'
 import { mediaLibraryValidator, readMediaLibrary } from './model/media/library'
 import {
+  deleteTrashedMedia,
   deleteUnusedMedia,
   mediaDeleteOutcomeValidator,
   readDeletedMedia,
@@ -142,6 +143,19 @@ export const restoreMedia = mutation({
   handler: async (ctx, { mediaId }) => {
     await requireOwner(ctx)
     return restoreDeletedMedia(ctx, mediaId)
+  },
+})
+
+/** Cestino «Elimina per sempre» of a media: file, row and alts go. */
+export const deleteMediaForever = mutation({
+  args: { mediaId: v.id('media') },
+  returns: v.union(
+    v.object({ kind: v.literal('deleted') }),
+    v.object({ kind: v.literal('not-found') }),
+  ),
+  handler: async (ctx, { mediaId }) => {
+    await requireOwner(ctx)
+    return deleteTrashedMedia(ctx, mediaId)
   },
 })
 

@@ -224,6 +224,14 @@ export const CMS_PUBLISHING_MESSAGES = {
     deletedAt: (kind: string, when: string) => `${kind} · eliminato il ${when}`,
     restore: 'Ripristina',
     restoreFor: (title: string) => `Ripristina ${title}`,
+    deleteForever: 'Elimina per sempre',
+    deleteForeverFor: (title: string) => `Elimina per sempre ${title}`,
+    deleteForeverTitle: (title: string) => `Eliminare per sempre ${title}?`,
+    deleteForeverDescription:
+      'Non si può annullare: sparisce anche dal Cestino, con tutte le sue lingue.',
+    deleteForeverCancel: 'Annulla',
+    /** No board says it yet: the words of the other failed deletes. */
+    deleteForeverFailed: 'Non riesco a eliminarlo: riprova.',
     /** A deleted media's kind; no board draws one in the Cestino yet. */
     media: CMS_MESSAGES.navigation.media,
     outcomes: {
@@ -232,6 +240,9 @@ export const CMS_PUBLISHING_MESSAGES = {
       'key-taken':
         'Esiste già un documento con lo stesso indirizzo: eliminalo o cambia il suo prima.',
       'limit-reached': 'Hai raggiunto il numero massimo di documenti.',
+      /** No board says it yet: what the note editor's own check says, as a step. */
+      'slug-taken':
+        'Un’altra nota usa lo stesso indirizzo: cambia il suo prima di ripristinare questa.',
       failed: 'Non riuscito: riprova.',
     },
   },
