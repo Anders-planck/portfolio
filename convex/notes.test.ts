@@ -430,6 +430,11 @@ describe('note keys and limits', () => {
     expect(
       await backend.mutation(api.notes.createNote, { key: 'note-one-more' }),
     ).toEqual({ kind: 'limit-reached' })
+    // What `note-limit` asks ("eliminane qualcuna") makes room.
+    await backend.mutation(api.notes.deleteNote, { key: 'note-filler-0' })
+    expect(
+      await backend.mutation(api.notes.createNote, { key: 'note-one-more' }),
+    ).toMatchObject({ kind: 'created' })
   })
 })
 
