@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
+import { settleAnimations } from './cms-editor'
 import { test } from './cms-test'
 import { stubConvexQueries } from './visual/convex-stub'
 
@@ -32,11 +33,7 @@ const row = (page: Page, name: string) =>
 
 const findViolations = async (page: Page) => {
   // A panel still fading in reads as low contrast.
-  await page.evaluate(() =>
-    Promise.all(
-      document.getAnimations().map((animation) => animation.finished),
-    ),
-  )
+  await settleAnimations(page)
   return (await new AxeBuilder({ page }).analyze()).violations.map(
     ({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join(' ')}`,
   )

@@ -12,13 +12,22 @@ export async function openProjectSection(
   return page.getByRole('complementary', { name, exact: true })
 }
 
-/** Waits for the panel to finish fading in: axe reads colours as they are. */
+/**
+ * Waits for the panel to finish fading in: axe reads colours as they are.
+ * A transition the page interrupts (a row's background as the choice moves)
+ * is cancelled by the browser and its `finished` rejects: it counts as
+ * settled, and whatever replaced it is waited for in turn.
+ */
 export async function settleAnimations(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    Promise.all(
-      document.getAnimations().map((animation) => animation.finished),
-    ),
-  )
+  await page.evaluate(async () => {
+    const running = () =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.playState === 'running')
+    for (let now = running(); now.length > 0; now = running()) {
+      await Promise.allSettled(now.map((animation) => animation.finished))
+    }
+  })
 }
 
 /** Opens the note editor's settings (slug, topic, linked projects). */
