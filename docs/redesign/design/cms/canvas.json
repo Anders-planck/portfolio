@@ -1305,6 +1305,34 @@
       "title": "Cestino · errori e ripristino di un media",
       "page": "telefono",
       "is_interactive": true
+    },
+    "PubblicaErrori.dc.html": {
+      "x": 22800,
+      "y": 4590,
+      "w": 1440,
+      "h": 1054,
+      "title": "Pubblica · nota eliminata, profilo bloccato",
+      "page": "computer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TPubblicaErrori.dc.html": {
+      "x": 8460,
+      "y": 6024,
+      "w": 390,
+      "h": 1242,
+      "title": "Pubblica · nota eliminata, profilo bloccato",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    "TPubblicaErroriD.dc.html": {
+      "x": 8930,
+      "y": 6024,
+      "w": 390,
+      "h": 844,
+      "title": "Pubblica · profilo bloccato, dettaglio",
+      "page": "telefono",
+      "is_interactive": true
     }
   },
   "order": [
@@ -1354,6 +1382,7 @@
     "PubblicaFallita.dc.html",
     "PubblicaRitorno.dc.html",
     "PubblicaBloccato.dc.html",
+    "PubblicaErrori.dc.html",
     "Cronologia.dc.html",
     "CronologiaVersioni.dc.html",
     "CronologiaRipristina.dc.html",
@@ -1431,6 +1460,8 @@
     "TPubblicaMediaD.dc.html",
     "TPubblicaRitorno.dc.html",
     "TPubblicaBloccato.dc.html",
+    "TPubblicaErrori.dc.html",
+    "TPubblicaErroriD.dc.html",
     "TCronologia.dc.html",
     "TCronologiaD.dc.html",
     "TCronologiaVersioni.dc.html",

@@ -88,8 +88,15 @@ export const CMS_PUBLISHING_MESSAGES = {
       select: (title: string) => `Includi ${title}`,
       isNew: 'Nuovo',
       isChanged: 'Modificato',
-      /** A deleted document still live: no board yet, words of NoteElimina. */
-      isRemoval: 'Esce dal sito',
+      /** A deleted document still live (PubblicaErrori), Modificato's colour. */
+      isRemoval: 'Eliminato',
+      leavesSite: 'esce dal sito',
+      deletedOn: (kind: string, isFeminine: boolean, day: string) =>
+        `${kind} · ${isFeminine ? 'eliminata' : 'eliminato'} il ${day}`,
+      /** What publishing a deleted note does (PubblicaErrori, state 5). */
+      noteLeaves: (slug: string) =>
+        `Con questa pubblicazione la nota esce dal sito e il suo indirizzo /note/${slug} non risponde più. Resta nel Cestino: da lì puoi ripristinarla.`,
+      openTrash: 'Apri il Cestino',
       blocked: 'Bloccato',
       /** Said in the second line of a new document the status calls blocked. */
       neverPublished: 'nuovo',

@@ -45,22 +45,34 @@ test('the panel says what blocks a document, by field and language, and links it
   ).toBe('/cms/note/uno')
 })
 
-test('a deleted note leaving the site has no editor to open', () => {
+test('a deleted note leaving the site says when, which address goes, and opens the Cestino', () => {
   render(
     <DocumentPanel
       document={{
         collection: 'note',
         key: 'uno',
-        title: 'Una nota',
+        title: 'Nota vecchia',
         revision: -1,
         change: 'removal',
         changes: [],
+        deletedAt: new Date(2026, 11, 20, 9, 0).getTime(),
+        slug: 'nota-vecchia',
       }}
       findings={[]}
       onClose={() => undefined}
     />,
   )
 
-  expect(screen.getByText('Esce dal sito')).toBeDefined()
+  expect(screen.getByText('Eliminato')).toBeDefined()
+  expect(screen.getByText('Nota · eliminata il 20 dicembre')).toBeDefined()
+  expect(screen.getByRole('heading', { name: 'Cosa cambia' })).toBeDefined()
+  expect(
+    screen.getByText(
+      'Con questa pubblicazione la nota esce dal sito e il suo indirizzo /note/nota-vecchia non risponde più. Resta nel Cestino: da lì puoi ripristinarla.',
+    ),
+  ).toBeDefined()
   expect(screen.queryByRole('link', { name: 'Apri l’editor' })).toBeNull()
+  expect(
+    screen.getByRole('link', { name: 'Apri il Cestino' }).getAttribute('href'),
+  ).toBe('/cms/cestino')
 })

@@ -98,6 +98,26 @@ describe('pending changes', () => {
     ])
   })
 
+  test('an emptied text shows as the live text taken away', async () => {
+    const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
+    await publishSubtitle(backend, 'Ciao')
+
+    await saveSubtitle(backend, '')
+
+    const { documents } = await backend.query(
+      api.publishing.getPendingChanges,
+      {},
+    )
+    expect(documents).toEqual([
+      expect.objectContaining({
+        changes: [
+          { field: 'subtitle', locale: 'it', before: 'Ciao', after: null },
+        ],
+      }),
+    ])
+  })
+
   test('the rules of the pending drafts come with them', async () => {
     const backend = await createOwnerBackend()
     await saveSubtitle(backend, 'In 2025 ho fatto 300 cose')

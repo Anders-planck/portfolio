@@ -1,14 +1,14 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 
 import { FieldChanges } from '../../entities/release/field-changes'
+import { formatCmsDay } from '../../entities/release/format-cms-date-time'
+import { toKindName } from '../../entities/release/to-document-label'
 import { toEditorPath } from '../../entities/release/to-editor-path'
-import {
-  toFindingPlace,
-  toFindingText,
-} from '../../entities/release/to-finding-text'
+import { toFindingSentence } from '../../entities/release/to-finding-text'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
@@ -56,7 +56,7 @@ export function DocumentPanel({
               : COPY.checks.warns(RULE_NAMES[finding.rule] ?? null)
           }
         >
-          {`${toFindingText(finding.rule)} ${toFindingPlace(finding)}.`}
+          {toFindingSentence(finding)}
         </CmsNotice>
       ))
   return (
@@ -64,23 +64,30 @@ export function DocumentPanel({
       isOpen
       itemKey={toDocumentId(document)}
       title={document.title}
-      description={toDocumentSummary(
-        document,
-        blocked,
-        toWarningCount(document, findings),
-      )}
+      description={
+        document.deletedAt === undefined
+          ? toDocumentSummary(
+              document,
+              blocked,
+              toWarningCount(document, findings),
+            )
+          : COPY.changes.deletedOn(
+              toKindName(document.collection),
+              document.collection !== 'project',
+              formatCmsDay(document.deletedAt),
+            )
+      }
       badge={<Token color={color} label={label} size="sm" />}
       footer={
         // A deleted document has no editor: it waits in the Cestino.
-        document.change !== 'removal' && (
-          <Button
-            size="lg"
-            variant="primary"
-            label={COPY.changes.openEditor}
-            href={toEditorPath(document)}
-            className="flex-1"
-          />
-        )
+        <Button
+          size="lg"
+          variant="primary"
+          {...(document.change === 'removal'
+            ? { label: COPY.changes.openTrash, href: '/cms/cestino' }
+            : { label: COPY.changes.openEditor, href: toEditorPath(document) })}
+          className="flex-1"
+        />
       }
       onClose={onClose}
     >
@@ -93,7 +100,13 @@ export function DocumentPanel({
           {!blocked && (
             <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
           )}
-          <FieldChanges changes={document.changes} />
+          {document.slug === undefined ? (
+            <FieldChanges changes={document.changes} />
+          ) : (
+            <Text type="supporting" size="xsm" color="secondary">
+              {COPY.changes.noteLeaves(document.slug)}
+            </Text>
+          )}
         </VStack>
         {notices('warn')}
       </VStack>

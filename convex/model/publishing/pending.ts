@@ -44,6 +44,10 @@ export const pendingDocumentValidator = v.object({
    */
   change: v.union(v.literal('new'), v.literal('edited'), v.literal('removal')),
   changes: v.array(fieldChangeValidator),
+  /** A removal: when it went to the Cestino (gone from there: absent). */
+  deletedAt: v.optional(v.number()),
+  /** A note's removal: the address that stops answering. */
+  slug: v.optional(v.string()),
 })
 export type PendingDocument = Infer<typeof pendingDocumentValidator>
 
@@ -89,19 +93,31 @@ async function readPendingRemovals(
   drafts: readonly Snapshot[],
 ): Promise<PendingDocument[]> {
   const draftPaths = new Set(drafts.map(toDocumentPath))
-  return (await readLiveSnapshots(ctx))
-    .filter(
-      (live) =>
-        isRemovable(live.collection) && !draftPaths.has(toDocumentPath(live)),
-    )
-    .map((live) => ({
-      collection: live.collection,
-      key: live.key,
-      title: toDocumentTitle(live),
-      revision: -1,
-      change: 'removal' as const,
-      changes: [],
-    }))
+  const removed = (await readLiveSnapshots(ctx)).filter(
+    (live) =>
+      isRemovable(live.collection) && !draftPaths.has(toDocumentPath(live)),
+  )
+  return Promise.all(
+    removed.map(async (live) => {
+      const entry = await ctx.db
+        .query('trash')
+        .withIndex('by_collection_and_key', (query) =>
+          query.eq('collection', live.collection).eq('key', live.key),
+        )
+        .order('desc')
+        .first()
+      return {
+        collection: live.collection,
+        key: live.key,
+        title: toDocumentTitle(live),
+        revision: -1,
+        change: 'removal' as const,
+        changes: [],
+        ...(entry === null ? {} : { deletedAt: entry.deletedAt }),
+        ...(live.collection === 'note' ? { slug: live.fields.slug } : {}),
+      }
+    }),
+  )
 }
 
 async function runRulesOn(ctx: QueryCtx, pending: readonly PendingDraft[]) {

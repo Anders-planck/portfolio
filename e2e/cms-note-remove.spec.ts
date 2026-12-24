@@ -74,7 +74,8 @@ test('a deleted note leaves the site with the next publish, and comes back from 
   await ownerPage.getByRole('button', { name: 'Deseleziona tutto' }).click()
   const changes = ownerPage.getByRole('list', { name: /modific/ })
   const row = changes.getByRole('listitem').filter({ hasText: title })
-  await expect(row.getByText('Esce dal sito')).toBeVisible()
+  await expect(row.getByText('Nota · esce dal sito')).toBeVisible()
+  await expect(row.getByText('Eliminato')).toBeVisible()
   await row.getByRole('checkbox', { name: `Includi ${title}` }).check()
   await ownerPage.getByRole('button', { name: 'Pubblica ora' }).click()
   await expect(

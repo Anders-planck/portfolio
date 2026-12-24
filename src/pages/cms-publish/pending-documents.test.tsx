@@ -98,8 +98,8 @@ test('a deleted note still live is listed as leaving the site', () => {
     documents: [{ ...NOTE, change: 'removal', changes: [] }],
   })
 
-  expect(screen.getByText('Esce dal sito')).toBeDefined()
-  expect(screen.getByText('Nota')).toBeDefined()
+  expect(screen.getByText('Eliminato')).toBeDefined()
+  expect(screen.getByText('Nota · esce dal sito')).toBeDefined()
 })
 
 test('choosing a document tells the page which one and whether it is chosen', () => {

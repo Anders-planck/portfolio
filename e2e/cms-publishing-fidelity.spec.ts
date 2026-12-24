@@ -46,7 +46,7 @@ const change = (
   field: string,
   locale: string | null,
   before: string | null,
-  after: string,
+  after: string | null,
 ) => ({ field, locale, before, after })
 
 const pending = (
@@ -311,7 +311,8 @@ const writeOneVeil = async (mockup: Page) => {
   await mockup.addStyleTag({ content: '.ph .sheet{background:transparent}' })
 }
 
-const writePubblica = async (mockup: Page) => {
+/** Pubblica's board texts the real data words otherwise, for its banner's line. */
+const toPubblicaWriter = (blockedLine: string) => async (mockup: Page) => {
   // The panel stays in the window, as the menu does (the helper's own rule);
   // Pubblica is the one page here taller than the window.
   await mockup.addStyleTag({
@@ -324,16 +325,14 @@ const writePubblica = async (mockup: Page) => {
   await rewrite(mockup, [
     ['Seleziona tutto', 'Deseleziona tutto'],
     ['Progetto · 1 campo', 'Progetto · 1 campo · 1 avviso'],
-    [
-      'Una è bloccata: resta in bozza.',
-      'Una è bloccata: resta in bozza. 1 avviso nelle righe qui sotto.',
-    ],
+    [blockedLine, `${blockedLine} 1 avviso nelle righe qui sotto.`],
     ['Progetto · nuovo · 2 campi', 'Progetto · nuovo · 1 campo'],
     ['Oggi alle 12:20', '22 dic 2026, 12:20 · Progetto · Expo Mutual TLS'],
     ['Ieri alle 18:40', '21 dic 2026, 18:40 · Progetto · Comanda'],
     ['21 dicembre alle 11:05', '20 dic 2026, 11:05 · Progetto · LECO'],
   ])
 }
+const writePubblica = toPubblicaWriter('Una è bloccata: resta in bozza.')
 
 const writeWarning = (mockup: Page) =>
   rewrite(mockup, [
@@ -488,6 +487,8 @@ interface Screen {
   path: string
   heading: string
   boards: string[]
+  /** The boards' `i`, when not the one they open with. */
+  state?: number
   /** What a board shows open, reached the way the owner reaches it. */
   act?: (page: Page) => Promise<void>
   prepare?: (mockup: Page) => Promise<void>
@@ -554,6 +555,40 @@ const writeReplacedMedia = (mockup: Page) =>
     ],
   ])
 
+/** PubblicaErrori: a deleted note still live and an emptied Profile text. */
+const ERRORS_DATA = {
+  'overview:getMenuCounts': { projectCount: 10, noteCount: 5, pendingCount: 6 },
+  'publishing:getPendingChanges': {
+    ...BOARD_DATA['publishing:getPendingChanges'],
+    documents: [
+      ...BOARD_DATA['publishing:getPendingChanges'].documents.slice(0, 3),
+      {
+        collection: 'note',
+        key: 'nota-vecchia',
+        title: 'Nota vecchia',
+        revision: -1,
+        change: 'removal',
+        changes: [],
+        deletedAt: at(20, 9),
+        slug: 'nota-vecchia',
+      },
+      ...BOARD_DATA['publishing:getPendingChanges'].documents.slice(3),
+      pending('profile', ['main', 'Anders Planck'], false, [
+        change('subtitle', 'it', 'Software Engineer.', null),
+      ]),
+    ],
+    findings: [
+      ...BOARD_DATA['publishing:getPendingChanges'].findings,
+      {
+        ...finding('main', 'profile-text', 'block', 'it'),
+        collection: 'profile',
+        field: 'subtitle',
+      },
+    ],
+  },
+}
+const writeErrors = toPubblicaWriter('Due sono bloccate: restano in bozza.')
+
 const SCREENS: Screen[] = [
   {
     path: '/cms/pubblica',
@@ -582,6 +617,31 @@ const SCREENS: Screen[] = [
     act: (page) => openRow(page, 'pannello-comanda.png'),
     prepare: all(writePubblica, writeReplacedMedia),
     data: REPLACED_MEDIA_DATA,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaErrori', 'TPubblicaErrori'],
+    prepare: writeErrors,
+    data: ERRORS_DATA,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaErrori', 'TPubblicaErroriD'],
+    state: 5,
+    act: (page) => openRow(page, 'Nota vecchia'),
+    prepare: writeErrors,
+    data: ERRORS_DATA,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaErrori', 'TPubblicaErroriD'],
+    state: 6,
+    act: (page) => openRow(page, 'Anders Planck'),
+    prepare: writeErrors,
+    data: ERRORS_DATA,
   },
   {
     path: '/cms/pubblica',
@@ -657,9 +717,10 @@ const SCREENS: Screen[] = [
   },
 ]
 
-for (const { path, heading, boards, act, prepare, data } of SCREENS) {
+for (const { path, heading, boards, state, act, prepare, data } of SCREENS) {
   for (const board of boards) {
-    test(`${heading} matches ${board}`, async ({ ownerPage, browser }) => {
+    const label = state === undefined ? board : `${board}-${String(state)}`
+    test(`${heading} matches ${label}`, async ({ ownerPage, browser }) => {
       await ownerPage.clock.setFixedTime(NOW)
       await stubConvexQueries(ownerPage, { ...BOARD_DATA, ...data })
       await openForBoard(ownerPage, board, path)
@@ -676,6 +737,10 @@ for (const { path, heading, boards, act, prepare, data } of SCREENS) {
         page: ownerPage,
         browser,
         board,
+        label,
+        ...(state !== undefined && {
+          state: Object.fromEntries([['i', state]]),
+        }),
         prepare: async (mockup) => {
           await prepare?.(mockup)
           if (path === '/cms/pubblica') {

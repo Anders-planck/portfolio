@@ -11,7 +11,7 @@ export type PublishState =
   | { kind: 'idle' }
   | { kind: 'answered'; outcome: PublishOutcome }
   | { kind: 'unconfirmed' }
-import { toFindingPlace, toFindingText } from './to-finding-text'
+import { toFindingSentence } from './to-finding-text'
 
 const PUBLISH_COPY = CMS_MESSAGES.publish
 
@@ -50,10 +50,7 @@ export function PublishOutcomeBanner({
           }
           description={outcome.findings
             .filter((finding) => finding.severity === 'block')
-            .map(
-              (finding) =>
-                `${toFindingText(finding.rule)} ${toFindingPlace(finding)}.`,
-            )
+            .map((finding) => toFindingSentence(finding))
             .join(' ')}
         />
       )

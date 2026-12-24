@@ -11,7 +11,8 @@ export const CMS_FINDING_MESSAGES = {
   'slug-duplicate':
     'Un altro documento ha già questo indirizzo in questa lingua.',
   'slug-taken': 'Un altro documento ha già questo indirizzo.',
-  'note-title': 'Manca il titolo (serve almeno quello italiano).',
+  /** Said with its language after it (`toFindingSentence`). */
+  'note-title': 'Manca il titolo',
   'note-unknown-directive':
     'Una direttiva non esiste: usa case, metric o figure.',
   'note-malformed-directive':
@@ -36,15 +37,16 @@ export const CMS_FINDING_MESSAGES = {
   placeholder: 'C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',
   'reserved-term': 'Qui c’è un termine riservato: riscrivi il testo senza.',
   'project-ai-section': 'La sezione AI è vuota.',
-  'project-title': 'Manca il titolo (serve almeno quello italiano).',
+  /** Said with its language after it (`toFindingSentence`). */
+  'project-title': 'Manca il titolo',
   'translation-coverage': 'Manca la traduzione.',
   'image-weight':
     'L’immagine è pesante: caricane una versione più leggera in Media.',
   'unreviewed-ai': 'Testo scritto dall’AI e non ancora rivisto.',
   'note-linked-project':
     'Un progetto collegato non è pubblicato o è nascosto: toglilo dalla nota o rendilo visibile.',
-  'profile-text':
-    'Il sito mostra questo testo: scrivilo in italiano, non può restare vuoto.',
+  /** Said with its field and language after it (`toFindingSentence`). */
+  'profile-text': 'Manca il testo',
   'milestone-name':
     'Alla tappa manca un nome in italiano: scrivi il ruolo e il nome breve.',
   'milestone-face':

@@ -492,14 +492,22 @@ describe('deleting a note', () => {
     await publishNote(backend, 'note-via', revision)
 
     await backend.mutation(api.notes.deleteNote, { key: 'note-via' })
+    const [trashed] = await backend.query(api.trash.listTrash, {})
 
     expect(await listPublishedSlugs(backend)).toEqual(['via'])
     const { documents } = await backend.query(
       api.publishing.getPendingChanges,
       {},
     )
+    // Pubblica says when it was deleted and which address stops answering.
     expect(documents).toMatchObject([
-      { collection: 'note', key: 'note-via', change: 'removal' },
+      {
+        collection: 'note',
+        key: 'note-via',
+        change: 'removal',
+        deletedAt: trashed?.deletedAt,
+        slug: 'via',
+      },
     ])
     const outcome = await publishNote(
       backend,
