@@ -154,6 +154,7 @@ function FilteredProjects({ rows }: { rows: readonly ProjectRow[] }) {
         <RemoveProjectDialog
           projectKey={open.key}
           title={toRowTitle(open)}
+          isLive={open.publication !== 'draft'}
           onClose={cancel}
           onRemoved={finish}
         />

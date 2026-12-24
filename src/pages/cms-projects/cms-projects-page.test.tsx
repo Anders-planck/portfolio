@@ -119,7 +119,7 @@ test('after a delete the focus goes to the next row, not to the page', async () 
   })
 })
 
-test('a published project is asked for once, double click too, and told why it stays', async () => {
+test('a published project is asked for once, double click too, and leaves the list', async () => {
   let answer: (outcome: unknown) => void = () => undefined
   mutation.mockReturnValue(
     new Promise((resolve) => {
@@ -136,10 +136,11 @@ test('a published project is asked for once, double click too, and told why it s
     screen.getByRole('button', { name: /Elimina il progetto/ })
   fireEvent.click(confirm(), { detail: 1 })
   fireEvent.click(confirm(), { detail: 2 })
-  answer({ kind: 'live' })
+  expect(screen.getByText(/^È pubblicato: esce dal sito/)).toBeDefined()
+  answer({ kind: 'deleted' })
 
-  expect(
-    await screen.findByText(/già pubblicato: non si elimina/),
-  ).toBeDefined()
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
   expect(mutation).toHaveBeenCalledOnce()
 })

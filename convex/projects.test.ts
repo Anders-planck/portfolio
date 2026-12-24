@@ -344,17 +344,45 @@ describe('managing the set of projects (owner)', () => {
 })
 
 describe('deleting a project (owner)', () => {
-  test('a published project cannot be deleted, hidden or not (the live page would lose its draft)', async () => {
+  test('a published project stays on Lavori until a publish takes it off, then comes back from the trash as a draft', async () => {
     const backend = await createSeededBackend()
+    const keysOf = async () =>
+      (
+        await backend.query(api.projects.listPublished, { locales: ['it'] })
+      ).map(({ key }) => key)
 
     expect(
       await backend.mutation(api.projects.deleteProject, { key: 'comanda' }),
-    ).toEqual({ kind: 'live' })
+    ).toEqual({ kind: 'deleted' })
 
-    await saveAndPublish(backend, 'comanda', { fields: { isHidden: true } })
-    expect(
-      await backend.mutation(api.projects.deleteProject, { key: 'comanda' }),
-    ).toEqual({ kind: 'live' })
+    expect(await keysOf()).toContain('comanda')
+    const listed = await backend.query(api.projects.listProjects, {})
+    expect(listed.map(({ key }) => key)).not.toContain('comanda')
+    const { documents } = await backend.query(
+      api.publishing.getPendingChanges,
+      {},
+    )
+    expect(documents).toContainEqual(
+      expect.objectContaining({
+        collection: 'project',
+        key: 'comanda',
+        change: 'removal',
+      }),
+    )
+    await backend.mutation(api.content.publish, {
+      selection: [{ collection: 'project', key: 'comanda', revision: -1 }],
+      note: '',
+      requestId: crypto.randomUUID(),
+    })
+    expect(await keysOf()).not.toContain('comanda')
+
+    const [entry] = await backend.query(api.trash.listTrash, {})
+    if (entry === undefined) {
+      throw new Error('Nothing in the trash')
+    }
+    await backend.mutation(api.trash.restore, { trashId: entry.trashId })
+    const restored = await backend.query(api.projects.listProjects, {})
+    expect(restored.map(({ key }) => key)).toContain('comanda')
     expect(
       await backend.mutation(api.projects.deleteProject, { key: 'nope' }),
     ).toEqual({ kind: 'not-found' })

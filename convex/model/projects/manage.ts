@@ -1,7 +1,6 @@
 import { ConvexError } from 'convex/values'
 
 import type { MutationCtx } from '../../_generated/server'
-import { findPublishedPointer } from '../content/pointers'
 import { isProjectKey } from '../content/project'
 import {
   findProjectDraft,
@@ -9,6 +8,7 @@ import {
   readProjectDraftSnapshot,
   saveProjectDraftEdit,
 } from '../content/projectdraft'
+import { unscheduleDocument } from '../content/unschedule'
 import { readLinkedProjectKeys } from '../notes/links'
 import { moveDraftToTrash } from '../trash/movetotrash'
 
@@ -88,19 +88,16 @@ export async function moveProjectDraft(
   return { kind: 'moved' }
 }
 
-/** A delete: done, nothing there, or refused (live, or linked by a note). */
+/** A delete: done, nothing there, or refused (linked by a note). */
 export type ProjectDeletion =
-  | { kind: 'deleted' }
-  | { kind: 'not-found' }
-  | { kind: 'live' }
-  | { kind: 'linked' }
+  { kind: 'deleted' } | { kind: 'not-found' } | { kind: 'linked' }
 
 /**
- * Deletes a project draft. A project that was ever published is refused,
- * hidden or not: its live version would be left with no draft (hide it
- * instead). So is a project a note still links (draft or live). A draft that
- * was never published goes to the trash (the owner can bring it back). Past
- * versions stay (ADR 0003).
+ * Moves a project's draft to the trash (the owner can bring it back). A
+ * project a note still links (draft or live) is refused. A scheduled release
+ * no longer carries it; a live project stays online until the next publish
+ * takes it off (Pubblica lists it as a removal). Past versions stay
+ * (ADR 0003).
  */
 export async function deleteProjectDraft(
   ctx: MutationCtx,
@@ -111,10 +108,6 @@ export async function deleteProjectDraft(
   if (project === null) {
     return { kind: 'not-found' }
   }
-  const live = await findPublishedPointer(ctx, { collection: 'project', key })
-  if (live !== null) {
-    return { kind: 'live' }
-  }
   if ((await readLinkedProjectKeys(ctx)).has(key)) {
     return { kind: 'linked' }
   }
@@ -122,6 +115,7 @@ export async function deleteProjectDraft(
   if (snapshot !== null) {
     await moveDraftToTrash(ctx, snapshot, now)
   }
+  await unscheduleDocument(ctx, { collection: 'project', key })
   await ctx.db.delete(project._id)
   return { kind: 'deleted' }
 }

@@ -214,14 +214,24 @@ async function writeProgetti(mockup: Page, state: number) {
 }
 
 const PANELS = ROWS.map((_row, index) => index)
-/** `10` is the confirmation, opened from the untitled draft's panel. */
+/**
+ * `10` is the confirmation, opened from the untitled draft's panel; on the
+ * *Pubblicato boards, from the published Expo Mutual TLS's (the board's `j`).
+ */
 const SCREENS = [
   { board: 'Progetti', states: [-1, ...PANELS] },
   { board: 'ProgettiElimina', states: [10] },
+  { board: 'ProgettiEliminaPubblicato', states: [10] },
   { board: 'TProgetti', states: [-1] },
   { board: 'TProgettiD', states: PANELS },
   { board: 'TProgettiElimina', states: [10] },
+  { board: 'TProgettiEliminaPubblicato', states: [10] },
 ]
+const PUBLISHED_ROW = 2
+
+function toConfirmedRow(board: string) {
+  return board.endsWith('Pubblicato') ? PUBLISHED_ROW : 9
+}
 
 async function openState(page: Page, board: string, state: number) {
   await stubConvexQueriesByArgs(page, PROJECTS_DATA)
@@ -231,7 +241,7 @@ async function openState(page: Page, board: string, state: number) {
   if (state === -1) {
     return
   }
-  await rows.nth(state === 10 ? 9 : state).click()
+  await rows.nth(state === 10 ? toConfirmedRow(board) : state).click()
   await page.getByText('Visibile sul sito').waitFor()
   await page.getByRole('list', { name: 'Controlli' }).waitFor()
   if (state === 10) {
@@ -279,7 +289,10 @@ for (const { board, states } of SCREENS) {
         board,
         label: `${board}-${String(state)}`,
         // The board component calls its open panel `i`.
-        state: Object.fromEntries([['i', state]]),
+        state: Object.fromEntries([
+          ['i', state],
+          ['j', toConfirmedRow(board)],
+        ]),
         prepare: async (mockup) => {
           const width = mockup.viewportSize()?.width ?? 0
           await mockup.setViewportSize({ width, height })

@@ -15,11 +15,12 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-function renderDialog(onRemoved = vi.fn()) {
+function renderDialog(onRemoved = vi.fn(), isLive = false) {
   renderAtPath(
     <RemoveProjectDialog
       projectKey="sdk"
       title="SDK"
+      isLive={isLive}
       onClose={vi.fn()}
       onRemoved={onRemoved}
     />,
@@ -47,15 +48,38 @@ test('deleting asks first, then removes the project', async () => {
   expect(mutation).toHaveBeenCalledWith({ key: 'sdk' })
 })
 
-test.each([
-  ['live', /già pubblicato: non si elimina/],
-  ['linked', /collegato da una nota/],
-])('a %s project is refused with the reason', async (kind, reason) => {
-  mutation.mockResolvedValue({ kind })
+test('a draft says it goes to the Cestino', async () => {
+  renderDialog()
+
+  expect(
+    await screen.findByText(
+      'La bozza va nel Cestino con tutte le sue lingue: da lì puoi ripristinarla.',
+    ),
+  ).toBeDefined()
+  expect(screen.queryByText(/È pubblicato/)).toBeNull()
+})
+
+test('a published project says it leaves the site with the next publish', async () => {
+  renderDialog(vi.fn(), true)
+
+  expect(
+    await screen.findByText(
+      'Il progetto va nel Cestino con tutte le sue lingue: da lì puoi ripristinarlo.',
+    ),
+  ).toBeDefined()
+  expect(
+    screen.getByText(
+      'È pubblicato: esce dal sito con la prossima pubblicazione. Se vuoi solo toglierlo da Lavori, nascondilo.',
+    ),
+  ).toBeDefined()
+})
+
+test('a project a note links is refused with the reason', async () => {
+  mutation.mockResolvedValue({ kind: 'linked' })
   const onRemoved = renderDialog()
 
   await confirm()
 
-  expect(await screen.findByText(reason)).toBeDefined()
+  expect(await screen.findByText(/collegato da una nota/)).toBeDefined()
   expect(onRemoved).not.toHaveBeenCalled()
 })

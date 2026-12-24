@@ -1,3 +1,4 @@
+import { Text } from '@astryxdesign/core/Text'
 import { useMutation } from 'convex/react'
 import { useState } from 'react'
 
@@ -11,11 +12,14 @@ const LIST_COPY = CMS_PROJECT_MESSAGES.list
 export function RemoveProjectDialog({
   projectKey,
   title,
+  isLive,
   onClose,
   onRemoved,
 }: {
   projectKey: string
   title: string
+  /** Published: it stays online until the next publish. */
+  isLive: boolean
   onClose: () => void
   onRemoved: () => void
 }) {
@@ -26,9 +30,7 @@ export function RemoveProjectDialog({
     setProblem(null)
     try {
       const outcome = await deleteProject({ key: projectKey })
-      if (outcome.kind === 'live') {
-        setProblem(LIST_COPY.removeLive)
-      } else if (outcome.kind === 'linked') {
+      if (outcome.kind === 'linked') {
         setProblem(LIST_COPY.removeLinked)
       } else {
         onRemoved()
@@ -41,13 +43,19 @@ export function RemoveProjectDialog({
   return (
     <ConfirmDialog
       title={LIST_COPY.removeConfirmTitle(title)}
-      description={LIST_COPY.removeConfirmDescription}
+      description={LIST_COPY.removeConfirmDescription(isLive)}
       confirmLabel={LIST_COPY.removeConfirm}
       cancelLabel={LIST_COPY.removeCancel}
       isDestructive
       error={problem}
       onConfirm={remove}
       onClose={onClose}
-    />
+    >
+      {isLive && (
+        <Text type="body" color="secondary" as="p" className="leading-normal">
+          {LIST_COPY.removeLive}
+        </Text>
+      )}
+    </ConfirmDialog>
   )
 }

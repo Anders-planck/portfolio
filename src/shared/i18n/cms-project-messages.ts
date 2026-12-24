@@ -62,12 +62,14 @@ export const CMS_PROJECT_MESSAGES = {
     moveDown: (title: string) => `Sposta giù ${title}`,
     remove: (title: string) => `Elimina ${title}`,
     removeConfirmTitle: (title: string) => `Eliminare ${title}?`,
-    removeConfirmDescription:
-      'La bozza va nel Cestino con tutte le sue lingue: da lì puoi ripristinarla.',
+    removeConfirmDescription: (isLive: boolean) =>
+      isLive
+        ? 'Il progetto va nel Cestino con tutte le sue lingue: da lì puoi ripristinarlo.'
+        : 'La bozza va nel Cestino con tutte le sue lingue: da lì puoi ripristinarla.',
     removeConfirm: 'Elimina il progetto',
     removeCancel: 'Annulla',
     removeLive:
-      'Il progetto è già pubblicato: non si elimina, nascondilo per toglierlo dal sito.',
+      'È pubblicato: esce dal sito con la prossima pubblicazione. Se vuoi solo toglierlo da Lavori, nascondilo.',
     removeLinked:
       'Il progetto è collegato da una nota: toglilo dai progetti collegati della nota prima di eliminarlo.',
     removeFailed: 'Non riesco a eliminare il progetto: riprova.',
