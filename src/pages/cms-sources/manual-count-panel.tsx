@@ -170,7 +170,7 @@ export function ManualCountPanel({
     <CmsPanel
       isOpen
       itemKey={row.key}
-      title={view.value}
+      title={view.title}
       description={MESSAGES.subtitle(row.label)}
       badge={
         <Token

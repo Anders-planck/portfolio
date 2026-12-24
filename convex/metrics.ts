@@ -31,6 +31,7 @@ import {
   listAutomatedMetrics,
   refreshTargetValidator,
 } from './model/metrics/targets'
+import { fillUnitsFromSeed } from './model/metrics/units'
 import { requireOwner, requireOwnerInAction } from './model/owner'
 
 /**
@@ -122,4 +123,14 @@ export const recordSourceReading = internalMutation({
     await recordReading(ctx, metricId, attemptedAt, reading)
     return null
   },
+})
+
+/**
+ * Fills the unit of definitions saved before it existed, from the seed's
+ * units: `bunx convex run metrics:fillMissingUnits`. Safe to run again.
+ */
+export const fillMissingUnits = internalMutation({
+  args: {},
+  returns: v.object({ filled: v.number(), unknownKeys: v.array(v.string()) }),
+  handler: (ctx) => fillUnitsFromSeed(ctx),
 })

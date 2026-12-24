@@ -15,7 +15,9 @@ const CMS_LOCALE = 'it'
 
 export const sourcesOverviewValidator = v.object({
   metrics: v.array(
-    metricDefinitionValidator.extend({
+    metricDefinitionValidator.omit('unit').extend({
+      /** Null only on a row saved before units, until `fillMissingUnits` runs. */
+      unit: v.union(v.string(), v.null()),
       /** The last verified figure, formatted; null if there is none yet. */
       display: v.union(v.string(), v.null()),
       verifiedAt: v.union(v.number(), v.null()),
@@ -43,6 +45,7 @@ export async function readSourcesOverview(
       return {
         key: metric.key,
         label: metric.label,
+        unit: metric.unit ?? null,
         format: metric.format,
         source: metric.source,
         display:

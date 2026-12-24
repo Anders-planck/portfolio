@@ -111,6 +111,7 @@ function callEveryCmsFunction(
     caller.mutation(api.metrics.createMetric, {
       key: 'test-files',
       label: 'file di test',
+      unit: 'conteggi',
       format: 'at-least',
       source: { kind: 'manual' },
     }),

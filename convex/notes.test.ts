@@ -149,6 +149,7 @@ describe('published notes', () => {
     await backend.mutation(api.metrics.createMetric, {
       key: 'test-files',
       label: 'file di test',
+      unit: 'conteggi',
       format: 'count',
       source: { kind: 'manual' },
     })

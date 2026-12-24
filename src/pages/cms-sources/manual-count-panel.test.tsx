@@ -152,3 +152,11 @@ test('the count the figure comes from is shown in full', () => {
   expect(screen.getByText('Ultima prova')).toBeDefined()
   expect(screen.getByText(ROW?.evidence ?? '')).toBeDefined()
 })
+
+test('the count is titled with what it counts', () => {
+  renderPanel(vi.fn())
+
+  expect(
+    screen.getByRole('heading', { name: '750+ file di test' }),
+  ).toBeDefined()
+})

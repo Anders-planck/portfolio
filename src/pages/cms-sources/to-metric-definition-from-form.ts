@@ -18,6 +18,7 @@ export type Cadence = Extract<
 export interface NewSourceForm {
   key: string
   label: string
+  unit: string
   kind: SourceKind
   packageName: string
   /** Repositories as typed: `owner/name`, separated by commas. */
@@ -33,6 +34,7 @@ export interface NewSourceForm {
 export const EMPTY_NEW_SOURCE_FORM: NewSourceForm = {
   key: '',
   label: '',
+  unit: '',
   kind: 'npm',
   packageName: '',
   repos: '',
@@ -96,6 +98,7 @@ export function toMetricDefinitionFromForm(
   return {
     key: form.key.trim(),
     label: form.label.trim(),
+    unit: form.unit.trim(),
     format: toFormat(form),
     source: toSource(form),
   }

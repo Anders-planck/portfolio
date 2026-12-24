@@ -318,6 +318,10 @@ for (const board of ['Fonti', 'TFontiD']) {
       .getByRole('button', { name: /SDK e-receipts.*ereceipts-js-sdk/ })
       .click()
     const panel = toPanel(ownerPage, board, '9.987')
+    // The title says what the figure counts, as the board draws it.
+    await expect(
+      panel.getByRole('heading', { name: '9.987 download', exact: true }),
+    ).toBeVisible()
 
     await expectPanelToOverlay({
       page: ownerPage,
@@ -329,7 +333,6 @@ for (const board of ['Fonti', 'TFontiD']) {
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [
-          ['9.987 download', '9.987'],
           ['SDK e-receipts · nell’ultimo anno', 'SDK e-receipts'],
         ])
       },
@@ -342,6 +345,9 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
     await openSources(ownerPage, board)
     await ownerPage.getByRole('button', { name: /LECO.*Conteggio del/ }).click()
     const panel = toPanel(ownerPage, board, '750+')
+    await expect(
+      panel.getByRole('heading', { name: '750+ file di test', exact: true }),
+    ).toBeVisible()
     await panel.getByRole('spinbutton', { name: /Valore contato/ }).fill('750')
 
     await expectPanelToOverlay({
@@ -354,7 +360,6 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
       prepare: async (mockup) => {
         await writeFontiTexts(mockup)
         await writeBoardTexts(mockup, [
-          ['750+ file di test', '750+'],
           ['Elenco dei file in tests/', 'Conteggio'],
         ])
       },
@@ -368,6 +373,7 @@ for (const board of ['FontiNuova', 'TFontiNuova']) {
     await ownerPage.getByRole('button', { name: 'Nuova fonte' }).click()
     const panel = toPanel(ownerPage, board, 'Nuova fonte')
     await panel.getByLabel(/Cosa misura/).fill('Download di un pacchetto')
+    await panel.getByLabel(/Unità/).fill('download')
     await panel.getByLabel(/Chiave/).fill('nuovo-pacchetto')
     await panel.getByLabel(/Pacchetto npm/).fill('@nome/pacchetto')
 

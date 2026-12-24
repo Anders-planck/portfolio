@@ -4,7 +4,7 @@ Domain code behind `convex/metrics.ts` (ADR 0004): every number on the site is a
 
 ## Flow
 
-- **Define**: Fonti "Nuova fonte" → `createMetric` → `definitions.ts` `addMetric`, checked by `checks.ts` (key grammar, npm package name, `owner/name` repos, GitHub login, non-empty query). Repeating the same definition is a no-op; another definition under a taken key is `key-taken`.
+- **Define**: Fonti "Nuova fonte" → `createMetric` → `definitions.ts` `addMetric`, checked by `checks.ts` (key grammar, npm package name, `owner/name` repos, GitHub login, non-empty query). The unit (what the figure counts, after it in the Fonti title: «9.987 download») is saved trimmed and is part of the definition. Repeating the same definition is a no-op; another definition under a taken key is `key-taken`.
 - **Refresh**: the daily cron (`convex/crons.ts`) runs `refreshDueSources`, "Aggiorna ora" runs `refreshNow`; both call `refresh.ts` `refreshSources`, which reads each automated source through `adapters.ts` (npm in `npm.ts`, GitHub in `github.ts`, one GET each in `http.ts`, responses validated with Zod) and records the result with `readings.ts` `recordReading`. `status.ts` `isRefreshDue` decides which sources the cron reads: a cadence after the last verified reading, so a failed weekly read is retried the next day. A second verified read within ten minutes writes no second reading.
 - **Manual count**: `recordManualCount` → `definitions.ts` `addManualCount`: a whole count, the day it was made and its evidence. It expires after 90 days (`status.ts`, `expired`: a warning, the value still shows).
 - **Read**: `getSourcesOverview` → `overview.ts` (Fonti rows with the figure formatted in Italian, its date, evidence and status). The GitHub token comes from `model/env.ts`; only whether it is set leaves the backend.
@@ -31,6 +31,7 @@ Domain code behind `convex/metrics.ts` (ADR 0004): every number on the site is a
 | `targets.ts` | The automated metrics the refresh reads. |
 | `refresh.ts` | The refresh action. |
 | `seed.ts` | The metrics listed in the `cms-fonti` mockup. |
+| `units.ts` | `fillMissingUnits`: gives rows saved before the unit the seed's unit for their key; a key the seed lacks keeps none and is returned. |
 
 ## Invariants
 
@@ -38,3 +39,4 @@ Domain code behind `convex/metrics.ts` (ADR 0004): every number on the site is a
 - A source marked `needsToken` is never read without `GITHUB_TOKEN` (GitHub would answer with only the public part), and only such a source gets the token, so a public one never counts private data. Contributors are read with `anon=1`, so the total includes commits by unlinked emails. An author missing from the contributors is a failure, not zero.
 - Metrics are live data, not released content (ADR 0003 covers documents): a new reading or rounding choice shows on the site without a publish.
 - A manual count needs evidence; the same count recorded twice is stored once.
+- The site never shows the unit: `{{m:key}}` renders the figure alone. In the table `unit` is optional only for rows saved before it, until `metrics:fillMissingUnits` has run on every deployment.

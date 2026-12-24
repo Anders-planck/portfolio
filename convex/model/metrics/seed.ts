@@ -54,6 +54,7 @@ const SEED_METRICS: readonly MetricDefinition[] = [
   {
     key: 'sdk-downloads',
     label: 'download/anno SDK e-receipts',
+    unit: 'download',
     format: 'count',
     source: {
       kind: 'npm',
@@ -64,6 +65,7 @@ const SEED_METRICS: readonly MetricDefinition[] = [
   {
     key: 'expo-mtls-downloads',
     label: 'download/anno expo-mutual-tls',
+    unit: 'download',
     format: 'count',
     source: {
       kind: 'npm',
@@ -74,6 +76,7 @@ const SEED_METRICS: readonly MetricDefinition[] = [
   {
     key: 'sdk-commits',
     label: 'commit miei nell’SDK',
+    unit: 'commit',
     format: 'count-of-total',
     source: {
       kind: 'github-commits',
@@ -86,6 +89,7 @@ const SEED_METRICS: readonly MetricDefinition[] = [
   {
     key: 'expo-mtls-commits',
     label: 'commit miei in expo-mutual-tls',
+    unit: 'commit',
     format: 'count-of-total',
     source: {
       kind: 'github-commits',
@@ -98,24 +102,28 @@ const SEED_METRICS: readonly MetricDefinition[] = [
   {
     key: 'leco-test-files',
     label: 'file di test in LECO',
+    unit: 'file di test',
     format: 'at-least',
     source: { kind: 'manual' },
   },
   {
     key: 'madisoft-prs',
     label: 'PR mergiati in Madisoft',
+    unit: 'PR',
     format: 'count',
     source: { kind: 'manual' },
   },
   {
     key: 'leco-commits',
     label: 'commit miei in LECO',
+    unit: 'commit',
     format: 'count',
     source: { kind: 'manual' },
   },
   ...AI_SHARE_COUNTS.map(({ key, label }) => ({
     key,
     label,
+    unit: 'commit',
     format: 'count' as const,
     source: { kind: 'manual' as const },
   })),
@@ -144,6 +152,11 @@ const MANUAL_COUNTS = [
     evidence,
   })),
 ]
+
+/** The seed's unit for a key; the migration of older rows uses it too. */
+export function toSeedUnit(key: string) {
+  return SEED_METRICS.find((metric) => metric.key === key)?.unit ?? null
+}
 
 export const AI_SHARE_METRIC_KEYS = AI_SHARE_COUNTS.map(({ key }) => key)
 

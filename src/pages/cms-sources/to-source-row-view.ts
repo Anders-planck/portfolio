@@ -18,6 +18,8 @@ type FailureReason = Extract<Status, { kind: 'failing' }>['reason']
 
 export interface SourceRowView {
   value: string
+  /** The panel's title: the figure and what it counts ("9.987 download"). */
+  title: string
   kind: string
   origin: string
   cadence: string
@@ -122,9 +124,14 @@ function toStatusView(
 
 export function toSourceRowViewFromRow(row: SourceRow): SourceRowView {
   const cadence = row.source.kind === 'manual' ? 'manual' : row.source.cadence
+  // Never a placeholder figure: no verified reading reads "nessun valore".
+  const value = row.display ?? SOURCES_MESSAGES.noValue
   return {
-    // Never a placeholder figure: no verified reading reads "nessun valore".
-    value: row.display ?? SOURCES_MESSAGES.noValue,
+    value,
+    title:
+      row.display === null || row.unit === null
+        ? value
+        : `${row.display} ${row.unit}`,
     kind: toKindLabel(row.source),
     origin: toOrigin(row),
     cadence: SOURCES_MESSAGES.cadences[cadence],

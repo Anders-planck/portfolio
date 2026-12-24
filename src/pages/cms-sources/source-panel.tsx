@@ -51,7 +51,7 @@ export function SourcePanel({ row, onClose }: SourcePanelProps) {
     <CmsPanel
       isOpen
       itemKey={row.key}
-      title={view.value}
+      title={view.title}
       description={row.label}
       badge={
         <Token

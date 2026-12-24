@@ -9,6 +9,7 @@ test('a well-formed definition has no problems', () => {
     findDefinitionProblems({
       key: 'sdk-commits',
       label: 'commit miei nell’SDK',
+      unit: 'conteggi',
       format: 'count-of-total',
       source: {
         kind: 'github-commits',
@@ -26,6 +27,7 @@ test('the key, label and source fields are checked', () => {
     findDefinitionProblems({
       key: 'Not a key',
       label: '  ',
+      unit: 'conteggi',
       format: 'count',
       source: {
         kind: 'github-commits',
@@ -49,6 +51,7 @@ test('an npm source needs a valid package name and a search a query', () => {
     findDefinitionProblems({
       key: 'downloads',
       label: 'download',
+      unit: 'conteggi',
       format: 'count',
       source: { kind: 'npm', packageName: '../admin', cadence: 'daily' },
     }),
@@ -57,6 +60,7 @@ test('an npm source needs a valid package name and a search a query', () => {
     findDefinitionProblems({
       key: 'merged-prs',
       label: 'PR',
+      unit: 'conteggi',
       format: 'count',
       source: {
         kind: 'github-search',
@@ -73,6 +77,7 @@ test('a commit source needs at least one repository', () => {
     findDefinitionProblems({
       key: 'commits',
       label: 'commit',
+      unit: 'conteggi',
       format: 'count',
       source: {
         kind: 'github-commits',
@@ -90,6 +95,7 @@ test('only commit sources have a total to show', () => {
     findDefinitionProblems({
       key: 'test-files',
       label: 'file di test',
+      unit: 'conteggi',
       format: 'count-of-total',
       source: { kind: 'manual' },
     }),

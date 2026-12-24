@@ -15,6 +15,8 @@ export const metricDefinitionValidator = v.object({
   key: v.string(),
   /** What it measures, for the CMS ("download/anno SDK e-receipts"). */
   label: v.string(),
+  /** What the figure counts, after it in the Fonti title ("9.987 download"). */
+  unit: v.string(),
   format: metricFormatValidator,
   source: sourceValidator,
 })
@@ -26,6 +28,9 @@ export const MAX_METRICS = 200
 export const METRICS_TABLES = {
   metrics: defineTable({
     ...metricDefinitionValidator.fields,
+    // Optional only for the rows saved before it: `fillMissingUnits` fills
+    // them; required once every deployment has run it.
+    unit: v.optional(v.string()),
     /** The last read of an automated source; null for manual ones. */
     lastAttempt: v.union(attemptValidator, v.null()),
     createdAt: v.number(),

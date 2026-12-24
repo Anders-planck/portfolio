@@ -1,5 +1,6 @@
 import { type Infer, v } from 'convex/values'
 
+import type { Doc } from '../../_generated/dataModel'
 import type { MutationCtx } from '../../_generated/server'
 import {
   definitionProblemValidator,
@@ -57,17 +58,18 @@ function toCanonicalJson(value: DefinitionValue): string {
   return JSON.stringify(value)
 }
 
-function isSameDefinition(left: MetricDefinition, right: MetricDefinition) {
-  const pick = ({ key, label, format, source }: MetricDefinition) =>
-    toCanonicalJson({ key, label, format, source })
-  return pick(left) === pick(right)
+function isSameDefinition(left: Doc<'metrics'>, right: MetricDefinition) {
+  const pick = ({ key, label, unit, format, source }: MetricDefinition) =>
+    toCanonicalJson({ key, label, unit, format, source })
+  return pick({ ...left, unit: left.unit ?? '' }) === pick(right)
 }
 
 export async function addMetric(
   ctx: MutationCtx,
-  definition: MetricDefinition,
+  written: MetricDefinition,
   now: number,
 ): Promise<CreateOutcome> {
+  const definition = { ...written, unit: written.unit.trim() }
   const problems = findDefinitionProblems(definition)
   if (problems.length > 0) {
     return { kind: 'rejected', problems }

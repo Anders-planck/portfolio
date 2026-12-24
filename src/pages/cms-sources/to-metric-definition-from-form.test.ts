@@ -11,6 +11,7 @@ test('a commit source takes its repositories, author and total choice', () => {
       ...EMPTY_NEW_SOURCE_FORM,
       key: ' leco-commits ',
       label: 'commit miei in LECO',
+      unit: ' commit ',
       kind: 'github-commits',
       packageName: 'ignored-package',
       repos: 'owner/api, owner/web,  ',
@@ -22,6 +23,7 @@ test('a commit source takes its repositories, author and total choice', () => {
   ).toEqual({
     key: 'leco-commits',
     label: 'commit miei in LECO',
+    unit: 'commit',
     format: 'count-of-total',
     source: {
       kind: 'github-commits',
@@ -39,6 +41,7 @@ test('a manual source can be a lower bound and has no cadence', () => {
       ...EMPTY_NEW_SOURCE_FORM,
       key: 'test-files',
       label: 'file di test',
+      unit: 'file di test',
       kind: 'manual',
       isLowerBound: true,
       showsTotal: true,
@@ -46,6 +49,7 @@ test('a manual source can be a lower bound and has no cadence', () => {
   ).toEqual({
     key: 'test-files',
     label: 'file di test',
+    unit: 'file di test',
     format: 'at-least',
     source: { kind: 'manual' },
   })

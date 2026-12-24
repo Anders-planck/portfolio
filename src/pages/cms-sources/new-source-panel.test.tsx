@@ -35,6 +35,7 @@ test('an npm source is created from the form and the panel closes', async () => 
 
   fillText(/Chiave/, 'sdk-downloads')
   fillText(/Cosa misura/, 'download/anno SDK')
+  fillText(/Unità/, ' download ')
   fillText(/Pacchetto npm/, '@a-cube-io/ereceipts-js-sdk')
   fireEvent.click(screen.getByRole('button', { name: 'Crea fonte' }))
 
@@ -44,6 +45,7 @@ test('an npm source is created from the form and the panel closes', async () => 
   expect(onCreateMetric).toHaveBeenCalledWith({
     key: 'sdk-downloads',
     label: 'download/anno SDK',
+    unit: 'download',
     format: 'count',
     source: {
       kind: 'npm',
@@ -111,4 +113,21 @@ test('a half-written source is found again, and Annulla gives it up', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
 
   expect(onKeepForm).toHaveBeenLastCalledWith(undefined)
+})
+
+test('the unit comes right after what the source measures, with where it goes', () => {
+  renderPanel(vi.fn())
+
+  const fields = screen.getAllByRole('textbox')
+  const measured = fields.indexOf(
+    screen.getByRole('textbox', { name: /Cosa misura/ }),
+  )
+  expect(fields[measured + 1]).toBe(
+    screen.getByRole('textbox', { name: /Unità/ }),
+  )
+  expect(
+    screen.getByText(
+      'Va dopo il numero, nel titolo della fonte: «9.987 download».',
+    ),
+  ).toBeDefined()
 })

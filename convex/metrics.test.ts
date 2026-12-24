@@ -35,6 +35,7 @@ function createNpmMetric(
   return backend.mutation(api.metrics.createMetric, {
     key: 'downloads',
     label: 'download/anno',
+    unit: 'download',
     format: 'count',
     source: { kind: 'npm', packageName: 'some-package', cadence },
   })
@@ -44,6 +45,7 @@ function createManualMetric(backend: Backend) {
   return backend.mutation(api.metrics.createMetric, {
     key: 'test-files',
     label: 'file di test',
+    unit: 'file di test',
     format: 'at-least',
     source: { kind: 'manual' },
   })
@@ -165,6 +167,7 @@ test('a private source is not read without the GitHub token', async () => {
   await backend.mutation(api.metrics.createMetric, {
     key: 'merged-prs',
     label: 'PR mergiati',
+    unit: 'PR',
     format: 'count',
     source: {
       kind: 'github-search',
@@ -285,11 +288,46 @@ test('a repeated definition is the same whatever order its fields come in', asyn
   const repeated = await backend.mutation(api.metrics.createMetric, {
     source: { cadence: 'daily', packageName: 'some-package', kind: 'npm' },
     format: 'count',
+    unit: 'download',
     label: 'download/anno',
     key: 'downloads',
   })
 
   expect(repeated).toEqual({ kind: 'created' })
+})
+
+test('a unit is saved trimmed, and only another unit makes another definition', async () => {
+  const backend = await createOwnerBackend()
+  const definition = {
+    key: 'downloads',
+    label: 'download/anno',
+    unit: '  download ',
+    format: 'count' as const,
+    source: {
+      kind: 'npm' as const,
+      packageName: 'some-package',
+      cadence: 'daily' as const,
+    },
+  }
+
+  expect(await backend.mutation(api.metrics.createMetric, definition)).toEqual({
+    kind: 'created',
+  })
+  expect(await readMetricRow(backend, 'downloads')).toMatchObject({
+    unit: 'download',
+  })
+  expect(
+    await backend.mutation(api.metrics.createMetric, {
+      ...definition,
+      unit: 'download',
+    }),
+  ).toEqual({ kind: 'created' })
+  expect(
+    await backend.mutation(api.metrics.createMetric, {
+      ...definition,
+      unit: 'scaricamenti',
+    }),
+  ).toEqual({ kind: 'rejected', problems: [{ kind: 'key-taken' }] })
 })
 
 test('the rounding choice changes how large figures are shown', async () => {

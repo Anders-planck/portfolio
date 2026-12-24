@@ -6,6 +6,7 @@ export const SOURCES_OVERVIEW: SourcesOverview = {
     {
       key: 'sdk-downloads',
       label: 'download/anno SDK e-receipts',
+      unit: 'download',
       format: 'count',
       source: {
         kind: 'npm',
@@ -20,6 +21,7 @@ export const SOURCES_OVERVIEW: SourcesOverview = {
     {
       key: 'expo-mtls-commits',
       label: 'commit miei in expo-mutual-tls',
+      unit: 'commit',
       format: 'count-of-total',
       source: {
         kind: 'github-commits',
@@ -36,6 +38,7 @@ export const SOURCES_OVERVIEW: SourcesOverview = {
     {
       key: 'leco-test-files',
       label: 'file di test in LECO',
+      unit: 'file di test',
       format: 'at-least',
       source: { kind: 'manual' },
       display: '750+',

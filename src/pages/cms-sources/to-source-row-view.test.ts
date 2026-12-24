@@ -7,6 +7,7 @@ const COUNTED_AT = Date.UTC(2026, 10, 23)
 const MANUAL_ROW: SourceRow = {
   key: 'leco-test-files',
   label: 'file di test in LECO',
+  unit: 'file di test',
   format: 'at-least',
   source: { kind: 'manual' },
   display: '750+',
@@ -18,6 +19,7 @@ const MANUAL_ROW: SourceRow = {
 const SEARCH_ROW: SourceRow = {
   key: 'merged-prs',
   label: 'PR mergiati',
+  unit: 'PR',
   format: 'count',
   source: {
     kind: 'github-search',
@@ -38,6 +40,7 @@ const SEARCH_ROW: SourceRow = {
 test('a manual count reads as its evidence and day, refreshed by hand', () => {
   expect(toSourceRowViewFromRow(MANUAL_ROW)).toEqual({
     value: '750+',
+    title: '750+ file di test',
     kind: 'Manuale',
     origin: 'Conteggio a mano del 23 nov 2026',
     cadence: 'a mano',
@@ -48,6 +51,7 @@ test('a manual count reads as its evidence and day, refreshed by hand', () => {
 test('a failing private search shows no value, when it failed and why', () => {
   expect(toSourceRowViewFromRow(SEARCH_ROW)).toEqual({
     value: 'nessun valore',
+    title: 'nessun valore',
     kind: 'GitHub · token',
     origin: 'is:pr is:merged author:Anders-planck',
     cadence: 'ogni giorno',

@@ -26,6 +26,7 @@ function toNpm(key: string, label: string, display: string, name: string) {
   return {
     key,
     label,
+    unit: 'download',
     format: 'count',
     source: { kind: 'npm', packageName: name, cadence: 'daily' },
     display,
@@ -44,6 +45,7 @@ function toCommits(
   return {
     key: `commits-${repo.replace('/', '-')}`,
     label,
+    unit: 'commit',
     format: 'count',
     source: {
       kind: 'github-commits',
@@ -62,12 +64,14 @@ function toCommits(
 function toManual({
   key,
   label,
+  unit,
   display,
   evidence,
   verifiedAt,
 }: {
   key: string
   label: string
+  unit: string
   display: string
   evidence: string
   verifiedAt: number
@@ -75,6 +79,7 @@ function toManual({
   return {
     key,
     label,
+    unit,
     format: 'at-least',
     source: { kind: 'manual' },
     display,
@@ -104,6 +109,7 @@ export const SOURCES = {
     toManual({
       key: 'madisoft-prs',
       label: 'Madisoft',
+      unit: 'PR',
       display: '282',
       evidence: 'Ricerca',
       verifiedAt: COUNTED_AT,
@@ -111,6 +117,7 @@ export const SOURCES = {
     toManual({
       key: 'leco-test-files',
       label: 'LECO',
+      unit: 'file di test',
       display: '750+',
       evidence: 'Conteggio',
       verifiedAt: OLD_COUNT_AT,

@@ -14,6 +14,7 @@ afterEach(() => {
 const ROW: SourceRow = {
   key: 'sdk-downloads',
   label: 'SDK e-receipts',
+  unit: 'download',
   format: 'count',
   source: { kind: 'npm', packageName: '@a/sdk', cadence: 'daily' },
   display: null,
@@ -93,4 +94,15 @@ test('a source that never gave a value has no date for one', () => {
   )
 
   expect(screen.queryByText('Ultimo valore')).toBeNull()
+})
+
+test('a figure is titled with what it counts', () => {
+  render(
+    <SourcePanel
+      row={{ ...ROW, display: '9.987', verifiedAt: 0, status: { kind: 'ok' } }}
+      onClose={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByRole('heading', { name: '9.987 download' })).toBeDefined()
 })

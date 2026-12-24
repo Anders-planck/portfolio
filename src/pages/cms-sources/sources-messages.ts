@@ -113,6 +113,8 @@ export const SOURCES_MESSAGES = {
       manual: ['Manuale', 'È un minimo (mostra «+»)'],
     },
     label: 'Cosa misura',
+    unit: 'Unità',
+    unitHint: 'Va dopo il numero, nel titolo della fonte: «9.987 download».',
     kind: 'Tipo',
     kinds: {
       npm: 'npm: download nell’ultimo anno',

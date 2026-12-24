@@ -156,6 +156,7 @@ import type * as model_metrics_sources from "../model/metrics/sources.js";
 import type * as model_metrics_status from "../model/metrics/status.js";
 import type * as model_metrics_tables from "../model/metrics/tables.js";
 import type * as model_metrics_targets from "../model/metrics/targets.js";
+import type * as model_metrics_units from "../model/metrics/units.js";
 import type * as model_notes_anchors from "../model/notes/anchors.js";
 import type * as model_notes_cms from "../model/notes/cms.js";
 import type * as model_notes_delete from "../model/notes/delete.js";
@@ -416,6 +417,7 @@ declare const fullApi: ApiFromModules<{
   "model/metrics/status": typeof model_metrics_status;
   "model/metrics/tables": typeof model_metrics_tables;
   "model/metrics/targets": typeof model_metrics_targets;
+  "model/metrics/units": typeof model_metrics_units;
   "model/notes/anchors": typeof model_notes_anchors;
   "model/notes/cms": typeof model_notes_cms;
   "model/notes/delete": typeof model_notes_delete;

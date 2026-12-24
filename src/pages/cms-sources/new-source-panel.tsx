@@ -172,6 +172,15 @@ export function NewSourcePanel({
         ref={markRequired}
       />
       <TextInput
+        label={MESSAGES.unit}
+        description={MESSAGES.unitHint}
+        value={form.unit}
+        onChange={(unit) => {
+          editForm({ unit })
+        }}
+        ref={markRequired}
+      />
+      <TextInput
         label={MESSAGES.key}
         description={MESSAGES.keyHint}
         value={form.key}

@@ -10,6 +10,7 @@ afterEach(cleanup)
 const FORM: NewSourceForm = {
   key: '',
   label: '',
+  unit: '',
   kind: 'github-search',
   packageName: '',
   repos: '',
