@@ -21,12 +21,11 @@ function scrollToHeading(page: Page, name: string | null) {
 }
 
 const STATES = [
-  { name: 'top', heading: null, active: 0, stuck: false },
+  { name: 'top', heading: null, active: 0 },
   {
     name: 'middle',
     heading: '3 · Regole perse a contesto pieno',
     active: 3,
-    stuck: true,
   },
   // The end state is the foot of the page, where the last entry is marked
   // (PLAN stories 21 and 46). The mockup's script would stop two entries
@@ -35,7 +34,6 @@ const STATES = [
     name: 'end',
     heading: 'Nessuna review è perfetta',
     active: 7,
-    stuck: true,
   },
 ]
 
@@ -115,11 +113,6 @@ for (const state of STATES) {
     page,
     browser,
   }) => {
-    // Once the contents column sticks, the board pins it at 84px, its own
-    // header's height; our header is 88px tall (the Lavori board's), so the
-    // column sits 4px lower: 0.60% of the frame, all in x 224–383. The cause
-    // is the board's header, not the page.
-    test.fixme(state.stuck, 'the board pins its contents 4px higher (0.60%)')
     await page.setViewportSize(VIEWPORT)
     await page.goto('/note/review-agenti')
     await waitForEntrances(page)
