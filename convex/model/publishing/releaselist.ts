@@ -17,29 +17,13 @@ const releaseDocumentValidator = v.object({
   title: v.string(),
 })
 
-export const releaseEntryValidator = v.object({
+const releaseEntryFields = {
   releaseId: v.id('releases'),
   /** A rollback is a release of its own (ADR 0003). */
   kind: v.union(v.literal('publish'), v.literal('rollback')),
-  status: v.union(
-    v.literal('scheduled'),
-    v.literal('published'),
-    v.literal('failed'),
-  ),
   note: v.string(),
   /** When it went live, or is or was due. */
   at: v.number(),
-  /**
-   * «file»: a file it swaps was swapped since, newer content too. «trash»:
-   * only a media it swaps went to the Cestino.
-   */
-  failure: v.union(
-    v.literal('rules'),
-    v.literal('conflict'),
-    v.literal('file'),
-    v.literal('trash'),
-    v.null(),
-  ),
   /** The release a rollback restored. */
   restoredReleaseId: v.union(v.id('releases'), v.null()),
   /** The documents a publish carried (empty for a rollback: the whole site). */
@@ -47,7 +31,30 @@ export const releaseEntryValidator = v.object({
   warningCount: v.number(),
   /** The release the live site is at now: a rollback to it would change nothing. */
   isCurrent: v.boolean(),
-})
+}
+
+/** A failed release always says what failed it; no other one has a failure. */
+export const releaseEntryValidator = v.union(
+  v.object({
+    ...releaseEntryFields,
+    status: v.literal('failed'),
+    /**
+     * «file»: a file it swaps was swapped since, newer content too. «trash»:
+     * only a media it swaps went to the Cestino.
+     */
+    failure: v.union(
+      v.literal('rules'),
+      v.literal('conflict'),
+      v.literal('file'),
+      v.literal('trash'),
+    ),
+  }),
+  v.object({
+    ...releaseEntryFields,
+    status: v.union(v.literal('scheduled'), v.literal('published')),
+    failure: v.null(),
+  }),
+)
 export type ReleaseEntry = Infer<typeof releaseEntryValidator>
 
 /** The latest releases, newest first. */
@@ -85,21 +92,21 @@ async function toReleaseEntry(
     restoredReleaseId === null
       ? await readReleaseDocuments(ctx, release.versionIds)
       : []
-  return {
+  const fields = {
     releaseId: release._id,
     kind: restoredReleaseId === null ? 'publish' : 'rollback',
-    status: release.status,
     note: release.note,
     at: toReleaseTime(release),
-    failure:
-      release.status === 'failed' ? toFailureCause(release.failure) : null,
     restoredReleaseId,
     documents,
     warningCount: release.findings.filter(
       (finding) => finding.severity === 'warn',
     ).length,
     isCurrent,
-  }
+  } as const
+  return release.status === 'failed'
+    ? { ...fields, status: 'failed', failure: toFailureCause(release.failure) }
+    : { ...fields, status: release.status, failure: null }
 }
 
 function toFailureCause(failure: ReleaseFailure) {

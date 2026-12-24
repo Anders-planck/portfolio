@@ -59,7 +59,7 @@ function toStatus(release: ReleaseEntry) {
         trash: COPY.statuses.failedTrash,
         conflict: COPY.statuses.failedConflict,
         file: COPY.statuses.failedConflict,
-      }[release.failure ?? 'conflict'],
+      }[release.failure],
     } as const
   }
   if (release.status === 'scheduled') {

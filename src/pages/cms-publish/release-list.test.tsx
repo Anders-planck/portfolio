@@ -13,7 +13,14 @@ afterEach(cleanup)
 
 const AT = Date.UTC(2026, 11, 2, 9, 0)
 
-function release(overrides: Partial<ReleaseEntry>): ReleaseEntry {
+/** A status with the failure it goes with. */
+type Outcome =
+  | { status?: 'scheduled' | 'published'; failure?: null }
+  | { status: 'failed'; failure: NonNullable<ReleaseEntry['failure']> }
+
+function release(
+  overrides: Partial<Omit<ReleaseEntry, 'status' | 'failure'>> & Outcome,
+): ReleaseEntry {
   return {
     releaseId: 'r1' as Id<'releases'>,
     kind: 'publish',
@@ -172,4 +179,15 @@ test('a media in the Cestino failed it: it says so and opens the Cestino', () =>
   ).toBe('/cms/cestino')
   // A release of files only names no kind after its date.
   expect(screen.getByText(/^Programmata per [^·]+$/)).toBeDefined()
+})
+
+test('a failed release always carries what failed it', () => {
+  // @ts-expect-error a failed release without a cause is no entry
+  const entry: ReleaseEntry = {
+    ...release({}),
+    status: 'failed',
+    failure: null,
+  }
+
+  expect(entry.status).toBe('failed')
 })

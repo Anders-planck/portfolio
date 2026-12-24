@@ -188,6 +188,15 @@ describe('a replaced file is a change of its own', () => {
     expect(await figureSource(owner)).toContain('/og-review-agenti-2.png')
     expect(await pendingMedia(owner)).toEqual([])
   })
+
+  test('the same media twice in one publish is refused', async () => {
+    const { owner, mediaId } = await publishThenReplace()
+    const file = { mediaId, objectKey: NEW_KEY }
+
+    await expect(publish(owner, { media: [file, file] })).rejects.toThrow(
+      /more than once/,
+    )
+  })
 })
 
 describe('a file chosen, then changed before it goes out', () => {
@@ -231,7 +240,7 @@ describe('a file chosen, then changed before it goes out', () => {
   })
 
   test('the same file published by hand fails its scheduled release, documents included', async () => {
-    const { owner, mediaId } = await publishThenReplace()
+    const { owner, bucket, mediaId } = await publishThenReplace()
     const { revision } = await owner.mutation(api.notes.saveDraft, {
       key: 'figure-note',
       localeEdit: {
@@ -264,6 +273,8 @@ describe('a file chosen, then changed before it goes out', () => {
     expect(JSON.stringify(live?.translations[0]?.summary)).toContain(
       'Una nota con una figura.',
     )
+    // The failure frees what the release named, but the file is live now.
+    expect(bucket.hasObject(NEW_KEY)).toBe(true)
   })
 })
 
@@ -294,15 +305,6 @@ describe('a media gone from Media before its release comes due', () => {
     expect(
       releases.find((release) => release.releaseId === scheduled.releaseId),
     ).toMatchObject({ status: 'failed', at: scheduledAt })
-  })
-
-  test('the same media twice in one publish is refused', async () => {
-    const { owner, mediaId } = await publishThenReplace()
-    const file = { mediaId, objectKey: NEW_KEY }
-
-    await expect(publish(owner, { media: [file, file] })).rejects.toThrow(
-      /more than once/,
-    )
   })
 
   test('a media in the Cestino fails its scheduled release, and comes back with the file it waited with', async () => {
