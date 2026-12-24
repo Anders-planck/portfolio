@@ -231,69 +231,56 @@ async function writePanel(mockup: Page, state: number) {
   )
 }
 
-/**
- * Not checked here, because it does not hold: the theme's 8px under the text
- * leaves no room for the count, which covers the end of the second line when
- * the text reaches it. Making room would draw the field 20px taller than the
- * board's.
- */
-
-/**
- * The editor's count of the characters inside each alt field, which the board
- * does not draw: hidden from the comparison and checked in numbers, against the
- * board's small text (`.k`: 12px, #474747). The counter has a strip of its own
- * under the text, which the textarea clips, so the two never cross.
- */
-async function expectCountersInsideTheirFields(page: Page) {
-  const counters = page.locator('.astryx-text-area-counter')
-  await expect(counters).not.toHaveCount(0)
-  for (const counter of await counters.all()) {
-    await expect(counter).toHaveCSS('position', 'absolute')
-    await expect(counter).toHaveCSS('font-size', '12px')
-    await expect(counter).toHaveCSS('color', 'rgb(71, 71, 71)')
-    const gaps = await counter.evaluate((element) => {
-      const field = element.parentElement
-      if (!field) {
-        throw new Error('the counter is not inside a text field')
-      }
-      const own = element.getBoundingClientRect()
-      const box = field.getBoundingClientRect()
-      const text = field.querySelector('textarea')?.getBoundingClientRect()
-      if (!text) {
-        throw new Error('the field has no textarea')
-      }
-      return {
-        right: box.right - own.right,
-        bottom: box.bottom - own.bottom,
-        underText: own.top - text.bottom,
-      }
-    })
-    expect(gaps.underText).toBeGreaterThanOrEqual(0)
-    expect(gaps.right).toBeGreaterThan(0)
-    expect(gaps.right).toBeLessThanOrEqual(16)
-    expect(gaps.bottom).toBeGreaterThan(0)
-    expect(gaps.bottom).toBeLessThanOrEqual(8)
-  }
-}
-
 /** The row each panel state opens; 3 asks to delete the fifth. */
 const PANEL_ROWS: Readonly<Record<number, number>> = { 0: 0, 1: 2, 2: 4, 3: 4 }
 
 /**
- * The first phone panel's sheet starts 0.67px into a pixel, on both pages
- * alike (same boxes to the hundredth), and the two pages round that edge
- * apart. The same 0.67px under the last line, on both, puts the sheet's top
- * on a whole pixel: what is compared is the drawing, not the rounding.
+ * The phone panels whose sheet starts inside a pixel. The sheet sits at the
+ * bottom of the window, so a panel whose height has a fraction (lines of
+ * 16.8px, 17.4px) puts its top on one: the same fraction on both pages, but
+ * the app's sheet is a top-layer `dialog` and the board's an `aside` in a
+ * fixed `div`, and Chrome rounds the two edges apart. Only these, after
+ * checking that both tops are the same: the same margin under the last line,
+ * on both, puts the top on a whole pixel, so what is compared is the drawing.
  */
-async function alignSheetToPixel(target: Page) {
-  await target.evaluate(() => {
+const SHEETS_OFF_PIXEL = new Set(['TMediaD-0', 'TMediaD-1', 'TMediaLimite-0'])
+
+/** The top of the open panel's sheet: the app's dialog, the board's aside. */
+function readSheetTop(target: Page) {
+  return target.evaluate(() => {
+    const sheet = document.querySelector('h2')?.closest('dialog, aside')
+    if (!sheet) {
+      throw new Error('no panel is open')
+    }
+    return sheet.getBoundingClientRect().top
+  })
+}
+
+async function alignSheetToPixel(target: Page, margin: number) {
+  await target.evaluate((marginPx) => {
     const note = [...document.querySelectorAll('p')].find((paragraph) =>
       paragraph.textContent.startsWith('Sostituisci tiene'),
     )
     if (note === undefined) {
       throw new Error('the panel has no file note')
     }
-    note.style.marginBottom = '0.67px'
+    note.style.marginBottom = `${String(marginPx)}px`
+  }, margin)
+}
+
+/** 1:1 pictures of the sheet's top edge, where the rounding differs. */
+async function saveSheetEdge(target: Page, name: string) {
+  const top = Math.floor(await readSheetTop(target))
+  await target.screenshot({
+    path: test.info().outputPath(`${name}.png`),
+    clip: {
+      ...Object.fromEntries([
+        ['x', 0],
+        ['y', top - 8],
+      ]),
+      width: 390,
+      height: 120,
+    } as { x: number; y: number; width: number; height: number },
   })
 }
 
@@ -303,7 +290,13 @@ const SCREENS = [
   { board: 'TMediaD', states: [0, 1, 2] },
   { board: 'MediaElimina', states: [3] },
   { board: 'TMediaElimina', states: [3] },
+  { board: 'MediaLimite', states: [0] },
+  { board: 'TMediaLimite', states: [0] },
 ]
+
+/** The Italian alt MediaLimite writes: 301 characters, one over the limit. */
+const TOO_LONG_ALT =
+  'Schermata di Bussola: a sinistra la chat con l’assistente, che risponde a una domanda sul regolamento della scuola e cita i documenti da cui la prende; a destra l’elenco dei documenti caricati, ognuno con il suo stato di lettura; in alto c’è la ricerca, il nome della scuola e il pulsante per aprirla.'
 
 async function openState(page: Page, board: string, state: number) {
   await stubConvexQueriesByArgs(page, MEDIA_DATA)
@@ -315,6 +308,11 @@ async function openState(page: Page, board: string, state: number) {
   if (state !== -1) {
     await rows.nth(PANEL_ROWS[state] ?? 0).click()
     await page.getByRole('button', { name: 'Descrivi l’immagine' }).waitFor()
+  }
+  if (board.includes('MediaLimite')) {
+    const italian = page.getByRole('textbox', { name: 'Alt · Italiano' })
+    await italian.fill(TOO_LONG_ALT)
+    await italian.blur()
   }
   if (state === 3) {
     await page.getByRole('button', { name: 'Elimina', exact: true }).click()
@@ -350,31 +348,32 @@ for (const { board, states } of SCREENS) {
         }
         if (hasPanel) {
           await writePanel(mockup, state)
-          // Wanted difference: an alt field is 20px taller than the board's,
-          // with a strip under the text where the editor's counter covers
-          // none of it. The border goes round text and strip.
+          // Wanted difference: under an alt with text, its count (the model of
+          // «Errori nei campi»), which the Media boards predate.
           await mockup.evaluate(() => {
-            for (const text of document.querySelectorAll<HTMLElement>(
+            for (const text of document.querySelectorAll<HTMLTextAreaElement>(
               '.dr textarea',
             )) {
-              const field = document.createElement('div')
-              const { border, borderRadius, background } =
-                getComputedStyle(text)
-              Object.assign(field.style, {
-                border,
-                borderRadius,
-                background,
-                paddingBottom: '20px',
-              })
-              text.style.cssText +=
-                ';border:0;border-radius:0;background:none;display:block;width:100%'
-              text.replaceWith(field)
-              field.append(text)
+              const { length } = text.value
+              if (length > 0 && length <= 300) {
+                text.insertAdjacentHTML(
+                  'afterend',
+                  `<small>${String(length)} di 300 caratteri</small>`,
+                )
+              }
             }
           })
         }
-        if (board === 'TMediaD' && state === 0) {
-          await alignSheetToPixel(mockup)
+        if (board === 'TMediaLimite') {
+          // Wanted difference: the field is as tall as its text, as the
+          // computer board draws it; the phone board leaves a seventh, empty
+          // line under the six the text takes.
+          await mockup.evaluate(() => {
+            const field = document.querySelector('.dr textarea')
+            if (field instanceof HTMLTextAreaElement) {
+              field.rows = 6
+            }
+          })
         }
         // The second and third panels' board forgets to mark their row.
         if (board === 'Media' && (state === 1 || state === 2)) {
@@ -391,45 +390,37 @@ for (const { board, states } of SCREENS) {
         state,
         prepare,
       })
-      if (board === 'TMediaD' && state === 0) {
-        await alignSheetToPixel(ownerPage)
-      }
 
-      if (hasPanel) {
-        await expectCountersInsideTheirFields(ownerPage)
-        await ownerPage.addStyleTag({
-          content: '.astryx-text-area-counter { visibility: hidden }',
-        })
+      const label = `${board}-${String(state)}`
+      const isOffPixel = SHEETS_OFF_PIXEL.has(label)
+      const liveTop = isOffPixel ? await readSheetTop(ownerPage) : 0
+      const margin = liveTop - Math.floor(liveTop)
+      if (isOffPixel) {
+        await saveSheetEdge(ownerPage, `${label}-live-before`)
+        await alignSheetToPixel(ownerPage, margin)
+        await saveSheetEdge(ownerPage, `${label}-live-after`)
       }
 
       await expectToOverlayCmsBoard({
         page: ownerPage,
         browser,
         board,
-        label: `${board}-${String(state)}`,
+        label,
         state: Object.fromEntries([['i', state]]),
         prepare: async (mockup) => {
           const width = mockup.viewportSize()?.width ?? 0
           await mockup.setViewportSize({ width, height })
           await prepare(mockup)
+          if (isOffPixel) {
+            expect(
+              Math.abs((await readSheetTop(mockup)) - liveTop),
+            ).toBeLessThanOrEqual(0.01)
+            await saveSheetEdge(mockup, `${label}-board-before`)
+            await alignSheetToPixel(mockup, margin)
+            await saveSheetEdge(mockup, `${label}-board-after`)
+          }
         },
       })
     })
   }
 }
-
-test('the count of a full alt text stays in the corner of its field', async ({
-  ownerPage,
-}) => {
-  await openState(ownerPage, 'Media', 0)
-  const field = ownerPage.getByRole('textbox', { name: 'Alt · Italiano' })
-
-  // The longest text the field takes, then one that just fills a line.
-  for (const text of ['parola '.repeat(43).slice(0, 300), 'a '.repeat(30)]) {
-    await field.fill(text)
-    await expectCountersInsideTheirFields(ownerPage)
-    await field.locator('..').screenshot({
-      path: test.info().outputPath(`counter-${String(text.length)}.png`),
-    })
-  }
-})

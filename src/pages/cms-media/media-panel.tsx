@@ -12,7 +12,11 @@ import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
-import { AltFields, type AltFieldsProps } from './media-alt-fields'
+import {
+  AltFields,
+  type AltFieldsProps,
+  findOverLimitLocale,
+} from './media-alt-fields'
 import { type MediaFileProps, MediaFileSection } from './media-file-section'
 import { toAltStatus, toMediaDetails, toUsageView } from './to-media-row-view'
 
@@ -167,7 +171,13 @@ export function MediaPanel({ onClose, file, ...fields }: MediaPanelProps) {
       itemKey={entry.mediaId}
       title={entry.fileName}
       description={toMediaDetails(entry)}
-      badge={<Token {...toBadge(entry)} />}
+      badge={
+        <Token
+          {...(findOverLimitLocale(fields) === undefined
+            ? toBadge(entry)
+            : ({ color: 'red', label: COPY.tooLongBadge } as const))}
+        />
+      }
       onClose={onClose}
       footer={<PanelActions key={entry.mediaId} entry={entry} />}
     >

@@ -84,8 +84,16 @@ export const CMS_MEDIA_MESSAGES = {
       'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',
     reservedTermRefused:
       'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
-    /** Interim copy: the over-limit state has no board yet. */
-    tooLongRefused: 'Non salvato: il testo è troppo lungo. Accorcialo.',
+    count: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri`,
+    overLimit: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
+    tooLongField: 'Troppo lungo',
+    tooLongBadge: 'Non salvato',
+    tooLongLead: (localeName: string) =>
+      `L’alt in ${localeName} è troppo lungo.`,
+    tooLongBody:
+      'Finché non lo accorci non viene salvato, e la pagina che usa l’immagine non si può pubblicare.',
     usagesTitle: 'Dove è usata',
     figureTitle: 'Per inserirla in una nota',
     /** What a note writes to show the image (`::figure`). */

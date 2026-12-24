@@ -151,15 +151,17 @@ test('an alt over 300 characters, typed or pasted, stays whole and unsaved', asy
   const panel = await openMedia(ownerPage, fileName)
   const italianAlt = panel.getByRole('textbox', { name: 'Alt · Italiano' })
   const tooLong = 'Un rettangolo verde acqua. '.repeat(12)
-  const tooLongMessage = panel.getByText(
-    'Non salvato: il testo è troppo lungo. Accorcialo.',
-  )
+  const tooLongMessage = (length: number) =>
+    ownerPage.getByText(
+      `${String(length)} di 300 caratteri: accorcia di ${String(length - 300)}.`,
+    )
 
   // Typed: the last letters go past the limit.
   await italianAlt.fill(tooLong.slice(0, 295))
   await italianAlt.pressSequentially(tooLong.slice(295, 305))
   await italianAlt.blur()
-  await expect(tooLongMessage).toBeVisible()
+  await expect(tooLongMessage(305)).toBeVisible()
+  await expect(italianAlt).toHaveAttribute('aria-invalid', 'true')
   await expect(italianAlt).toHaveValue(tooLong.slice(0, 305))
 
   // Pasted whole over it.
@@ -176,7 +178,7 @@ test('an alt over 300 characters, typed or pasted, stays whole and unsaved', asy
   await expect(
     reopened.getByRole('textbox', { name: 'Alt · Italiano' }),
   ).toHaveValue(tooLong)
-  await expect(tooLongMessage).toBeVisible()
+  await expect(tooLongMessage(tooLong.length)).toBeVisible()
   await ownerPage.reload()
   await expect(findRow(ownerPage, fileName)).toContainText('Manca: IT')
 })

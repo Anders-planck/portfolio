@@ -307,3 +307,27 @@ test('a media in use cannot be deleted, and says where to remove it first', () =
       .getAttribute('aria-disabled') ?? 'false',
   ).not.toBe('false')
 })
+
+test('an alt over the limit stays in the field, marked, and is not saved', () => {
+  const onSaveAlt = vi.fn()
+  renderPanel(onSaveAlt)
+  const italian = screen.getByRole('textbox', { name: 'Alt · Italiano' })
+
+  fireEvent.change(italian, { target: { value: 'a'.repeat(12) } })
+  expect(screen.getByText('12 di 300 caratteri')).toBeDefined()
+
+  fireEvent.change(italian, { target: { value: 'a'.repeat(301) } })
+  fireEvent.blur(italian)
+
+  expect(screen.getByText('301 di 300 caratteri: accorcia di 1.')).toBeDefined()
+  expect(italian.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText('Troppo lungo')).toBeDefined()
+  expect(screen.getByText('Non salvato')).toBeDefined()
+  expect(screen.getByText('L’alt in italiano è troppo lungo.')).toBeDefined()
+  expect(
+    screen.getByText(
+      'Finché non lo accorci non viene salvato, e la pagina che usa l’immagine non si può pubblicare.',
+    ),
+  ).toBeDefined()
+  expect(onSaveAlt).not.toHaveBeenCalled()
+})

@@ -132,12 +132,13 @@ export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
   }
 
   /** True when a text of this image did not reach the backend. */
+  // An alt over the limit says so in its panel (MediaLimite); its row keeps
+  // the alt's state.
   const hasUnsaved = (mediaId: MediaEntry['mediaId']) =>
     Object.entries(drafts).some(
       ([key, draft]) =>
         key.startsWith(`${mediaId}:`) &&
-        draft.saveState !== 'saved' &&
-        draft.saveState !== 'unchanged',
+        !['saved', 'unchanged', 'refused-too-long'].includes(draft.saveState),
     )
 
   return { read, edit, commit, markReviewed, hasUnsaved }

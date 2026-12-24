@@ -8,6 +8,7 @@ import { useEffect, useEffectEvent } from 'react'
 import type { MediaEntry } from '../../entities/media/media-library-query-options'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import type { Locale } from '../../shared/i18n/locale'
+import { FieldHint } from '../../shared/ui/field-hint'
 import type { AltDrafts, AltSlot, SaveState } from './use-alt-drafts'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
@@ -20,17 +21,30 @@ const SAVE_STATUS_PROPS = {
   'refused-reserved-term': {
     status: { type: 'error', message: COPY.reservedTermRefused },
   },
-  'refused-too-long': {
-    status: { type: 'error', message: COPY.tooLongRefused },
-  },
+  // The count under the field says it (`FieldHint`).
+  'refused-too-long': {},
   failed: { status: { type: 'error', message: COPY.saveFailed } },
 } as const satisfies Record<SaveState, object>
+
+/** The count under a field with text; over the limit, what to cut. */
+function toCount(length: number, maxLength: number) {
+  if (length === 0) {
+    return null
+  }
+  return length > maxLength
+    ? COPY.overLimit(length, maxLength)
+    : COPY.count(length, maxLength)
+}
 
 /** Where this language stands, as the sign beside the field's name. */
 function toFieldState(
   locale: Locale,
   saved: MediaEntry['alts'][number] | undefined,
+  isOverLimit: boolean,
 ) {
+  if (isOverLimit) {
+    return { color: 'red', label: COPY.tooLongField } as const
+  }
   if (saved === undefined) {
     // Italian is every document's own language: without it nothing publishes.
     return {
@@ -68,6 +82,7 @@ export function MediaAltField({
     savedAlt: saved?.alt ?? '',
   }
   const { text, saveState } = drafts.read(slot)
+  const isOverLimit = text.length > maxAltLength
   const localeName = CMS_MEDIA_MESSAGES.locales[locale]
   const label = COPY.fieldLabel(localeName)
   // Closing with Escape or opening another image leaves no blur behind.
@@ -87,25 +102,38 @@ export function MediaAltField({
         <Text type="body" size="sm" weight="semibold" aria-hidden>
           {label}
         </Text>
-        <Token size="sm" {...toFieldState(locale, saved)} />
+        <Token size="sm" {...toFieldState(locale, saved, isOverLimit)} />
       </HStack>
-      <TextArea
-        label={label}
-        isLabelHidden
-        rows={2}
-        value={text}
-        maxLength={maxAltLength}
-        // The count at the size of the boards’ small text, in a strip of its own
-        // under the text.
-        containerClassName="[&_.astryx-text-area]:pb-5 [&_.astryx-text-area-counter]:text-xs"
-        onChange={(value) => {
-          drafts.edit(slot, value)
-        }}
-        onBlur={() => {
-          drafts.commit(slot)
-        }}
-        {...SAVE_STATUS_PROPS[saveState]}
-      />
+      <FieldHint
+        hint={toCount(text.length, maxAltLength)}
+        isError={isOverLimit}
+      >
+        {(hintId) => (
+          <TextArea
+            label={label}
+            isLabelHidden
+            rows={2}
+            value={text}
+            aria-describedby={hintId}
+            // Over the limit the field is as tall as its text, and red, with
+            // no glyph on it: the count under it says why.
+            {...(isOverLimit && {
+              containerClassName:
+                '[&_textarea]:[field-sizing:content] [&_textarea]:pe-3! [&_.astryx-text-area]:border-(--color-error)! [&_.astryx-text-area]:shadow-[inset_0_0_0_1px_var(--color-error)] [&_.astryx-text-area>span]:hidden',
+            })}
+            onChange={(value) => {
+              drafts.edit(slot, value)
+            }}
+            onBlur={() => {
+              drafts.commit(slot)
+            }}
+            // An error with no message: invalid, and said so to a screen reader.
+            {...(isOverLimit
+              ? { status: { type: 'error' } }
+              : SAVE_STATUS_PROPS[saveState])}
+          />
+        )}
+      </FieldHint>
       {saved?.reviewState === 'to-review' && (
         <HStack className="pt-0.5">
           <Button

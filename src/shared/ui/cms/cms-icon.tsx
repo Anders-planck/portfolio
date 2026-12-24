@@ -20,16 +20,18 @@ const PATHS = {
 
 export type CmsIconName = keyof typeof PATHS
 
+const ICON_SIZES = { xs: 'size-3.5', sm: 'size-4', md: 'size-4.5' } as const
+
 export function CmsIcon({
   name,
   size = 'sm',
 }: {
   name: CmsIconName
-  size?: 'sm' | 'md'
+  size?: 'xs' | 'sm' | 'md'
 }) {
   return (
     <svg
-      className={size === 'sm' ? 'size-4 shrink-0' : 'size-4.5 shrink-0'}
+      className={`${ICON_SIZES[size]} shrink-0`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

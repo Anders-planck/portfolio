@@ -83,5 +83,6 @@ test('an alt over the limit stays in the field and is not sent', () => {
     text: tooLong,
     saveState: 'refused-too-long',
   })
-  expect(result.current.hasUnsaved(SLOT.mediaId)).toBe(true)
+  // The panel says «Non salvato»; the row keeps the alt's state (MediaLimite).
+  expect(result.current.hasUnsaved(SLOT.mediaId)).toBe(false)
 })

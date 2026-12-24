@@ -6,6 +6,7 @@ import { useId, useState } from 'react'
 
 import type { MediaEntry } from '../../entities/media/media-library-query-options'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { type Locale, LOCALES } from '../../shared/i18n/locale'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { MediaAltField } from './media-alt-field'
@@ -61,6 +62,49 @@ function Assistant({
   })
 }
 
+/** The first language whose typed alt is over the limit: it is not saved. */
+export function findOverLimitLocale({
+  entry,
+  drafts,
+  maxAltLength,
+}: Pick<AltFieldsProps, 'entry' | 'drafts' | 'maxAltLength'>) {
+  return LOCALES.find((locale) => {
+    const savedAlt =
+      entry.alts.find((record) => record.locale === locale)?.alt ?? ''
+    const { text } = drafts.read({ mediaId: entry.mediaId, locale, savedAlt })
+    return text.length > maxAltLength
+  })
+}
+
+function AltNotice({
+  entry,
+  overLimit,
+}: {
+  entry: MediaEntry
+  overLimit: Locale | undefined
+}) {
+  if (overLimit !== undefined) {
+    return (
+      <CmsNotice
+        tone="err"
+        isTopAligned
+        lead={COPY.tooLongLead(CMS_PUBLISHING_MESSAGES.localeNames[overLimit])}
+      >
+        {COPY.tooLongBody}
+      </CmsNotice>
+    )
+  }
+  return (
+    entry.missingAltLocales.length > 0 && (
+      <CmsNotice tone="err" isTopAligned lead={COPY.missingLead}>
+        {entry.missingAltLocales.includes('it')
+          ? COPY.missingItalian
+          : COPY.missingOthers}
+      </CmsNotice>
+    )
+  )
+}
+
 /** The four alts, Italian's assistant under it and the others' on demand. */
 export function AltFields({
   entry,
@@ -73,13 +117,10 @@ export function AltFields({
   const others = LOCALES.filter((locale) => locale !== 'it')
   return (
     <>
-      {entry.missingAltLocales.length > 0 && (
-        <CmsNotice tone="err" isTopAligned lead={COPY.missingLead}>
-          {entry.missingAltLocales.includes('it')
-            ? COPY.missingItalian
-            : COPY.missingOthers}
-        </CmsNotice>
-      )}
+      <AltNotice
+        entry={entry}
+        overLimit={findOverLimitLocale({ entry, drafts, maxAltLength })}
+      />
       <Text type="supporting" size="xsm" color="secondary">
         {COPY.guidance}
       </Text>
