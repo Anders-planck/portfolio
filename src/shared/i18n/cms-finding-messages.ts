@@ -80,3 +80,10 @@ export const CMS_FINDING_MESSAGES = {
     'L’indirizzo nuovo viene a sua volta reindirizzato: scrivi la pagina di arrivo.',
   'redirect-limit': 'Ci sono troppi reindirizzamenti: togline qualcuno.',
 }
+
+/** The findings worded to have their place after them, as sentences alone. */
+export const CMS_FINDING_LINES: Readonly<Record<string, string>> = {
+  'note-title': 'Manca il titolo.',
+  'project-title': 'Manca il titolo.',
+  'profile-text': 'Manca il testo.',
+}

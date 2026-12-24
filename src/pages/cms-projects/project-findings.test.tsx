@@ -22,3 +22,38 @@ test('a project with nothing to fix says so', async () => {
 
   expect(await screen.findByText('Nessun problema')).toBeDefined()
 })
+
+test('each finding says what is wrong, then its language by name', async () => {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(projectFindingsQueryOptions('nuovo').queryKey, [
+    {
+      rule: 'translation-coverage',
+      severity: 'warn',
+      collection: 'project',
+      key: 'nuovo',
+      locale: 'de',
+      field: 'title',
+      message: '',
+    },
+    {
+      rule: 'project-title',
+      severity: 'block',
+      collection: 'project',
+      key: 'nuovo',
+      locale: 'it',
+      field: 'title',
+      message: '',
+    },
+  ])
+  renderAtPath(
+    <ProjectFindings projectKey="nuovo" />,
+    '/cms/progetti',
+    queryClient,
+  )
+
+  expect(await screen.findByText('Manca la traduzione.')).toBeDefined()
+  expect(screen.getByText('tedesco')).toBeDefined()
+  // A sentence of its own, ended as the others.
+  expect(screen.getByText('Manca il titolo.')).toBeDefined()
+  expect(screen.getByText('italiano')).toBeDefined()
+})

@@ -121,20 +121,15 @@ const ROWS = PROJECTS.map(
 /** The two panels whose boards have a finding, by row. */
 const FINDINGS: Record<
   number,
-  { key: string; severity: string; locale: string; board: string }
+  { key: string; rule: string; severity: string; locale: string }
 > = {
   2: {
     key: 'mtls',
+    rule: 'translation-coverage',
     severity: 'warn',
     locale: 'de',
-    board: 'Un avviso: manca il tedesco',
   },
-  9: {
-    key: 'nuovo',
-    severity: 'block',
-    locale: 'it',
-    board: 'Manca il titolo: non si può pubblicare',
-  },
+  9: { key: 'nuovo', rule: 'project-title', severity: 'block', locale: 'it' },
 }
 
 const PROJECTS_DATA = {
@@ -146,11 +141,11 @@ const PROJECTS_DATA = {
   'overview:getMenuCounts': { projectCount: 10, noteCount: 5, pendingCount: 4 },
   'projects:listProjects': ROWS,
   'content:getDraftFindings': (args: { key: string }) =>
-    Object.values(FINDINGS).flatMap(({ key, severity, locale }) =>
+    Object.values(FINDINGS).flatMap(({ key, rule, severity, locale }) =>
       key === args.key
         ? [
             {
-              rule: 'translation-coverage',
+              rule,
               severity,
               collection: 'project',
               key,
@@ -161,7 +156,7 @@ const PROJECTS_DATA = {
     ),
 }
 
-/** The row's warning count, and the finding as the checks word it. */
+/** The row's warning count, and the year a slab says. */
 async function writeProgetti(mockup: Page, state: number) {
   await writeBoardTexts(mockup, [
     // The untitled draft is new, so the publish carries it too.
@@ -171,18 +166,6 @@ async function writeProgetti(mockup: Page, state: number) {
       'Open source · 1 avviso · 2.415 download/anno',
     ],
   ])
-  // Every project can ask to be deleted, a live one is told why it cannot be:
-  // the boards draw «Elimina» on the draft alone, in this place.
-  await mockup.evaluate(() => {
-    for (const editor of document.querySelectorAll('.dr .df > a.btn')) {
-      if (!editor.previousElementSibling) {
-        editor.insertAdjacentHTML(
-          'beforebegin',
-          '<button class="btn">Elimina</button>',
-        )
-      }
-    }
-  })
   // A slab says the year the project started, as the public page's does: the
   // board's SDK one (2025–2026) says when it ended.
   if (state === 1) {
@@ -195,21 +178,6 @@ async function writeProgetti(mockup: Page, state: number) {
       }
       year.textContent = '2025'
     })
-  }
-  // The findings as the checks word them: the rule, and its language.
-  const finding = FINDINGS[state]
-  if (finding !== undefined) {
-    await mockup.evaluate(
-      ({ board, locale }) => {
-        const row = [...document.querySelectorAll('.dr .row span')].find(
-          (span) => span.textContent === board,
-        )
-        if (row) {
-          row.innerHTML = `<b style="font-weight:600;display:block">Manca la traduzione.</b><span class="k">${locale}</span>`
-        }
-      },
-      { board: finding.board, locale: finding.locale.toUpperCase() },
-    )
   }
 }
 
@@ -271,11 +239,6 @@ for (const { board, states } of SCREENS) {
       const prepare = async (mockup: Page) => {
         await relayoutSelects(mockup)
         await writeProgetti(mockup, state)
-        // The phone board veils its confirmation twice (sheet and dialog);
-        // the screen keeps the one veil of the shared parts.
-        await mockup.addStyleTag({
-          content: '.sheet:has(> .dlg) { background: none }',
-        })
       }
       const height = await toBoardWindow(ownerPage, {
         browser,
@@ -304,7 +267,7 @@ for (const { board, states } of SCREENS) {
   }
 }
 
-test('the longest state overflows its column and stops short of the chevron', async ({
+test('the longest state fits its column, short of the chevron', async ({
   ownerPage,
 }) => {
   await openState(ownerPage, 'Progetti', -1)

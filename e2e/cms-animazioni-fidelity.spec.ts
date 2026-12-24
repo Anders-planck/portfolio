@@ -21,9 +21,7 @@ import {
   stubSiteBoard,
   toSliderMasks,
   toSliderShare,
-  writeRowMarkFont,
   writeSliderShares,
-  writeTouchFields,
 } from './sito-boards'
 import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
@@ -48,17 +46,6 @@ const PANEL_SHARES = {
   ],
   Accessibilità: [],
 }
-
-/**
- * Our sheet's body scrolls by the 12px its 44px fields add; the board's sheet
- * grows instead. Chromium then paints our drawings in a scrolled layer, and
- * the 92px circle's edge antialiases apart: the board's body scrolls too.
- */
-const PHONE_CAPPED_SHEET_CSS = `
-  aside.dr { height: calc(100vh - 56px) !important }
-  aside.dr .db { min-height: 0; overflow: auto }
-  aside.dr .db > * { flex-shrink: 0 }
-  aside.dr .df { position: static }`
 
 /**
  * The one slider allowed 1px between the paints, by its place among the frame's:
@@ -91,36 +78,12 @@ async function openBoard(page: Page, board: string) {
   await openForBoard(page, board, '/cms/animazioni')
   await expect(page.getByText('Salvato · 14:32')).toBeVisible()
   await expect(page.getByText('4 modifiche in bozza.')).toBeVisible()
-  // The easing curve has no row on the boards; the screen keeps showing it.
-  await page.addStyleTag({
-    content: `ul[aria-label="Durate con questo tempo"] li:last-child { display: none }
-      ul[aria-label="Durate con questo tempo"] li:nth-last-child(2) { border-bottom-width: 0 !important }`,
-  })
 }
 
 async function openRow(page: Page, name: string) {
   await page.getByRole('button', { name: new RegExp(`^.?${name}`) }).click()
   // The boards draw no row under the pointer.
   await page.mouse.move(0, 0)
-}
-
-/** The board only draws the cursor: the words under it say what it is. */
-function writeCursorHint(mockup: Page) {
-  return mockup.evaluate(() => {
-    for (const drawing of document.querySelectorAll<HTMLElement>(
-      '.db > div[style*="height:170px"]',
-    )) {
-      const line = document.createElement('span')
-      line.textContent = 'Punto di 6px + anello che lo insegue'
-      line.style.cssText =
-        'display:block;font-size:12px;color:#474747;line-height:16.8px'
-      const group = document.createElement('div')
-      group.style.cssText = 'display:flex;flex-direction:column;gap:6px'
-      drawing.replaceWith(group)
-      drawing.style.flexShrink = '0'
-      group.append(drawing, line)
-    }
-  })
 }
 
 for (const [board, label, state, row] of [
@@ -153,17 +116,8 @@ for (const [board, label, state, row] of [
     let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
 
     const prepare = async (mockup: Page) => {
-      await writeRowMarkFont(mockup)
-      await writeCursorHint(mockup)
       await writeBarWidths(mockup)
       await writeSliderShares(mockup, shares, ranges)
-      if (isSheet) {
-        await mockup.addStyleTag({ content: PHONE_CAPPED_SHEET_CSS })
-      }
-      // Phone fields are 44px to the touch here (the theme's rule), 40 drawn.
-      if (isSheet) {
-        await writeTouchFields(mockup)
-      }
       drawn = await readDrawnSliders(mockup, ranges)
     }
     const masks = toSliderMasks(live.boxes)

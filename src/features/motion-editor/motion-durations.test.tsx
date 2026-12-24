@@ -23,3 +23,14 @@ test('the durations follow the tempo', () => {
 
   expect(screen.getByText('263 ms')).toBeDefined()
 })
+
+test('the curve sits in the figures’ place, across the bar and the figure', () => {
+  render(<MotionDurations motion={MOTION} />)
+
+  const curve = screen.getByText(/^cubic-bezier\(/)
+  const token = screen.getByText('--ease-entrance / --ease-move')
+  // Its own cell right beside the token's, with no bar between them, not a
+  // third line under the token.
+  expect(curve.previousElementSibling?.contains(token)).toBe(true)
+  expect(curve.nextElementSibling).toBeNull()
+})

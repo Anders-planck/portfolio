@@ -158,37 +158,6 @@ const PROFILE_DATA = {
   },
 }
 
-/** The publish checks, which the screen keeps and the board leaves out. */
-const addChecksRow = (mockup: Page) =>
-  mockup.evaluate(() => {
-    const percorso = document.querySelectorAll('main .stack').item(1)
-    // The board's own icons: the check of "Salvato" and a row's chevron.
-    const check = String(document.querySelector('main .sub svg')?.outerHTML)
-      // At the size a row's mark has.
-      .replace('width="15" height="15"', 'width="18" height="18"')
-    const row = percorso.querySelector('.row')
-    const style = String(row?.getAttribute('style'))
-    const end = String(percorso.querySelector('.row .hide')?.outerHTML)
-    percorso.insertAdjacentHTML(
-      'afterend',
-      `<div class="list"><button class="row" style="${style}"><span class="th" style="background:none;border-color:transparent">${check}</span><span class="t c"><b>Controlli</b><small>Nessun avviso, nessun blocco</small></span><span></span>${end}</button></div>`,
-    )
-  })
-
-/** What an empty index name stands for: the screen keeps saying it. */
-const addIndexHints = (mockup: Page) =>
-  mockup.evaluate(() => {
-    document.querySelectorAll('.dr .g2 > .f').forEach((field) => {
-      field.insertAdjacentHTML('beforeend', '<small>Vuoto: l’occhiello</small>')
-    })
-  })
-
-/**
- * On a touch screen the theme draws a field at `--size-element-md` (44px); the
- * phone boards draw it at 40. Nothing else moves.
- */
-const TOUCH_FIELDS_CSS = '.dr input.in, .dr select.in { min-height: 44px }'
-
 /**
  * The screen's own words where the board has others: the limits come from the
  * server, the note's count is the note's, and a label already in use stays.
@@ -224,21 +193,11 @@ const toStepTexts = (state: number): [string, string][] =>
     : []
 
 const writeProfilo = (state: number) => async (mockup: Page) => {
-  await addChecksRow(mockup)
   // The board holds every panel; only the open one is in the page.
   await writeBoardTexts(mockup, [
     ...toStepTexts(state),
     ...(PANEL_TEXTS[state] ?? []),
   ])
-  if (state === 7) {
-    await addIndexHints(mockup)
-  }
-  if (state === 5) {
-    // One link has nowhere to move: its arrows are off.
-    await mockup.addStyleTag({
-      content: '.dr [aria-label^="Sposta"] { opacity: .5 }',
-    })
-  }
 }
 
 async function openProfilo(
@@ -293,9 +252,6 @@ for (const { board, panels } of SCREENS) {
       const prepare = async (mockup: Page) => {
         await relayoutSelects(mockup)
         await writeProfilo(state)(mockup)
-        if (board.startsWith('T')) {
-          await mockup.addStyleTag({ content: TOUCH_FIELDS_CSS })
-        }
       }
       const height = await toBoardWindow(ownerPage, {
         browser,
@@ -368,11 +324,6 @@ for (const { board, step, state } of REMOVALS) {
       prepare: async (mockup) => {
         await relayoutSelects(mockup)
         await writeProfilo(state)(mockup)
-        // The phone board veils its confirmation twice (sheet and dialog);
-        // the screen keeps the one veil of the shared parts.
-        await mockup.addStyleTag({
-          content: '.sheet:has(> .dlg) { background: none }',
-        })
       },
     })
   })

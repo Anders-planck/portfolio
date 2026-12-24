@@ -13,8 +13,9 @@ const DOT_VARIANTS = {
 export type CmsTone = keyof typeof DOT_VARIANTS
 
 /**
- * How a state takes its room: on one line, or wrapping with the dot on its
- * first line, sitting on its line as words do, under the line before.
+ * How a state takes its room: on one line; wrapping with the dot on its
+ * first line, sitting on its line as words do, under the line before; or on
+ * one line in a column too narrow, the dot giving way to the words.
  */
 const LAYOUTS = {
   line: { align: 'center', row: 'gap-1.75 whitespace-nowrap', dot: '' },
@@ -22,6 +23,12 @@ const LAYOUTS = {
     align: 'start',
     row: 'inline-flex gap-1.75',
     dot: 'mt-1.25 shrink-0',
+  },
+  // The theme's dot never shrinks: here it must, so it wins over it.
+  squeeze: {
+    align: 'center',
+    row: 'min-w-0 gap-1.75 whitespace-nowrap',
+    dot: 'shrink!',
   },
 } as const
 

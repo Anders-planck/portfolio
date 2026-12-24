@@ -6,14 +6,24 @@ import type { ReactNode } from 'react'
 import { api } from '../../../convex/_generated/api'
 import { toFindingText } from '../../entities/release/to-finding-text'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
+import { CMS_FINDING_LINES } from '../../shared/i18n/cms-finding-messages'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 
 const CHECKS_COPY = CMS_MESSAGES.checks
+
+/**
+ * The rule's words as a sentence of their own: a title's are worded to have
+ * their place after them, here on the line below.
+ */
+function toFindingLine(rule: string) {
+  return CMS_FINDING_LINES[rule] ?? toFindingText(rule)
+}
 
 export function projectFindingsQueryOptions(key: string) {
   return convexQueryOptions(api.content.getDraftFindings, {
@@ -82,14 +92,14 @@ export function ProjectFindings({ projectKey }: { projectKey: string }) {
             lead={<CmsToneIcon tone={finding.severity} />}
           >
             <Text type="body" weight="semibold">
-              {toFindingText(finding.rule)}
+              {toFindingLine(finding.rule)}
             </Text>
             {/* The language sits on a body line, as on the board. */}
             <Text type="body" display="block">
               <Text type="supporting" size="xsm" color="secondary">
                 {finding.locale === null
                   ? CHECKS_COPY.sharedField
-                  : CMS_MESSAGES.locale.names[finding.locale]}
+                  : CMS_PUBLISHING_MESSAGES.localeNames[finding.locale]}
               </Text>
             </Text>
           </FindingRow>

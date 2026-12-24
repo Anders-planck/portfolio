@@ -16,8 +16,8 @@ import { toRowChecks, toRowProof, toRowTitle } from './project-row-facts'
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
 /**
- * On the desktop a fixed column: a longer state overflows it, as on the board,
- * where «Mai pubblicato» is long enough to squeeze its dot away.
+ * On the desktop a fixed column, the board's 96px: «Mai pubblicato», the
+ * longest state, fits it with its dot squeezed.
  */
 function RowState({ row, isPhone }: { row: ProjectRow; isPhone: boolean }) {
   const status = toRowStatus(row)
@@ -30,16 +30,10 @@ function RowState({ row, isPhone }: { row: ProjectRow; isPhone: boolean }) {
     )
   }
   return (
-    <HStack className="w-23 shrink-0">
+    <HStack className="w-24 shrink-0">
       {status.label === LIST_COPY.statuses.draft ? (
-        <Text
-          type="body"
-          size="sm"
-          weight="medium"
-          className="pl-1.75 whitespace-nowrap"
-        >
-          {status.label}
-        </Text>
+        // On one line: the dot gives way to the words, as on the board.
+        <CmsStatus {...status} layout="squeeze" />
       ) : (
         <HStack className="[&_*]:whitespace-normal">
           <CmsStatus {...status} />

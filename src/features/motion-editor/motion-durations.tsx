@@ -30,7 +30,7 @@ export function MotionDurations({ motion }: { motion: MotionFields }) {
         >
           <Grid
             align="center"
-            className="gap-3.5 w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]"
+            className="gap-3.5 w-full grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_--spacing(15)]"
           >
             <VStack>
               <Text weight="semibold">{use}</Text>
@@ -43,14 +43,13 @@ export function MotionDurations({ motion }: { motion: MotionFields }) {
               >
                 {token}
               </Text>
-              {/* A curve is too long for the figures' column on a phone. */}
-              {ms === undefined && (
-                <Text type="code" size="xsm">
-                  {value}
-                </Text>
-              )}
             </VStack>
-            {ms !== undefined && (
+            {/* A curve has no bar: its value takes the bar's place too. */}
+            {ms === undefined ? (
+              <Text type="code" className="col-span-2 text-right">
+                {value}
+              </Text>
+            ) : (
               <>
                 {/* The boards' bar; the figure beside it says the value. */}
                 <VStack
@@ -62,7 +61,7 @@ export function MotionDurations({ motion }: { motion: MotionFields }) {
                     style={{ width: `${String((ms / longest) * 100)}%` }}
                   />
                 </VStack>
-                <Text type="code" className="min-w-15 text-right">
+                <Text type="code" className="text-right">
                   {COPY.msValue(ms)}
                 </Text>
               </>

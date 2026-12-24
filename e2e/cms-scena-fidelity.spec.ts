@@ -20,9 +20,7 @@ import {
   stubSiteBoard,
   toSliderMasks,
   toSliderShare,
-  writeRowMarkFont,
   writeSliderShares,
-  writeTouchFields,
 } from './sito-boards'
 import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
@@ -39,31 +37,6 @@ const SITE_DRAWING = {
   heightPx: '266.667px',
   capTopPx: '53.333px',
   capLiftPx: '133.333px',
-}
-
-/** Each project's colour by name, and why it is not chosen here. */
-function writeColorWords(mockup: Page) {
-  return mockup.evaluate(
-    (names) => {
-      for (const title of document.querySelectorAll('.list .t > b')) {
-        const project = title.nextElementSibling?.textContent ?? ''
-        const name = names[project]
-        if (title.textContent === 'Dal progetto' && name !== undefined) {
-          title.textContent = `Dal progetto · ${name}`
-          const note = document.createElement('span')
-          note.textContent =
-            'I colori sono del progetto e del tema: se cambi tema, il blocco lo segue.'
-          note.style.cssText =
-            'display:block;font-weight:400;font-size:12px;color:#474747;line-height:16.8px'
-          title.closest('.list')?.after(note)
-        }
-      }
-    },
-    {
-      Madisoft: 'neutro',
-      'SDK e-receipts': 'blu',
-    } as Record<string, string>,
-  )
 }
 
 function writeSiteDrawing(mockup: Page) {
@@ -89,9 +62,7 @@ function writeSiteDrawing(mockup: Page) {
  * "Discipline" there, and only there, to fit six across.
  */
 async function writeChapterName(mockup: Page) {
-  await writeRowMarkFont(mockup)
   await writeSiteDrawing(mockup)
-  await writeColorWords(mockup)
   await mockup
     .getByRole('button', { name: 'Discipl.', exact: true })
     .evaluateAll((buttons) => {
@@ -212,7 +183,6 @@ for (const [board, row] of [
       async (mockup) => {
         await writeChapterName(mockup)
         await relayoutSelects(mockup)
-        await writeTouchFields(mockup)
         if (live !== undefined) {
           await writeSliderShares(mockup, toDisciplineShares())
           drawn = await readDrawnSliders(mockup)

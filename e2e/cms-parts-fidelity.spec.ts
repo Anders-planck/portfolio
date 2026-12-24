@@ -265,7 +265,9 @@ for (const board of ['ProgettiElimina', 'TProgettiElimina']) {
       live: dialog,
       isPinned: false,
       drawn: (mockup) => mockup.locator('.dlg > div'),
-      // Only the dialog is compared: what its corners show is blanked.
+      // Only the dialog is compared: what its corners show is blanked. The
+      // page behind it is compared whole in cms-projects-fidelity, «Progetti
+      // matches ProgettiElimina / TProgettiElimina, state 10».
       style: {
         live: `${blank('body *', 'dialog[open]')} body, dialog::backdrop { background: #fff }`,
         drawn: `${blank('body *', '.dlg')} body, .dlg { background: #fff }`,

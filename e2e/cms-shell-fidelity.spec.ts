@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
-import { CMS_PUBLISHING_MESSAGES } from '../src/shared/i18n/cms-publishing-messages'
 import { test } from './cms-test'
 import {
   expectToOverlayCmsBoard,
@@ -93,20 +92,7 @@ const BOARD_DATA = {
   },
 }
 
-/** What the boards leave out and the screen keeps: what a live problem means. */
-const addLiveExplanation = (mockup: Page) =>
-  mockup
-    .getByRole('heading', { name: 'Online, ma non rispetta più le regole' })
-    .evaluate((heading, text) => {
-      const note = document.createElement('p')
-      note.className = 'sub'
-      note.style.margin = '0'
-      note.textContent = text
-      heading.after(note)
-    }, CMS_PUBLISHING_MESSAGES.publish.liveViolations.description)
-
 const writePanoramica = async (mockup: Page) => {
-  await addLiveExplanation(mockup)
   await writeBoardTexts(mockup, [
     ['Progetto · sottotitolo', 'Progetto'],
     ['Nota · inglese', 'Nota'],

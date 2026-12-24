@@ -266,67 +266,18 @@ async function openEditor(page: Page, board: string, state: number) {
   })
 }
 
-// On a touch screen the theme draws a field at `--size-element-md` (44px).
-const TOUCH_FIELDS_CSS = 'input.in,select.in{min-height:44px}'
-
-/** Help the editor gives under a field, which the boards leave out. */
-const HELP = {
-  Sintesi: CMS_MESSAGES.notes.editor.fields.summaryHelp,
-  'Testo in Markdown': CMS_MESSAGES.notes.editor.fields.bodyHelp,
-  'Indirizzo in questa lingua': CMS_MESSAGES.notes.editor.fields.seoSlugHelp,
-}
-
-/**
- * The assistant as it is: the field it works on, every request of that field
- * (the board draws one) and the line about what the model is sent.
- */
-async function writeAssistant(mockup: Page) {
-  await writeBoardTexts(mockup, [
+/** The assistant's words, which the boards still say of a selection. */
+const writeAssistant = (mockup: Page) =>
+  writeBoardTexts(mockup, [
     [
       'Riscrive, chiarisce, trova ripetizioni o verifica il testo selezionato.',
       CMS_NOTE_MESSAGES.editor.assistant.hint,
     ],
   ])
-  await mockup.evaluate(
-    ({ field, modes, footnote }) => {
-      const button = document.querySelector('.dr section.grey > button')
-      const section = button?.parentElement
-      const hint = section?.querySelector('p')
-      if (!button || !section || !hint) {
-        throw new Error('the board has no assistant box')
-      }
-      const line = hint.cloneNode() as HTMLElement
-      line.textContent = field
-      line.style.fontWeight = '600'
-      hint.before(line)
-      const row = document.createElement('div')
-      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'
-      button.before(row)
-      for (const mode of modes) {
-        const copy = button.cloneNode(true) as HTMLElement
-        copy.lastChild?.remove()
-        copy.append(mode)
-        row.append(copy)
-      }
-      row.append(button)
-      const note = hint.cloneNode() as HTMLElement
-      note.textContent = footnote
-      section.append(note)
-    },
-    {
-      field: CMS_NOTE_MESSAGES.editor.assistant.field(
-        CMS_MESSAGES.notes.editor.fields.body,
-      ),
-      modes: ['Riscrivi', 'Rendi più chiaro', 'Trova le ripetizioni'],
-      footnote:
-        'Non aggiunge numeri: se servono, li prende dalle Fonti. Ogni modifica resta in bozza finché non pubblichi.',
-    },
-  )
-}
 
 /**
- * The title and the warning count the board's sample header leaves out, the
- * help under the fields, and the finding as the rules word it.
+ * The title and the warning count the board's sample header leaves out, and
+ * the finding as the rules word it.
  */
 async function writeNota(mockup: Page, state: number) {
   await writeBoardTexts(mockup, [
@@ -338,27 +289,6 @@ async function writeNota(mockup: Page, state: number) {
       ['Traduzione da rivedere', 'Manca la traduzione.'],
       ['Avviso · testo · inglese', 'Avviso · Testo · inglese'],
     ])
-  }
-  await mockup.evaluate((help) => {
-    const addAfter = (element: Element | null | undefined, text: string) => {
-      const small = document.createElement('small')
-      small.textContent = text
-      element?.append(small)
-    }
-    for (const field of document.querySelectorAll('label.f')) {
-      const name = field.querySelector('span')?.textContent ?? ''
-      const text = (help as Record<string, string | undefined>)[name]
-      if (text !== undefined) {
-        addAfter(field, text)
-      }
-    }
-    addAfter(
-      document.querySelector('.dr .f .list')?.parentElement,
-      'Mostrata anche nelle pagine di questi progetti.',
-    )
-  }, HELP)
-  if ((mockup.viewportSize()?.width ?? 0) < 768) {
-    await mockup.addStyleTag({ content: TOUCH_FIELDS_CSS })
   }
   if (state === 0) {
     await writeAssistant(mockup)
@@ -432,13 +362,6 @@ for (const { board, note } of REMOVE_SCREENS) {
           ['i', state],
           ['j', note],
         ]),
-        // The phone board veils its confirmation twice (sheet and dialog);
-        // the screen keeps the one veil of the shared parts.
-        prepare: async (mockup) => {
-          await mockup.addStyleTag({
-            content: '.sheet:has(> .dlg) { background: none }',
-          })
-        },
       })
     })
   }
