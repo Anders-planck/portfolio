@@ -35,16 +35,18 @@ async function openImageWeightSwitch(page: Page) {
   return imageWeight
 }
 
-/** Clicks the switch, then reloads until the backend has the new state. */
+/** Clicks the switch, waits for the save, then reloads. */
 async function switchImageWeight(page: Page, isEnabled: boolean) {
   const imageWeight = page.getByRole('switch', { name: IMAGE_WEIGHT_SWITCH })
   await imageWeight.click()
-  await expect(imageWeight).toBeChecked({ checked: isEnabled })
-  await expect(async () => {
-    await expect(await openImageWeightSwitch(page)).toBeChecked({
-      checked: isEnabled,
-    })
-  }).toPass()
+  // The switch turns at once (optimistic), before the mutation is sent: a
+  // reload then would drop it. «Salvato» says the backend has it.
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Salvato ·' }),
+  ).toBeVisible()
+  await expect(await openImageWeightSwitch(page)).toBeChecked({
+    checked: isEnabled,
+  })
 }
 
 test('a check switched in Regole stays switched after a reload', async ({
