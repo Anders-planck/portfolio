@@ -2,6 +2,7 @@ import { type Infer, v } from 'convex/values'
 
 import type { Doc } from '../../_generated/dataModel'
 import type { QueryCtx } from '../../_generated/server'
+import type { ReleaseFailure } from '../content/releases'
 import { collectionValidator } from '../content/snapshot'
 import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { readVersions } from '../content/versions'
@@ -28,7 +29,13 @@ export const releaseEntryValidator = v.object({
   note: v.string(),
   /** When it went live, is due, or failed. */
   at: v.number(),
-  failure: v.union(v.literal('rules'), v.literal('conflict'), v.null()),
+  /** «file»: a file it swaps was swapped or deleted since, newer content too. */
+  failure: v.union(
+    v.literal('rules'),
+    v.literal('conflict'),
+    v.literal('file'),
+    v.null(),
+  ),
   /** The release a rollback restored. */
   restoredReleaseId: v.union(v.id('releases'), v.null()),
   /** The documents a publish carried (empty for a rollback: the whole site). */
@@ -80,7 +87,8 @@ async function toReleaseEntry(
     status: release.status,
     note: release.note,
     at: toReleaseTime(release),
-    failure: release.status === 'failed' ? release.failure.kind : null,
+    failure:
+      release.status === 'failed' ? toFailureCause(release.failure) : null,
     restoredReleaseId,
     documents,
     warningCount: release.findings.filter(
@@ -88,6 +96,12 @@ async function toReleaseEntry(
     ).length,
     isCurrent,
   }
+}
+
+function toFailureCause(failure: ReleaseFailure) {
+  return failure.kind === 'conflict' && failure.mediaIds !== undefined
+    ? 'file'
+    : failure.kind
 }
 
 function toReleaseTime(release: Doc<'releases'>) {

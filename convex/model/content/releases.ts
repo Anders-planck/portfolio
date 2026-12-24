@@ -7,6 +7,7 @@ import { recordActivity } from '../activity/log'
 import {
   applyMediaChanges,
   dropStoredFiles,
+  findStaleMedia,
   forgetReleaseFiles,
   mediaFileChangeValidator,
   readMediaChanges,
@@ -64,10 +65,11 @@ const RELEASE_BASE_FIELDS = {
 /** Why a scheduled release did not go live when it came due. */
 export const releaseFailureValidator = v.union(
   v.object({ kind: v.literal('rules') }),
-  /** These documents were published or rolled back after it was scheduled. */
+  /** These documents, or these media's files, changed after it was scheduled. */
   v.object({
     kind: v.literal('conflict'),
     documents: v.array(documentRefValidator),
+    mediaIds: v.optional(v.array(v.id('media'))),
   }),
 )
 
@@ -123,7 +125,7 @@ export const publishOutcomeValidator = v.union(
   }),
 )
 type PublishOutcome = Infer<typeof publishOutcomeValidator>
-type ReleaseFailure = Infer<typeof releaseFailureValidator>
+export type ReleaseFailure = Infer<typeof releaseFailureValidator>
 
 interface PublishRequest {
   selection: ReviewedDraft[]
@@ -228,8 +230,9 @@ export async function publishSelection(
 
 /**
  * Makes a due scheduled release live, unless a document was published or
- * rolled back since it was scheduled (newer content wins) or a rule now
- * blocks it. Either way it applies all of its documents or none.
+ * rolled back since it was scheduled, or a file it swaps was swapped or
+ * deleted since (newer content wins), or a rule now blocks it. Either way it
+ * applies all of its documents or none.
  */
 export async function publishScheduledRelease(
   ctx: MutationCtx,
@@ -259,8 +262,12 @@ export async function publishScheduledRelease(
     requestKind,
     findings,
   }
-  const conflicts = await findMovedPointers(ctx, release.expectedPointers)
-  const failure = toReleaseFailure({ conflicts, findings })
+  const mediaFiles = release.mediaFiles ?? []
+  const failure = toReleaseFailure({
+    conflicts: await findMovedPointers(ctx, release.expectedPointers),
+    staleMedia: await findStaleMedia(ctx, mediaFiles),
+    findings,
+  })
   if (failure !== null) {
     await ctx.db.replace(releaseId, {
       ...releaseFields,
@@ -278,11 +285,8 @@ export async function publishScheduledRelease(
     )
     return
   }
-  // A failed release swapped no file: only a published one records them.
-  const mediaFiles = await applyMediaChanges(ctx, release.mediaFiles ?? [])
-  const scheduledFiles = await forgetReleaseFiles(ctx, releaseId)
-  await recordReleaseFiles(ctx, releaseId, mediaFiles)
-  await dropStoredFiles(ctx, scheduledFiles)
+  // It swaps every file it named when scheduled: its `releaseFiles` stay.
+  await applyMediaChanges(ctx, mediaFiles)
   await ctx.db.replace(releaseId, {
     ...releaseFields,
     ...(mediaFiles.length === 0 ? {} : { mediaFiles }),
@@ -305,16 +309,22 @@ function toPublishOutcomeFromRelease(release: Doc<'releases'>): PublishOutcome {
   return { status: release.status, releaseId, findings }
 }
 
-/** Newer content wins over rules: a conflict is reported first. */
+/**
+ * Newer content wins over rules: a conflict is reported first. A file
+ * swapped or deleted since is newer content too.
+ */
 function toReleaseFailure({
   conflicts,
+  staleMedia,
   findings,
 }: {
   conflicts: DocumentRef[]
+  staleMedia: Id<'media'>[]
   findings: DocumentFinding[]
 }): ReleaseFailure | null {
-  if (conflicts.length > 0) {
-    return { kind: 'conflict', documents: conflicts }
+  if (conflicts.length > 0 || staleMedia.length > 0) {
+    const files = staleMedia.length === 0 ? {} : { mediaIds: staleMedia }
+    return { kind: 'conflict', documents: conflicts, ...files }
   }
   return hasBlockingFinding(findings) ? { kind: 'rules' } : null
 }

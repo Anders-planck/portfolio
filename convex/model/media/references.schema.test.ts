@@ -19,6 +19,8 @@ const MEDIA_FIELDS: Readonly<Record<string, string>> = {
   'aiSuggestions.target.mediaId': 'not a place: an alt the assistant drafts',
   'releases.mediaFiles[].mediaId':
     'read by rollback; «Elimina per sempre» counts it through releaseFiles',
+  'releases.failure.mediaIds[]':
+    'not a place: the files that failed a scheduled release, once due',
   'releaseFiles.mediaId':
     'counted by «Elimina per sempre»: a release in Cronologia swapped its file',
 }

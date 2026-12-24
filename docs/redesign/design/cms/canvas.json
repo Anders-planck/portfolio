@@ -1224,9 +1224,9 @@
     },
     "PubblicaFallita.dc.html": {
       "x": 18240,
-      "y": 4590,
+      "y": 4710,
       "w": 1440,
-      "h": 975,
+      "h": 1033,
       "title": "Pubblica · programmata non riuscita",
       "page": "computer",
       "expand": "fill",
@@ -1236,7 +1236,7 @@
       "x": 6580,
       "y": 6024,
       "w": 390,
-      "h": 1185,
+      "h": 1283,
       "title": "Pubblica · programmata non riuscita",
       "page": "telefono",
       "is_interactive": true

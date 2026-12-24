@@ -1,16 +1,19 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { toKindAndTitle } from '../../entities/release/to-document-label'
+import { toEditorPath } from '../../entities/release/to-editor-path'
 import { WholeText } from '../../entities/release/whole-text'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
 import { CmsStatus } from '../../shared/ui/cms/cms-status'
+import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 
 export type ReleaseEntry = FunctionReturnType<
   typeof api.publishing.listReleases
@@ -51,9 +54,9 @@ function toStatus(release: ReleaseEntry) {
     return {
       tone: 'err',
       label:
-        release.failure === 'conflict'
-          ? COPY.statuses.failedConflict
-          : COPY.statuses.failedRules,
+        release.failure === 'rules'
+          ? COPY.statuses.failedRules
+          : COPY.statuses.failedConflict,
     } as const
   }
   if (release.status === 'scheduled') {
@@ -67,19 +70,103 @@ function toStatus(release: ReleaseEntry) {
 /** The note names the release; what it carried and its warnings follow. */
 function toLines(release: ReleaseEntry, releases: readonly ReleaseEntry[]) {
   const summary = toReleaseSummary(release, releases)
+  const when = formatCmsDateTime(release.at)
   const details = [
-    formatCmsDateTime(release.at),
+    release.status === 'failed' ? COPY.scheduledFor(when) : when,
     ...(release.note === '' ? [] : [summary]),
     ...(release.warningCount === 0
       ? []
       : [COPY.warnings(String(release.warningCount))]),
   ].join(' · ')
   return {
-    title: (
-      <WholeText>{release.note === '' ? summary : release.note}</WholeText>
-    ),
-    description: <WholeText>{details}</WholeText>,
+    title: release.note === '' ? summary : release.note,
+    details,
   }
+}
+
+/** A failed release opens what failed it: a stale file waits in Media. */
+function toFailedPath({ documents, failure }: ReleaseEntry) {
+  const [first] = documents
+  return failure === 'file' || first === undefined
+    ? '/cms/media'
+    : toEditorPath(first)
+}
+
+/** A failed release opens what failed it; an older published one goes back. */
+function toAction(
+  release: ReleaseEntry,
+  title: string,
+  onRollback: (release: ReleaseEntry) => void,
+) {
+  if (release.status === 'failed') {
+    return (
+      <Button
+        size="sm"
+        label={COPY.openFor(title)}
+        href={toFailedPath(release)}
+      >
+        {COPY.open}
+      </Button>
+    )
+  }
+  if (release.status === 'published' && !release.isCurrent) {
+    return (
+      <Button
+        size="sm"
+        label={ROLLBACK_COPY.actionFor(formatCmsDateTime(release.at))}
+        clickAction={() => {
+          onRollback(release)
+          return Promise.resolve()
+        }}
+      >
+        {ROLLBACK_COPY.action}
+      </Button>
+    )
+  }
+  // The boards keep the button's column, empty.
+  return <HStack />
+}
+
+function ReleaseRow({
+  release,
+  releases,
+  onRollback,
+}: {
+  release: ReleaseEntry
+  releases: readonly ReleaseEntry[]
+  onRollback: (release: ReleaseEntry) => void
+}) {
+  const { title, details } = toLines(release, releases)
+  // On a phone a failed release's long status goes under its line.
+  const isStatusBelow = useIsPhoneCms() && release.status === 'failed'
+  const status = (
+    <CmsStatus
+      {...toStatus(release)}
+      layout={isStatusBelow ? 'wrap' : 'line'}
+    />
+  )
+  return (
+    <CmsRow
+      title={<WholeText>{title}</WholeText>}
+      description={
+        <>
+          <WholeText>{details}</WholeText>
+          {isStatusBelow && (
+            // The boards' line: the status inline, under the date.
+            <Text type="body" className="mt-1 block">
+              {status}
+            </Text>
+          )}
+        </>
+      }
+      end={
+        <HStack align="center" className="gap-3.5">
+          {!isStatusBelow && status}
+          {toAction(release, title, onRollback)}
+        </HStack>
+      }
+    />
+  )
 }
 
 export interface ReleaseListProps {
@@ -103,31 +190,11 @@ export function ReleaseList({ releases, onRollback }: ReleaseListProps) {
       ) : (
         <CmsList label={COPY.title}>
           {releases.map((release) => (
-            <CmsRow
+            <ReleaseRow
               key={release.releaseId}
-              {...toLines(release, releases)}
-              end={
-                <HStack align="center" className="gap-3.5">
-                  <CmsStatus {...toStatus(release)} />
-                  {release.status === 'published' && !release.isCurrent ? (
-                    <Button
-                      size="sm"
-                      label={ROLLBACK_COPY.actionFor(
-                        formatCmsDateTime(release.at),
-                      )}
-                      clickAction={() => {
-                        onRollback(release)
-                        return Promise.resolve()
-                      }}
-                    >
-                      {ROLLBACK_COPY.action}
-                    </Button>
-                  ) : (
-                    // The boards keep the button's column, empty.
-                    <HStack />
-                  )}
-                </HStack>
-              }
+              release={release}
+              releases={releases}
+              onRollback={onRollback}
             />
           ))}
         </CmsList>

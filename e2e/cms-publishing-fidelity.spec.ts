@@ -312,16 +312,13 @@ const writeOneVeil = async (mockup: Page) => {
 }
 
 /** Pubblica's board texts the real data words otherwise, for its banner's line. */
-const toPubblicaWriter = (blockedLine: string) => async (mockup: Page) => {
+const toPubblicaTexts = (blockedLine: string) => async (mockup: Page) => {
   // The panel stays in the window, as the menu does (the helper's own rule);
   // Pubblica is the one page here taller than the window.
   await mockup.addStyleTag({
     content:
       '@media(min-width:821px){.dr{position:sticky;top:0;height:100vh;align-self:flex-start}}',
   })
-  // A whole-page picture also shows what is under the phone's screen. There
-  // the sheet's shadow falls on the page; the board's frame clips its own.
-  await mockup.addStyleTag({ content: '.ph .sheet{overflow:visible}' })
   await rewrite(mockup, [
     ['Seleziona tutto', 'Deseleziona tutto'],
     ['Progetto · 1 campo', 'Progetto · 1 campo · 1 avviso'],
@@ -331,6 +328,12 @@ const toPubblicaWriter = (blockedLine: string) => async (mockup: Page) => {
     ['Ieri alle 18:40', '21 dic 2026, 18:40 · Progetto · Comanda'],
     ['21 dicembre alle 11:05', '20 dic 2026, 11:05 · Progetto · LECO'],
   ])
+}
+const toPubblicaWriter = (blockedLine: string) => async (mockup: Page) => {
+  // A whole-page picture also shows what is under the phone's screen. There
+  // the sheet's shadow falls on the page; the board's frame clips its own.
+  await mockup.addStyleTag({ content: '.ph .sheet{overflow:visible}' })
+  await toPubblicaTexts(blockedLine)(mockup)
 }
 const writePubblica = toPubblicaWriter('Una è bloccata: resta in bozza.')
 
@@ -606,6 +609,50 @@ const MEDIA_ACTIVITY_DATA = {
 
 const writeErrors = toPubblicaWriter('Due sono bloccate: restano in bozza.')
 
+/**
+ * PubblicaFallita: a scheduled file swap a newer one overtook, and a note
+ * the rules blocked when it came due.
+ */
+const FAILED_DATA = {
+  'publishing:listReleases': [
+    {
+      ...release(
+        ['f1', at(22, 12, 30)],
+        'Copertina nuova di Expo Mutual TLS',
+        '',
+        false,
+      ),
+      status: 'failed',
+      failure: 'file',
+      documents: [],
+    },
+    {
+      ...release(['f2', at(22, 9)], 'Review agenti', '', false),
+      status: 'failed',
+      failure: 'rules',
+      documents: [
+        { collection: 'note', key: 'review', title: 'Review agenti' },
+      ],
+    },
+    ...BOARD_DATA['publishing:listReleases'],
+  ],
+}
+
+/** Its board draws them as Pubblica's other dates, and what each carried. */
+const writeFailed = async (mockup: Page) => {
+  await toPubblicaTexts('Una è bloccata: resta in bozza.')(mockup)
+  await rewrite(mockup, [
+    [
+      'Programmata per oggi alle 12:30',
+      'Programmata per 22 dic 2026, 12:30 · Pubblicazione',
+    ],
+    [
+      'Programmata per oggi alle 09:00',
+      'Programmata per 22 dic 2026, 09:00 · Nota · Review agenti',
+    ],
+  ])
+}
+
 const SCREENS: Screen[] = [
   {
     path: '/cms/pubblica',
@@ -659,6 +706,13 @@ const SCREENS: Screen[] = [
     act: (page) => openRow(page, 'Anders Planck'),
     prepare: writeErrors,
     data: ERRORS_DATA,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaFallita', 'TPubblicaFallita'],
+    prepare: writeFailed,
+    data: FAILED_DATA,
   },
   {
     path: '/cms/pubblica',

@@ -12,11 +12,38 @@ const DOT_VARIANTS = {
 
 export type CmsTone = keyof typeof DOT_VARIANTS
 
+/**
+ * How a state takes its room: on one line, or wrapping with the dot on its
+ * first line, sitting on its line as words do, under the line before.
+ */
+const LAYOUTS = {
+  line: { align: 'center', row: 'gap-1.75 whitespace-nowrap', dot: '' },
+  wrap: {
+    align: 'start',
+    row: 'inline-flex gap-1.75',
+    dot: 'mt-1.25 shrink-0',
+  },
+} as const
+
 /** A state as a coloured dot and its name; the colour never speaks alone. */
-export function CmsStatus({ tone, label }: { tone: CmsTone; label: string }) {
+export function CmsStatus({
+  tone,
+  label,
+  layout = 'line',
+}: {
+  tone: CmsTone
+  label: string
+  layout?: keyof typeof LAYOUTS
+}) {
+  const look = LAYOUTS[layout]
   return (
-    <HStack align="center" className="gap-1.75 whitespace-nowrap">
-      <StatusDot variant={DOT_VARIANTS[tone]} label={label} aria-hidden />
+    <HStack align={look.align} className={look.row}>
+      <StatusDot
+        variant={DOT_VARIANTS[tone]}
+        label={label}
+        aria-hidden
+        {...(look.dot !== '' && { className: look.dot })}
+      />
       <Text type="body" size="sm" weight="medium">
         {label}
       </Text>

@@ -83,9 +83,7 @@ test('a failed release says why and a rollback says what it restored', () => {
     />,
   )
 
-  expect(
-    screen.getByText('Non riuscita: i controlli la bloccano'),
-  ).toBeDefined()
+  expect(screen.getByText('Non riuscita: bloccata dai controlli')).toBeDefined()
   expect(screen.getByText(/Il sito com’era dopo il/)).toBeDefined()
 })
 
@@ -112,4 +110,41 @@ test.each([
   }))
 
   expect(toReleaseSummary(release({ documents }), [])).toBe(summary)
+})
+
+test('a failed release says when it was due and opens what failed it', () => {
+  render(
+    <ReleaseList
+      releases={[
+        release({ failure: 'rules', status: 'failed', note: 'Review agenti' }),
+        release({
+          releaseId: 'r5' as Id<'releases'>,
+          failure: 'file',
+          status: 'failed',
+          note: 'Copertina nuova',
+        }),
+      ]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(
+    screen.getAllByText(/^Programmata per .+ · Nota · Una nota$/),
+  ).toHaveLength(2)
+  expect(
+    screen
+      .getByRole('link', { name: 'Apri: Review agenti' })
+      .getAttribute('href'),
+  ).toBe('/cms/note/uno')
+  // A stale file failed it, even beside a document: the file waits in Media.
+  expect(
+    screen
+      .getByRole('link', { name: 'Apri: Copertina nuova' })
+      .getAttribute('href'),
+  ).toBe('/cms/media')
+  // A file is newer content too, said as a document's conflict.
+  expect(
+    screen.getByText('Non riuscita: contenuti più recenti già pubblicati'),
+  ).toBeDefined()
+  expect(screen.queryByRole('button', { name: /^Torna qui/ })).toBeNull()
 })

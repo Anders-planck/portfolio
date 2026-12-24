@@ -183,7 +183,7 @@ describe('a replaced file is a change of its own', () => {
 })
 
 describe('a file chosen, then changed before it goes out', () => {
-  test('a scheduled file does not come back over a newer one published since', async () => {
+  test('a scheduled file fails its release when a newer one went live since', async () => {
     const { owner, bucket, mediaId } = await publishThenReplace()
     const scheduled = await publish(owner, {
       media: [{ mediaId, objectKey: NEW_KEY }],
@@ -203,14 +203,17 @@ describe('a file chosen, then changed before it goes out', () => {
 
     await comeDue(owner)
 
-    // Newer content wins. Unlike a document's conflict, which fails the
-    // release, the stale swap is only skipped: the release still goes live,
-    // swapping nothing (an open point for the owner).
+    // Newer content wins, as with a document: the whole release fails.
     expect(await figureSource(owner)).toContain(`/${THIRD_REQUEST_ID}/`)
     expect(await pendingMedia(owner)).toEqual([])
-    const release = await owner.run((ctx) => ctx.db.get(scheduled.releaseId))
-    expect(release).toMatchObject({ status: 'published' })
-    expect(release?.mediaFiles).toBeUndefined()
+    expect(
+      await owner.run((ctx) => ctx.db.get(scheduled.releaseId)),
+    ).toMatchObject({
+      status: 'failed',
+      failure: { kind: 'conflict', mediaIds: [mediaId] },
+    })
+    // The file only it named leaves storage.
+    expect(bucket.hasObject(NEW_KEY)).toBe(false)
   })
 
   test('the same media twice in one publish is refused', async () => {
@@ -222,21 +225,31 @@ describe('a file chosen, then changed before it goes out', () => {
     )
   })
 
-  test('a scheduled file skips a media in the Cestino, which comes back with the file it had', async () => {
+  test('a media in the Cestino fails its scheduled release, and comes back with the file it waited with', async () => {
     const { owner, bucket } = await createConfiguredOwner()
     const mediaId = await uploadRecorded(owner, bucket)
     await uploadMedia(owner, bucket, {
       ...NEW_PICTURE,
       replacesMediaId: mediaId,
     })
-    await publish(owner, {
+    const scheduled = await publish(owner, {
       media: [{ mediaId, objectKey: NEW_KEY }],
       scheduledAt: Date.now() + ONE_DAY_MS,
     })
+    if (scheduled.status !== 'scheduled') {
+      throw new Error(`Expected a schedule, got ${scheduled.status}`)
+    }
     await owner.mutation(api.media.deleteMedia, { mediaId })
 
     await comeDue(owner)
     await owner.mutation(api.media.restoreMedia, { mediaId })
+
+    expect(
+      await owner.run((ctx) => ctx.db.get(scheduled.releaseId)),
+    ).toMatchObject({
+      status: 'failed',
+      failure: { kind: 'conflict', mediaIds: [mediaId] },
+    })
 
     expect(await pendingMedia(owner)).toMatchObject([
       { mediaId, objectKey: NEW_KEY, from: { bytes: 88_000 } },

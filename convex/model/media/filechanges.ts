@@ -72,35 +72,44 @@ export async function readMediaChanges(
 }
 
 /**
- * Makes each change's file live. A media gone since (in the Cestino, or
- * deleted for good) is skipped, and so is one whose live file is no longer
- * `from` (a newer publish swapped it: newer content wins). The draft is
- * cleared only when it is the file that went live.
+ * Whether a scheduled change can no longer go live: its media is gone (in
+ * the Cestino, or deleted for good) or a newer publish swapped its file.
  */
-export async function applyMediaChanges(
-  ctx: MutationCtx,
+export async function findStaleMedia(
+  ctx: QueryCtx,
   changes: readonly MediaFileChange[],
-): Promise<MediaFileChange[]> {
-  const applied: MediaFileChange[] = []
-  for (const change of changes) {
-    const { mediaId, from, to } = change
+): Promise<Id<'media'>[]> {
+  const stale: Id<'media'>[] = []
+  for (const { mediaId, from } of changes) {
     const media = await ctx.db.get(mediaId)
     if (
       media === null ||
       media.deletedAt !== undefined ||
       media.objectKey !== from.objectKey
     ) {
-      continue
+      stale.push(mediaId)
     }
-    applied.push(change)
+  }
+  return stale
+}
+
+/**
+ * Makes each change's file live. The draft is cleared only when it is the
+ * file that went live.
+ */
+export async function applyMediaChanges(
+  ctx: MutationCtx,
+  changes: readonly MediaFileChange[],
+) {
+  for (const { mediaId, to } of changes) {
+    const media = await ctx.db.get(mediaId)
     await ctx.db.patch(mediaId, {
       ...to,
-      ...(media.replacement?.objectKey === to.objectKey
+      ...(media?.replacement?.objectKey === to.objectKey
         ? { replacement: undefined }
         : {}),
     })
   }
-  return applied
 }
 
 /**
