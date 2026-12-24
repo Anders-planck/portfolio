@@ -112,6 +112,8 @@ const STICKY_PANEL_CSS =
 
 /** Where something sits in `root`, what it says and in what type. */
 async function readDrawn(piece: Locator, root: Locator) {
+  // Read once the fonts are in: a fallback face wraps the words above lower.
+  await piece.page().evaluate(() => document.fonts.ready)
   const from = await root.elementHandle()
   return piece.evaluate((element, base) => {
     const own = element.getBoundingClientRect()
