@@ -47,7 +47,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
 @media (prefers-reduced-motion:reduce){.line>span,.fade,.up,.meter,.menu{animation:none}}
 </style>
 </helmet>
-<div style="color-scheme: light; position: relative; width: 100%; max-width: 390px; min-height: 844px; margin: 0 auto; box-sizing: border-box; background: var(--color-background-body); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.55">
+<div style="color-scheme: light; position: relative; width: 100%; max-width: 390px; min-height: 844px; margin: 0 auto; box-sizing: border-box; background: var(--color-background-body); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5">
   <dc-import name="Motion" demo="{{ false }}" cursor="{{ false }}" hint-size="0px,0px"></dc-import>
   <header style="position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-3) var(--spacing-4); background: var(--color-background-body); border-bottom: 1px solid var(--color-border)">
     <a href="HomeMobile.dc.html" style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: var(--font-size-lg); text-decoration: none; letter-spacing: -0.02em">anders/planck</a>
@@ -156,7 +156,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["madisoft","sdk","expo","pizzeria","leco","parseur","wortschatz","bussola","comanda"],"default":"expo"},"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3854}}'>
+<script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["madisoft","sdk","expo","pizzeria","leco","parseur","wortschatz","bussola","comanda"],"default":"expo"},"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3828}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { menu: props.menu === true }; }
   data() {

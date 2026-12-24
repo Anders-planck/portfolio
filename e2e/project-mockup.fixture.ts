@@ -1,9 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import {
-  applyThemeLineHeight,
-  type CopyDifference,
-} from './visual/mockup-differences'
+import type { CopyDifference } from './visual/mockup-differences'
 
 /**
  * Where the project pages say something else than ProgettoView, and why. The
@@ -180,9 +177,8 @@ export function rewriteMockupSource(source: string): string {
   return PROJECTS.reduce(applyToProject, shares)
 }
 
-/** What the data cannot say: the theme's line-height and the unwritten card. */
+/** What the data cannot say: the unwritten card. */
 export async function applyProjectDifferences(mockup: Page) {
-  await applyThemeLineHeight(mockup)
   await removeUnwritten(mockup)
 }
 
@@ -199,7 +195,7 @@ async function removeLoneDivider(mockup: Page) {
   })
 }
 
-/** What has nothing to show is left out (a phone board's line-height is set). */
+/** What has nothing to show is left out. */
 export async function removeUnwritten(mockup: Page) {
   await removeLoneDivider(mockup)
   await mockup.evaluate(() => {

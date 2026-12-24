@@ -2,7 +2,6 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
-import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame, unfreezeMockup } from './visual/mockup-page'
 import {
   expectNoOverlap,
@@ -29,7 +28,6 @@ async function openBoth(page: Page) {
   const mockup = await page.context().newPage()
   await mockup.setViewportSize(VIEWPORT)
   await openMockupFrame(mockup, 'Note', 0)
-  await applyThemeLineHeight(mockup)
   return mockup
 }
 

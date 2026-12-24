@@ -76,10 +76,6 @@ export async function expectToOverlayBoard({
       ...(props && { props }),
       ...(rewrite && { rewrite }),
     })
-    // PLAN resolution 11: one line height, the theme's, on the board's root.
-    await mockupPage.locator('body > div').evaluate((root) => {
-      root.style.lineHeight = '1.5'
-    })
     await prepare?.(mockupPage, page)
     return mockupPage.screenshot({ fullPage: !isFirstScreen })
   }

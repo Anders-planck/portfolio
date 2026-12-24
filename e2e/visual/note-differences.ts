@@ -10,7 +10,7 @@ export async function readLiveFacts(page: Page) {
 
 /**
  * The differences from mockup Note: only published notes and their counts
- * (resolution 12), one line height (resolution 11), no design footnote, and the
+ * (resolution 12), no design footnote, and the
  * date and reading time of the note as published.
  */
 export function writeNoteDifferences(

@@ -3,10 +3,7 @@ import { expect, test } from '@playwright/test'
 import { findBlock } from './immersive-stage.fixture'
 import { PERCORSO_CHAPTERS } from './percorso-mockup.fixture'
 import { scrollToProgress } from './visual/home-frame'
-import {
-  applyCopyDifferences,
-  applyThemeLineHeight,
-} from './visual/mockup-differences'
+import { applyCopyDifferences } from './visual/mockup-differences'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
@@ -41,7 +38,6 @@ for (const [chapterIndex, chapter] of PERCORSO_CHAPTERS.entries()) {
         name: 'Percorso',
         progress,
         prepare: async (mockup) => {
-          await applyThemeLineHeight(mockup)
           await applyCopyDifferences(
             mockup,
             await chapter.differences(page, mockup),

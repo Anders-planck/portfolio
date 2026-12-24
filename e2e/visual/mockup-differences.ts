@@ -35,18 +35,6 @@ export async function applyCopyDifferences(
   ).toEqual([])
 }
 
-/**
- * PLAN resolution 11: one line-height, the theme's, on the root the mockup
- * sets another on (1.55, or 1.65 on Nota).
- */
-export async function applyThemeLineHeight(mockup: Page) {
-  await mockup
-    .locator('[style*="line-height: 1.55"], .has-cursor')
-    .evaluate((root) => {
-      root.style.lineHeight = '1.5'
-    })
-}
-
 /** Resolutions 3 and 12: the chapter control counts from 00, the opening. */
 export const toDialDifference = (
   index: number,

@@ -2,7 +2,6 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
-import { applyThemeLineHeight } from './visual/mockup-differences'
 import { openMockupFrame } from './visual/mockup-page'
 import { readLiveFacts, writeNoteDifferences } from './visual/note-differences'
 import {
@@ -18,7 +17,6 @@ function writeDesktopDifferences(
   isFiltered: boolean,
 ) {
   return async (mockup: Page) => {
-    await applyThemeLineHeight(mockup)
     await writeNoteDifferences(facts, isFiltered)(mockup)
   }
 }

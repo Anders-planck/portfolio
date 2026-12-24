@@ -54,10 +54,6 @@ test('every part arrives on a phone as in the mockup, with its delay', async ({
     rewrite: rewriteMockupSource,
   })
   await removeUnwritten(mockup)
-  // PLAN resolution 11: the theme's line height, on the board's root.
-  await mockup.locator('body > div').evaluate((root) => {
-    root.style.lineHeight = '1.5'
-  })
   // The cover and the kind tag fade as one here, at the same moment.
   await mockup.evaluate(() => {
     const cover = document.querySelector('.fade[aria-hidden="true"]')

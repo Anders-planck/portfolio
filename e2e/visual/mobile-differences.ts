@@ -93,9 +93,8 @@ export async function writeNoteMobileDifferences(mockup: Page, page: Page) {
 
 /**
  * NotaMobile's differences, as the desktop board's (`nota-fidelity.spec.ts`):
- * "360" in words (ADR 0004); no link to an unpublished note (resolution 12);
- * no translation published by the seed; the date and reading time of the note
- * as published.
+ * "360" in words (ADR 0004); no translation published by the seed; the date
+ * and reading time of the note as published.
  */
 export async function writeNotaMobileDifferences(mockup: Page, page: Page) {
   const meta = page.getByRole('article').locator('> *').first()
@@ -110,7 +109,6 @@ export async function writeNotaMobileDifferences(mockup: Page, page: Page) {
         .forEach((extra) => {
           extra.remove()
         })
-      document.querySelector('article footer')?.remove()
     },
     { date: date ?? '', time: time ?? '' },
   )
