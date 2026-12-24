@@ -6,6 +6,7 @@ import {
   monthOfYearValidator,
   toMilestoneFields,
 } from '../content/milestone'
+import { findPublishedPointer } from '../content/pointers'
 
 /** One row of the CMS list of steps. */
 export const milestoneRowValidator = v.object({
@@ -17,6 +18,8 @@ export const milestoneRowValidator = v.object({
   faceNumber: faceNumberValidator,
   /** The draft's revision: what a swap or a publish checks against. */
   revision: v.number(),
+  /** On Percorso now: deleting it takes it off with the next publish. */
+  isLive: v.boolean(),
 })
 export type MilestoneRow = Infer<typeof milestoneRowValidator>
 
@@ -26,21 +29,27 @@ export async function listMilestoneRows(
   limit: number,
 ): Promise<MilestoneRow[]> {
   const milestones = await ctx.db.query('milestones').take(limit)
-  return milestones
-    .map((milestone): MilestoneRow => {
-      const { content } = milestone
+  const rows = await Promise.all(
+    milestones.map(async (milestone): Promise<MilestoneRow> => {
+      const { key, content } = milestone
       const source = content.find(({ locale }) => locale === 'it') ?? content[0]
+      const pointer = await findPublishedPointer(ctx, {
+        collection: 'milestone',
+        key,
+      })
       return {
-        key: milestone.key,
+        key,
         title: source?.title ?? '',
         ...toMilestoneFields(milestone),
         revision: milestone.revision,
+        isLive: pointer !== null,
       }
-    })
-    .sort(
-      (first, second) =>
-        first.faceNumber - second.faceNumber ||
-        first.startedOn.year - second.startedOn.year ||
-        first.key.localeCompare(second.key),
-    )
+    }),
+  )
+  return rows.sort(
+    (first, second) =>
+      first.faceNumber - second.faceNumber ||
+      first.startedOn.year - second.startedOn.year ||
+      first.key.localeCompare(second.key),
+  )
 }

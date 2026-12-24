@@ -5,6 +5,7 @@ import { localeValidator } from './model/content/locales'
 import { MAX_MILESTONES } from './model/content/milestone'
 import { toRenderingLocales } from './model/home/sources'
 import { requireOwner } from './model/owner'
+import { deleteMilestoneDraft } from './model/percorso/delete'
 import {
   PERCORSO_EDITOR_LIMITS,
   percorsoEditorLimitsValidator,
@@ -66,5 +67,18 @@ export const swapFaces = mutation({
   handler: async (ctx, { first, second }) => {
     await requireOwner(ctx)
     return swapMilestoneFaces(ctx, first, second, Date.now())
+  },
+})
+
+/** Moves a step to the Cestino; a live one leaves Percorso with the next publish. */
+export const deleteMilestone = mutation({
+  args: { key: v.string() },
+  returns: v.union(
+    v.object({ kind: v.literal('deleted') }),
+    v.object({ kind: v.literal('not-found') }),
+  ),
+  handler: async (ctx, { key }) => {
+    await requireOwner(ctx)
+    return deleteMilestoneDraft(ctx, key, Date.now())
   },
 })

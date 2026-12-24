@@ -150,3 +150,44 @@ describe('Percorso limits and the CMS', () => {
     ).rejects.toThrow()
   })
 })
+
+describe('deleting a step', () => {
+  test('a published step stays on Percorso until a publish takes it off, then comes back from the trash as a draft', async () => {
+    const backend = await createSeededBackend()
+    const keysOf = async () =>
+      (await readPercorso(backend)).milestones.map(({ key }) => key)
+
+    expect(
+      await backend.mutation(api.percorso.deleteMilestone, {
+        key: 'progetti-miei',
+      }),
+    ).toEqual({ kind: 'deleted' })
+
+    expect(await keysOf()).toContain('progetti-miei')
+    const listed = await backend.query(api.percorso.listMilestones, {})
+    expect(listed.map(({ key }) => key)).not.toContain('progetti-miei')
+    const { documents } = await backend.query(
+      api.publishing.getPendingChanges,
+      {},
+    )
+    expect(documents).toMatchObject([
+      { collection: 'milestone', key: 'progetti-miei', isRemoval: true },
+    ])
+    await backend.mutation(api.content.publish, {
+      selection: [
+        { collection: 'milestone', key: 'progetti-miei', revision: -1 },
+      ],
+      note: '',
+      requestId: crypto.randomUUID(),
+    })
+    expect(await keysOf()).not.toContain('progetti-miei')
+
+    const [entry] = await backend.query(api.trash.listTrash, {})
+    if (entry === undefined) {
+      throw new Error('Nothing in the trash')
+    }
+    await backend.mutation(api.trash.restore, { trashId: entry.trashId })
+    const restored = await backend.query(api.percorso.listMilestones, {})
+    expect(restored.map(({ key }) => key)).toContain('progetti-miei')
+  })
+})

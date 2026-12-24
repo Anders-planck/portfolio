@@ -14,6 +14,7 @@ const FIRST: MilestoneRow = {
   endedOn: null,
   faceNumber: 1,
   revision: 1,
+  isLive: false,
 }
 const SECOND: MilestoneRow = {
   key: 'a-cube',
@@ -22,6 +23,7 @@ const SECOND: MilestoneRow = {
   endedOn: { year: 2024, month: 12 },
   faceNumber: 2,
   revision: 1,
+  isLive: false,
 }
 
 function renderList(props: Partial<Parameters<typeof MilestoneList>[0]> = {}) {

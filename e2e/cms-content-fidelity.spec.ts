@@ -50,7 +50,7 @@ const STEPS = [
     { year: 2026, month: 4 },
     null,
   ]),
-].map((entry, index) => ({ ...entry, faceNumber: index + 1 }))
+].map((entry, index) => ({ ...entry, faceNumber: index + 1, isLive: true }))
 
 const STEP_COPY: Record<string, { short: string; note: string }> = {
   madisoft: { short: 'Madisoft', note: '' },
@@ -312,4 +312,47 @@ for (const { board, panels } of SCREENS) {
       })
     })
   }
+}
+
+/** The delete confirmation of each step (`j`), opened from its panel. */
+const REMOVALS = [
+  ...[0, 1, 2, 3].map((step) => ({ board: 'ProfiloElimina', step })),
+  { board: 'TProfiloElimina', step: 0 },
+]
+
+for (const { board, step } of REMOVALS) {
+  test(`Profilo matches ${board}, step ${String(step)}`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openProfilo(ownerPage, board)
+    const panel = PANELS[step]
+    if (panel === undefined) {
+      throw new Error(`No panel for step ${String(step)}`)
+    }
+    await ownerPage.getByRole('button', { name: panel.row }).click()
+    await ownerPage.getByRole('button', { name: /^Elimina la tappa / }).click()
+    await ownerPage.getByRole('button', { name: 'Elimina la tappa' }).waitFor()
+    await ownerPage.mouse.move(0, 0)
+
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      label: `${board}-${String(step)}`,
+      state: Object.fromEntries([
+        ['i', 8],
+        ['j', step],
+      ]),
+      prepare: async (mockup) => {
+        await relayoutSelects(mockup)
+        await writeProfilo(8)(mockup)
+        // The phone board veils its confirmation twice (sheet and dialog);
+        // the screen keeps the one veil of the shared parts.
+        await mockup.addStyleTag({
+          content: '.sheet:has(> .dlg) { background: none }',
+        })
+      },
+    })
+  })
 }

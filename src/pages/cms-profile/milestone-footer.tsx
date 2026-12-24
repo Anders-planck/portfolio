@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
+import type { RefObject } from 'react'
 
 import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
@@ -13,21 +14,32 @@ export interface MilestoneSwaps {
   down: (() => void) | undefined
 }
 
-/** "Scambia faccia" (the two moves of the step) and publish. */
+/** Elimina, "Scambia faccia" (the two moves of the step) and publish. */
 export function MilestoneFooter({
   swaps,
   isSaved,
   revision,
   publish,
+  removeRef,
+  onRemove,
 }: {
   swaps: MilestoneSwaps
   isSaved: boolean
   revision: number | null
   publish: (revision: number) => Promise<unknown>
+  removeRef?: RefObject<HTMLButtonElement | null> | undefined
+  onRemove: () => void
 }) {
   const isPublishing = useIsPublishing()
   return (
     <>
+      <Button
+        ref={removeRef ?? null}
+        size="lg"
+        label={COPY.remove}
+        aria-label={COPY.removeFor(swaps.name)}
+        onClick={onRemove}
+      />
       <DropdownMenu
         button={{ label: COPY.swap, size: 'lg', isDisabled: !isSaved }}
         hasChevron={false}

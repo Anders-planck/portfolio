@@ -162,6 +162,7 @@ test('a Profile save that failed is not hidden by a step that is saved', async (
         endedOn: null,
         faceNumber: 1,
         revision: 1,
+        isLive: false,
       },
     ])
     queryClient.setQueryData(percorsoEditorLimitsQueryOptions().queryKey, {

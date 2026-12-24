@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode, useState } from 'react'
 import { toSwapNeighbour } from '../../entities/milestone/to-face-swap'
 import {
   milestoneListQueryOptions,
+  type MilestoneRow,
   percorsoEditorLimitsQueryOptions,
 } from '../../entities/percorso/percorso-query-options'
 import { toDocumentsSignature } from '../../entities/release/use-publish-drafts'
@@ -13,7 +14,9 @@ import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
+import { useRemoval } from '../../shared/ui/cms/use-removal'
 import { MilestoneWorkspace } from './milestone-workspace'
+import { RemoveMilestoneDialog } from './remove-milestone-dialog'
 import { type SwappedPair, useMilestoneChanges } from './use-milestone-changes'
 import type { SaveReport } from './use-reported-save'
 
@@ -84,6 +87,31 @@ function PublishPairNotice({ pair }: { pair: SwappedPair }) {
   )
 }
 
+/** The delete confirmation of the open step, once its row is read. */
+function RemoveOpenStep({
+  step,
+  name,
+  removal,
+}: {
+  step: MilestoneRow | undefined
+  name: string
+  removal: ReturnType<typeof useRemoval>
+}) {
+  return (
+    step !== undefined &&
+    removal.removal === 'asking' && (
+      <RemoveMilestoneDialog
+        milestoneKey={step.key}
+        // The role without the company, as the panel heads it.
+        name={name.replace(/ · .*$/, '')}
+        isLive={step.isLive}
+        onClose={removal.cancel}
+        onRemoved={removal.finish}
+      />
+    )
+  )
+}
+
 /**
  * Percorso in the Profile page: its header and its steps in face order, with
  * "add", the editor of the open step, and the pair a face swap leaves to
@@ -111,6 +139,9 @@ export function CmsMilestonesSection({
   const [lostKey, setLostKey] = useState<string | null>(null)
   const rows = useQuery(milestoneListQueryOptions())
   const limits = useQuery(percorsoEditorLimitsQueryOptions())
+  const removal = useRemoval(() => {
+    onOpenChange(null)
+  })
   const { announcement, failure, swapped, moveMilestone, addMilestone } =
     useMilestoneChanges({
       // Only an editor of one of the two swapped steps closes.
@@ -150,12 +181,13 @@ export function CmsMilestonesSection({
       <MilestoneList
         rows={rows.data}
         headerRow={headerRow}
-        selectedKey={openKey}
+        selectedKey={removal.removal === null ? openKey : null}
         changedKeys={changedKeys}
         canAdd={rows.data.length < limits.data.maxMilestones}
         announcement={announcement}
         onSelect={(key) => {
           setLostKey((current) => (current === key ? null : current))
+          removal.rememberRow()
           onOpenChange(key)
         }}
         onAdd={() => {
@@ -163,9 +195,12 @@ export function CmsMilestonesSection({
         }}
       />
       {swapped !== null && <PublishPairNotice pair={swapped} />}
+      <RemoveOpenStep step={open} name={openName} removal={removal} />
+      {/* Stays mounted under the confirmation, to remember its row. */}
       {openKey !== null && (
         <MilestoneWorkspace
           key={openKey}
+          removal={removal}
           milestoneKey={openKey}
           name={open?.title ?? ''}
           faceNumber={open?.faceNumber}

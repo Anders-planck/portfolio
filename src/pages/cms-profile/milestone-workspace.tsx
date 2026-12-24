@@ -11,6 +11,7 @@ import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { CMS_UI_MESSAGES } from '../../shared/ui/cms/cms-ui-messages'
+import type { useRemoval } from '../../shared/ui/cms/use-removal'
 import { MilestoneDraft } from './milestone-draft'
 import { MilestoneFooter, type MilestoneSwaps } from './milestone-footer'
 import { type SaveReport, useReportedSave } from './use-reported-save'
@@ -30,7 +31,10 @@ export function MilestoneWorkspace({
   onClose,
   keptTexts,
   onSaveLost,
+  removal,
 }: {
+  /** The way to delete the step; its confirmation takes the panel's place. */
+  removal: ReturnType<typeof useRemoval>
   keptTexts: ComponentProps<typeof MilestoneDraft>['keptTexts']
   onSaveLost: (milestoneKey: string) => void
   milestoneKey: string
@@ -64,7 +68,7 @@ export function MilestoneWorkspace({
   const title = typedTitle ?? draft.data?.content.title ?? name
   return (
     <CmsPanel
-      isOpen
+      isOpen={removal.removal === null}
       itemKey={milestoneKey}
       // The role without the company, as the boards head the panel.
       title={title === '' ? COPY.untitled : title.replace(/ · .*$/, '')}
@@ -83,6 +87,8 @@ export function MilestoneWorkspace({
           isSaved={isSaved}
           revision={revision}
           publish={publishDraft}
+          removeRef={removal.removeButton}
+          onRemove={removal.ask}
         />
       }
     >

@@ -16,6 +16,7 @@ test('the step is published at the revision the owner sees', () => {
       isSaved
       revision={3}
       publish={publish}
+      onRemove={vi.fn()}
     />,
   )
 
@@ -31,6 +32,7 @@ test('a step with an unsaved edit is neither moved nor published', () => {
       isSaved={false}
       revision={3}
       publish={() => Promise.resolve()}
+      onRemove={vi.fn()}
     />,
   )
 
@@ -40,4 +42,25 @@ test('a step with an unsaved edit is neither moved nor published', () => {
       name,
     ).toBe('true')
   }
+})
+
+test('Elimina, first in the footer, asks to delete the step', () => {
+  const onRemove = vi.fn()
+  render(
+    <MilestoneFooter
+      swaps={{ name: 'Madisoft', up: undefined, down: undefined }}
+      isSaved
+      revision={3}
+      publish={() => Promise.resolve()}
+      onRemove={onRemove}
+    />,
+  )
+
+  const [first] = screen.getAllByRole('button')
+  expect(first?.getAttribute('aria-label')).toBe('Elimina la tappa Madisoft')
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Elimina la tappa Madisoft' }),
+  )
+
+  expect(onRemove).toHaveBeenCalled()
 })

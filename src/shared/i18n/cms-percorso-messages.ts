@@ -55,6 +55,15 @@ export const CMS_PERCORSO_MESSAGES = {
       `Tappa · faccia ${faceNumber} del blocco`,
     swap: 'Scambia faccia',
     publish: 'Pubblica la tappa',
+    remove: 'Elimina',
+    removeFor: (name: string) => `Elimina la tappa ${name}`,
+    removeTitle: (name: string) => `Eliminare la tappa ${name}?`,
+    removeDescription:
+      'La tappa va nel Cestino con tutte le sue lingue: da lì puoi ripristinarla.',
+    removeLive: 'È pubblicata: esce dal sito con la prossima pubblicazione.',
+    removeCancel: 'Annulla',
+    removeConfirm: 'Elimina la tappa',
+    removeFailed: 'Non riesco a eliminare la tappa: riprova.',
     moveUp: (name: string) => `Scambia la faccia di ${name} con la tappa sopra`,
     moveDown: (name: string) =>
       `Scambia la faccia di ${name} con la tappa sotto`,

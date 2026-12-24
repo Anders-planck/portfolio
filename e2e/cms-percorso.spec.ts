@@ -229,6 +229,44 @@ const SHOWN_TEXTS = [
  * Home and Percorso as the server renders them, footer included, in every
  * locale. Scripts left out: they carry the time each query was read.
  */
+test('a step is deleted from its panel and comes back from the Cestino', async ({
+  ownerPage,
+}) => {
+  const word = createUniqueWord()
+  const title = `Tappa da eliminare ${word}`
+  await openProfile(ownerPage)
+  await ownerPage.getByRole('button', { name: 'Aggiungi tappa' }).click()
+  await ownerPage.getByLabel('Ruolo e azienda').fill(title)
+  await expectSaved(ownerPage)
+
+  const remove = ownerPage.getByRole('button', {
+    name: `Elimina la tappa ${title}`,
+  })
+  await remove.click()
+  const dialog = ownerPage.getByRole('dialog', {
+    name: `Eliminare la tappa ${title}?`,
+  })
+  // Never published: nothing leaves the site.
+  await expect(dialog.getByText(/È pubblicata/)).toBeHidden()
+  await dialog.getByRole('button', { name: 'Annulla' }).click()
+  await expect(remove).toBeFocused()
+  await remove.click()
+  await dialog.getByRole('button', { name: 'Elimina la tappa' }).click()
+  await expect(findRow(ownerPage, title)).toBeHidden()
+
+  await ownerPage.goto('/cms/cestino')
+  await ownerPage.getByRole('button', { name: `Ripristina ${title}` }).click()
+  await expect(ownerPage.getByText('Ripristinato in bozza.')).toBeVisible()
+  await openProfile(ownerPage)
+  await expect(findRow(ownerPage, title)).toBeVisible()
+
+  // Leaves no draft behind for the specs that publish everything.
+  await openStep(ownerPage, title)
+  await remove.click()
+  await dialog.getByRole('button', { name: 'Elimina la tappa' }).click()
+  await expect(findRow(ownerPage, title)).toBeHidden()
+})
+
 async function readSitePages(request: APIRequestContext) {
   const pages: string[] = []
   for (const prefix of ['', '/en', '/fr', '/de']) {

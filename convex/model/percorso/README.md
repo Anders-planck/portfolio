@@ -28,6 +28,7 @@ Two live steps sharing a face is not blocked (a single step can be published alo
 | `read.ts` | Reading the published documents and the metrics. |
 | `list.ts` | The CMS list of step drafts, in face order, with each draft's revision. |
 | `swap.ts` | The atomic face swap of two drafts (`percorso.swapFaces`). |
+| `delete.ts` | Moving a step to the trash (`percorso.deleteMilestone`); a live step leaves Percorso with the next publish that carries the removal. |
 | `limits.ts` | What the CMS editors may write: year range, list sizes, step and stat caps. |
 | `seed.ts` | The verified seed steps (mockups, Italian only), published once. |
 

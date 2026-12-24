@@ -9,7 +9,7 @@ import type { Collection, DocumentRef, Snapshot } from './snapshot'
  * Collections whose documents the owner can delete while they are live: the
  * document stays online, and the next publish that carries it takes it off.
  */
-const REMOVABLE_COLLECTIONS: readonly Collection[] = ['note']
+const REMOVABLE_COLLECTIONS: readonly Collection[] = ['note', 'milestone']
 
 export function isRemovable(collection: Collection) {
   return REMOVABLE_COLLECTIONS.includes(collection)

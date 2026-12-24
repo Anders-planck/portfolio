@@ -32,6 +32,7 @@ function Percorso() {
         isSaved
         revision={1}
         publish={publishDraft}
+        onRemove={() => undefined}
       />
     </>
   )

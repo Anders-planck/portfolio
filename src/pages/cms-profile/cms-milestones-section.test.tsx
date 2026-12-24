@@ -68,6 +68,7 @@ const FIRST: MilestoneRow = {
   endedOn: null,
   faceNumber: 1,
   revision: 3,
+  isLive: false,
 }
 const SECOND: MilestoneRow = {
   key: 'a-cube',
@@ -76,6 +77,7 @@ const SECOND: MilestoneRow = {
   endedOn: null,
   faceNumber: 2,
   revision: 5,
+  isLive: false,
 }
 
 const STEP_DRAFT = {
