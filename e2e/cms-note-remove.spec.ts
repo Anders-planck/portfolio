@@ -94,3 +94,58 @@ test('a deleted note leaves the site with the next publish, and comes back from 
   ).toContainText('Bozza')
   expect(await readStatuses(ownerPage, slug)).toEqual([404, 404, 404, 404])
 })
+
+test('a scheduled note is unscheduled from its Pubblicazione panel and is a draft again', async ({
+  ownerPage,
+}) => {
+  const word = createUniqueWord()
+  const title = `Nota programmata ${word}`
+  await ownerPage.goto('/cms/note')
+  await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
+  await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
+  await ownerPage.getByLabel('Sintesi').fill('Una prova dal browser.')
+  await ownerPage.getByLabel('Testo in Markdown').fill('Testo della prova.')
+  await openNoteSettings(ownerPage)
+  await ownerPage
+    .getByLabel('Slug', { exact: true })
+    .fill(`programmata-${word}`)
+  await expect(
+    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+  ).toBeVisible()
+  const panel = await openNotePublication(ownerPage)
+  // A month from now at 10:00, as the field writes it in local time.
+  const at = new Date()
+  at.setDate(at.getDate() + 30)
+  at.setHours(10, 0, 0, 0)
+  const day = [
+    at.getFullYear(),
+    String(at.getMonth() + 1).padStart(2, '0'),
+    String(at.getDate()).padStart(2, '0'),
+  ].join('-')
+  await panel.getByLabel('Giorno e ora').fill(`${day}T10:00`)
+  await panel.getByRole('button', { name: 'Programma', exact: true }).click()
+
+  await expect(
+    panel.getByText(
+      `Andrà online il ${new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' }).format(at)} alle 10:00, con quello che c’è adesso nella bozza.`,
+    ),
+  ).toBeVisible()
+  await expect(
+    panel.getByRole('button', { name: 'Pubblica ora' }),
+  ).toBeVisible()
+  await panel.getByRole('button', { name: 'Annulla la programmazione' }).click()
+
+  await expect(
+    panel.getByRole('button', { name: 'Programma', exact: true }),
+  ).toBeVisible()
+  await ownerPage.goto('/cms/note')
+  await expect(
+    ownerPage
+      .getByRole('list', { name: 'Note' })
+      .getByRole('listitem')
+      .filter({ hasText: title }),
+  ).toContainText('Bozza')
+  expect(
+    (await ownerPage.request.get(`/note/programmata-${word}`)).status(),
+  ).toBe(404)
+})

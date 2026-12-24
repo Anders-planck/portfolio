@@ -57,6 +57,7 @@ test('the settings panel leads on to publication', () => {
 test('the publication panel shows the state, the checks and the controls', () => {
   render(
     <NotePublicationPanel
+      noteKey="note-a"
       draft={EDITABLE_NOTE}
       publishing={{} as NotePublishing}
       isPublishDisabled={false}

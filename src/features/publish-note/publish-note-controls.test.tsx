@@ -24,18 +24,26 @@ afterEach(cleanup)
 // parallel, so give it longer than the one-second default.
 const BUSY_SUITE_WAIT = { timeout: 5000 }
 
-function Controls({ isDisabled }: { isDisabled: boolean }) {
+function Controls({
+  isDisabled,
+  scheduledAt,
+}: {
+  isDisabled: boolean
+  scheduledAt: number | null
+}) {
   return (
     <PublishNoteControls
+      noteKey="note-a"
       publishing={useNotePublishing('note-a')}
       revision={4}
       isDisabled={isDisabled}
+      scheduledAt={scheduledAt}
     />
   )
 }
 
-function renderControls(isDisabled = false) {
-  render(<Controls isDisabled={isDisabled} />)
+function renderControls(isDisabled = false, scheduledAt: number | null = null) {
+  render(<Controls isDisabled={isDisabled} scheduledAt={scheduledAt} />)
 }
 
 test('publishing now sends the note at the reviewed revision', async () => {
@@ -199,5 +207,29 @@ test.each([
   await act(async () => {
     answer({ status: 'published', releaseId: 'r1', findings: [] })
     await Promise.resolve()
+  })
+})
+
+test('a scheduled note says when it goes online, and its schedule can be cancelled', async () => {
+  publish.mockResolvedValue({ kind: 'cancelled' })
+  renderControls(false, new Date(2027, 0, 2, 9, 0).getTime())
+
+  expect(
+    screen.getByRole('heading', { name: 'Pubblicazione programmata' }),
+  ).toBeDefined()
+  expect(
+    screen.getByText(
+      'Andrà online il 2 gennaio 2027 alle 09:00, con quello che c’è adesso nella bozza.',
+    ),
+  ).toBeDefined()
+  // «Pubblica ora» stays beside it; the schedule form does not.
+  expect(screen.getByRole('button', { name: 'Pubblica ora' })).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Programma' })).toBeNull()
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Annulla la programmazione' }),
+  )
+
+  await waitFor(() => {
+    expect(publish).toHaveBeenCalledWith({ key: 'note-a' })
   })
 })

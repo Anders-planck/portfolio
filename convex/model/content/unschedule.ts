@@ -8,14 +8,19 @@ import { readVersions } from './versions'
  * documents keep their schedule, and a release left with nothing is dropped
  * (its job then finds nothing to publish).
  */
-export async function unscheduleDocument(ctx: MutationCtx, ref: DocumentRef) {
+export async function unscheduleDocument(
+  ctx: MutationCtx,
+  ref: DocumentRef,
+): Promise<{ kind: 'cancelled' } | { kind: 'not-scheduled' }> {
   const path = toDocumentPath(ref)
+  let found = false
   for (const release of await readScheduledReleases(ctx)) {
     const versions = await readVersions(ctx, release.versionIds)
     const kept = versions.filter((version) => toDocumentPath(version) !== path)
     if (kept.length === versions.length) {
       continue
     }
+    found = true
     if (kept.length === 0 && release.removedDocuments === undefined) {
       await ctx.db.delete(release._id)
     } else {
@@ -27,4 +32,5 @@ export async function unscheduleDocument(ctx: MutationCtx, ref: DocumentRef) {
       })
     }
   }
+  return found ? { kind: 'cancelled' } : { kind: 'not-scheduled' }
 }

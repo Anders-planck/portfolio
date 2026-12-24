@@ -136,6 +136,7 @@ export function NoteWorkspace({
       )}
       {panel === 'publication' && (
         <NotePublicationPanel
+          noteKey={noteKey}
           draft={draft}
           publishing={publishing}
           isPublishDisabled={saveState.kind !== 'saved'}

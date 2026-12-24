@@ -238,5 +238,11 @@ export const CMS_MESSAGES = {
     scheduleAt: 'Programma la pubblicazione',
     scheduleAction: 'Programma',
     schedulePast: 'Scegli una data futura.',
+    scheduledTitle: 'Pubblicazione programmata',
+    scheduledFor: (date: string, time: string) =>
+      `Andrà online il ${date} alle ${time}, con quello che c’è adesso nella bozza.`,
+    cancelSchedule: 'Annulla la programmazione',
+    /** No board says it yet: the words of the other failed actions. */
+    cancelScheduleFailed: 'Non riesco ad annullare la programmazione: riprova.',
   },
 } as const

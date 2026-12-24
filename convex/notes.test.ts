@@ -533,3 +533,38 @@ describe('deleting a note', () => {
     ])
   })
 })
+
+describe('cancelling a schedule', () => {
+  test('the note is a draft again, as it was, and never goes live', async () => {
+    vi.useFakeTimers()
+    const backend = await createOwnerBackend()
+    const { revision } = await writeNote(backend, {
+      key: 'note-annullata',
+      slug: 'annullata',
+    })
+    await publishNote(
+      backend,
+      'note-annullata',
+      revision,
+      Date.now() + ONE_DAY_MS,
+    )
+
+    expect(
+      await backend.mutation(api.notes.cancelSchedule, {
+        key: 'note-annullata',
+      }),
+    ).toEqual({ kind: 'cancelled' })
+    vi.advanceTimersByTime(ONE_DAY_MS)
+    await backend.finishInProgressScheduledFunctions()
+
+    expect(await listPublishedSlugs(backend)).toEqual([])
+    expect(await backend.query(api.notes.listNotes, {})).toMatchObject([
+      { key: 'note-annullata', publication: { kind: 'draft' } },
+    ])
+    expect(
+      await backend.mutation(api.notes.cancelSchedule, {
+        key: 'note-annullata',
+      }),
+    ).toEqual({ kind: 'not-scheduled' })
+  })
+})

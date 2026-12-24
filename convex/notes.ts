@@ -2,6 +2,7 @@ import { v } from 'convex/values'
 
 import { mutation, query } from './_generated/server'
 import { localeValidator } from './model/content/locales'
+import { unscheduleDocument } from './model/content/unschedule'
 import {
   editableNoteValidator,
   listNoteRows,
@@ -103,5 +104,18 @@ export const deleteNote = mutation({
   handler: async (ctx, { key }) => {
     await requireOwner(ctx)
     return deleteNoteDraft(ctx, key, Date.now())
+  },
+})
+
+/** Takes a note out of its scheduled release; its draft stays as it is. */
+export const cancelSchedule = mutation({
+  args: { key: v.string() },
+  returns: v.union(
+    v.object({ kind: v.literal('cancelled') }),
+    v.object({ kind: v.literal('not-scheduled') }),
+  ),
+  handler: async (ctx, { key }) => {
+    await requireOwner(ctx)
+    return unscheduleDocument(ctx, { collection: 'note', key })
   },
 })

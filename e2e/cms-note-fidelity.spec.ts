@@ -181,6 +181,18 @@ const EDITOR_DATA = {
   }),
 }
 
+/** The live note with an edit scheduled, as NotaProgrammata draws it. */
+const SCHEDULED_EDITOR_DATA = {
+  ...EDITOR_DATA,
+  'notes:getEditableNote': {
+    ...EDITOR_DATA['notes:getEditableNote'],
+    publication: {
+      ...PUBLISHED,
+      scheduledEditAt: new Date(2027, 0, 2, 9, 0).getTime(),
+    },
+  },
+}
+
 async function blur(page: Page) {
   await page.evaluate(() => {
     ;(document.activeElement as HTMLElement | null)?.blur()
@@ -206,10 +218,13 @@ async function openList(page: Page, board: string, state: number) {
   }
 }
 
-const PANEL_BUTTONS = ['Impostazioni', 'Pubblica']
+const PANEL_BUTTONS = ['Impostazioni', 'Pubblica', 'Pubblica']
 
 async function openEditor(page: Page, board: string, state: number) {
-  await stubConvexQueriesByArgs(page, EDITOR_DATA)
+  await stubConvexQueriesByArgs(
+    page,
+    state === 2 ? SCHEDULED_EDITOR_DATA : EDITOR_DATA,
+  )
   await openForBoard(page, board, '/cms/note/note-0000')
   await page.getByLabel('Titolo', { exact: true }).waitFor()
   const button = PANEL_BUTTONS[state]
@@ -302,7 +317,7 @@ async function writeNota(mockup: Page, state: number) {
     ['Review agenti', TITLES[0] ?? ''],
     ['Salvato · 14:32', 'Salvato · 14:32 · 1 avviso'],
   ])
-  if (state === 1) {
+  if (state >= 1) {
     await writeBoardTexts(mockup, [
       ['Traduzione da rivedere', 'Manca la traduzione.'],
       ['Avviso · testo · inglese', 'Avviso · Testo · inglese'],
@@ -404,6 +419,8 @@ const EDITOR_SCREENS = [
   { board: 'TNota', state: -1 },
   { board: 'TNotaD', state: 0 },
   { board: 'TNotaPubblica', state: 1 },
+  { board: 'NotaProgrammata', state: 2 },
+  { board: 'TNotaProgrammata', state: 2 },
 ]
 
 for (const { board, state } of EDITOR_SCREENS) {

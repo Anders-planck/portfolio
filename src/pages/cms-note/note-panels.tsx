@@ -102,19 +102,29 @@ function toPublicationSentence(publication: EditableNote['publication']) {
   if (publication.kind === 'draft') {
     return COPY.notPublished
   }
-  return publication.kind === 'published' &&
-    publication.scheduledEditAt === null
+  // A scheduled edit is said below, by the release (NotaProgrammata).
+  return publication.kind === 'published'
     ? COPY.publishedOn(toLongDate(publication.publishedAt))
     : toPublicationLabel(publication)
 }
 
+/** When a scheduled release of the note goes online, if one waits. */
+function toScheduledAt(publication: EditableNote['publication']) {
+  if (publication.kind === 'scheduled') {
+    return publication.scheduledAt
+  }
+  return publication.kind === 'published' ? publication.scheduledEditAt : null
+}
+
 /** The checks, then publish now or later. */
 export function NotePublicationPanel({
+  noteKey,
   draft: { publication, findings, revision },
   publishing,
   isPublishDisabled,
   onClose,
 }: NotePanelProps & {
+  noteKey: string
   publishing: NotePublishing
   isPublishDisabled: boolean
 }) {
@@ -131,6 +141,8 @@ export function NotePublicationPanel({
       <Heading level={3}>{EDITOR_COPY.checksSection}</Heading>
       <NoteChecks findings={findings} />
       <PublishNoteControls
+        noteKey={noteKey}
+        scheduledAt={toScheduledAt(publication)}
         publishing={publishing}
         revision={revision}
         isDisabled={isPublishDisabled}

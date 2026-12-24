@@ -3,14 +3,19 @@ import { Field } from '@astryxdesign/core/Field'
 import { FieldStatus } from '@astryxdesign/core/FieldStatus'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { Text } from '@astryxdesign/core/Text'
+import { useMutation } from 'convex/react'
 import { useId, useState } from 'react'
 
+import { api } from '../../../convex/_generated/api'
+import { toLongDate } from '../../entities/note/note-status'
 import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { toScheduledAtFromDateTime } from './to-scheduled-at-from-date-time'
 import type { NotePublishing } from './use-note-publishing'
 
@@ -65,19 +70,69 @@ function ScheduleInput({
   )
 }
 
+const TIME_FORMAT = new Intl.DateTimeFormat('it-IT', {
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** When the scheduled release goes online, and the way to call it off. */
+function ScheduledRelease({
+  noteKey,
+  scheduledAt,
+}: {
+  noteKey: string
+  scheduledAt: number
+}) {
+  const cancelSchedule = useMutation(api.notes.cancelSchedule)
+  const [hasFailed, setHasFailed] = useState(false)
+  return (
+    <CmsBox>
+      <VStack gap={3} className="w-full">
+        <Heading level={3}>{RELEASE_COPY.scheduledTitle}</Heading>
+        <Text type="body" color="secondary" as="p" className="leading-normal">
+          {RELEASE_COPY.scheduledFor(
+            toLongDate(scheduledAt),
+            TIME_FORMAT.format(scheduledAt),
+          )}
+        </Text>
+        {hasFailed && (
+          <CmsNotice tone="err">{RELEASE_COPY.cancelScheduleFailed}</CmsNotice>
+        )}
+        <Button
+          className="bg-surface"
+          label={RELEASE_COPY.cancelSchedule}
+          clickAction={async () => {
+            setHasFailed(false)
+            try {
+              await cancelSchedule({ key: noteKey })
+            } catch {
+              setHasFailed(true)
+            }
+          }}
+        />
+      </VStack>
+    </CmsBox>
+  )
+}
+
 /**
  * Publishes a note's draft at `revision` now, or schedules it at a date and
  * time (the content store's scheduled release). Busy while a
  * publish runs.
  */
 export function PublishNoteControls({
+  noteKey,
   publishing: { publishState, publishDraft, dateTime, setDateTime },
   revision,
   isDisabled,
+  scheduledAt: pendingAt,
 }: {
+  noteKey: string
   publishing: NotePublishing
   revision: number
   isDisabled: boolean
+  /** When a scheduled release of the note goes online, if one waits. */
+  scheduledAt: number | null
 }) {
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
   // Both buttons send the same revision: a second ask would answer with the
@@ -114,25 +169,30 @@ export function PublishNoteControls({
         </HStack>
       </Button>
       <PublishOutcomeBanner publishState={publishState} />
-      <CmsBox>
-        <VStack gap={3} className="w-full">
-          <Heading level={3}>{RELEASE_COPY.scheduleAt}</Heading>
-          <ScheduleInput
-            value={dateTime}
-            onChange={setDateTime}
-            isRefused={
-              scheduledAt.kind === 'past' ||
-              (refusedAt !== null && scheduledAt.kind === 'none')
-            }
-          />
-          <Button
-            className="bg-surface"
-            label={RELEASE_COPY.scheduleAction}
-            isDisabled={isDisabled || isPublishing}
-            clickAction={schedule}
-          />
-        </VStack>
-      </CmsBox>
+      {pendingAt !== null && (
+        <ScheduledRelease noteKey={noteKey} scheduledAt={pendingAt} />
+      )}
+      {pendingAt === null && (
+        <CmsBox>
+          <VStack gap={3} className="w-full">
+            <Heading level={3}>{RELEASE_COPY.scheduleAt}</Heading>
+            <ScheduleInput
+              value={dateTime}
+              onChange={setDateTime}
+              isRefused={
+                scheduledAt.kind === 'past' ||
+                (refusedAt !== null && scheduledAt.kind === 'none')
+              }
+            />
+            <Button
+              className="bg-surface"
+              label={RELEASE_COPY.scheduleAction}
+              isDisabled={isDisabled || isPublishing}
+              clickAction={schedule}
+            />
+          </VStack>
+        </CmsBox>
+      )}
     </>
   )
 }
