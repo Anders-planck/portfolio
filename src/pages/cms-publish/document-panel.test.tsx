@@ -97,3 +97,43 @@ test('a note deleted for good while live has no Cestino to open', () => {
   expect(screen.getByText('Nota · esce dal sito')).toBeDefined()
   expect(screen.queryByRole('link', { name: 'Apri il Cestino' })).toBeNull()
 })
+
+for (const [collection, key, sentence] of [
+  [
+    'project',
+    'sdk-ereceipts',
+    'Con questa pubblicazione il progetto esce da Lavori e il suo indirizzo /lavori/sdk-ereceipts non risponde più. Resta nel Cestino: da lì puoi ripristinarlo.',
+  ],
+  [
+    'milestone',
+    'm1',
+    'Con questa pubblicazione la tappa esce da Percorso. Resta nel Cestino: da lì puoi ripristinarla.',
+  ],
+] as const) {
+  test(`a deleted ${collection} says in one sentence what leaves, never an empty diff`, () => {
+    render(
+      <DocumentPanel
+        document={{
+          collection,
+          key,
+          title: 'Vecchio',
+          revision: -1,
+          change: 'removal',
+          changes: [],
+          deletedAt: new Date(2026, 11, 20, 9, 0).getTime(),
+        }}
+        findings={[]}
+        onClose={() => undefined}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Cosa cambia' })).toBeDefined()
+    expect(screen.getByText(sentence)).toBeDefined()
+    expect(screen.queryByText('Nessuna differenza.')).toBeNull()
+    expect(
+      screen
+        .getByRole('link', { name: 'Apri il Cestino' })
+        .getAttribute('href'),
+    ).toBe('/cms/cestino')
+  })
+}

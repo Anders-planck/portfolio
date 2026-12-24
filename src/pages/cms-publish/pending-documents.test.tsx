@@ -129,3 +129,28 @@ test('a document a rule blocks cannot be chosen and says why', () => {
   ).toBe(true)
   expect(screen.getByText('Bloccato')).toBeDefined()
 })
+
+test('a deleted project and a deleted stage say where they leave from', () => {
+  renderList({
+    documents: [
+      {
+        ...NOTE,
+        collection: 'project',
+        key: 'sdk',
+        change: 'removal',
+        changes: [],
+      },
+      {
+        ...NOTE,
+        collection: 'milestone',
+        key: 'm1',
+        change: 'removal',
+        changes: [],
+      },
+    ],
+  })
+
+  expect(screen.getAllByText('Eliminato')).toHaveLength(2)
+  expect(screen.getByText('Progetto · esce dal sito')).toBeDefined()
+  expect(screen.getByText('Tappa · esce da Percorso')).toBeDefined()
+})

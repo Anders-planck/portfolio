@@ -70,7 +70,7 @@ export function toDocumentSummary(
   )
   const [only] = locales
   if (document.change === 'removal') {
-    return `${toKindName(document.collection)} · ${COPY.leavesSite}`
+    return `${toKindName(document.collection)} · ${COPY.leavesFrom(document.collection)}`
   }
   return [
     toKindName(document.collection),

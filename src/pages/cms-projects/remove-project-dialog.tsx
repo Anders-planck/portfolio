@@ -39,7 +39,7 @@ export function RemoveProjectDialog({
         onRemoved()
       }
     } catch {
-      setProblem({ text: LIST_COPY.removeFailed })
+      setProblem(LIST_COPY.removeFailed)
     }
   }
 

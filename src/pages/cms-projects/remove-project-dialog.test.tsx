@@ -83,3 +83,17 @@ test('a project a note links is refused with the reason', async () => {
   expect(await screen.findByText(/collegato da una nota/)).toBeDefined()
   expect(onRemoved).not.toHaveBeenCalled()
 })
+
+test('a failed delete stays in the dialog and says so, its first words in bold', async () => {
+  mutation.mockRejectedValue(new Error('offline'))
+  const onRemoved = renderDialog()
+
+  await confirm()
+
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Eliminazione non riuscita: riprova.',
+  )
+  // The lead is its own words, as in the other deletes.
+  expect(screen.getByText('Eliminazione non riuscita:')).toBeDefined()
+  expect(onRemoved).not.toHaveBeenCalled()
+})

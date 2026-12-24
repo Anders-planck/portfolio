@@ -90,13 +90,19 @@ export const CMS_PUBLISHING_MESSAGES = {
       isChanged: 'Modificato',
       /** A deleted document still live (PubblicaErrori), Modificato's colour. */
       isRemoval: 'Eliminato',
-      leavesSite: 'esce dal sito',
+      /** Where a deleted document leaves from: a stage only shows in Percorso. */
+      leavesFrom: (collection: string) =>
+        collection === 'milestone' ? 'esce da Percorso' : 'esce dal sito',
       /** «Progetto · eliminato», «Nota · eliminata», «Tappa · eliminata». */
       deletedOn: (kind: string, collection: string, day: string) =>
         `${kind} · ${collection === 'project' ? 'eliminato' : 'eliminata'} il ${day}`,
       /** What publishing a deleted note does (PubblicaErrori, state 5). */
       noteLeaves: (slug: string) =>
         `Con questa pubblicazione la nota esce dal sito e il suo indirizzo /note/${slug} non risponde più. Resta nel Cestino: da lì puoi ripristinarla.`,
+      projectLeaves: (key: string) =>
+        `Con questa pubblicazione il progetto esce da Lavori e il suo indirizzo /lavori/${key} non risponde più. Resta nel Cestino: da lì puoi ripristinarlo.`,
+      milestoneLeaves:
+        'Con questa pubblicazione la tappa esce da Percorso. Resta nel Cestino: da lì puoi ripristinarla.',
       openTrash: 'Apri il Cestino',
       blocked: 'Bloccato',
       /** Said in the second line of a new document the status calls blocked. */

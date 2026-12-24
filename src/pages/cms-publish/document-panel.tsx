@@ -27,6 +27,20 @@ const COPY = CMS_PUBLISHING_MESSAGES.publish
 const RULE_NAMES: Readonly<Record<string, string>> =
   CMS_AUDIT_MESSAGES.activity.rules
 
+/** What publishing a deleted document takes off the site. */
+function toRemovalSentence({
+  collection,
+  key,
+  slug,
+}: Pick<PendingDocument, 'collection' | 'key'> & { slug?: string }) {
+  if (collection === 'note') {
+    return slug === undefined ? null : COPY.changes.noteLeaves(slug)
+  }
+  return collection === 'project'
+    ? COPY.changes.projectLeaves(key)
+    : COPY.changes.milestoneLeaves
+}
+
 /** What one pending document changes, and what the rules say of it. */
 export function DocumentPanel({
   document,
@@ -117,12 +131,13 @@ export function DocumentPanel({
           {!blocked && (
             <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
           )}
-          {trashed?.slug === undefined ? (
-            <FieldChanges changes={document.changes} />
-          ) : (
+          {/* A removal has no fields to compare: one sentence says it. */}
+          {document.change === 'removal' ? (
             <Text type="supporting" size="xsm" color="secondary">
-              {COPY.changes.noteLeaves(trashed.slug)}
+              {toRemovalSentence(document)}
             </Text>
+          ) : (
+            <FieldChanges changes={document.changes} />
           )}
         </VStack>
         {notices('warn')}

@@ -72,7 +72,7 @@ export const CMS_PROJECT_MESSAGES = {
       'È pubblicato: esce dal sito con la prossima pubblicazione. Se vuoi solo toglierlo da Lavori, nascondilo.',
     removeLinked:
       'Il progetto è collegato da una nota: toglilo dai progetti collegati della nota prima di eliminarlo.',
-    removeFailed: 'Non riesco a eliminare il progetto: riprova.',
+    removeFailed: { lead: 'Eliminazione non riuscita:', text: 'riprova.' },
     reorderFailed: 'Non riesco a spostare il progetto: riprova.',
     hideFailed: 'Non riesco a cambiare la visibilità: riprova.',
     publishChanges: (count: string) => `Pubblica le modifiche · ${count}`,
