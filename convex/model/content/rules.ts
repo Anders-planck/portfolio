@@ -14,6 +14,7 @@ import { mediaRule } from './mediarule'
 import { milestoneFaceRule, milestoneNameRule } from './milestonerule'
 import { numeralRule } from './numeralrule'
 import { placeholderRule } from './placeholderrule'
+import { projectTitleRule } from './projecttitlerule'
 import { redirectRule } from './redirectrule'
 import { referenceRule } from './referencerule'
 import { reservedTermRule } from './reservedrule'
@@ -63,6 +64,7 @@ export const PUBLISH_RULES: readonly Rule[] = [
   placeholderRule,
   reservedTermRule,
   projectAiSectionRule,
+  projectTitleRule,
   mediaRule,
   translationCoverageRule,
   imageWeightRule,

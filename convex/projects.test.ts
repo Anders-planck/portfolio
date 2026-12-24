@@ -173,6 +173,24 @@ describe('publishing a project', () => {
     ).toEqual({ status: 'missing' })
   })
 
+  test('a new project nobody wrote yet is blocked: it has no Italian title', async () => {
+    const backend = await createSeededBackend()
+    await backend.mutation(api.projects.createProject, { key: 'nuovo' })
+    const rows = await backend.query(api.projects.listProjects, {})
+    const revision = rows.find((row) => row.key === 'nuovo')?.revision ?? 0
+
+    const outcome = await backend.mutation(api.content.publish, {
+      selection: [{ collection: 'project', key: 'nuovo', revision }],
+      note: 'test',
+      requestId: 'test:nuovo',
+    })
+
+    expect(outcome).toMatchObject({
+      status: 'blocked',
+      findings: [{ rule: 'project-title', field: 'title', locale: 'it' }],
+    })
+  })
+
   test('a free number in the copy blocks the publish', async () => {
     const backend = await createSeededBackend()
 

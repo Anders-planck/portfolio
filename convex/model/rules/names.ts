@@ -27,6 +27,7 @@ export const RULE_NAMES = [
   'note-unknown-directive',
   'placeholder',
   'project-ai-section',
+  'project-title',
   'redirect-address',
   'redirect-chain',
   'redirect-duplicate',

@@ -36,6 +36,7 @@ export const CMS_FINDING_MESSAGES = {
   placeholder: 'C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',
   'reserved-term': 'Qui c’è un termine riservato: riscrivi il testo senza.',
   'project-ai-section': 'La sezione AI è vuota.',
+  'project-title': 'Manca il titolo (serve almeno quello italiano).',
   'translation-coverage': 'Manca la traduzione.',
   'image-weight':
     'L’immagine è pesante: caricane una versione più leggera in Media.',
