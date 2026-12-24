@@ -346,3 +346,35 @@ describe('replacing the file of a media', () => {
     ])
   })
 })
+
+describe('what Attività says of a media', () => {
+  test('to the Cestino, back, and for good: one row each, by file name', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+    await owner.mutation(api.media.restoreMedia, { mediaId })
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+    await owner.mutation(api.media.deleteMediaForever, { mediaId })
+
+    const fileName = 'og-review-agenti.png'
+    const rows = await owner.query(api.activity.listActivity, {})
+    expect(rows.map(({ entry }) => entry)).toEqual([
+      { kind: 'media-deleted-forever', fileName },
+      { kind: 'media-moved-to-trash', fileName },
+      { kind: 'media-restored-from-trash', fileName },
+      { kind: 'media-moved-to-trash', fileName },
+    ])
+    expect(rows.every(({ at }) => at > 0)).toBe(true)
+  })
+
+  test('a refused delete writes no row', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await saveNoteWithFigure(owner, mediaId)
+
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+
+    expect(await owner.query(api.activity.listActivity, {})).toEqual([])
+  })
+})

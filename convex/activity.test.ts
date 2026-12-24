@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api } from './_generated/api'
+import { api, internal } from './_generated/api'
 import {
   createAuthBackend,
   createOwnerBackend,
@@ -18,6 +18,10 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs()
 })
+
+function fail(): never {
+  throw new Error('Expected a trashed draft')
+}
 
 async function publishSubtitle(
   backend: SignedInBackend,
@@ -70,6 +74,57 @@ describe('the name an activity row shows', () => {
     await backend.mutation(api.trash.restore, { trashId: trashed.trashId })
 
     expect(await titles()).toEqual(['Da buttare', 'Da buttare'])
+  })
+
+  test('a note deleted for good is logged under the name it had', async () => {
+    const backend = await createOwnerBackend()
+    await backend.mutation(api.notes.createNote, { key: 'appunto-1' })
+    await backend.mutation(api.notes.saveDraft, {
+      key: 'appunto-1',
+      localeEdit: { locale: 'it', content: { title: 'Appunto' } },
+    })
+    await backend.mutation(api.notes.deleteNote, { key: 'appunto-1' })
+    const [trashed] = await backend.query(api.trash.listTrash, {})
+    if (trashed === undefined) {
+      throw new Error('Expected a trashed draft')
+    }
+
+    await backend.mutation(api.trash.deleteForever, {
+      trashId: trashed.trashId,
+    })
+
+    const [forever] = await backend.query(api.activity.listActivity, {})
+    expect(forever).toMatchObject({
+      entry: { kind: 'deleted-forever', collection: 'note', key: 'appunto-1' },
+      title: 'Appunto',
+    })
+  })
+
+  test('a step is logged when deleted, restored and deleted for good', async () => {
+    const backend = await createOwnerBackend()
+    await backend.mutation(internal.seed.publishSeedContent, {})
+
+    await backend.mutation(api.percorso.deleteMilestone, {
+      key: 'progetti-miei',
+    })
+    const [first] = await backend.query(api.trash.listTrash, {})
+    await backend.mutation(api.trash.restore, {
+      trashId: first?.trashId ?? fail(),
+    })
+    await backend.mutation(api.percorso.deleteMilestone, {
+      key: 'progetti-miei',
+    })
+    const [second] = await backend.query(api.trash.listTrash, {})
+    await backend.mutation(api.trash.deleteForever, {
+      trashId: second?.trashId ?? fail(),
+    })
+
+    expect((await listKinds(backend)).slice(0, 4)).toEqual([
+      'deleted-forever',
+      'moved-to-trash',
+      'restored-from-trash',
+      'moved-to-trash',
+    ])
   })
 
   test('a published document is logged under the name its draft has now', async () => {

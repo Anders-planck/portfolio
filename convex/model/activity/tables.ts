@@ -52,6 +52,20 @@ export const activityEntryValidator = v.union(
     collection: collectionValidator,
     key: v.string(),
   }),
+  /** «Elimina per sempre»: the trash no longer holds its name, so it is here. */
+  v.object({
+    kind: v.literal('deleted-forever'),
+    collection: collectionValidator,
+    key: v.string(),
+    title: v.string(),
+  }),
+  /** A media is named by its file. */
+  v.object({ kind: v.literal('media-moved-to-trash'), fileName: v.string() }),
+  v.object({
+    kind: v.literal('media-restored-from-trash'),
+    fileName: v.string(),
+  }),
+  v.object({ kind: v.literal('media-deleted-forever'), fileName: v.string() }),
   v.object({ kind: v.literal('signed-in') }),
   v.object({ kind: v.literal('session-revoked') }),
   v.object({

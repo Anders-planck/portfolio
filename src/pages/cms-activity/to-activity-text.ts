@@ -16,7 +16,11 @@ const RULE_COPY = CMS_AUDIT_MESSAGES.activity.rules
 
 type ReleaseEntry = Extract<ActivityEntry, { releaseId: unknown }>
 type DocumentEntry = Extract<ActivityEntry, { key: string }>
-type AccessEntry = Exclude<ActivityEntry, ReleaseEntry | DocumentEntry>
+type MediaEntry = Extract<ActivityEntry, { fileName: string }>
+type AccessEntry = Exclude<
+  ActivityEntry,
+  ReleaseEntry | DocumentEntry | MediaEntry
+>
 
 /** What happened, and on what. */
 export interface ActivityText {
@@ -44,7 +48,25 @@ export function toActivityText(
   if ('releaseId' in entry) {
     return toReleaseText(entry, releases)
   }
+  if ('fileName' in entry) {
+    return toMediaText(entry)
+  }
   return 'key' in entry ? toDocumentText(entry, title) : toAccessText(entry)
+}
+
+function toMediaText(entry: MediaEntry): ActivityText {
+  const detail = COPY.document(
+    CMS_PUBLISHING_MESSAGES.trash.media,
+    entry.fileName,
+  )
+  switch (entry.kind) {
+    case 'media-moved-to-trash':
+      return { title: COPY.movedToTrash, detail }
+    case 'media-restored-from-trash':
+      return { title: COPY.restoredFromTrash, detail }
+    case 'media-deleted-forever':
+      return { title: COPY.deletedForever, detail }
+  }
 }
 
 function toReleaseText(
@@ -105,6 +127,8 @@ function toDocumentText(
       return { title: COPY.movedToTrash, detail }
     case 'restored-from-trash':
       return { title: COPY.restoredFromTrash, detail }
+    case 'deleted-forever':
+      return { title: COPY.deletedForever, detail }
   }
 }
 

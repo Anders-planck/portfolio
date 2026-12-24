@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import { recordActivity } from '../activity/log'
 import { readAltRecords } from './alts'
 import { toMediaKindFromMime } from './files'
 import { MAX_MEDIA, type replacingFileValidator } from './tables'
@@ -36,18 +37,29 @@ export async function deleteUnusedMedia(
     return { kind: 'in-use' }
   }
   await ctx.db.patch(mediaId, { deletedAt: now })
+  await recordActivity(
+    ctx,
+    { kind: 'media-moved-to-trash', fileName: media.fileName },
+    now,
+  )
   return { kind: 'deleted' }
 }
 
 export async function restoreDeletedMedia(
   ctx: MutationCtx,
   mediaId: Id<'media'>,
+  now: number,
 ): Promise<{ kind: 'restored' } | { kind: 'not-found' }> {
   const media = await ctx.db.get(mediaId)
   if (media?.deletedAt === undefined) {
     return { kind: 'not-found' }
   }
   await ctx.db.patch(mediaId, { deletedAt: undefined })
+  await recordActivity(
+    ctx,
+    { kind: 'media-restored-from-trash', fileName: media.fileName },
+    now,
+  )
   return { kind: 'restored' }
 }
 
@@ -59,6 +71,7 @@ export async function restoreDeletedMedia(
 export async function deleteTrashedMedia(
   ctx: MutationCtx,
   mediaId: Id<'media'>,
+  now: number,
 ): Promise<MediaDeleteOutcome> {
   const media = await ctx.db.get(mediaId)
   if (media?.deletedAt === undefined) {
@@ -76,6 +89,11 @@ export async function deleteTrashedMedia(
       await dropStoredFile(ctx, file.objectKey)
     }
   }
+  await recordActivity(
+    ctx,
+    { kind: 'media-deleted-forever', fileName: media.fileName },
+    now,
+  )
   return { kind: 'deleted' }
 }
 

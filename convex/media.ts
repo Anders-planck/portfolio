@@ -142,7 +142,7 @@ export const restoreMedia = mutation({
   ),
   handler: async (ctx, { mediaId }) => {
     await requireOwner(ctx)
-    return restoreDeletedMedia(ctx, mediaId)
+    return restoreDeletedMedia(ctx, mediaId, Date.now())
   },
 })
 
@@ -152,7 +152,7 @@ export const deleteMediaForever = mutation({
   returns: mediaDeleteOutcomeValidator,
   handler: async (ctx, { mediaId }) => {
     await requireOwner(ctx)
-    return deleteTrashedMedia(ctx, mediaId)
+    return deleteTrashedMedia(ctx, mediaId, Date.now())
   },
 })
 

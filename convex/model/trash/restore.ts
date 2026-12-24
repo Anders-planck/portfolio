@@ -103,10 +103,22 @@ async function isSlugTaken(
 export async function deleteFromTrash(
   ctx: MutationCtx,
   trashId: Id<'trash'>,
+  now: number,
 ): Promise<{ kind: 'deleted' } | { kind: 'not-found' }> {
-  if ((await ctx.db.get(trashId)) === null) {
+  const entry = await ctx.db.get(trashId)
+  if (entry === null) {
     return { kind: 'not-found' }
   }
   await ctx.db.delete(trashId)
+  await recordActivity(
+    ctx,
+    {
+      kind: 'deleted-forever',
+      collection: entry.collection,
+      key: entry.key,
+      title: toDocumentTitle(toSnapshotFromStored(entry.snapshot)),
+    },
+    now,
+  )
   return { kind: 'deleted' }
 }

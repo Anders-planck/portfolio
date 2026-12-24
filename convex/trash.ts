@@ -40,6 +40,6 @@ export const deleteForever = mutation({
   ),
   handler: async (ctx, { trashId }) => {
     await requireOwner(ctx)
-    return deleteFromTrash(ctx, trashId)
+    return deleteFromTrash(ctx, trashId, Date.now())
   },
 })

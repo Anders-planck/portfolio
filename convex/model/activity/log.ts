@@ -50,13 +50,16 @@ async function readEntryTitle(
   if (!('key' in entry)) {
     return null
   }
+  if (entry.kind === 'deleted-forever') {
+    return entry.title
+  }
   const { collection, key } = entry
   const fixed = toFixedTitle(collection, key)
   if (fixed !== null) {
     return fixed
   }
   // The draft holds the name the CMS shows now; once deleted the trash keeps
-  // it, and nothing leaves the trash for good.
+  // it. Deleted for good, the earlier rows say the kind and key.
   const draft = await readDraftSnapshot(ctx, { collection, key })
   if (draft !== null) {
     return toDocumentTitle(draft)

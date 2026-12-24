@@ -92,3 +92,39 @@ test('a document whose name is known is said by it', () => {
   expect(trashed('project', 'Expo')).toBe('Progetto «Expo»')
   expect(trashed('page', 'Pagina · Home')).toBe('Pagina · Home')
 })
+
+test('a document deleted for good is said like one sent to the Cestino', () => {
+  expect(
+    toActivityText(
+      {
+        kind: 'deleted-forever',
+        collection: 'note',
+        key: 'abc',
+        title: 'Appunto',
+      },
+      NONE,
+      'Appunto',
+    ),
+  ).toEqual({ title: 'Eliminato per sempre', detail: 'Nota «Appunto»' })
+})
+
+test('a media is said by its file name', () => {
+  const said = (kind: ActivityEntry['kind']) =>
+    toActivityText(
+      { kind, fileName: 'bussola-chat.png' } as ActivityEntry,
+      NONE,
+    )
+
+  expect(said('media-moved-to-trash')).toEqual({
+    title: 'Eliminato',
+    detail: 'Media «bussola-chat.png»',
+  })
+  expect(said('media-restored-from-trash')).toEqual({
+    title: 'Ripristinato dal cestino',
+    detail: 'Media «bussola-chat.png»',
+  })
+  expect(said('media-deleted-forever')).toEqual({
+    title: 'Eliminato per sempre',
+    detail: 'Media «bussola-chat.png»',
+  })
+})

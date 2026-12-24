@@ -34,6 +34,7 @@ export const CMS_AUDIT_MESSAGES = {
       versionRestored: 'Versione ripristinata',
       movedToTrash: 'Eliminato',
       restoredFromTrash: 'Ripristinato dal cestino',
+      deletedForever: 'Eliminato per sempre',
       document: (kind: string, key: string) => `${kind} «${key}»`,
       signedIn: 'Accesso',
       signedInWith: 'Con GitHub',
