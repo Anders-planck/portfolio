@@ -4,6 +4,7 @@ import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { readDraftSnapshot } from '../content/drafts'
 import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { toDocumentTitle, toFixedTitle } from '../publishing/title'
+import { readLatestTrashEntry } from '../trash/latest'
 import { activityEntryValidator } from './tables'
 
 export type ActivityEntry = Infer<typeof activityEntryValidator>
@@ -64,13 +65,7 @@ async function readEntryTitle(
   if (draft !== null) {
     return toDocumentTitle(draft)
   }
-  const trashed = await ctx.db
-    .query('trash')
-    .withIndex('by_collection_and_key', (query) =>
-      query.eq('collection', collection).eq('key', key),
-    )
-    .order('desc')
-    .first()
+  const trashed = await readLatestTrashEntry(ctx, { collection, key })
   return trashed === null
     ? null
     : toDocumentTitle(toSnapshotFromStored(trashed.snapshot))

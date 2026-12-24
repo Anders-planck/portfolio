@@ -4,10 +4,7 @@ import { useState } from 'react'
 import { api } from '../../../convex/_generated/api'
 import type { Id } from '../../../convex/_generated/dataModel'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
-import {
-  ConfirmDialog,
-  type DialogProblem,
-} from '../../shared/ui/confirm-dialog'
+import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 
@@ -24,22 +21,23 @@ export function RemoveMediaDialog({
   onRemoved: () => void
 }) {
   const deleteMedia = useMutation(api.media.deleteMedia)
-  const [problem, setProblem] = useState<DialogProblem | null>(null)
-  const [isInUse, setIsInUse] = useState(false)
+  // What stopped the delete, if anything: the words and the button follow.
+  const [refusal, setRefusal] = useState<
+    { kind: 'in-use'; places: number } | { kind: 'failed' } | null
+  >(null)
 
   const remove = async () => {
-    setProblem(null)
+    setRefusal(null)
     try {
       const outcome = await deleteMedia({ mediaId })
       // Used since the panel opened: it stays, and the dialog says where.
       if (outcome.kind === 'in-use') {
-        setProblem(COPY.removeInUse(outcome.places))
-        setIsInUse(true)
+        setRefusal(outcome)
         return
       }
       onRemoved()
     } catch {
-      setProblem(COPY.removeFailed)
+      setRefusal({ kind: 'failed' })
     }
   }
 
@@ -50,8 +48,14 @@ export function RemoveMediaDialog({
       confirmLabel={COPY.removeConfirm}
       cancelLabel={COPY.removeCancel}
       isDestructive
-      isConfirmDisabled={isInUse}
-      error={problem}
+      isConfirmDisabled={refusal?.kind === 'in-use'}
+      error={
+        refusal === null
+          ? null
+          : refusal.kind === 'in-use'
+            ? COPY.removeInUse(refusal.places)
+            : COPY.removeFailed
+      }
       onConfirm={remove}
       onClose={onClose}
     />

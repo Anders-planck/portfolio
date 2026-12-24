@@ -5,12 +5,12 @@ import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 
 import { FieldChanges } from '../../entities/release/field-changes'
-import { formatCmsDay } from '../../entities/release/format-cms-date-time'
 import { toKindName } from '../../entities/release/to-document-label'
 import { toEditorPath } from '../../entities/release/to-editor-path'
 import { toFindingSentence } from '../../entities/release/to-finding-text'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import { formatCmsDay } from '../../shared/i18n/format-cms-day'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import {
@@ -59,35 +59,52 @@ export function DocumentPanel({
           {toFindingSentence(finding)}
         </CmsNotice>
       ))
+  // A deleted document still in the Cestino: its date, and the way back.
+  const trashed =
+    document.change === 'removal' && document.deletedAt !== undefined
+      ? { ...document, deletedAt: document.deletedAt }
+      : null
   return (
     <CmsPanel
       isOpen
       itemKey={toDocumentId(document)}
       title={document.title}
       description={
-        document.deletedAt === undefined
+        trashed === null
           ? toDocumentSummary(
               document,
               blocked,
               toWarningCount(document, findings),
             )
           : COPY.changes.deletedOn(
-              toKindName(document.collection),
-              document.collection !== 'project',
-              formatCmsDay(document.deletedAt),
+              toKindName(trashed.collection),
+              trashed.collection,
+              formatCmsDay(trashed.deletedAt),
             )
       }
       badge={<Token color={color} label={label} size="sm" />}
       footer={
-        // A deleted document has no editor: it waits in the Cestino.
-        <Button
-          size="lg"
-          variant="primary"
-          {...(document.change === 'removal'
-            ? { label: COPY.changes.openTrash, href: '/cms/cestino' }
-            : { label: COPY.changes.openEditor, href: toEditorPath(document) })}
-          className="flex-1"
-        />
+        // A deleted document has no editor: it waits in the Cestino, if
+        // it was not deleted for good.
+        document.change === 'removal' ? (
+          trashed !== null && (
+            <Button
+              size="lg"
+              variant="primary"
+              label={COPY.changes.openTrash}
+              href="/cms/cestino"
+              className="flex-1"
+            />
+          )
+        ) : (
+          <Button
+            size="lg"
+            variant="primary"
+            label={COPY.changes.openEditor}
+            href={toEditorPath(document)}
+            className="flex-1"
+          />
+        )
       }
       onClose={onClose}
     >
@@ -100,11 +117,11 @@ export function DocumentPanel({
           {!blocked && (
             <Heading level={3}>{CMS_PUBLISHING_MESSAGES.diff.title}</Heading>
           )}
-          {document.slug === undefined ? (
+          {trashed?.slug === undefined ? (
             <FieldChanges changes={document.changes} />
           ) : (
             <Text type="supporting" size="xsm" color="secondary">
-              {COPY.changes.noteLeaves(document.slug)}
+              {COPY.changes.noteLeaves(trashed.slug)}
             </Text>
           )}
         </VStack>

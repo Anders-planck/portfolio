@@ -17,7 +17,7 @@ import { findMediaReferences } from './references'
  * copy could drift from what the site actually shows (LEN-05).
  */
 
-export const mediaUsageValidator = v.object({
+const usagePlace = {
   collection: collectionValidator,
   key: v.string(),
   field: v.string(),
@@ -25,15 +25,26 @@ export const mediaUsageValidator = v.object({
   title: v.union(v.string(), v.null()),
   /** The locale whose content uses it; null for a shared field (the CV). */
   locale: v.union(localeValidator, v.null()),
-  /**
-   * `live`: the published site shows it; `scheduled`: a release set for later
-   * will; `draft`: the next publish would.
-   */
-  state: v.union(v.literal('draft'), v.literal('scheduled'), v.literal('live')),
-  /** When the scheduled release goes out; only for `scheduled`. */
-  scheduledAt: v.optional(v.number()),
-})
+}
+
+/**
+ * `live`: the published site shows it; `draft`: the next publish would;
+ * `scheduled`: a release set for `scheduledAt` will.
+ */
+export const mediaUsageValidator = v.union(
+  v.object({
+    ...usagePlace,
+    state: v.union(v.literal('draft'), v.literal('live')),
+  }),
+  v.object({
+    ...usagePlace,
+    state: v.literal('scheduled'),
+    scheduledAt: v.number(),
+  }),
+)
 export type MediaUsage = Infer<typeof mediaUsageValidator>
+type UsageState =
+  { state: 'draft' | 'live' } | { state: 'scheduled'; scheduledAt: number }
 
 export async function readMediaUsages(
   ctx: QueryCtx,
@@ -44,11 +55,15 @@ export async function readMediaUsages(
     readLiveSnapshots(ctx),
   ])
   const references = [
-    ...drafts.flatMap((snapshot) => toUsagesFromSnapshot(snapshot, 'draft')),
-    ...scheduled.flatMap(({ snapshot, scheduledAt }) =>
-      toUsagesFromSnapshot(snapshot, 'scheduled', scheduledAt),
+    ...drafts.flatMap((snapshot) =>
+      toUsagesFromSnapshot(snapshot, { state: 'draft' }),
     ),
-    ...live.flatMap((snapshot) => toUsagesFromSnapshot(snapshot, 'live')),
+    ...scheduled.flatMap(({ snapshot, scheduledAt }) =>
+      toUsagesFromSnapshot(snapshot, { state: 'scheduled', scheduledAt }),
+    ),
+    ...live.flatMap((snapshot) =>
+      toUsagesFromSnapshot(snapshot, { state: 'live' }),
+    ),
   ]
   return references.reduce((usagesByMedia, { mediaId, usage }) => {
     usagesByMedia.set(mediaId, [...(usagesByMedia.get(mediaId) ?? []), usage])
@@ -71,9 +86,8 @@ async function readScheduledSnapshots(ctx: QueryCtx) {
 
 function toUsagesFromSnapshot(
   snapshot: Snapshot,
-  state: MediaUsage['state'],
-  scheduledAt?: number,
-) {
+  when: UsageState,
+): { mediaId: string; usage: MediaUsage }[] {
   return findMediaReferences(snapshot).map(({ mediaId, field, locale }) => ({
     mediaId,
     usage: {
@@ -82,8 +96,7 @@ function toUsagesFromSnapshot(
       field,
       title: toTitle(snapshot),
       locale,
-      state,
-      ...(scheduledAt === undefined ? {} : { scheduledAt }),
+      ...when,
     },
   }))
 }

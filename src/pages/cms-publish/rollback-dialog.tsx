@@ -39,13 +39,13 @@ function toDialogError(
   previewState: RollbackPreviewState,
   hasFailed: boolean,
 ): DialogProblem | null {
-  if (hasFailed) return { lead: COPY.failed }
-  if (previewState.kind === 'failed') return { lead: COPY.loadFailed }
+  if (hasFailed) return { text: COPY.failed }
+  if (previewState.kind === 'failed') return { text: COPY.loadFailed }
   if (
     previewState.kind === 'ready' &&
     previewState.preview.kind === 'not-rollbackable'
   ) {
-    return { lead: COPY.notRollbackable }
+    return { text: COPY.notRollbackable }
   }
   return null
 }

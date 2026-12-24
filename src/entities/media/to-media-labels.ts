@@ -1,5 +1,6 @@
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
+import { formatCmsDay } from '../../shared/i18n/format-cms-day'
 import type { MediaEntry, MediaUsage } from './media-library-query-options'
 
 /** How the CMS names a media's file and the places it is used (Media, Pubblica). */
@@ -7,7 +8,6 @@ import type { MediaEntry, MediaUsage } from './media-library-query-options'
 const USAGE_COPY = CMS_MEDIA_MESSAGES.usage
 
 const NUMBER = new Intl.NumberFormat('it', { maximumFractionDigits: 0 })
-const DAY = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' })
 const TIME = new Intl.DateTimeFormat('it-IT', {
   hour: '2-digit',
   minute: '2-digit',
@@ -30,7 +30,7 @@ const SEO_PAGE_NAMES: Readonly<Record<string, string>> =
 
 /** One use: the document, and the field, language and version of it. */
 export function toUsageView(usage: MediaUsage) {
-  const { collection, key, field, title, locale, state, scheduledAt } = usage
+  const { collection, key, field, title, locale } = usage
   // A share image is named by its page, as the site's visitors know it.
   const page = /^seo\.(\w+)\.ogMediaId$/.exec(field)?.[1]
   const collectionName = USAGE_COPY.collections[collection]
@@ -48,12 +48,12 @@ export function toUsageView(usage: MediaUsage) {
     field: label,
     detail: [
       language,
-      state === 'scheduled'
+      usage.state === 'scheduled'
         ? USAGE_COPY.goesOut(
-            DAY.format(scheduledAt ?? 0),
-            TIME.format(scheduledAt ?? 0),
+            formatCmsDay(usage.scheduledAt),
+            TIME.format(usage.scheduledAt),
           )
-        : USAGE_COPY.states[state],
+        : USAGE_COPY.states[usage.state],
     ].join(' · '),
   }
 }

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Page, WebSocketRoute } from '@playwright/test'
 
 /** A board's answer, or one that depends on what the query was asked. */
 export type StubbedValue = unknown
@@ -26,37 +26,13 @@ export async function stubConvexQueriesByArgs(
     const server = socket.connectToServer()
     const stubbed = new Map<number, unknown>()
     const paths = new Map<number, string>()
-    let version: unknown
+    let version: StateVersion | undefined
     socket.onMessage((message) => {
       const sent = JSON.parse(String(message)) as ClientMessage
       const answer =
         sent.type === 'Mutation' ? mutations[sent.udfPath ?? ''] : undefined
       if (answer !== undefined) {
-        socket.send(JSON.stringify(toMutationResponse(sent, answer, version)))
-        // A success counts once the client sees a transition at its time.
-        if ('returns' in answer) {
-          const then = answer.then ?? {}
-          const modifications = [...paths]
-            .filter(([, path]) => path in then)
-            .map(([queryId, path]) => {
-              stubbed.set(queryId, then[path])
-              return {
-                type: 'QueryUpdated',
-                queryId,
-                value: then[path],
-                logLines: [],
-                journal: null,
-              }
-            })
-          socket.send(
-            JSON.stringify({
-              type: 'Transition',
-              startVersion: version,
-              endVersion: version,
-              modifications,
-            }),
-          )
-        }
+        answerMutation(socket, { sent, answer, version, paths, stubbed })
         return
       }
       for (const change of sent.modifications ?? []) {
@@ -89,10 +65,62 @@ export async function stubConvexQueriesByArgs(
   })
 }
 
+/**
+ * Answers a stubbed mutation at the time of the last transition seen (the
+ * screens send nothing before their first query answers). A success counts
+ * once the client sees a transition at that time: it carries the queries the
+ * answer changes.
+ */
+function answerMutation(
+  socket: WebSocketRoute,
+  {
+    sent,
+    answer,
+    version,
+    paths,
+    stubbed,
+  }: {
+    sent: ClientMessage
+    answer: StubbedMutation
+    version: StateVersion | undefined
+    paths: ReadonlyMap<number, string>
+    stubbed: Map<number, unknown>
+  },
+) {
+  if (version === undefined) {
+    throw new Error(`${sent.udfPath ?? ''} came before any transition`)
+  }
+  socket.send(JSON.stringify(toMutationResponse(sent, answer, version)))
+  if (!('returns' in answer)) {
+    return
+  }
+  const then = answer.then ?? {}
+  const modifications = [...paths]
+    .filter(([, path]) => path in then)
+    .map(([queryId, path]) => {
+      stubbed.set(queryId, then[path])
+      return {
+        type: 'QueryUpdated',
+        queryId,
+        value: then[path],
+        logLines: [],
+        journal: null,
+      }
+    })
+  socket.send(
+    JSON.stringify({
+      type: 'Transition',
+      startVersion: version,
+      endVersion: version,
+      modifications,
+    }),
+  )
+}
+
 function toMutationResponse(
   sent: ClientMessage,
   answer: StubbedMutation,
-  version: unknown,
+  version: StateVersion,
 ) {
   const response = { type: 'MutationResponse', requestId: sent.requestId }
   return 'returns' in answer
@@ -100,7 +128,7 @@ function toMutationResponse(
         ...response,
         success: true,
         result: answer.returns,
-        ts: (version as { ts: string }).ts,
+        ts: version.ts,
         logLines: [],
       }
     : { ...response, success: false, result: 'Stubbed failure', logLines: [] }
@@ -113,8 +141,13 @@ interface ClientMessage {
   modifications?: { queryId: number; udfPath?: string; args?: unknown[] }[]
 }
 
+/** Convex's state version on the wire; only its time is read. */
+interface StateVersion {
+  ts: string
+}
+
 interface ServerMessage {
   type?: string
-  endVersion?: unknown
+  endVersion?: StateVersion
   modifications?: { queryId: number; type: string; value?: unknown }[]
 }

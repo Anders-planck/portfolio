@@ -76,6 +76,18 @@ describe('deleting a media', () => {
     })
   }
 
+  test('a media used in two places says two', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await USES['a note body'](owner, mediaId)
+    await USES['a share image (OG)'](owner, mediaId)
+
+    expect(await owner.mutation(api.media.deleteMedia, { mediaId })).toEqual({
+      kind: 'in-use',
+      places: 2,
+    })
+  })
+
   test('a media a scheduled release shows is not deleted', async () => {
     const { owner, bucket } = await createConfiguredOwner()
     const mediaId = await uploadRecorded(owner, bucket)

@@ -76,3 +76,24 @@ test('a deleted note leaving the site says when, which address goes, and opens t
     screen.getByRole('link', { name: 'Apri il Cestino' }).getAttribute('href'),
   ).toBe('/cms/cestino')
 })
+
+test('a note deleted for good while live has no Cestino to open', () => {
+  render(
+    <DocumentPanel
+      document={{
+        collection: 'note',
+        key: 'uno',
+        title: 'Nota vecchia',
+        revision: -1,
+        change: 'removal',
+        changes: [],
+        slug: 'nota-vecchia',
+      }}
+      findings={[]}
+      onClose={() => undefined}
+    />,
+  )
+
+  expect(screen.getByText('Nota · esce dal sito')).toBeDefined()
+  expect(screen.queryByRole('link', { name: 'Apri il Cestino' })).toBeNull()
+})

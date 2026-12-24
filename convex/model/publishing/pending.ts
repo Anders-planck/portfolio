@@ -15,6 +15,7 @@ import {
   type Snapshot,
   toDocumentPath,
 } from '../content/snapshot'
+import { readLatestTrashEntry } from '../trash/latest'
 import { type FieldChange, fieldChangeValidator, toFieldChanges } from './diff'
 import {
   countPendingMedia,
@@ -29,7 +30,7 @@ import { toDocumentTitle } from './title'
  * and the rules as publish would run them on all of them.
  */
 
-export const pendingDocumentValidator = v.object({
+const pendingDocumentFields = {
   collection: collectionValidator,
   key: v.string(),
   title: v.string(),
@@ -38,17 +39,27 @@ export const pendingDocumentValidator = v.object({
    * guard). A removal has no draft, so nothing to check: `-1`.
    */
   revision: v.number(),
-  /**
-   * `new`: never published, every written field is a change. `removal`:
-   * deleted while live, publishing it takes it off the site.
-   */
-  change: v.union(v.literal('new'), v.literal('edited'), v.literal('removal')),
   changes: v.array(fieldChangeValidator),
-  /** A removal: when it went to the Cestino (gone from there: absent). */
-  deletedAt: v.optional(v.number()),
-  /** A note's removal: the address that stops answering. */
-  slug: v.optional(v.string()),
-})
+}
+
+/**
+ * `new`: never published, every written field is a change. `removal`:
+ * deleted while live, publishing it takes it off the site.
+ */
+export const pendingDocumentValidator = v.union(
+  v.object({
+    ...pendingDocumentFields,
+    change: v.union(v.literal('new'), v.literal('edited')),
+  }),
+  v.object({
+    ...pendingDocumentFields,
+    change: v.literal('removal'),
+    /** When it went to the Cestino (deleted for good since: absent). */
+    deletedAt: v.optional(v.number()),
+    /** A note's: the address that stops answering. */
+    slug: v.optional(v.string()),
+  }),
+)
 export type PendingDocument = Infer<typeof pendingDocumentValidator>
 
 export const pendingChangesValidator = v.object({
@@ -99,13 +110,7 @@ async function readPendingRemovals(
   )
   return Promise.all(
     removed.map(async (live) => {
-      const entry = await ctx.db
-        .query('trash')
-        .withIndex('by_collection_and_key', (query) =>
-          query.eq('collection', live.collection).eq('key', live.key),
-        )
-        .order('desc')
-        .first()
+      const entry = await readLatestTrashEntry(ctx, live)
       return {
         collection: live.collection,
         key: live.key,

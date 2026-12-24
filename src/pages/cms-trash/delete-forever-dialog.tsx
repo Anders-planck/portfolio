@@ -15,6 +15,21 @@ export type DeleteForeverOutcome =
   | FunctionReturnType<typeof api.trash.deleteForever>
   | FunctionReturnType<typeof api.media.deleteMediaForever>
 
+function toProblem(
+  refusal:
+    | Extract<DeleteForeverOutcome, { kind: 'in-use' | 'in-history' }>
+    | { kind: 'failed' },
+): DialogProblem {
+  switch (refusal.kind) {
+    case 'in-use':
+      return COPY.deleteForeverInUse(refusal.places)
+    case 'in-history':
+      return COPY.deleteForeverInHistory
+    case 'failed':
+      return COPY.deleteForeverFailed
+  }
+}
+
 /** Asks before an entry leaves the Cestino for good; a failure stays here. */
 export function DeleteForeverDialog({
   title,
@@ -27,8 +42,12 @@ export function DeleteForeverDialog({
   onClose: () => void
   onDeleted: () => void
 }) {
-  const [problem, setProblem] = useState<DialogProblem | null>(null)
-  const [isInUse, setIsInUse] = useState(false)
+  // What stopped the delete, if anything: the words and the button follow.
+  const [refusal, setRefusal] = useState<
+    | Extract<DeleteForeverOutcome, { kind: 'in-use' | 'in-history' }>
+    | { kind: 'failed' }
+    | null
+  >(null)
   return (
     <ConfirmDialog
       title={COPY.deleteForeverTitle(title)}
@@ -36,29 +55,21 @@ export function DeleteForeverDialog({
       confirmLabel={COPY.deleteForever}
       cancelLabel={COPY.deleteForeverCancel}
       isDestructive
-      isConfirmDisabled={isInUse}
-      error={problem}
+      isConfirmDisabled={refusal?.kind === 'in-use'}
+      error={refusal === null ? null : toProblem(refusal)}
       onConfirm={async () => {
-        setProblem(null)
+        setRefusal(null)
         try {
           const outcome = await onDelete()
-          switch (outcome.kind) {
-            // A media something uses again stays.
-            case 'in-use':
-              setProblem(COPY.deleteForeverInUse(outcome.places))
-              setIsInUse(true)
-              return
-            // «Torna qui» to that release would want it back.
-            case 'in-history':
-              setProblem(COPY.deleteForeverInHistory)
-              return
-            // Already gone is what was asked for.
-            case 'deleted':
-            case 'not-found':
-              onDeleted()
+          // A media something uses again stays; «Torna qui» to a release
+          // would want it back. Already gone is what was asked for.
+          if (outcome.kind === 'in-use' || outcome.kind === 'in-history') {
+            setRefusal(outcome)
+          } else {
+            onDeleted()
           }
         } catch {
-          setProblem(COPY.deleteForeverFailed)
+          setRefusal({ kind: 'failed' })
         }
       }}
       onClose={onClose}

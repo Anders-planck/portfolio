@@ -34,12 +34,12 @@ export function RemoveProjectDialog({
     try {
       const outcome = await deleteProject({ key: projectKey })
       if (outcome.kind === 'linked') {
-        setProblem({ lead: LIST_COPY.removeLinked })
+        setProblem({ text: LIST_COPY.removeLinked })
       } else {
         onRemoved()
       }
     } catch {
-      setProblem({ lead: LIST_COPY.removeFailed })
+      setProblem({ text: LIST_COPY.removeFailed })
     }
   }
 

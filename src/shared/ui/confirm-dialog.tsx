@@ -8,10 +8,10 @@ import type { ReactNode } from 'react'
 import { CmsNotice } from './cms/cms-notice'
 import { useIsPhoneCms } from './cms/use-cms-viewport'
 
-/** A problem worded for the owner: its bold first words, then the rest. */
+/** A problem worded for the owner: its bold first words if any, then the rest. */
 export interface DialogProblem {
-  lead: string
-  text?: string
+  lead?: string
+  text: string
 }
 
 export interface ConfirmDialogProps {

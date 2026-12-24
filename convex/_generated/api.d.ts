@@ -241,6 +241,7 @@ import type * as model_translations_status from "../model/translations/status.js
 import type * as model_translations_tables from "../model/translations/tables.js";
 import type * as model_translations_textpath from "../model/translations/textpath.js";
 import type * as model_translations_translationedit from "../model/translations/translationedit.js";
+import type * as model_trash_latest from "../model/trash/latest.js";
 import type * as model_trash_movetotrash from "../model/trash/movetotrash.js";
 import type * as model_trash_restore from "../model/trash/restore.js";
 import type * as model_trash_tables from "../model/trash/tables.js";
@@ -499,6 +500,7 @@ declare const fullApi: ApiFromModules<{
   "model/translations/tables": typeof model_translations_tables;
   "model/translations/textpath": typeof model_translations_textpath;
   "model/translations/translationedit": typeof model_translations_translationedit;
+  "model/trash/latest": typeof model_trash_latest;
   "model/trash/movetotrash": typeof model_trash_movetotrash;
   "model/trash/restore": typeof model_trash_restore;
   "model/trash/tables": typeof model_trash_tables;

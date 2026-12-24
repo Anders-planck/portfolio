@@ -91,8 +91,9 @@ export const CMS_PUBLISHING_MESSAGES = {
       /** A deleted document still live (PubblicaErrori), Modificato's colour. */
       isRemoval: 'Eliminato',
       leavesSite: 'esce dal sito',
-      deletedOn: (kind: string, isFeminine: boolean, day: string) =>
-        `${kind} · ${isFeminine ? 'eliminata' : 'eliminato'} il ${day}`,
+      /** «Progetto · eliminato», «Nota · eliminata», «Tappa · eliminata». */
+      deletedOn: (kind: string, collection: string, day: string) =>
+        `${kind} · ${collection === 'project' ? 'eliminato' : 'eliminata'} il ${day}`,
       /** What publishing a deleted note does (PubblicaErrori, state 5). */
       noteLeaves: (slug: string) =>
         `Con questa pubblicazione la nota esce dal sito e il suo indirizzo /note/${slug} non risponde più. Resta nel Cestino: da lì puoi ripristinarla.`,
