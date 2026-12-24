@@ -86,7 +86,11 @@ export function NoteHeader({
             className="inline-block"
           >
             <HStack as="span" className="relative top-0.75 -mt-0.75">
-              <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+              <SaveStatus
+                saveState={saveState}
+                onRetry={onRetry}
+                look="inline"
+              />
               {found !== '' && (
                 <Text type="body" size="sm" color="secondary">
                   {`\u00a0· ${found}`}

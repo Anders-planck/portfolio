@@ -18,7 +18,6 @@ import {
   toBox,
   toSliderShare,
   toSliderStrip,
-  writeTouchFields,
 } from './sito-boards'
 import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
@@ -116,7 +115,6 @@ test('TPagineD', async ({ ownerPage, browser }) => {
     board: 'TPagineD',
     prepare: async (mockup) => {
       await writeScrollWeight(mockup)
-      await writeTouchFields(mockup)
       const box = await mockup.locator('aside input[type=range]').boundingBox()
       drawn = await readSliderDrawing(
         mockup,

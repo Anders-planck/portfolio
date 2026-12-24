@@ -67,6 +67,7 @@ export function VersionDetail({
         title={title}
         description={description}
         onClose={onClose}
+        isUnderDialog={isConfirming}
         footer={
           isShown &&
           found !== null && (

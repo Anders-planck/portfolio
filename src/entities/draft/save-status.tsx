@@ -22,32 +22,51 @@ const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
   blocked: 'error',
 }
 
+/**
+ * Where the indicator sits: its gap, its icon's frame, its type. `row`, on
+ * a line of its own, the retry at the end of it; `inline`, inside a page
+ * header's line, in its small grey; `caption`, beside a page's title, in a
+ * caption's 12px grey (Regole).
+ */
+const LOOKS = {
+  row: { gap: 'flex-1 gap-4.5', icon: null, text: {} },
+  inline: {
+    gap: 'gap-1.25',
+    icon: '*:size-3.75',
+    text: { size: 'sm', color: 'secondary' },
+  },
+  caption: {
+    gap: 'gap-1.5',
+    icon: 'text-(--color-text-secondary)',
+    text: { size: 'xsm', color: 'secondary' },
+  },
+  plain: { gap: 'gap-2', icon: null, text: {} },
+} as const
+
 /** The autosave indicator, "Salvato · hh:mm" (resolution 14), announced politely. */
 export function SaveStatus({
   saveState,
   onRetry,
-  isRow = false,
-  isInline = false,
+  look: lookName = 'plain',
 }: {
   saveState: SaveState
   onRetry: () => void
-  /** On a line of its own: the retry goes to the end of it. */
-  isRow?: boolean
-  /** Inside a page header's line, in its small grey. */
-  isInline?: boolean
+  look?: keyof typeof LOOKS
 }) {
   const icon = <CmsIcon name={toSaveIcon(saveState)} />
+  const look = LOOKS[lookName]
   return (
-    <HStack
-      align="center"
-      className={isRow ? 'flex-1 gap-4.5' : isInline ? 'gap-1.25' : 'gap-2'}
-    >
-      {isInline ? <Center className="*:size-3.75">{icon}</Center> : icon}
+    <HStack align="center" className={look.gap}>
+      {look.icon === null ? (
+        icon
+      ) : (
+        <Center className={look.icon}>{icon}</Center>
+      )}
       <Text
         type="body"
-        {...(isInline && { size: 'sm', color: 'secondary' })}
+        {...look.text}
         role="status"
-        className={isRow ? 'flex-1' : ''}
+        className={lookName === 'row' ? 'flex-1' : ''}
       >
         {toSaveStatusText(saveState)}
       </Text>

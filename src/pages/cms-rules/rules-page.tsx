@@ -81,6 +81,7 @@ export function RulesPage({
             <SaveStatus
               saveState={{ kind: 'saved', savedAt }}
               onRetry={() => undefined}
+              look="caption"
             />
           )
         }

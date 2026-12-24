@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import { type ComponentProps, type ReactNode, useState } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
-import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
@@ -123,14 +122,12 @@ export function CmsProfilePage() {
 
 /** The screen's name, what it feeds, the save state and the actions. */
 function ProfileHeader({
-  saveState,
-  onRetry,
   actions,
-}: {
-  saveState: SaveState
-  onRetry: () => void
-  actions: ReactNode
-}) {
+  ...status
+}: { actions: ReactNode } & Pick<
+  ComponentProps<typeof SaveStatus>,
+  'saveState' | 'onRetry'
+>) {
   return (
     <CmsPageHeader
       title={COPY.title}
@@ -146,7 +143,7 @@ function ProfileHeader({
             className="inline-block"
           >
             <HStack as="span" className="relative top-0.75 -mt-0.75">
-              <SaveStatus saveState={saveState} onRetry={onRetry} isInline />
+              <SaveStatus {...status} look="inline" />
             </HStack>
           </Text>
         </>

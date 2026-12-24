@@ -48,7 +48,7 @@ export function CmsStatesPage() {
               align="center"
               className="border-border min-h-11 rounded-md border px-3.5 py-2.25"
             >
-              <SaveStatus isRow saveState={saveState} onRetry={keep} />
+              <SaveStatus look="row" saveState={saveState} onRetry={keep} />
             </HStack>
           ))}
         </Section>

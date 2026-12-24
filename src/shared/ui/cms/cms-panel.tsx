@@ -25,6 +25,8 @@ export interface CmsPanelProps {
   /** The panel's buttons (`size="lg"`), fixed at its foot. */
   footer?: ReactNode
   onClose: () => void
+  /** A dialog is open over the phone sheet: one veil only, the dialog's. */
+  isUnderDialog?: boolean
   children: ReactNode
 }
 
@@ -57,7 +59,7 @@ function PanelSheet(props: CmsPanelProps) {
       width="100%"
       maxHeight="calc(100dvh - var(--spacing-12) - var(--spacing-2))"
       position={{ bottom: 0, start: 0, end: 0 }}
-      className={`m-0 max-w-full rounded-b-none shadow-(--cms-sheet-shadow) starting:translate-y-6 ${ENTRANCE}`}
+      className={`m-0 max-w-full rounded-b-none shadow-(--cms-sheet-shadow) starting:translate-y-6 ${ENTRANCE} ${props.isUnderDialog === true ? 'backdrop:bg-transparent' : ''}`}
     >
       <PanelBody {...props} />
     </Dialog>
