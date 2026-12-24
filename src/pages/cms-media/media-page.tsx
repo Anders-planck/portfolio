@@ -42,8 +42,8 @@ export function MediaPage({
   const [openId, setOpenId] = useState<MediaEntry['mediaId'] | null>(null)
   // Read from the live library, so the panel shows alt saved since it opened.
   const open = library.media.find((entry) => entry.mediaId === openId)
-  const drafts = useAltDrafts(onSaveAlt)
   const { acceptedMimes, maxBytes, maxAltLength } = library.limits
+  const drafts = useAltDrafts(onSaveAlt, maxAltLength)
   const upload = useMediaUploadParts({
     isDisabled: !library.isStorageConfigured,
     acceptedMimes,

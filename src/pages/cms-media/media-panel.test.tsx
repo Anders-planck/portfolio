@@ -31,7 +31,10 @@ function Panel({
   onClose?: () => void
   isOpen?: boolean
 }) {
-  const drafts = useAltDrafts(({ locale, alt }) => onSaveAlt({ locale, alt }))
+  const drafts = useAltDrafts(
+    ({ locale, alt }) => onSaveAlt({ locale, alt }),
+    MEDIA_LIMITS.maxAltLength,
+  )
   return isOpen ? (
     <MediaPanel
       entry={entry}

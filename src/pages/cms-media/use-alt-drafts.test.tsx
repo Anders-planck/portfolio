@@ -27,7 +27,7 @@ const onSaveAlt = vi.fn<SaveAlt>(({ alt }) =>
 )
 
 async function emptyTheAlt() {
-  const { result } = renderHook(() => useAltDrafts(onSaveAlt))
+  const { result } = renderHook(() => useAltDrafts(onSaveAlt, 300))
   act(() => {
     result.current.edit(SLOT, '')
   })
@@ -64,4 +64,24 @@ test('marking as reviewed sends the saved alt, not the refused text', async () =
     text: '',
     saveState: 'refused-empty',
   })
+})
+
+test('an alt over the limit stays in the field and is not sent', () => {
+  onSaveAlt.mockClear()
+  const { result } = renderHook(() => useAltDrafts(onSaveAlt, 300))
+  const tooLong = 'a'.repeat(301)
+  act(() => {
+    result.current.edit(SLOT, tooLong)
+  })
+
+  act(() => {
+    result.current.commit(SLOT)
+  })
+
+  expect(onSaveAlt).not.toHaveBeenCalled()
+  expect(result.current.read(SLOT)).toMatchObject({
+    text: tooLong,
+    saveState: 'refused-too-long',
+  })
+  expect(result.current.hasUnsaved(SLOT.mediaId)).toBe(true)
 })

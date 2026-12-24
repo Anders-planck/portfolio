@@ -20,6 +20,9 @@ const SAVE_STATUS_PROPS = {
   'refused-reserved-term': {
     status: { type: 'error', message: COPY.reservedTermRefused },
   },
+  'refused-too-long': {
+    status: { type: 'error', message: COPY.tooLongRefused },
+  },
   failed: { status: { type: 'error', message: COPY.saveFailed } },
 } as const satisfies Record<SaveState, object>
 

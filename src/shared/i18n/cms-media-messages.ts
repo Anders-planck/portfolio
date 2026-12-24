@@ -84,6 +84,8 @@ export const CMS_MEDIA_MESSAGES = {
       'Il testo alternativo non può essere vuoto: descrivi cosa mostra l’immagine.',
     reservedTermRefused:
       'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
+    /** Interim copy: the over-limit state has no board yet. */
+    tooLongRefused: 'Non salvato: il testo è troppo lungo. Accorcialo.',
     usagesTitle: 'Dove è usata',
     figureTitle: 'Per inserirla in una nota',
     /** What a note writes to show the image (`::figure`). */

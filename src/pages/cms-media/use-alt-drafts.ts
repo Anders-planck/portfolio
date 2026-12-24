@@ -8,7 +8,12 @@ import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
 import type { Locale } from '../../shared/i18n/locale'
 
 export type SaveState =
-  'unchanged' | 'saved' | 'refused-empty' | 'refused-reserved-term' | 'failed'
+  | 'unchanged'
+  | 'saved'
+  | 'refused-empty'
+  | 'refused-reserved-term'
+  | 'refused-too-long'
+  | 'failed'
 
 interface AltDraft {
   text: string
@@ -48,7 +53,7 @@ function toKey({ mediaId, locale }: Omit<AltSlot, 'savedAlt'>) {
  * save went, survive closing the panel or opening another image. A text is
  * dropped as soon as the alt is written elsewhere (the assistant, an undo).
  */
-export function useAltDrafts(onSaveAlt: SaveAlt) {
+export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
   const [drafts, setDrafts] = useState<Readonly<Record<string, AltDraft>>>({})
   const takeRefusal = useBackendRefusal()
 
@@ -106,7 +111,10 @@ export function useAltDrafts(onSaveAlt: SaveAlt) {
   const commit = (slot: AltSlot) => {
     const { text, sent, saveState } = read(slot)
     const isSent = text === sent && saveState !== 'failed'
-    if (text.trim() !== slot.savedAlt && !isSent) {
+    // The backend refuses it: kept here, whole, until it is shortened.
+    if (text.trim().length > maxAltLength) {
+      write(slot, { ...read(slot), saveState: 'refused-too-long' })
+    } else if (text.trim() !== slot.savedAlt && !isSent) {
       void save(slot)
     }
   }

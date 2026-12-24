@@ -136,6 +136,51 @@ test('the owner uploads an image without its EXIF and writes its alt', async ({
   await expect(findRow(ownerPage, fileName)).toContainText('Manca: FR, DE')
 })
 
+test('an alt over 300 characters, typed or pasted, stays whole and unsaved', async ({
+  ownerPage,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await ownerPage.goto('/cms/media')
+  const fileName = `lungo-${createUniqueWord()}.jpg`
+  await uploadFile(ownerPage, {
+    name: fileName,
+    mimeType: 'image/jpeg',
+    buffer: await createJpegWithExif(ownerPage),
+  })
+  const panel = await openMedia(ownerPage, fileName)
+  const italianAlt = panel.getByRole('textbox', { name: 'Alt · Italiano' })
+  const tooLong = 'Un rettangolo verde acqua. '.repeat(12)
+  const tooLongMessage = panel.getByText(
+    'Non salvato: il testo è troppo lungo. Accorcialo.',
+  )
+
+  // Typed: the last letters go past the limit.
+  await italianAlt.fill(tooLong.slice(0, 295))
+  await italianAlt.pressSequentially(tooLong.slice(295, 305))
+  await italianAlt.blur()
+  await expect(tooLongMessage).toBeVisible()
+  await expect(italianAlt).toHaveValue(tooLong.slice(0, 305))
+
+  // Pasted whole over it.
+  await ownerPage.evaluate(
+    (text) => navigator.clipboard.writeText(text),
+    tooLong,
+  )
+  await italianAlt.selectText()
+  await ownerPage.keyboard.press('ControlOrMeta+V')
+  await expect(italianAlt).toHaveValue(tooLong)
+  await panel.getByRole('button', { name: 'Chiudi' }).click()
+
+  const reopened = await openMedia(ownerPage, fileName)
+  await expect(
+    reopened.getByRole('textbox', { name: 'Alt · Italiano' }),
+  ).toHaveValue(tooLong)
+  await expect(tooLongMessage).toBeVisible()
+  await ownerPage.reload()
+  await expect(findRow(ownerPage, fileName)).toContainText('Manca: IT')
+})
+
 test('a CV uploaded in Media and chosen in Profilo is the site’s CV button', async ({
   ownerPage,
 }) => {
