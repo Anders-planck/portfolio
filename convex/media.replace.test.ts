@@ -17,6 +17,8 @@ import type { SignedInBackend } from './owner.fixture'
 const ONE_DAY_MS = 24 * 60 * 60 * 1000
 const OLD_KEY = `media/${PICTURE.requestId}/og-review-agenti.png`
 const NEW_KEY = `media/${NEW_PICTURE.requestId}/og-review-agenti-2.png`
+const THIRD_REQUEST_ID = '4b8c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e'
+const THIRD_KEY = `media/${THIRD_REQUEST_ID}/og-review-agenti-2.png`
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -72,6 +74,11 @@ async function rollback(owner: SignedInBackend, releaseId: Id<'releases'>) {
     requestId: crypto.randomUUID(),
   })
   await owner.finishAllScheduledFunctions(vi.runAllTimers)
+}
+
+function comeDue(owner: SignedInBackend) {
+  vi.advanceTimersByTime(ONE_DAY_MS + 1)
+  return owner.finishAllScheduledFunctions(vi.runAllTimers)
 }
 
 async function pendingMedia(owner: SignedInBackend) {
@@ -172,6 +179,127 @@ describe('a replaced file is a change of its own', () => {
     await owner.finishAllScheduledFunctions(vi.runAllTimers)
     expect(await figureSource(owner)).toContain('/og-review-agenti-2.png')
     expect(await pendingMedia(owner)).toEqual([])
+  })
+})
+
+describe('a file chosen, then changed before it goes out', () => {
+  test('a scheduled file does not come back over a newer one published since', async () => {
+    const { owner, bucket, mediaId } = await publishThenReplace()
+    const scheduled = await publish(owner, {
+      media: [{ mediaId, objectKey: NEW_KEY }],
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    if (scheduled.status !== 'scheduled') {
+      throw new Error(`Expected a schedule, got ${scheduled.status}`)
+    }
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      requestId: THIRD_REQUEST_ID,
+      replacesMediaId: mediaId,
+    })
+    expect(
+      await publish(owner, { media: [{ mediaId, objectKey: THIRD_KEY }] }),
+    ).toMatchObject({ status: 'published' })
+
+    await comeDue(owner)
+
+    // Newer content wins. Unlike a document's conflict, which fails the
+    // release, the stale swap is only skipped: the release still goes live,
+    // swapping nothing (an open point for the owner).
+    expect(await figureSource(owner)).toContain(`/${THIRD_REQUEST_ID}/`)
+    expect(await pendingMedia(owner)).toEqual([])
+    const release = await owner.run((ctx) => ctx.db.get(scheduled.releaseId))
+    expect(release).toMatchObject({ status: 'published' })
+    expect(release?.mediaFiles).toBeUndefined()
+  })
+
+  test('the same media twice in one publish is refused', async () => {
+    const { owner, mediaId } = await publishThenReplace()
+    const file = { mediaId, objectKey: NEW_KEY }
+
+    await expect(publish(owner, { media: [file, file] })).rejects.toThrow(
+      /more than once/,
+    )
+  })
+
+  test('a scheduled file skips a media in the Cestino, which comes back with the file it had', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      replacesMediaId: mediaId,
+    })
+    await publish(owner, {
+      media: [{ mediaId, objectKey: NEW_KEY }],
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+
+    await comeDue(owner)
+    await owner.mutation(api.media.restoreMedia, { mediaId })
+
+    expect(await pendingMedia(owner)).toMatchObject([
+      { mediaId, objectKey: NEW_KEY, from: { bytes: 88_000 } },
+    ])
+  })
+
+  test('«Elimina per sempre» refuses a media a scheduled release swaps', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      replacesMediaId: mediaId,
+    })
+    await publish(owner, {
+      media: [{ mediaId, objectKey: NEW_KEY }],
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+
+    expect(
+      await owner.mutation(api.media.deleteMediaForever, { mediaId }),
+    ).toEqual({ kind: 'in-history' })
+  })
+})
+
+describe('taking a document out of a scheduled release', () => {
+  test('a release that still swaps a file stays, and swaps it when due', async () => {
+    const { owner, mediaId } = await publishThenReplace()
+    const { revision } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { summary: 'Più tardi.' } },
+    })
+    await publish(owner, {
+      revision,
+      media: [{ mediaId, objectKey: NEW_KEY }],
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+
+    expect(
+      await owner.mutation(api.notes.cancelSchedule, { key: 'figure-note' }),
+    ).toEqual({ kind: 'cancelled' })
+    await comeDue(owner)
+
+    expect(await figureSource(owner)).toContain('/og-review-agenti-2.png')
+  })
+
+  test('a release left with nothing is dropped', async () => {
+    const { owner } = await publishThenReplace()
+    const { revision } = await owner.mutation(api.notes.saveDraft, {
+      key: 'figure-note',
+      localeEdit: { locale: 'it', content: { summary: 'Più tardi.' } },
+    })
+    const scheduled = await publish(owner, {
+      revision,
+      scheduledAt: Date.now() + ONE_DAY_MS,
+    })
+    if (scheduled.status !== 'scheduled') {
+      throw new Error(`Expected a schedule, got ${scheduled.status}`)
+    }
+
+    await owner.mutation(api.notes.cancelSchedule, { key: 'figure-note' })
+
+    expect(await owner.run((ctx) => ctx.db.get(scheduled.releaseId))).toBeNull()
   })
 })
 

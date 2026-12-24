@@ -72,21 +72,27 @@ export async function readMediaChanges(
 }
 
 /**
- * Makes each change's file live. A media gone since (deleted for good) is
- * skipped; `from` is the file it had just before, so a rollback finds it.
- * The draft is cleared only when it is the file that went live.
+ * Makes each change's file live. A media gone since (in the Cestino, or
+ * deleted for good) is skipped, and so is one whose live file is no longer
+ * `from` (a newer publish swapped it: newer content wins). The draft is
+ * cleared only when it is the file that went live.
  */
 export async function applyMediaChanges(
   ctx: MutationCtx,
   changes: readonly MediaFileChange[],
 ): Promise<MediaFileChange[]> {
   const applied: MediaFileChange[] = []
-  for (const { mediaId, to } of changes) {
+  for (const change of changes) {
+    const { mediaId, from, to } = change
     const media = await ctx.db.get(mediaId)
-    if (media === null) {
+    if (
+      media === null ||
+      media.deletedAt !== undefined ||
+      media.objectKey !== from.objectKey
+    ) {
       continue
     }
-    applied.push({ mediaId, from: toLiveFile(media), to })
+    applied.push(change)
     await ctx.db.patch(mediaId, {
       ...to,
       ...(media.replacement?.objectKey === to.objectKey
@@ -219,7 +225,9 @@ export async function isStoredFileInUse(ctx: QueryCtx, objectKey: string) {
 
 /**
  * Whether a release in Cronologia shows this media or swapped its file:
- * «Torna qui» to it would want the media back.
+ * «Torna qui» to it would want the media back. Only the newest
+ * `MAX_RELEASES` (1000) releases are read for the documents they show: a
+ * media shown only by an older one is not found.
  */
 export async function isMediaInHistory(ctx: QueryCtx, mediaId: Id<'media'>) {
   const swapped = await ctx.db

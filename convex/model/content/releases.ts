@@ -152,7 +152,11 @@ export async function publishSelection(
   if (scheduledAt !== undefined && scheduledAt <= now) {
     return { status: 'past' }
   }
-  checkPublishLimits({ selection, note, mediaCount: media.length })
+  checkPublishLimits({
+    selection,
+    note,
+    mediaIds: media.map(({ mediaId }) => mediaId),
+  })
   const staleDocuments = await findStaleDrafts(ctx, selection)
   const mediaChanges = await readMediaChanges(ctx, media)
   if (staleDocuments.length > 0 || mediaChanges === null) {

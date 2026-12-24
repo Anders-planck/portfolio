@@ -5,8 +5,9 @@ import { readVersions } from './versions'
 
 /**
  * Takes a document out of every release waiting to go live; the other
- * documents keep their schedule, and a release left with nothing is dropped
- * (its job then finds nothing to publish).
+ * documents keep their schedule, and a release left with nothing (no
+ * document, no file to swap) is dropped (its job then finds nothing to
+ * publish).
  */
 export async function unscheduleDocument(
   ctx: MutationCtx,
@@ -21,7 +22,12 @@ export async function unscheduleDocument(
       continue
     }
     hasCancelled = true
-    if (kept.length === 0 && release.removedDocuments === undefined) {
+    if (
+      kept.length === 0 &&
+      release.removedDocuments === undefined &&
+      release.mediaFiles === undefined
+    ) {
+      // Without a file to swap it never named one (`releaseFiles`).
       await ctx.db.delete(release._id)
     } else {
       await ctx.db.patch(release._id, {

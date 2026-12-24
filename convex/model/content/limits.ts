@@ -7,32 +7,32 @@ export const MAX_SELECTION = 100
 export const MAX_NOTE_LENGTH = 500
 
 /**
- * Refuses a publish request that is empty, too large, names a document
- * twice or has a note over the limit. The CMS never sends one, so these are
+ * Refuses a publish request that is empty, too large, names a document or a
+ * media twice or has a note over the limit. The CMS never sends one, so these are
  * errors, not results.
  */
 export function checkPublishLimits({
   selection,
   note,
-  mediaCount = 0,
+  mediaIds = [],
 }: {
   selection: DocumentRef[]
   note: string
   /** Replaced files chosen too: a release may hold only those. */
-  mediaCount?: number
+  mediaIds?: readonly string[]
 }) {
-  const count = selection.length + mediaCount
+  const count = selection.length + mediaIds.length
   if (count === 0 || count > MAX_SELECTION) {
     throwInvalidPublishRequest(
       `A release holds at least one and at most ${String(MAX_SELECTION)} changes`,
     )
   }
-  const paths = selection.map(toDocumentPath)
-  const repeatedPath = paths.find(
-    (path, index) => paths.indexOf(path) !== index,
+  const selectedKeys = [...selection.map(toDocumentPath), ...mediaIds]
+  const repeatedKey = selectedKeys.find(
+    (key, index) => selectedKeys.indexOf(key) !== index,
   )
-  if (repeatedPath !== undefined) {
-    throwInvalidPublishRequest(`${repeatedPath} is selected more than once`)
+  if (repeatedKey !== undefined) {
+    throwInvalidPublishRequest(`${repeatedKey} is selected more than once`)
   }
   if (note.length > MAX_NOTE_LENGTH) {
     throwInvalidPublishRequest(
