@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import {
   type StubbedMutation,
@@ -171,12 +171,6 @@ async function writePanel(mockup: Page, state: number) {
   }[state]
   await writeBoardTexts(mockup, [
     ...(usage === undefined ? [] : [usage as [string, string]]),
-    // The owner's sentence for the AI box (decisioni-0-2c, point 4): an alt
-    // goes online when saved. The boards keep the old one until redrawn.
-    [
-      'Ogni modifica resta in bozza finché non pubblichi.',
-      'Un alt salvato va subito online.',
-    ],
   ])
   const picture = MEDIA[PANEL_ROWS[state] ?? 0]?.preview.src ?? ''
   await mockup.evaluate((src) => {
@@ -201,56 +195,6 @@ const DELETE_ANSWERS: Readonly<Record<number, StubbedMutation>> = {
   5: { returns: { kind: 'in-use', places: 1 } },
 }
 
-/**
- * The phone panels whose sheet starts inside a pixel. The sheet sits at the
- * bottom of the window, so a panel whose height has a fraction (lines of
- * 16.8px, 17.4px) puts its top on one: the same fraction on both pages, but
- * the app's sheet is a top-layer `dialog` and the board's an `aside` in a
- * fixed `div`, and Chrome rounds the two edges apart. Only these, after
- * checking that both tops are the same: the same margin under the last line,
- * on both, puts the top on a whole pixel, so what is compared is the drawing.
- */
-const SHEETS_OFF_PIXEL = new Set(['TMediaD-0', 'TMediaLimite-0'])
-
-/** The top of the open panel's sheet: the app's dialog, the board's aside. */
-function readSheetTop(target: Page) {
-  return target.evaluate(() => {
-    const sheet = document.querySelector('h2')?.closest('dialog, aside')
-    if (!sheet) {
-      throw new Error('no panel is open')
-    }
-    return sheet.getBoundingClientRect().top
-  })
-}
-
-async function alignSheetToPixel(target: Page, margin: number) {
-  await target.evaluate((marginPx) => {
-    const note = [...document.querySelectorAll('p')].find((paragraph) =>
-      paragraph.textContent.startsWith('Sostituisci tiene'),
-    )
-    if (note === undefined) {
-      throw new Error('the panel has no file note')
-    }
-    note.style.marginBottom = `${String(marginPx)}px`
-  }, margin)
-}
-
-/** 1:1 pictures of the sheet's top edge, where the rounding differs. */
-async function saveSheetEdge(target: Page, name: string) {
-  const top = Math.floor(await readSheetTop(target))
-  await target.screenshot({
-    path: test.info().outputPath(`${name}.png`),
-    clip: {
-      ...Object.fromEntries([
-        ['x', 0],
-        ['y', top - 8],
-      ]),
-      width: 390,
-      height: 120,
-    } as { x: number; y: number; width: number; height: number },
-  })
-}
-
 const SCREENS = [
   { board: 'Media', states: [-1, 0, 1, 2, 4] },
   { board: 'TMedia', states: [-1] },
@@ -264,6 +208,34 @@ const SCREENS = [
 /** The Italian alt MediaLimite writes: 301 characters, one over the limit. */
 const TOO_LONG_ALT =
   'Schermata di Bussola: a sinistra la chat con l’assistente, che risponde a una domanda sul regolamento della scuola e cita i documenti da cui la prende; a destra l’elenco dei documenti caricati, ognuno con il suo stato di lettura; in alto c’è la ricerca, il nome della scuola e il pulsante per aprirla.'
+
+/**
+ * The lines the long alt takes in the app, whose field grows with its text
+ * (`field-sizing: content`); the board sizes the same field with `rows`, one
+ * too many on the phone (7 for 6 lines). The count is read from the text.
+ */
+function readAltLines(page: Page) {
+  return page
+    .getByRole('textbox', { name: 'Alt · Italiano' })
+    .evaluate((field) => {
+      const style = getComputedStyle(field)
+      const text =
+        field.clientHeight -
+        Number.parseFloat(style.paddingTop) -
+        Number.parseFloat(style.paddingBottom)
+      return Math.round(text / Number.parseFloat(style.lineHeight))
+    })
+}
+
+async function writeAltRows(mockup: Page, rows: number) {
+  await mockup.evaluate((count) => {
+    const field = document.querySelector('textarea[aria-invalid="true"]')
+    if (field === null) {
+      throw new Error('the board has no alt over the limit')
+    }
+    field.setAttribute('rows', String(count))
+  }, rows)
+}
 
 async function openState(page: Page, board: string, state: number) {
   const isDelete = board.includes('Elimina')
@@ -313,43 +285,22 @@ async function openState(page: Page, board: string, state: number) {
   await page.mouse.move(0, 0)
 }
 
-/**
- * States the app cannot match without UI written into the board: open until
- * the owner decides (launch-report-0-2c.md, open items).
- */
-const OPEN_STATES = new Map([
-  [
-    'TMediaD-1',
-    '0.009%: the app’s dialog scrolls and Chrome puts its content on whole pixels; the board’s aside does not scroll (overflow:visible on the dialog gives 0.008%)',
-  ],
-  [
-    'TMediaElimina-3',
-    'the board dims the page twice (the sheet’s veil and the dialog’s) and hides the sheet; the app dims it once',
-  ],
-  ['TMediaElimina-4', '71.3%: the double veil of TMediaElimina-3'],
-  ['TMediaElimina-5', '69.6%: the double veil of TMediaElimina-3'],
-  [
-    'MediaLimite-0',
-    'the board draws the panel before 0-2c: no guide line, the old AI texts, no counts',
-  ],
-  [
-    'TMediaLimite-0',
-    'the board draws the panel before 0-2c: no guide line, the old AI texts, no counts',
-  ],
-])
-
 for (const { board, states } of SCREENS) {
   for (const state of states) {
     test(`Media matches ${board}, state ${String(state)}`, async ({
       ownerPage,
       browser,
     }) => {
-      const reason = OPEN_STATES.get(`${board}-${String(state)}`)
-      test.fixme(reason !== undefined, reason)
       await openState(ownerPage, board, state)
       const hasPanel = state !== -1 && !board.includes('Elimina')
 
+      const altLines = board.includes('MediaLimite')
+        ? await readAltLines(ownerPage)
+        : undefined
       const prepare = async (mockup: Page) => {
+        if (altLines !== undefined) {
+          await writeAltRows(mockup, altLines)
+        }
         if (!board.startsWith('TMediaD')) {
           await writeRows(mockup)
         }
@@ -365,15 +316,6 @@ for (const { board, states } of SCREENS) {
       })
 
       const label = `${board}-${String(state)}`
-      const isOffPixel = SHEETS_OFF_PIXEL.has(label)
-      const liveTop = isOffPixel ? await readSheetTop(ownerPage) : 0
-      const margin = liveTop - Math.floor(liveTop)
-      if (isOffPixel) {
-        await saveSheetEdge(ownerPage, `${label}-live-before`)
-        await alignSheetToPixel(ownerPage, margin)
-        await saveSheetEdge(ownerPage, `${label}-live-after`)
-      }
-
       await expectToOverlayCmsBoard({
         page: ownerPage,
         browser,
@@ -384,14 +326,6 @@ for (const { board, states } of SCREENS) {
           const width = mockup.viewportSize()?.width ?? 0
           await mockup.setViewportSize({ width, height })
           await prepare(mockup)
-          if (isOffPixel) {
-            expect(
-              Math.abs((await readSheetTop(mockup)) - liveTop),
-            ).toBeLessThanOrEqual(0.01)
-            await saveSheetEdge(mockup, `${label}-board-before`)
-            await alignSheetToPixel(mockup, margin)
-            await saveSheetEdge(mockup, `${label}-board-after`)
-          }
         },
       })
     })

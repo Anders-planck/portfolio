@@ -101,7 +101,7 @@ function Usages({ usages }: { usages: MediaEntry['usages'] }) {
                 align="center"
                 justify="between"
                 wrap="wrap"
-                className="min-h-11 gap-x-3.5 px-3.5 py-2"
+                className="bg-surface min-h-11 gap-x-3.5 px-3.5 py-2"
               >
                 <Text type="body" weight="semibold">
                   {name}

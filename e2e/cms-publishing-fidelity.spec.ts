@@ -856,7 +856,7 @@ for (const board of ['CestinoElimina', 'TCestinoElimina']) {
           ['i', 0],
           ['j', row],
         ]),
-        prepare: all(writeOneVeil, writeCestino),
+        prepare: writeCestino,
       })
     })
   }
@@ -947,7 +947,7 @@ for (const board of ['CestinoErrori', 'TCestinoErrori']) {
           ['i', state],
           ['j', 3],
         ]),
-        prepare: all(writeOneVeil, writeCestino, (mockup) =>
+        prepare: all(writeCestino, (mockup) =>
           rewrite(mockup, [
             [
               'Media · eliminato oggi alle 09:40',
