@@ -25,11 +25,11 @@ import {
   readLiveVersionIdsAfter,
   unpublishDocuments,
 } from './pointers'
+import { releaseFailureValidator, toReleaseFailure } from './releasefailure'
 import { readSelection } from './removal'
 import { findRepeatedRequest, requestKindValidator } from './requests'
 import { readRuleContext } from './rulecontext'
 import {
-  type DocumentFinding,
   documentFindingValidator,
   hasBlockingFinding,
   PUBLISH_RULES,
@@ -61,17 +61,6 @@ const RELEASE_BASE_FIELDS = {
   /** Media whose file this release swapped, with the file each had before. */
   mediaFiles: v.optional(v.array(mediaFileChangeValidator)),
 }
-
-/** Why a scheduled release did not go live when it came due. */
-export const releaseFailureValidator = v.union(
-  v.object({ kind: v.literal('rules') }),
-  /** These documents, or these media's files, changed after it was scheduled. */
-  v.object({
-    kind: v.literal('conflict'),
-    documents: v.array(documentRefValidator),
-    mediaIds: v.optional(v.array(v.id('media'))),
-  }),
-)
 
 export const releaseValidator = v.union(
   v.object({
@@ -125,7 +114,6 @@ export const publishOutcomeValidator = v.union(
   }),
 )
 type PublishOutcome = Infer<typeof publishOutcomeValidator>
-export type ReleaseFailure = Infer<typeof releaseFailureValidator>
 
 interface PublishRequest {
   selection: ReviewedDraft[]
@@ -313,22 +301,6 @@ function toPublishOutcomeFromRelease(release: Doc<'releases'>): PublishOutcome {
  * Newer content wins over rules: a conflict is reported first. A file
  * swapped or deleted since is newer content too.
  */
-function toReleaseFailure({
-  conflicts,
-  staleMedia,
-  findings,
-}: {
-  conflicts: DocumentRef[]
-  staleMedia: Id<'media'>[]
-  findings: DocumentFinding[]
-}): ReleaseFailure | null {
-  if (conflicts.length > 0 || staleMedia.length > 0) {
-    const files = staleMedia.length === 0 ? {} : { mediaIds: staleMedia }
-    return { kind: 'conflict', documents: conflicts, ...files }
-  }
-  return hasBlockingFinding(findings) ? { kind: 'rules' } : null
-}
-
 async function findStaleDrafts(
   ctx: QueryCtx,
   selection: ReviewedDraft[],

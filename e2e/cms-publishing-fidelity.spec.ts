@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { type Browser, expect, type Page } from '@playwright/test'
 
 import { expectSameCheckboxes, toCheckboxMasks } from './checkboxes'
 import {
@@ -7,6 +7,7 @@ import {
   stubConvexQueriesByArgs,
 } from './cms-content-stub'
 import { test } from './cms-test'
+import { toBoardWindow } from './fit-height'
 import { waitForEntrances } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 import { stubConvexQueries } from './visual/convex-stub'
@@ -149,16 +150,30 @@ const BOARD_DATA = {
       pending('project', ['expo', 'Expo Mutual TLS'], false, [
         change('subtitle', 'it', SUBTITLE, LONGER_SUBTITLE),
       ]),
-      pending(
-        'note',
-        ['review', 'Review agenti'],
-        true,
-        Array.from({ length: 9 }, (_, index) =>
+      pending('note', ['review', 'Review agenti'], true, [
+        change(
+          'title',
+          'en',
+          null,
+          'What I look for when I review an agent’s code',
+        ),
+        change(
+          'description',
+          'en',
+          null,
+          'Five typical agent mistakes, how I catch them and why no review is perfect.',
+        ),
+        ...Array.from({ length: 7 }, (_, index) =>
           change(`links.${String(index)}.label`, 'en', null, 'Link'),
         ),
-      ),
+      ]),
       pending('milestone', ['laurea', 'Triennale e magistrale'], false, [
-        change('title', 'it', 'Laurea', 'Triennale e magistrale'),
+        change(
+          'note',
+          'it',
+          null,
+          'I primi sei mesi in parallelo alla triennale.',
+        ),
       ]),
       pending('project', ['vuoto', 'Progetto senza titolo'], true, [
         change('kind', null, null, 'personal'),
@@ -357,9 +372,9 @@ const writeBlock = (mockup: Page) =>
     ],
   ])
 
-const writeRollback = async (mockup: Page) => {
-  await writePubblica(mockup)
-  await rewrite(
+/** The rollback dialog's when and what, as Pubblica's other dates. */
+const writeRollbackDialog = (mockup: Page) =>
+  rewrite(
     mockup,
     [
       [
@@ -371,7 +386,6 @@ const writeRollback = async (mockup: Page) => {
     ],
     '.dlg',
   )
-}
 
 const writeCronologia = (mockup: Page) =>
   rewrite(mockup, [
@@ -429,6 +443,25 @@ const writeCestino = (mockup: Page) =>
     ],
   ])
 
+/** Attività: the two scheduled releases PubblicaFallita shows failed. */
+const ATTIVITA_DATA = {
+  'activity:listActivity': BOARD_DATA['activity:listActivity'].flatMap((row) =>
+    row.at === at(22, 12, 20)
+      ? [
+          event(at(22, 12, 30), 'schedule-failed', {
+            releaseId: 'f1',
+            reason: 'conflict',
+          }),
+          row,
+          event(at(22, 11), 'schedule-failed', {
+            releaseId: 'f3',
+            reason: 'trash',
+          }),
+        ]
+      : [row],
+  ),
+}
+
 const writeAttivita = (mockup: Page) =>
   rewrite(mockup, [
     ['Traduzioni mancanti: avvisa', 'Traduzioni mancanti'],
@@ -484,6 +517,12 @@ interface Screen {
   act?: (page: Page) => Promise<void>
   prepare?: (mockup: Page) => Promise<void>
   data?: Record<string, unknown>
+  /**
+   * The data's longer lines make the page taller than the board's window: both
+   * are shot in a window as tall as the board needs, so a sheet held to the
+   * window's foot casts no shadow below it on the live page only.
+   */
+  isFitToBoard?: boolean
 }
 
 const all =
@@ -598,8 +637,8 @@ const MEDIA_ACTIVITY_DATA = {
 const writeErrors = toPubblicaTexts('Due sono bloccate: restano in bozza.')
 
 /**
- * PubblicaFallita: a scheduled file swap a newer one overtook, and a note
- * the rules blocked when it came due.
+ * PubblicaFallita: a scheduled file swap a newer one overtook, one whose
+ * media went to the Cestino, and a note the rules blocked when it came due.
  */
 const FAILED_DATA = {
   'publishing:listReleases': [
@@ -612,6 +651,12 @@ const FAILED_DATA = {
       ),
       status: 'failed',
       failure: 'file',
+      documents: [],
+    },
+    {
+      ...release(['f3', at(22, 11)], 'Schermata nuova di Bussola', '', false),
+      status: 'failed',
+      failure: 'trash',
       documents: [],
     },
     {
@@ -630,16 +675,66 @@ const FAILED_DATA = {
 const writeFailed = async (mockup: Page) => {
   await toPubblicaTexts('Una è bloccata: resta in bozza.')(mockup)
   await rewrite(mockup, [
-    [
-      'Programmata per oggi alle 12:30',
-      'Programmata per 22 dic 2026, 12:30 · Pubblicazione',
-    ],
+    ['Programmata per oggi alle 12:30', 'Programmata per 22 dic 2026, 12:30'],
+    ['Programmata per oggi alle 11:00', 'Programmata per 22 dic 2026, 11:00'],
     [
       'Programmata per oggi alle 09:00',
       'Programmata per 22 dic 2026, 09:00 · Nota · Review agenti',
     ],
   ])
 }
+
+const openRollback = async (page: Page) => {
+  await press(page, /Torna qui: pubblicazione del 21 dic/)
+  await page.getByRole('dialog').getByRole('listitem').first().waitFor()
+}
+
+/** PubblicaFallita's states: Pubblica's rows and dialog, the failures above. */
+const FAILED: Pick<
+  Screen,
+  'path' | 'heading' | 'boards' | 'data' | 'isFitToBoard'
+> = {
+  path: '/cms/pubblica',
+  heading: 'Pubblica',
+  boards: ['PubblicaFallita', 'TPubblicaFallita'],
+  data: FAILED_DATA,
+  isFitToBoard: true,
+}
+
+const FAILED_SCREENS: Screen[] = [
+  { ...FAILED, prepare: writeFailed },
+  {
+    ...FAILED,
+    state: 0,
+    act: (page) => openRow(page, 'Expo Mutual TLS'),
+    prepare: all(writeFailed, writeWarning),
+  },
+  {
+    ...FAILED,
+    state: 1,
+    // A failed release is named Review agenti too, further down.
+    act: (page) => openRow(page, 'Nota · 9 campi · inglese'),
+    prepare: writeFailed,
+  },
+  {
+    ...FAILED,
+    state: 2,
+    act: (page) => openRow(page, 'Triennale e magistrale'),
+    prepare: writeFailed,
+  },
+  {
+    ...FAILED,
+    state: 3,
+    act: (page) => openRow(page, 'Progetto senza titolo'),
+    prepare: all(writeFailed, writeBlock),
+  },
+  {
+    ...FAILED,
+    state: 4,
+    act: openRollback,
+    prepare: all(writeFailed, writeRollbackDialog),
+  },
+]
 
 const SCREENS: Screen[] = [
   {
@@ -695,13 +790,7 @@ const SCREENS: Screen[] = [
     prepare: writeErrors,
     data: ERRORS_DATA,
   },
-  {
-    path: '/cms/pubblica',
-    heading: 'Pubblica',
-    boards: ['PubblicaFallita', 'TPubblicaFallita'],
-    prepare: writeFailed,
-    data: FAILED_DATA,
-  },
+  ...FAILED_SCREENS,
   {
     path: '/cms/pubblica',
     heading: 'Pubblica',
@@ -713,11 +802,8 @@ const SCREENS: Screen[] = [
     path: '/cms/pubblica',
     heading: 'Pubblica',
     boards: ['PubblicaRitorno', 'TPubblicaRitorno'],
-    act: async (page) => {
-      await press(page, /Torna qui: pubblicazione del 21 dic/)
-      await page.getByRole('dialog').getByRole('listitem').first().waitFor()
-    },
-    prepare: writeRollback,
+    act: openRollback,
+    prepare: all(writePubblica, writeRollbackDialog),
   },
   {
     path: '/cms/cronologia',
@@ -760,6 +846,7 @@ const SCREENS: Screen[] = [
     heading: 'Attività',
     boards: ['Attivita', 'TAttivita'],
     prepare: writeAttivita,
+    data: ATTIVITA_DATA,
   },
   {
     path: '/cms/attivita',
@@ -798,7 +885,26 @@ const SHRUNK_LISTS = new Set([
   'TCronologiaRipristina',
 ])
 
-for (const { path, heading, boards, state, act, prepare, data } of SCREENS) {
+const toFitWindow = async (
+  page: Page,
+  browser: Browser,
+  board: string,
+  { state, prepare }: Screen,
+) => {
+  const height = await toBoardWindow(page, {
+    browser,
+    board,
+    state: state ?? -1,
+    prepare: prepare ?? (() => Promise.resolve()),
+  })
+  return async (mockup: Page) => {
+    const width = mockup.viewportSize()?.width ?? 0
+    await mockup.setViewportSize({ width, height })
+  }
+}
+
+for (const screen of SCREENS) {
+  const { path, heading, boards, state, act, prepare, data } = screen
   for (const board of boards) {
     const label = state === undefined ? board : `${board}-${String(state)}`
     test(`${heading} matches ${label}`, async ({ ownerPage, browser }) => {
@@ -814,6 +920,10 @@ for (const { path, heading, boards, state, act, prepare, data } of SCREENS) {
       await act?.(ownerPage)
       // The pointer would otherwise rest on what it pressed and light it.
       await ownerPage.mouse.move(0, 0)
+      const fitWindow =
+        screen.isFitToBoard === true
+          ? await toFitWindow(ownerPage, browser, board, screen)
+          : undefined
 
       await expectToOverlayCmsBoard({
         page: ownerPage,
@@ -824,6 +934,7 @@ for (const { path, heading, boards, state, act, prepare, data } of SCREENS) {
           state: Object.fromEntries([['i', state]]),
         }),
         prepare: async (mockup) => {
+          await fitWindow?.(mockup)
           await prepare?.(mockup)
           if (path === '/cms/pubblica') {
             await expectSameCheckboxes(ownerPage, mockup)

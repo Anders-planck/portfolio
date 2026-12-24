@@ -38,6 +38,7 @@ export function toReleaseSummary(
       ? COPY.rolledBackToUnknown
       : COPY.rolledBackTo(formatCmsDateTime(restored.at))
   }
+  // A release of files only names no document.
   if (release.documents.length === 0) {
     return COPY.kinds.publish
   }
@@ -53,10 +54,12 @@ function toStatus(release: ReleaseEntry) {
   if (release.status === 'failed') {
     return {
       tone: 'err',
-      label:
-        release.failure === 'rules'
-          ? COPY.statuses.failedRules
-          : COPY.statuses.failedConflict,
+      label: {
+        rules: COPY.statuses.failedRules,
+        trash: COPY.statuses.failedTrash,
+        conflict: COPY.statuses.failedConflict,
+        file: COPY.statuses.failedConflict,
+      }[release.failure ?? 'conflict'],
     } as const
   }
   if (release.status === 'scheduled') {
@@ -73,7 +76,7 @@ function toLines(release: ReleaseEntry, releases: readonly ReleaseEntry[]) {
   const when = formatCmsDateTime(release.at)
   const details = [
     release.status === 'failed' ? COPY.scheduledFor(when) : when,
-    ...(release.note === '' ? [] : [summary]),
+    ...(release.note === '' || summary === COPY.kinds.publish ? [] : [summary]),
     ...(release.warningCount === 0
       ? []
       : [COPY.warnings(String(release.warningCount))]),
@@ -84,8 +87,14 @@ function toLines(release: ReleaseEntry, releases: readonly ReleaseEntry[]) {
   }
 }
 
-/** A failed release opens what failed it: a stale file waits in Media. */
+/**
+ * A failed release opens what failed it: a stale file waits in Media, a
+ * media in the Cestino.
+ */
 function toFailedPath({ documents, failure }: ReleaseEntry) {
+  if (failure === 'trash') {
+    return '/cms/cestino'
+  }
   const [first] = documents
   return failure === 'file' || first === undefined
     ? '/cms/media'

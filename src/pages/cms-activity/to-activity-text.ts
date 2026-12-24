@@ -92,8 +92,11 @@ function toReleaseText(
     case 'schedule-failed':
       return {
         title: COPY.scheduleFailed,
-        detail:
-          entry.reason === 'rules' ? COPY.failedRules : COPY.failedConflict,
+        detail: {
+          rules: COPY.failedRules,
+          conflict: COPY.failedConflict,
+          trash: COPY.failedTrash,
+        }[entry.reason],
       }
     case 'rolled-back': {
       const restored = releases.get(entry.restoredReleaseId)

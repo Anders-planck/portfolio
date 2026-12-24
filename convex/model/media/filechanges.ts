@@ -3,6 +3,7 @@ import { type Infer, v } from 'convex/values'
 import { internal } from '../../_generated/api'
 import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
+import type { StaleMedia } from '../content/releasefailure'
 import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { readVersions } from '../content/versions'
 import { findMediaReferences } from './references'
@@ -72,22 +73,20 @@ export async function readMediaChanges(
 }
 
 /**
- * Whether a scheduled change can no longer go live: its media is gone (in
- * the Cestino, or deleted for good) or a newer publish swapped its file.
+ * The scheduled changes that can no longer go live: a newer publish swapped
+ * the file (or the media is deleted for good), or the media is in the Cestino.
  */
 export async function findStaleMedia(
   ctx: QueryCtx,
   changes: readonly MediaFileChange[],
-): Promise<Id<'media'>[]> {
-  const stale: Id<'media'>[] = []
+): Promise<StaleMedia[]> {
+  const stale: StaleMedia[] = []
   for (const { mediaId, from } of changes) {
     const media = await ctx.db.get(mediaId)
-    if (
-      media === null ||
-      media.deletedAt !== undefined ||
-      media.objectKey !== from.objectKey
-    ) {
-      stale.push(mediaId)
+    if (media?.objectKey !== from.objectKey) {
+      stale.push({ mediaId, isTrashed: false })
+    } else if (media.deletedAt !== undefined) {
+      stale.push({ mediaId, isTrashed: true })
     }
   }
   return stale
@@ -95,7 +94,9 @@ export async function findStaleMedia(
 
 /**
  * Makes each change's file live. The draft is cleared only when it is the
- * file that went live.
+ * file that went live. Every media is still there: in the same transaction
+ * a publish now builds the changes from it, and a scheduled one has run
+ * `findStaleMedia`.
  */
 export async function applyMediaChanges(
   ctx: MutationCtx,
@@ -103,9 +104,12 @@ export async function applyMediaChanges(
 ) {
   for (const { mediaId, to } of changes) {
     const media = await ctx.db.get(mediaId)
+    if (media === null) {
+      throw new Error(`Media ${mediaId} is gone: read it before applying`)
+    }
     await ctx.db.patch(mediaId, {
       ...to,
-      ...(media?.replacement?.objectKey === to.objectKey
+      ...(media.replacement?.objectKey === to.objectKey
         ? { replacement: undefined }
         : {}),
     })

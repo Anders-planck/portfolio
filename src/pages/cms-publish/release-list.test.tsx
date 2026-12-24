@@ -148,3 +148,28 @@ test('a failed release says when it was due and opens what failed it', () => {
   ).toBeDefined()
   expect(screen.queryByRole('button', { name: /^Torna qui/ })).toBeNull()
 })
+
+test('a media in the Cestino failed it: it says so and opens the Cestino', () => {
+  render(
+    <ReleaseList
+      releases={[
+        release({
+          failure: 'trash',
+          status: 'failed',
+          note: 'Schermata nuova',
+          documents: [],
+        }),
+      ]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText('Non riuscita: un file è nel Cestino')).toBeDefined()
+  expect(
+    screen
+      .getByRole('link', { name: 'Apri: Schermata nuova' })
+      .getAttribute('href'),
+  ).toBe('/cms/cestino')
+  // A release of files only names no kind after its date.
+  expect(screen.getByText(/^Programmata per [^·]+$/)).toBeDefined()
+})

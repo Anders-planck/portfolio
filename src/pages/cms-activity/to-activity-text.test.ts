@@ -25,7 +25,7 @@ test('a publish is named by its note, or says how many documents went live', () 
 })
 
 test('a failed scheduled release says why', () => {
-  const failed = (reason: 'rules' | 'conflict') =>
+  const failed = (reason: 'rules' | 'conflict' | 'trash') =>
     toActivityText(
       { kind: 'schedule-failed', releaseId: RELEASE, reason },
       NONE,
@@ -36,6 +36,7 @@ test('a failed scheduled release says why', () => {
     detail: 'I controlli la bloccano',
   })
   expect(failed('conflict').detail).toBe('C’erano contenuti più recenti')
+  expect(failed('trash').detail).toBe('Un file era nel Cestino')
 })
 
 test('a rollback names the release it went back to when the list reaches it', () => {

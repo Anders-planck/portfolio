@@ -2,7 +2,7 @@ import { type Infer, v } from 'convex/values'
 
 import type { Doc } from '../../_generated/dataModel'
 import type { QueryCtx } from '../../_generated/server'
-import type { ReleaseFailure } from '../content/releases'
+import type { ReleaseFailure } from '../content/releasefailure'
 import { collectionValidator } from '../content/snapshot'
 import { toSnapshotFromStored } from '../content/storedsnapshot'
 import { readVersions } from '../content/versions'
@@ -27,13 +27,17 @@ export const releaseEntryValidator = v.object({
     v.literal('failed'),
   ),
   note: v.string(),
-  /** When it went live, is due, or failed. */
+  /** When it went live, or is or was due. */
   at: v.number(),
-  /** «file»: a file it swaps was swapped or deleted since, newer content too. */
+  /**
+   * «file»: a file it swaps was swapped since, newer content too. «trash»:
+   * only a media it swaps went to the Cestino.
+   */
   failure: v.union(
     v.literal('rules'),
     v.literal('conflict'),
     v.literal('file'),
+    v.literal('trash'),
     v.null(),
   ),
   /** The release a rollback restored. */
@@ -106,12 +110,12 @@ function toFailureCause(failure: ReleaseFailure) {
 
 function toReleaseTime(release: Doc<'releases'>) {
   switch (release.status) {
+    // A failed release says when it was due, even if the job ran late.
     case 'scheduled':
+    case 'failed':
       return release.scheduledAt
     case 'published':
       return release.publishedAt
-    case 'failed':
-      return release.failedAt
   }
 }
 

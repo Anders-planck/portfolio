@@ -81,6 +81,14 @@ function comeDue(owner: SignedInBackend) {
   return owner.finishAllScheduledFunctions(vi.runAllTimers)
 }
 
+/** The schedule-failed row Attività shows last. */
+async function failureActivity(owner: SignedInBackend) {
+  const rows = await owner.run((ctx) =>
+    ctx.db.query('activity').withIndex('by_at').order('desc').take(10),
+  )
+  return rows.find(({ entry }) => entry.kind === 'schedule-failed')?.entry
+}
+
 async function pendingMedia(owner: SignedInBackend) {
   return (await owner.query(api.publishing.getPendingChanges, {})).media
 }
@@ -214,6 +222,42 @@ describe('a file chosen, then changed before it goes out', () => {
     })
     // The file only it named leaves storage.
     expect(bucket.hasObject(NEW_KEY)).toBe(false)
+    // Attività says so, as for a document in conflict.
+    expect(await failureActivity(owner)).toEqual({
+      kind: 'schedule-failed',
+      releaseId: scheduled.releaseId,
+      reason: 'conflict',
+    })
+  })
+})
+
+describe('a media gone from Media before its release comes due', () => {
+  test('a failed release is listed at the time it was scheduled for, even if it ran late', async () => {
+    const { owner, bucket } = await createConfiguredOwner()
+    const mediaId = await uploadRecorded(owner, bucket)
+    await uploadMedia(owner, bucket, {
+      ...NEW_PICTURE,
+      replacesMediaId: mediaId,
+    })
+    const scheduledAt = Date.now() + ONE_DAY_MS
+    const scheduled = await publish(owner, {
+      media: [{ mediaId, objectKey: NEW_KEY }],
+      scheduledAt,
+    })
+    if (scheduled.status !== 'scheduled') {
+      throw new Error(`Expected a schedule, got ${scheduled.status}`)
+    }
+    await owner.mutation(api.media.deleteMedia, { mediaId })
+    await comeDue(owner)
+    // The job ran an hour late, say after an outage.
+    await owner.run((ctx) =>
+      ctx.db.patch(scheduled.releaseId, { failedAt: scheduledAt + 3_600_000 }),
+    )
+
+    const releases = await owner.query(api.publishing.listReleases, {})
+    expect(
+      releases.find((release) => release.releaseId === scheduled.releaseId),
+    ).toMatchObject({ status: 'failed', at: scheduledAt })
   })
 
   test('the same media twice in one publish is refused', async () => {
@@ -244,11 +288,17 @@ describe('a file chosen, then changed before it goes out', () => {
     await comeDue(owner)
     await owner.mutation(api.media.restoreMedia, { mediaId })
 
+    // Nothing newer went live: the Cestino is the reason, and says so.
     expect(
       await owner.run((ctx) => ctx.db.get(scheduled.releaseId)),
     ).toMatchObject({
       status: 'failed',
-      failure: { kind: 'conflict', mediaIds: [mediaId] },
+      failure: { kind: 'trash', mediaIds: [mediaId] },
+    })
+    expect(await failureActivity(owner)).toEqual({
+      kind: 'schedule-failed',
+      releaseId: scheduled.releaseId,
+      reason: 'trash',
     })
 
     expect(await pendingMedia(owner)).toMatchObject([

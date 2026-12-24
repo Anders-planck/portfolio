@@ -28,6 +28,7 @@ export const CMS_AUDIT_MESSAGES = {
       scheduleFailed: 'Pubblicazione programmata non riuscita',
       failedRules: 'I controlli la bloccano',
       failedConflict: 'C’erano contenuti più recenti',
+      failedTrash: 'Un file era nel Cestino',
       rolledBack: 'Sito riportato indietro',
       rolledBackTo: (when: string) => `Com’era dopo il ${when}`,
       rolledBackToUnknown: 'A una pubblicazione precedente',

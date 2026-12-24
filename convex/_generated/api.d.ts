@@ -85,6 +85,7 @@ import type * as model_content_projecttitlerule from "../model/content/projectti
 import type * as model_content_prose from "../model/content/prose.js";
 import type * as model_content_redirectrule from "../model/content/redirectrule.js";
 import type * as model_content_referencerule from "../model/content/referencerule.js";
+import type * as model_content_releasefailure from "../model/content/releasefailure.js";
 import type * as model_content_releases from "../model/content/releases.js";
 import type * as model_content_removal from "../model/content/removal.js";
 import type * as model_content_requests from "../model/content/requests.js";
@@ -344,6 +345,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/prose": typeof model_content_prose;
   "model/content/redirectrule": typeof model_content_redirectrule;
   "model/content/referencerule": typeof model_content_referencerule;
+  "model/content/releasefailure": typeof model_content_releasefailure;
   "model/content/releases": typeof model_content_releases;
   "model/content/removal": typeof model_content_removal;
   "model/content/requests": typeof model_content_requests;

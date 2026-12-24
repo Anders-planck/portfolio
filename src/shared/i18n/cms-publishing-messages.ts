@@ -154,6 +154,7 @@ export const CMS_PUBLISHING_MESSAGES = {
         scheduled: 'Programmata',
         failedRules: 'Non riuscita: bloccata dai controlli',
         failedConflict: 'Non riuscita: contenuti più recenti già pubblicati',
+        failedTrash: 'Non riuscita: un file è nel Cestino',
       },
       /** A failed release's line: when it was due. */
       scheduledFor: (when: string) => `Programmata per ${when}`,

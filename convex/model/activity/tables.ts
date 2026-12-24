@@ -30,7 +30,11 @@ export const activityEntryValidator = v.union(
   v.object({
     kind: v.literal('schedule-failed'),
     releaseId: v.id('releases'),
-    reason: v.union(v.literal('rules'), v.literal('conflict')),
+    reason: v.union(
+      v.literal('rules'),
+      v.literal('conflict'),
+      v.literal('trash'),
+    ),
   }),
   v.object({
     kind: v.literal('rolled-back'),

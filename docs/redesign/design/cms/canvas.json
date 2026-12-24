@@ -328,7 +328,7 @@
     },
     "Attivita.dc.html": {
       "x": 10640,
-      "y": 4590,
+      "y": 4710,
       "w": 1440,
       "h": 900,
       "title": "Attività",
@@ -813,7 +813,7 @@
       "x": 4230,
       "y": 6024,
       "w": 390,
-      "h": 844,
+      "h": 885,
       "title": "Attività",
       "page": "telefono"
     },
@@ -1226,7 +1226,7 @@
       "x": 18240,
       "y": 4710,
       "w": 1440,
-      "h": 1033,
+      "h": 1091,
       "title": "Pubblica · programmata non riuscita",
       "page": "computer",
       "expand": "fill",
@@ -1236,7 +1236,7 @@
       "x": 6580,
       "y": 6024,
       "w": 390,
-      "h": 1283,
+      "h": 1362,
       "title": "Pubblica · programmata non riuscita",
       "page": "telefono",
       "is_interactive": true
