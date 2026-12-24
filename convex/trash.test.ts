@@ -97,6 +97,7 @@ describe('trash', () => {
 
     expect(await backend.mutation(api.trash.restore, { trashId })).toEqual({
       kind: 'slug-taken',
+      slug: 'stesso-indirizzo',
     })
 
     expect(

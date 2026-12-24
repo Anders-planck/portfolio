@@ -1286,6 +1286,25 @@
       "title": "Pubblica · file sostituito, dettaglio",
       "page": "telefono",
       "is_interactive": true
+    },
+    "CestinoErrori.dc.html": {
+      "x": 21280,
+      "y": 4590,
+      "w": 1440,
+      "h": 900,
+      "title": "Cestino · errori e ripristino di un media",
+      "page": "computer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TCestinoErrori.dc.html": {
+      "x": 7990,
+      "y": 6024,
+      "w": 390,
+      "h": 844,
+      "title": "Cestino · errori e ripristino di un media",
+      "page": "telefono",
+      "is_interactive": true
     }
   },
   "order": [
@@ -1340,6 +1359,7 @@
     "CronologiaRipristina.dc.html",
     "Cestino.dc.html",
     "CestinoElimina.dc.html",
+    "CestinoErrori.dc.html",
     "CestinoVuoto.dc.html",
     "Attivita.dc.html",
     "Accessi.dc.html",
@@ -1417,6 +1437,7 @@
     "TCronologiaRipristina.dc.html",
     "TCestino.dc.html",
     "TCestinoElimina.dc.html",
+    "TCestinoErrori.dc.html",
     "TCestinoVuoto.dc.html",
     "TAttivita.dc.html",
     "TAccessi.dc.html",

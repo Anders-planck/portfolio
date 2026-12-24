@@ -4,7 +4,10 @@ import { useState } from 'react'
 import { api } from '../../../convex/_generated/api'
 import type { Id } from '../../../convex/_generated/dataModel'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
-import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import {
+  ConfirmDialog,
+  type DialogProblem,
+} from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_MEDIA_MESSAGES.panel
 
@@ -21,14 +24,17 @@ export function RemoveMediaDialog({
   onRemoved: () => void
 }) {
   const deleteMedia = useMutation(api.media.deleteMedia)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<DialogProblem | null>(null)
+  const [isInUse, setIsInUse] = useState(false)
 
   const remove = async () => {
     setProblem(null)
     try {
-      // Used since the panel opened: it stays, and the dialog says so.
-      if ((await deleteMedia({ mediaId })).kind === 'in-use') {
-        setProblem(COPY.removeInUse)
+      const outcome = await deleteMedia({ mediaId })
+      // Used since the panel opened: it stays, and the dialog says where.
+      if (outcome.kind === 'in-use') {
+        setProblem(COPY.removeInUse(outcome.places))
+        setIsInUse(true)
         return
       }
       onRemoved()
@@ -44,6 +50,7 @@ export function RemoveMediaDialog({
       confirmLabel={COPY.removeConfirm}
       cancelLabel={COPY.removeCancel}
       isDestructive
+      isConfirmDisabled={isInUse}
       error={problem}
       onConfirm={remove}
       onClose={onClose}

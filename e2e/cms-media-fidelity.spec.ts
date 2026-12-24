@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test'
 
-import { stubConvexQueriesByArgs } from './cms-content-stub'
+import {
+  type StubbedMutation,
+  stubConvexQueriesByArgs,
+} from './cms-content-stub'
 import { test } from './cms-test'
 import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import {
@@ -93,6 +96,20 @@ const MEDIA = IMAGES.map(
   }),
 )
 
+/** Media-4: bussola's use is in a publish set for 23 January at 10:00. */
+const SCHEDULED_MEDIA = MEDIA.map((entry) =>
+  entry.mediaId === 'bussola-chat'
+    ? {
+        ...entry,
+        usages: entry.usages.map((usage) => ({
+          ...usage,
+          state: 'scheduled',
+          scheduledAt: new Date(2027, 0, 23, 10, 0).getTime(),
+        })),
+      }
+    : entry,
+)
+
 const MEDIA_DATA = {
   'users:getViewer': {
     status: 'owner',
@@ -143,13 +160,17 @@ async function writeRows(mockup: Page) {
 
 /** The panel's picture and where the image is used, from the real data. */
 async function writePanel(mockup: Page, state: number) {
-  if (state !== 2) {
-    // A note names its field, not a project's chapter.
-    await writeBoardTexts(mockup, [
-      state === 0
-        ? ['capitolo AI · bozza', 'testo IT · bozza']
-        : ['Problema · pubblicato', 'testo IT · pubblicato'],
-    ])
+  // A note names its field, not a project's chapter.
+  const usage = {
+    0: ['capitolo AI · bozza', 'testo IT · bozza'],
+    1: ['Problema · pubblicato', 'testo IT · pubblicato'],
+    4: [
+      'capitolo AI · esce il 23 gennaio alle 10:00',
+      'testo IT · esce il 23 gennaio alle 10:00',
+    ],
+  }[state]
+  if (usage !== undefined) {
+    await writeBoardTexts(mockup, [usage as [string, string]])
   }
   const picture = MEDIA[PANEL_ROWS[state] ?? 0]?.preview.src ?? ''
   await mockup.evaluate((src) => {
@@ -164,8 +185,15 @@ async function writePanel(mockup: Page, state: number) {
   }, picture)
 }
 
-/** The row each panel state opens; 3 asks to delete the fifth. */
-const PANEL_ROWS: Readonly<Record<number, number>> = { 0: 0, 1: 2, 2: 4, 3: 4 }
+/** The row each panel state opens; the Elimina boards delete the fifth. */
+const PANEL_ROWS: Readonly<Record<number, number>> = { 0: 0, 1: 2, 2: 4, 4: 0 }
+const DELETED_ROW = 4
+
+/** What «Elimina il file» answers on the Elimina boards: 4 fails, 5 finds it used. */
+const DELETE_ANSWERS: Readonly<Record<number, StubbedMutation>> = {
+  4: { fails: true },
+  5: { returns: { kind: 'in-use', places: 1 } },
+}
 
 /**
  * The phone panels whose sheet starts inside a pixel. The sheet sits at the
@@ -218,11 +246,11 @@ async function saveSheetEdge(target: Page, name: string) {
 }
 
 const SCREENS = [
-  { board: 'Media', states: [-1, 0, 1, 2] },
+  { board: 'Media', states: [-1, 0, 1, 2, 4] },
   { board: 'TMedia', states: [-1] },
-  { board: 'TMediaD', states: [0, 1, 2] },
-  { board: 'MediaElimina', states: [3] },
-  { board: 'TMediaElimina', states: [3] },
+  { board: 'TMediaD', states: [0, 1, 2, 4] },
+  { board: 'MediaElimina', states: [3, 4, 5] },
+  { board: 'TMediaElimina', states: [3, 4, 5] },
   { board: 'MediaLimite', states: [0] },
   { board: 'TMediaLimite', states: [0] },
 ]
@@ -232,14 +260,28 @@ const TOO_LONG_ALT =
   'Schermata di Bussola: a sinistra la chat con l’assistente, che risponde a una domanda sul regolamento della scuola e cita i documenti da cui la prende; a destra l’elenco dei documenti caricati, ognuno con il suo stato di lettura; in alto c’è la ricerca, il nome della scuola e il pulsante per aprirla.'
 
 async function openState(page: Page, board: string, state: number) {
-  await stubConvexQueriesByArgs(page, MEDIA_DATA)
+  const isDelete = board.includes('Elimina')
+  const answer = isDelete ? DELETE_ANSWERS[state] : undefined
+  await stubConvexQueriesByArgs(
+    page,
+    state === 4 && !isDelete
+      ? {
+          ...MEDIA_DATA,
+          'media:listMedia': {
+            ...MEDIA_DATA['media:listMedia'],
+            media: SCHEDULED_MEDIA,
+          },
+        }
+      : MEDIA_DATA,
+    answer === undefined ? {} : { 'media:deleteMedia': answer },
+  )
   await openForBoard(page, board, '/cms/media')
   const rows = page
     .getByRole('list', { name: 'Media caricati' })
     .getByRole('button')
   await rows.first().waitFor()
   if (state !== -1) {
-    await rows.nth(PANEL_ROWS[state] ?? 0).click()
+    await rows.nth(isDelete ? DELETED_ROW : (PANEL_ROWS[state] ?? 0)).click()
     await page.getByRole('button', { name: 'Descrivi l’immagine' }).waitFor()
   }
   if (board.includes('MediaLimite')) {
@@ -247,9 +289,14 @@ async function openState(page: Page, board: string, state: number) {
     await italian.fill(TOO_LONG_ALT)
     await italian.blur()
   }
-  if (state === 3) {
+  if (isDelete) {
     await page.getByRole('button', { name: 'Elimina', exact: true }).click()
-    await page.getByRole('button', { name: 'Elimina il file' }).waitFor()
+    const confirm = page.getByRole('button', { name: 'Elimina il file' })
+    if (answer !== undefined) {
+      await confirm.click()
+      await page.getByRole('dialog').getByRole('alert').waitFor()
+    }
+    await confirm.waitFor()
   } else if (state !== -1) {
     // Opening focuses a button; the board shows none focused.
     await page.evaluate(() => {
@@ -273,6 +320,8 @@ const OPEN_STATES = new Map([
     'TMediaElimina-3',
     'the board dims the page twice (the sheet’s veil and the dialog’s) and hides the sheet; the app dims it once',
   ],
+  ['TMediaElimina-4', '71.3%: the double veil of TMediaElimina-3'],
+  ['TMediaElimina-5', '69.6%: the double veil of TMediaElimina-3'],
   [
     'MediaLimite-0',
     'the board draws the panel before 0-2c: no guide line, the old AI texts, no counts',
@@ -292,7 +341,7 @@ for (const { board, states } of SCREENS) {
       const reason = OPEN_STATES.get(`${board}-${String(state)}`)
       test.fixme(reason !== undefined, reason)
       await openState(ownerPage, board, state)
-      const hasPanel = state !== -1 && state !== 3
+      const hasPanel = state !== -1 && !board.includes('Elimina')
 
       const prepare = async (mockup: Page) => {
         if (!board.startsWith('TMediaD')) {

@@ -71,8 +71,8 @@ test('a failed delete stays in the dialog and says so', async () => {
     await screen.findByRole('button', { name: 'Elimina la tappa' }),
   )
 
-  expect(
-    await screen.findByText('Non riesco a eliminare la tappa: riprova.'),
-  ).toBeDefined()
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Eliminazione non riuscita: riprova.',
+  )
   expect(onRemoved).not.toHaveBeenCalled()
 })

@@ -47,26 +47,29 @@ test('a failed delete stays in the dialog and says so', async () => {
     await screen.findByRole('button', { name: 'Elimina per sempre' }),
   )
 
-  expect(
-    await screen.findByText('Non riesco a eliminarlo: riprova.'),
-  ).toBeDefined()
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Eliminazione non riuscita: riprova.',
+  )
   expect(onDeleted).not.toHaveBeenCalled()
 })
 
-test('a media used again stays in the Cestino and says so', async () => {
+test('a media used again stays in the Cestino, says where, and the button goes off', async () => {
   const onDeleted = renderDialog(() =>
-    Promise.resolve({ kind: 'in-use' as const }),
+    Promise.resolve({ kind: 'in-use' as const, places: 1 }),
   )
 
   fireEvent.click(
     await screen.findByRole('button', { name: 'Elimina per sempre' }),
   )
 
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'È di nuovo usata in 1 posto: toglila da lì prima di eliminarla per sempre.',
+  )
   expect(
-    await screen.findByText(
-      'È usata da qualche parte: toglila da lì prima di eliminarla.',
-    ),
-  ).toBeDefined()
+    screen
+      .getByRole('button', { name: 'Elimina per sempre' })
+      .getAttribute('aria-disabled'),
+  ).toBe('true')
   expect(onDeleted).not.toHaveBeenCalled()
 })
 
@@ -79,10 +82,8 @@ test('a media a release in Cronologia shows stays in the Cestino and says so', a
     await screen.findByRole('button', { name: 'Elimina per sempre' }),
   )
 
-  expect(
-    await screen.findByText(
-      'Una pubblicazione in Cronologia la mostra: resta finché «Torna qui» può riportarla.',
-    ),
-  ).toBeDefined()
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Una pubblicazione in Cronologia la mostra: resta finché «Torna qui» può riportarla.',
+  )
   expect(onDeleted).not.toHaveBeenCalled()
 })

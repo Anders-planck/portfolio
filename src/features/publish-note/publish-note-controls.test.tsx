@@ -233,3 +233,17 @@ test('a scheduled note says when it goes online, and its schedule can be cancell
     expect(publish).toHaveBeenCalledWith({ key: 'note-a' })
   })
 })
+
+test('a cancel that fails says to try again', async () => {
+  publish.mockRejectedValue(new Error('offline'))
+  renderControls(false, new Date(2027, 0, 2, 9, 0).getTime())
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Annulla la programmazione' }),
+  )
+
+  const lead = await screen.findByText('Annullamento non riuscito:')
+  expect(lead.closest('[role="alert"]')?.textContent).toBe(
+    'Annullamento non riuscito: riprova.',
+  )
+})

@@ -30,7 +30,7 @@ export const trashRestoreOutcomeValidator = v.union(
   /** A document with the same key exists again: rename or delete it first. */
   v.object({ kind: v.literal('key-taken') }),
   /** Another note holds the note's address since: change one of them first. */
-  v.object({ kind: v.literal('slug-taken') }),
+  v.object({ kind: v.literal('slug-taken'), slug: v.string() }),
   v.object({ kind: v.literal('limit-reached') }),
 )
 export type TrashRestoreOutcome = Infer<typeof trashRestoreOutcomeValidator>
@@ -69,7 +69,7 @@ export async function restoreFromTrash(
   }
   const snapshot = toSnapshotFromStored(entry.snapshot)
   if (snapshot.collection === 'note' && (await isSlugTaken(ctx, snapshot))) {
-    return { kind: 'slug-taken' }
+    return { kind: 'slug-taken', slug: snapshot.fields.slug }
   }
   if (collection === 'project') {
     const creation = await createProjectDraft(ctx, key, now)

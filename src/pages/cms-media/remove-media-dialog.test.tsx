@@ -51,18 +51,48 @@ test('deleting asks first, then moves the file to the Cestino', async () => {
   expect(mutation).toHaveBeenCalledWith({ mediaId: 'media-og' })
 })
 
-test('a media used since the panel opened stays, and the dialog says so', async () => {
-  mutation.mockResolvedValue({ kind: 'in-use' })
+test('a media used since the panel opened stays, the dialog says where, and the button goes off', async () => {
+  mutation.mockResolvedValue({ kind: 'in-use', places: 2 })
   const onRemoved = renderDialog()
 
   fireEvent.click(
     await screen.findByRole('button', { name: 'Elimina il file' }),
   )
 
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(
+    'Nel frattempo è stata usata in 2 posti: toglila da lì prima di eliminarla.',
+  )
   expect(
-    await screen.findByText(
-      'È usata da qualche parte: toglila da lì prima di eliminarla.',
-    ),
-  ).toBeDefined()
+    screen
+      .getByRole('button', { name: 'Elimina il file' })
+      .getAttribute('aria-disabled'),
+  ).toBe('true')
   expect(onRemoved).not.toHaveBeenCalled()
+})
+
+test('one place is said in the singular', async () => {
+  mutation.mockResolvedValue({ kind: 'in-use', places: 1 })
+  renderDialog()
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Elimina il file' }),
+  )
+
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Nel frattempo è stata usata in 1 posto: toglila da lì prima di eliminarla.',
+  )
+})
+
+test('a failed delete says to try again', async () => {
+  mutation.mockRejectedValue(new Error('offline'))
+  renderDialog()
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Elimina il file' }),
+  )
+
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'Eliminazione non riuscita: riprova.',
+  )
 })

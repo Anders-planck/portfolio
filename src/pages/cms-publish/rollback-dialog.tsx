@@ -7,7 +7,10 @@ import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { toKindAndTitle } from '../../entities/release/to-document-label'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
-import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import {
+  ConfirmDialog,
+  type DialogProblem,
+} from '../../shared/ui/confirm-dialog'
 import type { ReleaseEntry } from './release-list'
 
 export type RollbackPreview = FunctionReturnType<
@@ -35,14 +38,14 @@ export interface RollbackDialogProps {
 function toDialogError(
   previewState: RollbackPreviewState,
   hasFailed: boolean,
-): string | null {
-  if (hasFailed) return COPY.failed
-  if (previewState.kind === 'failed') return COPY.loadFailed
+): DialogProblem | null {
+  if (hasFailed) return { lead: COPY.failed }
+  if (previewState.kind === 'failed') return { lead: COPY.loadFailed }
   if (
     previewState.kind === 'ready' &&
     previewState.preview.kind === 'not-rollbackable'
   ) {
-    return COPY.notRollbackable
+    return { lead: COPY.notRollbackable }
   }
   return null
 }

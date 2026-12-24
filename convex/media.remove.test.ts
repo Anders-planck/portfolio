@@ -68,6 +68,7 @@ describe('deleting a media', () => {
 
       expect(await owner.mutation(api.media.deleteMedia, { mediaId })).toEqual({
         kind: 'in-use',
+        places: 1,
       })
       expect((await listMedia(owner)).map((entry) => entry.mediaId)).toEqual([
         mediaId,
@@ -84,11 +85,12 @@ describe('deleting a media', () => {
       alt: 'La chat.',
     })
     const { revision } = await saveNoteWithFigure(owner, mediaId)
+    const scheduledAt = Date.now() + ONE_DAY_MS
     const outcome = await owner.mutation(api.content.publish, {
       selection: [{ collection: 'note', key: 'figure-note', revision }],
       note: '',
       requestId: crypto.randomUUID(),
-      scheduledAt: Date.now() + ONE_DAY_MS,
+      scheduledAt,
     })
     expect(outcome.status).toBe('scheduled')
     // The draft no longer shows it; the release set for tomorrow still does.
@@ -99,9 +101,14 @@ describe('deleting a media', () => {
 
     expect(await owner.mutation(api.media.deleteMedia, { mediaId })).toEqual({
       kind: 'in-use',
+      places: 1,
     })
     expect(await listMedia(owner)).toMatchObject([
-      { mediaId, usages: [{ key: 'figure-note', state: 'scheduled' }] },
+      // Media says when it goes out.
+      {
+        mediaId,
+        usages: [{ key: 'figure-note', state: 'scheduled', scheduledAt }],
+      },
     ])
   })
 
@@ -174,7 +181,7 @@ describe('deleting a media for good', () => {
 
     expect(
       await owner.mutation(api.media.deleteMediaForever, { mediaId }),
-    ).toEqual({ kind: 'in-use' })
+    ).toEqual({ kind: 'in-use', places: 1 })
     await owner.finishAllScheduledFunctions(vi.runAllTimers)
     expect(await owner.query(api.media.listDeletedMedia, {})).toMatchObject([
       { mediaId },

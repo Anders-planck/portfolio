@@ -1,4 +1,3 @@
-import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Dialog } from '@astryxdesign/core/Dialog'
 import { Heading } from '@astryxdesign/core/Heading'
@@ -6,7 +5,14 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
 
+import { CmsNotice } from './cms/cms-notice'
 import { useIsPhoneCms } from './cms/use-cms-viewport'
+
+/** A problem worded for the owner: its bold first words, then the rest. */
+export interface DialogProblem {
+  lead: string
+  text?: string
+}
 
 export interface ConfirmDialogProps {
   title: string
@@ -14,7 +20,7 @@ export interface ConfirmDialogProps {
   confirmLabel: string
   cancelLabel: string
   /** A problem to say above the details, already worded for the owner. */
-  error?: string | null
+  error?: DialogProblem | null
   /** Keeps the confirm button off, e.g. while what it does is still loading. */
   isConfirmDisabled?: boolean
   /** The confirmed action takes something away: its button says so. */
@@ -68,7 +74,11 @@ export function ConfirmDialog({
         className={`tabular-nums ${isPhone ? 'px-4 py-5' : 'p-6'}`}
       >
         <Heading level={2}>{title}</Heading>
-        {error !== null && <Banner status="error" title={error} />}
+        {error !== null && (
+          <CmsNotice tone="err" isTopAligned lead={error.lead}>
+            {error.text}
+          </CmsNotice>
+        )}
         <Text type="body" color="secondary" as="p" className="leading-normal">
           {description}
         </Text>
@@ -79,6 +89,8 @@ export function ConfirmDialog({
             size="lg"
             label={confirmLabel}
             variant={isDestructive ? 'destructive' : 'primary'}
+            // The boards fade a confirm that cannot go a little more.
+            className="aria-disabled:opacity-45! disabled:opacity-45!"
             isDisabled={isConfirmDisabled}
             clickAction={onConfirm}
           />

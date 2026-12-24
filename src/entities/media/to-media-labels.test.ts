@@ -30,3 +30,17 @@ test('the share image of a page is named, never by its raw field', () => {
     detail: 'condivisione IT · bozza',
   })
 })
+
+test('a use in a scheduled release says when it goes out', () => {
+  expect(
+    toUsageView({
+      collection: 'note',
+      key: 'bussola',
+      field: 'body',
+      title: 'Bussola',
+      locale: 'it',
+      state: 'scheduled',
+      scheduledAt: new Date(2027, 0, 23, 10, 0).getTime(),
+    }).detail,
+  ).toBe('testo IT · esce il 23 gennaio alle 10:00')
+})

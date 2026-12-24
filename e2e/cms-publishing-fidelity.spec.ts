@@ -2,6 +2,10 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 import { expectSameCheckboxes, toCheckboxMasks } from './checkboxes'
+import {
+  type StubbedMutation,
+  stubConvexQueriesByArgs,
+} from './cms-content-stub'
 import { test } from './cms-test'
 import { waitForEntrances } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
@@ -710,6 +714,92 @@ for (const board of ['CestinoElimina', 'TCestinoElimina']) {
           ['j', row],
         ]),
         prepare: all(writeOneVeil, writeCestino),
+      })
+    })
+  }
+}
+
+/** CestinoErrori: a media in the list, and what each of its four states asks. */
+const TRASHED_MEDIA = {
+  mediaId: 'bussola-chat',
+  fileName: 'bussola-chat.png',
+  deletedAt: at(22, 9, 40),
+}
+const TRASH_ERRORS: readonly {
+  button: string
+  mutation: string
+  answer: StubbedMutation
+}[] = [
+  {
+    button: 'Elimina per sempre bussola-chat.png',
+    mutation: 'media:deleteMediaForever',
+    answer: { returns: { kind: 'in-use', places: 1 } },
+  },
+  {
+    button: 'Elimina per sempre bussola-chat.png',
+    mutation: 'media:deleteMediaForever',
+    answer: { fails: true },
+  },
+  {
+    button: 'Ripristina bussola-chat.png',
+    mutation: 'media:restoreMedia',
+    answer: {
+      returns: { kind: 'restored' },
+      then: { 'media:listDeletedMedia': [] },
+    },
+  },
+  {
+    button: 'Ripristina Appunti sulle review',
+    mutation: 'trash:restore',
+    answer: { returns: { kind: 'slug-taken', slug: 'review-agenti' } },
+  },
+]
+
+for (const board of ['CestinoErrori', 'TCestinoErrori']) {
+  for (const [state, { button, mutation, answer }] of TRASH_ERRORS.entries()) {
+    test(`Cestino says what went wrong, as ${board} state ${String(state)}`, async ({
+      ownerPage,
+      browser,
+    }) => {
+      await ownerPage.clock.setFixedTime(NOW)
+      await stubConvexQueriesByArgs(
+        ownerPage,
+        { ...BOARD_DATA, 'media:listDeletedMedia': [TRASHED_MEDIA] },
+        Object.fromEntries([[mutation, answer]]),
+      )
+      await openForBoard(ownerPage, board, '/cms/cestino')
+      await ownerPage.getByRole('status').first().waitFor()
+      await press(ownerPage, button)
+      const dialog = ownerPage.getByRole('dialog')
+      if (state < 2) {
+        await dialog.getByRole('button', { name: 'Elimina per sempre' }).click()
+      }
+      await (state < 2 ? dialog : ownerPage.getByRole('main'))
+        .getByText(
+          ['È di nuovo', 'Eliminazione', 'Ripristinato in Media', '/note/'][
+            state
+          ] ?? '',
+        )
+        .waitFor()
+      await ownerPage.mouse.move(0, 0)
+
+      await expectToOverlayCmsBoard({
+        page: ownerPage,
+        browser,
+        board,
+        label: `${board}-${String(state)}`,
+        state: Object.fromEntries([
+          ['i', state],
+          ['j', 3],
+        ]),
+        prepare: all(writeOneVeil, writeCestino, (mockup) =>
+          rewrite(mockup, [
+            [
+              'Media · eliminato oggi alle 09:40',
+              'Media · eliminato il 22 dic 2026, 09:40',
+            ],
+          ]),
+        ),
       })
     })
   }

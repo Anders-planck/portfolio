@@ -7,11 +7,7 @@ import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
-import {
-  type TrashNotice,
-  TrashPage,
-  type TrashRestoreOutcome,
-} from './trash-page'
+import { type TrashNotice, TrashPage } from './trash-page'
 
 const TRASH_QUERY_OPTIONS = convexQueryOptions(api.trash.listTrash, {})
 const MEDIA_QUERY_OPTIONS = convexQueryOptions(api.media.listDeletedMedia, {})
@@ -27,10 +23,10 @@ export function CmsTrashPage() {
   const [notice, setNotice] = useState<TrashNotice>({ kind: 'none' })
 
   const answer = async (
-    outcome: Promise<{ kind: TrashRestoreOutcome['kind'] }>,
+    outcome: Promise<Extract<TrashNotice, { kind: 'answered' }>['outcome']>,
   ) => {
     try {
-      setNotice({ kind: 'answered', outcome: (await outcome).kind })
+      setNotice({ kind: 'answered', outcome: await outcome })
     } catch {
       setNotice({ kind: 'failed' })
     }
@@ -49,7 +45,13 @@ export function CmsTrashPage() {
       media={media.data}
       notice={notice}
       onRestore={(entry) => answer(restore({ trashId: entry.trashId }))}
-      onRestoreMedia={(file) => answer(restoreMedia({ mediaId: file.mediaId }))}
+      onRestoreMedia={(file) =>
+        answer(
+          restoreMedia({ mediaId: file.mediaId }).then((outcome) =>
+            outcome.kind === 'restored' ? { kind: 'media-restored' } : outcome,
+          ),
+        )
+      }
       // Gone already (another tab) is what was asked: the row leaves.
       onDeleteForever={(entry) => deleteForever({ trashId: entry.trashId })}
       onDeleteMediaForever={(file) =>

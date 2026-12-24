@@ -4,7 +4,10 @@ import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
-import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import {
+  ConfirmDialog,
+  type DialogProblem,
+} from '../../shared/ui/confirm-dialog'
 
 const LIST_COPY = CMS_PROJECT_MESSAGES.list
 
@@ -24,19 +27,19 @@ export function RemoveProjectDialog({
   onRemoved: () => void
 }) {
   const deleteProject = useMutation(api.projects.deleteProject)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<DialogProblem | null>(null)
 
   const remove = async () => {
     setProblem(null)
     try {
       const outcome = await deleteProject({ key: projectKey })
       if (outcome.kind === 'linked') {
-        setProblem(LIST_COPY.removeLinked)
+        setProblem({ lead: LIST_COPY.removeLinked })
       } else {
         onRemoved()
       }
     } catch {
-      setProblem(LIST_COPY.removeFailed)
+      setProblem({ lead: LIST_COPY.removeFailed })
     }
   }
 

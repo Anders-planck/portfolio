@@ -4,7 +4,10 @@ import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
-import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import {
+  ConfirmDialog,
+  type DialogProblem,
+} from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_PERCORSO_MESSAGES.milestones
 
@@ -24,7 +27,7 @@ export function RemoveMilestoneDialog({
   onRemoved: () => void
 }) {
   const deleteMilestone = useMutation(api.percorso.deleteMilestone)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<DialogProblem | null>(null)
 
   const remove = async () => {
     setProblem(null)

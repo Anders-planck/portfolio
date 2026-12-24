@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { ConfirmDialog } from './confirm-dialog'
+import { ConfirmDialog, type DialogProblem } from './confirm-dialog'
 
 afterEach(cleanup)
 
-function renderDialog(overrides: { error?: string | null } = {}) {
+function renderDialog(overrides: { error?: DialogProblem | null } = {}) {
   const onConfirm = vi.fn(() => Promise.resolve())
   const onClose = vi.fn()
   render(
@@ -44,7 +44,7 @@ test('confirming runs the action and cancelling only closes', () => {
 })
 
 test('a problem is said above the details', () => {
-  renderDialog({ error: 'Non riuscito' })
+  renderDialog({ error: { lead: 'Non riuscito:', text: 'riprova.' } })
 
-  expect(screen.getByText('Non riuscito')).toBeDefined()
+  expect(screen.getByRole('alert').textContent).toBe('Non riuscito: riprova.')
 })

@@ -88,7 +88,7 @@ test('a deleted draft can be restored', () => {
 })
 
 test('each outcome of a restore is said in words', () => {
-  renderPage({ kind: 'answered', outcome: 'key-taken' })
+  renderPage({ kind: 'answered', outcome: { kind: 'key-taken' } })
 
   expect(
     screen.getByText(
@@ -98,7 +98,7 @@ test('each outcome of a restore is said in words', () => {
 })
 
 test('a restore that worked says the draft is back, not online', () => {
-  renderPage({ kind: 'answered', outcome: 'restored' })
+  renderPage({ kind: 'answered', outcome: { kind: 'restored' } })
 
   expect(screen.getByText('Ripristinato in bozza.')).toBeDefined()
 })
@@ -143,12 +143,19 @@ test('a media is deleted for good from its own row', async () => {
   })
 })
 
-test('a note whose address another note took says so, and stays', () => {
-  renderPage({ kind: 'answered', outcome: 'slug-taken' })
+test('a note whose address another note took names it, and stays', () => {
+  renderPage({
+    kind: 'answered',
+    outcome: { kind: 'slug-taken', slug: 'review-agenti' },
+  })
 
-  expect(
-    screen.getByText(
-      'Un’altra nota usa lo stesso indirizzo: cambia il suo prima di ripristinare questa.',
-    ),
-  ).toBeDefined()
+  expect(screen.getByRole('alert').textContent).toBe(
+    '/note/review-agenti è già di un’altra nota: cambia lì l’indirizzo, poi ripristina questa.',
+  )
+})
+
+test('a restored media says it is back in Media', () => {
+  renderPage({ kind: 'answered', outcome: { kind: 'media-restored' } })
+
+  expect(screen.getByText('Ripristinato in Media.')).toBeDefined()
 })

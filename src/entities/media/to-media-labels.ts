@@ -7,6 +7,11 @@ import type { MediaEntry, MediaUsage } from './media-library-query-options'
 const USAGE_COPY = CMS_MEDIA_MESSAGES.usage
 
 const NUMBER = new Intl.NumberFormat('it', { maximumFractionDigits: 0 })
+const DAY = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' })
+const TIME = new Intl.DateTimeFormat('it-IT', {
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
 /** Size, and pixels for an image: `240 KB · 1440 × 900`. */
 export function toMediaDetails(
@@ -25,7 +30,7 @@ const SEO_PAGE_NAMES: Readonly<Record<string, string>> =
 
 /** One use: the document, and the field, language and version of it. */
 export function toUsageView(usage: MediaUsage) {
-  const { collection, key, field, title, locale, state } = usage
+  const { collection, key, field, title, locale, state, scheduledAt } = usage
   // A share image is named by its page, as the site's visitors know it.
   const page = /^seo\.(\w+)\.ogMediaId$/.exec(field)?.[1]
   const collectionName = USAGE_COPY.collections[collection]
@@ -41,7 +46,15 @@ export function toUsageView(usage: MediaUsage) {
   return {
     name,
     field: label,
-    detail: [language, USAGE_COPY.states[state]].join(' · '),
+    detail: [
+      language,
+      state === 'scheduled'
+        ? USAGE_COPY.goesOut(
+            DAY.format(scheduledAt ?? 0),
+            TIME.format(scheduledAt ?? 0),
+          )
+        : USAGE_COPY.states[state],
+    ].join(' · '),
   }
 }
 

@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test'
 
-import { stubConvexQueriesByArgs } from './cms-content-stub'
+import {
+  type StubbedMutation,
+  stubConvexQueriesByArgs,
+} from './cms-content-stub'
 import { test } from './cms-test'
 import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
@@ -238,8 +241,12 @@ const writeProfilo = (state: number) => async (mockup: Page) => {
   }
 }
 
-async function openProfilo(page: Page, board: string) {
-  await stubConvexQueriesByArgs(page, PROFILE_DATA)
+async function openProfilo(
+  page: Page,
+  board: string,
+  mutations: Readonly<Record<string, StubbedMutation>> = {},
+) {
+  await stubConvexQueriesByArgs(page, PROFILE_DATA, mutations)
   await openForBoard(page, board, '/cms/profilo')
   await page.getByText('Nessun avviso, nessun blocco').waitFor()
   await page.getByText('Fuori orario: progetti miei').waitFor()
@@ -314,39 +321,53 @@ for (const { board, panels } of SCREENS) {
   }
 }
 
-/** The delete confirmation of each step (`j`), opened from its panel. */
+/**
+ * The delete confirmation of each step (`j`), opened from its panel (8);
+ * 9 is a delete that failed.
+ */
 const REMOVALS = [
-  ...[0, 1, 2, 3].map((step) => ({ board: 'ProfiloElimina', step })),
-  { board: 'TProfiloElimina', step: 0 },
+  ...[0, 1, 2, 3].map((step) => ({ board: 'ProfiloElimina', step, state: 8 })),
+  { board: 'TProfiloElimina', step: 0, state: 8 },
+  { board: 'ProfiloElimina', step: 0, state: 9 },
+  { board: 'TProfiloElimina', step: 0, state: 9 },
 ]
 
-for (const { board, step } of REMOVALS) {
-  test(`Profilo matches ${board}, step ${String(step)}`, async ({
+for (const { board, step, state } of REMOVALS) {
+  test(`Profilo matches ${board}, step ${String(step)}, state ${String(state)}`, async ({
     ownerPage,
     browser,
   }) => {
-    await openProfilo(ownerPage, board)
+    await openProfilo(
+      ownerPage,
+      board,
+      state === 9 ? { 'percorso:deleteMilestone': { fails: true } } : {},
+    )
     const panel = PANELS[step]
     if (panel === undefined) {
       throw new Error(`No panel for step ${String(step)}`)
     }
     await ownerPage.getByRole('button', { name: panel.row }).click()
     await ownerPage.getByRole('button', { name: /^Elimina la tappa / }).click()
-    await ownerPage.getByRole('button', { name: 'Elimina la tappa' }).waitFor()
+    const confirm = ownerPage.getByRole('button', { name: 'Elimina la tappa' })
+    if (state === 9) {
+      await confirm.click()
+      await ownerPage.getByRole('dialog').getByRole('alert').waitFor()
+    }
+    await confirm.waitFor()
     await ownerPage.mouse.move(0, 0)
 
     await expectToOverlayCmsBoard({
       page: ownerPage,
       browser,
       board,
-      label: `${board}-${String(step)}`,
+      label: `${board}-${String(state)}-${String(step)}`,
       state: Object.fromEntries([
-        ['i', 8],
+        ['i', state],
         ['j', step],
       ]),
       prepare: async (mockup) => {
         await relayoutSelects(mockup)
-        await writeProfilo(8)(mockup)
+        await writeProfilo(state)(mockup)
         // The phone board veils its confirmation twice (sheet and dialog);
         // the screen keeps the one veil of the shared parts.
         await mockup.addStyleTag({

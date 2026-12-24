@@ -3,7 +3,10 @@ import { useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
-import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import {
+  ConfirmDialog,
+  type DialogProblem,
+} from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_PUBLISHING_MESSAGES.trash
 
@@ -24,7 +27,8 @@ export function DeleteForeverDialog({
   onClose: () => void
   onDeleted: () => void
 }) {
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<DialogProblem | null>(null)
+  const [isInUse, setIsInUse] = useState(false)
   return (
     <ConfirmDialog
       title={COPY.deleteForeverTitle(title)}
@@ -32,6 +36,7 @@ export function DeleteForeverDialog({
       confirmLabel={COPY.deleteForever}
       cancelLabel={COPY.deleteForeverCancel}
       isDestructive
+      isConfirmDisabled={isInUse}
       error={problem}
       onConfirm={async () => {
         setProblem(null)
@@ -40,7 +45,8 @@ export function DeleteForeverDialog({
           switch (outcome.kind) {
             // A media something uses again stays.
             case 'in-use':
-              setProblem(COPY.deleteForeverInUse)
+              setProblem(COPY.deleteForeverInUse(outcome.places))
+              setIsInUse(true)
               return
             // «Torna qui» to that release would want it back.
             case 'in-history':

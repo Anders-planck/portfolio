@@ -30,6 +30,8 @@ export const mediaUsageValidator = v.object({
    * will; `draft`: the next publish would.
    */
   state: v.union(v.literal('draft'), v.literal('scheduled'), v.literal('live')),
+  /** When the scheduled release goes out; only for `scheduled`. */
+  scheduledAt: v.optional(v.number()),
 })
 export type MediaUsage = Infer<typeof mediaUsageValidator>
 
@@ -43,8 +45,8 @@ export async function readMediaUsages(
   ])
   const references = [
     ...drafts.flatMap((snapshot) => toUsagesFromSnapshot(snapshot, 'draft')),
-    ...scheduled.flatMap((snapshot) =>
-      toUsagesFromSnapshot(snapshot, 'scheduled'),
+    ...scheduled.flatMap(({ snapshot, scheduledAt }) =>
+      toUsagesFromSnapshot(snapshot, 'scheduled', scheduledAt),
     ),
     ...live.flatMap((snapshot) => toUsagesFromSnapshot(snapshot, 'live')),
   ]
@@ -56,14 +58,22 @@ export async function readMediaUsages(
 
 async function readScheduledSnapshots(ctx: QueryCtx) {
   const releases = await readScheduledReleases(ctx)
-  const versions = await readVersions(
-    ctx,
-    releases.flatMap(({ versionIds }) => versionIds),
+  const scheduled = await Promise.all(
+    releases.map(async ({ versionIds, scheduledAt }) =>
+      (await readVersions(ctx, versionIds)).map((version) => ({
+        snapshot: toSnapshotFromStored(version.snapshot),
+        scheduledAt,
+      })),
+    ),
   )
-  return versions.map((version) => toSnapshotFromStored(version.snapshot))
+  return scheduled.flat()
 }
 
-function toUsagesFromSnapshot(snapshot: Snapshot, state: MediaUsage['state']) {
+function toUsagesFromSnapshot(
+  snapshot: Snapshot,
+  state: MediaUsage['state'],
+  scheduledAt?: number,
+) {
   return findMediaReferences(snapshot).map(({ mediaId, field, locale }) => ({
     mediaId,
     usage: {
@@ -73,6 +83,7 @@ function toUsagesFromSnapshot(snapshot: Snapshot, state: MediaUsage['state']) {
       title: toTitle(snapshot),
       locale,
       state,
+      ...(scheduledAt === undefined ? {} : { scheduledAt }),
     },
   }))
 }

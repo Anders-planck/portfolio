@@ -10,7 +10,7 @@ import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
-import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsNotice, type CmsNoticeTone } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
 import { useRemoval } from '../../shared/ui/cms/use-removal'
@@ -28,7 +28,10 @@ export type TrashRestoreOutcome = FunctionReturnType<typeof api.trash.restore>
 /** What the last restore did: nothing yet, an answer, or no answer. */
 export type TrashNotice =
   | { kind: 'none' }
-  | { kind: 'answered'; outcome: TrashRestoreOutcome['kind'] }
+  | {
+      kind: 'answered'
+      outcome: TrashRestoreOutcome | { kind: 'media-restored' }
+    }
   | { kind: 'failed' }
 
 const COPY = CMS_PUBLISHING_MESSAGES.trash
@@ -82,10 +85,25 @@ function toRows({
   ].sort((first, second) => second.deletedAt - first.deletedAt)
 }
 
-function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
-  return notice.kind === 'failed'
-    ? COPY.outcomes.failed
-    : COPY.outcomes[notice.outcome]
+function toNoticeView(notice: Exclude<TrashNotice, { kind: 'none' }>): {
+  tone: CmsNoticeTone
+  lead?: string
+  text?: string
+} {
+  if (notice.kind === 'failed') {
+    return { tone: 'err', text: COPY.outcomes.failed }
+  }
+  const { outcome } = notice
+  switch (outcome.kind) {
+    case 'restored':
+      return { tone: 'ok', text: COPY.outcomes.restored }
+    case 'media-restored':
+      return { tone: 'ok', lead: COPY.outcomes.mediaRestored }
+    case 'slug-taken':
+      return { tone: 'err', ...COPY.outcomes.slugTaken(outcome.slug) }
+    default:
+      return { tone: 'err', text: COPY.outcomes[outcome.kind] }
+  }
 }
 
 /**
@@ -94,7 +112,8 @@ function toNoticeText(notice: Exclude<TrashNotice, { kind: 'none' }>) {
  * taken again or the limit of documents is reached; then it says so.
  */
 export function TrashPage(props: TrashPageProps) {
-  const { notice } = props
+  const notice =
+    props.notice.kind === 'none' ? null : toNoticeView(props.notice)
   const rows = toRows(props)
   const [asked, setAsked] = useState<TrashRowView | null>(null)
   // Focus goes back to the row's button, or to its neighbour once it is gone.
@@ -109,15 +128,9 @@ export function TrashPage(props: TrashPageProps) {
         // The boards keep the empty actions line, which adds its gap on phones.
         actions={<></>}
       />
-      {notice.kind !== 'none' && (
-        <CmsNotice
-          tone={
-            notice.kind === 'answered' && notice.outcome === 'restored'
-              ? 'ok'
-              : 'err'
-          }
-        >
-          {toNoticeText(notice)}
+      {notice !== null && (
+        <CmsNotice tone={notice.tone} isTopAligned lead={notice.lead}>
+          {notice.text}
         </CmsNotice>
       )}
       {rows.length === 0 ? (

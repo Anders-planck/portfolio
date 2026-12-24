@@ -11,7 +11,7 @@ export const CMS_NOTE_MESSAGES = {
     removeLive: 'È pubblicata: esce dal sito con la prossima pubblicazione.',
     removeCancel: 'Annulla',
     removeConfirm: 'Elimina la nota',
-    removeFailed: 'Non riesco a eliminare la nota: riprova.',
+    removeFailed: { lead: 'Eliminazione non riuscita:', text: 'riprova.' },
     address: 'Indirizzo',
     noAddress: 'nessuno',
     length: 'Lunghezza',

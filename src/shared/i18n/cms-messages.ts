@@ -249,7 +249,10 @@ export const CMS_MESSAGES = {
     scheduledFor: (date: string, time: string) =>
       `Andrà online il ${date} alle ${time}, con quello che c’è adesso nella bozza.`,
     cancelSchedule: 'Annulla la programmazione',
-    /** No board says it yet: the words of the other failed actions. */
-    cancelScheduleFailed: 'Non riesco ad annullare la programmazione: riprova.',
+    /** NotaProgrammata: the cancel did not reach the server. */
+    cancelScheduleFailed: {
+      lead: 'Annullamento non riuscito:',
+      text: 'riprova.',
+    },
   },
 } as const

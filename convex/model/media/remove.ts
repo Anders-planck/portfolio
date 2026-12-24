@@ -19,8 +19,8 @@ import { readMediaUsages } from './usage'
 
 export const mediaDeleteOutcomeValidator = v.union(
   v.object({ kind: v.literal('deleted') }),
-  /** Something uses it: the owner removes it there first. */
-  v.object({ kind: v.literal('in-use') }),
+  /** Something uses it, in so many places: the owner removes it there first. */
+  v.object({ kind: v.literal('in-use'), places: v.number() }),
   /** A release in Cronologia shows it: «Torna qui» would want it back. */
   v.object({ kind: v.literal('in-history') }),
   v.object({ kind: v.literal('not-found') }),
@@ -36,8 +36,9 @@ export async function deleteUnusedMedia(
   if (media === null || media.deletedAt !== undefined) {
     return { kind: 'not-found' }
   }
-  if ((await readMediaUsages(ctx)).has(mediaId)) {
-    return { kind: 'in-use' }
+  const places = await countPlaces(ctx, mediaId)
+  if (places > 0) {
+    return { kind: 'in-use', places }
   }
   await ctx.db.patch(mediaId, { deletedAt: now })
   await recordActivity(
@@ -46,6 +47,14 @@ export async function deleteUnusedMedia(
     now,
   )
   return { kind: 'deleted' }
+}
+
+/** The places that use a media: a field of a document, in any language or version. */
+async function countPlaces(ctx: QueryCtx, mediaId: Id<'media'>) {
+  const usages = (await readMediaUsages(ctx)).get(mediaId) ?? []
+  return new Set(
+    usages.map(({ collection, key, field }) => `${collection} ${key} ${field}`),
+  ).size
 }
 
 export async function restoreDeletedMedia(
@@ -81,8 +90,9 @@ export async function deleteTrashedMedia(
   if (media?.deletedAt === undefined) {
     return { kind: 'not-found' }
   }
-  if ((await readMediaUsages(ctx)).has(mediaId)) {
-    return { kind: 'in-use' }
+  const places = await countPlaces(ctx, mediaId)
+  if (places > 0) {
+    return { kind: 'in-use', places }
   }
   if (await isMediaInHistory(ctx, mediaId)) {
     return { kind: 'in-history' }

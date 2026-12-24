@@ -242,23 +242,30 @@ export const CMS_PUBLISHING_MESSAGES = {
     deleteForeverDescription:
       'Non si può annullare: sparisce anche dal Cestino, con tutte le sue lingue.',
     deleteForeverCancel: 'Annulla',
-    /** No board says it yet: the words of the other failed deletes. */
-    deleteForeverFailed: 'Non riesco a eliminarlo: riprova.',
-    deleteForeverInUse: CMS_MEDIA_MESSAGES.panel.removeInUse,
+    deleteForeverFailed: CMS_MEDIA_MESSAGES.panel.removeFailed,
+    /** Used again since it was deleted (CestinoErrori): the button goes off. */
+    deleteForeverInUse: (places: number) => ({
+      lead: `È di nuovo usata in ${places === 1 ? '1 posto' : `${String(places)} posti`}:`,
+      text: 'toglila da lì prima di eliminarla per sempre.',
+    }),
     /** No board draws it: provisional (testi-provvisori). */
-    deleteForeverInHistory:
-      'Una pubblicazione in Cronologia la mostra: resta finché «Torna qui» può riportarla.',
+    deleteForeverInHistory: {
+      lead: 'Una pubblicazione in Cronologia la mostra:',
+      text: 'resta finché «Torna qui» può riportarla.',
+    },
     /** A deleted media's kind; no board draws one in the Cestino yet. */
     media: CMS_MESSAGES.navigation.media,
     outcomes: {
       restored: 'Ripristinato in bozza.',
+      mediaRestored: 'Ripristinato in Media.',
       'not-found': 'Non è più nel cestino.',
       'key-taken':
         'Esiste già un documento con lo stesso indirizzo: eliminalo o cambia il suo prima.',
       'limit-reached': 'Hai raggiunto il numero massimo di documenti.',
-      /** No board says it yet: what the note editor's own check says, as a step. */
-      'slug-taken':
-        'Un’altra nota usa lo stesso indirizzo: cambia il suo prima di ripristinare questa.',
+      slugTaken: (slug: string) => ({
+        lead: `/note/${slug} è già di un’altra nota:`,
+        text: 'cambia lì l’indirizzo, poi ripristina questa.',
+      }),
       failed: 'Non riuscito: riprova.',
     },
   },

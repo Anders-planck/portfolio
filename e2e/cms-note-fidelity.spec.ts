@@ -4,7 +4,10 @@ import { expect, type Page } from '@playwright/test'
 import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
 import { expectSameCheckboxes, toCheckboxMasks } from './checkboxes'
-import { stubConvexQueriesByArgs } from './cms-content-stub'
+import {
+  type StubbedMutation,
+  stubConvexQueriesByArgs,
+} from './cms-content-stub'
 import { test } from './cms-test'
 import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
@@ -199,8 +202,13 @@ async function blur(page: Page) {
   })
 }
 
-async function openList(page: Page, board: string, state: number) {
-  await stubConvexQueriesByArgs(page, LIST_DATA)
+async function openList(
+  page: Page,
+  board: string,
+  state: number,
+  mutations: Readonly<Record<string, StubbedMutation>> = {},
+) {
+  await stubConvexQueriesByArgs(page, LIST_DATA, mutations)
   await openForBoard(page, board, '/cms/note')
   const rows = page.getByRole('list', { name: 'Note' }).getByRole('button')
   await rows.first().waitFor()
@@ -218,12 +226,14 @@ async function openList(page: Page, board: string, state: number) {
   }
 }
 
-const PANEL_BUTTONS = ['Impostazioni', 'Pubblica', 'Pubblica']
+const PANEL_BUTTONS = ['Impostazioni', 'Pubblica', 'Pubblica', 'Pubblica']
 
+/** 2 is a scheduled note; 3 a cancel of its schedule that failed. */
 async function openEditor(page: Page, board: string, state: number) {
   await stubConvexQueriesByArgs(
     page,
-    state === 2 ? SCHEDULED_EDITOR_DATA : EDITOR_DATA,
+    state >= 2 ? SCHEDULED_EDITOR_DATA : EDITOR_DATA,
+    state === 3 ? { 'notes:cancelSchedule': { fails: true } } : {},
   )
   await openForBoard(page, board, '/cms/note/note-0000')
   await page.getByLabel('Titolo', { exact: true }).waitFor()
@@ -233,6 +243,12 @@ async function openEditor(page: Page, board: string, state: number) {
     await page
       .getByText(state === 0 ? 'Verifica le affermazioni' : 'Nessun blocco')
       .waitFor()
+    if (state === 3) {
+      await page
+        .getByRole('button', { name: 'Annulla la programmazione' })
+        .click()
+      await page.getByText('Annullamento non riuscito:').waitFor()
+    }
     await blur(page)
   }
   // A whole page picture shrinks the window for an instant: the panel moves
@@ -384,32 +400,48 @@ const REMOVE_SCREENS = [
   { board: 'TNoteElimina', note: 1 },
 ]
 
+/** 5 asks to delete the note; 6 is a delete that failed. */
 for (const { board, note } of REMOVE_SCREENS) {
-  test(`the ${board} board`, async ({ ownerPage: page, browser }) => {
-    await openList(page, board, note)
-    await page
-      .getByRole('button', { name: `Elimina ${TITLES[note] ?? ''}` })
-      .click()
-    await page.getByRole('button', { name: 'Elimina la nota' }).waitFor()
-    await page.mouse.move(0, 0)
-    await expectToOverlayCmsBoard({
-      page,
+  for (const state of [5, 6]) {
+    test(`the ${board} board, state ${String(state)}`, async ({
+      ownerPage: page,
       browser,
-      board,
-      label: board,
-      state: Object.fromEntries([
-        ['i', 5],
-        ['j', note],
-      ]),
-      // The phone board veils its confirmation twice (sheet and dialog);
-      // the screen keeps the one veil of the shared parts.
-      prepare: async (mockup) => {
-        await mockup.addStyleTag({
-          content: '.sheet:has(> .dlg) { background: none }',
-        })
-      },
+    }) => {
+      await openList(
+        page,
+        board,
+        note,
+        state === 6 ? { 'notes:deleteNote': { fails: true } } : {},
+      )
+      await page
+        .getByRole('button', { name: `Elimina ${TITLES[note] ?? ''}` })
+        .click()
+      const confirm = page.getByRole('button', { name: 'Elimina la nota' })
+      if (state === 6) {
+        await confirm.click()
+        await page.getByRole('dialog').getByRole('alert').waitFor()
+      }
+      await confirm.waitFor()
+      await page.mouse.move(0, 0)
+      await expectToOverlayCmsBoard({
+        page,
+        browser,
+        board,
+        label: `${board}-${String(state)}`,
+        state: Object.fromEntries([
+          ['i', state],
+          ['j', note],
+        ]),
+        // The phone board veils its confirmation twice (sheet and dialog);
+        // the screen keeps the one veil of the shared parts.
+        prepare: async (mockup) => {
+          await mockup.addStyleTag({
+            content: '.sheet:has(> .dlg) { background: none }',
+          })
+        },
+      })
     })
-  })
+  }
 }
 
 const EDITOR_SCREENS = [
@@ -421,6 +453,8 @@ const EDITOR_SCREENS = [
   { board: 'TNotaPubblica', state: 1 },
   { board: 'NotaProgrammata', state: 2 },
   { board: 'TNotaProgrammata', state: 2 },
+  { board: 'NotaProgrammata', state: 3 },
+  { board: 'TNotaProgrammata', state: 3 },
 ]
 
 for (const { board, state } of EDITOR_SCREENS) {

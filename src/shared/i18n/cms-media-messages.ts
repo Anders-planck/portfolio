@@ -121,10 +121,12 @@ export const CMS_MEDIA_MESSAGES = {
       'Il file va nel Cestino con i suoi testi alternativi: da lì puoi ripristinarlo.',
     removeCancel: 'Annulla',
     removeConfirm: 'Elimina il file',
-    /** No board says it yet: the words of the other failed deletes. */
-    removeFailed: 'Non riesco a eliminare il file: riprova.',
-    /** Used since the panel opened; the words of the panel's own note. */
-    removeInUse: 'È usata da qualche parte: toglila da lì prima di eliminarla.',
+    removeFailed: { lead: 'Eliminazione non riuscita:', text: 'riprova.' },
+    /** Used since the panel opened (MediaElimina): the button goes off. */
+    removeInUse: (places: number) => ({
+      lead: `Nel frattempo è stata usata in ${places === 1 ? '1 posto' : `${String(places)} posti`}:`,
+      text: 'toglila da lì prima di eliminarla.',
+    }),
   },
   usage: {
     collections: {
@@ -140,7 +142,9 @@ export const CMS_MEDIA_MESSAGES = {
     fields: { cvMediaId: 'CV', body: 'testo' },
     /** The `seo.<page>.ogMediaId` field: the image a shared link shows. */
     shareImage: 'condivisione',
-    states: { draft: 'bozza', scheduled: 'programmato', live: 'pubblicato' },
+    states: { draft: 'bozza', live: 'pubblicato' },
+    /** A use in a release set for later: the day and time it goes out. */
+    goesOut: (day: string, time: string) => `esce il ${day} alle ${time}`,
   },
   locales: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch' },
 } as const

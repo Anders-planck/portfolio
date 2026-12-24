@@ -96,7 +96,13 @@ function ScheduledRelease({
           )}
         </Text>
         {hasFailed && (
-          <CmsNotice tone="err">{RELEASE_COPY.cancelScheduleFailed}</CmsNotice>
+          <CmsNotice
+            tone="err"
+            isTopAligned
+            lead={RELEASE_COPY.cancelScheduleFailed.lead}
+          >
+            {RELEASE_COPY.cancelScheduleFailed.text}
+          </CmsNotice>
         )}
         <Button
           className="bg-surface"

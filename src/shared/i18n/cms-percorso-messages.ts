@@ -63,7 +63,7 @@ export const CMS_PERCORSO_MESSAGES = {
     removeLive: 'È pubblicata: esce dal sito con la prossima pubblicazione.',
     removeCancel: 'Annulla',
     removeConfirm: 'Elimina la tappa',
-    removeFailed: 'Non riesco a eliminare la tappa: riprova.',
+    removeFailed: { lead: 'Eliminazione non riuscita:', text: 'riprova.' },
     moveUp: (name: string) => `Scambia la faccia di ${name} con la tappa sopra`,
     moveDown: (name: string) =>
       `Scambia la faccia di ${name} con la tappa sotto`,

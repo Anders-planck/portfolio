@@ -4,7 +4,10 @@ import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
-import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import {
+  ConfirmDialog,
+  type DialogProblem,
+} from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_NOTE_MESSAGES.panel
 
@@ -24,7 +27,7 @@ export function RemoveNoteDialog({
   onRemoved: () => void
 }) {
   const deleteNote = useMutation(api.notes.deleteNote)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<DialogProblem | null>(null)
 
   const remove = async () => {
     setProblem(null)
