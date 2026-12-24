@@ -38,7 +38,7 @@ test('the file before and after, each with its picture', () => {
   // Not shown anywhere yet: the note names no place.
   expect(
     screen.getByText(
-      'Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo.',
+      'Alt e codice restano gli stessi. Per ora non è usata da nessuna parte.',
     ),
   ).toBeDefined()
 })

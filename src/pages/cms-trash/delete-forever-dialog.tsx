@@ -55,7 +55,9 @@ export function DeleteForeverDialog({
       confirmLabel={COPY.deleteForever}
       cancelLabel={COPY.deleteForeverCancel}
       isDestructive
-      isConfirmDisabled={refusal?.kind === 'in-use'}
+      isConfirmDisabled={
+        refusal?.kind === 'in-use' || refusal?.kind === 'in-history'
+      }
       error={refusal === null ? null : toProblem(refusal)}
       onConfirm={async () => {
         setRefusal(null)

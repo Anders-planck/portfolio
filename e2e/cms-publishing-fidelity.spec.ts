@@ -814,20 +814,24 @@ const TRASHED_MEDIA = {
   fileName: 'bussola-chat.png',
   deletedAt: at(22, 9, 40),
 }
+/** By state: what is pressed, what answers, and the words that come. */
 const TRASH_ERRORS: readonly {
   button: string
   mutation: string
   answer: StubbedMutation
+  says: string
 }[] = [
   {
     button: 'Elimina per sempre bussola-chat.png',
     mutation: 'media:deleteMediaForever',
     answer: { returns: { kind: 'in-use', places: 1 } },
+    says: 'È di nuovo',
   },
   {
     button: 'Elimina per sempre bussola-chat.png',
     mutation: 'media:deleteMediaForever',
     answer: { fails: true },
+    says: 'Eliminazione',
   },
   {
     button: 'Ripristina bussola-chat.png',
@@ -836,16 +840,27 @@ const TRASH_ERRORS: readonly {
       returns: { kind: 'restored' },
       then: { 'media:listDeletedMedia': [] },
     },
+    says: 'Ripristinato in Media',
   },
   {
     button: 'Ripristina Appunti sulle review',
     mutation: 'trash:restore',
     answer: { returns: { kind: 'slug-taken', slug: 'review-agenti' } },
+    says: '/note/',
+  },
+  {
+    button: 'Elimina per sempre bussola-chat.png',
+    mutation: 'media:deleteMediaForever',
+    answer: { returns: { kind: 'in-history' } },
+    says: 'La mostra una pubblicazione',
   },
 ]
 
 for (const board of ['CestinoErrori', 'TCestinoErrori']) {
-  for (const [state, { button, mutation, answer }] of TRASH_ERRORS.entries()) {
+  for (const [
+    state,
+    { button, mutation, answer, says },
+  ] of TRASH_ERRORS.entries()) {
     test(`Cestino says what went wrong, as ${board} state ${String(state)}`, async ({
       ownerPage,
       browser,
@@ -860,15 +875,12 @@ for (const board of ['CestinoErrori', 'TCestinoErrori']) {
       await ownerPage.getByRole('status').first().waitFor()
       await press(ownerPage, button)
       const dialog = ownerPage.getByRole('dialog')
-      if (state < 2) {
+      const isDelete = mutation === 'media:deleteMediaForever'
+      if (isDelete) {
         await dialog.getByRole('button', { name: 'Elimina per sempre' }).click()
       }
-      await (state < 2 ? dialog : ownerPage.getByRole('main'))
-        .getByText(
-          ['È di nuovo', 'Eliminazione', 'Ripristinato in Media', '/note/'][
-            state
-          ] ?? '',
-        )
+      await (isDelete ? dialog : ownerPage.getByRole('main'))
+        .getByText(says)
         .waitFor()
       await ownerPage.mouse.move(0, 0)
 

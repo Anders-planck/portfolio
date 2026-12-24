@@ -83,7 +83,12 @@ test('a media a release in Cronologia shows stays in the Cestino and says so', a
   )
 
   expect((await screen.findByRole('alert')).textContent).toBe(
-    'Una pubblicazione in Cronologia la mostra: resta finché «Torna qui» può riportarla.',
+    'La mostra una pubblicazione in Cronologia: resta finché puoi tornarci.',
   )
+  expect(
+    screen
+      .getByRole('button', { name: 'Elimina per sempre' })
+      .getAttribute('aria-disabled'),
+  ).toBe('true')
   expect(onDeleted).not.toHaveBeenCalled()
 })

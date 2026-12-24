@@ -112,7 +112,7 @@ export const CMS_PUBLISHING_MESSAGES = {
       fileAfter: 'Dopo: anteprima',
       fileStays: (places: string | null) =>
         places === null
-          ? 'Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo.'
+          ? 'Alt e codice restano gli stessi. Per ora non è usata da nessuna parte.'
           : `Alt, usi e codice restano gli stessi. Dopo la pubblicazione il sito mostra il file nuovo in ${places}.`,
       openMedia: 'Apri in Media',
     },
@@ -256,10 +256,10 @@ export const CMS_PUBLISHING_MESSAGES = {
       lead: `È di nuovo usata in ${places === 1 ? '1 posto' : `${String(places)} posti`}:`,
       text: 'toglila da lì prima di eliminarla per sempre.',
     }),
-    /** No board draws it: provisional (testi-provvisori). */
+    /** CestinoErrori, state 4. */
     deleteForeverInHistory: {
-      lead: 'Una pubblicazione in Cronologia la mostra:',
-      text: 'resta finché «Torna qui» può riportarla.',
+      lead: 'La mostra una pubblicazione in Cronologia:',
+      text: 'resta finché puoi tornarci.',
     },
     /** A deleted media's kind; no board draws one in the Cestino yet. */
     media: CMS_MESSAGES.navigation.media,

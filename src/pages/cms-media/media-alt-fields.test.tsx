@@ -52,7 +52,7 @@ test('the Italian assistant says what it does and that edits stay in draft', () 
     expect.objectContaining({
       locale: 'it',
       hint: 'Guarda l’immagine e propone un testo. Non aggiunge numeri: se servono, li prende dalle Fonti.',
-      footnote: 'Ogni modifica resta in bozza finché non pubblichi.',
+      footnote: 'Un alt salvato va subito online.',
     }),
   )
 })

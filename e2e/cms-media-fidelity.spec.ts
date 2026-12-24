@@ -169,9 +169,15 @@ async function writePanel(mockup: Page, state: number) {
       'testo IT · esce il 23 gennaio alle 10:00',
     ],
   }[state]
-  if (usage !== undefined) {
-    await writeBoardTexts(mockup, [usage as [string, string]])
-  }
+  await writeBoardTexts(mockup, [
+    ...(usage === undefined ? [] : [usage as [string, string]]),
+    // The owner's sentence for the AI box (decisioni-0-2c, point 4): an alt
+    // goes online when saved. The boards keep the old one until redrawn.
+    [
+      'Ogni modifica resta in bozza finché non pubblichi.',
+      'Un alt salvato va subito online.',
+    ],
+  ])
   const picture = MEDIA[PANEL_ROWS[state] ?? 0]?.preview.src ?? ''
   await mockup.evaluate((src) => {
     const preview = document.querySelector<HTMLElement>(
