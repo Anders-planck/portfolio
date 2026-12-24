@@ -292,7 +292,7 @@ test('a file is replaced in place, then deleted to the Cestino and restored', as
   const italian = panel.getByRole('textbox', { name: 'Alt · Italiano' })
   await italian.fill('Un rettangolo verde acqua.')
   await italian.blur()
-  await expect(panel.getByText('Salvato')).toBeVisible()
+  await expect(panel.getByText('Salvato', { exact: true })).toBeVisible()
   const code = await panel.getByText(/^::figure/).textContent()
 
   const fileChooser = ownerPage.waitForEvent('filechooser')
