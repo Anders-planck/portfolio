@@ -103,13 +103,8 @@ test('on a phone a chapter enters when it comes into view', async ({
   const contacts = page.locator('section').last()
   await expect(contacts).toHaveAttribute('data-revealed', 'false')
   expect(await readPlayState(page, '05 / Contatti')).toContain('paused')
-  // Retried: a scroll before hydration is undone by it.
-  await expect(async () => {
-    await contacts.scrollIntoViewIfNeeded()
-    await expect(contacts).toHaveAttribute('data-revealed', 'true', {
-      timeout: 500,
-    })
-  }).toPass()
+  await contacts.scrollIntoViewIfNeeded()
+  await expect(contacts).toHaveAttribute('data-revealed', 'true')
   expect(await readPlayState(page, '05 / Contatti')).not.toContain('paused')
 })
 

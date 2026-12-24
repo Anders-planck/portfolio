@@ -131,9 +131,6 @@ test('the method box of a note lifts in when it comes into view', async ({
   await page.goto('/note/review-agenti')
   const box = page.locator('[id^="il-metodo"]')
   await expect(box).toHaveCSS('opacity', '0')
-  // Retried: a scroll before hydration is undone by it.
-  await expect(async () => {
-    await box.scrollIntoViewIfNeeded()
-    await expect(box).toHaveCSS('opacity', '1', { timeout: 1000 })
-  }).toPass()
+  await box.scrollIntoViewIfNeeded()
+  await expect(box).toHaveCSS('opacity', '1')
 })

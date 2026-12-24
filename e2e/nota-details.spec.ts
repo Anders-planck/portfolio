@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Route, test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
@@ -131,16 +131,10 @@ test('the contents follow the reading, and take the reader to a section', async 
   await expect(entry(page, 0)).toHaveAttribute('data-active', 'active')
   // A section counts once its heading is in the top third of the screen.
   const third = page.getByRole('heading', { name: /Regole perse/ })
-  // Retried: a scroll before hydration is undone by it (the router's
-  // scroll restoration puts a page with no saved position at the top).
-  await expect(async () => {
-    await third.evaluate((heading) => {
-      window.scrollBy(0, heading.getBoundingClientRect().top - 250)
-    })
-    await expect(entry(page, 3)).toHaveAttribute('data-active', 'active', {
-      timeout: 500,
-    })
-  }).toPass()
+  await third.evaluate((heading) => {
+    window.scrollBy(0, heading.getBoundingClientRect().top - 250)
+  })
+  await expect(entry(page, 3)).toHaveAttribute('data-active', 'active')
   await expect(page.getByRole('progressbar')).not.toHaveAttribute(
     'aria-valuenow',
     '0',
@@ -153,21 +147,41 @@ test('the contents follow the reading, and take the reader to a section', async 
     .toBeLessThan(200)
 })
 
+test('a reader who scrolls before the page hydrates keeps their place', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  // The scripts wait: the page is the server's until they run.
+  const held: Route[] = []
+  let isHolding = true
+  await page.route('**/*.js', async (route) => {
+    if (isHolding) held.push(route)
+    else await route.continue()
+  })
+  await page.goto('/note/review-agenti', { waitUntil: 'commit' })
+  const third = page.getByRole('heading', { name: /Regole perse/ })
+  await third.evaluate((heading) => {
+    window.scrollBy(0, heading.getBoundingClientRect().top - 250)
+  })
+  const scrolled = await page.evaluate(() => window.scrollY)
+  isHolding = false
+  await Promise.all(held.map((route) => route.continue()))
+
+  // Hydrated: the contents follow the reading, from where the reader is.
+  await expect(entry(page, 3)).toHaveAttribute('data-active', 'active')
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
+})
+
 test('at the foot of the page the last section is the one marked', async ({
   page,
 }) => {
   await openNote(page)
   const last = page.locator('.astryx-outline-item').last()
   await expect(entry(page, 0)).toHaveAttribute('data-active', 'active')
-  // Retried: a scroll before hydration is undone by it.
-  await expect(async () => {
-    await page.evaluate(() => {
-      window.scrollTo(0, document.documentElement.scrollHeight)
-    })
-    await expect(last).toHaveAttribute('data-active', 'active', {
-      timeout: 500,
-    })
-  }).toPass()
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight)
+  })
+  await expect(last).toHaveAttribute('data-active', 'active')
 })
 
 test('an entry and the way back answer the pointer and the keyboard', async ({
