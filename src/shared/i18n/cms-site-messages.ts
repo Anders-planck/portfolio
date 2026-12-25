@@ -36,6 +36,10 @@ export const CMS_THEME_MESSAGES = {
   base: 'Base',
   ratio: 'Rapporto',
   ratioValue: (value: number) => toComma(value),
+  scaleUnmeasured: (min: number, max: number) =>
+    `Da ${toComma(min)} a ${toComma(max)}: non riesco a misurare i titoli del telefono, il limite non è controllato.`,
+  scaleLimit: (basePx: number, ratio: number, word: string) =>
+    `Con la base a ${String(basePx)} px il rapporto arriva fino a ${toComma(ratio)}: oltre, il titolo «${word}» non sta nel telefono.`,
   font: 'Font',
   fontSubtitle: 'Titoli, testo e codice',
   fontLabels: { text: 'Titoli e testo', code: 'Codice' },

@@ -268,7 +268,11 @@ export async function readSliderDrawing(
       const toLastIndex = (matches: (height: number) => boolean) =>
         heights.length - 1 - [...heights].reverse().findIndex(matches)
       const trackRight = toLastIndex((height) => height > 0)
-      const trackHeight = heights[trackRight - 10] ?? 0
+      // Away from the thumb: at either end of its run it hides that end.
+      const trackHeight = Math.min(
+        heights[trackLeft + 10] ?? 0,
+        heights[trackRight - 10] ?? 0,
+      )
       const thumbHeight = Math.max(...heights)
       const isThumb = (height: number) => height > trackHeight + 1
       const thumbCenter =
