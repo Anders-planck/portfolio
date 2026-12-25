@@ -83,8 +83,6 @@ export const CMS_HOME_MESSAGES = {
     faceLabel: 'Etichetta (disciplina)',
     faceLabelCount: (length: number, maxLength: number) =>
       `${String(length)} di ${String(maxLength)} caratteri`,
-    faceLabelOverLimit: (length: number, maxLength: number) =>
-      `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
     faceYear: 'Anno',
     faceYearError: (min: number, max: number) =>
       `Scrivi un anno da ${String(min)} a ${String(max)}.`,

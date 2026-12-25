@@ -88,8 +88,6 @@ export const CMS_MEDIA_MESSAGES = {
       'Non salvato: il testo contiene un termine riservato. Riscrivilo senza.',
     count: (length: number, maxLength: number) =>
       `${String(length)} di ${String(maxLength)} caratteri`,
-    overLimit: (length: number, maxLength: number) =>
-      `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
     tooLongField: 'Troppo lungo',
     tooLongBadge: 'Non salvato',
     tooLongLead: (localeName: string) =>

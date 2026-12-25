@@ -203,6 +203,26 @@ test('a year out of range is the same in every language, until corrected', () =>
   expectHeldYear()
 })
 
+test('a year out of range is invalid and described by the range', () => {
+  renderPage(seedTwoLanguages)
+  const year = openBackend('Anno')
+  fireEvent.change(year, { target: { value: '2150' } })
+  fireEvent.blur(year)
+
+  // Astryx writes its own aria-valuemin/max: the range is heard only here.
+  const field = within(screen.getByRole('complementary')).getByRole(
+    'spinbutton',
+    { name: 'Anno' },
+  )
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  const describedBy = field.getAttribute('aria-describedby')?.split(' ') ?? []
+  const message = within(screen.getByRole('complementary')).getByText(
+    'Scrivi un anno da 1990 a 2099.',
+  )
+  expect(message.id).not.toBe('')
+  expect(describedBy).toContain(message.id)
+})
+
 test('the up arrow past the last year marks the field and saves nothing', async () => {
   renderPage((queryClient) => {
     seedScene(queryClient)

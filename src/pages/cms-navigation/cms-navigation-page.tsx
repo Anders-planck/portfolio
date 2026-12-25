@@ -4,7 +4,9 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { useHeldField } from '../../entities/draft/entry-errors'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import { mediaLibraryQueryOptions } from '../../entities/media/media-library-query-options'
 import { noteRowsQueryOptions } from '../../entities/note/note-draft'
 import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
@@ -142,6 +144,12 @@ function SiteSettingsWorkspace({
     draft.savedAt,
     toDraftEditFromSiteSettingsEdit,
   )
+  // A word held back leaves the rest saved, to publish as it is
+  // (NavigazioneLimite): the autosave says so.
+  useHeldField(
+    COPY.menuSection,
+    Object.values(labelHold.held).some((label) => label !== undefined),
+  )
   const publishing = usePublishDraft(SITE_SETTINGS_DOCUMENT)
   const profile = useQuery(profileDraftQueryOptions(locale))
   const projects = useQuery(projectChoicesQueryOptions())
@@ -155,14 +163,7 @@ function SiteSettingsWorkspace({
         description={COPY.description}
         document={SITE_SETTINGS_DOCUMENT}
         revision={draft.revision}
-        // A word held back leaves the rest saved, to publish as it is
-        // (NavigazioneLimite): the header says so.
-        saveState={
-          Object.values(labelHold.held).some((label) => label !== undefined) &&
-          saveState.kind === 'saved'
-            ? { kind: 'invalid' }
-            : saveState
-        }
+        saveState={saveState}
         onRetry={retry}
         locale={{ value: locale, onChange: onLocaleChange }}
       />
@@ -181,7 +182,7 @@ function SiteSettingsWorkspace({
         }}
         // Said only once Profilo is read.
         isCvMissing={profile.data?.fields.cvMediaId === null}
-        isPublishable={saveState.kind === 'saved' && draft.revision !== null}
+        isPublishable={isSavedDraftUsable(saveState) && draft.revision !== null}
         renderAssistant={({ page, part, currentText, onApply }) => (
           <AiAssist
             target={{

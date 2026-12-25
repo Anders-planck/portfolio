@@ -15,6 +15,7 @@ import {
   type SceneFace,
 } from '../../entities/scene/scene-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { FieldHint } from '../../shared/ui/field-hint'
@@ -147,10 +148,9 @@ export function FacePanel({
   return (
     <VStack gap={4} className="gap-4.5">
       <FieldHint
-        hint={(isLabelTooLong ? COPY.faceLabelOverLimit : COPY.faceLabelCount)(
-          face.label.length,
-          labelMaxLength,
-        )}
+        hint={(isLabelTooLong
+          ? CMS_MESSAGES.field.overLimit
+          : COPY.faceLabelCount)(face.label.length, labelMaxLength)}
         isError={isLabelTooLong}
       >
         {(hintId) => (

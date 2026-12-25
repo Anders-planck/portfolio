@@ -10,6 +10,7 @@ import type {
   SiteLabels,
   SiteSettingsFields,
 } from '../../entities/site-settings/site-settings-draft'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { FieldError } from '../../shared/ui/field-error'
@@ -38,7 +39,7 @@ function useLabelError(held: string | undefined, maxLength: number) {
     error: held !== undefined && (
       <VStack className="basis-full ps-10.5">
         <FieldError id={id}>
-          {COPY.menuLabelTooLong(held.length, maxLength)}
+          {CMS_MESSAGES.field.overLimit(held.length, maxLength)}
         </FieldError>
       </VStack>
     ),

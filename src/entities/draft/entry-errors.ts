@@ -48,3 +48,14 @@ export function useEntryError(label: string) {
     [id, label],
   )
 }
+
+/**
+ * Reports a field whose text the editor holds back while `isHeld`, as a field
+ * reports its own error: the autosave then says what is saved (`invalid`).
+ */
+export function useHeldField(label: string, isHeld: boolean) {
+  const onError = useEntryError(label)
+  useEffect(() => {
+    onError(isHeld ? label : null)
+  }, [onError, isHeld, label])
+}

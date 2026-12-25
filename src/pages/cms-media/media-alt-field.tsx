@@ -7,6 +7,7 @@ import { useEffect, useEffectEvent } from 'react'
 
 import type { MediaEntry } from '../../entities/media/media-library-query-options'
 import { CMS_MEDIA_MESSAGES } from '../../shared/i18n/cms-media-messages'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { FieldHint } from '../../shared/ui/field-hint'
 import {
@@ -34,7 +35,7 @@ const SAVE_STATUS_PROPS = {
 /** The count under the field, empty too; over the limit, what to cut. */
 function toCount(length: number, maxLength: number) {
   return length > maxLength
-    ? COPY.overLimit(length, maxLength)
+    ? CMS_MESSAGES.field.overLimit(length, maxLength)
     : COPY.count(length, maxLength)
 }
 

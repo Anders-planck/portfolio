@@ -166,8 +166,6 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   menuPath: { projects: '/lavori', notes: '/note', careerPath: '/percorso' },
   menuItem: { projects: 'Lavori', notes: 'Note', careerPath: 'Percorso' },
   menuName: (item: string) => `Nome nel menu · ${item}`,
-  menuLabelTooLong: (length: number, maxLength: number) =>
-    `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
   menuMove: (item: string, position: number, total: number) =>
     `Sposta ${item}: posizione ${String(position)} di ${String(total)}, frecce su e giù`,
   menuMoved: (item: string, position: number) =>

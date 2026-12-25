@@ -5,7 +5,9 @@ import { useState } from 'react'
 
 import { toChapterNumber } from '../../entities/chapter/to-chapter-number'
 import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
+import { useHeldField } from '../../entities/draft/entry-errors'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import {
   type HomeEditorLimits,
   homeEditorLimitsQueryOptions,
@@ -151,9 +153,11 @@ function SceneDraftWorkspace({
   const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
   const [isYearInError, setYearInError] = useState(false)
   // A field in error is held back, the rest is saved and can be published
-  // (ScenaLimite): the header says so.
-  const isHeldBack =
-    isYearInError || hold.labels !== null || Object.keys(hold.years).length > 0
+  // (ScenaLimite): the autosave says so.
+  useHeldField(
+    SCENE_COPY.title,
+    isYearInError || hold.labels !== null || Object.keys(hold.years).length > 0,
+  )
 
   return (
     <>
@@ -163,11 +167,7 @@ function SceneDraftWorkspace({
         description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
         revision={draft.revision}
-        saveState={
-          isHeldBack && saveState.kind === 'saved'
-            ? { kind: 'invalid' }
-            : saveState
-        }
+        saveState={saveState}
         onRetry={retry}
         locale={{ value: locale, onChange: onLocaleChange }}
         preview={{ document: HOME_SCENE_DOCUMENT, locale }}
@@ -179,7 +179,7 @@ function SceneDraftWorkspace({
         projects={projects}
         chapters={chapters}
         limits={limits}
-        isPublishable={saveState.kind === 'saved' && draft.revision !== null}
+        isPublishable={isSavedDraftUsable(saveState) && draft.revision !== null}
         onErrorChange={setYearInError}
         hold={hold}
         onPublish={async () =>

@@ -161,6 +161,11 @@ export const CMS_MESSAGES = {
     blocked: (field: string) => `Correggi «${field}» per salvare.`,
     invalid: 'Non salvato: correggi il campo segnato',
   },
+  field: {
+    /** A text past its limit, under the field that holds it. */
+    overLimit: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
+  },
   publish: {
     action: 'Pubblica',
     published: 'Pubblicato: il sito mostra la bozza.',
