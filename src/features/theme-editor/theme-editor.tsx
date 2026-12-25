@@ -24,6 +24,7 @@ import {
 } from './style-panels'
 import { ThemePreview } from './theme-preview'
 import { useTokenContrast } from './use-token-contrast'
+import { useWidestPhoneTitle } from './use-widest-phone-title'
 
 const COPY = CMS_THEME_MESSAGES
 const STYLE_KEYS = ['scale', 'font', 'shape'] as const
@@ -96,6 +97,7 @@ export function ThemeEditor({
   }
   const colors = useProjectColors()
   const contrast = useTokenContrast()
+  const phoneTitle = useWidestPhoneTitle(theme.fonts.heading)
   const projects = colors.projects.data ?? []
   const openIndex = projects.findIndex(
     ({ key }) => openKey === `project:${key}`,
@@ -158,6 +160,7 @@ export function ThemeEditor({
           onPublish={onPublish}
           theme={theme}
           limits={limits}
+          phoneTitle={phoneTitle}
           edit={edit}
         />
       )}

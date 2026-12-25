@@ -39,22 +39,40 @@ const PROJECTS = SEEDED_TITLES.map(([title, colorToken], index) => ({
   year: 2026,
 }))
 
-const DRAFT = {
+/** A board's text scale: the base and the ratio it is drawn at. */
+interface Scale {
+  basePx: number
+  ratio: number
+}
+const SCALE: Scale = { basePx: 16, ratio: 1.25 }
+/** TemaScalaLimite: the largest base, at the ratio where «Engineer.» still fits. */
+const LIMIT_SCALE: Scale = { basePx: 20, ratio: 1.27 }
+
+const toDraft = ({ basePx, ratio }: Scale) => ({
   ...BOARD_APPEARANCE_DRAFT,
   fields: {
     ...BOARD_APPEARANCE_DRAFT.fields,
     theme: {
       ...BOARD_APPEARANCE_DRAFT.fields.theme,
+      basePx,
+      ratio,
       fonts: { body: 'Figtree', heading: 'Figtree', code: 'SF Mono' },
     },
   },
-}
+})
 
-/** The sliders' places between the boards' own ends. */
+/**
+ * The sliders' places between the ends the screen gives them: the ratio's
+ * right end is where the phone's widest 5xl word stops it (1.32 at base 16).
+ */
 const SHARES: Partial<Record<string, number[]>> = {
   Scala: [
     toSliderShare(16, { min: 12, max: 20 }),
-    toSliderShare(1.25, { min: 1.1, max: 1.5 }),
+    toSliderShare(1.25, { min: 1.1, max: 1.32 }),
+  ],
+  ScalaLimite: [
+    toSliderShare(20, { min: 12, max: 20 }),
+    toSliderShare(1.27, { min: 1.1, max: 1.27 }),
   ],
   Forma: [toSliderShare(1, { min: 0.5, max: 2 })],
 }
@@ -72,11 +90,11 @@ const writeRadii = (mockup: Page) =>
 const STICKY_PANEL_CSS = `
   aside.dr { position: sticky; top: 0; height: 100vh; align-self: flex-start }`
 
-async function openBoard(page: Page, board: string) {
+async function openBoard(page: Page, board: string, scale = SCALE) {
   await stubSiteBoard(
     page,
     { 'projects:listChoices': PROJECTS },
-    { appearance: DRAFT },
+    { appearance: toDraft(scale) },
   )
   await openForBoard(page, board, '/cms/tema')
   await expect(page.getByText('Salvato · 14:32')).toBeVisible()
@@ -94,12 +112,17 @@ async function openRow(page: Page, name: string) {
 const toSample = (page: Page, role: string) =>
   page.getByRole('main').getByText(role, { exact: true }).last()
 
+/** The steps listed, from 5xl to sm, as powers of the ratio. */
+const STEPS = [6, 5, 4, 2, 1, 0, -1]
 /**
- * The true values the boards' example ones give way to. Sizes: the stored 16px
- * times 1.25 to the step. The three display titles: the site's theme.
+ * The sizes a scale gives, as the site's tokens round them (a thousandth of
+ * a rem): the samples are drawn at these, the list says them in whole px.
  */
-const SIZES = [61, 49, 39, 25, 20, 16, 13]
-const EXACT_SIZES = [61.04, 48.832, 39.056, 25.008, 20, 16, 12.8]
+const toExactSizes = ({ basePx, ratio }: Scale) =>
+  STEPS.map(
+    (step) => (Math.round((basePx * ratio ** step * 1000) / 16) / 1000) * 16,
+  )
+const EXACT_SIZES = toExactSizes(SCALE)
 /** A token of the site's theme, read from the CSS it ships. */
 function readSiteTheme(pattern: RegExp): string {
   const css = readFileSync('src/themes/portfolio/portfolio.css', 'utf8')
@@ -124,31 +147,61 @@ const DISPLAY_STYLES = [1, 2, 3].map((level) => ({
   ),
 }))
 
-/** The true sizes, as numbers and as the sample each is drawn in. */
-async function writeScale(mockup: Page) {
-  await mockup.evaluate(
+/**
+ * The true sizes, as numbers and as the sample each is drawn in. Returns the
+ * numbers the board said otherwise: the Scala boards say the true ones.
+ */
+async function writeScale(mockup: Page, scale: Scale) {
+  const exact = toExactSizes(scale)
+  return mockup.evaluate(
     ({ sizes, exact, display }) => {
+      const rewritten: string[] = []
+      const write = (element: Element | null, text: string) => {
+        if (element && element.textContent !== text) {
+          rewritten.push(`${element.textContent} → ${text}`)
+          element.textContent = text
+        }
+      }
       const lines = document.querySelectorAll<HTMLElement>(
         '.grey .spl > span:first-child',
       )
+      // The screen never draws 5xl past a quarter of the card (`25cqw`), so a
+      // long word stays whole: the first sample keeps to the same rule.
+      lines[0]?.parentElement?.parentElement?.style.setProperty(
+        'container-type',
+        'inline-size',
+      )
       for (const [index, line] of lines.entries()) {
+        const size = `${String(exact[index])}px`
         Object.assign(line.style, {
-          fontSize: `${String(exact[index])}px`,
+          fontSize: index === 0 ? `min(${size}, 25cqw)` : size,
           ...display[index],
         })
-        const size = line.nextElementSibling
-        if (size) {
-          size.textContent = String(sizes[index])
-        }
+        write(line.nextElementSibling, String(sizes[index]))
       }
       const listed = document.querySelectorAll('aside.dr .list .row .mono')
       for (const [index, size] of listed.entries()) {
-        size.textContent = `${String(sizes[index])} px`
+        write(size, `${String(sizes[index])} px`)
       }
+      return rewritten
     },
-    { sizes: SIZES, exact: EXACT_SIZES, display: DISPLAY_STYLES },
+    { sizes: exact.map(Math.round), exact, display: DISPLAY_STYLES },
   )
 }
+
+/**
+ * The Scala row's mark says the base. TemaScalaLimite and TTemaScalaLimite
+ * draw it at 20 in the row's words but left its mark at 16.
+ */
+const writeScaleMark = (mockup: Page, { basePx }: Scale) =>
+  mockup
+    .locator('button', { hasText: 'Scala del testo' })
+    .locator('.th')
+    .evaluateAll((marks, base) => {
+      for (const mark of marks) {
+        mark.textContent = base
+      }
+    }, String(basePx))
 
 /**
  * The boards are compared with their own face, not a fallback: the weights the
@@ -201,18 +254,29 @@ for (const [board, label, state, row] of [
   ['Tema', 'Tema-font', 10, 'Font Figtree'],
   ['Tema', 'Tema-forma', 11, 'Forma e modalità'],
   ['TemaScala', 'TemaScala', 9, 'Scala del testo'],
+  ['TemaScalaLimite', 'TemaScalaLimite', 9, 'Scala del testo'],
   ['TTema', 'TTema', -1, undefined],
   ['TTemaD', 'TTemaD', 3, 'Ordini da QR'],
   ['TTemaScala', 'TTemaScala', 9, 'Scala del testo'],
+  ['TTemaScalaLimite', 'TTemaScalaLimite', 9, 'Scala del testo'],
 ] as const) {
   test(label, async ({ ownerPage, browser }) => {
-    await openBoard(ownerPage, board)
+    const isLimit = board.endsWith('Limite')
+    const scale = isLimit ? LIMIT_SCALE : SCALE
+    await openBoard(ownerPage, board, scale)
     if (row !== undefined) {
       await openRow(ownerPage, row)
     }
+    if (board.includes('Scala')) {
+      // The ratio's end waits for the phone titles to be measured.
+      await expect(
+        ownerPage.getByText(isLimit ? /non sta nel telefono/ : 'Da 1,1 a 1,32'),
+      ).toBeVisible()
+    }
     await waitForStillness(ownerPage)
     const isSheet = board.startsWith('TTema') && row !== undefined
-    const shares = SHARES[row?.split(' ')[0] ?? ''] ?? []
+    const panel = `${row?.split(' ')[0] ?? ''}${isLimit ? 'Limite' : ''}`
+    const shares = SHARES[panel] ?? []
     const live = await readLiveSliders(ownerPage)
     let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
 
@@ -222,7 +286,13 @@ for (const [board, label, state, row] of [
       if (!board.startsWith('TTema')) {
         await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
       }
-      await writeScale(mockup)
+      const rewritten = await writeScale(mockup, scale)
+      if (board.includes('Scala')) {
+        expect(rewritten, 'sizes the Scala board says otherwise').toEqual([])
+      }
+      if (isLimit) {
+        await writeScaleMark(mockup, scale)
+      }
       await expectFigtree(mockup)
       await writeRadii(mockup)
       const ranges = 'aside input[type=range]'

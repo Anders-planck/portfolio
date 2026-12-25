@@ -15,7 +15,9 @@ import { CMS_THEME_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
 import { RangeField } from '../../shared/ui/cms/range-field'
 import { portfolioTheme } from '../../themes/portfolio/portfolioTheme'
+import { toRatioMax } from './phone-title-fit'
 import { typeScale } from './type-scale'
+import type { PhoneTitleReading } from './use-widest-phone-title'
 
 const COPY = CMS_THEME_MESSAGES
 const MODES = ['light', 'dark', 'system'] as const
@@ -40,11 +42,46 @@ export interface StylePanelProps {
   theme: ThemeFields
   /** Each slider's range, set when the editor opened. */
   limits: Record<keyof typeof BOARD_RANGES, { min: number; max: number }>
+  /** The widest word the phone shows at 5xl, as far as it is measured. */
+  phoneTitle: PhoneTitleReading
   edit: (change: Partial<ThemeFields>) => void
 }
 
-export function ScalePanel({ theme, limits, edit }: StylePanelProps) {
+/** What the ratio slider says under it: its range, or why it stops there. */
+function toRatioDescription({
+  phoneTitle,
+  theme,
+  range,
+  ratioMax,
+}: {
+  phoneTitle: PhoneTitleReading
+  theme: ThemeFields
+  range: { min: number; max: number }
+  ratioMax: number
+}) {
+  if (phoneTitle.kind === 'failed') {
+    return COPY.scaleUnmeasured(range.min, range.max)
+  }
+  const isStoppedByLayout = ratioMax < range.max && theme.ratio >= ratioMax
+  return phoneTitle.kind === 'measured' &&
+    phoneTitle.widest !== null &&
+    isStoppedByLayout
+    ? COPY.scaleLimit(theme.basePx, ratioMax, phoneTitle.widest.word)
+    : COPY.range(range.min, ratioMax)
+}
+
+export function ScalePanel({
+  theme,
+  limits,
+  phoneTitle,
+  edit,
+}: StylePanelProps) {
   const { basePx, ratio } = limits
+  const widest = phoneTitle.kind === 'measured' ? phoneTitle.widest : null
+  // The ratio stops where the widest 5xl title would overflow the phone.
+  const toMax = (base: number) =>
+    widest === null ? ratio.max : toRatioMax(base, widest.widthEm, ratio)
+  const ratioMax = toMax(theme.basePx)
   return (
     <>
       <RangeField
@@ -56,17 +93,22 @@ export function ScalePanel({ theme, limits, edit }: StylePanelProps) {
         format={COPY.px}
         description={COPY.range(basePx.min, basePx.max)}
         onChange={(value) => {
-          edit({ basePx: value })
+          edit({ basePx: value, ratio: Math.min(theme.ratio, toMax(value)) })
         }}
       />
       <RangeField
         label={COPY.ratio}
         value={theme.ratio}
         min={ratio.min}
-        max={ratio.max}
+        max={ratioMax}
         step={0.01}
         format={COPY.ratioValue}
-        description={COPY.range(ratio.min, ratio.max)}
+        description={toRatioDescription({
+          phoneTitle,
+          theme,
+          range: ratio,
+          ratioMax,
+        })}
         onChange={(value) => {
           edit({ ratio: value })
         }}
