@@ -4,6 +4,27 @@ import { expect } from '@playwright/test'
 
 import { test } from './cms-test'
 import { openForBoard } from './visual/cms-board'
+import { stubConvexQueries } from './visual/convex-stub'
+
+/**
+ * Opens a CMS screen at a board's size, its menu counts fixed as the boards
+ * draw them, once the shell shows them. Read live, they follow what tests on
+ * other workers save or publish, and the drafts notice that comes and goes
+ * with them moves the whole screen (48px) between a mark's box and its
+ * screenshot.
+ */
+async function openStill(page: Page, board: string, path: string) {
+  await stubConvexQueries(page, {
+    'overview:getMenuCounts': {
+      projectCount: 10,
+      noteCount: 5,
+      pendingCount: 4,
+    },
+  })
+  await openForBoard(page, board, path)
+  // The counts come after the page: the notice they bring is in place first.
+  await page.getByText('4 modifiche in bozza.').waitFor()
+}
 
 /**
  * Values the CMS theme takes from the boards where Astryx has its own: the
@@ -45,7 +66,7 @@ function toContrast(first: string, second: string): number {
 test('the text on a categorical ground is the boards’ and readable', async ({
   ownerPage: page,
 }) => {
-  await openForBoard(page, 'Stati', '/cms/stati')
+  await openStill(page, 'Stati', '/cms/stati')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   for (const [tone, expected] of [
     ['blue', 'rgb(0, 49, 111)'],
@@ -65,7 +86,7 @@ test('the text on a categorical ground is the boards’ and readable', async ({
 
 for (const board of ['Stati', 'TStati']) {
   test(`the large text is 20px on ${board}`, async ({ ownerPage: page }) => {
-    await openForBoard(page, board, '/cms/stati')
+    await openStill(page, board, '/cms/stati')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
     const probe = await readProbe(page, 'font-size: var(--font-size-xl)')
@@ -75,7 +96,7 @@ for (const board of ['Stati', 'TStati']) {
   test(`a switch that is on keeps inside its track on ${board}`, async ({
     ownerPage: page,
   }) => {
-    await openForBoard(page, board, '/cms/parti')
+    await openStill(page, board, '/cms/parti')
     // The first switch of the parts page is the one that is on.
     const track = page.locator('.astryx-switch').first()
     await expect(track).toBeVisible()
@@ -101,7 +122,7 @@ async function toBox(element: Locator) {
 }
 
 async function openSlider(page: Page, board: string) {
-  await openForBoard(page, board, '/cms/animazioni')
+  await openStill(page, board, '/cms/animazioni')
   const slider = page.getByRole('slider', { name: 'Tempo' })
   await slider.scrollIntoViewIfNeeded()
   const control = page.locator('.astryx-slider-control').filter({ has: slider })
@@ -246,7 +267,7 @@ for (const [type, points] of [
   test(`the ${type} is the browser’s own in every state`, async ({
     ownerPage: page,
   }) => {
-    await openForBoard(page, 'Stati', '/cms/parti')
+    await openStill(page, 'Stati', '/cms/parti')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const names =
       type === 'checkbox'
@@ -319,7 +340,7 @@ for (const [type, points] of [
 test('a date chosen by touch is no longer grey', async ({
   ownerPage: page,
 }) => {
-  await openForBoard(page, 'TStati', '/cms/parti')
+  await openStill(page, 'TStati', '/cms/parti')
   await page.getByRole('button', { name: /^Numeri/ }).click()
   await page.getByRole('radiogroup', { name: 'Fonte principale' }).waitFor()
   const { color: text } = await readProbe(
@@ -350,7 +371,7 @@ test('a date chosen by touch is no longer grey', async ({
 test('the info pill’s ground is a token, and a utility', async ({
   ownerPage: page,
 }) => {
-  await openForBoard(page, 'Stati', '/cms/stati')
+  await openStill(page, 'Stati', '/cms/stati')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   const { backgroundColor } = await readProbe(
@@ -358,4 +379,12 @@ test('the info pill’s ground is a token, and a utility', async ({
     'background-color: var(--color-info-pill)',
   )
   expect(backgroundColor).toBe('rgb(219, 231, 255)')
+})
+
+test('the shell above the checks says fixed counts, whatever other tests save', async ({
+  ownerPage: page,
+}) => {
+  await openStill(page, 'Stati', '/cms/parti')
+
+  await expect(page.getByText('4 modifiche in bozza.')).toBeVisible()
 })
