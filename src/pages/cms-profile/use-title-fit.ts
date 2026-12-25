@@ -17,7 +17,9 @@ export type TitleFit =
 
 /**
  * Whether a line of the Home's title has a word the phone cannot hold at 5xl,
- * at Tema's scale and in its heading font.
+ * at Tema's scale and in its heading font; measured again when either changes.
+ * La larghezza dei titoli si controlla solo nel CMS, perché serve il font; il
+ * server non la ricontrolla (features/theme-editor/README.md).
  */
 export function useTitleFit(): TitleFit {
   const appearance = useQuery(appearanceDraftQueryOptions())
