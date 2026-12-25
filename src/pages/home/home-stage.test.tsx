@@ -24,7 +24,7 @@ test('a Home shown in a fallback locale says so in the reader’s words', async 
 
   expect(
     await screen.findByText(
-      'Cette page n’est pas encore traduite : vous la lisez en Italiano.',
+      'Cette page n’est pas encore traduite : vous la lisez en italien.',
     ),
   ).toBeDefined()
 })

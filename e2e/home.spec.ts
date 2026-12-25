@@ -156,7 +156,7 @@ test('an untranslated locale shows the Italian Home with a notice', async ({
   await page.goto('/en')
   await expect(
     page.getByText(
-      'This page is not translated yet: you are reading it in Italiano.',
+      'This page is not translated yet: you are reading it in Italian.',
     ),
   ).toBeVisible()
   await expect(

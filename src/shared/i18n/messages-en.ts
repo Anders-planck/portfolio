@@ -28,6 +28,7 @@ export const MESSAGES_EN: Messages = {
     title: (shownLanguage) =>
       `This page is not translated yet: you are reading it in ${shownLanguage}.`,
     description: 'Menus and navigation stay in the language you chose.',
+    languages: { it: 'Italian', en: 'English', fr: 'French', de: 'German' },
   },
   home: {
     emptyTitle: 'The home page is not published yet.',

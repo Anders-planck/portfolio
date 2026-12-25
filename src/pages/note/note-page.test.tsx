@@ -50,7 +50,7 @@ test('an untranslated locale shows the Italian note with the notice', async () =
 
   expect(
     await screen.findByText(
-      'This page is not translated yet: you are reading it in Italiano.',
+      'This page is not translated yet: you are reading it in Italian.',
     ),
   ).toBeDefined()
   expect(

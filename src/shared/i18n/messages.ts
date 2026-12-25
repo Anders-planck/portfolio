@@ -1,3 +1,5 @@
+import type { Locale } from './locale'
+
 /**
  * The copy of the site shell in one locale (DATA-05). Page content comes from
  * Convex; this holds only the words the shell itself shows. Every locale
@@ -36,6 +38,8 @@ export interface Messages {
   translationFallback: {
     title: (shownLanguage: string) => string
     description: string
+    /** Each language's name as this locale writes it inside `title`. */
+    languages: Record<Locale, string>
   }
   home: {
     /** Shown while Home's page or scene is not published. */

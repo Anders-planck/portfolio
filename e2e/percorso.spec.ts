@@ -102,7 +102,7 @@ test('an untranslated locale shows the Italian Percorso with a notice', async ({
 
   await expect(
     page.getByText(
-      'This page is not translated yet: you are reading it in Italiano.',
+      'This page is not translated yet: you are reading it in Italian.',
     ),
   ).toBeVisible()
 })

@@ -87,7 +87,7 @@ test('a note in an untranslated locale falls back to Italian with a notice', asy
 
   await expect(
     page.getByText(
-      'This page is not translated yet: you are reading it in Italiano.',
+      'This page is not translated yet: you are reading it in Italian.',
     ),
   ).toBeVisible()
   await expect(

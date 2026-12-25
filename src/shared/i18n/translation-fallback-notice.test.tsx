@@ -7,20 +7,31 @@ import { TranslationFallbackNotice } from './translation-fallback-notice'
 
 afterEach(cleanup)
 
-test('the notice speaks the reader’s locale and names the shown language in its own', async () => {
-  renderAtPath(<TranslationFallbackNotice shownLocale="en" />, '/de/lavori')
-  expect(
-    await screen.findByText(
-      'Diese Seite ist noch nicht übersetzt: du liest sie auf English.',
-    ),
-  ).toBeDefined()
-})
-
-test('on an Italian address it is in Italian', async () => {
-  renderAtPath(<TranslationFallbackNotice shownLocale="it" />, '/lavori')
-  expect(
-    await screen.findByText(
-      'Questa pagina non è ancora tradotta: la leggi in Italiano.',
-    ),
-  ).toBeDefined()
-})
+test.each([
+  [
+    '/lavori',
+    'en',
+    'Questa pagina non è ancora tradotta: la leggi in inglese.',
+  ],
+  [
+    '/en/lavori',
+    'it',
+    'This page is not translated yet: you are reading it in Italian.',
+  ],
+  [
+    '/fr/lavori',
+    'en',
+    'Cette page n’est pas encore traduite : vous la lisez en anglais.',
+  ],
+  [
+    '/de/lavori',
+    'en',
+    'Diese Seite ist noch nicht übersetzt: du liest sie auf Englisch.',
+  ],
+] as const)(
+  'on %s the notice names the shown language (%s) in the reader’s language',
+  async (path, shownLocale, text) => {
+    renderAtPath(<TranslationFallbackNotice shownLocale={shownLocale} />, path)
+    expect(await screen.findByText(text)).toBeDefined()
+  },
+)

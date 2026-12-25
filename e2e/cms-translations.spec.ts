@@ -204,7 +204,7 @@ test('one field translated and published shows English for it and Italian for th
   await expect(ownerPage.getByText('Il testo italiano.')).toBeVisible()
   await expect(
     ownerPage.getByText(
-      'This page is not translated yet: you are reading it in Italiano.',
+      'This page is not translated yet: you are reading it in Italian.',
     ),
   ).toBeVisible()
   // The summary reads in the list; a note's own page opens on its text.

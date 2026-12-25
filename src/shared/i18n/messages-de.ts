@@ -28,6 +28,12 @@ export const MESSAGES_DE: Messages = {
     title: (shownLanguage) =>
       `Diese Seite ist noch nicht übersetzt: du liest sie auf ${shownLanguage}.`,
     description: 'Menüs und Navigation bleiben in der gewählten Sprache.',
+    languages: {
+      it: 'Italienisch',
+      en: 'Englisch',
+      fr: 'Französisch',
+      de: 'Deutsch',
+    },
   },
   home: {
     emptyTitle: 'Die Startseite ist noch nicht veröffentlicht.',
