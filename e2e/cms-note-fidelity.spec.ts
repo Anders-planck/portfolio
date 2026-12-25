@@ -101,6 +101,7 @@ function toDraft({
     },
     translatedLocales: ['it'],
     publication: written ? PUBLISHED : { kind: 'draft' },
+    wasReleased: written,
     preview: {
       blocks: [],
       outline: written ? toOutline(outline) : [],

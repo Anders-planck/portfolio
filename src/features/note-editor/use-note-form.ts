@@ -18,8 +18,9 @@ const NOTHING_TYPED: Required<NoteEdit> = { fields: {}, content: {} }
  * saved elsewhere (translations, another tab), so an old text is never typed
  * over a newer one. Each change is handed to `queueEdit`.
  *
- * A note never published takes its slug from its Italian title, until the
- * owner writes a slug of their own: a live address never moves by itself.
+ * A note never released (nor scheduled) takes its slug from its Italian
+ * title, until the owner writes a slug of their own: an address that was
+ * ever online, maybe linked or indexed, never moves by itself.
  */
 export function useNoteForm({
   draft,
@@ -42,6 +43,7 @@ export function useNoteForm({
   const content = { ...draft.content, ...typed.content }
   const isSlugFromTitle =
     locale === DEFAULT_LOCALE &&
+    !draft.wasReleased &&
     draft.publication.kind === 'draft' &&
     (fields.slug === '' || fields.slug === toNoteSlug(content.title))
   const edit = (noteEdit: NoteEdit) => {

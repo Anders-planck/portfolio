@@ -526,6 +526,34 @@ describe('deleting a note', () => {
     ).toEqual([])
   })
 
+  test('a note taken off the site and restored is a draft that was released', async () => {
+    const backend = await createOwnerBackend()
+    await writeAndPublishNote(backend, { key: 'note-via', slug: 'via' })
+    await backend.mutation(api.notes.deleteNote, { key: 'note-via' })
+    await publishNote(backend, 'note-via', -1)
+    const [entry] = await backend.query(api.trash.listTrash, {})
+    await restoreFromTrash(backend, entry)
+
+    expect(
+      await backend.query(api.notes.getEditableNote, {
+        key: 'note-via',
+        locale: 'it',
+      }),
+    ).toMatchObject({ publication: { kind: 'draft' }, wasReleased: true })
+  })
+
+  test('a note never released says so', async () => {
+    const backend = await createOwnerBackend()
+    await writeNote(backend, { key: 'note-bozza', slug: 'bozza' })
+
+    expect(
+      await backend.query(api.notes.getEditableNote, {
+        key: 'note-bozza',
+        locale: 'it',
+      }),
+    ).toMatchObject({ wasReleased: false })
+  })
+
   test('a scheduled note is unscheduled: it never goes live', async () => {
     vi.useFakeTimers()
     const backend = await createOwnerBackend()

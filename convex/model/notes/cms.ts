@@ -16,6 +16,7 @@ import {
   noteFieldsValidator,
   noteTopicValidator,
 } from './fields'
+import { hasNoteBeenReleased } from './firstpublication'
 import { parseNoteMarkdown } from './markdown'
 import {
   notePublicationValidator,
@@ -82,6 +83,8 @@ export const editableNoteValidator = v.object({
   content: noteContentFieldsValidator,
   translatedLocales: v.array(localeValidator),
   publication: notePublicationValidator,
+  /** Whether it ever went live, even if it is off the site now. */
+  wasReleased: v.boolean(),
   preview: v.object({
     blocks: v.array(renderedBlockValidator),
     outline: v.array(outlineEntryValidator),
@@ -127,6 +130,7 @@ export async function readEditableNote(
       key,
       await readScheduledNotes(ctx),
     ),
+    wasReleased: await hasNoteBeenReleased(ctx, key),
     preview: renderNoteBody(parseNoteMarkdown(content.body).blocks, {
       ...rendering,
       locale,

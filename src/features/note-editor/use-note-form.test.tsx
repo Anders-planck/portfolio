@@ -82,6 +82,22 @@ test('a published note keeps its address when its title changes', () => {
   expect(form().fields.slug).toBe('il-metodo')
 })
 
+test('a note taken off the site keeps the address it had when its title changes', () => {
+  const { form } = renderForm({
+    ...NEW_NOTE,
+    fields: { ...NEW_NOTE.fields, slug: 'il-metodo' },
+    content: { ...NEW_NOTE.content, title: 'Il metodo' },
+    publication: { kind: 'draft' },
+    wasReleased: true,
+  })
+
+  act(() => {
+    form().editContent({ title: 'Il metodo rivisto' })
+  })
+
+  expect(form().fields.slug).toBe('il-metodo')
+})
+
 test('a title in another language leaves the slug, the Italian address', () => {
   const { form } = renderForm(NEW_NOTE, 'en')
 

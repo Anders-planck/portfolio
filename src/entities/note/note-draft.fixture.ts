@@ -14,6 +14,7 @@ export const EDITABLE_NOTE: EditableNote = {
   },
   translatedLocales: ['it'],
   publication: { kind: 'draft' },
+  wasReleased: false,
   preview: {
     blocks: [
       {

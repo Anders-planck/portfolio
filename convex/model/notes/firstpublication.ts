@@ -39,6 +39,17 @@ export async function readNoteFirstPublishedAt(
   return first?.publishedAt ?? livePublishedAt
 }
 
+/**
+ * Whether the note ever went live, even if it is off the site now: the
+ * record outlives a withdrawal, the trash and a restore.
+ */
+export async function hasNoteBeenReleased(
+  ctx: QueryCtx,
+  key: string,
+): Promise<boolean> {
+  return (await findFirstPublication(ctx, key)) !== null
+}
+
 function findFirstPublication(ctx: QueryCtx, key: string) {
   return ctx.db
     .query('noteFirstPublications')
