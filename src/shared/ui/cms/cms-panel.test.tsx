@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { CmsPanel } from './cms-panel'
 
 afterEach(cleanup)
 
-function Opener() {
+/** `hasPanel` false: the panel leaves with the layout, the opener stays. */
+function Opener({ hasPanel = true }: { hasPanel?: boolean }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <>
@@ -18,16 +19,18 @@ function Opener() {
       >
         Apri
       </button>
-      <CmsPanel
-        isOpen={isOpen}
-        itemKey="a"
-        title="Scheda"
-        onClose={() => {
-          setIsOpen(false)
-        }}
-      >
-        <input aria-label="Titolo" />
-      </CmsPanel>
+      {hasPanel && (
+        <CmsPanel
+          isOpen={isOpen}
+          itemKey="a"
+          title="Scheda"
+          onClose={() => {
+            setIsOpen(false)
+          }}
+        >
+          <input aria-label="Titolo" />
+        </CmsPanel>
+      )}
     </>
   )
 }
@@ -55,6 +58,17 @@ test('Escape closes the panel and gives focus back to what opened it', () => {
 
   expect(screen.queryByRole('complementary', { name: 'Scheda' })).toBeNull()
   expect(document.activeElement).toBe(opener)
+})
+
+test('a panel closed scrolls to its opener; one that leaves does not', () => {
+  const { rerender } = render(<Opener />)
+  const closed = vi.spyOn(open(), 'focus')
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+  expect(closed).toHaveBeenCalledWith({ preventScroll: false })
+
+  const left = vi.spyOn(open(), 'focus')
+  rerender(<Opener hasPanel={false} />)
+  expect(left).toHaveBeenCalledWith({ preventScroll: true })
 })
 
 test('the close button closes the panel', () => {
