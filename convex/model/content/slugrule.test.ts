@@ -85,9 +85,10 @@ describe('slug rule', () => {
     expect(findRules(toProject('compass'), context)).toEqual([])
   })
 
-  test('a project cannot take the key another project already has', () => {
+  test('a project cannot take the key another project already has, shown or hidden', () => {
     const context = toRuleContext({
-      shownProjectKeys: new Set(['bussola', 'faro']),
+      projectKeys: new Set(['bussola', 'faro']),
+      shownProjectKeys: new Set(['bussola']),
     })
     expect(findRules(toProject('faro'), context)).toEqual([
       'slug-taken seoSlug en',

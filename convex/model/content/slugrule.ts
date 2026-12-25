@@ -55,7 +55,7 @@ function isTakenByAnotherDocument(
   context: RuleContext,
 ): boolean {
   if (entry.kind === 'project') {
-    return entry.slug !== entry.key && context.shownProjectKeys.has(entry.slug)
+    return entry.slug !== entry.key && context.projectKeys.has(entry.slug)
   }
   return context.noteSlugClaims.some(
     ({ slug }) => slug === entry.slug && slug !== entry.key,

@@ -10,6 +10,7 @@ export function toRuleContext(
     noteSlugClaims: [],
     slugClaims: [],
     noteCount: 0,
+    projectKeys: new Set(),
     shownProjectKeys: new Set(),
     media: new Map(),
     reservedTerms: NO_RESERVED_TERMS,

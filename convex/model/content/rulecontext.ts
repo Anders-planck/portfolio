@@ -40,6 +40,9 @@ export interface RuleContext {
    * over the live ones. */
   slugClaims: readonly LocalizedSlug[]
   noteCount: number
+  /** The key of every project live after the publish, hidden ones too: a
+   * hidden project keeps its address for when it is shown again. */
+  projectKeys: ReadonlySet<string>
   /** The key of every project that is live and shown, as after the publish
    * (the projects of the publish count), so a note never links a project
    * the site does not show. */
@@ -108,11 +111,11 @@ async function readPageChapterKeys(
   )
 }
 
-/** The projects that are live and shown, with the publish's own projects applied. */
-async function readShownProjectKeys(
+/** Whether each live project is shown, with the publish's own projects applied. */
+async function readProjectVisibility(
   ctx: QueryCtx,
   snapshots: Snapshot[],
-): Promise<RuleContext['shownProjectKeys']> {
+): Promise<ReadonlyMap<string, boolean>> {
   const shown = new Map(
     (await readPublishedSnapshotsOf(ctx, 'project')).flatMap((snapshot) =>
       snapshot.collection === 'project'
@@ -125,7 +128,7 @@ async function readShownProjectKeys(
       shown.set(snapshot.key, !snapshot.fields.isHidden)
     }
   }
-  return new Set([...shown].flatMap(([key, isShown]) => (isShown ? [key] : [])))
+  return shown
 }
 
 /** The per-language addresses of the site as it will be after the publish. */
@@ -152,12 +155,16 @@ export async function readRuleContext(
 ): Promise<RuleContext> {
   const metrics = await ctx.db.query('metrics').take(MAX_METRICS)
   const notes = await readNoteDrafts(ctx)
+  const projects = await readProjectVisibility(ctx, snapshots)
   return {
     metricKeys: new Set(metrics.map((metric) => metric.key)),
     noteSlugClaims: await readNoteSlugClaims(ctx, notes),
     slugClaims: await readSlugClaims(ctx, snapshots),
     noteCount: notes.length,
-    shownProjectKeys: await readShownProjectKeys(ctx, snapshots),
+    projectKeys: new Set(projects.keys()),
+    shownProjectKeys: new Set(
+      [...projects].flatMap(([key, isShown]) => (isShown ? [key] : [])),
+    ),
     media: await readRuleMedia(ctx, snapshots),
     reservedTerms: await readReservedTermMatcher(ctx),
     ruleSettings: await readRuleSettings(ctx),
