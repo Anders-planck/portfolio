@@ -155,6 +155,7 @@ export const HOME_EDITOR_LIMITS: HomeEditorLimits = {
     'milestones',
     'contacts',
   ],
+  chapterLabelMaxLength: 24,
   scene: {
     sizes: ['small', 'medium', 'large'],
     perspectives: ['normal', 'midrange', 'distant'],

@@ -85,6 +85,20 @@ export const MAX_PAGE_CHAPTERS = 12
 /** A chapter's scroll share is a whole weight in this range. */
 export const SCROLL_SHARE_LIMITS = { min: 1, max: 100 } as const
 
+/** A chapter's eyebrow and index name, longer than which they are not saved (S-D7). */
+export const CHAPTER_LABEL_MAX_LENGTH = 24
+
+/** Whether every chapter's eyebrow and index name fit their limit (pure). */
+export function areChapterLabelsInLimits({
+  chapters,
+}: PageContentFields): boolean {
+  return chapters.every(
+    ({ eyebrow, indexLabel = '' }) =>
+      eyebrow.length <= CHAPTER_LABEL_MAX_LENGTH &&
+      indexLabel.length <= CHAPTER_LABEL_MAX_LENGTH,
+  )
+}
+
 const CHAPTER_KEY_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
 function isScrollShare(scrollShare: number) {

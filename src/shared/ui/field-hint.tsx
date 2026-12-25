@@ -23,7 +23,14 @@ export function FieldHint({
   const hintId = useId()
   const shownId = hint === null ? undefined : hintId
   return (
-    <VStack gap={1.5} role="group" aria-describedby={shownId}>
+    <VStack
+      gap={1.5}
+      role="group"
+      aria-describedby={shownId}
+      // In a grid the field shrinks with its column, as Astryx's own field
+      // does: the input's natural width would push the row sideways.
+      className="min-w-0"
+    >
       {children(shownId)}
       {hint !== null &&
         (isError ? (
