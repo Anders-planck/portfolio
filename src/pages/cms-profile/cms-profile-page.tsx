@@ -6,7 +6,6 @@ import { type ComponentProps, type ReactNode, useState } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
 import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
-import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
 import type { ProfileSectionId } from '../../features/profile-editor/profile-editor'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -19,9 +18,11 @@ import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { CmsMilestonesSection } from './cms-milestones-section'
 import { ProfileChecksSection } from './profile-checks'
+import { ProfilePublishOutcome } from './profile-publish-outcome'
 import { ProfileWorkspace } from './profile-workspace'
 import { useChangedSteps, useProfilePublishing } from './use-profile-publishing'
 import { useReportedSave } from './use-reported-save'
+import { useTitleTooWideBlocks } from './use-title-fit'
 
 const COPY = CMS_MESSAGES.profile
 const HEADER_COPY = CMS_PERCORSO_MESSAGES.header
@@ -42,6 +43,7 @@ export function CmsProfilePage() {
   const [open, setOpen] = useState<OpenPanel>(null)
   const profile = useReportedSave()
   const step = useReportedSave()
+  const titleBlocks = useTitleTooWideBlocks()
   const {
     draft,
     saveState,
@@ -49,11 +51,11 @@ export function CmsProfilePage() {
     preview,
     publishState,
     publishButtonProps,
-  } = useProfilePublishing(locale, profile.saveState)
+  } = useProfilePublishing(locale, profile.saveState, titleBlocks)
   const notices = (
     <>
       {preview.notice}
-      <PublishOutcomeBanner publishState={publishState} />
+      <ProfilePublishOutcome publishState={publishState} />
     </>
   )
   const close = () => {
@@ -115,6 +117,7 @@ export function CmsProfilePage() {
           setOpen({ kind: 'checks' })
         }}
         onClose={close}
+        titleBlocks={titleBlocks}
       />
     </>
   )

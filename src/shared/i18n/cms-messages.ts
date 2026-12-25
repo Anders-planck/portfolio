@@ -137,6 +137,13 @@ export const CMS_MESSAGES = {
       /** Name of a link row whose label is still empty. */
       untitled: 'link senza etichetta',
     },
+    titleTooWide:
+      'Troppo larga per il telefono: accorcia la riga o riduci la scala in Tema.',
+    /** The block a too-wide title line puts in the checks and on publish. */
+    titleTooWideBlock:
+      'Una riga del titolo è troppo larga per il telefono: accorciala o riduci la scala in Tema.',
+    titleUnmeasured:
+      'Non riesco a misurare il titolo per il telefono: ricarica la pagina.',
     checksSection: 'Controlli',
     checksSummary: (warnings: number, blocks: number) =>
       `${warnings === 0 ? 'Nessun avviso' : warnings === 1 ? 'Un avviso' : `${String(warnings)} avvisi`}, ${blocks === 0 ? 'nessun blocco' : blocks === 1 ? 'un blocco' : `${String(blocks)} blocchi`}`,

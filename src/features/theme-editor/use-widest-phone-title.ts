@@ -1,11 +1,10 @@
 import { useQueries } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 
 import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import { LOCALES } from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
-import { loadDisplayWordMeasure } from './load-display-word-measure'
 import { toWidestWord, type WidestWord } from './phone-title-fit'
+import { useDisplayWordMeasure } from './use-display-word-measure'
 
 /** The /lavori title, the one page title the site draws at 5xl on the phone. */
 const WORK_TITLES = LOCALES.map(
@@ -27,45 +26,20 @@ export function useWidestPhoneTitle(family: string): PhoneTitleReading {
   const drafts = useQueries({
     queries: LOCALES.map((locale) => profileDraftQueryOptions(locale)),
   })
-  const isDraftFailed = drafts.some((draft) => draft.isError)
-  // One string per set of titles, so a new array each render measures nothing.
-  const titles = drafts.every((draft) => draft.isSuccess)
-    ? [
-        ...WORK_TITLES,
-        ...drafts.flatMap(({ data }) => [
-          data.content.titleLine1,
-          data.content.titleLine2,
-        ]),
-      ].join('\n')
-    : undefined
-  const [reading, setReading] = useState<PhoneTitleReading>({
-    kind: 'reading',
-  })
+  const measure = useDisplayWordMeasure(family)
 
-  useEffect(() => {
-    if (titles === undefined) {
-      return
-    }
-    let isCurrent = true
-    loadDisplayWordMeasure(family).then(
-      (measureEm) => {
-        if (isCurrent) {
-          setReading({
-            kind: 'measured',
-            widest: toWidestWord(titles.split('\n'), measureEm),
-          })
-        }
-      },
-      () => {
-        if (isCurrent) {
-          setReading({ kind: 'failed' })
-        }
-      },
-    )
-    return () => {
-      isCurrent = false
-    }
-  }, [family, titles])
-
-  return isDraftFailed ? { kind: 'failed' } : reading
+  if (measure.kind === 'failed' || drafts.some((draft) => draft.isError)) {
+    return { kind: 'failed' }
+  }
+  if (measure.kind === 'reading' || !drafts.every((draft) => draft.isSuccess)) {
+    return { kind: 'reading' }
+  }
+  const titles = [
+    ...WORK_TITLES,
+    ...drafts.flatMap(({ data }) => [
+      data.content.titleLine1,
+      data.content.titleLine2,
+    ]),
+  ]
+  return { kind: 'measured', widest: toWidestWord(titles, measure.measureEm) }
 }
