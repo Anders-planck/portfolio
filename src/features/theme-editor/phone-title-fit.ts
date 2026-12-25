@@ -1,6 +1,9 @@
 /**
  * What the phone holds of the site's 5xl titles (pure). A word never breaks,
  * so the widest word of those titles must fit the phone's column at 5xl.
+ *
+ * La larghezza dei titoli si controlla solo nel CMS, perché serve il font; il
+ * server non la ricontrolla (README.md).
  */
 
 /** The column of a 390 px phone, less its two 16 px margins. */
