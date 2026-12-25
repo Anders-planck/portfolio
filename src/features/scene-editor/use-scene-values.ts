@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import {
   findFaceLabel,
   isFaceLabelTooLong,
+  isFaceYearOutOfRange,
   type SceneContent,
   type SceneEdit,
   type SceneFace,
@@ -15,13 +16,19 @@ const isAnyLabelTooLong = (labels: FaceLabels, maxLength: number) =>
 /** The locale's face labels by face key. */
 export type FaceLabels = Record<string, string>
 
+/** The face years held back while out of range, by face key. */
+export type FaceYears = Record<string, number>
+
 /**
- * The labels held back while one is over its limit (ScenaLimite), kept by
- * the page so a trip to another locale does not lose them.
+ * What is held back, not saved, while a field is in error (ScenaLimite), kept
+ * by the page so a trip to another locale does not lose it: the locale's
+ * labels, and the years, which no locale translates.
  */
-export interface LabelHold {
-  held: FaceLabels | null
-  onHeldChange: (labels: FaceLabels | null) => void
+export interface SceneHold {
+  labels: FaceLabels | null
+  onLabelsChange: (labels: FaceLabels | null) => void
+  years: FaceYears
+  onYearsChange: (years: FaceYears) => void
 }
 
 /**
@@ -34,12 +41,15 @@ export function useSceneValues(
   initialFields: SceneFields,
   initialContent: SceneContent,
   onEdit: (edit: SceneEdit) => void,
-  labelLimit: LabelHold & { maxLength: number },
+  hold: SceneHold & {
+    labelMaxLength: number
+    yearLimits: { min: number; max: number }
+  },
 ) {
   const [fields, setFields] = useState(initialFields)
   const [labels, setLabels] = useState<FaceLabels>(
     () =>
-      labelLimit.held ??
+      hold.labels ??
       Object.fromEntries(
         initialFields.faces.map((face) => [
           face.key,
@@ -52,6 +62,17 @@ export function useSceneValues(
     onEdit({ fields: edit })
   }
   const editFace = (faceKey: string, edit: Partial<SceneFace>) => {
+    if (edit.year !== undefined) {
+      // Only the year in error stops: the face keeps its saved one.
+      const years = Object.fromEntries(
+        Object.entries(hold.years).filter(([key]) => key !== faceKey),
+      )
+      if (isFaceYearOutOfRange(edit.year, hold.yearLimits)) {
+        hold.onYearsChange({ ...years, [faceKey]: edit.year })
+        return
+      }
+      hold.onYearsChange(years)
+    }
     editFields({
       faces: fields.faces.map((face) =>
         face.key === faceKey ? { ...face, ...edit } : face,
@@ -61,7 +82,7 @@ export function useSceneValues(
   const editLabel = (faceKey: string, label: string) => {
     const next = { ...labels, [faceKey]: label }
     setLabels(next)
-    if (isAnyLabelTooLong(next, labelLimit.maxLength)) {
+    if (isAnyLabelTooLong(next, hold.labelMaxLength)) {
       return
     }
     onEdit({
@@ -73,10 +94,17 @@ export function useSceneValues(
       },
     })
   }
-  const isTooLong = isAnyLabelTooLong(labels, labelLimit.maxLength)
-  const reportHeld = useEffectEvent(labelLimit.onHeldChange)
+  const isTooLong = isAnyLabelTooLong(labels, hold.labelMaxLength)
+  const reportHeld = useEffectEvent(hold.onLabelsChange)
   useEffect(() => {
     reportHeld(isTooLong ? labels : null)
   }, [isTooLong, labels])
-  return { fields, labels, editFields, editFace, editLabel }
+  return {
+    fields,
+    labels,
+    heldYears: hold.years,
+    editFields,
+    editFace,
+    editLabel,
+  }
 }

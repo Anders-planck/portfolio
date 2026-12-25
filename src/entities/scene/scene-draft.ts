@@ -58,3 +58,11 @@ export function findFaceLabel(content: SceneContent, faceKey: string): string {
 export function isFaceLabelTooLong(label: string, maxLength: number): boolean {
   return label.length > maxLength
 }
+
+/** Out of its range a face year is not saved (`SCENE_LIMITS.year`). */
+export function isFaceYearOutOfRange(
+  year: number,
+  { min, max }: { min: number; max: number },
+): boolean {
+  return year < min || year > max
+}

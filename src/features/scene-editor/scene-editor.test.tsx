@@ -45,7 +45,12 @@ function renderEditor({ isPublishable = true } = {}) {
       onPublish={onPublish}
       onEdit={onEdit}
       onErrorChange={() => undefined}
-      labelHold={{ held: null, onHeldChange: onHeldLabelsChange }}
+      hold={{
+        labels: null,
+        onLabelsChange: onHeldLabelsChange,
+        years: {},
+        onYearsChange: vi.fn(),
+      }}
     />,
   )
   return { onEdit, onPublish, onHeldLabelsChange }

@@ -40,12 +40,16 @@ function ScenePanelBody({
   onMotionChange: (edit: Partial<ChapterMotion>) => void
   onErrorChange: (isInError: boolean) => void
 }) {
-  const { fields, editFields, editFace, editLabel } = values
+  const { fields, heldYears, editFields, editFace, editLabel } = values
   if (face !== undefined) {
     return (
       <FacePanel
         face={face}
-        year={fields.faces.find(({ key }) => key === face.key)?.year ?? 0}
+        year={
+          heldYears[face.key] ??
+          fields.faces.find(({ key }) => key === face.key)?.year ??
+          0
+        }
         projects={projects}
         yearLimits={limits.year}
         labelMaxLength={limits.faceLabelMaxLength}

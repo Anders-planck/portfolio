@@ -134,31 +134,34 @@ test('a year out of range is not saved, and what is saved can still be published
   }
 })
 
-test('a label held back is still there, marked, after a trip to another language', () => {
-  renderPage((queryClient) => {
-    seedScene(queryClient)
-    queryClient.setQueryData(homeSceneDraftQueryOptions('en').queryKey, {
-      collection: 'scene',
-      revision: 5,
-      savedAt: 1,
-      fields: SCENE_FIELDS,
-      content: SCENE_CONTENT,
-    })
-    queryClient.setQueryData(homePageDraftQueryOptions('en').queryKey, {
-      collection: 'page',
-      revision: 2,
-      savedAt: 1,
-      fields: PAGE_FIELDS,
-      content: PAGE_CONTENT,
-    })
+/** The scene in Italian and in English, so the page can switch. */
+function seedTwoLanguages(queryClient: QueryClient) {
+  seedScene(queryClient)
+  queryClient.setQueryData(homeSceneDraftQueryOptions('en').queryKey, {
+    collection: 'scene',
+    revision: 5,
+    savedAt: 1,
+    fields: SCENE_FIELDS,
+    content: SCENE_CONTENT,
   })
-  const openBackend = () => {
-    fireEvent.click(screen.getByRole('button', { name: /Backend/ }))
-    return within(screen.getByRole('complementary')).getByLabelText(
-      'Etichetta (disciplina)',
-    )
-  }
-  fireEvent.change(openBackend(), {
+  queryClient.setQueryData(homePageDraftQueryOptions('en').queryKey, {
+    collection: 'page',
+    revision: 2,
+    savedAt: 1,
+    fields: PAGE_FIELDS,
+    content: PAGE_CONTENT,
+  })
+}
+
+/** Opens the second face, Backend, and finds one of its fields. */
+function openBackend(field: string) {
+  fireEvent.click(screen.getByRole('button', { name: /Backend/ }))
+  return within(screen.getByRole('complementary')).getByLabelText(field)
+}
+
+test('a label held back is still there, marked, after a trip to another language', () => {
+  renderPage(seedTwoLanguages)
+  fireEvent.change(openBackend('Etichetta (disciplina)'), {
     target: { value: 'Backend distribuito e cloud' },
   })
 
@@ -168,11 +171,33 @@ test('a label held back is still there, marked, after a trip to another language
   ).toBeNull()
   fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
 
-  const field = openBackend()
+  const field = openBackend('Etichetta (disciplina)')
   expect((field as HTMLInputElement).value).toBe('Backend distribuito e cloud')
   expect(field.getAttribute('aria-invalid')).toBe('true')
   expect(screen.getByText('27 di 24 caratteri: accorcia di 3.')).toBeDefined()
   expect(
     screen.getByText('Non salvato: correggi il campo segnato'),
   ).toBeDefined()
+})
+
+test('a year out of range is the same in every language, until corrected', () => {
+  renderPage(seedTwoLanguages)
+  const year = openBackend('Anno')
+  fireEvent.change(year, { target: { value: '2150' } })
+  fireEvent.blur(year)
+  const expectHeldYear = () => {
+    const shown = openBackend('Anno') as HTMLInputElement
+    expect(shown.value).toBe('2150')
+    expect(
+      screen.getAllByText('Correggi l’anno: un numero da 1990 a 2099.'),
+    ).not.toHaveLength(0)
+    expect(
+      screen.getByText('Non salvato: correggi il campo segnato'),
+    ).toBeDefined()
+  }
+
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  expectHeldYear()
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+  expectHeldYear()
 })

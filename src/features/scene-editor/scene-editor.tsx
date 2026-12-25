@@ -15,7 +15,7 @@ import { BlockPreview, type SiteBlock } from './block-preview'
 import type { PreviewFace } from './face-tone'
 import { ScenePanel } from './scene-panel'
 import { SceneRows, toBehaviourRows } from './scene-rows'
-import { type LabelHold, useSceneValues } from './use-scene-values'
+import { type SceneHold, useSceneValues } from './use-scene-values'
 
 /** A chapter of the page, as the preview and the motion panel name it. */
 export interface SceneChapter {
@@ -72,7 +72,7 @@ export function SceneEditor({
   onPublish,
   onEdit,
   onErrorChange,
-  labelHold,
+  hold,
 }: {
   initialFields: SceneFields
   initialContent: SceneContent
@@ -87,11 +87,12 @@ export function SceneEditor({
   onEdit: (edit: SceneEdit) => void
   /** Whether a field holds something that cannot be saved. */
   onErrorChange: (isInError: boolean) => void
-  labelHold: LabelHold
+  hold: SceneHold
 }) {
   const values = useSceneValues(initialFields, initialContent, onEdit, {
-    maxLength: limits.faceLabelMaxLength,
-    ...labelHold,
+    labelMaxLength: limits.faceLabelMaxLength,
+    yearLimits: limits.year,
+    ...hold,
   })
   const { fields, labels, editFields } = values
   const [openKey, setOpenKey] = useState<string | null>(null)

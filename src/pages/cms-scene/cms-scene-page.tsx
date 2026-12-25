@@ -32,7 +32,11 @@ import {
   type SceneChapter,
   SceneEditor,
 } from '../../features/scene-editor/scene-editor'
-import type { FaceLabels } from '../../features/scene-editor/use-scene-values'
+import type {
+  FaceLabels,
+  FaceYears,
+  SceneHold,
+} from '../../features/scene-editor/use-scene-values'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
@@ -71,6 +75,7 @@ export function CmsScenePage() {
   const [heldLabels, setHeldLabels] = useState<
     Partial<Record<Locale, FaceLabels>>
   >({})
+  const [heldYears, setHeldYears] = useState<FaceYears>({})
   const scene = useQuery(homeSceneDraftQueryOptions(locale))
   const page = useQuery(homePageDraftQueryOptions(locale))
   const projects = useQuery(projectChoicesQueryOptions())
@@ -101,9 +106,13 @@ export function CmsScenePage() {
       limits={limits.data.scene}
       locale={locale}
       onLocaleChange={setLocale}
-      heldLabels={heldLabels[locale] ?? null}
-      onHeldLabelsChange={(labels) => {
-        setHeldLabels((held) => ({ ...held, [locale]: labels ?? undefined }))
+      hold={{
+        labels: heldLabels[locale] ?? null,
+        onLabelsChange: (labels) => {
+          setHeldLabels((held) => ({ ...held, [locale]: labels ?? undefined }))
+        },
+        years: heldYears,
+        onYearsChange: setHeldYears,
       }}
     />
   ) : (
@@ -123,8 +132,7 @@ function SceneDraftWorkspace({
   limits,
   locale,
   onLocaleChange,
-  heldLabels,
-  onHeldLabelsChange,
+  hold,
 }: {
   draft: EditableSceneDraft
   chapters: SceneChapter[]
@@ -132,8 +140,7 @@ function SceneDraftWorkspace({
   limits: HomeEditorLimits['scene']
   locale: Locale
   onLocaleChange: (locale: Locale) => void
-  heldLabels: FaceLabels | null
-  onHeldLabelsChange: (labels: FaceLabels | null) => void
+  hold: SceneHold
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
@@ -143,6 +150,10 @@ function SceneDraftWorkspace({
 
   const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
   const [isYearInError, setYearInError] = useState(false)
+  // A field in error is held back, the rest is saved and can be published
+  // (ScenaLimite): the header says so.
+  const isHeldBack =
+    isYearInError || hold.labels !== null || Object.keys(hold.years).length > 0
 
   return (
     <>
@@ -152,10 +163,8 @@ function SceneDraftWorkspace({
         description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
         revision={draft.revision}
-        // A field in error is held back, the rest is saved and can be
-        // published (ScenaLimite): the header says so.
         saveState={
-          (isYearInError || heldLabels !== null) && saveState.kind === 'saved'
+          isHeldBack && saveState.kind === 'saved'
             ? { kind: 'invalid' }
             : saveState
         }
@@ -172,7 +181,7 @@ function SceneDraftWorkspace({
         limits={limits}
         isPublishable={saveState.kind === 'saved' && draft.revision !== null}
         onErrorChange={setYearInError}
-        labelHold={{ held: heldLabels, onHeldChange: onHeldLabelsChange }}
+        hold={hold}
         onPublish={async () =>
           draft.revision !== null &&
           (await publishing.publishDraft(draft.revision))

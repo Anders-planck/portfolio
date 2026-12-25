@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import {
   findFaceLabel,
   isFaceLabelTooLong,
+  isFaceYearOutOfRange,
   toDraftEditFromSceneEdit,
 } from './scene-draft'
 
@@ -30,4 +31,12 @@ test('a face with no label in the locale reads empty', () => {
 test('a face label is too long past its limit, not at it', () => {
   expect(isFaceLabelTooLong('Backend distribuito e cl', 24)).toBe(false)
   expect(isFaceLabelTooLong('Backend distribuito e clo', 24)).toBe(true)
+})
+
+test('a face year is out of range past either end, not at it', () => {
+  const limits = { min: 1990, max: 2099 }
+  expect(isFaceYearOutOfRange(1990, limits)).toBe(false)
+  expect(isFaceYearOutOfRange(2099, limits)).toBe(false)
+  expect(isFaceYearOutOfRange(1989, limits)).toBe(true)
+  expect(isFaceYearOutOfRange(2150, limits)).toBe(true)
 })

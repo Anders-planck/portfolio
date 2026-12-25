@@ -11,6 +11,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
 import {
   isFaceLabelTooLong,
+  isFaceYearOutOfRange,
   type SceneFace,
 } from '../../entities/scene/scene-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
@@ -139,6 +140,9 @@ export function FacePanel({
     }
   }, [isYearInError])
   const isLabelTooLong = isFaceLabelTooLong(face.label, labelMaxLength)
+  // No min and max on the field: it would clamp the year, not mark it.
+  const isYearShownInError =
+    isYearInError || isFaceYearOutOfRange(year, yearLimits)
 
   return (
     <VStack gap={4} className="gap-4.5">
@@ -164,15 +168,13 @@ export function FacePanel({
         <NumberInput
           label={COPY.faceYear}
           value={year}
-          min={yearLimits.min}
-          max={yearLimits.max}
           onChange={(next) => {
             onFaceChange({ year: next })
           }}
           onEntryErrorChange={(error) => {
             setYearInError(error !== null)
           }}
-          {...(isYearInError && {
+          {...(isYearShownInError && {
             status: {
               type: 'error' as const,
               message: COPY.faceYearError(yearLimits.min, yearLimits.max),
