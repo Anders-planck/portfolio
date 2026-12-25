@@ -1,25 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
 
-/**
- * Opens the header's language menu with `open` (a click or a key). The
- * server-rendered trigger works once the page has hydrated, which on Home
- * comes after its Stage, so the press is repeated until the menu shows.
- */
-async function openLanguageMenu(page: Page, open: () => Promise<void>) {
-  await expect(async () => {
-    await open()
-    await expect(page.getByRole('menuitemradio').first()).toBeVisible({
-      timeout: 1000,
-    })
-  }).toPass()
-}
+import { openFromHeader, waitForHeaderMenus } from './visual/phone-board'
 
 /** Picks a language from the header menu, by its own name. */
 async function switchLanguage(page: Page, languageName: string) {
-  const trigger = page
-    .getByRole('banner')
-    .getByRole('button', { name: /^(Lingua|Language|Langue|Sprache):/ })
-  await openLanguageMenu(page, () => trigger.click())
+  await openFromHeader(page, /^(Lingua|Language|Langue|Sprache):/)
   await page.getByRole('menuitemradio', { name: languageName }).click()
 }
 
@@ -85,10 +70,9 @@ test('the language menu marks the current language and closes on Escape', async 
   const trigger = page
     .getByRole('banner')
     .getByRole('button', { name: 'Langue: FR' })
-  await openLanguageMenu(page, async () => {
-    await trigger.focus()
-    await page.keyboard.press('Enter')
-  })
+  await waitForHeaderMenus(page)
+  await trigger.focus()
+  await page.keyboard.press('Enter')
   await expect(
     page.getByRole('menuitemradio', { name: 'Français' }),
   ).toHaveAttribute('aria-checked', 'true')

@@ -98,13 +98,19 @@ export async function expectToOverlayBoard({
   })
 }
 
-/** Opens a header menu by touch, once the page has hydrated. */
-export async function openFromHeader(page: Page, name: string) {
-  // The closed menus mount only once the header has hydrated. A tap before
-  // then can still open the menu, but Astryx has already dropped its focus.
+/**
+ * Waits for the header to hydrate: its closed menus mount only then. A press
+ * before then can still open a menu, but Astryx has already dropped its focus.
+ */
+export async function waitForHeaderMenus(page: Page) {
   await expect(
     page.getByRole('menu', { includeHidden: true }).first(),
   ).toBeAttached()
+}
+
+/** Opens a header menu by touch, once the page has hydrated. */
+export async function openFromHeader(page: Page, name: string | RegExp) {
+  await waitForHeaderMenus(page)
   await page.getByRole('banner').getByRole('button', { name }).click()
   // The menu takes the focus a moment after it shows; until then the button
   // keeps it, and its ring was in the picture (1 full run in 3).
