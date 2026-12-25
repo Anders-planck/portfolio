@@ -62,7 +62,11 @@ test("ending this browser's own session asks first, and only the confirmation do
     }),
   )
   expect(onRevoke).not.toHaveBeenCalled()
-  expect(await screen.findByText('Terminare questa sessione?')).toBeDefined()
+  // Its click action runs in a transition: the text can be there a moment
+  // before the dialog opens and shows its buttons.
+  expect(
+    await screen.findByRole('dialog', { name: 'Terminare questa sessione?' }),
+  ).toBeDefined()
 
   fireEvent.click(
     screen.getByRole('button', { name: 'Termina questa sessione' }),
