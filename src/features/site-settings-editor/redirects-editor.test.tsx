@@ -22,10 +22,12 @@ const ROW: SiteRedirect = { from: '/vecchio', to: '/nuovo', status: 301 }
 function Redirects({
   redirects,
   maxRedirects,
+  errors,
   onChange,
 }: {
   redirects: SiteRedirect[]
   maxRedirects: number
+  errors: (string | null)[]
   onChange: (redirects: SiteRedirect[]) => void
 }) {
   const [added, setAdded] = useState<SiteRedirect>({
@@ -38,15 +40,20 @@ function Redirects({
       redirects={redirects}
       added={added}
       limits={{ redirects: maxRedirects, redirectAddress: 300 }}
+      errors={errors}
       onAddedChange={setAdded}
       onChange={onChange}
     />
   )
 }
 
-function renderRedirects(redirects: SiteRedirect[], maxRedirects = 3) {
+function renderRedirects(
+  redirects: SiteRedirect[],
+  maxRedirects = 3,
+  errors: (string | null)[] = [],
+) {
   const onChange = vi.fn()
-  render(<Redirects {...{ redirects, maxRedirects, onChange }} />)
+  render(<Redirects {...{ redirects, maxRedirects, errors, onChange }} />)
   return onChange
 }
 
@@ -131,4 +138,46 @@ test('below the limit a filled address can be added', () => {
 
   expect(isAddDisabled()).toBe(false)
   expect(screen.queryByText(/Al massimo/)).toBeNull()
+})
+
+test('an address the site always moves is refused under the old address', () => {
+  const onChange = renderRedirects([ROW])
+
+  type('Vecchio indirizzo', '/projects/:slug')
+  type('Nuovo indirizzo', '/lavori')
+  fireEvent.click(addButton())
+
+  const from = screen.getByLabelText('Vecchio indirizzo')
+  expect(onChange).not.toHaveBeenCalled()
+  expect(from.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getByRole('group', {
+      description: 'C’è già: è uno degli indirizzi fissi.',
+    }),
+  ).toBeDefined()
+
+  // Written again, the address is no longer refused.
+  type('Vecchio indirizzo', '/projects/x')
+  expect(from.getAttribute('aria-invalid')).not.toBe('true')
+  expect(screen.queryByText(/C’è già/)).toBeNull()
+})
+
+test('a row that breaks a rule still opens, to be corrected', () => {
+  renderRedirects([ROW], 3, ['Non va.'])
+
+  openRow('/vecchio')
+
+  expect(screen.getByRole('dialog')).toBeDefined()
+})
+
+test('a row that breaks a rule says why under it and can be deleted', () => {
+  const other = { from: '/a', to: '/b', status: 302 } as const
+  const error =
+    'È una pagina online: questo indirizzo la coprirebbe. Eliminalo.'
+  const onChange = renderRedirects([ROW, other], 3, [error, null])
+
+  expect(screen.getByText(error)).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Elimina /vecchio' }))
+
+  expect(onChange).toHaveBeenCalledWith([other])
 })

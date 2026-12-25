@@ -80,7 +80,7 @@ describe('served site settings', () => {
 
   test('redirects are served as written when they keep every rule', () => {
     const redirects = [
-      { from: '/projects/:slug', to: '/lavori/:slug', status: 301 as const },
+      { from: '/old/:slug', to: '/lavori/:slug', status: 301 as const },
     ]
     expect(toServedRedirects(toSiteSettingsSnapshot({ redirects }))).toEqual(
       redirects,

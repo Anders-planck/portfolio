@@ -3,6 +3,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { ReactNode } from 'react'
 
+import { FieldError } from '../field-error'
 import { CmsIcon } from './cms-icon'
 import { useIsNarrowCms, useIsPhoneCms } from './use-cms-viewport'
 
@@ -31,6 +32,8 @@ export interface CmsRowProps {
   lead?: ReactNode
   title: ReactNode
   description?: ReactNode
+  /** What is wrong with the row, under its description and never cut. */
+  error?: string | null
   /** Between the text and the status, hidden on phones. */
   meta?: ReactNode
   /** A `CmsStatus`, a `Token`, or the row's own control. */
@@ -68,6 +71,25 @@ function toRowEnd(
   )
 }
 
+/** The description, cut to the row's lines, and the error under it. */
+function toRowDescription(
+  description: ReactNode,
+  error: string | null,
+  lines: number,
+): ReactNode {
+  if (description === undefined) {
+    return undefined
+  }
+  return (
+    <>
+      <Text type="supporting" color="secondary" maxLines={lines}>
+        {description}
+      </Text>
+      {error !== null && <FieldError isRowLine>{error}</FieldError>}
+    </>
+  )
+}
+
 const SELECTED_CLASS =
   'bg-(--cms-selected-color) inset-ring-2 inset-ring-(--cms-selected-ring) first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)'
 
@@ -76,6 +98,7 @@ export function CmsRow({
   lead,
   title,
   description,
+  error = null,
   meta,
   end,
   hasChevron,
@@ -100,13 +123,7 @@ export function CmsRow({
           {title}
         </Text>
       }
-      description={
-        description === undefined ? undefined : (
-          <Text type="supporting" color="secondary" maxLines={lines}>
-            {description}
-          </Text>
-        )
-      }
+      description={toRowDescription(description, error, lines)}
       endContent={toRowEnd({ meta, end }, isPhone, showsChevron)}
     />
   )

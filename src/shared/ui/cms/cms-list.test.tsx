@@ -53,3 +53,15 @@ test('a row with nothing to close it keeps no room on the right', () => {
   expect(bare?.querySelector('.astryx-hstack, .astryx-stack')).toBeNull()
   expect(closed?.textContent).toContain('Nuovo')
 })
+
+test('a row says what is wrong with it under its description', () => {
+  render(
+    <CmsList>
+      <CmsRow title="/vecchio" description="→ /nuovo" error="Non va." />
+    </CmsList>,
+  )
+
+  const item = screen.getByRole('listitem')
+  expect(item.textContent).toContain('→ /nuovo')
+  expect(item.textContent).toContain('Non va.')
+})

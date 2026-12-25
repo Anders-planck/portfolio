@@ -37,6 +37,8 @@ interface BodyProps {
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
   added: SiteRedirect
+  /** Why each of the owner's redirects cannot be published, by position. */
+  redirectErrors: readonly (string | null)[]
   renderAssistant?: ((request: SeoAssistRequest) => ReactNode) | undefined
   onAddedChange: (redirect: SiteRedirect) => void
   onFieldsChange: (edit: Partial<SiteSettingsFields>) => void
@@ -72,6 +74,7 @@ function PanelBody({
         redirects={fields.redirects}
         added={rest.added}
         limits={rest.limits}
+        errors={rest.redirectErrors}
         onAddedChange={rest.onAddedChange}
         onChange={(redirects) => {
           onFieldsChange({ redirects })

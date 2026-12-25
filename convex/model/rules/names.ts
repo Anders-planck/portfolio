@@ -33,6 +33,7 @@ export const RULE_NAMES = [
   'redirect-chain',
   'redirect-duplicate',
   'redirect-limit',
+  'redirect-live',
   'redirect-param',
   'redirect-reserved',
   'reserved-term',

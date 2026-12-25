@@ -25,8 +25,12 @@ const ROWS = {
   redirects: {
     mark: () => '→',
     title: COPY.redirectsSection,
-    summary: ({ redirects }: SiteSettingsFields) =>
-      COPY.redirectsSummary(BUILT_IN_REDIRECTS.length, redirects.length),
+    summary: ({ redirects }: SiteSettingsFields, wrongRedirectCount: number) =>
+      COPY.redirectsSummary(
+        BUILT_IN_REDIRECTS.length,
+        redirects.length,
+        wrongRedirectCount,
+      ),
   },
   indexing: {
     mark: () => 'G',
@@ -38,10 +42,13 @@ const ROWS = {
 /** The settings of the whole site, a row each. */
 export function SiteRows({
   fields,
+  wrongRedirectCount,
   openKey,
   onOpen,
 }: {
   fields: SiteSettingsFields
+  /** How many of the owner's redirects break a publish rule. */
+  wrongRedirectCount: number
   openKey: SettingsPanelKey | null
   onOpen: (key: SettingsPanelKey) => void
 }) {
@@ -61,7 +68,7 @@ export function SiteRows({
               />
             }
             title={ROWS[key].title}
-            description={ROWS[key].summary(fields)}
+            description={ROWS[key].summary(fields, wrongRedirectCount)}
             hasChevron
             isSelected={openKey === key}
             onClick={() => {

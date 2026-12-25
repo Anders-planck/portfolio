@@ -1,6 +1,7 @@
 import { VStack } from '@astryxdesign/core/VStack'
 import { type ReactNode, useState } from 'react'
 
+import type { DraftFinding } from '../../entities/release/draft-checks'
 import type {
   SiteLabels,
   SiteSettingsContent,
@@ -20,6 +21,7 @@ import type {
 import { SettingsPanel } from './settings-panel'
 import { type SettingsPanelKey, toSeoPage } from './settings-panel-keys'
 import { SiteRows } from './site-rows'
+import { toRedirectErrors } from './to-redirect-errors'
 
 const NO_LABELS: SiteLabels = {
   projects: '',
@@ -61,6 +63,7 @@ export function SiteSettingsEditor({
   localeName,
   limits,
   imageChoices,
+  findings,
   isCvMissing,
   isPublishable,
   examples,
@@ -74,6 +77,8 @@ export function SiteSettingsEditor({
   localeName: string
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
+  /** The publish rules on the saved draft, said where they are. */
+  findings: readonly DraftFinding[]
   /** Profilo has no CV for the menu's button to open. */
   isCvMissing: boolean
   /** Everything typed is saved, so publishing sends what is on screen. */
@@ -92,6 +97,7 @@ export function SiteSettingsEditor({
   const [openKey, setOpenKey] = useState<SettingsPanelKey | null>(null)
   const [added, setAdded] = useState(NEW_REDIRECT)
   const labels = content.labels ?? NO_LABELS
+  const redirectErrors = toRedirectErrors(findings, fields.redirects)
 
   return (
     <VStack gap={4} className="gap-4.5">
@@ -119,7 +125,14 @@ export function SiteSettingsEditor({
         openPage={toSeoPage(openKey)}
         onOpen={setOpenKey}
       />
-      <SiteRows fields={fields} openKey={openKey} onOpen={setOpenKey} />
+      <SiteRows
+        fields={fields}
+        wrongRedirectCount={
+          redirectErrors.filter((error) => error !== null).length
+        }
+        openKey={openKey}
+        onOpen={setOpenKey}
+      />
       <SettingsPanel
         openKey={openKey}
         onOpenChange={setOpenKey}
@@ -131,6 +144,7 @@ export function SiteSettingsEditor({
         limits={limits}
         imageChoices={imageChoices}
         added={added}
+        redirectErrors={redirectErrors}
         isPublishable={isPublishable}
         renderAssistant={renderAssistant}
         onAddedChange={setAdded}

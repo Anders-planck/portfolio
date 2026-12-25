@@ -79,6 +79,8 @@ export const CMS_FINDING_MESSAGES = {
   'redirect-chain':
     'L’indirizzo nuovo viene a sua volta reindirizzato: scrivi la pagina di arrivo.',
   'redirect-limit': 'Ci sono troppi reindirizzamenti: togline qualcuno.',
+  'redirect-live':
+    'È una pagina online: questo indirizzo la coprirebbe. Eliminalo.',
 }
 
 /** The findings worded to have their place after them, as sentences alone. */

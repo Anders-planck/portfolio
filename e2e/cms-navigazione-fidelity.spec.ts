@@ -13,7 +13,10 @@ import {
 import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 
-/** Navigazione e SEO against Navigazione, NavigazioneIndirizzi and the phone. */
+/**
+ * Navigazione e SEO against Navigazione, NavigazioneIndirizzi,
+ * NavigazioneIndirizziErrori and the phone.
+ */
 
 /** A description of exactly `length` characters, none lost to trimming. */
 const toText = (length: number) =>
@@ -83,6 +86,23 @@ const SITE_DRAFT = {
   },
 }
 
+/** The board's own redirect: it would cover a note that is online. */
+const COVERING = { from: '/note/review-agenti', to: '/note', status: 301 }
+
+/** What the publish rule says about it (`redirectrule.ts`). */
+const COVERING_FINDING = {
+  collection: 'siteSettings',
+  key: 'site',
+  rule: 'redirect-live',
+  field: 'redirects.0.from',
+  address: COVERING.from,
+  severity: 'block',
+  locale: null,
+  message: 'A page of the site answers at this address',
+}
+
+const isErrorBoard = (board: string) => board.endsWith('IndirizziErrori')
+
 async function openBoard(page: Page, board: string) {
   await stubSiteBoard(
     page,
@@ -115,9 +135,16 @@ async function openBoard(page: Page, board: string) {
           updatedAt: BOARD_SAVED_AT,
         },
       ],
+      // The rules on the board's draft, not on the one another spec saved.
+      'content:getDraftFindings': isErrorBoard(board) ? [COVERING_FINDING] : [],
     },
     {
-      siteSettings: SITE_DRAFT,
+      siteSettings: isErrorBoard(board)
+        ? {
+            ...SITE_DRAFT,
+            fields: { ...SITE_DRAFT.fields, redirects: [COVERING] },
+          }
+        : SITE_DRAFT,
       profile: {
         collection: 'profile',
         revision: 1,
@@ -186,6 +213,16 @@ async function fillAddress(page: Page) {
   await page.getByLabel('Vecchio indirizzo').fill('/vecchia-pagina')
   await page.getByLabel('Nuovo indirizzo').fill('/lavori')
   await page.getByLabel('Nuovo indirizzo').blur()
+}
+
+/** The board's form: a fixed address, refused by «Aggiungi». */
+async function addFixedAddress(page: Page) {
+  const from = page.getByLabel('Vecchio indirizzo')
+  await from.fill('/projects/:slug')
+  await page.getByLabel('Nuovo indirizzo').fill('/lavori')
+  await page.getByRole('button', { name: 'Aggiungi' }).click()
+  await expect(from).toHaveAttribute('aria-invalid', 'true')
+  await page.getByRole('button', { name: 'Aggiungi' }).blur()
 }
 
 /**
@@ -282,6 +319,22 @@ test('NavigazioneIndirizzi', async ({ ownerPage, browser }) => {
   })
 })
 
+test('NavigazioneIndirizziErrori', async ({ ownerPage, browser }) => {
+  await openBoard(ownerPage, 'NavigazioneIndirizziErrori')
+  await openRow(ownerPage, 'Indirizzi cambiati')
+  await addFixedAddress(ownerPage)
+
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'NavigazioneIndirizziErrori',
+    prepare: async (mockup) => {
+      await writeDifferences(mockup)
+      await relayoutSelects(mockup)
+    },
+  })
+})
+
 test('TNavigazione', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'TNavigazione')
 
@@ -298,12 +351,16 @@ test('TNavigazione', async ({ ownerPage, browser }) => {
 for (const [board, title] of [
   ['TNavigazioneD', 'Note'],
   ['TNavigazioneIndirizzi', 'Indirizzi cambiati'],
+  ['TNavigazioneIndirizziErrori', 'Indirizzi cambiati'],
 ] as const) {
   test(board, async ({ ownerPage, browser }) => {
     await openBoard(ownerPage, board)
     await openRow(ownerPage, title)
     if (board === 'TNavigazioneIndirizzi') {
       await fillAddress(ownerPage)
+    }
+    if (board === 'TNavigazioneIndirizziErrori') {
+      await addFixedAddress(ownerPage)
     }
     if (board === 'TNavigazioneD') {
       await scrollSheetBody(ownerPage, 'dialog .overflow-y-auto')

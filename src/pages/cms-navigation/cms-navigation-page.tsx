@@ -15,6 +15,7 @@ import {
   type SeoPageKey,
   SITE_SETTINGS_DOCUMENT,
   siteSettingsDraftQueryOptions,
+  siteSettingsFindingsQueryOptions,
   type SiteSettingsLimits,
   siteSettingsLimitsQueryOptions,
   toDraftEditFromSiteSettingsEdit,
@@ -125,6 +126,7 @@ function SiteSettingsWorkspace({
   const profile = useQuery(profileDraftQueryOptions(locale))
   const projects = useQuery(projectChoicesQueryOptions())
   const notes = useQuery(noteRowsQueryOptions())
+  const findings = useQuery(siteSettingsFindingsQueryOptions())
   return (
     <>
       <DraftHeader
@@ -144,6 +146,7 @@ function SiteSettingsWorkspace({
         localeName={COPY.languageNames[locale]}
         limits={limits}
         imageChoices={imageChoices}
+        findings={findings.data ?? []}
         examples={{
           ...(projects.data?.[0]?.title && { project: projects.data[0].title }),
           ...(notes.data?.[0]?.title && { note: notes.data[0].title }),

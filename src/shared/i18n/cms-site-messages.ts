@@ -252,12 +252,19 @@ export const CMS_SITE_SETTINGS_MESSAGES = {
   redirectsSection: 'Indirizzi cambiati',
   redirectsShort: 'Indirizzi',
   redirectsSubtitle: 'I vecchi link continuano a funzionare',
-  redirectsSummary: (fixed: number, own: number) => {
+  redirectsSummary: (fixed: number, own: number, wrongCount: number) => {
     const owned =
       own === 0 ? 'nessuno tuo' : `${String(own)} ${own === 1 ? 'tuo' : 'tuoi'}`
-    return `${String(fixed)} fissi, ${owned}`
+    const errors =
+      wrongCount === 0
+        ? ''
+        : `${own === 1 ? '' : `, ${String(wrongCount)}`} con un errore`
+    return `${String(fixed)} fissi, ${owned}${errors}`
   },
   redirectFixed: 'Fisso',
+  redirectFixedTaken: 'C’è già: è uno degli indirizzi fissi.',
+  redirectDelete: 'Elimina',
+  redirectDeleteRow: (from: string) => `Elimina ${from}`,
   redirectNewSection: 'Aggiungi un indirizzo',
   redirectTargetHint: 'Solo pagine di questo sito, senza passaggi intermedi.',
   redirectsHint:

@@ -155,7 +155,9 @@ export function toServedRedirects(
   if (redirects.length > SITE_SETTINGS_LIMITS.redirects) {
     return []
   }
-  const problems = findRedirectProblems(redirects)
+  // Serving has no list of the live pages: a redirect over one is refused
+  // at publish (`redirect-live`), not here.
+  const problems = findRedirectProblems(redirects, [])
   return redirects.filter(
     (_, position) =>
       !problems.some(({ field }) =>

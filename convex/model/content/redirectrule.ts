@@ -1,5 +1,6 @@
 import type { RuleName } from '../rules/names'
 import { LOCALES } from './locales'
+import type { RuleContext } from './rulecontext'
 import { SITE_SETTINGS_LIMITS, type SiteRedirect } from './sitesettings'
 import type { Snapshot } from './snapshot'
 
@@ -8,7 +9,8 @@ import type { Snapshot } from './snapshot'
  * (`/projects/:slug`), a `:name` segment matches any one segment and fills
  * the same `:name` in the target. They must not point off the site (a
  * redirect to a written address would be an open redirect), take over the
- * CMS or a locale prefix, repeat an address, or chain into one another.
+ * CMS or a locale prefix, repeat an address (the site's own moves too),
+ * cover a page the site answers at, or chain into one another.
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
  */
 
@@ -21,6 +23,30 @@ const RESERVED_FIRST_SEGMENTS: readonly string[] = ['cms', 'api', ...LOCALES]
  * `FIXED_REDIRECT_RULES` in `src/entities/redirect`, which convex/ cannot import.
  */
 const BUILT_IN_REDIRECTS = [{ from: '/projects/:slug' }]
+
+/** The pages of the site in Italian (`/` is refused on its own). */
+const SITE_PAGES = ['/lavori', '/note', '/percorso']
+
+/** What the site answers at: projects and notes, from the publish's context. */
+export type LivePages = Pick<
+  RuleContext,
+  'shownProjectKeys' | 'slugClaims' | 'noteSlugClaims'
+>
+
+/** The Italian addresses of the pages; the other languages are reserved. */
+function toLiveAddresses(pages: LivePages): string[] {
+  return [
+    ...SITE_PAGES,
+    ...[...pages.shownProjectKeys].map((key) => `/lavori/${key}`),
+    ...pages.noteSlugClaims.map(({ slug }) => `/note/${slug}`),
+    ...pages.slugClaims
+      .filter(({ locale }) => locale === 'it')
+      .map(
+        ({ kind, slug }) =>
+          `/${kind === 'project' ? 'lavori' : 'note'}/${slug}`,
+      ),
+  ]
+}
 
 function toSegments(address: string): string[] {
   return address.split('/').slice(1)
@@ -81,10 +107,22 @@ function toBlock(
   }
 }
 
+/** Whether an earlier redirect, or one the site always makes, takes `from`. */
+function isAddressTaken(
+  from: string,
+  position: number,
+  redirects: readonly SiteRedirect[],
+): boolean {
+  return [...redirects.slice(0, position), ...BUILT_IN_REDIRECTS].some(
+    (other) => doPatternsOverlap(other.from, from),
+  )
+}
+
 function findFromFindings(
   { from }: SiteRedirect,
   position: number,
   redirects: readonly SiteRedirect[],
+  liveAddresses: readonly string[],
 ): RedirectFinding[] {
   if (!isRedirectPath(from) || from === '/') {
     return [
@@ -109,16 +147,23 @@ function findFromFindings(
           ),
         ]
       : []),
-    ...(redirects.some(
-      (other, otherPosition) =>
-        otherPosition < position && doPatternsOverlap(other.from, from),
-    )
+    ...(isAddressTaken(from, position, redirects)
       ? [
           toBlock(
             'redirect-duplicate',
             position,
             'from',
             'Another redirect already takes this address',
+          ),
+        ]
+      : []),
+    ...(liveAddresses.some((address) => doPatternsOverlap(from, address))
+      ? [
+          toBlock(
+            'redirect-live',
+            position,
+            'from',
+            'A page of the site answers at this address',
           ),
         ]
       : []),
@@ -171,6 +216,7 @@ function findToFindings(
 /** Every reason a list of redirects cannot be published; empty when it can. */
 export function findRedirectProblems(
   redirects: readonly SiteRedirect[],
+  liveAddresses: readonly string[],
 ): RedirectFinding[] {
   return [
     ...(redirects.length > SITE_SETTINGS_LIMITS.redirects
@@ -178,10 +224,12 @@ export function findRedirectProblems(
       : []),
     ...redirects.flatMap((redirect, position) => [
       // Each names the address it is about, as it was written.
-      ...findFromFindings(redirect, position, redirects).map((finding) => ({
-        ...finding,
-        address: redirect.from,
-      })),
+      ...findFromFindings(redirect, position, redirects, liveAddresses).map(
+        (finding) => ({
+          ...finding,
+          address: redirect.from,
+        }),
+      ),
       ...findToFindings(redirect, position, redirects).map((finding) => ({
         ...finding,
         address: redirect.to,
@@ -190,8 +238,11 @@ export function findRedirectProblems(
   ]
 }
 
-export function redirectRule(snapshot: Snapshot): RedirectFinding[] {
+export function redirectRule(
+  snapshot: Snapshot,
+  pages: LivePages,
+): RedirectFinding[] {
   return snapshot.collection === 'siteSettings'
-    ? findRedirectProblems(snapshot.fields.redirects)
+    ? findRedirectProblems(snapshot.fields.redirects, toLiveAddresses(pages))
     : []
 }

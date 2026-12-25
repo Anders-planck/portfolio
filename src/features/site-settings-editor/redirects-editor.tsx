@@ -15,6 +15,7 @@ import type { SiteRedirect } from '../../entities/site-settings/site-settings-dr
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { FieldHint } from '../../shared/ui/field-hint'
 import { RedirectDialog } from './redirect-dialog'
 import { STATUSES, toStatus } from './redirect-status'
 
@@ -40,6 +41,9 @@ function RedirectForm({
   onAdd: () => void
 }) {
   const toAddress = (value: string) => value.slice(0, limits.redirectAddress)
+  // The old address refused by «Aggiungi», until it is written again.
+  const [refused, setRefused] = useState<string | null>(null)
+  const isTaken = refused === redirect.from
   return (
     <>
       <CmsBox>
@@ -47,14 +51,20 @@ function RedirectForm({
           <Heading level={3} accessibilityLevel={3}>
             {COPY.redirectNewSection}
           </Heading>
-          <TextInput
-            label={COPY.redirectFrom}
-            placeholder={COPY.redirectFromExample}
-            value={redirect.from}
-            onChange={(from) => {
-              onChange({ ...redirect, from: toAddress(from) })
-            }}
-          />
+          <FieldHint hint={isTaken ? COPY.redirectFixedTaken : null} isError>
+            {(hintId) => (
+              <TextInput
+                label={COPY.redirectFrom}
+                placeholder={COPY.redirectFromExample}
+                value={redirect.from}
+                aria-describedby={hintId}
+                {...(isTaken && { status: { type: 'error' } })}
+                onChange={(from) => {
+                  onChange({ ...redirect, from: toAddress(from) })
+                }}
+              />
+            )}
+          </FieldHint>
           <TextInput
             label={COPY.redirectTo}
             placeholder={COPY.redirectToExample}
@@ -79,7 +89,16 @@ function RedirectForm({
             variant="primary"
             label={COPY.redirectAdd}
             isDisabled={isFull || redirect.from === '' || redirect.to === ''}
-            onClick={onAdd}
+            onClick={() => {
+              // The site already moves it: it would never be used.
+              if (
+                BUILT_IN_REDIRECTS.some(({ from }) => from === redirect.from)
+              ) {
+                setRefused(redirect.from)
+              } else {
+                onAdd()
+              }
+            }}
           />
         </VStack>
       </CmsBox>
@@ -87,6 +106,52 @@ function RedirectForm({
         {isFull ? COPY.redirectsFull(limits.redirects) : COPY.redirectsHint}
       </Text>
     </>
+  )
+}
+
+/** One of the owner's redirects, opened to be changed; deleted when wrong. */
+function OwnRedirectRow({
+  redirect: { from, to, status },
+  error,
+  onOpen,
+  onRemove,
+}: {
+  redirect: SiteRedirect
+  error: string | null
+  onOpen: () => void
+  onRemove: () => void
+}) {
+  return (
+    <CmsRow
+      title={
+        <Text type="code" size="base" weight="semibold">
+          {from || COPY.redirectBlank}
+        </Text>
+      }
+      description={
+        <Text
+          type="code"
+          color="secondary"
+        >{`→ ${to || COPY.redirectBlank}`}</Text>
+      }
+      onClick={onOpen}
+      // A row in error still opens, to be corrected; «Elimina» takes the
+      // place of its kind and chevron, as its error says.
+      {...(error === null
+        ? { end: <Token label={String(status)} /> }
+        : {
+            error,
+            hasChevron: false,
+            end: (
+              <Button
+                size="sm"
+                label={COPY.redirectDelete}
+                aria-label={COPY.redirectDeleteRow(from || COPY.redirectBlank)}
+                clickAction={onRemove}
+              />
+            ),
+          })}
+    />
   )
 }
 
@@ -98,6 +163,7 @@ export function RedirectsEditor({
   redirects,
   added,
   limits,
+  errors,
   onAddedChange,
   onChange,
 }: {
@@ -105,9 +171,14 @@ export function RedirectsEditor({
   /** What is typed in the form, not yet one of the redirects. */
   added: SiteRedirect
   limits: { redirects: number; redirectAddress: number }
+  /** Why each redirect cannot be published, by position. */
+  errors: readonly (string | null)[]
   onAddedChange: (redirect: SiteRedirect) => void
   onChange: (redirects: SiteRedirect[]) => void
 }) {
+  const remove = (position: number) => {
+    onChange(redirects.filter((_, other) => other !== position))
+  }
   const [editing, setEditing] = useState<number | null>(null)
   const edited = editing === null ? undefined : redirects[editing]
   return (
@@ -125,25 +196,17 @@ export function RedirectsEditor({
             end={<Token label={COPY.redirectFixed} />}
           />
         ))}
-        {redirects.map(({ from, to, status }, index) => (
+        {redirects.map((redirect, index) => (
           // A row has no id of its own: the list is edited by position.
-          <CmsRow
+          <OwnRedirectRow
             key={index}
-            title={
-              <Text type="code" size="base" weight="semibold">
-                {from || COPY.redirectBlank}
-              </Text>
-            }
-            description={
-              <Text
-                type="code"
-                color="secondary"
-              >{`→ ${to || COPY.redirectBlank}`}</Text>
-            }
-            end={<Token label={String(status)} />}
-            hasChevron
-            onClick={() => {
+            redirect={redirect}
+            error={errors[index] ?? null}
+            onOpen={() => {
               setEditing(index)
+            }}
+            onRemove={() => {
+              remove(index)
             }}
           />
         ))}
@@ -170,7 +233,7 @@ export function RedirectsEditor({
             )
           }}
           onRemove={() => {
-            onChange(redirects.filter((_, position) => position !== editing))
+            remove(editing)
             setEditing(null)
           }}
           onClose={() => {

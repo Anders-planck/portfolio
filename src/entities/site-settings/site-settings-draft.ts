@@ -29,6 +29,14 @@ export interface SiteSettingsEdit {
 }
 
 /** The draft of the site settings, the SEO texts in `locale`. */
+/** The publish rules on the saved draft, live (each redirect's error). */
+export function siteSettingsFindingsQueryOptions() {
+  return convexQueryOptions(
+    api.content.getDraftFindings,
+    SITE_SETTINGS_DOCUMENT,
+  )
+}
+
 export function siteSettingsDraftQueryOptions(locale: Locale) {
   return editableDraftQueryOptions(SITE_SETTINGS_DOCUMENT, locale)
 }

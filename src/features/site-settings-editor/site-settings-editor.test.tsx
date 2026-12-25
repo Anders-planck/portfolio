@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import type { DraftFinding } from '../../entities/release/draft-checks'
 import {
   SITE_SETTINGS_CONTENT,
   SITE_SETTINGS_FIELDS,
@@ -40,6 +41,8 @@ function renderEditor(
     imageChoices?: ImageChoices
     renderAssistant?: (request: SeoAssistRequest) => ReactNode
     initialContent?: typeof SITE_SETTINGS_CONTENT
+    initialFields?: typeof SITE_SETTINGS_FIELDS
+    findings?: DraftFinding[]
   } = {},
 ) {
   const onEdit = vi.fn()
@@ -51,6 +54,7 @@ function renderEditor(
       localeName="italiano"
       limits={SITE_SETTINGS_LIMITS}
       imageChoices={{ kind: 'ready', choices: [] }}
+      findings={[]}
       isCvMissing
       isPublishable
       onPublish={() => Promise.resolve(true)}
@@ -295,3 +299,43 @@ test.each([
     expect(field().value).toBe('Proposta!')
   },
 )
+
+/** A publish finding on the old address of the first redirect. */
+const toLiveFinding = (address: string): DraftFinding => ({
+  collection: 'siteSettings',
+  key: 'site',
+  rule: 'redirect-live',
+  field: 'redirects.0.from',
+  address,
+  severity: 'block',
+  locale: null,
+  message: 'A page of the site answers at this address',
+})
+
+const COVERING = {
+  ...SITE_SETTINGS_FIELDS,
+  redirects: [
+    { from: '/note/review-agenti', to: '/note', status: 301 as const },
+  ],
+}
+
+test('a redirect that breaks a rule is counted, and said under its row', () => {
+  renderEditor({
+    initialFields: COVERING,
+    findings: [toLiveFinding('/note/review-agenti')],
+  })
+
+  expect(screen.getByText('2 fissi, 1 tuo con un errore')).toBeDefined()
+  openRow('Indirizzi cambiati')
+  expect(
+    screen.getByText(
+      'È una pagina online: questo indirizzo la coprirebbe. Eliminalo.',
+    ),
+  ).toBeDefined()
+})
+
+test('a finding on an address no longer written is not shown', () => {
+  renderEditor({ initialFields: COVERING, findings: [toLiveFinding('/prima')] })
+
+  expect(screen.getByText('2 fissi, 1 tuo')).toBeDefined()
+})

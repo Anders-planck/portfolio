@@ -119,7 +119,7 @@ describe('site settings that must not go live', () => {
   test('redirects that keep every rule are served once published', async () => {
     const backend = await createOwnerBackend()
     const redirects = [
-      { from: '/projects/:slug', to: '/lavori/:slug', status: 301 as const },
+      { from: '/old/:slug', to: '/lavori/:slug', status: 301 as const },
     ]
     const { revision } = await saveFields(backend, { redirects })
     await publishSettings(backend, revision)

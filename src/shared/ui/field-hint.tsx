@@ -1,8 +1,8 @@
-import { HStack, VStack } from '@astryxdesign/core/Stack'
+import { VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { type ReactNode, useId } from 'react'
 
-import { CmsIcon } from './cms/cms-icon'
+import { FieldError } from './field-error'
 
 /**
  * A field with its hint under it, as the boards set it (Astryx puts a
@@ -27,18 +27,7 @@ export function FieldHint({
       {children(shownId)}
       {hint !== null &&
         (isError ? (
-          <HStack gap={1.5} align="start" className="text-(--color-error)">
-            <CmsIcon name="error" size="xs" />
-            <Text
-              type="supporting"
-              size="xsm"
-              color="inherit"
-              className="leading-(--cms-hint-leading)"
-              id={hintId}
-            >
-              {hint}
-            </Text>
-          </HStack>
+          <FieldError id={hintId}>{hint}</FieldError>
         ) : (
           <Text type="supporting" size="xsm" color="secondary" id={hintId}>
             {hint}
