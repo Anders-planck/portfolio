@@ -12,6 +12,7 @@ import {
 import { projectChoicesQueryOptions } from '../../entities/project/project-choices-query-options'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { LOCALES } from '../../shared/i18n/locale'
+import { WIDER_FAMILY } from './phone-title-fit.fixture'
 import { ThemeEditor } from './theme-editor'
 
 vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
@@ -21,13 +22,13 @@ const measuring = vi.hoisted(() => ({
   isFailing: false,
 }))
 vi.mock('./load-display-word-measure', async () => {
-  const { measureFixtureEm } = await import('./phone-title-fit.fixture')
+  const { toFixtureMeasureEm } = await import('./phone-title-fit.fixture')
   return {
     loadDisplayWordMeasure: (family: string) => {
       measuring.families.push(family)
       return measuring.isFailing
         ? Promise.reject(new Error('no canvas'))
-        : Promise.resolve(measureFixtureEm)
+        : Promise.resolve(toFixtureMeasureEm(family))
     },
   }
 })
@@ -120,4 +121,18 @@ test('a measure that fails says the limit is not checked', async () => {
       'Da 1,1 a 1,5: non riesco a misurare i titoli del telefono, il limite non è controllato.',
     ),
   ).toBeDefined()
+})
+
+test('a wider headings font brings the ratio’s end down, the scale untouched', async () => {
+  renderEditor()
+  expect(await screen.findByText('Da 1,1 a 1,32')).toBeDefined()
+
+  fireEvent.click(screen.getByRole('button', { name: /^Font .* · / }))
+  fireEvent.click(screen.getByRole('radio', { name: WIDER_FAMILY }))
+  fireEvent.click(screen.getByRole('button', { name: /^Scala del testo/ }))
+
+  // «Engineer.» at 4.904em: 1.28 at base 16.
+  expect(await screen.findByText('Da 1,1 a 1,28')).toBeDefined()
+  expect(ratioSlider().getAttribute('aria-valuemax')).toBe('1.28')
+  expect(measuring.families).toContain(WIDER_FAMILY)
 })

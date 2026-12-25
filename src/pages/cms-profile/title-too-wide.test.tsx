@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
@@ -13,6 +13,7 @@ import {
   profileDraftQueryOptions,
   profileFindingsQueryOptions,
 } from '../../entities/profile/profile-draft'
+import { WIDER_FAMILY } from '../../features/theme-editor/phone-title-fit.fixture'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { LOCALES } from '../../shared/i18n/locale'
 import { CmsProfilePage } from './cms-profile-page'
@@ -21,13 +22,13 @@ const mutate = vi.hoisted(() => vi.fn())
 const measuring = vi.hoisted(() => ({ isFailing: false }))
 vi.mock('convex/react', () => ({ useMutation: () => mutate }))
 vi.mock('../../features/theme-editor/load-display-word-measure', async () => {
-  const { measureFixtureEm } =
+  const { toFixtureMeasureEm } =
     await import('../../features/theme-editor/phone-title-fit.fixture')
   return {
-    loadDisplayWordMeasure: () =>
+    loadDisplayWordMeasure: (family: string) =>
       measuring.isFailing
         ? Promise.reject(new Error('no canvas'))
-        : Promise.resolve(measureFixtureEm),
+        : Promise.resolve(toFixtureMeasureEm(family)),
   }
 })
 
@@ -91,6 +92,7 @@ function renderPage(titleLine2: string) {
       <CmsProfilePage />
     </QueryClientProvider>,
   )
+  return queryClient
 }
 
 const TOO_WIDE =
@@ -144,4 +146,24 @@ test('a measure that fails is said, not taken for a pass', async () => {
       'Non riesco a misurare il titolo per il telefono: ricarica la pagina.',
     ),
   ).toBeDefined()
+})
+
+test('a wider headings font in Tema makes a line that fitted a block', async () => {
+  const queryClient = renderPage('Sviluppatore.')
+  expect(await screen.findByText('Nessun avviso, nessun blocco')).toBeDefined()
+
+  act(() => {
+    queryClient.setQueryData(appearanceDraftQueryOptions().queryKey, {
+      ...APPEARANCE,
+      fields: {
+        ...APPEARANCE.fields,
+        theme: {
+          ...APPEARANCE.fields.theme,
+          fonts: { ...APPEARANCE.fields.theme.fonts, heading: WIDER_FAMILY },
+        },
+      },
+    })
+  })
+
+  expect(await screen.findByText('Nessun avviso, un blocco')).toBeDefined()
 })
