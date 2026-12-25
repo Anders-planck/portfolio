@@ -190,6 +190,12 @@
  * and never with reduced motion (it is part of the `immersive:` variant).
  */
 @theme inline {
+  /*
+   * A mark Figtree has no glyph for (↵ in a comparison), in the boards' own
+   * family: its next font is -apple-system, not the phone theme's system-ui,
+   * which on Linux is another font with another ↵.
+   */
+  --font-board-mark: Figtree, -apple-system, sans-serif;
   /* The CMS theme's info pill, a utility like Astryx's own colours. */
   --color-info-pill: var(--color-info-pill);
   /* The label on a face of the Block (mockup Home): tight. */
