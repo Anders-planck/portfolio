@@ -32,14 +32,17 @@ const readOverflowPx = (page: Page) =>
       document.documentElement.clientWidth,
   )
 
+// One page load per test: seven in one went past its time under load.
 for (const path of PATHS) {
-  test(`${path} never scrolls sideways on a phone`, async ({ page }) => {
-    for (const width of WIDTHS) {
+  for (const width of WIDTHS) {
+    test(`${path} never scrolls sideways at ${String(width)}px`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(path)
-      expect(await readOverflowPx(page), `at ${String(width)}px`).toBe(0)
-    }
-  })
+      expect(await readOverflowPx(page)).toBe(0)
+    })
+  }
 }
 
 // The project page is being redesigned: only its shared parts are checked.
