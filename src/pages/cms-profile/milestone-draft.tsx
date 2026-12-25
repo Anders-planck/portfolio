@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import {
   type EditableMilestoneDraft,
   type MilestoneEdit,
@@ -13,11 +14,7 @@ import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
-import {
-  type SaveReport,
-  toProfileSaveState,
-  useReportSave,
-} from './use-reported-save'
+import { type SaveReport, useReportSave } from './use-reported-save'
 
 interface MilestoneFormProps {
   milestoneKey: string
@@ -79,14 +76,12 @@ function MilestoneForm({
       toDraftEditFromMilestoneEdit(milestoneKey, edit, editLocale),
     [milestoneKey],
   )
-  const autosave = useContentDraftAutosave(
+  const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
     draft.savedAt,
     toDraftEdit,
     onError,
   )
-  const { queueEdit, retry } = autosave
-  const saveState = toProfileSaveState(autosave.saveState)
   useReportSave(report, saveState, retry)
 
   return (
@@ -96,7 +91,7 @@ function MilestoneForm({
       limits={limits}
       onEdit={queueEdit}
       onTitleChange={onTitleChange}
-      isSaved={saveState.kind === 'saved'}
+      isSaved={isSavedDraftUsable(saveState)}
       keptTexts={{ store: keptTexts, id: `${milestoneKey}:${locale}` }}
     />
   )

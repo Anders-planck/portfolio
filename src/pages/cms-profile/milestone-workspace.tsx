@@ -4,6 +4,7 @@ import { Token } from '@astryxdesign/core/Token'
 import { type ComponentProps, useEffect, useState } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
+import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
@@ -51,7 +52,7 @@ export function MilestoneWorkspace({
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const [typedTitle, setTypedTitle] = useState<string | null>(null)
   const { saveState, retry, report: ownReport } = useReportedSave()
-  const isSaved = saveState === null || saveState.kind === 'saved'
+  const isSaved = saveState === null || isSavedDraftUsable(saveState)
   const { draft, revision, preview, publishState, publishDraft } =
     useStepPublishing(milestoneKey, locale, isSaved)
 

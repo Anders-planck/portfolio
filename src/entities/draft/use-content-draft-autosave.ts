@@ -35,5 +35,6 @@ export function useContentDraftAutosave<Fields, Content>(
     mergeEdits: mergeDraftEdits<Fields, Content>,
     lastSavedAt,
     onError,
+    isHeldByFieldInError: false,
   })
 }

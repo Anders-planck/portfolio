@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type ComponentProps, type ReactNode, useState } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
+import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
@@ -227,7 +228,7 @@ function PercorsoPart({
       }}
       changedKeys={changedSteps}
       isStepSaved={
-        report.saveState === null || report.saveState.kind === 'saved'
+        report.saveState === null || isSavedDraftUsable(report.saveState)
       }
       report={report.report}
     />

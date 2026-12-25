@@ -3,7 +3,11 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { useEntryError } from './entry-errors'
-import { AUTOSAVE_DELAY_MS, useDraftAutosave } from './use-draft-autosave'
+import {
+  AUTOSAVE_DELAY_MS,
+  isSavedDraftUsable,
+  useDraftAutosave,
+} from './use-draft-autosave'
 
 const SAVED_AT = 1_700_000_000_000
 
@@ -112,4 +116,35 @@ test('nothing is saved while a field is in error, and it goes once corrected', a
   await waitForAutosave()
 
   expect(saveEdit).toHaveBeenCalledExactlyOnceWith(['uno'])
+})
+
+test('where a field in error holds back only itself, the rest is saved', async () => {
+  const { result } = renderHook(() =>
+    useDraftAutosave({
+      saveEdit,
+      mergeEdits: mergeWords,
+      lastSavedAt: null,
+      isHeldByFieldInError: false,
+    }),
+  )
+  const { result: report } = renderHook(() => useEntryError('Email'))
+
+  act(() => {
+    report.current('not-an-address')
+    result.current.queueEdit(['uno'])
+  })
+  await waitForAutosave()
+
+  expect(saveEdit).toHaveBeenCalledExactlyOnceWith(['uno'])
+  expect(result.current.saveState).toEqual({ kind: 'invalid' })
+  act(() => {
+    report.current(null)
+  })
+})
+
+test('what is saved can be used, with or without a field held back', () => {
+  expect(isSavedDraftUsable({ kind: 'saved', savedAt: null })).toBe(true)
+  expect(isSavedDraftUsable({ kind: 'invalid' })).toBe(true)
+  expect(isSavedDraftUsable({ kind: 'unsaved' })).toBe(false)
+  expect(isSavedDraftUsable({ kind: 'blocked', field: 'Anno' })).toBe(false)
 })

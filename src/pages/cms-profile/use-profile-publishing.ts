@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { api } from '../../../convex/_generated/api'
-import type { SaveState } from '../../entities/draft/use-draft-autosave'
+import {
+  isSavedDraftUsable,
+  type SaveState,
+} from '../../entities/draft/use-draft-autosave'
 import {
   PROFILE_DOCUMENT,
   profileDraftQueryOptions,
@@ -29,7 +32,7 @@ export function useProfilePublishing(
     kind: 'saved',
     savedAt: draft.data?.savedAt ?? null,
   }
-  const isSaved = saveState.kind === 'saved'
+  const isSaved = isSavedDraftUsable(saveState)
   const revision = draft.data?.revision ?? null
   const canPublish = isSaved && revision !== null
   const preview = useHomePreviewLink({

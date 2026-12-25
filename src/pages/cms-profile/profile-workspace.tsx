@@ -24,11 +24,7 @@ import type { Locale } from '../../shared/i18n/locale'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsMark } from '../../shared/ui/cms/cms-mark'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
-import {
-  type SaveReport,
-  toProfileSaveState,
-  useReportSave,
-} from './use-reported-save'
+import { type SaveReport, useReportSave } from './use-reported-save'
 
 const COPY = CMS_MESSAGES.profile
 const HEADER_COPY = CMS_PERCORSO_MESSAGES.header
@@ -106,13 +102,11 @@ export function ProfileWorkspace({
   /** What the last publish or preview said, while the panel covers it. */
   notice: ReactNode
 }) {
-  const autosave = useContentDraftAutosave(
+  const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
     draft.savedAt,
     toDraftEditFromProfileEdit,
   )
-  const { queueEdit, retry } = autosave
-  const saveState = toProfileSaveState(autosave.saveState)
   useReportSave(report, saveState, retry)
   const form = useProfileForm(
     draft.fields,

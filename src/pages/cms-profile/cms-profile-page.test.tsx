@@ -232,3 +232,53 @@ test('a field in error says the one status of the CMS', () => {
   ).not.toHaveLength(0)
   expect(screen.queryByText('Correggi «Email» per salvare.')).toBeNull()
 })
+
+function typeWrongEmail() {
+  openRow('Contatti e link')
+  fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+    target: { value: 'non-una-mail' },
+  })
+}
+
+test('a field in error holds back only itself: the other fields are saved', async () => {
+  saveDraft.mockResolvedValue({ savedAt: Date.now() })
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+  })
+
+  typeWrongEmail()
+  fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), {
+    target: { value: 'Anders P.' },
+  })
+
+  await vi.waitFor(
+    () => {
+      expect(JSON.stringify(saveDraft.mock.calls)).toContain('Anders P.')
+    },
+    { timeout: 3000 },
+  )
+  expect(JSON.stringify(saveDraft.mock.calls)).not.toContain('non-una-mail')
+})
+
+test('a field in error leaves publish, preview and the locale switch to use', () => {
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+  })
+
+  typeWrongEmail()
+
+  const en = screen.getByRole('radio', { name: 'EN' })
+  expect(en.hasAttribute('disabled')).toBe(false)
+  expect(en.getAttribute('aria-disabled')).not.toBe('true')
+  for (const name of ['Pubblica', 'Anteprima']) {
+    expect(
+      screen.getByRole('button', { name }).getAttribute('aria-disabled'),
+    ).not.toBe('true')
+  }
+})

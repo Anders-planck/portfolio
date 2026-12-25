@@ -3,7 +3,10 @@ import { HStack } from '@astryxdesign/core/Stack'
 import type { ReactNode } from 'react'
 
 import { SaveStatus } from '../../entities/draft/save-status'
-import type { SaveState } from '../../entities/draft/use-draft-autosave'
+import {
+  isSavedDraftUsable,
+  type SaveState,
+} from '../../entities/draft/use-draft-autosave'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import {
   type DraftDocument,
@@ -51,9 +54,7 @@ export function DraftHeader({
   locale,
   preview,
 }: DraftHeaderProps) {
-  // A field held back ('invalid') leaves the rest saved, to use as it is.
-  const canUseSavedDraft =
-    saveState.kind === 'saved' || saveState.kind === 'invalid'
+  const canUseSavedDraft = isSavedDraftUsable(saveState)
   const own = usePublishDraft(document)
   const { publishState, publishDraft } = publishing ?? own
   const publish = (

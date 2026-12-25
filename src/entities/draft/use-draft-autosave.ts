@@ -23,6 +23,11 @@ export type SaveState =
    */
   | { kind: 'invalid' }
 
+/** What is saved can be previewed, published, or left for another locale. */
+export function isSavedDraftUsable(saveState: SaveState) {
+  return saveState.kind === 'saved' || saveState.kind === 'invalid'
+}
+
 export interface DraftAutosaveOptions<Edit> {
   /** Saves one merged edit; keep it stable (useCallback) between renders. */
   saveEdit: (edit: Edit) => Promise<{ savedAt: number }>
@@ -31,6 +36,12 @@ export interface DraftAutosaveOptions<Edit> {
   lastSavedAt: number | null
   /** Told of a failed save; it can arrive after the editor is gone. */
   onError?: (() => void) | undefined
+  /**
+   * Whether a field in error holds back every save (`blocked`). False where a
+   * field in error never hands on its text: the rest is saved, and the state
+   * says `invalid` (decisioni 4g). Progetto still holds.
+   */
+  isHeldByFieldInError?: boolean
 }
 
 /**
@@ -44,6 +55,7 @@ export function useDraftAutosave<Edit>({
   mergeEdits,
   lastSavedAt,
   onError,
+  isHeldByFieldInError = true,
 }: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
@@ -65,7 +77,7 @@ export function useDraftAutosave<Edit>({
     if (edit === null) {
       return Promise.resolve(true)
     }
-    if (readFieldInError() !== null) {
+    if (isHeldByFieldInError && readFieldInError() !== null) {
       timer.current = setTimeout(() => {
         void saveNow()
       }, AUTOSAVE_DELAY_MS)
@@ -99,7 +111,7 @@ export function useDraftAutosave<Edit>({
     }
     running.current = save()
     return running.current
-  }, [saveEdit, mergeEdits, onError])
+  }, [saveEdit, mergeEdits, onError, isHeldByFieldInError])
 
   useSaveBeforeLeaving(saveNow, () => ({
     isWaiting: isSaving.current || pendingEdit.current !== null,
@@ -131,13 +143,15 @@ export function useDraftAutosave<Edit>({
   const fieldInError = useFieldInError()
   // The same object until something changes: an effect that reports it to the
   // screen would otherwise redraw the screen without end.
-  const shownState = useMemo<SaveState>(
-    () =>
-      fieldInError === null
-        ? saveState
-        : { kind: 'blocked', field: fieldInError },
-    [fieldInError, saveState],
-  )
+  const shownState = useMemo<SaveState>(() => {
+    if (fieldInError === null) {
+      return saveState
+    }
+    if (isHeldByFieldInError) {
+      return { kind: 'blocked', field: fieldInError }
+    }
+    return saveState.kind === 'saved' ? { kind: 'invalid' } : saveState
+  }, [fieldInError, isHeldByFieldInError, saveState])
 
   return {
     saveState: shownState,
