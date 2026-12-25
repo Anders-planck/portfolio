@@ -103,6 +103,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'test-readings-removal.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
+        'cms.spec.ts',
         'cms-projects.spec.ts',
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
@@ -134,11 +135,12 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       dependencies: ['chromium'],
     },
     {
-      // Publishing Home (order, visibility, scene) changes what the specs
-      // that read Home see, so it runs alone, after them.
+      // Publishing Home (order, visibility, scene) or the Profile's contact
+      // label changes what the specs that read Home see, so they run alone,
+      // after them.
       name: 'cms-home',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: 'cms-home.spec.ts',
+      testMatch: ['cms-home.spec.ts', 'cms.spec.ts'],
       dependencies: ['chromium'],
     },
     {
