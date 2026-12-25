@@ -12,11 +12,22 @@ import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { RowMark } from '../../shared/ui/row-mark'
 import { StepPanel } from '../../shared/ui/step-panel'
+import type { LabelHold } from './cursor-labels'
 import { type DetailKey, toDetails } from './motion-details'
 import { MotionDurations } from './motion-durations'
 import { MotionKnobs } from './motion-knobs'
 
 const COPY = CMS_MOTION_MESSAGES
+
+interface MotionEditorProps {
+  initialMotion: MotionFields
+  limits: AppearanceLimits
+  labelHold: LabelHold
+  /** Publishing sends what is saved: a word held back is not. */
+  isPublishable: boolean
+  onPublish: () => Promise<boolean>
+  onChange: (motion: MotionFields) => void
+}
 
 /**
  * Animazioni e cursore (boards Animazioni): the two Astryx knobs with the
@@ -28,17 +39,11 @@ const COPY = CMS_MOTION_MESSAGES
 export function MotionEditor({
   initialMotion,
   limits,
+  labelHold,
   isPublishable,
   onPublish,
   onChange,
-}: {
-  initialMotion: MotionFields
-  limits: AppearanceLimits
-  /** Everything typed is saved, so publishing sends what is on screen. */
-  isPublishable: boolean
-  onPublish: () => Promise<boolean>
-  onChange: (motion: MotionFields) => void
-}) {
+}: MotionEditorProps) {
   const [motion, setMotion] = useState(initialMotion)
   const [openKey, setOpenKey] = useState<DetailKey | null>(null)
   const edit = (change: Partial<MotionFields>) => {
@@ -46,7 +51,7 @@ export function MotionEditor({
     setMotion(next)
     onChange(next)
   }
-  const details = toDetails({ motion, limits, edit })
+  const details = toDetails({ motion, limits, edit }, labelHold)
   const openIndex = details.findIndex(({ key }) => key === openKey)
   const open = details[openIndex]
   // The sections go round: the first follows the last.

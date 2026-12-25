@@ -6,7 +6,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { MotionFields } from '../../entities/appearance/appearance-draft'
 import { toWideCursorDiameterPx } from '../../entities/appearance/to-wide-cursor-diameter-px'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
-import { CursorLabels, SITE_WORDS } from './cursor-labels'
+import { CursorLabels, type LabelHold, SITE_WORDS } from './cursor-labels'
 import { Knob } from './knob'
 import type { MotionSectionProps } from './motion-section'
 
@@ -57,7 +57,12 @@ function CursorDrawing({ motion }: { motion: MotionFields }) {
 }
 
 /** The cursor: whether it is drawn, how the ring follows and what it says where. */
-export function CursorPanel({ motion, limits, edit }: MotionSectionProps) {
+export function CursorPanel({
+  motion,
+  limits,
+  labelHold,
+  edit,
+}: MotionSectionProps & { labelHold: LabelHold }) {
   const { cursor } = motion
   const editCursor = (change: Partial<MotionFields['cursor']>) => {
     edit({ cursor: { ...cursor, ...change } })
@@ -94,6 +99,7 @@ export function CursorPanel({ motion, limits, edit }: MotionSectionProps) {
       <CursorLabels
         motion={motion}
         limits={limits}
+        labelHold={labelHold}
         onChange={(cursorLabels) => {
           edit({ cursorLabels })
         }}

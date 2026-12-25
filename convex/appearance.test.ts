@@ -142,6 +142,18 @@ test('a number out of its range cannot be saved', async () => {
   ).rejects.toThrow('out of their limits')
 })
 
+test('a cursor word past 16 characters cannot be saved', async () => {
+  const backend = await createOwnerBackend()
+  await expect(
+    saveAppearance(backend, {
+      motion: {
+        ...DARK_APPEARANCE.motion,
+        cursorLabels: { slab: '', note: 'x'.repeat(17), block: '' },
+      },
+    }),
+  ).rejects.toThrow('out of their limits')
+})
+
 test('a font name that could break out of CSS is saved but blocks the publish', async () => {
   const backend = await createOwnerBackend()
   const outcome = await publishAppearance(backend, {

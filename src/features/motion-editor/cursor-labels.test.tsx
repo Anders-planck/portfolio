@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { createAppearance } from '../../entities/appearance/appearance.fixture'
 import { APPEARANCE_LIMITS } from '../../entities/appearance/appearance-limits.fixture'
-import { CursorLabels } from './cursor-labels'
+import { CursorLabels, type HeldLabels } from './cursor-labels'
 
 afterEach(cleanup)
 
@@ -15,6 +16,7 @@ function renderLabels(onChange = vi.fn()) {
     <CursorLabels
       motion={MOTION}
       limits={APPEARANCE_LIMITS}
+      labelHold={{ held: {}, onHeldChange: vi.fn() }}
       onChange={onChange}
     />,
   )
@@ -68,17 +70,43 @@ test('typing a word for a place hands the labels on with that one changed', () =
   })
 })
 
-test('a word longer than the ring holds is cut at the limit', () => {
-  const onChange = renderLabels()
+test('a word past the limit is held whole and marked, never stored', () => {
+  const onChange = vi.fn()
+  function Holding() {
+    const [held, setHeld] = useState<HeldLabels>({})
+    return (
+      <CursorLabels
+        motion={MOTION}
+        limits={APPEARANCE_LIMITS}
+        labelHold={{
+          held,
+          onHeldChange: (place, word) => {
+            setHeld({ ...held, [place]: word ?? undefined })
+          },
+        }}
+        onChange={onChange}
+      />
+    )
+  }
+  render(<Holding />)
+  const note = screen.getByRole<HTMLInputElement>('textbox', {
+    name: 'Scritta su Righe delle note',
+  })
 
-  fireEvent.change(
-    screen.getByRole('textbox', { name: 'Scritta su Blocco 3D' }),
-    { target: { value: 'x'.repeat(30) } },
-  )
+  fireEvent.change(note, { target: { value: 'Leggi la nota intera' } })
 
+  expect(note.value).toBe('Leggi la nota intera')
+  expect(note.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText('20 di 16 caratteri: accorcia di 4.')).toBeDefined()
+  expect(onChange).not.toHaveBeenCalled()
+
+  fireEvent.change(note, { target: { value: 'Leggi la nota' } })
+
+  expect(note.getAttribute('aria-invalid')).not.toBe('true')
+  expect(screen.queryByText(/accorcia di/)).toBeNull()
   expect(onChange).toHaveBeenCalledWith({
     slab: '',
-    note: '',
-    block: 'x'.repeat(16),
+    note: 'Leggi la nota',
+    block: '',
   })
 })

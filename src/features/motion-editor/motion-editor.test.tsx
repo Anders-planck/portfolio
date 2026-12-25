@@ -18,6 +18,7 @@ function renderEditor({ isPublishable = true, onPublish = vi.fn() } = {}) {
     <MotionEditor
       initialMotion={MOTION}
       limits={APPEARANCE_LIMITS}
+      labelHold={{ held: {}, onHeldChange: vi.fn() }}
       isPublishable={isPublishable}
       onPublish={onPublish}
       onChange={onChange}

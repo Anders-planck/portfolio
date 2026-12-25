@@ -86,6 +86,31 @@ async function openRow(page: Page, name: string) {
   await page.mouse.move(0, 0)
 }
 
+/**
+ * The boards' cursor word past its 16 characters, held back with its error.
+ * On the phone the board has the sheet closed again: only the header says it.
+ */
+async function writeLongWord(page: Page, isSheetClosed: boolean) {
+  if (isSheetClosed) {
+    await openRow(page, 'Cursore')
+  }
+  const field = page.getByRole('textbox', {
+    name: 'Scritta su Righe delle note',
+  })
+  await field.fill('Leggi la nota intera')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await expect(
+    page.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeVisible()
+  // The boards draw the field without the focus.
+  await field.blur()
+  if (isSheetClosed) {
+    await page.getByRole('button', { name: 'Chiudi' }).click()
+    await expect(field).toHaveCount(0)
+    await page.mouse.move(0, 0)
+  }
+}
+
 for (const [board, label, state, row] of [
   ['Animazioni', 'Animazioni-ingressi', 0, 'Ingressi'],
   ['Animazioni', 'Animazioni', 1, 'Cursore'],
@@ -94,11 +119,16 @@ for (const [board, label, state, row] of [
   ['Animazioni', 'Animazioni-chiuso', -1, undefined],
   ['TAnimazioni', 'TAnimazioni', -1, undefined],
   ['TAnimazioniD', 'TAnimazioniD', 1, 'Cursore'],
+  ['AnimazioniLimite', 'AnimazioniLimite', 1, 'Cursore'],
+  ['TAnimazioniLimite', 'TAnimazioniLimite', -1, undefined],
 ] as const) {
   test(label, async ({ ownerPage, browser }) => {
     await openBoard(ownerPage, board)
     if (row !== undefined) {
       await openRow(ownerPage, row)
+    }
+    if (board.endsWith('Limite')) {
+      await writeLongWord(ownerPage, row === undefined)
     }
     // On a phone an open sheet veils the tempo slider behind it.
     const isSheet = board === 'TAnimazioniD'

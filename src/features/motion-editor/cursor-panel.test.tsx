@@ -15,10 +15,18 @@ import { CursorPanel } from './cursor-panel'
 afterEach(cleanup)
 
 const MOTION = createAppearance().motion
+const NO_HOLD = { held: {}, onHeldChange: vi.fn() }
 
 test('the cursor panel switches the cursor off and hands the change on', () => {
   const edit = vi.fn()
-  render(<CursorPanel motion={MOTION} limits={APPEARANCE_LIMITS} edit={edit} />)
+  render(
+    <CursorPanel
+      motion={MOTION}
+      limits={APPEARANCE_LIMITS}
+      labelHold={NO_HOLD}
+      edit={edit}
+    />,
+  )
 
   fireEvent.click(
     screen.getByRole('switch', { name: 'Cursore personalizzato su desktop' }),
@@ -31,7 +39,12 @@ test('the cursor panel switches the cursor off and hands the change on', () => {
 
 test('the panel holds the words, the drawing and only the inertia slider', () => {
   render(
-    <CursorPanel motion={MOTION} limits={APPEARANCE_LIMITS} edit={vi.fn()} />,
+    <CursorPanel
+      motion={MOTION}
+      limits={APPEARANCE_LIMITS}
+      labelHold={NO_HOLD}
+      edit={vi.fn()}
+    />,
   )
 
   expect(screen.getAllByRole('textbox')).toHaveLength(3)
