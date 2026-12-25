@@ -417,7 +417,8 @@ for (const [, title] of PANELS) {
 
     const { violations } = await new AxeBuilder({ page: ownerPage }).analyze()
 
-    expect(violations.map(({ id }) => id)).toEqual([])
+    // Whole: a failure names the nodes and the colours axe read.
+    expect(violations).toEqual([])
   })
 }
 
