@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { AccessibilityPanel } from './accessibility-panel'
+import type { LabelHold } from './cursor-labels'
 import { CursorPanel } from './cursor-panel'
 import { EntryPanel } from './entry-panel'
 import { MagnetPanel } from './magnet-panel'
@@ -23,7 +24,10 @@ interface MotionDetail {
   body: ReactNode
 }
 
-export function toDetails(section: MotionSectionProps): MotionDetail[] {
+export function toDetails(
+  section: MotionSectionProps,
+  labelHold: LabelHold,
+): MotionDetail[] {
   const { entryDistancePx, staggerDelayMs, magnetic, cardTilt } = section.motion
   return [
     {
@@ -45,7 +49,7 @@ export function toDetails(section: MotionSectionProps): MotionDetail[] {
       short: COPY.cursorSection,
       subtitle: COPY.cursorSubtitle,
       summary: COPY.cursorSummary,
-      body: <CursorPanel {...section} />,
+      body: <CursorPanel {...section} labelHold={labelHold} />,
     },
     {
       key: 'magnet',

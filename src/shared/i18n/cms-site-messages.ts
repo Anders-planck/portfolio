@@ -129,6 +129,8 @@ export const CMS_MOTION_MESSAGES = {
   cursorWhereBlock: 'Blocco 3D',
   cursorRingOnly: (diameter: string) => `solo anello · ${diameter}`,
   cursorLabelFor: (where: string) => `Scritta su ${where}`,
+  cursorLabelTooLong: (length: number, maxLength: number) =>
+    `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
   cursorEnabled: 'Cursore personalizzato su desktop',
   cursorHint: 'Punto di 6px + anello che lo insegue',
   ringInertia: 'Inerzia dell’anello',

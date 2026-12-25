@@ -1,6 +1,7 @@
 import { Banner } from '@astryxdesign/core/Banner'
 import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 
 import {
   APPEARANCE_DOCUMENT,
@@ -11,7 +12,9 @@ import {
   toDraftEditFromAppearanceEdit,
 } from '../../entities/appearance/appearance-draft'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
+import type { SaveState } from '../../entities/draft/use-draft-autosave'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
+import type { HeldLabels } from '../../features/motion-editor/cursor-labels'
 import { MotionEditor } from '../../features/motion-editor/motion-editor'
 import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE } from '../../shared/i18n/locale'
@@ -56,6 +59,15 @@ function MotionWorkspace({
     toDraftEditFromAppearanceEdit,
   )
   const publishing = usePublishDraft(APPEARANCE_DOCUMENT)
+  // Cursor words held back until the page closes: they were never saved.
+  const [heldLabels, setHeldLabels] = useState<HeldLabels>({})
+  // A word held back leaves the rest saved, to publish as it is
+  // (AnimazioniLimite): the header says so.
+  const hasHeldWord = Object.values(heldLabels).some(
+    (word) => word !== undefined,
+  )
+  const shownState: SaveState =
+    hasHeldWord && saveState.kind === 'saved' ? { kind: 'invalid' } : saveState
   return (
     <>
       <DraftHeader
@@ -64,7 +76,7 @@ function MotionWorkspace({
         description={COPY.description}
         document={APPEARANCE_DOCUMENT}
         revision={draft.revision}
-        saveState={saveState}
+        saveState={shownState}
         onRetry={retry}
         preview={{
           document: APPEARANCE_DOCUMENT,
@@ -80,6 +92,12 @@ function MotionWorkspace({
         }
         initialMotion={draft.fields.motion}
         limits={limits}
+        labelHold={{
+          held: heldLabels,
+          onHeldChange: (place, word) => {
+            setHeldLabels((held) => ({ ...held, [place]: word ?? undefined }))
+          },
+        }}
         onChange={(motion) => {
           queueEdit({ fields: { motion } })
         }}

@@ -1,7 +1,7 @@
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import type {
   AppearanceLimits,
@@ -12,11 +12,21 @@ import { CMS_MOTION_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { DEFAULT_LOCALE } from '../../shared/i18n/locale'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
 import { CmsList } from '../../shared/ui/cms/cms-list'
+import { FieldError } from '../../shared/ui/field-error'
 
 const COPY = CMS_MOTION_MESSAGES
 const SITE = toMessagesFromLocale(DEFAULT_LOCALE)
 
 type Place = keyof MotionFields['cursorLabels']
+
+/** The words past the limit, held back by place until they are shortened. */
+export type HeldLabels = Partial<Record<Place, string | undefined>>
+
+/** The held words and what holds or releases one. */
+export interface LabelHold {
+  held: HeldLabels
+  onHeldChange: (place: Place, word: string | null) => void
+}
 
 /** The site's own words, shown where the owner has set none. */
 export const SITE_WORDS: Record<Place, string> = {
@@ -31,19 +41,73 @@ const PLACES = [
   { place: 'block', where: COPY.cursorWhereBlock },
 ] as const
 
+/** A place that says a word: past the limit, its error on a line of its own. */
+function LabelRow({
+  where,
+  diameterPx,
+  word,
+  error,
+  onType,
+}: {
+  where: string
+  diameterPx: number
+  word: string
+  error: string | null
+  onType: (word: string) => void
+}) {
+  const errorId = useId()
+  return (
+    <HStack
+      as="li"
+      align="center"
+      justify="between"
+      wrap="wrap"
+      className="gap-3.5 px-3.5 py-2.25 bg-surface"
+    >
+      {/* Wrapping only puts the error on its own line: the input stays. */}
+      <VStack className="flex-1 min-w-0">
+        <Text weight="semibold">{where}</Text>
+        <Text type="supporting" color="secondary">
+          {COPY.pxValue(diameterPx)}
+        </Text>
+      </VStack>
+      <TextInput
+        label={COPY.cursorLabelFor(where)}
+        isLabelHidden
+        containerClassName="w-29 shrink-0 [&_input]:w-full"
+        value={word}
+        {...(error !== null && {
+          status: { type: 'error' },
+          'aria-describedby': errorId,
+        })}
+        onChange={onType}
+      />
+      {/* Across the row, under it (AnimazioniLimite). */}
+      {error !== null && (
+        <VStack className="basis-full">
+          <FieldError id={errorId}>{error}</FieldError>
+        </VStack>
+      )}
+    </HStack>
+  )
+}
+
 /**
  * Where the cursor ring grows and what it says there: the slab, note and Block
  * rows take the owner's word, the same in every language, and the others only
  * the ring. Until a word is set the input shows the site's own, and typing
- * that word back stores none, so it stays translated.
+ * that word back stores none, so it stays translated. A word past the limit
+ * stays whole, marked and unsaved (AnimazioniLimite), until it is shortened.
  */
 export function CursorLabels({
   motion,
   limits,
+  labelHold,
   onChange,
 }: {
   motion: MotionFields
   limits: AppearanceLimits
+  labelHold: LabelHold
   onChange: (labels: MotionFields['cursorLabels']) => void
 }) {
   const { cursor, cursorLabels } = motion
@@ -53,8 +117,16 @@ export function CursorLabels({
     note: cursorLabels.note || SITE_WORDS.note,
     block: cursorLabels.block || SITE_WORDS.block,
   }))
-  const type = (place: Place, value: string) => {
-    const word = value.slice(0, limits.cursorLabelLength.max)
+  const { held, onHeldChange } = labelHold
+  const maxLength = limits.cursorLabelLength.max
+  const type = (place: Place, word: string) => {
+    if (word.length > maxLength) {
+      onHeldChange(place, word)
+      return
+    }
+    if (held[place] !== undefined) {
+      onHeldChange(place, null)
+    }
     setWords({ ...words, [place]: word })
     onChange({
       ...cursorLabels,
@@ -77,29 +149,20 @@ export function CursorLabels({
       </Text>
       <CmsList label={COPY.cursorWords}>
         {PLACES.map(({ place, where }) => (
-          <HStack
-            as="li"
+          <LabelRow
             key={place}
-            align="center"
-            justify="between"
-            className="gap-3.5 px-3.5 py-2.25 bg-surface"
-          >
-            <VStack>
-              <Text weight="semibold">{where}</Text>
-              <Text type="supporting" color="secondary">
-                {COPY.pxValue(diameters[place])}
-              </Text>
-            </VStack>
-            <TextInput
-              label={COPY.cursorLabelFor(where)}
-              isLabelHidden
-              containerClassName="w-29 shrink-0 [&_input]:w-full"
-              value={words[place]}
-              onChange={(value) => {
-                type(place, value)
-              }}
-            />
-          </HStack>
+            where={where}
+            diameterPx={diameters[place]}
+            word={held[place] ?? words[place]}
+            error={
+              held[place] === undefined
+                ? null
+                : COPY.cursorLabelTooLong(held[place].length, maxLength)
+            }
+            onType={(word) => {
+              type(place, word)
+            }}
+          />
         ))}
         {rings.map(({ where, diameter }) => (
           <HStack

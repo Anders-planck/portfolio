@@ -93,3 +93,42 @@ test('“Prova sul sito” offers a signed preview of the draft’s motion', asy
     locale: 'it',
   })
 })
+
+function writeLongNoteWord() {
+  renderPage(seedLoaded)
+  fireEvent.click(screen.getByRole('button', { name: /^Cursore/ }))
+  fireEvent.change(
+    screen.getByRole('textbox', { name: 'Scritta su Righe delle note' }),
+    { target: { value: 'Leggi la nota intera' } },
+  )
+}
+
+test('a cursor word past 16: the header says it is not saved, Pubblica stays', () => {
+  writeLongNoteWord()
+
+  expect(
+    screen.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeDefined()
+  expect(screen.getByText('20 di 16 caratteri: accorcia di 4.')).toBeDefined()
+  const [publish] = screen.getAllByRole('button', { name: 'Pubblica' })
+  expect(publish?.hasAttribute('disabled')).toBe(false)
+  expect(
+    screen
+      .getByRole('button', { name: 'Prova sul sito' })
+      .hasAttribute('disabled'),
+  ).toBe(false)
+})
+
+test('a cursor word held back is still there when its panel opens again', () => {
+  writeLongNoteWord()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Cursore/ }))
+
+  expect(
+    screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Scritta su Righe delle note',
+    }).value,
+  ).toBe('Leggi la nota intera')
+  expect(screen.getByText('20 di 16 caratteri: accorcia di 4.')).toBeDefined()
+})
