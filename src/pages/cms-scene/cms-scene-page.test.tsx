@@ -111,3 +111,25 @@ test('a label over the limit is not saved, and the header says so', () => {
       ?.getAttribute('aria-disabled'),
   ).not.toBe('true')
 })
+
+test('a year out of range is not saved, and what is saved can still be published', () => {
+  renderPage(seedScene)
+  fireEvent.click(screen.getByRole('button', { name: /Backend/ }))
+  const year = within(screen.getByRole('complementary')).getByLabelText('Anno')
+
+  fireEvent.change(year, { target: { value: '2031x' } })
+  fireEvent.blur(year)
+
+  expect(
+    screen.getAllByText('Correggi l’anno: un numero da 1990 a 2099.'),
+  ).not.toHaveLength(0)
+  expect(
+    screen.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeDefined()
+  // One rule for every field error (ScenaLimite, ProgettoCampo, NotaBloccata).
+  for (const name of ['Pubblica', 'Anteprima']) {
+    expect(
+      screen.getAllByRole('button', { name })[0]?.getAttribute('aria-disabled'),
+    ).not.toBe('true')
+  }
+})

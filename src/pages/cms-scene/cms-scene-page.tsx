@@ -128,7 +128,7 @@ function SceneDraftWorkspace({
   )
 
   const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
-  const [isInError, setInError] = useState(false)
+  const [isYearInError, setYearInError] = useState(false)
   const [isLabelTooLong, setLabelTooLong] = useState(false)
 
   return (
@@ -139,14 +139,14 @@ function SceneDraftWorkspace({
         description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
         revision={draft.revision}
-        // A label held back is not saved (TStati): the header says so.
+        // A field in error is held back, the rest is saved and can be
+        // published (ScenaLimite): the header says so.
         saveState={
-          isLabelTooLong && saveState.kind === 'saved'
+          (isYearInError || isLabelTooLong) && saveState.kind === 'saved'
             ? { kind: 'invalid' }
             : saveState
         }
         onRetry={retry}
-        isBlocked={isInError}
         locale={{ value: locale, onChange: onLocaleChange }}
         preview={{ document: HOME_SCENE_DOCUMENT, locale }}
       />
@@ -157,10 +157,8 @@ function SceneDraftWorkspace({
         projects={projects}
         chapters={chapters}
         limits={limits}
-        isPublishable={
-          !isInError && saveState.kind === 'saved' && draft.revision !== null
-        }
-        onErrorChange={setInError}
+        isPublishable={saveState.kind === 'saved' && draft.revision !== null}
+        onErrorChange={setYearInError}
         onLabelTooLongChange={setLabelTooLong}
         onPublish={async () =>
           draft.revision !== null &&

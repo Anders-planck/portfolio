@@ -26,8 +26,6 @@ interface DraftHeaderProps {
   revision: number | null
   saveState: SaveState
   onRetry: () => void
-  /** A field holds something that cannot be saved: publishing waits. */
-  isBlocked?: boolean
   /** The locale of the copy; a document with no copy to switch has none. */
   locale?: { value: Locale; onChange: (locale: Locale) => void }
   /** The draft's preview, where the screen has one. */
@@ -49,7 +47,6 @@ export function DraftHeader({
   revision,
   saveState,
   onRetry,
-  isBlocked = false,
   publishing,
   locale,
   preview,
@@ -64,7 +61,7 @@ export function DraftHeader({
       variant="primary"
       className="min-w-fit"
       label={CMS_MESSAGES.publish.action}
-      isDisabled={isBlocked || !canUseSavedDraft || revision === null}
+      isDisabled={!canUseSavedDraft || revision === null}
       clickAction={async () => {
         if (revision !== null) {
           await publishDraft(revision)

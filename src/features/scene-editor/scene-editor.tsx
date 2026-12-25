@@ -81,7 +81,7 @@ export function SceneEditor({
   chapters: readonly SceneChapter[]
   /** The limits saving checks (`home.getEditorLimits`). */
   limits: HomeEditorLimits['scene']
-  /** Everything typed is saved, so publishing sends what is on screen. */
+  /** The draft is saved, so publishing has something to send. */
   isPublishable: boolean
   onPublish: () => Promise<boolean>
   onEdit: (edit: SceneEdit) => void

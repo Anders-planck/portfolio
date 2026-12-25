@@ -223,7 +223,7 @@ for (const [board, row] of [
   })
 }
 
-test('a year in error keeps what is typed and holds publishing', async ({
+test('a year in error keeps what is typed, unsaved, and publishing goes on', async ({
   ownerPage,
 }) => {
   const saves = countSaves(ownerPage)
@@ -256,8 +256,13 @@ test('a year in error keeps what is typed and holds publishing', async ({
   ).toBeVisible()
   // Astryx's own words for the same error are Italian too.
   await expect(ownerPage.getByText(/invalid/i)).toHaveCount(0)
+  // A field error holds back the field, not publishing what is saved
+  // (ScenaLimite, ProgettoCampo, NotaBloccata).
+  await expect(
+    ownerPage.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeVisible()
   for (const button of await publish.all()) {
-    await expect(button).toBeDisabled()
+    await expect(button).toBeEnabled()
   }
   await ownerPage.reload()
   await openRow(ownerPage, 'Backend')
