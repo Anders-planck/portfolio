@@ -47,3 +47,18 @@ test('Telefono shows the page as a phone lays it out: the slab, no Block', () =>
   expect(screen.getByRole('img', cover).textContent).toContain('Una riga sola')
   expect(screen.getByRole('img', cover).textContent).toContain('8 commit')
 })
+
+test('a problem with no title says so where its heading goes', () => {
+  render(
+    <ProjectPreview
+      fields={PROJECT_FIELDS}
+      content={{ ...PROJECT_CONTENT, problemTitle: '' }}
+      onFieldsChange={vi.fn()}
+      onContentChange={vi.fn()}
+      aiShare={null}
+      metricChoices={[]}
+    />,
+  )
+
+  expect(screen.getByText('Titolo mancante')).toBeDefined()
+})

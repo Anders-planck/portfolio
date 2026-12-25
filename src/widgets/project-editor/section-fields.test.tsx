@@ -359,3 +359,24 @@ test('AI picks the two metrics of the share and names what they count', () => {
     aiShareLabel: 'dei commit con un agente',
   })
 })
+
+test('the problem title reached from Controlli takes the focus and says its error under it', () => {
+  const error =
+    'Manca il titolo del problema: senza, il progetto non si pubblica.'
+  render(
+    <ProblemFields
+      {...createProps()}
+      fieldErrors={{ problemTitle: error }}
+      reachedField="problemTitle"
+    />,
+  )
+
+  const title = screen.getByLabelText('Titolo del problema')
+  expect(document.activeElement).toBe(title)
+  expect(title.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText(error)).toBeDefined()
+  // The problem itself has no error and is not reached.
+  expect(
+    screen.getByLabelText('Il problema').getAttribute('aria-invalid'),
+  ).toBeNull()
+})

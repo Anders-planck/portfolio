@@ -162,13 +162,24 @@ export function ProjectPreview(props: ProjectTabProps) {
         <Text type="supporting" size="xsm" color="secondary">
           {PREVIEW_COPY.chapter}
         </Text>
-        <Text
-          type="large"
-          weight="semibold"
-          className="text-slab-preview leading-layer"
-        >
-          {toPreviewText(content.problemTitle, metricChoices)}
-        </Text>
+        {content.problemTitle.trim() === '' ? (
+          <Text
+            type="large"
+            weight="semibold"
+            color="inherit"
+            className="text-slab-preview leading-layer text-(--cms-faint-color)"
+          >
+            {PREVIEW_COPY.problemTitleMissing}
+          </Text>
+        ) : (
+          <Text
+            type="large"
+            weight="semibold"
+            className="text-slab-preview leading-layer"
+          >
+            {toPreviewText(content.problemTitle, metricChoices)}
+          </Text>
+        )}
         <Text type="body" color="secondary" className="leading-normal">
           {toPreviewText(content.problem, metricChoices)}
         </Text>

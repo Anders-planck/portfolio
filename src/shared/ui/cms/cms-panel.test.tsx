@@ -201,3 +201,49 @@ test('a footer with nothing in it draws no foot', () => {
 
   expect(show(false)).toBe(without)
 })
+
+/** A field that takes the focus as its section opens. */
+function FocusedField() {
+  return (
+    <input
+      aria-label="Titolo del problema"
+      ref={(element) => {
+        element?.focus()
+      }}
+    />
+  )
+}
+
+function Sections() {
+  const [itemKey, setItemKey] = useState('checks')
+  return (
+    <CmsPanel
+      isOpen
+      itemKey={itemKey}
+      title={itemKey}
+      onClose={() => undefined}
+    >
+      {itemKey === 'checks' ? (
+        <button
+          onClick={() => {
+            setItemKey('problem')
+          }}
+        >
+          Vai al campo
+        </button>
+      ) : (
+        <FocusedField />
+      )}
+    </CmsPanel>
+  )
+}
+
+test('a section that opens on one of its fields leaves the focus on that field', () => {
+  render(<Sections />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Vai al campo' }))
+
+  expect(document.activeElement).toBe(
+    screen.getByRole('textbox', { name: 'Titolo del problema' }),
+  )
+})

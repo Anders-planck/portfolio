@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { QueryClient } from '@tanstack/react-query'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
@@ -13,6 +14,7 @@ import {
   projectChecksQueryOptions,
 } from '../../entities/project/project-draft'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
+import type { ProjectSectionId } from '../../widgets/project-editor/to-project-sections'
 import { ProjectWorkspace } from './project-workspace'
 
 const mutation = vi.hoisted(() => vi.fn())
@@ -84,4 +86,56 @@ test('picking another locale asks to open it', async () => {
   fireEvent.click(await screen.findByRole('radio', { name: /English|EN/ }))
 
   expect(onLocaleChange).toHaveBeenCalledWith('en')
+})
+
+/** The workspace with its open section kept, as the page keeps it. */
+function OpenWorkspace({ draft }: { draft: EditableProjectDraft }) {
+  const [openId, setOpenId] = useState<ProjectSectionId | null>('checks')
+  return (
+    <ProjectWorkspace
+      projectKey="sdk"
+      draft={draft}
+      locale="it"
+      onLocaleChange={vi.fn()}
+      openId={openId}
+      onOpenChange={setOpenId}
+    />
+  )
+}
+
+test('a row of Controlli opens the field it names, focused, with its error under it', async () => {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(projectChecksQueryOptions('sdk').queryKey, [
+    {
+      collection: 'project',
+      key: 'sdk',
+      rule: 'project-problem-title',
+      severity: 'block',
+      field: 'problemTitle',
+      locale: 'it',
+      message: 'x',
+    },
+  ])
+  const draft = toDraft('Expo Mutual TLS')
+  renderAtPath(
+    <OpenWorkspace
+      draft={{ ...draft, content: { ...draft.content, problemTitle: '' } }}
+    />,
+    '/cms/progetti/sdk',
+    queryClient,
+  )
+
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: /^Manca il titolo del problema/,
+    }),
+  )
+
+  const title = await screen.findByLabelText('Titolo del problema')
+  expect(document.activeElement).toBe(title)
+  expect(
+    screen.getByText(
+      'Manca il titolo del problema: senza, il progetto non si pubblica.',
+    ),
+  ).toBeDefined()
 })

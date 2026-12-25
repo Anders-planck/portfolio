@@ -42,6 +42,7 @@ export function toFindingSentence(finding: FindingAt & { rule: string }) {
   const text = toFindingText(finding.rule)
   switch (finding.rule) {
     case 'project-title':
+    case 'project-problem-title':
     case 'note-title':
       return `${text} · ${toLocaleName(finding.locale)}.`
     case 'profile-text':

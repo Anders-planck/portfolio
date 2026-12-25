@@ -14,7 +14,7 @@ export const CMS_PROJECT_EDITOR_MESSAGES = {
     clean: 'Nessun blocco, nessun avviso',
     noBlocks: 'nessun blocco',
     blocks: (count: number) =>
-      count === 1 ? 'Un blocco' : `${String(count)} blocchi`,
+      count === 1 ? '1 blocco' : `${String(count)} blocchi`,
     warnings: (count: number) =>
       count === 1 ? 'un avviso' : `${String(count)} avvisi`,
     blockBadge: (count: number) =>
@@ -27,6 +27,11 @@ export const CMS_PROJECT_EDITOR_MESSAGES = {
       'project-ai-section': 'Sezione AI compilata',
       placeholder: 'Nessun segnaposto',
     },
+    /** A block said under the field it is on, when it says more than its row. */
+    fieldErrors: {
+      'project-problem-title':
+        'Manca il titolo del problema: senza, il progetto non si pubblica.',
+    } as Readonly<Record<string, string>>,
   },
   /** The rows of the editor and the head of each one's panel. */
   sections: {
@@ -93,6 +98,8 @@ export const CMS_PROJECT_EDITOR_MESSAGES = {
     block: 'Il blocco con Problema, Architettura, AI, Limiti',
     faces: ['Problema', 'Architettura', 'AI', 'Limiti'],
     chapter: '01 · Problema',
+    /** Where the problem's title goes while it has none. */
+    problemTitleMissing: 'Titolo mancante',
     cover: 'La lastra con riga e numero del progetto',
     format: 'Formato',
     desktop: 'Computer',

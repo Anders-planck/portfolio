@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { QueryClient } from '@tanstack/react-query'
-import { cleanup, screen } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { api } from '../../../convex/_generated/api'
 import {
@@ -14,9 +14,11 @@ import { useChecksSection } from './use-checks-section'
 
 afterEach(cleanup)
 
-function Checks() {
+function Checks({ onReachField }: { onReachField: (field: string) => void }) {
   const { summary, panelBadge, fields } = useChecksSection({
     projectKey: 'expo',
+    locale: 'it',
+    onReachField,
     isPublishDisabled: false,
     onPublish: () => Promise.resolve(),
     notice: null,
@@ -30,7 +32,7 @@ function Checks() {
   )
 }
 
-function renderChecks(findings: ProjectFinding[]) {
+function renderChecks(findings: ProjectFinding[], onReachField = vi.fn()) {
   const queryClient = new QueryClient()
   queryClient.setQueryData(projectChecksQueryOptions('expo').queryKey, findings)
   queryClient.setQueryData(
@@ -54,7 +56,11 @@ function renderChecks(findings: ProjectFinding[]) {
       ],
     },
   )
-  return renderAtPath(<Checks />, '/cms/progetti/expo', queryClient)
+  return renderAtPath(
+    <Checks onReachField={onReachField} />,
+    '/cms/progetti/expo',
+    queryClient,
+  )
 }
 
 test('a draft that breaks no rule lists what passes, of the checks that are on', async () => {
@@ -84,8 +90,8 @@ test('a finding names the field in the owner’s words and the locale', async ()
       'Blocca la pubblicazione · AI nello sviluppo · inglese',
     ),
   ).toBeDefined()
-  expect(screen.getByText('Un blocco')).toBeDefined()
-  expect(screen.getByText('1 blocco')).toBeDefined()
+  // The summary and the badge.
+  expect(screen.getAllByText('1 blocco')).toHaveLength(2)
   expect(screen.queryByText('Sezione AI compilata')).toBeNull()
 })
 
@@ -125,4 +131,31 @@ test('a finding inside a list is named by its item, never by its key', async () 
   expect(await screen.findByText(where('Numero 2, valore'))).toBeDefined()
   expect(screen.getByText(where('Limite 1'))).toBeDefined()
   expect(screen.getByText(where('Altro campo'))).toBeDefined()
+})
+
+test('a block on a field of the locale being edited leads to that field; one in another locale stays a line', async () => {
+  const finding = {
+    collection: 'project',
+    key: 'expo',
+    rule: 'project-problem-title',
+    severity: 'block',
+    field: 'problemTitle',
+    message: 'x',
+  } as const
+  const onReachField = vi.fn()
+  renderChecks(
+    [
+      { ...finding, locale: 'it' },
+      { ...finding, locale: 'de' },
+    ],
+    onReachField,
+  )
+
+  const [italian, german] = await screen.findAllByText(
+    'Manca il titolo del problema',
+  )
+  fireEvent.click(italian?.closest('button') ?? document.body)
+
+  expect(onReachField).toHaveBeenCalledWith('problemTitle')
+  expect(german?.closest('button')).toBeNull()
 })

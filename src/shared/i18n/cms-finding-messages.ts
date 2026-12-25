@@ -39,6 +39,8 @@ export const CMS_FINDING_MESSAGES = {
   'project-ai-section': 'La sezione AI è vuota.',
   /** Said with its language after it (`toFindingSentence`). */
   'project-title': 'Manca il titolo',
+  /** Said with its language after it (`toFindingSentence`). */
+  'project-problem-title': 'Manca il titolo del problema',
   'translation-coverage': 'Manca la traduzione.',
   'image-weight':
     'L’immagine è pesante: caricane una versione più leggera in Media.',
@@ -87,5 +89,6 @@ export const CMS_FINDING_MESSAGES = {
 export const CMS_FINDING_LINES: Readonly<Record<string, string>> = {
   'note-title': 'Manca il titolo.',
   'project-title': 'Manca il titolo.',
+  'project-problem-title': 'Manca il titolo del problema.',
   'profile-text': 'Manca il testo.',
 }

@@ -185,12 +185,17 @@ function PanelBody({
 }: CmsPanelProps) {
   const isPhone = useIsPhoneCms()
   const heading = useRef<HTMLHeadingElement>(null)
+  const body = useRef<HTMLElement>(null)
   const shownKey = useRef(itemKey)
 
-  // Another section, by its row or by previous and next: say which.
+  // Another section, by its row or by previous and next: say which. Unless
+  // the section opened on one of its fields, which took the focus first.
   useEffect(() => {
     if (shownKey.current !== itemKey && heading.current !== null) {
       shownKey.current = itemKey
+      if (body.current?.contains(document.activeElement) === true) {
+        return
+      }
       heading.current.tabIndex = -1
       heading.current.focus()
     }
@@ -228,6 +233,7 @@ function PanelBody({
       </HStack>
       <VStack
         key={itemKey}
+        ref={body}
         className={`gap-4.5 min-h-0 flex-1 overflow-y-auto ${isPhone ? 'p-4' : 'px-6 py-4.5'}`}
       >
         {children}

@@ -39,6 +39,8 @@ export function ProjectEditor({
   onOpenChange,
   changed,
   checks,
+  fieldErrors,
+  reachedField,
 }: {
   metricChoices: ProjectTabProps['metricChoices']
   aiShare: ProjectTabProps['aiShare']
@@ -56,6 +58,8 @@ export function ProjectEditor({
   changed: ReadonlySet<string>
   /** The last section, which the screen fills: the rules and publish. */
   checks: ProjectSection
+  fieldErrors?: ProjectTabProps['fieldErrors']
+  reachedField?: ProjectTabProps['reachedField']
 }) {
   const [fields, setFields] = useFollowedDraft(initialFields, isSaved)
   const [content, setContent] = useFollowedDraft(initialContent, isSaved)
@@ -76,6 +80,8 @@ export function ProjectEditor({
       onEdit({ content: edit })
     },
     ...(renderAssistant === undefined ? {} : { renderAssistant }),
+    ...(fieldErrors === undefined ? {} : { fieldErrors }),
+    ...(reachedField === undefined ? {} : { reachedField }),
   }
   const sections = [
     ...toProjectSections(tabProps, {

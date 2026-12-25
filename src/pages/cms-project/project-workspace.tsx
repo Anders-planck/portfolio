@@ -19,6 +19,7 @@ import type { ProjectSectionId } from '../../widgets/project-editor/to-project-s
 import { useProjectAutosave } from '../../widgets/project-editor/use-project-autosave'
 import { ProjectHeader } from './project-header'
 import { useChecksSection } from './use-checks-section'
+import { useFieldMarks } from './use-field-marks'
 
 const PENDING_QUERY_OPTIONS = convexQueryOptions(
   api.publishing.getPendingChanges,
@@ -81,8 +82,11 @@ export function ProjectWorkspace({
     }
   }
   const notice = <PublishOutcomeBanner publishState={publishState} />
+  const marks = useFieldMarks({ projectKey, locale, onOpenChange })
   const checks = useChecksSection({
     projectKey,
+    locale,
+    onReachField: marks.reachField,
     isPublishDisabled,
     onPublish,
     notice: openId === 'checks' ? notice : null,
@@ -115,9 +119,11 @@ export function ProjectWorkspace({
         aiShare={aiShare.data ?? null}
         address={{ projectKey, locale }}
         openId={openId}
-        onOpenChange={onOpenChange}
+        onOpenChange={marks.openSection}
         changed={changed}
         checks={checks}
+        fieldErrors={marks.fieldErrors}
+        reachedField={marks.reachedField}
         renderAssistant={({ field, modes, currentText, hint, onApply }) => (
           <AiAssist
             // One per field: a section may hold two.

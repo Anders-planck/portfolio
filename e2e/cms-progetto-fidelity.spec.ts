@@ -394,6 +394,79 @@ test.describe('the project editor overlays its boards', () => {
   }
 })
 
+/**
+ * The board's example, ProgettoCampo: the problem has no title, which blocks;
+ * the translation's warning stays.
+ */
+const NO_PROBLEM_TITLE_DATA = {
+  ...DATA,
+  'projects:listProjects': [{ ...ROW, blockCount: 1 }],
+  'content:getEditableDraft': {
+    ...DATA['content:getEditableDraft'],
+    content: { ...CONTENT, problemTitle: '' },
+  },
+  'projects:listChecks': [
+    {
+      rule: 'project-problem-title',
+      severity: 'block',
+      collection: 'project',
+      key: 'mtls',
+      field: 'problemTitle',
+      locale: 'it',
+      message: '',
+    },
+    ...DATA['projects:listChecks'],
+  ],
+}
+
+for (const board of ['ProgettoCampo', 'TProgettoCampo']) {
+  test(`a row of Controlli leads to its field, as ${board} draws it`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await stubConvexQueriesByArgs(ownerPage, NO_PROBLEM_TITLE_DATA)
+    await openForBoard(ownerPage, board, '/cms/progetti/mtls')
+    await ownerPage.getByText('1 blocco, un avviso').waitFor()
+    const checks = await openProjectSection(ownerPage, 'Controlli')
+    await ownerPage
+      .getByRole('button', { name: /^Manca il titolo del problema/ })
+      .click()
+    const title = ownerPage.getByRole('textbox', {
+      name: 'Titolo del problema',
+    })
+    await expect(title).toBeFocused()
+    await expect(title).toHaveAttribute('aria-invalid', 'true')
+    await expect(checks).toBeHidden()
+    // The assistant's boxes answer after the form.
+    await ownerPage.waitForLoadState('networkidle')
+    const prepare = (mockup: Page) => writeProgetto(mockup, 2)
+    const height = await toBoardWindow(ownerPage, {
+      browser,
+      board,
+      state: 2,
+      prepare,
+    })
+    // The row just pressed would stay under the pointer.
+    await ownerPage.mouse.move(0, 0)
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      label: board,
+      // The boards name the open section `i`.
+      // eslint-disable-next-line id-length
+      state: { i: 2 },
+      prepare: async (mockup) => {
+        const width = mockup.viewportSize()?.width ?? 0
+        await mockup.setViewportSize({ width, height })
+        await prepare(mockup)
+      },
+    })
+    // The picture kept the focus the row gave.
+    await expect(title).toBeFocused()
+  })
+}
+
 /** Controls a finger misses: less than 44px of them answer up and down. */
 const findSmallTargets = (page: Page) =>
   page.evaluate(() => {

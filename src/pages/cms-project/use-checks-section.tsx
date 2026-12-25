@@ -1,5 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Center } from '@astryxdesign/core/Center'
+import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
@@ -16,10 +17,12 @@ import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import type { Locale } from '../../shared/i18n/locale'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
+import { isMarkedFinding } from '../../widgets/project-editor/marked-fields'
 import type { ProjectSection } from '../../widgets/project-editor/to-project-sections'
 
 const EDITOR_COPY = CMS_PROJECT_MESSAGES.editor
@@ -77,7 +80,16 @@ function toProjectFieldLabel(field: string): string {
  * worded for the owner: what blocks the publish and what only warns, then
  * what passes.
  */
-function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
+function CheckList({
+  findings,
+  locale,
+  onReachField,
+}: {
+  findings: readonly ProjectFinding[]
+  locale: Locale
+  /** A marked finding's row leads to its field. */
+  onReachField: (field: string) => void
+}) {
   const passed = usePassedChecks(findings)
   return (
     <CmsList label={COPY.title}>
@@ -112,6 +124,18 @@ function CheckList({ findings }: { findings: readonly ProjectFinding[] }) {
               ].join(' · ')}
             </Text>
           }
+          {...(isMarkedFinding(finding, locale) && {
+            onClick: () => {
+              onReachField(finding.field)
+            },
+            // The arrow on phones too, where a row has none: it leads on.
+            hasChevron: false,
+            end: (
+              <HStack className="text-(--cms-faint-color)">
+                <CmsIcon name="chevron" />
+              </HStack>
+            ),
+          })}
         />
       ))}
       {passed.map(([key]) => (
@@ -153,11 +177,15 @@ function toChecksMark(isRead: boolean, count: number, tone: 'block' | 'warn') {
 
 export function useChecksSection({
   projectKey,
+  locale,
+  onReachField,
   isPublishDisabled,
   onPublish,
   notice,
 }: {
   projectKey: string
+  locale: Locale
+  onReachField: (field: string) => void
   isPublishDisabled: boolean
   onPublish: () => Promise<void>
   /** What the last publish said, while the panel covers the page. */
@@ -185,7 +213,13 @@ export function useChecksSection({
         {checks.isError && (
           <CmsNotice tone="err">{EDITOR_COPY.checksFailed}</CmsNotice>
         )}
-        {checks.isSuccess && <CheckList findings={findings} />}
+        {checks.isSuccess && (
+          <CheckList
+            findings={findings}
+            locale={locale}
+            onReachField={onReachField}
+          />
+        )}
         {notice}
       </>
     ),

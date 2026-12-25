@@ -45,4 +45,8 @@ export interface ProjectTabProps {
   aiShare: AiSharePreviewFigures
   /** The AI assistant for a field, shown under it; absent where there is none. */
   renderAssistant?: (request: ProjectAssistantRequest) => ReactNode
+  /** What blocks a field, said under it, by the field's path. */
+  fieldErrors?: Readonly<Record<string, string>>
+  /** The field a row of Controlli led to: it takes the focus. */
+  reachedField?: string | null
 }
