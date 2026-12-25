@@ -25,6 +25,7 @@ function renderMenu() {
     <MenuEditor
       menu={MENU}
       labels={{ projects: '', notes: '', careerPath: '', cv: '' }}
+      labelHold={{ held: {}, onHeldChange: vi.fn() }}
       builtIn={WORDS}
       maxLabelLength={40}
       isCvButtonVisible

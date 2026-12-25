@@ -335,6 +335,49 @@ test('NavigazioneIndirizziErrori', async ({ ownerPage, browser }) => {
   })
 })
 
+/** The boards' menu word past its 40 characters, held back with its error. */
+async function writeLongLabel(page: Page) {
+  const field = page.getByLabel('Nome nel menu · Percorso')
+  await field.fill('Percorso: esperienze, formazione e lingue parlate')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await expect(
+    page.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeVisible()
+  // The boards draw the field without the focus.
+  await field.blur()
+}
+
+test('NavigazioneLimite', async ({ ownerPage, browser }) => {
+  await openBoard(ownerPage, 'NavigazioneLimite')
+  await writeLongLabel(ownerPage)
+  await openRow(ownerPage, 'Note')
+
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'NavigazioneLimite',
+    prepare: async (mockup) => {
+      await writeDifferences(mockup)
+      await writeDescriptions(mockup)
+      await relayoutSelects(mockup)
+    },
+  })
+})
+
+test('TNavigazioneLimite', async ({ ownerPage, browser }) => {
+  await openBoard(ownerPage, 'TNavigazioneLimite')
+  await writeLongLabel(ownerPage)
+
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'TNavigazioneLimite',
+    prepare: async (mockup) => {
+      await writeDifferences(mockup)
+    },
+  })
+})
+
 test('TNavigazione', async ({ ownerPage, browser }) => {
   await openBoard(ownerPage, 'TNavigazione')
 

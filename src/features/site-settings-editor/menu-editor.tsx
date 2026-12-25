@@ -12,6 +12,7 @@ import type {
 } from '../../entities/site-settings/site-settings-draft'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
 import { CmsList } from '../../shared/ui/cms/cms-list'
+import { FieldError } from '../../shared/ui/field-error'
 import { LabelField } from './label-field'
 import { ReorderHandle } from './reorder-handle'
 import { toMenuMovedTo } from './to-menu-moved-to'
@@ -20,11 +21,36 @@ const COPY = CMS_SITE_SETTINGS_MESSAGES
 
 type Menu = SiteSettingsFields['menu']
 
+/** The words past the limit, held back by name until they are shortened. */
+export type HeldLabels = Partial<Record<keyof SiteLabels, string | undefined>>
+
+/** The held words and what holds or releases one. */
+export interface LabelHold {
+  held: HeldLabels
+  onHeldChange: (name: keyof SiteLabels, label: string | null) => void
+}
+
+/** A menu word past its limit: its own line under the row, from the input. */
+function useLabelError(held: string | undefined, maxLength: number) {
+  const id = useId()
+  return {
+    id,
+    error: held !== undefined && (
+      <VStack className="basis-full ps-10.5">
+        <FieldError id={id}>
+          {COPY.menuLabelTooLong(held.length, maxLength)}
+        </FieldError>
+      </VStack>
+    ),
+  }
+}
+
 /** One line of the menu: what moves it, its word, then what follows. */
 function MenuLine({
   handle,
   name,
   detail,
+  error,
   children,
   onDrop,
   onDragEnd,
@@ -33,6 +59,7 @@ function MenuLine({
   name: ReactNode
   /** The address or the warning: beside the word, under it where narrow. */
   detail: ReactNode
+  error: ReactNode
   children: ReactNode
   onDrop?: () => void
   onDragEnd?: () => void
@@ -44,7 +71,7 @@ function MenuLine({
     <HStack
       as="li"
       align="center"
-      className="bg-surface min-h-13 gap-3.5 py-1.5 pr-3.5 pl-2"
+      className="bg-surface min-h-13 flex-wrap gap-3.5 py-1.5 pr-3.5 pl-2"
       {...(onDrop && {
         onDragEnd,
         onDragOver: accept,
@@ -68,6 +95,7 @@ function MenuLine({
         {detail}
       </HStack>
       {children}
+      {error}
     </HStack>
   )
 }
@@ -78,10 +106,12 @@ function MenuRow({
   index,
   menu,
   stored,
+  held,
   builtIn,
   maxLabelLength,
   onMenuChange,
   onLabelChange,
+  onHeldChange,
   onDragStart,
   onDragEnd,
   onDropHere,
@@ -89,19 +119,23 @@ function MenuRow({
   index: number
   menu: Menu
   stored: string
+  held: string | undefined
   builtIn: string
   maxLabelLength: number
   onMenuChange: (menu: Menu) => void
   onLabelChange: (name: keyof SiteLabels, label: string) => void
+  onHeldChange: (name: keyof SiteLabels, label: string | null) => void
   onDragStart: () => void
   onDragEnd: () => void
   onDropHere: () => void
 }) {
   const item = COPY.menuItem[section]
+  const { id, error } = useLabelError(held, maxLabelLength)
   return (
     <MenuLine
       onDrop={onDropHere}
       onDragEnd={onDragEnd}
+      error={error}
       handle={
         <ReorderHandle
           label={COPY.menuMove(item, index + 1, menu.length)}
@@ -119,8 +153,13 @@ function MenuRow({
           label={COPY.menuName(item)}
           isLabelHidden
           stored={stored}
+          held={held}
+          errorId={id}
           builtIn={builtIn}
           maxLength={maxLabelLength}
+          onHeldChange={(label) => {
+            onHeldChange(section, label)
+          }}
           onChange={(label) => {
             onLabelChange(section, label)
           }}
@@ -155,6 +194,7 @@ function MenuRow({
 export function MenuEditor({
   menu,
   labels,
+  labelHold: { held: heldLabels, onHeldChange: onHeldLabelChange },
   builtIn,
   maxLabelLength,
   isCvButtonVisible,
@@ -165,6 +205,7 @@ export function MenuEditor({
 }: {
   menu: Menu
   labels: SiteLabels
+  labelHold: LabelHold
   /** The site's own words, shown where the owner wrote none. */
   builtIn: SiteLabels
   maxLabelLength: number
@@ -177,6 +218,7 @@ export function MenuEditor({
 }) {
   const [dragged, setDragged] = useState<string | null>(null)
   const hintId = useId()
+  const cvError = useLabelError(heldLabels.cv, maxLabelLength)
   return (
     <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>
@@ -191,10 +233,12 @@ export function MenuEditor({
             index={index}
             menu={menu}
             stored={labels[section]}
+            held={heldLabels[section]}
             builtIn={builtIn[section]}
             maxLabelLength={maxLabelLength}
             onMenuChange={onMenuChange}
             onLabelChange={onLabelChange}
+            onHeldChange={onHeldLabelChange}
             onDragStart={() => {
               setDragged(section)
             }}
@@ -210,13 +254,19 @@ export function MenuEditor({
           />
         ))}
         <MenuLine
+          error={cvError.error}
           name={
             <LabelField
               label={COPY.cvLabel}
               isLabelHidden
               stored={labels.cv}
+              held={heldLabels.cv}
+              errorId={cvError.id}
               builtIn={builtIn.cv}
               maxLength={maxLabelLength}
+              onHeldChange={(label) => {
+                onHeldLabelChange('cv', label)
+              }}
               onChange={(label) => {
                 onLabelChange('cv', label)
               }}

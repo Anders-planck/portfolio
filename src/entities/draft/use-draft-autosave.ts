@@ -17,6 +17,11 @@ export type SaveState =
   | { kind: 'failed' }
   /** A field's text is refused: nothing is saved until it is corrected. */
   | { kind: 'blocked'; field: string }
+  /**
+   * Saved, but for a marked field whose text the editor holds back until it
+   * is corrected: what is saved can be previewed and published.
+   */
+  | { kind: 'invalid' }
 
 export interface DraftAutosaveOptions<Edit> {
   /** Saves one merged edit; keep it stable (useCallback) between renders. */

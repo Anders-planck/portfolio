@@ -37,6 +37,39 @@ test('a written word is kept, up to the limit', () => {
   expect(onChange).toHaveBeenCalledWith('Realizza')
 })
 
+test('a word past the limit is held whole and marked, never stored', () => {
+  const onChange = vi.fn()
+  function Holding() {
+    const [held, setHeld] = useState<string | undefined>()
+    return (
+      <LabelField
+        label="Lavori"
+        stored="Opere"
+        builtIn="Lavori"
+        maxLength={8}
+        held={held}
+        onHeldChange={(text) => {
+          setHeld(text ?? undefined)
+        }}
+        onChange={onChange}
+      />
+    )
+  }
+  render(<Holding />)
+  const input = screen.getByLabelText<HTMLInputElement>('Lavori')
+
+  write(input, 'Realizzazioni')
+
+  expect(input.value).toBe('Realizzazioni')
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+  expect(onChange).not.toHaveBeenCalled()
+
+  write(input, 'Realizza')
+
+  expect(input.getAttribute('aria-invalid')).not.toBe('true')
+  expect(onChange).toHaveBeenCalledWith('Realizza')
+})
+
 test('writing the built-in word stores nothing', () => {
   const { onChange, input } = renderField('Opere')
 
