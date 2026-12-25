@@ -87,7 +87,7 @@ export const CMS_HOME_MESSAGES = {
       `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
     faceYear: 'Anno',
     faceYearError: (min: number, max: number) =>
-      `Correggi l’anno: un numero da ${String(min)} a ${String(max)}.`,
+      `Scrivi un anno da ${String(min)} a ${String(max)}.`,
     faceProject: 'Progetto',
     noProject: 'Nessun progetto',
     faceColor: 'Colore',

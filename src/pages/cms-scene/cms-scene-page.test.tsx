@@ -26,7 +26,8 @@ import {
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsScenePage } from './cms-scene-page'
 
-vi.mock('convex/react', () => ({ useMutation: () => vi.fn() }))
+const saveDraft = vi.hoisted(() => vi.fn())
+vi.mock('convex/react', () => ({ useMutation: () => saveDraft }))
 
 afterEach(cleanup)
 runWithoutWebAnimations()
@@ -121,7 +122,7 @@ test('a year out of range is not saved, and what is saved can still be published
   fireEvent.blur(year)
 
   expect(
-    screen.getAllByText('Correggi l’anno: un numero da 1990 a 2099.'),
+    screen.getAllByText('Scrivi un anno da 1990 a 2099.'),
   ).not.toHaveLength(0)
   expect(
     screen.getByText('Non salvato: correggi il campo segnato'),
@@ -189,7 +190,7 @@ test('a year out of range is the same in every language, until corrected', () =>
     const shown = openBackend('Anno') as HTMLInputElement
     expect(shown.value).toBe('2150')
     expect(
-      screen.getAllByText('Correggi l’anno: un numero da 1990 a 2099.'),
+      screen.getAllByText('Scrivi un anno da 1990 a 2099.'),
     ).not.toHaveLength(0)
     expect(
       screen.getByText('Non salvato: correggi il campo segnato'),
@@ -200,4 +201,30 @@ test('a year out of range is the same in every language, until corrected', () =>
   expectHeldYear()
   fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
   expectHeldYear()
+})
+
+test('the up arrow past the last year marks the field and saves nothing', async () => {
+  renderPage((queryClient) => {
+    seedScene(queryClient)
+    queryClient.setQueryData(homeSceneDraftQueryOptions('it').queryKey, {
+      collection: 'scene',
+      revision: 5,
+      savedAt: 1,
+      fields: {
+        ...SCENE_FIELDS,
+        faces: SCENE_FIELDS.faces.map((face) => ({ ...face, year: 2099 })),
+      },
+      content: SCENE_CONTENT,
+    })
+  })
+  const year = openBackend('Anno') as HTMLInputElement
+
+  fireEvent.keyDown(year, { key: 'ArrowUp' })
+
+  expect(year.value).toBe('2100')
+  expect(
+    screen.getAllByText('Scrivi un anno da 1990 a 2099.'),
+  ).not.toHaveLength(0)
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+  expect(saveDraft).not.toHaveBeenCalled()
 })
