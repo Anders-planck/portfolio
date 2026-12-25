@@ -213,3 +213,22 @@ test('a Profile save that failed is not hidden by a step that is saved', async (
 
   expect(screen.getByText('Salvataggio non riuscito')).toBeDefined()
 })
+
+test('a field in error says the one status of the CMS', () => {
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+  })
+
+  openRow('Contatti e link')
+  fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+    target: { value: 'non-una-mail' },
+  })
+
+  expect(
+    screen.getAllByText('Non salvato: correggi il campo segnato'),
+  ).not.toHaveLength(0)
+  expect(screen.queryByText('Correggi «Email» per salvare.')).toBeNull()
+})

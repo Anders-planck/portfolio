@@ -18,8 +18,8 @@ export type SaveState =
   /** A field's text is refused: nothing is saved until it is corrected. */
   | { kind: 'blocked'; field: string }
   /**
-   * Saved, but for a marked field whose text the editor holds back until it
-   * is corrected: what is saved can be previewed and published.
+   * A marked field's text is not saved: the one status of the CMS (TStati).
+   * Where only that field waits, what is saved can still be used.
    */
   | { kind: 'invalid' }
 

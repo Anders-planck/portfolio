@@ -13,7 +13,11 @@ import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
-import { type SaveReport, useReportSave } from './use-reported-save'
+import {
+  type SaveReport,
+  toProfileSaveState,
+  useReportSave,
+} from './use-reported-save'
 
 interface MilestoneFormProps {
   milestoneKey: string
@@ -75,12 +79,14 @@ function MilestoneForm({
       toDraftEditFromMilestoneEdit(milestoneKey, edit, editLocale),
     [milestoneKey],
   )
-  const { saveState, queueEdit, retry } = useContentDraftAutosave(
+  const autosave = useContentDraftAutosave(
     locale,
     draft.savedAt,
     toDraftEdit,
     onError,
   )
+  const { queueEdit, retry } = autosave
+  const saveState = toProfileSaveState(autosave.saveState)
   useReportSave(report, saveState, retry)
 
   return (
