@@ -195,6 +195,26 @@ test('the three display titles follow the site’s theme', async ({
   }
 })
 
+test('a window narrowed for a moment leaves the page where it was', async ({
+  ownerPage,
+}) => {
+  await openBoard(ownerPage, 'Tema')
+  await openRow(ownerPage, 'Font Figtree')
+  await waitForStillness(ownerPage)
+  const readScroll = () => ownerPage.evaluate(() => window.scrollY)
+  expect(await readScroll()).toBe(0)
+
+  // What a full-page picture does: the panel goes to the phone sheet and back.
+  await ownerPage.setViewportSize({ width: 1, height: 900 })
+  await expect(ownerPage.getByRole('dialog')).toBeVisible()
+  await ownerPage.setViewportSize({ width: 1440, height: 900 })
+  await expect(
+    ownerPage.getByRole('complementary', { name: 'Font' }),
+  ).toBeVisible()
+
+  expect(await readScroll()).toBe(0)
+})
+
 for (const [board, label, state, row] of [
   ['Tema', 'Tema', 3, 'Ordini da QR'],
   ['Tema', 'Tema-chiuso', -1, undefined],

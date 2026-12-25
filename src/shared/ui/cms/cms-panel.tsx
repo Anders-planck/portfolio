@@ -86,7 +86,15 @@ function PanelColumn(props: CmsPanelProps) {
   const isNarrow = useIsNarrowCms()
   const panel = useRef<HTMLElement | null>(null)
   const opener = useRef<HTMLElement | null>(null)
+  const isUnmounted = useRef(false)
 
+  // Before the cleanup below: it then knows the panel left with the layout.
+  useEffect(() => {
+    isUnmounted.current = false
+    return () => {
+      isUnmounted.current = true
+    }
+  }, [])
   useEffect(() => {
     if (!isOpen) {
       return undefined
@@ -103,7 +111,10 @@ function PanelColumn(props: CmsPanelProps) {
         document.activeElement === document.body ||
         panel.current?.contains(document.activeElement)
       ) {
-        opener.current?.focus()
+        // A panel that leaves with the layout (a window narrowed for a
+        // moment, a full-page picture) comes back open and takes the focus
+        // again: the page does not scroll to the opener meanwhile.
+        opener.current?.focus({ preventScroll: isUnmounted.current })
       }
     }
   }, [isOpen])
