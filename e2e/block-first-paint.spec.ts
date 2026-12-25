@@ -40,6 +40,16 @@ const SETTLE_MS = 800
 /** The Block once the drive has it: its drag area becomes a group then. */
 const DRIVEN = `[role="group"] ${BLOCK}`
 
+/**
+ * The drive has the Block. Its wait starts once the scripts have run: under
+ * load their late download and parse alone took the default five seconds
+ * (three chapter links at once, 2026-12-25).
+ */
+async function waitForDrive(page: Page) {
+  await page.waitForLoadState('load')
+  await expect(page.locator(DRIVEN)).toBeAttached()
+}
+
 /** Records each frame's Block (its box and its faces') whenever it differs. */
 async function recordFrames(page: Page) {
   await page.addInitScript((selector) => {
@@ -86,7 +96,7 @@ async function loadFrames(page: Page, path: string) {
   await recordFrames(page)
   await delayScripts(page)
   await page.goto(path)
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.waitForTimeout(SETTLE_MS)
   return page.evaluate(() => window.blockFrames)
 }
@@ -132,7 +142,7 @@ function toCentre(box: {
 /** The Block before any script, and once the drive has settled. */
 async function readBeforeAndDriven(page: Page) {
   const before = await readBlockBox(page)
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.waitForTimeout(SETTLE_MS)
   return { before, after: await readBlockBox(page) }
 }
@@ -202,7 +212,7 @@ for (const path of [
         ]
       })
     const before = await readShown()
-    await expect(page.locator(DRIVEN)).toBeAttached()
+    await waitForDrive(page)
     await page.waitForTimeout(SETTLE_MS)
     expect(await readShown()).toEqual(before)
   })
@@ -246,7 +256,7 @@ for (const [path, copies] of Object.entries(ARRIVAL_COPIES)) {
     expect(new Set(before.map((copy) => JSON.stringify(copy)))).toEqual(
       new Set([JSON.stringify({ isHidden: true, reachableCount: 0 })]),
     )
-    await expect(page.locator(DRIVEN)).toBeAttached()
+    await waitForDrive(page)
     await page.waitForTimeout(SETTLE_MS)
     const after = await readStageOutline(page)
     expect(new Set(after.links).size).toBe(after.links.length)
@@ -272,14 +282,14 @@ test('a reload within "discipline": the first paint already shows the faces apar
         Array.from(block.children, (face) => getComputedStyle(face).transform),
       )
   const before = await readFaces()
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.waitForTimeout(SETTLE_MS)
   expect(await readFaces()).toEqual(before)
 })
 
 /** Scrolls to the middle of the chapter `id` once the drive runs. */
 async function readChapter(page: Page, id: string) {
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.locator(`#${id}`).evaluate((section) => {
     const { top, height } = section.getBoundingClientRect()
     window.scrollTo(0, window.scrollY + top + height / 4)
@@ -380,7 +390,7 @@ async function leaveHomeFromChapter(page: Page, id: string) {
 
 async function readPaintedAfterBack(page: Page) {
   await page.goBack()
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.waitForTimeout(SETTLE_MS)
   return page.evaluate(() => ({
     frames: [...new Set(window.blockFrames)],
@@ -493,7 +503,7 @@ for (const { path, chapter, counter } of [
     const before = await readWhereShown(page)
     expect(before.counter).toBe(counter)
     expect(before.marked).toEqual([chapter])
-    await expect(page.locator(DRIVEN)).toBeAttached()
+    await waitForDrive(page)
     await page.waitForTimeout(SETTLE_MS)
     expect(await readWhereShown(page)).toEqual(before)
   })
@@ -529,7 +539,7 @@ test('a reload with unreadable saved positions still goes to the anchor', async 
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/#ai')
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   // Without the browser's own restoring, which would hide a skipped anchor.
   await page.addInitScript(() => {
     history.scrollRestoration = 'manual'
@@ -578,7 +588,7 @@ async function recordStyle(page: Page, selector: string, property: string) {
 
 /** The distinct values painted, the server's and then the drive's if it differs. */
 async function readPainted(page: Page) {
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.waitForTimeout(SETTLE_MS)
   return page.evaluate(() => window.blockFrames)
 }
@@ -634,7 +644,7 @@ test('the language button does not move as the page comes alive', async ({
   await button.boundingBox()
   await page.evaluate(() => document.fonts.ready)
   const before = await button.boundingBox()
-  await expect(page.locator(DRIVEN)).toBeAttached()
+  await waitForDrive(page)
   await page.waitForTimeout(SETTLE_MS)
   expect(await button.boundingBox()).toEqual(before)
 })
