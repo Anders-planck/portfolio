@@ -37,11 +37,20 @@ async function openProfileContacts(page: Page) {
   await page.getByRole('button', { name: /Contatti e link/ }).click()
 }
 
+/**
+ * Waits for what was just typed to be saved. The header's line follows the
+ * panel a render late, so right after typing it can still read the last
+ * save: it has to show the edit waiting first.
+ */
+async function expectSaved(page: Page) {
+  const saved = page.getByRole('status').filter({ hasText: 'Salvato ·' })
+  await expect(saved).toHaveCount(0)
+  await expect(saved).toBeVisible()
+}
+
 async function publishContactLabel(page: Page, contactLabel: string) {
   await page.getByLabel(CONTACT_LABEL).fill(contactLabel)
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Salvato ·' }),
-  ).toBeVisible()
+  await expectSaved(page)
   await page.getByRole('button', { name: 'Pubblica', exact: true }).click()
   await expect(
     page.getByText('Pubblicato: il sito mostra la bozza.'),
@@ -143,9 +152,7 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
     await openProfileContacts(ownerPage)
     // Written another way: case and a hyphen never hide a term.
     await ownerPage.getByLabel(CONTACT_LABEL).fill(`Scrivimi ZORP-${word}`)
-    await expect(
-      ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-    ).toBeVisible()
+    await expectSaved(ownerPage)
     await ownerPage.getByRole('button', { name: /Controlli/ }).click()
     await expect(
       ownerPage.getByText(
@@ -170,9 +177,7 @@ test('a reserved term in the Profile shows in its checks and blocks the publish'
     } finally {
       await openProfileContacts(ownerPage)
       await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
-      await expect(
-        ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-      ).toBeVisible()
+      await expectSaved(ownerPage)
     }
   }
 })
@@ -185,9 +190,7 @@ test('a draft edit stays off Home until it is published', async ({
   const draftLabel = `Bozza ${createUniqueWord()}`
 
   await ownerPage.getByLabel(CONTACT_LABEL).fill(draftLabel)
-  await expect(
-    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-  ).toBeVisible()
+  await expectSaved(ownerPage)
   await ownerPage.goto('/')
   await expect(
     ownerPage.getByRole('link', { name: originalLabel }),
@@ -196,9 +199,7 @@ test('a draft edit stays off Home until it is published', async ({
   await openProfileContacts(ownerPage)
   await expect(ownerPage.getByLabel(CONTACT_LABEL)).toHaveValue(draftLabel)
   await ownerPage.getByLabel(CONTACT_LABEL).fill(originalLabel)
-  await expect(
-    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
-  ).toBeVisible()
+  await expectSaved(ownerPage)
 })
 
 test.describe('Panoramica on a narrow phone', () => {

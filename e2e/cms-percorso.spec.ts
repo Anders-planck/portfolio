@@ -56,10 +56,15 @@ async function swapByKeyboard(page: Page, move: string) {
   await page.keyboard.press('Enter')
 }
 
-async function expectSaved(scope: Page | ReturnType<Page['locator']>) {
-  await expect(
-    scope.getByRole('status').filter({ hasText: 'Salvato ·' }),
-  ).toBeVisible()
+/**
+ * Waits for what was just typed to be saved. The header's line follows the
+ * panel a render late, so right after typing it can still read the last
+ * save: it has to show the edit waiting first.
+ */
+async function expectSaved(page: Page) {
+  const saved = page.getByRole('status').filter({ hasText: 'Salvato ·' })
+  await expect(saved).toHaveCount(0)
+  await expect(saved).toBeVisible()
 }
 
 async function publish(
