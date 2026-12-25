@@ -71,6 +71,31 @@ test('a refused source shows each problem and stays open', async () => {
   expect(onClose).not.toHaveBeenCalled()
 })
 
+test('a missing unit is said where a missing label is', async () => {
+  const onCreateMetric = vi.fn<CreateMetric>(() =>
+    Promise.resolve({
+      kind: 'rejected',
+      problems: [{ kind: 'empty-label' }, { kind: 'empty-unit' }],
+    }),
+  )
+  renderPanel(onCreateMetric)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Crea fonte' }))
+
+  const label = await screen.findByText('Scrivi cosa misura.')
+  const unit = screen.getByText('Scrivi cosa conta il numero.')
+  // The same notice, one box after the label's.
+  expect(unit.outerHTML).toBe(
+    label.outerHTML.replace(
+      'Scrivi cosa misura.',
+      'Scrivi cosa conta il numero.',
+    ),
+  )
+  expect(
+    label.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})
+
 test('a lost connection says the source was not saved', async () => {
   const onCreateMetric = vi.fn<CreateMetric>(() =>
     Promise.reject(new Error('connection lost')),

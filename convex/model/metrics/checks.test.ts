@@ -46,6 +46,18 @@ test('the key, label and source fields are checked', () => {
   ])
 })
 
+test('a unit of only spaces says what the figure counts is missing', () => {
+  expect(
+    findDefinitionProblems({
+      key: 'sdk-commits',
+      label: 'commit miei nell’SDK',
+      unit: '  ',
+      format: 'count',
+      source: { kind: 'manual' },
+    }),
+  ).toEqual([{ kind: 'empty-unit' }])
+})
+
 test('an npm source needs a valid package name and a search a query', () => {
   expect(
     findDefinitionProblems({

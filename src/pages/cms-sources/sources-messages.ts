@@ -137,6 +137,7 @@ export const SOURCES_MESSAGES = {
       'invalid-key': 'Chiave non valida: lettere minuscole, cifre e trattini.',
       'key-taken': 'Questa chiave esiste già.',
       'empty-label': 'Scrivi cosa misura.',
+      'empty-unit': 'Scrivi cosa conta il numero.',
       'invalid-package': 'Nome di pacchetto npm non valido.',
       'no-repos': 'Indica almeno un repo.',
       'invalid-repo': (repo: string) => `Repo non valido: ${repo}`,

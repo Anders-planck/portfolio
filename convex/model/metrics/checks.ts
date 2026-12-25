@@ -21,6 +21,7 @@ export const definitionProblemValidator = v.union(
   v.object({ kind: v.literal('invalid-key') }),
   v.object({ kind: v.literal('key-taken') }),
   v.object({ kind: v.literal('empty-label') }),
+  v.object({ kind: v.literal('empty-unit') }),
   v.object({ kind: v.literal('invalid-package') }),
   v.object({ kind: v.literal('no-repos') }),
   v.object({ kind: v.literal('invalid-repo'), repo: v.string() }),
@@ -84,6 +85,7 @@ export function findDefinitionProblems(
     ...(definition.label.trim() === ''
       ? [{ kind: 'empty-label' } as const]
       : []),
+    ...(definition.unit.trim() === '' ? [{ kind: 'empty-unit' } as const] : []),
     ...findSourceProblems(definition.source),
     ...(definition.format === 'count-of-total' && !hasTotal
       ? [{ kind: 'format-needs-total' } as const]
