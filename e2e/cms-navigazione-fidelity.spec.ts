@@ -426,26 +426,34 @@ async function openScreen(page: Page, width = 1440) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-test('the handle shows it can be dragged and moves with the keyboard', async ({
-  ownerPage,
-}) => {
-  await openScreen(ownerPage)
-  const handle = ownerPage.getByRole('button', { name: /^Sposta Lavori:/ })
-  await expect(handle).toHaveCSS('cursor', 'grab')
-  // The board's colour, 5.4:1 on the row.
-  await expect(handle).toHaveCSS('color', 'rgb(106, 106, 106)')
-  await handle.focus()
-  await ownerPage.keyboard.press('Shift+Tab')
-  await ownerPage.keyboard.press('Tab')
-  await expect(handle).toBeFocused()
-  await expect(handle).not.toHaveCSS('outline-style', 'none')
+/**
+ * Held by the test that saves the draft and the ones axe reads: the first
+ * save enables Pubblica on every open page, and axe read it mid fade-in.
+ */
+const DRAFT_LOCK = { lock: 'site-settings-draft' }
 
-  await ownerPage.keyboard.press('ArrowDown')
-  await expect(handle).toHaveAttribute('aria-label', /posizione 2 di 3/)
-  await ownerPage.keyboard.press('ArrowUp')
-  await expect(handle).toHaveAttribute('aria-label', /posizione 1 di 3/)
-  await expect(ownerPage.getByText(/^Salvato · /)).toBeVisible()
-})
+test(
+  'the handle shows it can be dragged and moves with the keyboard',
+  DRAFT_LOCK,
+  async ({ ownerPage }) => {
+    await openScreen(ownerPage)
+    const handle = ownerPage.getByRole('button', { name: /^Sposta Lavori:/ })
+    await expect(handle).toHaveCSS('cursor', 'grab')
+    // The board's colour, 5.4:1 on the row.
+    await expect(handle).toHaveCSS('color', 'rgb(106, 106, 106)')
+    await handle.focus()
+    await ownerPage.keyboard.press('Shift+Tab')
+    await ownerPage.keyboard.press('Tab')
+    await expect(handle).toBeFocused()
+    await expect(handle).not.toHaveCSS('outline-style', 'none')
+
+    await ownerPage.keyboard.press('ArrowDown')
+    await expect(handle).toHaveAttribute('aria-label', /posizione 2 di 3/)
+    await ownerPage.keyboard.press('ArrowUp')
+    await expect(handle).toHaveAttribute('aria-label', /posizione 1 di 3/)
+    await expect(ownerPage.getByText(/^Salvato · /)).toBeVisible()
+  },
+)
 
 test('a row opens from the keyboard, and Escape gives the focus back', async ({
   ownerPage,
@@ -464,19 +472,20 @@ test('a row opens from the keyboard, and Escape gives the focus back', async ({
 })
 
 for (const [, title] of PANELS) {
-  test(`no accessibility violation with ${title} open`, async ({
-    ownerPage,
-  }) => {
-    await openScreen(ownerPage)
-    await openRow(ownerPage, title)
-    // A panel still fading in reads as low contrast.
-    await waitForStillness(ownerPage)
+  test(
+    `no accessibility violation with ${title} open`,
+    DRAFT_LOCK,
+    async ({ ownerPage }) => {
+      await openScreen(ownerPage)
+      await openRow(ownerPage, title)
+      // A panel still fading in reads as low contrast.
+      await waitForStillness(ownerPage)
 
-    const { violations } = await new AxeBuilder({ page: ownerPage }).analyze()
+      const { violations } = await new AxeBuilder({ page: ownerPage }).analyze()
 
-    // Whole: a failure names the nodes and the colours axe read.
-    expect(violations).toEqual([])
-  })
+      expect(violations.map(({ id }) => id)).toEqual([])
+    },
+  )
 }
 
 // 349px is the first width where every language's words fit beside their
