@@ -21,6 +21,19 @@ export interface VersionsListProps {
   onSelect: (version: VersionEntry) => void
 }
 
+/** A version's two lines: when and what, or that it is the initial one. */
+function toVersionLines({ kind, createdAt, note, changeCount }: VersionEntry) {
+  const when = formatCmsDateTime(createdAt)
+  if (kind === 'initial') {
+    return { title: COPY.initial, description: COPY.initialWhen(when) }
+  }
+  const named = note === null || note === '' ? COPY.noNote : note
+  return {
+    title: when,
+    description: `${named} · ${COPY.changes(String(changeCount))}`,
+  }
+}
+
 /** The versions of one document, newest first. */
 export function VersionsList({
   name,
@@ -39,8 +52,7 @@ export function VersionsList({
         {versions.map((version) => (
           <CmsRow
             key={version.versionId}
-            title={formatCmsDateTime(version.createdAt)}
-            description={`${version.note === null || version.note === '' ? COPY.noNote : version.note} · ${COPY.changes(String(version.changeCount))}`}
+            {...toVersionLines(version)}
             end={
               version.isLive ? (
                 <Token label={COPY.live} color="green" size="sm" />

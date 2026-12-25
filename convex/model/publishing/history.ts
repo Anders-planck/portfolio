@@ -38,6 +38,8 @@ export const versionedDocumentValidator = v.object({
 export const versionEntryValidator = v.object({
   versionId: v.id('versions'),
   createdAt: v.number(),
+  /** A publish made it, or it is the document before its first publish. */
+  kind: v.union(v.literal('published'), v.literal('initial')),
   /** The release note of the publish that made it, if one is on record. */
   note: v.union(v.string(), v.null()),
   isLive: v.boolean(),
@@ -116,11 +118,12 @@ export async function readDocumentVersions(
   const versions = read.slice(0, limit)
   const pointer = await findPublishedPointer(ctx, ref)
   const notes = await readReleaseNotesByVersion(ctx)
-  const entries = versions.map((version, index) => {
+  const entries = versions.map((version, index): VersionEntry => {
     const previous = read[index + 1] ?? null
     return {
       versionId: version._id,
       createdAt: version.createdAt,
+      kind: version.isInitial === true ? 'initial' : 'published',
       note: notes.get(version._id) ?? null,
       isLive: pointer?.versionId === version._id,
       changeCount: toFieldChanges(
@@ -186,11 +189,11 @@ export async function restoreVersion(
 function readVersionBefore(ctx: QueryCtx, version: Doc<'versions'>) {
   return ctx.db
     .query('versions')
-    .withIndex('by_collection_and_key', (query) =>
+    .withIndex('by_collection_and_key_and_created_at', (query) =>
       query
         .eq('collection', version.collection)
         .eq('key', version.key)
-        .lt('_creationTime', version._creationTime),
+        .lt('createdAt', version.createdAt),
     )
     .order('desc')
     .first()
@@ -203,7 +206,7 @@ function readVersionsOf(
 ) {
   return ctx.db
     .query('versions')
-    .withIndex('by_collection_and_key', (query) =>
+    .withIndex('by_collection_and_key_and_created_at', (query) =>
       query.eq('collection', collection).eq('key', key),
     )
     .order('desc')

@@ -251,7 +251,8 @@ test('a version stored before the motion params of ticket 16 is served with thei
   const backend = await createOwnerBackend()
   await publishAppearance(backend, DARK_APPEARANCE)
   await backend.run(async (ctx) => {
-    const version = await ctx.db.query('versions').first()
+    // The published one: the initial version (S-D9) is written before it.
+    const version = await ctx.db.query('versions').order('desc').first()
     if (version === null) {
       throw new Error('Expected a published version')
     }

@@ -59,6 +59,7 @@ test('the versions of a document name the live one and the note of each', () => 
   const version = {
     versionId: 'v1' as Id<'versions'>,
     createdAt: AT,
+    kind: 'published' as const,
     note: 'Prima volta',
     isLive: true,
     changeCount: 4,
@@ -80,6 +81,35 @@ test('the versions of a document name the live one and the note of each', () => 
   expect(onSelect).toHaveBeenCalledWith(version)
 })
 
+test('the initial version says it is the document before its first publish', () => {
+  render(
+    <VersionsList
+      name="Profilo · Anders"
+      versions={[
+        {
+          versionId: 'v0' as Id<'versions'>,
+          createdAt: AT,
+          kind: 'initial',
+          note: null,
+          isLive: false,
+          changeCount: 1,
+        },
+      ]}
+      hasMore={false}
+      onLoadMore={vi.fn()}
+      selectedId={null}
+      onSelect={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText('Versione iniziale')).toBeDefined()
+  expect(
+    screen.getByText(
+      `${formatCmsDateTime(AT)} · com’era prima della prima pubblicazione`,
+    ),
+  ).toBeDefined()
+})
+
 test('older versions are asked for with a button, shown only when there are more', () => {
   const onLoadMore = vi.fn()
   const props = {
@@ -88,6 +118,7 @@ test('older versions are asked for with a button, shown only when there are more
       {
         versionId: 'v1' as Id<'versions'>,
         createdAt: AT,
+        kind: 'published' as const,
         note: null,
         isLive: false,
         changeCount: 1,

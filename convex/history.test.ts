@@ -67,7 +67,8 @@ describe('version history', () => {
       expect.objectContaining({
         collection: 'profile',
         key: 'main',
-        versionCount: 2,
+        // Its two publishes and the Profile before the first one.
+        versionCount: 3,
       }),
     ])
     const versions = await backend.query(api.history.listVersions, {
@@ -84,7 +85,30 @@ describe('version history', () => {
       { note: 'Seconda', isLive: true, changeCount: 1 },
       // The first version writes the whole Profile (`saveWrittenProfile`).
       { note: 'Prima', isLive: false, changeCount: 21 },
+      { note: null, isLive: false, changeCount: 1 },
     ])
+  })
+})
+
+describe('initial version', () => {
+  test('the first publish keeps the document as it was before it as its oldest version, which restores', async () => {
+    const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
+    await publishCurrentDraft(backend, 'Prima')
+    const profile = { collection: 'profile', key: 'main' } as const
+
+    const { versions } = await backend.query(api.history.listVersions, profile)
+    const oldest = versions.at(-1)
+    if (oldest === undefined) {
+      throw new Error('Expected versions')
+    }
+    await backend.mutation(api.history.restore, { versionId: oldest.versionId })
+
+    expect(versions.map(({ kind, note }) => ({ kind, note }))).toEqual([
+      { kind: 'published', note: 'Prima' },
+      { kind: 'initial', note: null },
+    ])
+    expect(await readDraftSubtitles(backend)).toEqual(['', ''])
   })
 })
 
@@ -114,7 +138,8 @@ describe('version detail, paging and restore', () => {
         ['Seconda', 1],
       ])
     expect(all.hasMore).toBe(false)
-    expect(all.versions).toHaveLength(3)
+    // The three publishes and the Profile before the first one.
+    expect(all.versions).toHaveLength(4)
   })
 
   test('a version shows what it changed and what restoring it would change in the draft', async () => {
