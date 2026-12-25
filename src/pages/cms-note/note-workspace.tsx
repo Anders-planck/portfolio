@@ -90,7 +90,7 @@ export function NoteWorkspace({
     locale,
     draft.savedAt,
   )
-  const form = useNoteForm({ draft, saveState, queueEdit })
+  const form = useNoteForm({ draft, locale, saveState, queueEdit })
   const [isPreview, setIsPreview] = useState(false)
   // The text last written in, which the assistant works on.
   const [assistedField, setAssistedField] = useState<NoteTextField>('body')

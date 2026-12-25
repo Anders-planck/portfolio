@@ -138,6 +138,29 @@ test('typing saves the edit of this note and locale after a pause', async () => 
   })
 })
 
+test('a new note’s slug fills itself from the title', async () => {
+  renderEditor({
+    ...EDITABLE_NOTE,
+    fields: { ...EDITABLE_NOTE.fields, slug: '' },
+    content: { ...EDITABLE_NOTE.content, title: '' },
+  })
+  await screen.findByLabelText('Titolo')
+
+  type('Titolo', 'Il metodo, già provato')
+  await open('Impostazioni')
+
+  expect(screen.getByLabelText('Slug')).toHaveProperty(
+    'value',
+    'il-metodo-gia-provato',
+  )
+  await pause()
+  expect(mutation).toHaveBeenCalledWith({
+    key: NOTE_KEY,
+    fields: { slug: 'il-metodo-gia-provato' },
+    localeEdit: { locale: 'it', content: { title: 'Il metodo, già provato' } },
+  })
+})
+
 test('text typed just before closing the panel is kept and saved', async () => {
   renderEditor(EDITABLE_NOTE)
   await open('Impostazioni')

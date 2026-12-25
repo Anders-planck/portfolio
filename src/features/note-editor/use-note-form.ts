@@ -7,6 +7,8 @@ import type {
   NoteEdit,
   NoteFields,
 } from '../../entities/note/note-draft'
+import { toNoteSlug } from '../../entities/note/to-note-slug'
+import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 
 const NOTHING_TYPED: Required<NoteEdit> = { fields: {}, content: {} }
 
@@ -15,13 +17,18 @@ const NOTHING_TYPED: Required<NoteEdit> = { fields: {}, content: {} }
  * back from the server. A field the owner has not touched follows what is
  * saved elsewhere (translations, another tab), so an old text is never typed
  * over a newer one. Each change is handed to `queueEdit`.
+ *
+ * A note never published takes its slug from its Italian title, until the
+ * owner writes a slug of their own: a live address never moves by itself.
  */
 export function useNoteForm({
   draft,
+  locale,
   saveState,
   queueEdit,
 }: {
   draft: EditableNote
+  locale: Locale
   saveState: SaveState
   queueEdit: (edit: NoteEdit) => void
 }) {
@@ -31,22 +38,34 @@ export function useNoteForm({
   if (isCaughtUp && typed !== NOTHING_TYPED) {
     setTyped(NOTHING_TYPED)
   }
+  const fields = { ...draft.fields, ...typed.fields }
+  const content = { ...draft.content, ...typed.content }
+  const isSlugFromTitle =
+    locale === DEFAULT_LOCALE &&
+    draft.publication.kind === 'draft' &&
+    (fields.slug === '' || fields.slug === toNoteSlug(content.title))
+  const edit = (noteEdit: NoteEdit) => {
+    setTyped((current) => ({
+      fields: { ...current.fields, ...noteEdit.fields },
+      content: { ...current.content, ...noteEdit.content },
+    }))
+    queueEdit(noteEdit)
+  }
   return {
-    fields: { ...draft.fields, ...typed.fields },
-    content: { ...draft.content, ...typed.content },
-    editFields: (edit: Partial<NoteFields>) => {
-      setTyped((current) => ({
-        ...current,
-        fields: { ...current.fields, ...edit },
-      }))
-      queueEdit({ fields: edit })
+    fields,
+    content,
+    editFields: (fieldsEdit: Partial<NoteFields>) => {
+      edit({ fields: fieldsEdit })
     },
-    editContent: (edit: Partial<NoteContent>) => {
-      setTyped((current) => ({
-        ...current,
-        content: { ...current.content, ...edit },
-      }))
-      queueEdit({ content: edit })
+    editContent: (contentEdit: Partial<NoteContent>) => {
+      edit(
+        isSlugFromTitle && contentEdit.title !== undefined
+          ? {
+              fields: { slug: toNoteSlug(contentEdit.title) },
+              content: contentEdit,
+            }
+          : { content: contentEdit },
+      )
     },
   }
 }
