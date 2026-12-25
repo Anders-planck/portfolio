@@ -25,9 +25,12 @@ import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsMark } from '../../shared/ui/cms/cms-mark'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
 import { type SaveReport, useReportSave } from './use-reported-save'
+import { useTitleFit } from './use-title-fit'
 
 const COPY = CMS_MESSAGES.profile
 const HEADER_COPY = CMS_PERCORSO_MESSAGES.header
+/** Until it is measured, no line is marked: Controlli says if it never is. */
+const fitsUnread = () => false
 
 const PANELS: Record<ProfileSectionId, { title: string; description: string }> =
   {
@@ -116,6 +119,7 @@ export function ProfileWorkspace({
   )
   const cvChoices = useCvChoices()
   const metricDisplays = useMetricDisplays()
+  const titleFit = useTitleFit()
   const { fields, content } = form
 
   const rows = toSectionRows(fields, content)
@@ -157,6 +161,9 @@ export function ProfileWorkspace({
             cvChoices={cvChoices}
             maxStats={maxStats}
             metricDisplays={metricDisplays}
+            isTitleLineTooWide={
+              titleFit.kind === 'measured' ? titleFit.isTooWide : fitsUnread
+            }
           />
           {notice}
         </CmsPanel>

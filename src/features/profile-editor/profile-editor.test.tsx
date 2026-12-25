@@ -36,7 +36,13 @@ const CONTENT: ProfileContent = {
 }
 
 /** The parts of the Profile sharing one form, as the panel shows them. */
-function Sections({ onEdit }: { onEdit: (edit: ProfileEdit) => void }) {
+function Sections({
+  onEdit,
+  isTitleLineTooWide = () => false,
+}: {
+  onEdit: (edit: ProfileEdit) => void
+  isTitleLineTooWide?: (line: string) => boolean
+}) {
   const form = useProfileForm(FIELDS, CONTENT, onEdit)
   return (['hero', 'contacts', 'skills'] as const).map((section) => (
     <ProfileSectionFields
@@ -46,6 +52,7 @@ function Sections({ onEdit }: { onEdit: (edit: ProfileEdit) => void }) {
       cvChoices={{ kind: 'ready', choices: [] }}
       maxStats={6}
       metricDisplays={{}}
+      isTitleLineTooWide={isTitleLineTooWide}
     />
   ))
 }
@@ -94,4 +101,24 @@ test('shared fields are handed on as fields; skills go whole', () => {
     fields: { skills: { ...FIELDS.skills, backend: 'Laravel' } },
   })
   expect(onEdit).toHaveBeenCalledWith({ fields: { isAvailable: true } })
+})
+
+test('a title line too wide for the phone is marked under its field', () => {
+  render(
+    <Sections
+      onEdit={vi.fn()}
+      isTitleLineTooWide={(line) => line === CONTENT.titleLine2}
+    />,
+  )
+
+  const line2 = screen.getByLabelText('Titolo · riga 2')
+  expect(line2.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getByText(
+      'Troppo larga per il telefono: accorcia la riga o riduci la scala in Tema.',
+    ),
+  ).toBeDefined()
+  expect(
+    screen.getByLabelText('Titolo · riga 1').getAttribute('aria-invalid'),
+  ).not.toBe('true')
 })

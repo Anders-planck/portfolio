@@ -7,6 +7,7 @@ import {
 import { test } from './cms-test'
 import { SHEET_LAUNCH_ARGS, toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
+import { BOARD_APPEARANCE_DRAFT } from './sito-boards'
 import {
   expectToOverlayCmsBoard,
   openForBoard,
@@ -20,6 +21,8 @@ test.use({ launchOptions: { args: SHEET_LAUNCH_ARGS } })
  * boards' (answered on the wire, nothing seeded). What a screen has and a
  * board does not is drawn into the board:
  * - Profilo keeps the publish checks, as one more row under Percorso.
+ * Tema's scale is the boards' (base 16, ratio 1.25, Figtree): the Profile's
+ * title lines are measured against it.
  */
 
 // Local time: the screen shows 14:32 whatever the machine's zone (CI is UTC).
@@ -124,7 +127,7 @@ function toStepDraft({ key }: { key: string }) {
   }
 }
 
-const PROFILE_DATA = {
+const toProfileData = (profile: typeof PROFILE_DRAFT) => ({
   'users:getViewer': {
     status: 'owner',
     login: 'Anders-planck',
@@ -132,7 +135,11 @@ const PROFILE_DATA = {
   },
   'overview:getMenuCounts': { projectCount: 10, noteCount: 5, pendingCount: 4 },
   'content:getEditableDraft': (args: { collection: string; key: string }) =>
-    args.collection === 'profile' ? PROFILE_DRAFT : toStepDraft(args),
+    args.collection === 'profile'
+      ? profile
+      : args.collection === 'appearance'
+        ? BOARD_APPEARANCE_DRAFT
+        : toStepDraft(args),
   'content:getDraftFindings': [],
   'percorso:listMilestones': STEPS,
   'percorso:getEditorLimits': {
@@ -156,7 +163,7 @@ const PROFILE_DATA = {
       { key: 'leco-test', display: '750+' },
     ],
   },
-}
+})
 
 /**
  * The screen's own words where the board has others: the limits come from the
@@ -204,10 +211,11 @@ async function openProfilo(
   page: Page,
   board: string,
   mutations: Readonly<Record<string, StubbedMutation>> = {},
+  { profile = PROFILE_DRAFT, summary = 'Nessun avviso, nessun blocco' } = {},
 ) {
-  await stubConvexQueriesByArgs(page, PROFILE_DATA, mutations)
+  await stubConvexQueriesByArgs(page, toProfileData(profile), mutations)
   await openForBoard(page, board, '/cms/profilo')
-  await page.getByText('Nessun avviso, nessun blocco').waitFor()
+  await page.getByText(summary).waitFor()
   await page.getByText('Fuori orario: progetti miei').waitFor()
 }
 
@@ -223,21 +231,32 @@ const PANELS = [
   { state: 7, row: /Intestazione/ },
 ]
 
+/** «Sviluppatrice.» does not fit the phone at 5xl with Tema's scale. */
+const TOO_WIDE = {
+  profile: {
+    ...PROFILE_DRAFT,
+    content: { ...PROFILE_DRAFT.content, titleLine2: 'Sviluppatrice.' },
+  },
+  summary: 'Nessun avviso, un blocco',
+}
+
 const SCREENS = [
   { board: 'Profilo', panels: [-1, 0, 1, 2, 3, 4, 6, 7] },
+  { board: 'ProfiloTitoloLimite', panels: [4], draft: TOO_WIDE },
+  { board: 'TProfiloTitoloLimite', panels: [4], draft: TOO_WIDE },
   { board: 'ProfiloContatti', panels: [5] },
   { board: 'TProfilo', panels: [-1] },
   { board: 'TProfiloD', panels: [0, 1, 2, 3, 4, 6, 7] },
   { board: 'TProfiloContatti', panels: [5] },
 ]
 
-for (const { board, panels } of SCREENS) {
+for (const { board, panels, draft } of SCREENS) {
   for (const state of panels) {
     test(`Profilo matches ${board}, state ${String(state)}`, async ({
       ownerPage,
       browser,
     }) => {
-      await openProfilo(ownerPage, board)
+      await openProfilo(ownerPage, board, {}, draft)
       const panel = PANELS.find((entry) => entry.state === state)
       if (panel !== undefined) {
         await ownerPage.getByRole('button', { name: panel.row }).click()

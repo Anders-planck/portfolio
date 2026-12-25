@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { profileFindingsQueryOptions } from '../../entities/profile/profile-draft'
-import { DraftChecks } from '../../entities/release/draft-checks'
+import {
+  DraftChecks,
+  type DraftFinding,
+} from '../../entities/release/draft-checks'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
@@ -33,19 +36,26 @@ export function ProfileChecksSection({
   isOpen,
   onOpen,
   onClose,
+  titleBlocks,
 }: {
   isOpen: boolean
   onOpen: () => void
   onClose: () => void
+  /**
+   * Title lines the phone cannot hold: the CMS measures them, not the server
+   * (null when the measure failed).
+   */
+  titleBlocks: number | null
 }) {
   const findings = useQuery(profileFindingsQueryOptions())
 
   if (findings.isError) {
     return <CmsNotice tone="err">{PROFILE_COPY.checksFailed}</CmsNotice>
   }
-  const blocks =
+  const serverBlocks =
     findings.data?.filter(({ severity }) => severity === 'block').length ?? 0
-  const warnings = (findings.data?.length ?? 0) - blocks
+  const warnings = (findings.data?.length ?? 0) - serverBlocks
+  const blocks = serverBlocks + (titleBlocks ?? 0)
   return (
     <>
       <CmsList label={PROFILE_COPY.checksSection}>
@@ -53,13 +63,9 @@ export function ProfileChecksSection({
           lead={
             <CmsMark
               mark={
-                findings.data === undefined ? (
-                  ''
-                ) : blocks + warnings === 0 ? (
-                  <CmsIcon name="check" size="md" />
-                ) : (
-                  <CmsToneIcon tone={blocks > 0 ? 'block' : 'warn'} />
-                )
+                findings.data === undefined
+                  ? ''
+                  : toChecksMark(blocks, warnings)
               }
             />
           }
@@ -73,6 +79,9 @@ export function ProfileChecksSection({
           onClick={onOpen}
         />
       </CmsList>
+      {titleBlocks === null && (
+        <CmsNotice tone="err">{PROFILE_COPY.titleUnmeasured}</CmsNotice>
+      )}
       {isOpen && (
         <CmsPanel
           isOpen
@@ -80,15 +89,48 @@ export function ProfileChecksSection({
           title={PROFILE_COPY.checksSection}
           onClose={onClose}
         >
-          {findings.data === undefined ? null : (
-            <DraftChecks
-              findings={findings.data}
-              passedLabel={PROFILE_COPY.checksPassed}
-              toFieldLabel={toProfileFieldLabel}
-            />
-          )}
+          <ChecksList findings={findings.data} titleBlocks={titleBlocks ?? 0} />
         </CmsPanel>
       )}
     </>
   )
+}
+
+/** The server's findings, after the title lines the phone cannot hold. */
+function ChecksList({
+  findings,
+  titleBlocks,
+}: {
+  findings: DraftFinding[] | undefined
+  titleBlocks: number
+}) {
+  if (titleBlocks === 0) {
+    return findings === undefined ? null : (
+      <DraftChecks
+        findings={findings}
+        passedLabel={PROFILE_COPY.checksPassed}
+        toFieldLabel={toProfileFieldLabel}
+      />
+    )
+  }
+  return (
+    <>
+      <CmsNotice tone="err">{PROFILE_COPY.titleTooWideBlock}</CmsNotice>
+      {findings !== undefined && findings.length > 0 && (
+        <DraftChecks
+          findings={findings}
+          passedLabel={PROFILE_COPY.checksPassed}
+          toFieldLabel={toProfileFieldLabel}
+        />
+      )}
+    </>
+  )
+}
+
+/** The row's mark: a check when nothing breaks a rule, else the worst tone. */
+function toChecksMark(blocks: number, warnings: number) {
+  if (blocks + warnings === 0) {
+    return <CmsIcon name="check" size="md" />
+  }
+  return <CmsToneIcon tone={blocks > 0 ? 'block' : 'warn'} />
 }

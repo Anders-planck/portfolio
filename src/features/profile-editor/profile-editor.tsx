@@ -8,6 +8,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import type { ProfileContent } from '../../entities/profile/profile-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { FieldHint } from '../../shared/ui/field-hint'
 import { EmailInput } from './email-input'
 import { type CvChoices, ProfileCvField } from './profile-cv-field'
 import { ProfileLinksEditor } from './profile-links-editor'
@@ -31,6 +32,7 @@ export function ProfileSectionFields({
   cvChoices,
   maxStats,
   metricDisplays,
+  isTitleLineTooWide,
 }: {
   section: ProfileSectionId
   form: ProfileForm
@@ -38,10 +40,12 @@ export function ProfileSectionFields({
   /** How many stats Percorso's header holds (the server's limit). */
   maxStats: number
   metricDisplays: MetricDisplays
+  /** A title line with a word the phone cannot hold at Tema's 5xl. */
+  isTitleLineTooWide: (line: string) => boolean
 }) {
   switch (section) {
     case 'hero':
-      return <HeroFields form={form} />
+      return <HeroFields form={form} isTitleLineTooWide={isTitleLineTooWide} />
     case 'contacts':
       return <ContactFields form={form} cvChoices={cvChoices} />
     case 'skills':
@@ -60,9 +64,32 @@ export function ProfileSectionFields({
 
 function HeroFields({
   form: { fields, content, editFields, editContent },
+  isTitleLineTooWide,
 }: {
   form: ProfileForm
+  isTitleLineTooWide: (line: string) => boolean
 }) {
+  /** A title line, red with the board's words when the phone cannot hold it. */
+  const titleLine = (name: 'titleLine1' | 'titleLine2') => {
+    const error = isTitleLineTooWide(content[name])
+      ? PROFILE_COPY.titleTooWide
+      : null
+    return (
+      <FieldHint hint={error} isError>
+        {(hintId) => (
+          <TextInput
+            label={PROFILE_COPY.fields[name]}
+            value={content[name]}
+            aria-describedby={hintId}
+            {...(error !== null && { status: { type: 'error' } })}
+            onChange={(value) => {
+              editContent({ [name]: value })
+            }}
+          />
+        )}
+      </FieldHint>
+    )
+  }
   const field = (
     name: keyof typeof PROFILE_COPY.fields & keyof ProfileContent,
   ) => (
@@ -91,8 +118,8 @@ function HeroFields({
       {field('statusLabel')}
       {field('availabilityLabel')}
       <Grid columns={2} gap={3} className="grid-cols-2">
-        {field('titleLine1')}
-        {field('titleLine2')}
+        {titleLine('titleLine1')}
+        {titleLine('titleLine2')}
       </Grid>
       <TextArea
         label={PROFILE_COPY.fields.subtitle}

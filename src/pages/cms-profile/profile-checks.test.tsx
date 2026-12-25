@@ -32,6 +32,7 @@ function renderChecks(findings: DraftFinding[]) {
         isOpen
         onOpen={() => undefined}
         onClose={() => undefined}
+        titleBlocks={0}
       />
     </QueryClientProvider>,
   )
@@ -76,6 +77,7 @@ test('nothing is marked as passed while the checks load', () => {
         isOpen={false}
         onOpen={() => undefined}
         onClose={() => undefined}
+        titleBlocks={0}
       />
     </QueryClientProvider>,
   )
