@@ -110,6 +110,31 @@ test('the initial version says it is the document before its first publish', () 
   ).toBeDefined()
 })
 
+test('a version that never went online says so, and why', () => {
+  render(
+    <VersionsList
+      name="Progetto · Expo Mutual TLS"
+      versions={[
+        {
+          versionId: 'v2' as Id<'versions'>,
+          createdAt: AT,
+          kind: 'never-online',
+          note: null,
+          isLive: false,
+          changeCount: 1,
+        },
+      ]}
+      hasMore={false}
+      onLoadMore={vi.fn()}
+      selectedId={null}
+      onSelect={vi.fn()}
+    />,
+  )
+
+  expect(screen.getByText('Programmata, non riuscita · 1 campo')).toBeDefined()
+  expect(screen.getByText('Mai andata online')).toBeDefined()
+})
+
 test('older versions are asked for with a button, shown only when there are more', () => {
   const onLoadMore = vi.fn()
   const props = {

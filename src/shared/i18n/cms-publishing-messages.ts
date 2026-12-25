@@ -211,6 +211,8 @@ export const CMS_PUBLISHING_MESSAGES = {
       noNote: 'Senza nota',
       changes: (count: string) => counted(count, 'campo', 'campi'),
       loadMore: 'Mostra versioni più vecchie',
+      neverOnline: 'Mai andata online',
+      failedSchedule: 'Programmata, non riuscita',
       initial: 'Versione iniziale',
       initialWhen: (when: string) =>
         `${when} · com’era prima della prima pubblicazione`,
