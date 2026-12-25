@@ -21,6 +21,10 @@ import {
   toDraftEditFromSiteSettingsEdit,
 } from '../../entities/site-settings/site-settings-draft'
 import { AiAssist } from '../../features/ai-assist/ai-assist'
+import type {
+  HeldLabels,
+  LabelHold,
+} from '../../features/site-settings-editor/menu-editor'
 import type { ImageChoices } from '../../features/site-settings-editor/seo-types'
 import { SiteSettingsEditor } from '../../features/site-settings-editor/site-settings-editor'
 import { CMS_SITE_SETTINGS_MESSAGES } from '../../shared/i18n/cms-site-messages'
@@ -74,6 +78,11 @@ function toBuiltInCopy(locale: Locale) {
  */
 export function CmsNavigationPage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
+  // Menu words held back in each locale, until the page closes: switching
+  // locale remounts the editor, and they were never saved.
+  const [heldLabels, setHeldLabels] = useState<
+    Partial<Record<Locale, HeldLabels>>
+  >({})
   const draft = useQuery(siteSettingsDraftQueryOptions(locale))
   const limits = useQuery(siteSettingsLimitsQueryOptions())
   const imageChoices = useImageChoices()
@@ -90,6 +99,15 @@ export function CmsNavigationPage() {
           imageChoices={imageChoices}
           locale={locale}
           onLocaleChange={setLocale}
+          labelHold={{
+            held: heldLabels[locale] ?? {},
+            onHeldChange: (name, label) => {
+              setHeldLabels((held) => ({
+                ...held,
+                [locale]: { ...held[locale], [name]: label ?? undefined },
+              }))
+            },
+          }}
         />
       ) : (
         <CmsPageHeader title={COPY.title} description={COPY.description} />
@@ -110,12 +128,14 @@ function SiteSettingsWorkspace({
   imageChoices,
   locale,
   onLocaleChange,
+  labelHold,
 }: {
   draft: EditableSiteSettingsDraft
   limits: SiteSettingsLimits
   imageChoices: ImageChoices
   locale: Locale
   onLocaleChange: (locale: Locale) => void
+  labelHold: LabelHold
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
@@ -135,11 +155,19 @@ function SiteSettingsWorkspace({
         description={COPY.description}
         document={SITE_SETTINGS_DOCUMENT}
         revision={draft.revision}
-        saveState={saveState}
+        // A word held back leaves the rest saved, to publish as it is
+        // (NavigazioneLimite): the header says so.
+        saveState={
+          Object.values(labelHold.held).some((label) => label !== undefined) &&
+          saveState.kind === 'saved'
+            ? { kind: 'invalid' }
+            : saveState
+        }
         onRetry={retry}
         locale={{ value: locale, onChange: onLocaleChange }}
       />
       <SiteSettingsEditor
+        labelHold={labelHold}
         initialFields={draft.fields}
         initialContent={draft.content}
         builtIn={toBuiltInCopy(locale)}

@@ -43,6 +43,19 @@ function saveSeo(
   })
 }
 
+function saveCareerPathLabel(backend: SignedInBackend, careerPath: string) {
+  return backend.mutation(api.content.saveDraft, {
+    edit: {
+      collection: 'siteSettings',
+      key: KEY,
+      localeEdit: {
+        locale: 'it',
+        content: { labels: { projects: '', notes: '', careerPath, cv: '' } },
+      },
+    },
+  })
+}
+
 async function publishSettings(backend: SignedInBackend, revision: number) {
   return backend.mutation(api.content.publish, {
     selection: [{ collection: 'siteSettings', key: KEY, revision }],
@@ -173,6 +186,13 @@ describe('site settings that must not go live', () => {
     await expect(
       saveSeo(backend, 'it', 'home', { title: 'x'.repeat(161) }),
     ).rejects.toThrow('out of their limits')
+  })
+
+  test('a menu word past 40 characters cannot be saved', async () => {
+    const backend = await createOwnerBackend()
+    await expect(saveCareerPathLabel(backend, 'x'.repeat(41))).rejects.toThrow(
+      'out of their limits',
+    )
   })
 
   test('the served settings need the page locale', async () => {

@@ -48,6 +48,7 @@ function renderEditor(
   const onEdit = vi.fn()
   render(
     <SiteSettingsEditor
+      labelHold={{ held: {}, onHeldChange: () => undefined }}
       initialFields={SITE_SETTINGS_FIELDS}
       initialContent={SITE_SETTINGS_CONTENT}
       builtIn={BUILT_IN}
@@ -125,6 +126,45 @@ test('a renamed menu item is saved for the language, the built-in is not', () =>
       ([edit]) => (edit as SiteSettingsEdit).content?.labels?.projects,
     ),
   ).toEqual(['Progetti', ''])
+})
+
+test('a menu word past the limit is held back, said under its row', () => {
+  const onEdit = vi.fn()
+  const onHeldLabelChange = vi.fn()
+  const long = 'Percorso: esperienze, formazione e lingue parlate'
+  render(
+    <SiteSettingsEditor
+      labelHold={{
+        held: { careerPath: long },
+        onHeldChange: onHeldLabelChange,
+      }}
+      initialFields={SITE_SETTINGS_FIELDS}
+      initialContent={SITE_SETTINGS_CONTENT}
+      builtIn={BUILT_IN}
+      localeName="italiano"
+      limits={SITE_SETTINGS_LIMITS}
+      imageChoices={{ kind: 'ready', choices: [] }}
+      findings={[]}
+      isCvMissing
+      isPublishable
+      onPublish={() => Promise.resolve(true)}
+      onEdit={onEdit}
+    />,
+  )
+  const input = screen.getByLabelText<HTMLInputElement>(
+    'Nome nel menu · Percorso',
+  )
+
+  expect(input.value).toBe(long)
+  expect(screen.getByText('49 di 40 caratteri: accorcia di 9.').id).toBeTruthy()
+  expect(input.getAttribute('aria-describedby')).toContain(
+    screen.getByText('49 di 40 caratteri: accorcia di 9.').id,
+  )
+
+  fireEvent.change(input, { target: { value: `${long}!` } })
+
+  expect(onHeldLabelChange).toHaveBeenLastCalledWith('careerPath', `${long}!`)
+  expect(onEdit).not.toHaveBeenCalled()
 })
 
 test('typing a SEO title hands the SEO content to the autosave', () => {

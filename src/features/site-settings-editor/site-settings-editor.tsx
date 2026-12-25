@@ -9,7 +9,7 @@ import type {
   SiteSettingsFields,
   SiteSettingsLimits,
 } from '../../entities/site-settings/site-settings-draft'
-import { MenuEditor } from './menu-editor'
+import { type LabelHold, MenuEditor } from './menu-editor'
 import { NEW_REDIRECT } from './redirects-editor'
 import { SeoRows } from './seo-rows'
 import type {
@@ -57,6 +57,7 @@ function useLiveSettings(
  * locale's, the rest is shared.
  */
 export function SiteSettingsEditor({
+  labelHold,
   initialFields,
   initialContent,
   builtIn,
@@ -71,6 +72,8 @@ export function SiteSettingsEditor({
   onPublish,
   onEdit,
 }: {
+  /** The menu words past the limit, kept by the page across languages. */
+  labelHold: LabelHold
   initialFields: SiteSettingsFields
   initialContent: SiteSettingsContent
   builtIn: { labels: SiteLabels; seo: BuiltInSeo }
@@ -104,6 +107,7 @@ export function SiteSettingsEditor({
       <MenuEditor
         menu={fields.menu}
         labels={labels}
+        labelHold={labelHold}
         builtIn={builtIn.labels}
         maxLabelLength={limits.menuLabel}
         isCvButtonVisible={fields.isCvButtonVisible}

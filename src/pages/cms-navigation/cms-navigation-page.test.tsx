@@ -102,6 +102,50 @@ test('choosing another language asks for the draft of that language', () => {
   )
 })
 
+const LONG_LABEL = 'Percorso: esperienze, formazione e lingue parlate'
+
+function writeLongLabel() {
+  renderPage((queryClient) => {
+    seedLoaded(queryClient)
+    queryClient.setQueryData(
+      siteSettingsDraftQueryOptions('en').queryKey,
+      SAVED_DRAFT,
+    )
+  })
+  fireEvent.change(screen.getByLabelText('Nome nel menu · Percorso'), {
+    target: { value: LONG_LABEL },
+  })
+}
+
+test('a menu word past 40 is not saved: the header says so, Pubblica stays', () => {
+  writeLongLabel()
+
+  expect(
+    screen.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeDefined()
+  expect(screen.getByText('49 di 40 caratteri: accorcia di 9.')).toBeDefined()
+  const [publish] = screen.getAllByRole('button', { name: 'Pubblica' })
+  expect(publish?.hasAttribute('disabled')).toBe(false)
+  expect(
+    screen.getByRole('radio', { name: 'EN' }).hasAttribute('disabled'),
+  ).toBe(false)
+})
+
+test('a menu word held back is still there after a trip to another language', () => {
+  writeLongLabel()
+
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  expect(
+    screen.getByLabelText<HTMLInputElement>('Nome nel menu · Percorso').value,
+  ).toBe('Path')
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+
+  expect(
+    screen.getByLabelText<HTMLInputElement>('Nome nel menu · Percorso').value,
+  ).toBe(LONG_LABEL)
+  expect(screen.getByText('49 di 40 caratteri: accorcia di 9.')).toBeDefined()
+})
+
 test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
