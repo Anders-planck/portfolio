@@ -209,6 +209,9 @@ export const CMS_PUBLISHING_MESSAGES = {
       noNote: 'Senza nota',
       changes: (count: string) => counted(count, 'campo', 'campi'),
       loadMore: 'Mostra versioni più vecchie',
+      initial: 'Versione iniziale',
+      initialWhen: (when: string) =>
+        `${when} · com’era prima della prima pubblicazione`,
     },
     detail: {
       fromPrevious: 'Cosa cambiava rispetto alla versione prima',

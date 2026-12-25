@@ -186,7 +186,7 @@ async function readHistory(
 ): Promise<Published[]> {
   const versions = await ctx.db
     .query('versions')
-    .withIndex('by_collection_and_key', (query) =>
+    .withIndex('by_collection_and_key_and_created_at', (query) =>
       query.eq('collection', 'project').eq('key', key),
     )
     .order('desc')

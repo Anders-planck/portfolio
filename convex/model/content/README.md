@@ -51,7 +51,7 @@ Domain code behind `convex/content.ts` (ADR 0003). The functions there are thin:
 | `aireviewrule.ts` | No AI-written text nobody reviewed: alt marked `to-review`, and the fields `model/ai/unreviewed.ts` lists. |
 | `draftfindings.ts` | The rules on one saved draft, for the editors' live checks. |
 | `liveviolations.ts` | Live content that fails a rule now, for Panoramica. |
-| `versions.ts` | Writing and reading immutable versions. |
+| `versions.ts`, `initialsnapshot.ts` | Writing and reading immutable versions, ordered by `createdAt`. A document's first publish also writes its initial version (`isInitial`): the document as its editor opens before the first save, the defaults for the appearance and the site settings, one millisecond older; none when it shows the same as the first version. `addMissingInitialVersions` gives it to documents published before (`history:addInitialVersions`). |
 | `pointers.ts` | Published pointers, the public read, the live set of the whole site. |
 | `limits.ts` | Limits of one publish request (pure): size, duplicates, note length. |
 | `requests.ts` | Idempotency: `requestId` with its kind (publish or rollback). |

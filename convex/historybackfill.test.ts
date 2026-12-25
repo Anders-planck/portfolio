@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { api, internal } from './_generated/api'
 import {
+  DARK_APPEARANCE_SNAPSHOT,
+  insertOldVersions,
+} from './oldversions.fixture'
+import {
   createAuthBackend,
   saveWrittenProfile,
   type SignedInBackend,
@@ -66,11 +70,26 @@ describe('backfill of the versioned documents', () => {
       })
       await root.finishAllScheduledFunctions(vi.runAllTimers)
       expect(await readRows(backend)).toEqual([
-        { collection: 'profile', key: 'main', versionCount: 3 },
+        { collection: 'profile', key: 'main', versionCount: 4 },
       ])
     }
     const { documents } = await backend.query(api.history.listDocuments, {})
     expect(documents).toHaveLength(1)
+  })
+
+  test('an initial version added after the others leaves the row its latest date', async () => {
+    const root = createAuthBackend()
+    const backend = await signInAsOwner(root)
+    await insertOldVersions(backend, [DARK_APPEARANCE_SNAPSHOT], 1000)
+    await backend.mutation(internal.history.addInitialVersions, {})
+
+    await backend.mutation(internal.history.backfillVersionedDocuments, {})
+    await root.finishAllScheduledFunctions(vi.runAllTimers)
+
+    const { documents } = await backend.query(api.history.listDocuments, {})
+    expect(documents).toEqual([
+      expect.objectContaining({ versionCount: 2, lastVersionAt: 1000 }),
+    ])
   })
 
   test('it corrects a row that missed the older versions', async () => {
@@ -89,7 +108,7 @@ describe('backfill of the versioned documents', () => {
     await root.finishAllScheduledFunctions(vi.runAllTimers)
 
     expect(await readRows(backend)).toEqual([
-      { collection: 'profile', key: 'main', versionCount: 2 },
+      { collection: 'profile', key: 'main', versionCount: 3 },
     ])
   })
 })

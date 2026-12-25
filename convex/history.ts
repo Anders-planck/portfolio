@@ -3,6 +3,7 @@ import { v } from 'convex/values'
 import { internal } from './_generated/api'
 import { internalMutation, mutation, query } from './_generated/server'
 import { documentRefValidator } from './model/content/snapshot'
+import { addMissingInitialVersions } from './model/content/versions'
 import { requireOwner } from './model/owner'
 import {
   backfillTotalValidator,
@@ -62,6 +63,17 @@ export const backfillVersionedDocuments = internalMutation({
     }
     return null
   },
+})
+
+/**
+ * Gives every document published before S-D9 its initial version, so its
+ * first publish can be undone too (once per deployment, see OWNER-STEPS.md):
+ * `bunx convex run history:addInitialVersions`. Safe to run again.
+ */
+export const addInitialVersions = internalMutation({
+  args: {},
+  returns: v.object({ added: v.number() }),
+  handler: (ctx) => addMissingInitialVersions(ctx),
 })
 
 export const listDocuments = query({

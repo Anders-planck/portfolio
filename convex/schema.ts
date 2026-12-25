@@ -143,13 +143,23 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index('by_key', ['key']),
 
-  /** Immutable snapshot of one document (all locales), written by publish. */
+  /**
+   * Immutable snapshot of one document (all locales), written by publish.
+   * Ordered by `createdAt`: the initial version a migration adds is older
+   * than the versions written before it.
+   */
   versions: defineTable({
     collection: collectionValidator,
     key: v.string(),
     snapshot: storedSnapshotValidator,
     createdAt: v.number(),
-  }).index('by_collection_and_key', ['collection', 'key']),
+    /** The document as it was before its first publish (S-D9). */
+    isInitial: v.optional(v.boolean()),
+  }).index('by_collection_and_key_and_created_at', [
+    'collection',
+    'key',
+    'createdAt',
+  ]),
 
   /** Versions made live together by one publish (or a rollback). */
   releases: defineTable(releaseValidator)

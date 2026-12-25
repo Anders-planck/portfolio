@@ -48,12 +48,15 @@ export async function backfillVersionedDocumentsPage(
     const snapshot = toSnapshotFromStored(stored)
     const id = `${snapshot.collection}/${snapshot.key}`
     const seen = merged.get(id)
+    // Versions come in the order they were written: an initial version a
+    // migration added comes last but is the oldest, and names nothing.
+    const isNewest = seen === undefined || createdAt >= seen.lastVersionAt
     merged.set(id, {
       collection: snapshot.collection,
       key: snapshot.key,
-      title: toDocumentTitle(snapshot),
+      title: isNewest ? toDocumentTitle(snapshot) : seen.title,
       versionCount: (seen?.versionCount ?? 0) + 1,
-      lastVersionAt: createdAt,
+      lastVersionAt: isNewest ? createdAt : seen.lastVersionAt,
     })
   }
   if (!page.isDone) {

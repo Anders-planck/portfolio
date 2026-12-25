@@ -59,6 +59,7 @@ import type * as model_content_drafts from "../model/content/drafts.js";
 import type * as model_content_editable from "../model/content/editable.js";
 import type * as model_content_hrefrule from "../model/content/hrefrule.js";
 import type * as model_content_imageweightrule from "../model/content/imageweightrule.js";
+import type * as model_content_initialsnapshot from "../model/content/initialsnapshot.js";
 import type * as model_content_limits from "../model/content/limits.js";
 import type * as model_content_liveviolations from "../model/content/liveviolations.js";
 import type * as model_content_localeedit from "../model/content/localeedit.js";
@@ -320,6 +321,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/editable": typeof model_content_editable;
   "model/content/hrefrule": typeof model_content_hrefrule;
   "model/content/imageweightrule": typeof model_content_imageweightrule;
+  "model/content/initialsnapshot": typeof model_content_initialsnapshot;
   "model/content/limits": typeof model_content_limits;
   "model/content/liveviolations": typeof model_content_liveviolations;
   "model/content/localeedit": typeof model_content_localeedit;

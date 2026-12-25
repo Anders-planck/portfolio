@@ -102,7 +102,7 @@ const version = (
   note: string | null,
   changeCount: number,
   isLive: boolean,
-) => ({ versionId, createdAt, note, changeCount, isLive })
+) => ({ versionId, createdAt, kind: 'published', note, changeCount, isLive })
 
 const versioned = (
   collection: string,
