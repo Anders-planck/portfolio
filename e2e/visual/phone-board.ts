@@ -105,4 +105,7 @@ export async function openFromHeader(page: Page, name: string) {
     await trigger.click({ timeout: 500 })
     await expect(page.getByRole('menu')).toBeVisible({ timeout: 500 })
   }).toPass()
+  // The menu takes the focus a moment after it shows; until then the button
+  // keeps it, and its ring was in the picture (1 full run in 3).
+  await expect(page.getByRole('menu')).toBeFocused()
 }
