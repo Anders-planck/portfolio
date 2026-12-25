@@ -462,36 +462,33 @@ const findCutTexts = (page: Page) =>
 test.describe('the project editor by touch', () => {
   test.use({ hasTouch: true, isMobile: true })
 
-  test('its panels fit from 320 to 1024, are touchable and pass axe', async ({
-    ownerPage,
-  }) => {
-    // Nine panels, each at four widths.
-    test.slow()
-    await stubConvexQueriesByArgs(ownerPage, DATA)
-    const open = async (name: string) => {
-      await ownerPage.goto('/cms/progetti/mtls')
-      await openProjectSection(ownerPage, name)
-      await ownerPage.waitForLoadState('networkidle')
-      await settleAnimations(ownerPage)
-    }
-    for (const name of PANELS) {
+  // One panel per test: nine panels by five loads went past its time under load.
+  for (const name of PANELS) {
+    test(`${name} fits from 320 to 1024, is touchable and passes axe`, async ({
+      ownerPage,
+    }) => {
+      // Five page loads, each with its panel opened and settled.
+      test.slow()
+      await stubConvexQueriesByArgs(ownerPage, DATA)
+      const open = async () => {
+        await ownerPage.goto('/cms/progetti/mtls')
+        await openProjectSection(ownerPage, name)
+        await ownerPage.waitForLoadState('networkidle')
+        await settleAnimations(ownerPage)
+      }
       for (const width of [320, 390, 768, 1024]) {
         await ownerPage.setViewportSize({ width, height: 844 })
-        await open(name)
-        expect(
-          await findSideways(ownerPage),
-          `${name} ${String(width)}`,
-        ).toEqual([])
+        await open()
+        expect(await findSideways(ownerPage), String(width)).toEqual([])
       }
       // Still at 1024: nothing the panel says is cut.
-      expect.soft(await findCutTexts(ownerPage), `${name} cut`).toEqual([])
+      expect.soft(await findCutTexts(ownerPage), 'cut').toEqual([])
       await ownerPage.setViewportSize({ width: 390, height: 844 })
-      await open(name)
-      expect.soft(await findSmallTargets(ownerPage), name).toEqual([])
+      await open()
+      expect.soft(await findSmallTargets(ownerPage)).toEqual([])
       expect(
         (await new AxeBuilder({ page: ownerPage }).analyze()).violations,
-        name,
       ).toEqual([])
-    }
-  })
+    })
+  }
 })
