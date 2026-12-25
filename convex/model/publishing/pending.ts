@@ -1,6 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
 import type { QueryCtx } from '../../_generated/server'
+import { toServedAppearanceFromStored } from '../appearanceproblems'
 import { findDraftHead, readAllDraftSnapshots } from '../content/drafts'
 import { readLiveSnapshots } from '../content/pointers'
 import { isRemovable } from '../content/removal'
@@ -26,8 +27,9 @@ import { toDocumentTitle } from './title'
 
 /**
  * What Pubblica reviews: every draft that differs from what is live (or was
- * never published), with its changes field by field and locale by locale,
- * and the rules as publish would run them on all of them.
+ * never published, unless it is what the site already shows without a
+ * release: the appearance's defaults), with its changes field by field and
+ * locale by locale, and the rules as publish would run them on all of them.
  */
 
 const pendingDocumentFields = {
@@ -77,7 +79,20 @@ interface PendingDraft {
   changes: FieldChange[]
 }
 
-/** The drafts that differ from what is live, with how (never published, or what changed). */
+/**
+ * What the site shows of a document never published: the appearance's
+ * defaults (`appearance.getPublished`); any other document is not shown.
+ */
+function toServedWithoutRelease(draft: Snapshot): Snapshot | null {
+  return draft.collection === 'appearance'
+    ? { ...draft, fields: toServedAppearanceFromStored(null) }
+    : null
+}
+
+/**
+ * The drafts that differ from what the site shows, with how (never
+ * published, or what changed).
+ */
 async function readPendingDrafts(
   ctx: QueryCtx,
   drafts: readonly Snapshot[],
@@ -88,10 +103,16 @@ async function readPendingDrafts(
   )
   return drafts.flatMap((draft) => {
     const liveSnapshot = liveByPath.get(toDocumentPath(draft)) ?? null
-    const changes = toFieldChanges(liveSnapshot, draft)
-    return liveSnapshot !== null && changes.length === 0
+    const served = liveSnapshot ?? toServedWithoutRelease(draft)
+    return served !== null && toFieldChanges(served, draft).length === 0
       ? []
-      : [{ draft, isNew: liveSnapshot === null, changes }]
+      : [
+          {
+            draft,
+            isNew: liveSnapshot === null,
+            changes: toFieldChanges(liveSnapshot, draft),
+          },
+        ]
   })
 }
 

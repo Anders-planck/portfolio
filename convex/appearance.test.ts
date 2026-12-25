@@ -82,6 +82,49 @@ test('a new publish replaces the live params, and a rollback brings the old ones
   )
 })
 
+describe('a theme put back as the site shows it waits for nothing', () => {
+  async function readWaiting(backend: SignedInBackend) {
+    const pending = await backend.query(api.publishing.getPendingChanges, {})
+    const { pendingCount } = await backend.query(api.overview.getMenuCounts, {})
+    return { documents: pending.documents, pendingCount }
+  }
+
+  test('never published: back to the defaults the site serves', async () => {
+    const backend = await createOwnerBackend()
+    await saveAppearance(backend, DARK_APPEARANCE)
+    expect((await readWaiting(backend)).pendingCount).toBe(1)
+
+    await saveAppearance(backend, DEFAULT_APPEARANCE)
+
+    expect(await readWaiting(backend)).toEqual({
+      documents: [],
+      pendingCount: 0,
+    })
+  })
+
+  test('published: the live version restored from Cronologia', async () => {
+    const backend = await createOwnerBackend()
+    await publishAppearance(backend, DARK_APPEARANCE)
+    await saveAppearance(backend, DEFAULT_APPEARANCE)
+    const [live] = (
+      await backend.query(api.history.listVersions, {
+        collection: 'appearance',
+        key: KEY,
+      })
+    ).versions
+    if (live === undefined) {
+      throw new Error('Expected the published version in Cronologia')
+    }
+
+    await backend.mutation(api.history.restore, { versionId: live.versionId })
+
+    expect(await readWaiting(backend)).toEqual({
+      documents: [],
+      pendingCount: 0,
+    })
+  })
+})
+
 test('a number out of its range cannot be saved', async () => {
   const backend = await createOwnerBackend()
   await expect(

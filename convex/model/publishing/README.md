@@ -8,7 +8,7 @@ Domain code behind `convex/publishing.ts`, `overview.ts`, `history.ts`, `trash.t
 |---|---|
 | `diff.ts` | `toFieldChanges(before, after)`: what differs between two snapshots, field by field and locale by locale (pure). Pubblica diffs draft against live, Cronologia version against the one before it. |
 | `title.ts` | `toDocumentTitle`: the Italian name a document is listed under. |
-| `pending.ts` | What Pubblica reviews: every draft that differs from live (or was never published), its changes and the rules as publish would run them. |
+| `pending.ts` | What Pubblica reviews: every draft that differs from live (or was never published, unless the site already shows it: the appearance's defaults), its changes and the rules as publish would run them. |
 | `releaselist.ts` | The latest 50 releases for Pubblica, with the documents they carried and whether each is live now. |
 | `rollbackeffects.ts`, `rollbackpreview.ts` | What a rollback would do to each document (restored, back online, offline) before the owner confirms (pure, then read). |
 | `history.ts` | Cronologia: documents with versions, a document's versions, a version's diffs, and restoring a version into the draft. |
