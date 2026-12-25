@@ -3,7 +3,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden'
 import type { FunctionReturnType } from 'convex/server'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
@@ -65,6 +65,11 @@ export function FieldChanges({ changes }: { changes: readonly FieldChange[] }) {
             text={toText(change.field, change.after)}
             className="bg-success-muted/70"
           />
+          {hasLineBreak(change) && (
+            <Text type="body" size="xsm" color="secondary">
+              {COPY.lineBreakNote}
+            </Text>
+          )}
         </VStack>
       ))}
       {shown.length < changes.length && (
@@ -82,6 +87,29 @@ export function FieldChanges({ changes }: { changes: readonly FieldChange[] }) {
 
 function toText(field: string, value: string | null) {
   return value === null ? null : toValueLabel(field, value)
+}
+
+function hasLineBreak({ before, after }: FieldChange) {
+  return [before, after].some((text) => text?.includes('\n') === true)
+}
+
+/** A text with each line break shown as ↵, then made. */
+function toLines(text: string) {
+  return text.split('\n').map((line, position) => (
+    // A line is known by its place in a text that never changes.
+    <Fragment key={position}>
+      {position > 0 && (
+        <>
+          <Text type="body" className="opacity-60" aria-hidden>
+            ↵
+          </Text>
+          <VisuallyHidden>{COPY.lineBreak}</VisuallyHidden>
+          <br />
+        </>
+      )}
+      {line}
+    </Fragment>
+  ))
 }
 
 function Side({
@@ -110,7 +138,7 @@ function Side({
         type="body"
         className={`min-w-0 leading-normal wrap-anywhere ${text === null ? 'italic' : ''}`}
       >
-        {text ?? COPY.absent}
+        {text === null ? COPY.absent : toLines(text)}
       </Text>
     </HStack>
   )

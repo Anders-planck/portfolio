@@ -64,6 +64,8 @@ export const CMS_PUBLISHING_MESSAGES = {
     title: 'Cosa cambia',
     showOthers: (count: string) => `Mostra gli altri ${count} campi`,
     none: 'Nessuna differenza.',
+    lineBreak: 'a capo',
+    lineBreakNote: '↵ è un a capo aggiunto o tolto.',
   },
   publish: {
     title: 'Pubblica',
