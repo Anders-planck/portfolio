@@ -67,7 +67,15 @@ export function ChapterIndex({
             }}
             className={`min-h-7.5 cursor-pointer rounded-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent ${entryClasses.ink}`}
           >
-            <Text size="sm" weight="semibold" color="inherit">
+            {/* A name past the index name's limit (a title it fell back
+                to) stays on one line, cut at that width; the button keeps
+                the whole name. */}
+            <Text
+              size="sm"
+              weight="semibold"
+              color="inherit"
+              className="max-w-index-name truncate"
+            >
               {chapter.indexLabel ?? chapter.eyebrow}
             </Text>
             <Stack

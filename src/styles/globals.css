@@ -183,6 +183,11 @@
   --width-phone-menu: 15rem;
 }
 
+/* The widest name of a chapter in the index: 24 characters (`max-w-index-name`). */
+@theme {
+  --max-width-index-name: 24ch;
+}
+
 /*
  * How a chapter's text arrives (mockup Home): a heading line rises from under
  * its clip, the rest fades or comes up. Only the active chapter of an

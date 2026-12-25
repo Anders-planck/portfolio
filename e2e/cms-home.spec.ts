@@ -247,6 +247,54 @@ test('hiding a chapter and publishing takes it off Home', async ({
   expect(await readHomeChapterTitles(ownerPage)).toEqual(HOME_CHAPTER_TITLES)
 })
 
+test('a chapter with no eyebrow is named in the index by its title, on one cut line', async ({
+  ownerPage,
+}) => {
+  const title = 'Da Ferrara a Bologna, un passo alla volta.'
+  await openPagesEditor(ownerPage)
+  const panel = await openChapterPanel(ownerPage, 'Percorso')
+  await panel.getByLabel('Titolo', { exact: true }).fill(title)
+  // Last: the panel is named by the eyebrow.
+  await panel.getByLabel('Occhiello').fill('')
+  await expectSaved(ownerPage)
+  await publish(ownerPage)
+
+  await ownerPage.setViewportSize(WIDE)
+  await ownerPage.goto('/')
+  const name = ownerPage
+    .getByRole('navigation', { name: 'Capitoli' })
+    .getByRole('button', { name: title })
+    .locator('> :first-child')
+  await expect(name).toBeVisible()
+  // One line, cut at the index name's width: the text runs past its box.
+  expect(
+    await name.evaluate((element) => ({
+      lines: Math.round(
+        element.getBoundingClientRect().height /
+          Number.parseFloat(getComputedStyle(element).lineHeight),
+      ),
+      isCut: element.scrollWidth > element.clientWidth,
+      // Layout lays boxes out in 1/64 px units, so the width is the limit
+      // rounded to one of them.
+      isAtLimit:
+        Math.abs(
+          element.getBoundingClientRect().width -
+            Number.parseFloat(getComputedStyle(element).maxWidth),
+        ) <
+        1 / 64,
+    })),
+  ).toEqual({ lines: 1, isCut: true, isAtLimit: true })
+
+  // Put Home back as it was.
+  await openPagesEditor(ownerPage)
+  // With no eyebrow the CMS row names the chapter by its number.
+  const restored = await openChapterPanel(ownerPage, 'capitolo 04 senza nome')
+  await restored.getByLabel('Titolo', { exact: true }).fill(PERCORSO_SEED_TITLE)
+  await restored.getByLabel('Occhiello').fill('Percorso')
+  await expectSaved(ownerPage)
+  await publish(ownerPage)
+})
+
 async function publishBlockSize(page: Page, size: 'Medio' | 'Grande') {
   await page.goto('/cms/scena')
   await expect(

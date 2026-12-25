@@ -140,13 +140,13 @@ function pickChapterCopy(
       isText,
       empty.eyebrow,
     ),
-    // Per locale: its index label, else its own eyebrow, before another language.
+    // Per locale: its index label, else its own eyebrow, else its own title,
+    // before another language, so an index entry always has a name.
     indexLabel: read.pick(
       records,
       (record) =>
-        record.indexLabel === undefined || record.indexLabel === ''
-          ? record.eyebrow
-          : record.indexLabel,
+        [record.indexLabel ?? '', record.eyebrow, record.title].find(isText) ??
+        '',
       isText,
       empty.eyebrow,
     ),

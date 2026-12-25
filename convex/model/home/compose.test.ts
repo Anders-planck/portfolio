@@ -431,4 +431,18 @@ describe('Home chapter index labels', () => {
     expect(labelIn(['fr', 'it'])).toBe('Travaux choisis')
     expect(labelIn(['it'])).toBe('Lavori')
   })
+
+  test('a chapter with no index label and no eyebrow is named after its title', () => {
+    const page = createPage([{ key: 'one', source: 'projects' }])
+    for (const copy of page.content[0]?.chapters ?? []) {
+      copy.eyebrow = ''
+      copy.indexLabel = ''
+    }
+
+    const view = expectReady(
+      composeHomeView(createSources({ page }), ITALIAN_RENDERING),
+    )
+
+    expect(textOf(view.chapters[0]?.indexLabel)).toBe('Title one')
+  })
 })
