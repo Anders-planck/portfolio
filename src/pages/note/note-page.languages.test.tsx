@@ -84,3 +84,19 @@ test('the English page with the Italian body names Italian, in English, and list
     .toBe('This page is not translated yet: you are reading it in Italian.')
   expect.soft(listOtherLanguages().sort()).toEqual(['DE', 'FR', 'IT'])
 })
+
+test('a French page showing the English title marks it as English', async () => {
+  renderNoteAt('/fr/note/review-agenti', {
+    ...NOTE_PAGE,
+    translations: [
+      toTranslation('it', 'Titolo italiano'),
+      toTranslation('en', 'English title'),
+    ],
+  })
+
+  const heading = await screen.findByRole('heading', {
+    level: 1,
+    name: 'English title',
+  })
+  expect(heading.closest('[lang]')?.getAttribute('lang')).toBe('en')
+})

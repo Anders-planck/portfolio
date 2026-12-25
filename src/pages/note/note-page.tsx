@@ -10,6 +10,7 @@ import { NoteRuns } from '../../entities/note/note-runs'
 import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { useReveal } from '../../features/motion/use-reveal'
+import type { Locale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -19,6 +20,17 @@ import { NoteMeta } from './note-meta'
 import { NOTE_PAGE_COPY } from './note-page-copy'
 import { ReadingBar } from './reading-bar'
 import { useReadingProgress } from './use-reading-progress'
+
+/**
+ * The `lang` of a text the page shows from another language than its own,
+ * so it is read with that language's voice. Spread, as `Heading` passes
+ * `lang` on but does not type it.
+ */
+function toLanguageMark(textLocale: Locale | null, pageLocale: Locale) {
+  return textLocale === null || textLocale === pageLocale
+    ? {}
+    : { lang: textLocale }
+}
 
 /**
  * Nota: one published note in the reader's language or its fallback (with
@@ -71,6 +83,7 @@ export function NotePage({ slug }: { slug: string }) {
           level={1}
           type="display-3"
           className="font-extrabold tracking-note-title motion-safe:animate-hero-rise max-lg:text-3xl max-lg:leading-section-title"
+          {...toLanguageMark(picked.toGroupLocale('title'), locale)}
         >
           <NoteRuns runs={translation.title} />
         </Heading>
