@@ -127,12 +127,14 @@ export const sceneContentFieldsValidator = v.object({
 export type SceneContentFields = Infer<typeof sceneContentFieldsValidator>
 
 /**
- * Limits of the numeric scene settings, checked on save; the CMS reads them
+ * Limits of the scene settings, checked on save; the CMS reads them
  * (`home.getEditorLimits`) for its inputs, so both sides use one rule.
  */
 export const SCENE_LIMITS = {
   /** A face's year: the years ADR 0004 lets dates use. */
   year: { min: 1990, max: 2099 },
+  /** A face's label, longer than which it is not saved (S-D2). */
+  faceLabelMaxLength: 24,
   turnDeg: { min: -360, max: 360, step: 5 },
   scale: { min: 0.3, max: 1.5, step: 0.01 },
   stageOffsetRem: { min: -40, max: 40, step: 0.5 },
@@ -168,6 +170,15 @@ export function areSceneFieldsInLimits(fields: Partial<SceneFields>): boolean {
         isWithin(pointerFollow.pitchDeg, SCENE_LIMITS.pitchDeg) &&
         isWithin(pointerFollow.afterTurnDeg, SCENE_LIMITS.afterTurnDeg)),
   ].every(Boolean)
+}
+
+/** Whether every face label an edit names fits its limit (pure). */
+export function areSceneLabelsInLimits(
+  content: Partial<SceneContentFields>,
+): boolean {
+  return (content.faces ?? []).every(
+    ({ label }) => label.length <= SCENE_LIMITS.faceLabelMaxLength,
+  )
 }
 
 /** Values a scene starts from before its first edit (mockup cms-scena). */

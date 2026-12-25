@@ -1,18 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 import {
   findFaceLabel,
+  isFaceLabelTooLong,
   type SceneContent,
   type SceneEdit,
   type SceneFace,
   type SceneFields,
 } from '../../entities/scene/scene-draft'
 
-/** The values being typed (LEN-05), each change handed on to be saved. */
+const isAnyLabelTooLong = (labels: Record<string, string>, maxLength: number) =>
+  Object.values(labels).some((label) => isFaceLabelTooLong(label, maxLength))
+
+/**
+ * The values being typed (LEN-05), each change handed on to be saved. While a
+ * label is too long no label is (they are saved together), and it says so.
+ */
 export function useSceneValues(
   initialFields: SceneFields,
   initialContent: SceneContent,
   onEdit: (edit: SceneEdit) => void,
+  labelLimit: {
+    maxLength: number
+    onTooLongChange: (isTooLong: boolean) => void
+  },
 ) {
   const [fields, setFields] = useState(initialFields)
   const [labels, setLabels] = useState<Record<string, string>>(() =>
@@ -37,6 +48,9 @@ export function useSceneValues(
   const editLabel = (faceKey: string, label: string) => {
     const next = { ...labels, [faceKey]: label }
     setLabels(next)
+    if (isAnyLabelTooLong(next, labelLimit.maxLength)) {
+      return
+    }
     onEdit({
       content: {
         faces: fields.faces.map((face) => ({
@@ -46,5 +60,10 @@ export function useSceneValues(
       },
     })
   }
+  const isTooLong = isAnyLabelTooLong(labels, labelLimit.maxLength)
+  const reportTooLong = useEffectEvent(labelLimit.onTooLongChange)
+  useEffect(() => {
+    reportTooLong(isTooLong)
+  }, [isTooLong])
   return { fields, labels, editFields, editFace, editLabel }
 }

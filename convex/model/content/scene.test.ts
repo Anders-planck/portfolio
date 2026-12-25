@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest'
 
-import { areSceneFieldsInLimits, EMPTY_SCENE_FIELDS } from './scene'
+import {
+  areSceneFieldsInLimits,
+  areSceneLabelsInLimits,
+  EMPTY_SCENE_FIELDS,
+} from './scene'
 
 const FACE = { key: 'front', year: 2025, projectKey: null }
 
@@ -57,4 +61,18 @@ test('drag and pointer angles out of range are refused', () => {
       },
     }),
   ).toBe(false)
+})
+
+test('a face label longer than 24 characters is refused', () => {
+  const toContent = (label: string) => ({
+    faces: [{ faceKey: 'backend', label }],
+  })
+
+  expect(areSceneLabelsInLimits(toContent('Backend distribuito e cl'))).toBe(
+    true,
+  )
+  expect(areSceneLabelsInLimits(toContent('Backend distribuito e cloud'))).toBe(
+    false,
+  )
+  expect(areSceneLabelsInLimits({})).toBe(true)
 })

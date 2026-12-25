@@ -129,6 +129,7 @@ function SceneDraftWorkspace({
 
   const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
   const [isInError, setInError] = useState(false)
+  const [isLabelTooLong, setLabelTooLong] = useState(false)
 
   return (
     <>
@@ -138,7 +139,12 @@ function SceneDraftWorkspace({
         description={SCENE_COPY.description}
         document={HOME_SCENE_DOCUMENT}
         revision={draft.revision}
-        saveState={saveState}
+        // A label held back is not saved (TStati): the header says so.
+        saveState={
+          isLabelTooLong && saveState.kind === 'saved'
+            ? { kind: 'invalid' }
+            : saveState
+        }
         onRetry={retry}
         isBlocked={isInError}
         locale={{ value: locale, onChange: onLocaleChange }}
@@ -155,6 +161,7 @@ function SceneDraftWorkspace({
           !isInError && saveState.kind === 'saved' && draft.revision !== null
         }
         onErrorChange={setInError}
+        onLabelTooLongChange={setLabelTooLong}
         onPublish={async () =>
           draft.revision !== null &&
           (await publishing.publishDraft(draft.revision))

@@ -24,6 +24,7 @@ runWithoutWebAnimations()
 function renderEditor({ isPublishable = true } = {}) {
   const onEdit = vi.fn()
   const onPublish = vi.fn(() => Promise.resolve(true))
+  const onLabelTooLongChange = vi.fn()
   render(
     <SceneEditor
       initialFields={SCENE_FIELDS}
@@ -44,9 +45,10 @@ function renderEditor({ isPublishable = true } = {}) {
       onPublish={onPublish}
       onEdit={onEdit}
       onErrorChange={() => undefined}
+      onLabelTooLongChange={onLabelTooLongChange}
     />,
   )
-  return { onEdit, onPublish }
+  return { onEdit, onPublish, onLabelTooLongChange }
 }
 
 const openRow = (name: RegExp) => {
@@ -95,6 +97,66 @@ test('the panel is named by what is typed, and the field keeps the focus', () =>
       ],
     },
   })
+})
+
+test('a face label has its count under it', () => {
+  renderEditor()
+  const panel = openRow(/Backend/)
+
+  expect(panel.getByText('7 di 24 caratteri')).toBeDefined()
+})
+
+test('a label over the limit stays in the field, marked, and is not handed on', () => {
+  const { onEdit, onLabelTooLongChange } = renderEditor()
+  const panel = openRow(/Backend/)
+  const field = panel.getByLabelText('Etichetta (disciplina)')
+
+  fireEvent.change(field, { target: { value: 'Backend distribuito e cloud' } })
+
+  expect((field as HTMLInputElement).value).toBe('Backend distribuito e cloud')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(panel.getByText('27 di 24 caratteri: accorcia di 3.')).toBeDefined()
+  // The draft is shown everywhere, the panel's name too.
+  expect(
+    panel.getByRole('heading', { name: 'Backend distribuito e cloud' }),
+  ).toBeDefined()
+  expect(onEdit).not.toHaveBeenCalled()
+  expect(onLabelTooLongChange).toHaveBeenLastCalledWith(true)
+
+  fireEvent.change(field, { target: { value: 'Backend e cloud' } })
+
+  expect(field.getAttribute('aria-invalid')).toBeNull()
+  expect(panel.getByText('15 di 24 caratteri')).toBeDefined()
+  expect(onEdit).toHaveBeenLastCalledWith({
+    content: {
+      faces: [
+        { faceKey: 'frontend', label: 'Frontend' },
+        { faceKey: 'backend', label: 'Backend e cloud' },
+        { faceKey: 'mobile', label: '' },
+        { faceKey: 'ai', label: '' },
+      ],
+    },
+  })
+  expect(onLabelTooLongChange).toHaveBeenLastCalledWith(false)
+})
+
+test('while one label is over the limit, no label is handed on', () => {
+  const { onEdit, onLabelTooLongChange } = renderEditor()
+  const backend = openRow(/Backend/)
+  fireEvent.change(backend.getByLabelText('Etichetta (disciplina)'), {
+    target: { value: 'Backend distribuito e cloud' },
+  })
+  fireEvent.click(backend.getByRole('button', { name: 'Frontend' }))
+
+  fireEvent.change(
+    within(screen.getByRole('complementary')).getByLabelText(
+      'Etichetta (disciplina)',
+    ),
+    { target: { value: 'Web' } },
+  )
+
+  expect(onEdit).not.toHaveBeenCalled()
+  expect(onLabelTooLongChange).toHaveBeenLastCalledWith(true)
 })
 
 test('a face shows the colour of its project, which is set in Tema', () => {

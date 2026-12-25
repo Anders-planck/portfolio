@@ -328,6 +328,26 @@ describe('Home scene', () => {
       }),
     ).rejects.toThrow()
   })
+
+  test('a face label over its limit is refused', async () => {
+    const backend = await createSeededBackend()
+
+    await expect(
+      backend.mutation(api.content.saveDraft, {
+        edit: {
+          ...HOME_SCENE,
+          localeEdit: {
+            locale: 'it',
+            content: {
+              faces: [
+                { faceKey: 'backend', label: 'Backend distribuito e cloud' },
+              ],
+            },
+          },
+        },
+      }),
+    ).rejects.toThrow('out of their limits')
+  })
 })
 
 describe('Home preview', () => {

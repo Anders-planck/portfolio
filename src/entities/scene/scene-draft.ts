@@ -53,3 +53,8 @@ export function toDraftEditFromSceneEdit(
 export function findFaceLabel(content: SceneContent, faceKey: string): string {
   return content.faces.find((face) => face.faceKey === faceKey)?.label ?? ''
 }
+
+/** Past its limit a face label is not saved (`SCENE_LIMITS.faceLabelMaxLength`). */
+export function isFaceLabelTooLong(label: string, maxLength: number): boolean {
+  return label.length > maxLength
+}

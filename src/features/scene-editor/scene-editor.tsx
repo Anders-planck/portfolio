@@ -72,6 +72,7 @@ export function SceneEditor({
   onPublish,
   onEdit,
   onErrorChange,
+  onLabelTooLongChange,
 }: {
   initialFields: SceneFields
   initialContent: SceneContent
@@ -86,8 +87,16 @@ export function SceneEditor({
   onEdit: (edit: SceneEdit) => void
   /** Whether a field holds something that cannot be saved. */
   onErrorChange: (isInError: boolean) => void
+  /**
+   * Whether a label is over its limit: then no label is saved, but what is
+   * saved can still be published (ScenaLimite).
+   */
+  onLabelTooLongChange: (isTooLong: boolean) => void
 }) {
-  const values = useSceneValues(initialFields, initialContent, onEdit)
+  const values = useSceneValues(initialFields, initialContent, onEdit, {
+    maxLength: limits.faceLabelMaxLength,
+    onTooLongChange: onLabelTooLongChange,
+  })
   const { fields, labels, editFields } = values
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [chapterKey, setChapterKey] = useState(

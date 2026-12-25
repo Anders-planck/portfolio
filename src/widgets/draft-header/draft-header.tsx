@@ -54,7 +54,9 @@ export function DraftHeader({
   locale,
   preview,
 }: DraftHeaderProps) {
-  const isEverythingSaved = saveState.kind === 'saved'
+  // A field held back ('invalid') leaves the rest saved, to use as it is.
+  const canUseSavedDraft =
+    saveState.kind === 'saved' || saveState.kind === 'invalid'
   const own = usePublishDraft(document)
   const { publishState, publishDraft } = publishing ?? own
   const publish = (
@@ -62,7 +64,7 @@ export function DraftHeader({
       variant="primary"
       className="min-w-fit"
       label={CMS_MESSAGES.publish.action}
-      isDisabled={isBlocked || !isEverythingSaved || revision === null}
+      isDisabled={isBlocked || !canUseSavedDraft || revision === null}
       clickAction={async () => {
         if (revision !== null) {
           await publishDraft(revision)
@@ -89,7 +91,7 @@ export function DraftHeader({
           {locale !== undefined && (
             <LocaleSwitch
               locale={locale.value}
-              isDisabled={!isEverythingSaved}
+              isDisabled={!canUseSavedDraft}
               onChange={locale.onChange}
               size="lg"
               // On phones the header's actions share the row: the codes keep
@@ -113,7 +115,7 @@ export function DraftHeader({
     <PreviewedHeader
       target={{
         ...preview,
-        isDisabled: !isEverythingSaved || revision === null,
+        isDisabled: !canUseSavedDraft || revision === null,
       }}
       header={header}
       outcome={outcome}

@@ -6,6 +6,7 @@ import { applyLocaleEdit } from './localeedit'
 import { localeValidator } from './locales'
 import {
   areSceneFieldsInLimits,
+  areSceneLabelsInLimits,
   EMPTY_SCENE_CONTENT_FIELDS,
   EMPTY_SCENE_FIELDS,
   sceneContentFieldsValidator,
@@ -35,7 +36,10 @@ export async function saveSceneDraftEdit(
 ) {
   // The CMS controls keep every value in range, so a value out of range is
   // a bug or a forged call: it throws instead of saving.
-  if (!areSceneFieldsInLimits(edit.fields ?? {})) {
+  if (
+    !areSceneFieldsInLimits(edit.fields ?? {}) ||
+    !areSceneLabelsInLimits(edit.localeEdit?.content ?? {})
+  ) {
     throw new Error('Scene settings out of their limits')
   }
   const scene = await findOrCreateScene(ctx, edit.key, savedAt)

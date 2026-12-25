@@ -162,6 +162,7 @@ export const HOME_EDITOR_LIMITS: HomeEditorLimits = {
     arrangements: ['block', 'disassemble', 'gallery'],
     turnEasings: ['linear', 'out'],
     year: { min: 1990, max: 2099 },
+    faceLabelMaxLength: 24,
     turnDeg: { min: -360, max: 360, step: 5 },
     scale: { min: 0.3, max: 1.5, step: 0.01 },
     stageOffsetRem: { min: -40, max: 40, step: 0.5 },

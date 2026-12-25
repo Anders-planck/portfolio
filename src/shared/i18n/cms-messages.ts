@@ -159,6 +159,7 @@ export const CMS_MESSAGES = {
     retry: 'Riprova',
     neverSaved: 'Nessuna bozza salvata',
     blocked: (field: string) => `Correggi «${field}» per salvare.`,
+    invalid: 'Non salvato: correggi il campo segnato',
   },
   publish: {
     action: 'Pubblica',

@@ -25,7 +25,7 @@ import {
 import { waitForStillness } from './stillness.fixture'
 import { expectToOverlayCmsBoard, openForBoard } from './visual/cms-board'
 
-/** Scena 3D against Scena, ScenaMovimento and their phone boards. */
+/** Scena 3D against Scena, ScenaMovimento, ScenaLimite and their phone boards. */
 
 /**
  * The preview is Home's Block at five sixths, not the boards' own drawing: its
@@ -100,13 +100,31 @@ async function openRow(page: Page, name: string) {
   await page.mouse.move(0, 0)
 }
 
+/** ScenaLimite's state: the second face's label 27 characters long. */
+async function writeLongLabel(page: Page) {
+  const field = page.getByRole('textbox', { name: 'Etichetta (disciplina)' })
+  await field.fill('Backend distribuito e cloud')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await expect(
+    page.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeVisible()
+  // The board draws no focus on the field.
+  await field.blur()
+}
+
+const isLimitBoard = (board: string) => board.endsWith('ScenaLimite')
+
 for (const [label, row, state] of [
   ['Scena', 'Backend', 1],
   ['ScenaMovimento', 'Movimento per capitolo', 4],
+  ['ScenaLimite', 'Backend', 1],
 ] as const) {
   test(`${label}, with its panel open`, async ({ ownerPage, browser }) => {
     await openBoard(ownerPage, label)
     await openRow(ownerPage, row)
+    if (isLimitBoard(label)) {
+      await writeLongLabel(ownerPage)
+    }
     const hasSliders = label === 'ScenaMovimento'
     const live = hasSliders ? await readLiveSliders(ownerPage) : undefined
     let drawn: Awaited<ReturnType<typeof readDrawnSliders>> = []
@@ -166,10 +184,14 @@ test('TScena', async ({ ownerPage, browser }) => {
 for (const [board, row] of [
   ['TScenaD', 'Backend'],
   ['TScenaMovimento', 'Movimento per capitolo'],
+  ['TScenaLimite', 'Backend'],
 ] as const) {
   test(board, async ({ ownerPage, browser }) => {
     await openBoard(ownerPage, board)
     await openRow(ownerPage, row)
+    if (isLimitBoard(board)) {
+      await writeLongLabel(ownerPage)
+    }
     await waitForStillness(ownerPage)
     const live =
       board === 'TScenaMovimento' ? await readLiveSliders(ownerPage) : undefined

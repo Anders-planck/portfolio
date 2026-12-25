@@ -81,6 +81,10 @@ export const CMS_HOME_MESSAGES = {
     faceDescription: (faceNumber: string) => `Faccia ${faceNumber} del blocco`,
     faceUnnamed: (faceNumber: string) => `Faccia ${faceNumber}`,
     faceLabel: 'Etichetta (disciplina)',
+    faceLabelCount: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri`,
+    faceLabelOverLimit: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
     faceYear: 'Anno',
     faceYearError: (min: number, max: number) =>
       `Correggi l’anno: un numero da ${String(min)} a ${String(max)}.`,

@@ -34,6 +34,7 @@ export const editorLimitsValidator = v.object({
     arrangements: v.array(blockArrangementValidator),
     turnEasings: v.array(turnEasingValidator),
     year: rangeValidator,
+    faceLabelMaxLength: v.number(),
     turnDeg: steppedRangeValidator,
     scale: steppedRangeValidator,
     stageOffsetRem: steppedRangeValidator,

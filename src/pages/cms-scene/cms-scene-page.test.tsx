@@ -43,28 +43,31 @@ function renderPage(seed: (queryClient: QueryClient) => void) {
   )
 }
 
-test('Scena 3D opens on the saved scene, its chapters named by the page chapters', () => {
-  renderPage((queryClient) => {
-    queryClient.setQueryData(homeSceneDraftQueryOptions('it').queryKey, {
-      collection: 'scene',
-      revision: 5,
-      savedAt: new Date(2026, 10, 25, 8, 15).getTime(),
-      fields: SCENE_FIELDS,
-      content: SCENE_CONTENT,
-    })
-    queryClient.setQueryData(homePageDraftQueryOptions('it').queryKey, {
-      collection: 'page',
-      revision: 2,
-      savedAt: 1,
-      fields: PAGE_FIELDS,
-      content: PAGE_CONTENT,
-    })
-    queryClient.setQueryData(projectChoicesQueryOptions().queryKey, PROJECTS)
-    queryClient.setQueryData(
-      homeEditorLimitsQueryOptions().queryKey,
-      HOME_EDITOR_LIMITS,
-    )
+/** The drafts, the projects and the limits, as the server sends them. */
+function seedScene(queryClient: QueryClient) {
+  queryClient.setQueryData(homeSceneDraftQueryOptions('it').queryKey, {
+    collection: 'scene',
+    revision: 5,
+    savedAt: new Date(2026, 10, 25, 8, 15).getTime(),
+    fields: SCENE_FIELDS,
+    content: SCENE_CONTENT,
   })
+  queryClient.setQueryData(homePageDraftQueryOptions('it').queryKey, {
+    collection: 'page',
+    revision: 2,
+    savedAt: 1,
+    fields: PAGE_FIELDS,
+    content: PAGE_CONTENT,
+  })
+  queryClient.setQueryData(projectChoicesQueryOptions().queryKey, PROJECTS)
+  queryClient.setQueryData(
+    homeEditorLimitsQueryOptions().queryKey,
+    HOME_EDITOR_LIMITS,
+  )
+}
+
+test('Scena 3D opens on the saved scene, its chapters named by the page chapters', () => {
+  renderPage(seedScene)
 
   expect(
     screen.getByRole('heading', { level: 1, name: 'Scena 3D' }),
@@ -84,4 +87,27 @@ test('while the drafts load the page says so', () => {
   renderPage(() => undefined)
 
   expect(screen.getByText('Caricamento della bozza…')).toBeDefined()
+})
+
+test('a label over the limit is not saved, and the header says so', () => {
+  renderPage(seedScene)
+  fireEvent.click(screen.getByRole('button', { name: /Backend/ }))
+
+  fireEvent.change(
+    within(screen.getByRole('complementary')).getByLabelText(
+      'Etichetta (disciplina)',
+    ),
+    { target: { value: 'Backend distribuito e cloud' } },
+  )
+
+  expect(
+    screen.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeDefined()
+  expect(screen.queryByText('Salvato · 08:15')).toBeNull()
+  // What is saved can still be published (ScenaLimite).
+  expect(
+    screen
+      .getAllByRole('button', { name: 'Pubblica' })[0]
+      ?.getAttribute('aria-disabled'),
+  ).not.toBe('true')
 })

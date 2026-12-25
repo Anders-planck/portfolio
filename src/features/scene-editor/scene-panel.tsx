@@ -48,6 +48,7 @@ function ScenePanelBody({
         year={fields.faces.find(({ key }) => key === face.key)?.year ?? 0}
         projects={projects}
         yearLimits={limits.year}
+        labelMaxLength={limits.faceLabelMaxLength}
         onYearErrorChange={onErrorChange}
         onFaceChange={(edit) => {
           editFace(face.key, edit)

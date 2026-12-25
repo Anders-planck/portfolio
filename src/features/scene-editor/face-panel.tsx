@@ -9,10 +9,14 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import type { ProjectChoice } from '../../entities/project/project-choices-query-options'
-import type { SceneFace } from '../../entities/scene/scene-draft'
+import {
+  isFaceLabelTooLong,
+  type SceneFace,
+} from '../../entities/scene/scene-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
+import { FieldHint } from '../../shared/ui/field-hint'
 import { type PreviewFace, toFaceToneClasses } from './face-tone'
 
 const COPY = CMS_HOME_MESSAGES.scene
@@ -109,6 +113,7 @@ export function FacePanel({
   year,
   projects,
   yearLimits,
+  labelMaxLength,
   onYearErrorChange,
   onFaceChange,
   onLabelChange,
@@ -117,6 +122,8 @@ export function FacePanel({
   year: number
   projects: readonly ProjectChoice[]
   yearLimits: { min: number; max: number }
+  /** Longer than this, the label is not saved. */
+  labelMaxLength: number
   /** Whether what is typed as the year cannot be saved. */
   onYearErrorChange: (isInError: boolean) => void
   onFaceChange: (edit: Partial<SceneFace>) => void
@@ -131,14 +138,28 @@ export function FacePanel({
       reportYearError(false)
     }
   }, [isYearInError])
+  const isLabelTooLong = isFaceLabelTooLong(face.label, labelMaxLength)
 
   return (
     <VStack gap={4} className="gap-4.5">
-      <TextInput
-        label={COPY.faceLabel}
-        value={face.label}
-        onChange={onLabelChange}
-      />
+      <FieldHint
+        hint={(isLabelTooLong ? COPY.faceLabelOverLimit : COPY.faceLabelCount)(
+          face.label.length,
+          labelMaxLength,
+        )}
+        isError={isLabelTooLong}
+      >
+        {(hintId) => (
+          <TextInput
+            label={COPY.faceLabel}
+            value={face.label}
+            aria-describedby={hintId}
+            // Invalid, and red: the message is the hint under it.
+            {...(isLabelTooLong && { status: { type: 'error' } })}
+            onChange={onLabelChange}
+          />
+        )}
+      </FieldHint>
       <Grid columns={2} gap={3}>
         <NumberInput
           label={COPY.faceYear}
