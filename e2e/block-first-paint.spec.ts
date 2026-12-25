@@ -41,12 +41,23 @@ const SETTLE_MS = 800
 const DRIVEN = `[role="group"] ${BLOCK}`
 
 /**
- * The drive has the Block. Its wait starts once the scripts have run: under
- * load their late download and parse alone took the default five seconds
- * (three chapter links at once, 2026-12-25).
+ * The drive has the Block. Its wait starts once every preloaded module has
+ * arrived: under load their late download alone took the default five
+ * seconds (three chapter links at once, 2026-12-25). `load` is too early,
+ * since the low-priority module preloads, the drive's own among them, can
+ * still be arriving then.
  */
 async function waitForDrive(page: Page) {
-  await page.waitForLoadState('load')
+  await page.waitForFunction(() => {
+    const arrived = new Set(
+      performance.getEntriesByType('resource').map(({ name }) => name),
+    )
+    return [
+      ...document.querySelectorAll<HTMLLinkElement>(
+        'link[rel="modulepreload"]',
+      ),
+    ].every(({ href }) => arrived.has(href))
+  })
   await expect(page.locator(DRIVEN)).toBeAttached()
 }
 
