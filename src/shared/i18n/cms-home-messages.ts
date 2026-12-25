@@ -28,10 +28,14 @@ export const CMS_HOME_MESSAGES = {
       range === null
         ? 'Nascosto: non occupa scroll.'
         : `Dal ${range.start}% al ${range.end}% della pagina`,
+    labelCount: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri`,
+    labelOverLimit: (length: number, maxLength: number) =>
+      `${String(length)} di ${String(maxLength)} caratteri: accorcia di ${String(length - maxLength)}.`,
     fields: {
       eyebrow: 'Occhiello',
       indexLabel: 'Nome nell’indice',
-      indexLabelHint: 'Vuoto: l’occhiello',
+      indexLabelHint: (count: string) => `Vuoto: l’occhiello · ${count}`,
       title: 'Titolo',
       body: 'Testo',
       points: 'Punti, uno per riga',

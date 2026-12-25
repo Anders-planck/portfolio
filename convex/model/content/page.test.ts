@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest'
 
 import {
+  areChapterLabelsInLimits,
   arePageFieldsValid,
+  CHAPTER_LABEL_MAX_LENGTH,
   type ChapterFields,
   MAX_PAGE_CHAPTERS,
 } from './page'
@@ -51,4 +53,34 @@ test('a page holds at most twelve chapters', () => {
   )
   expect(arePageFieldsValid({ chapters })).toBe(false)
   expect(arePageFieldsValid({ chapters: chapters.slice(1) })).toBe(true)
+})
+
+function createCopy(eyebrow: string, indexLabel?: string) {
+  return {
+    chapterKey: 'lavori',
+    eyebrow,
+    ...(indexLabel === undefined ? {} : { indexLabel }),
+    title: '',
+    body: '',
+    points: [],
+    ctas: [],
+  }
+}
+
+test('an eyebrow and an index name fit up to their limit', () => {
+  const atLimit = 'x'.repeat(CHAPTER_LABEL_MAX_LENGTH)
+  const pastLimit = `${atLimit}x`
+
+  expect(areChapterLabelsInLimits({ chapters: [createCopy(atLimit)] })).toBe(
+    true,
+  )
+  expect(
+    areChapterLabelsInLimits({ chapters: [createCopy(atLimit, atLimit)] }),
+  ).toBe(true)
+  expect(areChapterLabelsInLimits({ chapters: [createCopy(pastLimit)] })).toBe(
+    false,
+  )
+  expect(
+    areChapterLabelsInLimits({ chapters: [createCopy('', pastLimit)] }),
+  ).toBe(false)
 })

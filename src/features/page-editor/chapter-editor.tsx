@@ -4,7 +4,6 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { HStack } from '@astryxdesign/core/Stack'
 import { Switch } from '@astryxdesign/core/Switch'
 import { TextArea } from '@astryxdesign/core/TextArea'
-import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
 import type {
@@ -15,6 +14,7 @@ import type {
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { CmsNotice, CmsNoticeLink } from '../../shared/ui/cms/cms-notice'
 import { RangeField } from '../../shared/ui/cms/range-field'
+import { ChapterLabelInput } from './chapter-label-input'
 import { CtaListEditor } from './cta-list-editor'
 import type { ScrollRangePercents } from './to-scroll-range-percents'
 
@@ -50,26 +50,30 @@ function PointsInput({
 function ChapterCopyFields({
   source,
   copy,
+  labelMaxLength,
   onCopyChange,
 }: {
   source: ChapterSource
   copy: ChapterCopy
+  labelMaxLength: number
   onCopyChange: (edit: Partial<ChapterCopy>) => void
 }) {
   return (
     <>
       <Grid columns={2} gap={3}>
-        <TextInput
+        <ChapterLabelInput
           label={PAGES_COPY.fields.eyebrow}
           value={copy.eyebrow}
+          maxLength={labelMaxLength}
           onChange={(eyebrow) => {
             onCopyChange({ eyebrow })
           }}
         />
-        <TextInput
+        <ChapterLabelInput
           label={PAGES_COPY.fields.indexLabel}
-          description={PAGES_COPY.fields.indexLabelHint}
           value={copy.indexLabel ?? ''}
+          maxLength={labelMaxLength}
+          toHint={PAGES_COPY.fields.indexLabelHint}
           onChange={(indexLabel) => {
             onCopyChange({ indexLabel })
           }}
@@ -120,12 +124,14 @@ function ChapterCopyFields({
 
 /**
  * What the server lets a chapter take (`home.getEditorLimits`): the scroll
- * share range, the sources in the order the Selector offers them, and the
- * gallery size.
+ * share range, the sources in the order the Selector offers them, the length
+ * of its labels and the gallery size.
  */
 export interface ChapterLimits {
   scrollShare: { min: number; max: number }
   chapterSources: readonly ChapterSource[]
+  /** Longer than this, an eyebrow or index name is not saved. */
+  chapterLabelMaxLength: number
   slabCount: number
 }
 
@@ -240,6 +246,7 @@ export function ChapterEditor({
       <ChapterCopyFields
         source={chapter.source}
         copy={copy}
+        labelMaxLength={limits.chapterLabelMaxLength}
         onCopyChange={onCopyChange}
       />
       <Selector

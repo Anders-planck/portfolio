@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
@@ -79,4 +85,73 @@ test('while the draft loads the page says so', () => {
   renderPage(() => undefined)
 
   expect(screen.getByRole('status').textContent).toBe(CMS_UI_MESSAGES.loading)
+})
+
+/** Home's chapters in Italian and in English, so the page can switch. */
+function seedTwoLanguages(queryClient: QueryClient) {
+  for (const locale of ['it', 'en'] as const) {
+    queryClient.setQueryData(
+      homePageDraftQueryOptions(locale).queryKey,
+      SAVED_DRAFT,
+    )
+    queryClient.setQueryData(profileDraftQueryOptions(locale).queryKey, {
+      collection: 'profile',
+      revision: 1,
+      savedAt: SAVED_DRAFT.savedAt,
+      fields: PUBLISHED_PROFILE.fields,
+      content: { ...PAGE_CONTENT_HERO } as EditableProfileDraft['content'],
+    })
+  }
+  queryClient.setQueryData(
+    homeEditorLimitsQueryOptions().queryKey,
+    HOME_EDITOR_LIMITS,
+  )
+}
+
+/** Opens «Come uso l’AI» and finds its index name. */
+function openIndexName() {
+  const rows = screen.getByRole('list', { name: 'Capitoli della home' })
+  fireEvent.click(within(rows).getByRole('button', { name: /Come uso/ }))
+  return within(screen.getByRole('complementary')).getByLabelText(
+    'Nome nell’indice',
+  )
+}
+
+const UNSAVED = 'Non salvato: correggi il campo segnato'
+
+test('an index name past the limit holds back only itself: publishing, preview and languages go on', () => {
+  renderPage(seedTwoLanguages)
+
+  fireEvent.change(openIndexName(), {
+    target: { value: 'Lavori scelti, dal 2019 a oggi' },
+  })
+
+  expect(screen.getByText(UNSAVED)).toBeDefined()
+  for (const name of ['Pubblica', 'Anteprima']) {
+    expect(
+      screen.getAllByRole('button', { name })[0]?.getAttribute('aria-disabled'),
+    ).not.toBe('true')
+  }
+  expect(
+    screen.getByRole('radio', { name: 'EN' }).getAttribute('aria-disabled'),
+  ).not.toBe('true')
+})
+
+test('an index name held back is still there, marked, after a trip to another language', () => {
+  renderPage(seedTwoLanguages)
+  fireEvent.change(openIndexName(), {
+    target: { value: 'Lavori scelti, dal 2019 a oggi' },
+  })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  expect(screen.queryByText(UNSAVED)).toBeNull()
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+
+  const field = openIndexName()
+  expect((field as HTMLInputElement).value).toBe(
+    'Lavori scelti, dal 2019 a oggi',
+  )
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText('30 di 24 caratteri: accorcia di 6.')).toBeDefined()
+  expect(screen.getByText(UNSAVED)).toBeDefined()
 })

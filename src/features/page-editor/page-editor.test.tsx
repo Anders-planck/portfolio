@@ -6,22 +6,50 @@ import {
   screen,
   within,
 } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { HOME_EDITOR_LIMITS } from '../../entities/home/home.fixture'
+import type { PageEdit } from '../../entities/page/page-draft'
+import type { HeldCopies } from './held-labels'
 import { PageEditor } from './page-editor'
 import { PAGE_CONTENT, PAGE_FIELDS } from './page-editor.fixture'
 
 afterEach(cleanup)
 
-function renderEditor() {
-  const onEdit = vi.fn()
-  render(
+/** The editor with the page's hold: what it holds back comes back to it. */
+function HeldPageEditor({
+  initialHeld,
+  onHeldChange,
+  onEdit,
+}: {
+  initialHeld: HeldCopies
+  onHeldChange: (held: HeldCopies) => void
+  onEdit: (edit: PageEdit) => void
+}) {
+  const [held, setHeld] = useState(initialHeld)
+  return (
     <PageEditor
       initialFields={PAGE_FIELDS}
       initialContent={PAGE_CONTENT}
       limits={HOME_EDITOR_LIMITS}
       heroTitle="Software Engineer."
+      held={held}
+      onHeldChange={(next) => {
+        setHeld(next)
+        onHeldChange(next)
+      }}
+      onEdit={onEdit}
+    />
+  )
+}
+
+function renderEditor(held: HeldCopies = {}, onHeldChange = vi.fn()) {
+  const onEdit = vi.fn()
+  render(
+    <HeldPageEditor
+      initialHeld={held}
+      onHeldChange={onHeldChange}
       onEdit={onEdit}
     />,
   )
@@ -100,6 +128,69 @@ test('a chapter with a short name is named by it', () => {
   })
 
   expect(within(panel).getByRole('heading', { name: 'AI' })).toBeDefined()
+})
+
+test('the eyebrow and the index name say how much of their limit they use', () => {
+  renderEditor()
+  const panel = openChapter('Come uso')
+
+  expect(within(panel).getByText('13 di 24 caratteri')).toBeDefined()
+  expect(
+    within(panel).getByText('Vuoto: l’occhiello · 0 di 24 caratteri'),
+  ).toBeDefined()
+})
+
+const LONG_NAME = 'Lavori scelti, dal 2019 a oggi'
+
+test('an index name past the limit is marked and not saved, while the other fields are', () => {
+  const onHeldChange = vi.fn()
+  const onEdit = renderEditor({}, onHeldChange)
+  const panel = openChapter('Come uso')
+  const name = within(panel).getByLabelText('Nome nell’indice')
+
+  fireEvent.change(name, { target: { value: LONG_NAME } })
+
+  expect(name.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    within(panel).getByText('30 di 24 caratteri: accorcia di 6.'),
+  ).toBeDefined()
+  expect(onEdit).not.toHaveBeenCalled()
+  expect(onHeldChange).toHaveBeenLastCalledWith({
+    ai: { indexLabel: LONG_NAME },
+  })
+  // The rest of the page goes on with what is saved.
+  expect(
+    within(panel).getByRole('heading', { name: 'Come uso l’AI' }),
+  ).toBeDefined()
+
+  fireEvent.change(within(panel).getByLabelText('Titolo'), {
+    target: { value: 'Rivedo io.' },
+  })
+  const edit = onEdit.mock.lastCall?.[0] as PageEdit
+  expect(edit.content?.chapters?.[0]).toMatchObject({
+    chapterKey: 'ai',
+    title: 'Rivedo io.',
+  })
+  expect(edit.content?.chapters?.[0]?.indexLabel).toBeUndefined()
+
+  fireEvent.change(name, { target: { value: 'AI' } })
+  expect(name.getAttribute('aria-invalid')).not.toBe('true')
+  expect(onHeldChange).toHaveBeenLastCalledWith({})
+  expect(onEdit.mock.lastCall?.[0]).toMatchObject({
+    content: { chapters: [{ chapterKey: 'ai', indexLabel: 'AI' }] },
+  })
+})
+
+test('a held eyebrow comes back marked when the editor opens again', () => {
+  renderEditor({ ai: { eyebrow: LONG_NAME } })
+  const panel = openChapter('Come uso')
+  const eyebrow = within(panel).getByLabelText('Occhiello')
+
+  expect((eyebrow as HTMLInputElement).value).toBe(LONG_NAME)
+  expect(eyebrow.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    within(panel).getByText('30 di 24 caratteri: accorcia di 6.'),
+  ).toBeDefined()
 })
 
 test('a chapter’s share of the scroll opens it', () => {

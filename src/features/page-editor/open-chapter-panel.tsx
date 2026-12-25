@@ -11,6 +11,7 @@ const PAGES_COPY = CMS_HOME_MESSAGES.pages
 export function OpenChapterPanel({
   rows,
   openKey,
+  held,
   scrollRanges,
   limits,
   onOpen,
@@ -20,6 +21,8 @@ export function OpenChapterPanel({
 }: {
   rows: readonly ChapterRow[]
   openKey: string
+  /** The open chapter's labels typed past their limit, shown in its fields. */
+  held?: Partial<ChapterCopy> | undefined
   scrollRanges: readonly (ScrollRangePercents | null)[]
   limits: ChapterLimits
   onOpen: (chapterKey: string | null) => void
@@ -59,7 +62,7 @@ export function OpenChapterPanel({
         key={open.chapter.key}
         heading={PAGES_COPY.chapterHeading(open.number, open.name)}
         chapter={open.chapter}
-        copy={open.copy}
+        copy={{ ...open.copy, ...held }}
         scrollRange={scrollRanges[position] ?? null}
         limits={limits}
         canMoveUp={position > 0}

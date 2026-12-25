@@ -191,6 +191,39 @@ describe('Home chapters', () => {
   })
 })
 
+describe('Home chapter labels', () => {
+  test('an eyebrow or an index name over its limit is refused', async () => {
+    const backend = await createSeededBackend()
+    const { content } = await readEditablePage(backend)
+    const saveLavori = (edit: { eyebrow?: string; indexLabel?: string }) =>
+      backend.mutation(api.content.saveDraft, {
+        edit: {
+          ...HOME_PAGE,
+          localeEdit: {
+            locale: 'it',
+            content: {
+              chapters: content.chapters.map((chapter) =>
+                chapter.chapterKey === 'lavori'
+                  ? { ...chapter, ...edit }
+                  : chapter,
+              ),
+            },
+          },
+        },
+      })
+
+    await expect(
+      saveLavori({ indexLabel: 'Lavori scelti, dal 2019 a oggi' }),
+    ).rejects.toThrow('over their limit')
+    await expect(
+      saveLavori({ eyebrow: 'Lavori scelti, dal 2019 a oggi' }),
+    ).rejects.toThrow('over their limit')
+    await expect(
+      saveLavori({ indexLabel: 'Lavori scelti, dal 2019' }),
+    ).resolves.toHaveProperty('revision')
+  })
+})
+
 describe('Home chapter copy and addresses', () => {
   test('a call to action that is not a safe address blocks the publish', async () => {
     const backend = await createSeededBackend()

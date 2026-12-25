@@ -1,6 +1,10 @@
 import { type Infer, v } from 'convex/values'
 
-import { chapterSourceValidator, SCROLL_SHARE_LIMITS } from '../content/page'
+import {
+  CHAPTER_LABEL_MAX_LENGTH,
+  chapterSourceValidator,
+  SCROLL_SHARE_LIMITS,
+} from '../content/page'
 import {
   blockArrangementValidator,
   blockPerspectiveValidator,
@@ -27,6 +31,7 @@ const steppedRangeValidator = v.object({
 export const editorLimitsValidator = v.object({
   scrollShare: rangeValidator,
   chapterSources: v.array(chapterSourceValidator),
+  chapterLabelMaxLength: v.number(),
   scene: v.object({
     sizes: v.array(blockSizeValidator),
     perspectives: v.array(blockPerspectiveValidator),
@@ -55,6 +60,7 @@ function toSteps<Value extends string | number>(validator: {
 export const HOME_EDITOR_LIMITS: Infer<typeof editorLimitsValidator> = {
   scrollShare: SCROLL_SHARE_LIMITS,
   chapterSources: toSteps(chapterSourceValidator),
+  chapterLabelMaxLength: CHAPTER_LABEL_MAX_LENGTH,
   scene: {
     ...SCENE_LIMITS,
     sizes: toSteps(blockSizeValidator),

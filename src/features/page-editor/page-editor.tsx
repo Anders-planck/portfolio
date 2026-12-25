@@ -18,17 +18,29 @@ import { CmsEmpty } from '../../shared/ui/cms/cms-states'
 import type { ChapterLimits } from './chapter-editor'
 import { ChapterRows } from './chapter-rows'
 import { ChapterStrip } from './chapter-strip'
+import { type HeldCopies, toHeldCopies, toSavedCopyEdit } from './held-labels'
 import { OpenChapterPanel } from './open-chapter-panel'
 import { toMovedItems } from './to-moved-items'
 import { toScrollRangePercents } from './to-scroll-range-percents'
 
 const PAGES_COPY = CMS_HOME_MESSAGES.pages
 
-/** The chapters' order, settings and copy as typed, saved at every change. */
+/** What the page holds back while a label is past its limit (PagineLimite). */
+interface LabelHold {
+  held: HeldCopies
+  onHeldChange: (held: HeldCopies) => void
+  labelMaxLength: number
+}
+
+/**
+ * The chapters' order, settings and copy, saved at every change but for a
+ * label past its limit, which is held back while the rest is saved.
+ */
 function useChapterDraft(
   initialFields: PageFields,
   initialContent: PageContent,
   onEdit: (edit: PageEdit) => void,
+  hold: LabelHold,
 ) {
   const [chapters, setChapters] = useState(initialFields.chapters)
   const [copies, setCopies] = useState(() =>
@@ -47,7 +59,18 @@ function useChapterDraft(
       setChapters(next)
       onEdit({ fields: { chapters: next } })
     },
-    editCopy: (chapterKey: string, edit: Partial<ChapterCopy>) => {
+    editCopy: (chapterKey: string, typed: Partial<ChapterCopy>) => {
+      const held = toHeldCopies(
+        hold.held,
+        chapterKey,
+        typed,
+        hold.labelMaxLength,
+      )
+      hold.onHeldChange(held)
+      const edit = toSavedCopyEdit(typed, held[chapterKey])
+      if (Object.keys(edit).length === 0) {
+        return
+      }
       const next = copies.map((copy) =>
         copy.chapterKey === chapterKey ? { ...copy, ...edit } : copy,
       )
@@ -68,13 +91,16 @@ function useChapterDraft(
  * the open one in the panel. It owns the values being typed (LEN-05) and
  * hands every change to `onEdit` as the whole chapter list or the copy of the
  * chapters edited so far in the locale (never an empty record for one left
- * alone), which the autosave saves; the CMS keys it by locale.
+ * alone), which the autosave saves; the CMS keys it by locale. A label past
+ * its limit goes to `onHeldChange` instead, and the rows keep its saved one.
  */
 export function PageEditor({
   initialFields,
   initialContent,
   limits,
   heroTitle,
+  held,
+  onHeldChange,
   onEdit,
 }: {
   initialFields: PageFields
@@ -82,12 +108,16 @@ export function PageEditor({
   limits: ChapterLimits
   /** The Profile's headline, shown on the hero's row. */
   heroTitle: string
+  /** The labels held back in this locale, kept by the page across locales. */
+  held: HeldCopies
+  onHeldChange: (held: HeldCopies) => void
   onEdit: (edit: PageEdit) => void
 }) {
   const { chapters, toCopy, editChapters, editCopy } = useChapterDraft(
     initialFields,
     initialContent,
     onEdit,
+    { held, onHeldChange, labelMaxLength: limits.chapterLabelMaxLength },
   )
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [movedAnnouncement, setMovedAnnouncement] = useState('')
@@ -132,6 +162,7 @@ export function PageEditor({
         <OpenChapterPanel
           rows={rows}
           openKey={openKey}
+          held={held[openKey]}
           scrollRanges={scrollRanges}
           limits={limits}
           onOpen={setOpenKey}

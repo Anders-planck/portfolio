@@ -4,6 +4,7 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../../_generated/server'
 import { type Locale, LOCALES, localeValidator } from './locales'
 import {
+  areChapterLabelsInLimits,
   arePageFieldsValid,
   type ChapterContentFields,
   MAX_PAGE_CHAPTERS,
@@ -41,6 +42,14 @@ export async function savePageDraftEdit(
 ) {
   if (edit.fields !== undefined && !arePageFieldsValid(edit.fields)) {
     throw new Error('Invalid chapter list')
+  }
+  // The CMS holds back a label over its limit, so one here is a bug or a
+  // forged call.
+  if (
+    edit.localeEdit !== undefined &&
+    !areChapterLabelsInLimits(edit.localeEdit.content)
+  ) {
+    throw new Error('Chapter labels over their limit')
   }
   const page = await findOrCreatePage(ctx, edit.key, savedAt)
   if (edit.fields !== undefined) {

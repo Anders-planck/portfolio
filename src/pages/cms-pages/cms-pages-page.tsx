@@ -11,6 +11,7 @@ import {
 } from '../../entities/page/page-draft'
 import { profileDraftQueryOptions } from '../../entities/profile/profile-draft'
 import type { ChapterLimits } from '../../features/page-editor/chapter-editor'
+import type { HeldCopies } from '../../features/page-editor/held-labels'
 import { PageEditor } from '../../features/page-editor/page-editor'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
@@ -27,6 +28,11 @@ const PAGES_COPY = CMS_HOME_MESSAGES.pages
  */
 export function CmsPagesPage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
+  // Labels held back in each locale, until the page closes: switching locale
+  // remounts the editor, and they were never saved.
+  const [heldByLocale, setHeldByLocale] = useState<
+    Partial<Record<Locale, HeldCopies>>
+  >({})
   const draft = useQuery(homePageDraftQueryOptions(locale))
   const limits = useQuery(homeEditorLimitsQueryOptions())
   const profile = useQuery(profileDraftQueryOptions(locale))
@@ -44,6 +50,10 @@ export function CmsPagesPage() {
         heroTitle={`${titleLine1} ${titleLine2}`.trim()}
         locale={locale}
         onLocaleChange={setLocale}
+        held={heldByLocale[locale] ?? {}}
+        onHeldChange={(held) => {
+          setHeldByLocale((current) => ({ ...current, [locale]: held }))
+        }}
       />
     )
   }
@@ -68,12 +78,16 @@ function PageDraftWorkspace({
   heroTitle,
   locale,
   onLocaleChange,
+  held,
+  onHeldChange,
 }: {
   draft: EditablePageDraft
   limits: ChapterLimits
   heroTitle: string
   locale: Locale
   onLocaleChange: (locale: Locale) => void
+  held: HeldCopies
+  onHeldChange: (held: HeldCopies) => void
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
@@ -88,7 +102,13 @@ function PageDraftWorkspace({
         description={PAGES_COPY.description}
         document={HOME_PAGE_DOCUMENT}
         revision={draft.revision}
-        saveState={saveState}
+        // A label held back leaves the rest saved, to preview and publish
+        // (PagineLimite): the header says so.
+        saveState={
+          Object.keys(held).length > 0 && saveState.kind === 'saved'
+            ? { kind: 'invalid' }
+            : saveState
+        }
         onRetry={retry}
         locale={{ value: locale, onChange: onLocaleChange }}
         preview={{ document: HOME_PAGE_DOCUMENT, locale }}
@@ -98,6 +118,8 @@ function PageDraftWorkspace({
         initialContent={draft.content}
         limits={limits}
         heroTitle={heroTitle}
+        held={held}
+        onHeldChange={onHeldChange}
         onEdit={queueEdit}
       />
     </>
