@@ -16,6 +16,7 @@ import {
   toRule,
 } from './cms-qualita-data'
 import { test } from './cms-test'
+import { toBoardWindow } from './fit-height'
 import { relayoutSelects } from './relayout-selects'
 import { waitForEntrances } from './stillness.fixture'
 import {
@@ -86,11 +87,12 @@ const toPanel = (page: Page, board: string, name: string) =>
  * the window by a different amount each run (the sticky menu and panel move
  * with it), a sheet's body too.
  */
-async function settle(page: Page) {
+/** `keepsFocus`: the board draws the focus where the page put it. */
+async function settle(page: Page, keepsFocus = false) {
   await page.mouse.move(0, 0)
   await waitForEntrances(page)
-  await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) {
+  await page.evaluate((isKept) => {
+    if (!isKept && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur()
     }
     for (const element of document.querySelectorAll('*')) {
@@ -104,7 +106,7 @@ async function settle(page: Page) {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       }
     })
-  })
+  }, keepsFocus)
 }
 
 const STICKY_PANEL_CSS =
@@ -235,10 +237,11 @@ async function expectPanelToOverlay(options: {
   /** CSS for the drawn sheet's picture. */
   drawnCss?: string
   widths?: Widths
+  keepsFocus?: boolean
 }) {
   const { page, browser, board, panel, prepare, widths } = options
   const state = toBoardState(options.state)
-  await settle(page)
+  await settle(page, options.keepsFocus)
   if (!isPhone(board)) {
     await expectBoard({
       page,
@@ -385,6 +388,52 @@ for (const board of ['FontiNuova', 'TFontiNuova']) {
       state: 2,
       ...(!isPhone(board) && { widths: toSeparatorWidths(ownerPage) }),
       prepare: writeFontiTexts,
+    })
+  })
+}
+
+for (const board of ['FontiNuovaErrori', 'TFontiNuovaErrori']) {
+  test(`a new source refused for what it counts matches ${board}`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openSources(ownerPage, board)
+    await ownerPage.getByRole('button', { name: 'Nuova fonte' }).click()
+    const panel = toPanel(ownerPage, board, 'Nuova fonte')
+    await panel.getByLabel(/Chiave/).fill('nuovo-pacchetto')
+    await panel.getByLabel(/Pacchetto npm/).fill('@nome/pacchetto')
+    await panel.getByRole('button', { name: 'Crea fonte' }).click()
+    const label = panel.getByRole('textbox', { name: /Cosa misura/ })
+    await expect(label).toHaveAttribute('aria-invalid', 'true')
+    await expect(label).toBeFocused()
+    // The whole page in the window: a full-page picture otherwise has
+    // Chromium narrow the window to 1px for a moment, the panel turns into
+    // the phone sheet and back, and the field loses the focus drawn on it.
+    const height = isPhone(board)
+      ? undefined
+      : await toBoardWindow(ownerPage, {
+          browser,
+          board,
+          state: 2,
+          prepare: writeFontiTexts,
+        })
+
+    await expectPanelToOverlay({
+      page: ownerPage,
+      browser,
+      board,
+      panel,
+      state: 2,
+      ...(!isPhone(board) && { widths: toSeparatorWidths(ownerPage) }),
+      prepare: async (mockup) => {
+        if (height !== undefined) {
+          const width = mockup.viewportSize()?.width ?? 0
+          await mockup.setViewportSize({ width, height })
+        }
+        await writeFontiTexts(mockup)
+      },
+      // After the refusal the first field refused has the focus.
+      keepsFocus: true,
     })
   })
 }

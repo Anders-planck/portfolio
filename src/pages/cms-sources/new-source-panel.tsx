@@ -4,7 +4,7 @@ import { VStack } from '@astryxdesign/core/Stack'
 import { Heading } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import type { FunctionReturnType } from 'convex/server'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
@@ -22,6 +22,13 @@ import {
   type SourceKind,
   toMetricDefinitionFromForm,
 } from './to-metric-definition-from-form'
+import {
+  FIELD_PROBLEMS,
+  type FieldInputs,
+  FIELDS,
+  isFieldProblem,
+  WhatItCounts,
+} from './what-it-counts'
 
 type CreateOutcome = FunctionReturnType<typeof api.metrics.createMetric>
 type Problem = Extract<CreateOutcome, { kind: 'rejected' }>['problems'][number]
@@ -111,6 +118,7 @@ export function NewSourcePanel({
   const [form, setForm] = useState(keptForm ?? EMPTY_NEW_SOURCE_FORM)
   const [problems, setProblems] = useState<Problem[]>([])
   const [hasFailed, setHasFailed] = useState(false)
+  const inputs = useRef<FieldInputs>({ label: null, unit: null })
   const editForm = (edit: Partial<NewSourceForm>) => {
     const next = { ...form, ...edit }
     setForm(next)
@@ -132,6 +140,14 @@ export function NewSourcePanel({
         return
       }
       setProblems(outcome.problems)
+      const kinds = outcome.problems.map(({ kind }) => kind)
+      // The first field refused takes the focus, as the boards draw it.
+      const first = FIELDS.find((field) =>
+        kinds.includes(FIELD_PROBLEMS[field]),
+      )
+      if (first !== undefined) {
+        inputs.current[first]?.focus()
+      }
     } catch {
       setHasFailed(true)
     }
@@ -139,7 +155,7 @@ export function NewSourcePanel({
 
   const errors = [
     ...(hasFailed ? [MESSAGES.failed] : []),
-    ...problems.map(toProblemText),
+    ...problems.filter(({ kind }) => !isFieldProblem(kind)).map(toProblemText),
   ]
 
   return (
@@ -163,22 +179,11 @@ export function NewSourcePanel({
       }
     >
       <RefusalNotices reasons={errors} />
-      <TextInput
-        label={MESSAGES.label}
-        value={form.label}
-        onChange={(label) => {
-          editForm({ label })
-        }}
-        ref={markRequired}
-      />
-      <TextInput
-        label={MESSAGES.unit}
-        description={MESSAGES.unitHint}
-        value={form.unit}
-        onChange={(unit) => {
-          editForm({ unit })
-        }}
-        ref={markRequired}
+      <WhatItCounts
+        form={form}
+        refused={problems.map(({ kind }) => kind)}
+        inputs={inputs.current}
+        onEdit={editForm}
       />
       <TextInput
         label={MESSAGES.key}
