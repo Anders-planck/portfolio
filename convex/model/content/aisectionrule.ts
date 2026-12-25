@@ -12,8 +12,10 @@ export interface AiSection {
 
 /**
  * The project-AI-section rule (configurable in Regole, blocks by default):
- * every locale of a project fills both parts of its AI section. Profile and
- * notes have no AI section; a project has one per locale.
+ * the Italian copy of a project fills both parts of its AI section. A
+ * translation written in part is never blocked: what it lacks falls back to
+ * Italian, and the translation rule warns. Profile and notes have no AI
+ * section; a project has one per locale.
  * Same finding shape as `rules.ts`, without importing it (see
  * `numeralrule.ts`).
  */
@@ -23,17 +25,19 @@ export function projectAiSectionRule(snapshot: Snapshot) {
 }
 
 export function findMissingAiSections(sections: readonly AiSection[]) {
-  return sections.flatMap((section) =>
-    (['aiProduct', 'aiDev'] as const)
-      .filter((field) => section[field].trim() === '')
-      .map((field) => ({
-        rule: 'project-ai-section' as const,
-        severity: 'block' as const,
-        field,
-        locale: section.locale,
-        message: 'The AI section is empty',
-      })),
-  )
+  return sections
+    .filter((section) => section.locale === 'it')
+    .flatMap((section) =>
+      (['aiProduct', 'aiDev'] as const)
+        .filter((field) => section[field].trim() === '')
+        .map((field) => ({
+          rule: 'project-ai-section' as const,
+          severity: 'block' as const,
+          field,
+          locale: section.locale,
+          message: 'The AI section is empty',
+        })),
+    )
 }
 
 /** Null for a collection that has no AI section. */

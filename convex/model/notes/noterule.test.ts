@@ -69,7 +69,7 @@ test('two notes never share a slug', () => {
   ])
 })
 
-test('a note needs an Italian title, and every translation a title', () => {
+test('a note needs an Italian title', () => {
   expect(rulesOf(toNote({ title: ' ' }))).toEqual([
     { rule: 'note-title', severity: 'block', locale: 'it' },
   ])

@@ -8,7 +8,7 @@ import { MAX_NOTES } from './tables'
 /**
  * The publish rule of the `note` collection (pure). It blocks a note the
  * site could not show: a bad or taken slug, no Italian title (the source
- * language every locale falls back to), an empty title, a body whose
+ * language every locale falls back to) or an empty one, a body whose
  * directives do not parse, a metric directive naming no metric. Figures
  * are checked by the media rule (`content/mediarule.ts`).
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
@@ -110,7 +110,9 @@ function findTitleFindings({ content }: NoteSnapshot): NoteFinding[] {
       ? []
       : [toBlockingFinding('note-title', 'title', 'it', 'No Italian title')]),
     ...content
-      .filter((record) => record.title.trim() === '')
+      // A translation without a title shows the Italian one, with the
+      // translation rule's warning: written in part, it never blocks.
+      .filter((record) => record.locale === 'it' && record.title.trim() === '')
       .map((record) =>
         toBlockingFinding('note-title', 'title', record.locale, 'Empty title'),
       ),

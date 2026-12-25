@@ -12,18 +12,18 @@ test('a project locale with both AI parts written passes', () => {
   ).toEqual([])
 })
 
-test('an empty part blocks for its field and locale', () => {
+test('an empty Italian part blocks for its field; a translation never blocks', () => {
   expect(
     findMissingAiSections([
-      { locale: 'it', aiProduct: 'Riassume i ticket.', aiDev: 'Revisione.' },
-      { locale: 'en', aiProduct: ' ', aiDev: 'Review.' },
+      { locale: 'it', aiProduct: ' ', aiDev: 'Revisione.' },
+      { locale: 'en', aiProduct: ' ', aiDev: '' },
     ]),
   ).toEqual([
     {
       rule: 'project-ai-section',
       severity: 'block',
       field: 'aiProduct',
-      locale: 'en',
+      locale: 'it',
       message: 'The AI section is empty',
     },
   ])
