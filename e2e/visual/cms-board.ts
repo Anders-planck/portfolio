@@ -27,10 +27,10 @@ const CANVAS = JSON.parse(
     join(process.cwd(), 'docs/redesign/design/cms/canvas.json'),
     'utf8',
   ),
-) as { boards: Record<string, { w: number; h: number }> }
+) as { boards: Record<string, { w: number; h: number; page: string }> }
 
 const isPhoneBoard = (board: string) =>
-  CANVAS.boards[`${board}.dc.html`]?.w === 390
+  CANVAS.boards[`${board}.dc.html`]?.page === 'telefono'
 
 /**
  * Chromium on Linux draws a native select's arrow and right corners its own

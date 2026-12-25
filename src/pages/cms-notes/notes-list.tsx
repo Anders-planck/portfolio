@@ -77,6 +77,7 @@ export function NotesList({
               </HStack>
             }
             hasChevron
+            isTitleWrapped
             isSelected={row.key === openKey}
             onClick={() => {
               onOpen(row.key)

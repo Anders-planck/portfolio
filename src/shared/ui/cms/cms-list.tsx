@@ -43,6 +43,8 @@ export interface CmsRowProps {
   href?: string
   onClick?: () => void
   isSelected?: boolean
+  /** The title wraps at every width, inside a word too, instead of being cut. */
+  isTitleWrapped?: boolean
 }
 
 /**
@@ -105,11 +107,15 @@ export function CmsRow({
   href,
   onClick,
   isSelected = false,
+  isTitleWrapped,
 }: CmsRowProps) {
   const isPhone = useIsPhoneCms()
   const showsChevron = hasChevron ?? (href !== undefined || !!onClick)
   // Under 1100px the row wraps: nothing is cut.
   const lines = useIsNarrowCms() ? 0 : 1
+  const titleText = isTitleWrapped
+    ? { maxLines: 0, className: 'wrap-anywhere' }
+    : { maxLines: lines }
   return (
     <Item
       as="li"
@@ -119,7 +125,7 @@ export function CmsRow({
       className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone && showsChevron ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25`}
       startContent={lead}
       label={
-        <Text type="body" weight="semibold" maxLines={lines}>
+        <Text type="body" weight="semibold" {...titleText}>
           {title}
         </Text>
       }

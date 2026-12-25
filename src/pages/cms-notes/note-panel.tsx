@@ -76,9 +76,18 @@ function WrittenNote({ row, draft }: { row: NoteRow; draft: EditableNote }) {
             color="primary"
             weight="medium"
             display="block"
-            className="font-mono break-all"
+            className="font-mono"
           >
-            {slug === '' ? COPY.noAddress : `/note/${slug}`}
+            {/* It wraps after the slash and at the slug's hyphens. */}
+            {slug === '' ? (
+              COPY.noAddress
+            ) : (
+              <>
+                /note/
+                <wbr />
+                {slug}
+              </>
+            )}
           </Text>
         </Fact>
         <Fact label={COPY.length}>

@@ -55,6 +55,14 @@ test('a written note shows its address and leads to its editor', () => {
   ).toBe('/cms/note/note-published')
 })
 
+test('the address may wrap after its slash, never inside a word', () => {
+  renderPanel(NOTE_ROWS[0])
+
+  const address = screen.getByText('/note/review-agenti')
+  expect(address.innerHTML).toBe('/note/<wbr>review-agenti')
+  expect(address.className).not.toContain('break-all')
+})
+
 test('Elimina asks to delete the note', () => {
   const onRemove = vi.fn()
   renderPanel(NOTE_ROWS[0], undefined, onRemove)

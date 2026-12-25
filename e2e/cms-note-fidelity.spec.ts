@@ -166,6 +166,34 @@ const LIST_DATA = {
   },
 }
 
+/** The narrow boards: a title that wraps in the list, an address on a phone. */
+const NARROW_DATA: Record<string, typeof LIST_DATA> = {
+  NoteStretta: {
+    ...LIST_DATA,
+    'notes:listNotes': ROWS.map((row, index) =>
+      index === 4
+        ? {
+            ...row,
+            title: `${row.title}: come resta coerente un codice scritto a più mani`,
+          }
+        : row,
+    ),
+  },
+  TNoteStretta: {
+    ...LIST_DATA,
+    'notes:getEditableNote': (args) => {
+      const draft = LIST_DATA['notes:getEditableNote'](args)
+      return {
+        ...draft,
+        fields: {
+          ...draft.fields,
+          slug: 'cosa-cerco-quando-rivedo-il-codice-di-un-agente',
+        },
+      }
+    },
+  },
+}
+
 const EDITOR_DATA = {
   ...SHARED,
   'notes:getEditableNote': toDraft({
@@ -209,7 +237,11 @@ async function openList(
   state: number,
   mutations: Readonly<Record<string, StubbedMutation>> = {},
 ) {
-  await stubConvexQueriesByArgs(page, LIST_DATA, mutations)
+  await stubConvexQueriesByArgs(
+    page,
+    NARROW_DATA[board] ?? LIST_DATA,
+    mutations,
+  )
   await openForBoard(page, board, '/cms/note')
   const rows = page.getByRole('list', { name: 'Note' }).getByRole('button')
   await rows.first().waitFor()
@@ -306,6 +338,8 @@ const LIST_SCREENS = [
   { board: 'Note', states: [-1, 0, 1, 2, 3, 4] },
   { board: 'TNote', states: [-1] },
   { board: 'TNoteD', states: [0, 1, 2, 3, 4] },
+  { board: 'NoteStretta', states: [0, 4] },
+  { board: 'TNoteStretta', states: [0] },
 ]
 
 for (const { board, states } of LIST_SCREENS) {
@@ -417,6 +451,31 @@ for (const { board, state } of EDITOR_SCREENS) {
     })
   })
 }
+
+test('a note title with no spaces wraps inside its row', async ({
+  ownerPage: page,
+}) => {
+  const title = 'Precipitevolissimevolmente'.repeat(4)
+  await stubConvexQueriesByArgs(page, {
+    ...LIST_DATA,
+    'notes:listNotes': ROWS.map((row, index) =>
+      index === 4 ? { ...row, title } : row,
+    ),
+  })
+  await openForBoard(page, 'NoteStretta', '/cms/note')
+  const rows = page.getByRole('list', { name: 'Note' }).getByRole('listitem')
+  // The open panel leaves the list its narrowest column.
+  await rows.first().getByRole('button').click()
+  await page.getByText('Bussola, Ordini da QR').waitFor()
+  const shown = rows.nth(4).getByText(title)
+  const [titleBox, rowBox] = await Promise.all(
+    [shown, rows.nth(4)].map((part) => part.boundingBox()),
+  )
+  expect((titleBox?.x ?? 0) + (titleBox?.width ?? 0)).toBeLessThanOrEqual(
+    (rowBox?.x ?? 0) + (rowBox?.width ?? 0),
+  )
+  await expect(rows.nth(4).getByText('Bozza')).toBeInViewport()
+})
 
 /** Widths the screens are checked at, the two below 768px being phones. */
 const WIDTHS = [320, 390, 768, 1024]
