@@ -48,6 +48,21 @@ test('typing on while our own save comes back holds nothing', () => {
   expect(result.current.isHeld).toBe(false)
 })
 
+test('an earlier save of ours coming back late keeps the newer text', () => {
+  const { result, rerender } = open()
+  act(() => {
+    result.current.send('applied')
+    result.current.type('applied!')
+    result.current.send('applied!')
+  })
+
+  rerender({ saved: 'applied' })
+  rerender({ saved: 'applied!' })
+
+  expect(result.current.draft).toBe('applied!')
+  expect(result.current.isHeld).toBe(false)
+})
+
 test('what is unsent is saved when the field goes away', () => {
   const save = vi.fn(() => Promise.resolve(true))
   const { unmount } = renderHook(() => {

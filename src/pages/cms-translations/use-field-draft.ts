@@ -9,7 +9,8 @@ export function useFieldDraft(saved: string) {
   const [state, setState] = useState({
     seen: saved,
     draft: saved,
-    sent: saved,
+    // Our saves not back yet, oldest first: they come back in that order.
+    sent: [] as readonly string[],
     isTyping: false,
     isHeld: false,
   })
@@ -17,11 +18,14 @@ export function useFieldDraft(saved: string) {
   const unsent = useRef<string | null>(null)
 
   if (saved !== state.seen) {
-    // Our own save coming back is not a change made elsewhere.
-    const isElsewhere = saved !== state.sent
+    // Our own save coming back, even an earlier one, is not a change made
+    // elsewhere.
+    const back = state.sent.indexOf(saved)
+    const isElsewhere = back === -1
     setState({
       ...state,
       seen: saved,
+      sent: state.sent.slice(back + 1),
       draft: isElsewhere && !state.isTyping ? saved : state.draft,
       isHeld: isElsewhere && state.isTyping,
     })
@@ -49,7 +53,8 @@ export function useFieldDraft(saved: string) {
       unsent.current = null
       setState((now) => ({
         ...now,
-        sent: text,
+        // A text already saved never comes back.
+        sent: text === now.seen ? now.sent : [...now.sent, text],
         isTyping: false,
         isHeld: false,
       }))
