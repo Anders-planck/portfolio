@@ -15,3 +15,12 @@ export const MEASURED_EM: Readonly<Record<string, number>> = {
 
 /** A measure that knows only the words above; any other is 1em wide. */
 export const measureFixtureEm = (word: string) => MEASURED_EM[word] ?? 1
+
+/** A face the tests draw 1.2 times wider than Figtree. */
+export const WIDER_FAMILY = 'Inter'
+
+/** The fixture's measure in `family`: Figtree's, or 1.2 times it. */
+export const toFixtureMeasureEm =
+  (family: string) =>
+  (word: string): number =>
+    measureFixtureEm(word) * (family === WIDER_FAMILY ? 1.2 : 1)
