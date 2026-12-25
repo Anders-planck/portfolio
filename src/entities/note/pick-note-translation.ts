@@ -58,17 +58,32 @@ export function pickNoteCardTranslation(
 }
 
 /**
- * What the Nota page shows, one field at a time: the title, the summary and
- * the body (its blocks, outline and reading time together).
+ * What the Nota page shows, one field at a time: the title, the summary (for
+ * the page's head) and the body (its blocks, outline and reading time
+ * together). Whether it is a fallback, and in which language, follows the
+ * title and the body only: the page never shows the summary.
  */
 export function pickNotePageTranslation(
   translations: readonly NotePageTranslation[],
   locale: Locale,
 ): PickedFields<NotePageTranslation, 'title' | 'summary' | 'body'> {
-  return pickTranslationFields<
+  const picked = pickTranslationFields<
     NotePageTranslation,
     'title' | 'summary' | 'body'
   >(translations, locale, [TITLE_GROUP, SUMMARY_GROUP, BODY_GROUP])
+  const shown = pickTranslationFields<NotePageTranslation, 'title' | 'body'>(
+    translations,
+    locale,
+    [TITLE_GROUP, BODY_GROUP],
+  )
+  return picked.kind === 'missing' || shown.kind === 'missing'
+    ? picked
+    : {
+        ...picked,
+        kind: shown.kind,
+        locale: shown.locale,
+        content: { ...picked.content, locale: shown.locale },
+      }
 }
 
 /** The title the link to the next note shows, in the reader's language or its fallback. */

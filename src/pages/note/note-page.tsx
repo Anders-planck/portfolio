@@ -48,7 +48,7 @@ export function NotePage({ slug }: { slug: string }) {
   const translation = picked.content
   const otherLocales = note.translations
     .map((entry) => entry.locale)
-    .filter((entryLocale) => entryLocale !== translation.locale)
+    .filter((entryLocale) => entryLocale !== locale)
 
   return (
     <Stack className="mx-auto grid w-full max-w-320 grid-cols-1 gap-12 px-8 pt-7 pb-12 max-lg:gap-0 max-lg:px-4 max-lg:pt-3 lg:grid-cols-[15rem_minmax(0,44rem)] lg:justify-center">

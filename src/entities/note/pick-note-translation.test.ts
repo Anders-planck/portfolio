@@ -59,6 +59,25 @@ test('a translation with only a title keeps it and takes the summary and body fr
   expect(picked.toGroupLocale('body')).toBe('it')
 })
 
+test('a summary from another language, which the page never shows, is no fallback', () => {
+  const noSummary = createTranslation('it', {
+    title: 'Ciao',
+    summary: '',
+    hasBody: true,
+  })
+  const english = createTranslation('en', {
+    title: 'Hello',
+    summary: 'Summary',
+    hasBody: false,
+  })
+  const picked = pickNotePageTranslation([noSummary, english], 'it')
+
+  expect(picked).toMatchObject({ kind: 'requested', locale: 'it' })
+  expect(picked.kind !== 'missing' && picked.content.summary).toEqual(
+    english.summary,
+  )
+})
+
 test('a note nobody wrote anything of is missing', () => {
   expect(pickNextNoteTranslation([], 'de')).toEqual({ kind: 'missing' })
 })
