@@ -29,7 +29,8 @@ import { stubConvexQueries } from './visual/convex-stub'
  * - "Seleziona tutto" is "Deseleziona tutto" once everything is chosen;
  * - the backend has no browser on a sign-in, no severity on a rule change
  *   and no title on a logged document;
- * - a version also shows what it changed against the one before it.
+ * - a version also shows what it changed against the one before it;
+ * - a field is named as everywhere in the CMS: «Problema», not «Il problema».
  * The scheduled time is the browser's own control: it writes its empty
  * date in the language of the browser running the test, the same for the
  * board and for the page, so the two agree without a locale of their own.
@@ -414,6 +415,53 @@ const writePanel = async (mockup: Page) => {
   await writeStickyPanel(mockup)
   await writeList(mockup)
   await rewrite(mockup, [['21 dicembre alle 11:05', '21 dic 2026, 11:05']])
+}
+
+/**
+ * CronologiaVersioni: a version a failed scheduled publish froze, the
+ * initial version, and a line break the restore would add.
+ */
+const VERSIONS_DATA = {
+  'history:listVersions': {
+    versions: [
+      version(['v1', at(22, 12, 20)], 'Pagine progetto nuove', 6, true),
+      { ...version(['vf', at(22, 9)], null, 1, false), kind: 'never-online' },
+      version(['v2', at(21, 18, 40)], 'Testi per il telefono', 2, false),
+      { ...version(['v0', at(12, 9)], null, 1, false), kind: 'initial' },
+    ],
+    hasMore: false,
+  },
+  'history:getVersionDetail': {
+    ...BOARD_DATA['history:getVersionDetail'],
+    changesToDraft: [
+      change(
+        'problem',
+        'it',
+        'L’SDK e-receipts doveva parlare con un server che chiede un certificato client. Non c’era un modulo Expo con la stessa API su iOS e Android.',
+        'L’SDK e-receipts doveva parlare con un server che chiede un certificato client.\nNon c’era un modulo Expo con la stessa API su iOS e Android.',
+      ),
+    ],
+  },
+}
+
+const openFailedVersion = async (page: Page) => {
+  await openRow(page, 'Expo Mutual TLS')
+  await page.getByText('Programmata, non riuscita · 1 campo').click()
+  await page.getByText('Cosa cambia in bozza se la ripristini').waitFor()
+}
+
+/** Its dates as the CMS writes them, and the field as the CMS names it. */
+const writeVersions = async (mockup: Page) => {
+  await writeStickyPanel(mockup)
+  await writeList(mockup)
+  await rewrite(mockup, [
+    ['Oggi alle 09:00', '22 dic 2026, 09:00'],
+    [
+      '12 dicembre · com’era prima della prima pubblicazione',
+      '12 dic 2026, 09:00 · com’era prima della prima pubblicazione',
+    ],
+    ['Il problema', 'Problema'],
+  ])
 }
 
 const writeRestore = async (mockup: Page) => {
@@ -822,6 +870,14 @@ const SCREENS: Screen[] = [
     boards: ['Cronologia', 'TCronologiaD'],
     act: openVersion,
     prepare: writePanel,
+  },
+  {
+    path: '/cms/cronologia',
+    heading: 'Cronologia',
+    boards: ['CronologiaVersioni', 'TCronologiaVersioni'],
+    act: openFailedVersion,
+    prepare: writeVersions,
+    data: VERSIONS_DATA,
   },
   {
     path: '/cms/cronologia',

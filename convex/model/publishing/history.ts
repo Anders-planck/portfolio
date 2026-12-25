@@ -38,8 +38,15 @@ export const versionedDocumentValidator = v.object({
 export const versionEntryValidator = v.object({
   versionId: v.id('versions'),
   createdAt: v.number(),
-  /** A publish made it, or it is the document before its first publish. */
-  kind: v.union(v.literal('published'), v.literal('initial')),
+  /**
+   * A publish made it; it is the document before its first publish; or only
+   * a scheduled publish that failed carried it, so it never went online.
+   */
+  kind: v.union(
+    v.literal('published'),
+    v.literal('initial'),
+    v.literal('never-online'),
+  ),
   /** The release note of the publish that made it, if one is on record. */
   note: v.union(v.string(), v.null()),
   isLive: v.boolean(),
@@ -117,13 +124,13 @@ export async function readDocumentVersions(
   const read = await readVersionsOf(ctx, ref, limit + 1)
   const versions = read.slice(0, limit)
   const pointer = await findPublishedPointer(ctx, ref)
-  const notes = await readReleaseNotesByVersion(ctx)
+  const { notes, neverOnline } = await readReleasesByVersion(ctx)
   const entries = versions.map((version, index): VersionEntry => {
     const previous = read[index + 1] ?? null
     return {
       versionId: version._id,
       createdAt: version.createdAt,
-      kind: version.isInitial === true ? 'initial' : 'published',
+      kind: toVersionKind(version, neverOnline),
       note: notes.get(version._id) ?? null,
       isLive: pointer?.versionId === version._id,
       changeCount: toFieldChanges(
@@ -213,22 +220,45 @@ function readVersionsOf(
     .take(count)
 }
 
-/** The note of the publish each version went out in (rollbacks restate old versions). */
-async function readReleaseNotesByVersion(ctx: QueryCtx) {
+function toVersionKind(
+  version: Doc<'versions'>,
+  neverOnline: ReadonlySet<Id<'versions'>>,
+): VersionEntry['kind'] {
+  if (version.isInitial === true) {
+    return 'initial'
+  }
+  return neverOnline.has(version._id) ? 'never-online' : 'published'
+}
+
+/**
+ * What the scanned releases say of each version: the note of the publish it
+ * went out in (rollbacks restate old versions), and the versions only failed
+ * scheduled publishes carried.
+ */
+async function readReleasesByVersion(ctx: QueryCtx) {
   const releases = await ctx.db
     .query('releases')
     .order('desc')
     .take(MAX_RELEASES_SCANNED)
   const notes = new Map<Id<'versions'>, string>()
+  const published = new Set<Id<'versions'>>()
+  const failed = new Set<Id<'versions'>>()
   for (const release of releases) {
-    if (
-      release.status === 'published' &&
-      release.rolledBackFrom === undefined
-    ) {
+    if (release.status === 'failed') {
+      release.versionIds.forEach((versionId) => failed.add(versionId))
+    }
+    if (release.status !== 'published') {
+      continue
+    }
+    release.versionIds.forEach((versionId) => published.add(versionId))
+    if (release.rolledBackFrom === undefined) {
       for (const versionId of release.versionIds) {
         notes.set(versionId, release.note)
       }
     }
   }
-  return notes
+  const neverOnline = new Set(
+    [...failed].filter((versionId) => !published.has(versionId)),
+  )
+  return { notes, neverOnline }
 }

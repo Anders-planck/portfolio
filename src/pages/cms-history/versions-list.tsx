@@ -27,11 +27,26 @@ function toVersionLines({ kind, createdAt, note, changeCount }: VersionEntry) {
   if (kind === 'initial') {
     return { title: COPY.initial, description: COPY.initialWhen(when) }
   }
-  const named = note === null || note === '' ? COPY.noNote : note
+  const named =
+    kind === 'never-online'
+      ? COPY.failedSchedule
+      : note === null || note === ''
+        ? COPY.noNote
+        : note
   return {
     title: when,
     description: `${named} · ${COPY.changes(String(changeCount))}`,
   }
+}
+
+/** Online now, or never online; nothing for the others. */
+function toVersionBadge({ isLive, kind }: VersionEntry) {
+  if (isLive) {
+    return <Token label={COPY.live} color="green" size="sm" />
+  }
+  return kind === 'never-online' ? (
+    <Token label={COPY.neverOnline} color="default" size="sm" />
+  ) : undefined
 }
 
 /** The versions of one document, newest first. */
@@ -53,11 +68,7 @@ export function VersionsList({
           <CmsRow
             key={version.versionId}
             {...toVersionLines(version)}
-            end={
-              version.isLive ? (
-                <Token label={COPY.live} color="green" size="sm" />
-              ) : undefined
-            }
+            end={toVersionBadge(version)}
             hasChevron={false}
             isSelected={version.versionId === selectedId}
             onClick={() => {
