@@ -271,3 +271,25 @@ test('a year in error keeps what is typed, unsaved, and publishing goes on', asy
   // The draft goes back as it was: other tests publish it.
   await write(before)
 })
+
+test('a label held back survives a trip to another language', async ({
+  ownerPage,
+}) => {
+  await ownerPage.goto('/cms/scena')
+  await openRow(ownerPage, 'Backend')
+  await writeLongLabel(ownerPage)
+
+  await ownerPage.getByRole('radio', { name: 'EN' }).click()
+  await expect(ownerPage.getByRole('radio', { name: 'EN' })).toBeChecked()
+  await ownerPage.getByRole('radio', { name: 'IT' }).click()
+  await openRow(ownerPage, 'Backend distribuito e cloud')
+
+  const field = ownerPage.getByRole('textbox', {
+    name: 'Etichetta (disciplina)',
+  })
+  await expect(field).toHaveValue('Backend distribuito e cloud')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await expect(
+    ownerPage.getByText('27 di 24 caratteri: accorcia di 3.'),
+  ).toBeVisible()
+})

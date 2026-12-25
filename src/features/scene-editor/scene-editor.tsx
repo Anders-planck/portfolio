@@ -15,7 +15,7 @@ import { BlockPreview, type SiteBlock } from './block-preview'
 import type { PreviewFace } from './face-tone'
 import { ScenePanel } from './scene-panel'
 import { SceneRows, toBehaviourRows } from './scene-rows'
-import { useSceneValues } from './use-scene-values'
+import { type LabelHold, useSceneValues } from './use-scene-values'
 
 /** A chapter of the page, as the preview and the motion panel name it. */
 export interface SceneChapter {
@@ -72,7 +72,7 @@ export function SceneEditor({
   onPublish,
   onEdit,
   onErrorChange,
-  onLabelTooLongChange,
+  labelHold,
 }: {
   initialFields: SceneFields
   initialContent: SceneContent
@@ -87,15 +87,11 @@ export function SceneEditor({
   onEdit: (edit: SceneEdit) => void
   /** Whether a field holds something that cannot be saved. */
   onErrorChange: (isInError: boolean) => void
-  /**
-   * Whether a label is over its limit: then no label is saved, but what is
-   * saved can still be published (ScenaLimite).
-   */
-  onLabelTooLongChange: (isTooLong: boolean) => void
+  labelHold: LabelHold
 }) {
   const values = useSceneValues(initialFields, initialContent, onEdit, {
     maxLength: limits.faceLabelMaxLength,
-    onTooLongChange: onLabelTooLongChange,
+    ...labelHold,
   })
   const { fields, labels, editFields } = values
   const [openKey, setOpenKey] = useState<string | null>(null)

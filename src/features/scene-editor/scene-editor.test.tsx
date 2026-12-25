@@ -24,7 +24,7 @@ runWithoutWebAnimations()
 function renderEditor({ isPublishable = true } = {}) {
   const onEdit = vi.fn()
   const onPublish = vi.fn(() => Promise.resolve(true))
-  const onLabelTooLongChange = vi.fn()
+  const onHeldLabelsChange = vi.fn()
   render(
     <SceneEditor
       initialFields={SCENE_FIELDS}
@@ -45,10 +45,10 @@ function renderEditor({ isPublishable = true } = {}) {
       onPublish={onPublish}
       onEdit={onEdit}
       onErrorChange={() => undefined}
-      onLabelTooLongChange={onLabelTooLongChange}
+      labelHold={{ held: null, onHeldChange: onHeldLabelsChange }}
     />,
   )
-  return { onEdit, onPublish, onLabelTooLongChange }
+  return { onEdit, onPublish, onHeldLabelsChange }
 }
 
 const openRow = (name: RegExp) => {
@@ -107,7 +107,7 @@ test('a face label has its count under it', () => {
 })
 
 test('a label over the limit stays in the field, marked, and is not handed on', () => {
-  const { onEdit, onLabelTooLongChange } = renderEditor()
+  const { onEdit, onHeldLabelsChange } = renderEditor()
   const panel = openRow(/Backend/)
   const field = panel.getByLabelText('Etichetta (disciplina)')
 
@@ -121,7 +121,12 @@ test('a label over the limit stays in the field, marked, and is not handed on', 
     panel.getByRole('heading', { name: 'Backend distribuito e cloud' }),
   ).toBeDefined()
   expect(onEdit).not.toHaveBeenCalled()
-  expect(onLabelTooLongChange).toHaveBeenLastCalledWith(true)
+  expect(onHeldLabelsChange).toHaveBeenLastCalledWith({
+    frontend: 'Frontend',
+    backend: 'Backend distribuito e cloud',
+    mobile: '',
+    ai: '',
+  })
 
   fireEvent.change(field, { target: { value: 'Backend e cloud' } })
 
@@ -137,11 +142,11 @@ test('a label over the limit stays in the field, marked, and is not handed on', 
       ],
     },
   })
-  expect(onLabelTooLongChange).toHaveBeenLastCalledWith(false)
+  expect(onHeldLabelsChange).toHaveBeenLastCalledWith(null)
 })
 
 test('while one label is over the limit, no label is handed on', () => {
-  const { onEdit, onLabelTooLongChange } = renderEditor()
+  const { onEdit, onHeldLabelsChange } = renderEditor()
   const backend = openRow(/Backend/)
   fireEvent.change(backend.getByLabelText('Etichetta (disciplina)'), {
     target: { value: 'Backend distribuito e cloud' },
@@ -156,7 +161,12 @@ test('while one label is over the limit, no label is handed on', () => {
   )
 
   expect(onEdit).not.toHaveBeenCalled()
-  expect(onLabelTooLongChange).toHaveBeenLastCalledWith(true)
+  expect(onHeldLabelsChange).toHaveBeenLastCalledWith({
+    frontend: 'Web',
+    backend: 'Backend distribuito e cloud',
+    mobile: '',
+    ai: '',
+  })
 })
 
 test('a face shows the colour of its project, which is set in Tema', () => {

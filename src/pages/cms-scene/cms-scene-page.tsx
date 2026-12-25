@@ -32,6 +32,7 @@ import {
   type SceneChapter,
   SceneEditor,
 } from '../../features/scene-editor/scene-editor'
+import type { FaceLabels } from '../../features/scene-editor/use-scene-values'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
@@ -65,6 +66,11 @@ function toSceneChaptersFromPage(page: EditablePageDraft): SceneChapter[] {
  */
 export function CmsScenePage() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
+  // Labels held back in each locale, until the page closes: switching locale
+  // remounts the editor, and they were never saved.
+  const [heldLabels, setHeldLabels] = useState<
+    Partial<Record<Locale, FaceLabels>>
+  >({})
   const scene = useQuery(homeSceneDraftQueryOptions(locale))
   const page = useQuery(homePageDraftQueryOptions(locale))
   const projects = useQuery(projectChoicesQueryOptions())
@@ -95,6 +101,10 @@ export function CmsScenePage() {
       limits={limits.data.scene}
       locale={locale}
       onLocaleChange={setLocale}
+      heldLabels={heldLabels[locale] ?? null}
+      onHeldLabelsChange={(labels) => {
+        setHeldLabels((held) => ({ ...held, [locale]: labels ?? undefined }))
+      }}
     />
   ) : (
     <>
@@ -113,6 +123,8 @@ function SceneDraftWorkspace({
   limits,
   locale,
   onLocaleChange,
+  heldLabels,
+  onHeldLabelsChange,
 }: {
   draft: EditableSceneDraft
   chapters: SceneChapter[]
@@ -120,6 +132,8 @@ function SceneDraftWorkspace({
   limits: HomeEditorLimits['scene']
   locale: Locale
   onLocaleChange: (locale: Locale) => void
+  heldLabels: FaceLabels | null
+  onHeldLabelsChange: (labels: FaceLabels | null) => void
 }) {
   const { saveState, queueEdit, retry } = useContentDraftAutosave(
     locale,
@@ -129,7 +143,6 @@ function SceneDraftWorkspace({
 
   const publishing = usePublishDraft(HOME_SCENE_DOCUMENT)
   const [isYearInError, setYearInError] = useState(false)
-  const [isLabelTooLong, setLabelTooLong] = useState(false)
 
   return (
     <>
@@ -142,7 +155,7 @@ function SceneDraftWorkspace({
         // A field in error is held back, the rest is saved and can be
         // published (ScenaLimite): the header says so.
         saveState={
-          (isYearInError || isLabelTooLong) && saveState.kind === 'saved'
+          (isYearInError || heldLabels !== null) && saveState.kind === 'saved'
             ? { kind: 'invalid' }
             : saveState
         }
@@ -159,7 +172,7 @@ function SceneDraftWorkspace({
         limits={limits}
         isPublishable={saveState.kind === 'saved' && draft.revision !== null}
         onErrorChange={setYearInError}
-        onLabelTooLongChange={setLabelTooLong}
+        labelHold={{ held: heldLabels, onHeldChange: onHeldLabelsChange }}
         onPublish={async () =>
           draft.revision !== null &&
           (await publishing.publishDraft(draft.revision))

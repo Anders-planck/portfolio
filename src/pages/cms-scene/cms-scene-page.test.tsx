@@ -133,3 +133,46 @@ test('a year out of range is not saved, and what is saved can still be published
     ).not.toBe('true')
   }
 })
+
+test('a label held back is still there, marked, after a trip to another language', () => {
+  renderPage((queryClient) => {
+    seedScene(queryClient)
+    queryClient.setQueryData(homeSceneDraftQueryOptions('en').queryKey, {
+      collection: 'scene',
+      revision: 5,
+      savedAt: 1,
+      fields: SCENE_FIELDS,
+      content: SCENE_CONTENT,
+    })
+    queryClient.setQueryData(homePageDraftQueryOptions('en').queryKey, {
+      collection: 'page',
+      revision: 2,
+      savedAt: 1,
+      fields: PAGE_FIELDS,
+      content: PAGE_CONTENT,
+    })
+  })
+  const openBackend = () => {
+    fireEvent.click(screen.getByRole('button', { name: /Backend/ }))
+    return within(screen.getByRole('complementary')).getByLabelText(
+      'Etichetta (disciplina)',
+    )
+  }
+  fireEvent.change(openBackend(), {
+    target: { value: 'Backend distribuito e cloud' },
+  })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  expect(
+    screen.queryByText('Non salvato: correggi il campo segnato'),
+  ).toBeNull()
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+
+  const field = openBackend()
+  expect((field as HTMLInputElement).value).toBe('Backend distribuito e cloud')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText('27 di 24 caratteri: accorcia di 3.')).toBeDefined()
+  expect(
+    screen.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeDefined()
+})
