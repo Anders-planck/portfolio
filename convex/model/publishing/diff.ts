@@ -9,7 +9,9 @@ import type { Snapshot } from '../content/snapshot'
  * by locale (pure): what Pubblica shows before a publish and what Cronologia
  * shows between versions. It walks the snapshot as stored, so a new field or
  * collection is diffed without a change here. Paths name nested fields like
- * `links.0.href`, as the reserved-term rule does (`textfields.ts`).
+ * `links.0.href`, as the reserved-term rule does (`textfields.ts`). One
+ * exception: a page's chapter copy is named by the chapter's place in
+ * `fields.chapters`, in every locale.
  */
 
 export const fieldChangeValidator = v.object({
@@ -68,10 +70,33 @@ function toWrittenFieldsInLocale(
   if (record === undefined) {
     return EMPTY
   }
+  const fields = Object.fromEntries(
+    Object.entries(record).filter(([field]) => field !== 'locale'),
+  )
   return toWrittenFields(
-    Object.fromEntries(
-      Object.entries(record).filter(([field]) => field !== 'locale'),
-    ),
+    snapshot?.collection === 'page'
+      ? { ...fields, chapters: toChaptersByPlace(snapshot, locale) }
+      : fields,
+  )
+}
+
+/**
+ * A page's chapter copy by the chapter's place on the page, as Pagine
+ * numbers it: a locale holds only the chapters it has copy for, so its own
+ * positions do not say which chapter.
+ */
+function toChaptersByPlace(
+  page: Extract<Snapshot, { collection: 'page' }>,
+  locale: Locale,
+) {
+  const keys = page.fields.chapters.map((chapter) => chapter.key)
+  const copies = page.content.find((entry) => entry.locale === locale)
+  return Object.fromEntries(
+    (copies?.chapters ?? []).map((copy) => {
+      // Copy for a chapter the page lacks keeps its key: no place to take.
+      const place = keys.indexOf(copy.chapterKey)
+      return [place === -1 ? copy.chapterKey : String(place), copy]
+    }),
   )
 }
 

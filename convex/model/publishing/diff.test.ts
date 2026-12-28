@@ -90,7 +90,11 @@ test('a page chapter edit shows, though other chapters have blank fields', () =>
   const toPage = (title: string): Snapshot => ({
     collection: 'page',
     key: 'home',
-    fields: { chapters: [] },
+    fields: {
+      chapters: [
+        { key: 'percorso', scrollShare: 1, isVisible: true, source: 'page' },
+      ],
+    },
     content: [
       {
         locale: 'it',
@@ -110,6 +114,44 @@ test('a page chapter edit shows, though other chapters have blank fields', () =>
 
   expect(toFieldChanges(toPage('Prima'), toPage('Dopo'))).toEqual([
     { field: 'chapters.0.title', locale: 'it', before: 'Prima', after: 'Dopo' },
+  ])
+})
+
+test('a chapter is named by its place on the page, in every locale', () => {
+  const toChapter = (key: string) => ({
+    key,
+    scrollShare: 1,
+    isVisible: true,
+    source: 'page' as const,
+  })
+  const toPage = (title: string): Snapshot => ({
+    collection: 'page',
+    key: 'home',
+    fields: { chapters: ['hero', 'percorso', 'lavori'].map(toChapter) },
+    content: [
+      {
+        locale: 'en',
+        chapters: [
+          {
+            chapterKey: 'lavori',
+            eyebrow: '',
+            title,
+            body: '',
+            points: [],
+            ctas: [],
+          },
+        ],
+      },
+    ],
+  })
+
+  expect(toFieldChanges(toPage('Before'), toPage('After'))).toEqual([
+    {
+      field: 'chapters.2.title',
+      locale: 'en',
+      before: 'Before',
+      after: 'After',
+    },
   ])
 })
 

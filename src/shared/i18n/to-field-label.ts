@@ -23,7 +23,10 @@ export function toFieldLabel(field: string): string {
       return keyName
     }
     if (/^\d+$/.test(segment)) {
-      return String(Number(segment) + 1)
+      // A chapter shows the number Pagine gives it (`toChapterNumber`).
+      return path[index - 1] === 'chapters'
+        ? segment.padStart(2, '0')
+        : String(Number(segment) + 1)
     }
     return isFieldName(segment) ? FIELD_NAMES[segment] : segment
   })
