@@ -7,7 +7,8 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-// The fields whose typed text is refused, by id: their label. An Astryx field
+// The fields whose typed text is refused, by id: their label, and the part of
+// the page they sit in (`FieldErrorScope`, null outside one). An Astryx field
 // keeps the last valid value behind such text, so nothing may be saved or
 // published while one is here.
 const fieldsInError = new Map<string, { label: string; scope: string | null }>()

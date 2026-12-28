@@ -133,8 +133,9 @@ test('removing another row leaves the refused address with its own row', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Rimuovi Uno' }))
   expect(addresses()).toEqual(['//x'])
+})
 
-  cleanup()
+test('a refused address does not pass to an empty row left behind', () => {
   const empty = renderHeld([
     { label: 'Uno', href: '' },
     { label: 'Due', href: '' },
