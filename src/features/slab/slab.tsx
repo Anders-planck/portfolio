@@ -35,7 +35,7 @@ function RestSlab({
   year: number | undefined
 }) {
   return (
-    <Stack gap={2} className="min-h-27.5 justify-between gap-6">
+    <Stack gap={6} className="min-h-27.5 justify-between">
       <Stack direction="horizontal" justify="between">
         <Text type="code" color="inherit" className="text-sm leading-normal">
           {ordinal}
@@ -46,7 +46,7 @@ function RestSlab({
           </Text>
         )}
       </Stack>
-      <Stack gap={2} className="flex-col-reverse gap-1">
+      <Stack gap={1} className="flex-col-reverse">
         <Text
           weight="bold"
           color="inherit"

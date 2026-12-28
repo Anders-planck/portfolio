@@ -111,12 +111,17 @@ function syncChapterLeaves({
     }
   }
   const problems = leavesBySection.flatMap((leaves, sectionIndex) => {
-    const sectionTexts = texts[sectionIndex] ?? []
-    if (leaves.length !== sectionTexts.length) {
-      return [
-        `chapter ${String(sectionIndex)}: ${String(leaves.length)} on the board, ${String(sectionTexts.length)} live`,
-      ]
-    }
+    const count = texts[sectionIndex]?.length ?? 0
+    return leaves.length === count
+      ? []
+      : [
+          `chapter ${String(sectionIndex)}: ${String(leaves.length)} on the board, ${String(count)} live`,
+        ]
+  })
+  if (problems.length > 0) {
+    return { texts, problems }
+  }
+  leavesBySection.forEach((leaves, sectionIndex) => {
     leaves.forEach((leaf, leafIndex) => {
       const textNode = Array.from(leaf.childNodes).find(
         (node) =>
@@ -124,10 +129,9 @@ function syncChapterLeaves({
           (node.textContent ?? '').trim() !== '',
       )
       if (textNode !== undefined) {
-        textNode.textContent = sectionTexts[leafIndex] ?? ''
+        textNode.textContent = texts[sectionIndex]?.[leafIndex] ?? ''
       }
     })
-    return []
   })
   return { texts, problems }
 }
@@ -159,8 +163,9 @@ function writeBoardDifferences(copy: string[][], scrollTop: number) {
 }
 
 /** The Stage's scene, the box the board's Block stands in. */
-const readLiveBlockFrame = (page: Page) =>
-  page.locator('[data-stage] section#hero + *')
+const LIVE_BLOCK_FRAME = '[data-stage] section#hero + *'
+
+const readLiveBlockFrame = (page: Page) => page.locator(LIVE_BLOCK_FRAME)
 
 /**
  * Where the Block stands and how it is turned: its box, the Block itself as
@@ -209,7 +214,7 @@ for (const { name, use } of VIEWS) {
       await page.goto('/')
       await waitForEntrances(page)
       const live = await page.evaluate(readBlockGeometry, {
-        frameSelector: '[data-stage] section#hero + *',
+        frameSelector: LIVE_BLOCK_FRAME,
         blockSelector: '[data-stage] .select-none > *',
         // The live eye sits on the box around the Block, centred like the
         // board's frame.
