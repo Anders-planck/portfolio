@@ -109,3 +109,44 @@ for (const { name, use } of FRAMED_VIEWS) {
     }
   })
 }
+
+/**
+ * Lavori in the linear layout at 1024×768: the slabs are a still grid, so
+ * the count says nothing of scrolling them, and the type filter fits beside
+ * it in every language, without scrolling inside its row.
+ */
+const LAVORI_PATHS = ['/lavori', '/en/lavori', '/fr/lavori', '/de/lavori']
+const NARROW_LINEAR_VIEWS = FRAMED_VIEWS.filter(
+  ({ use }) => use.viewport.width === 1024,
+)
+
+for (const { name, use } of NARROW_LINEAR_VIEWS) {
+  test.describe(`Lavori linear, ${name}`, () => {
+    test.use(use)
+
+    for (const path of LAVORI_PATHS) {
+      test(`${path} shows the whole filter and only the count`, async ({
+        page,
+      }) => {
+        await page.goto(path)
+        const main = page.getByRole('main')
+        const filter = main.getByRole('radiogroup')
+        await expect(filter).toBeVisible()
+        const row = await filter.evaluate((group) => {
+          const container = group.parentElement ?? group
+          return {
+            scrollWidth: container.scrollWidth,
+            clientWidth: container.clientWidth,
+          }
+        })
+        expect(row.scrollWidth, 'the filter fits its row').toBeLessThanOrEqual(
+          row.clientWidth,
+        )
+        const count = main
+          .getByRole('heading', { level: 1 })
+          .locator('xpath=following-sibling::p[1]')
+        await expect(count).toHaveText(/^\d+ \S+$/, { useInnerText: true })
+      })
+    }
+  })
+}
