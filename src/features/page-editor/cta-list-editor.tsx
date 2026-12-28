@@ -5,8 +5,11 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
+import { RefusingTextInput } from '../../entities/draft/refusing-text-input'
 import type { Cta } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { isSafeHref } from '../../shared/router/is-safe-href'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 
@@ -52,9 +55,11 @@ export function CtaListEditor({
                     replaceCta(ctaIndex, { ...cta, label })
                   }}
                 />
-                <TextInput
+                <RefusingTextInput
                   label={CTA_COPY.href}
                   value={cta.href}
+                  isAccepted={isSafeHref}
+                  refusal={CMS_MESSAGES.checks.findings['unsafe-address']}
                   onChange={(href) => {
                     replaceCta(ctaIndex, { ...cta, href })
                   }}

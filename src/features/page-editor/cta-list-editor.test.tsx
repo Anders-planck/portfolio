@@ -22,6 +22,23 @@ test('an edit hands back the whole list', () => {
   ])
 })
 
+test('an address that cannot be opened stays, marked, and is never saved', () => {
+  const onChange = vi.fn()
+  render(<CtaListEditor ctas={CTAS} onChange={onChange} />)
+
+  const href = screen.getByLabelText('Indirizzo')
+  fireEvent.change(href, { target: { value: '//altro.sito' } })
+
+  expect((href as HTMLInputElement).value).toBe('//altro.sito')
+  expect(href.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getAllByText(
+      'Un indirizzo non si può aprire: usa https://, mailto: o un /percorso del sito.',
+    ),
+  ).not.toHaveLength(0)
+  expect(onChange).not.toHaveBeenCalled()
+})
+
 test('an invitation is added empty and removed by name', () => {
   const onChange = vi.fn()
   render(<CtaListEditor ctas={CTAS} onChange={onChange} />)
