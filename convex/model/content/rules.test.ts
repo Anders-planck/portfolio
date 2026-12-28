@@ -48,6 +48,23 @@ test('findings are tagged with the document they are about', () => {
   ])
 })
 
+test('a rule that finds a field more than once says it once', () => {
+  const numeralsRule: Rule = (snapshot) =>
+    ['0', '4', '2', '7'].map((numeral, position) => ({
+      rule: 'free-numeral',
+      severity: 'block',
+      field: position < 3 ? 'title' : 'subtitle',
+      locale: snapshot.collection === 'profile' ? 'it' : null,
+      message: `Free number "${numeral}"`,
+    }))
+
+  expect(
+    runPublishRules([SNAPSHOT], [numeralsRule], NO_METRICS).map(
+      ({ rule, field, locale }) => `${rule} ${field} ${String(locale)}`,
+    ),
+  ).toEqual(['free-numeral title it', 'free-numeral subtitle it'])
+})
+
 test('only a block finding stops a publish', () => {
   const warning = {
     collection: 'profile',

@@ -81,6 +81,28 @@ describe('overview', () => {
   })
 })
 
+describe('counts of checks', () => {
+  test('Panoramica counts the checks as Controlli lists them, one per field', async () => {
+    const backend = await createOwnerBackend()
+    await saveSubtitle(backend, 'Lungo my0s4lm2')
+
+    const rows = await backend.query(api.content.getDraftFindings, {
+      collection: 'profile',
+      key: 'main',
+    })
+    const overview = await backend.query(api.overview.getOverview, {})
+
+    expect(
+      rows.filter(
+        ({ rule, field }) => rule === 'free-numeral' && field === 'subtitle',
+      ),
+    ).toHaveLength(1)
+    expect(overview.draftChecks.blockCount).toBe(
+      rows.filter(({ severity }) => severity === 'block').length,
+    )
+  })
+})
+
 describe('menu counts', () => {
   test('the menu counts projects, notes and the drafts waiting', async () => {
     const backend = await createOwnerBackend()

@@ -89,9 +89,11 @@ export function runPublishRules(
   context: RuleContext,
 ): DocumentFinding[] {
   return snapshots.flatMap((snapshot) =>
-    applyRuleSettings(
-      rules.flatMap((rule) => rule(snapshot, context)),
-      context.ruleSettings,
+    keepOnePerField(
+      applyRuleSettings(
+        rules.flatMap((rule) => rule(snapshot, context)),
+        context.ruleSettings,
+      ),
     ).map((finding) => ({
       ...finding,
       field: toSafeText(finding.field, 'unnamed field', context),
@@ -104,6 +106,24 @@ export function runPublishRules(
       key: snapshot.key,
     })),
   )
+}
+
+/**
+ * One finding per rule and place (P-D7): three figures in one title are one
+ * thing to fix there, and the CMS says each finding in the rule's words,
+ * with no figure. Every list and every count reads these findings, so they
+ * all say the same. The first finding's message is kept.
+ */
+function keepOnePerField(findings: Finding[]): Finding[] {
+  const places = new Set<string>()
+  return findings.filter(({ rule, severity, field, locale, address }) => {
+    const place = JSON.stringify([rule, severity, field, locale, address])
+    if (places.has(place)) {
+      return false
+    }
+    places.add(place)
+    return true
+  })
 }
 
 /**
