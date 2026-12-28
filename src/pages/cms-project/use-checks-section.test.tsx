@@ -194,3 +194,13 @@ test('a blocked publish says why beside its button, with how many blocks', async
     within(footer).getByRole('button', { name: 'Pubblica il progetto' }),
   ).toBeDefined()
 })
+
+test('once the blocks are fixed the notice beside the button goes', async () => {
+  renderChecks([], vi.fn(), {
+    kind: 'answered',
+    outcome: { status: 'blocked', findings: [NO_PROBLEM_TITLE] },
+  })
+
+  const footer = await screen.findByRole('contentinfo')
+  expect(within(footer).queryByRole('alert')).toBeNull()
+})

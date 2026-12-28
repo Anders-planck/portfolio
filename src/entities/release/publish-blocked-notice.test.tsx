@@ -2,7 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
-import { PublishBlockedNotice } from './publish-blocked-notice'
+import { PublishBlockedNotice, toBlocksBeside } from './publish-blocked-notice'
+import type { PublishState } from './publish-outcome-banner'
 
 afterEach(cleanup)
 
@@ -16,30 +17,34 @@ const block = (rule: string, field: string) => ({
   message: '',
 })
 
+const BLOCKED: PublishState = {
+  kind: 'answered',
+  outcome: { status: 'blocked', findings: [] },
+}
+
 test('a blocked publish counts its blocks and says each, warnings left out', () => {
-  render(
-    <PublishBlockedNotice
-      publishState={{
-        kind: 'answered',
-        outcome: {
-          status: 'blocked',
-          findings: [
-            block('project-problem-title', 'problemTitle'),
-            { ...block('translation-coverage', 'title'), severity: 'warn' },
-            block('project-title', 'title'),
-          ],
-        },
-      }}
-    />,
-  )
+  const findings = [
+    block('project-problem-title', 'problemTitle'),
+    { ...block('translation-coverage', 'title'), severity: 'warn' as const },
+    block('project-title', 'title'),
+  ]
+  render(<PublishBlockedNotice blocks={toBlocksBeside(BLOCKED, findings)} />)
 
   expect(screen.getByRole('alert').textContent).toBe(
     'Pubblicazione bloccata dai controlli. 2 blocchi: manca il titolo del problema · italiano. Manca il titolo · italiano.',
   )
 })
 
-test('any other outcome says nothing beside the button', () => {
-  render(<PublishBlockedNotice publishState={{ kind: 'unconfirmed' }} />)
+test('the blocks beside the button are the ones still there, none for any other outcome', () => {
+  const title = block('project-title', 'title')
+
+  expect(toBlocksBeside(BLOCKED, [])).toEqual([])
+  expect(toBlocksBeside(BLOCKED, [title])).toEqual([title])
+  expect(toBlocksBeside({ kind: 'unconfirmed' }, [title])).toEqual([])
+})
+
+test('no blocks say nothing beside the button', () => {
+  render(<PublishBlockedNotice blocks={[]} />)
 
   expect(screen.queryByRole('alert')).toBeNull()
 })

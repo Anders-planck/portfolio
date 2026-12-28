@@ -4,7 +4,10 @@ import { Token } from '@astryxdesign/core/Token'
 import { useQuery } from '@tanstack/react-query'
 
 import { projectChecksQueryOptions } from '../../entities/project/project-draft'
-import { PublishBlockedNotice } from '../../entities/release/publish-blocked-notice'
+import {
+  PublishBlockedNotice,
+  toBlocksBeside,
+} from '../../entities/release/publish-blocked-notice'
 import {
   PublishOutcomeBanner,
   type PublishState,
@@ -70,6 +73,7 @@ export function useChecksSection({
   const blocks = findings.filter(({ severity }) => severity === 'block').length
   const warnings = findings.length - blocks
   const tone = blocks > 0 ? 'block' : 'warn'
+  const blocksBeside = toBlocksBeside(publishState, findings)
   const isBlocked =
     publishState.kind === 'answered' &&
     publishState.outcome.status === 'blocked'
@@ -112,13 +116,14 @@ export function useChecksSection({
       </>
     ),
     // A block is said beside the button that was pressed (ProgettoBloccato).
-    footer: isBlocked ? (
-      <VStack gap={2} className="flex-1">
-        <PublishBlockedNotice publishState={publishState} />
-        {toPublishButton()}
-      </VStack>
-    ) : (
-      toPublishButton('flex-1')
-    ),
+    footer:
+      blocksBeside.length > 0 ? (
+        <VStack gap={2} className="flex-1">
+          <PublishBlockedNotice blocks={blocksBeside} />
+          {toPublishButton()}
+        </VStack>
+      ) : (
+        toPublishButton('flex-1')
+      ),
   }
 }
