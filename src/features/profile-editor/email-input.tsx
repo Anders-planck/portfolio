@@ -1,10 +1,6 @@
-import { TextInput } from '@astryxdesign/core/TextInput'
-import { useEffect, useState } from 'react'
-
-import { useEntryError } from '../../entities/draft/entry-errors'
+import { RefusingTextInput } from '../../entities/draft/refusing-text-input'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 
-const LABEL = CMS_MESSAGES.profile.fields.email
 /** What the publish rule takes (`convex/model/content/hrefrule.ts`). */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -19,34 +15,14 @@ export function EmailInput({
   email: string
   onChange: (email: string) => void
 }) {
-  const [state, setState] = useState({ seen: email, text: email })
-  // Saved elsewhere: show it.
-  if (state.seen !== email) {
-    setState({ seen: email, text: email })
-  }
-  const isRefused = state.text !== '' && !EMAIL.test(state.text)
-  const onEntryError = useEntryError(LABEL)
-  useEffect(() => {
-    onEntryError(isRefused ? 'not-an-email' : null)
-  }, [isRefused, onEntryError])
-
   return (
-    <TextInput
+    <RefusingTextInput
       type="email"
-      label={LABEL}
-      value={state.text}
-      {...(isRefused && {
-        status: {
-          type: 'error' as const,
-          message: CMS_MESSAGES.checks.findings['invalid-email'],
-        },
-      })}
-      onChange={(text) => {
-        setState({ seen: email, text })
-        if (text === '' || EMAIL.test(text)) {
-          onChange(text)
-        }
-      }}
+      label={CMS_MESSAGES.profile.fields.email}
+      value={email}
+      isAccepted={(text) => EMAIL.test(text)}
+      refusal={CMS_MESSAGES.checks.findings['invalid-email']}
+      onChange={onChange}
     />
   )
 }

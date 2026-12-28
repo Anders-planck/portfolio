@@ -5,8 +5,8 @@ import { useEntryError } from './entry-errors'
 
 /**
  * A text field whose refused text stays on screen with why and is never
- * handed on, as the email (`email-input.tsx`): the saved text stays until it
- * is corrected. Empty text is always handed on.
+ * handed on: the saved text stays until it is corrected. Empty text is
+ * always handed on.
  */
 export function RefusingTextInput({
   value,

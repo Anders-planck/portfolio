@@ -78,7 +78,7 @@ function ChoiceFields({ fields, onFieldsChange }: ProjectTabProps) {
 
 /** The hold of one date's year, as its field takes it. */
 function toYearHold(
-  { held, onHold }: ProjectTabProps,
+  { held, onHold }: Pick<ProjectTabProps, 'held' | 'onHold'>,
   date: 'startedOn' | 'endedOn',
 ) {
   const field = `${date}.year`

@@ -6,6 +6,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { useId } from 'react'
 
 import { RefusingTextInput } from '../../entities/draft/refusing-text-input'
+import { isNoteSlug } from '../../entities/note/is-note-slug'
 import { isNoteTopic, NOTE_TOPICS } from '../../entities/note/note-topics'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
@@ -14,8 +15,6 @@ import type { NoteForm } from './use-note-form'
 
 const NOTES_COPY = CMS_MESSAGES.notes
 const FIELD_COPY = NOTES_COPY.editor.fields
-/** What the publish rule takes (`convex/model/notes/noterule.ts`). */
-const NOTE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 const TOPIC_OPTIONS = NOTE_TOPICS.map((topic) => ({
   value: topic,
@@ -94,7 +93,7 @@ export function NoteSettingsFields({
           label={FIELD_COPY.slug}
           aria-describedby={slugHelp}
           value={fields.slug}
-          isAccepted={(slug) => NOTE_SLUG.test(slug)}
+          isAccepted={isNoteSlug}
           refusal={CMS_MESSAGES.checks.findings['note-slug']}
           onChange={(slug) => {
             editFields({ slug })

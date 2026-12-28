@@ -4,7 +4,7 @@ import { Token } from '@astryxdesign/core/Token'
 import { useQuery } from '@tanstack/react-query'
 
 import { projectChecksQueryOptions } from '../../entities/project/project-draft'
-import { PublishBlockNotice } from '../../entities/release/publish-block-notice'
+import { PublishBlockedNotice } from '../../entities/release/publish-blocked-notice'
 import {
   PublishOutcomeBanner,
   type PublishState,
@@ -114,7 +114,7 @@ export function useChecksSection({
     // A block is said beside the button that was pressed (ProgettoBloccato).
     footer: isBlocked ? (
       <VStack gap={2} className="flex-1">
-        <PublishBlockNotice publishState={publishState} />
+        <PublishBlockedNotice publishState={publishState} />
         {toPublishButton()}
       </VStack>
     ) : (

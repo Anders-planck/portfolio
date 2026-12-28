@@ -9,7 +9,7 @@ const COPY = CMS_MESSAGES.publish.blockedBeside
  * Why the publish just pressed did not happen, to show beside its button:
  * how many blocks, then each one. Nothing for any other outcome.
  */
-export function PublishBlockNotice({
+export function PublishBlockedNotice({
   publishState,
 }: {
   publishState: PublishState
@@ -26,11 +26,9 @@ export function PublishBlockNotice({
   const sentences = blocks
     .map((finding) => toFindingSentence(finding))
     .join(' ')
-  // After the count the first sentence goes on in lower case.
-  const said = `${sentences.charAt(0).toLowerCase()}${sentences.slice(1)}`
   return (
     <CmsNotice tone="err" isTopAligned lead={COPY.lead}>
-      {`${COPY.count(blocks.length)}: ${said}`}
+      {COPY.line(blocks.length, sentences)}
     </CmsNotice>
   )
 }

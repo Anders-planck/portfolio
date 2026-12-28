@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
-import { PublishBlockNotice } from './publish-block-notice'
+import { PublishBlockedNotice } from './publish-blocked-notice'
 
 afterEach(cleanup)
 
@@ -18,7 +18,7 @@ const block = (rule: string, field: string) => ({
 
 test('a blocked publish counts its blocks and says each, warnings left out', () => {
   render(
-    <PublishBlockNotice
+    <PublishBlockedNotice
       publishState={{
         kind: 'answered',
         outcome: {
@@ -39,7 +39,7 @@ test('a blocked publish counts its blocks and says each, warnings left out', () 
 })
 
 test('any other outcome says nothing beside the button', () => {
-  render(<PublishBlockNotice publishState={{ kind: 'unconfirmed' }} />)
+  render(<PublishBlockedNotice publishState={{ kind: 'unconfirmed' }} />)
 
   expect(screen.queryByRole('alert')).toBeNull()
 })

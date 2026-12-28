@@ -183,8 +183,9 @@ export const CMS_MESSAGES = {
     /** The block said beside the button that was pressed. */
     blockedBeside: {
       lead: 'Pubblicazione bloccata dai controlli.',
-      count: (count: number) =>
-        count === 1 ? '1 blocco' : `${String(count)} blocchi`,
+      /** How many blocks, then their sentences, the first in lower case. */
+      line: (count: number, sentences: string) =>
+        `${count === 1 ? '1 blocco' : `${String(count)} blocchi`}: ${sentences.charAt(0).toLowerCase()}${sentences.slice(1)}`,
     },
     failed: 'Pubblicazione non riuscita',
     networkError: 'Pubblicazione non confermata: riprova.',
