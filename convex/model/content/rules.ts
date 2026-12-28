@@ -7,6 +7,7 @@ import type { RuleName } from '../rules/names'
 import { unreviewedAiRule } from './aireviewrule'
 import { projectAiSectionRule } from './aisectionrule'
 import { appearanceRule } from './appearancerule'
+import { chapterTitleRule } from './chaptertitlerule'
 import { hrefRule } from './hrefrule'
 import { imageWeightRule } from './imageweightrule'
 import { localeValidator } from './locales'
@@ -75,6 +76,7 @@ export const PUBLISH_RULES: readonly Rule[] = [
   sceneMotionRule,
   hrefRule,
   profileTextRule,
+  chapterTitleRule,
   milestoneNameRule,
   milestoneFaceRule,
   appearanceRule,

@@ -24,20 +24,29 @@ import { findValueName } from './to-value-label'
 const BAD = 'zz [da scrivere] 42 {{m:zz}}'
 const LOCALE_SETS = [['it'], ['it', 'en', 'fr', 'de']] as const
 
-/** A value of a stored shape with `text` in every string of it. */
-function toValue(shape: GenericValidator, text: string): unknown {
+/**
+ * A value of a stored shape with `text` in every string of it. A list holds
+ * the first choice of each union, then the last, so a rule that skips one
+ * choice (the hero chapter, which takes its title from the Profile) still
+ * meets the others.
+ */
+function toValue(
+  shape: GenericValidator,
+  text: string,
+  member: 0 | -1 = 0,
+): unknown {
   switch (shape.kind) {
     case 'object':
       return Object.fromEntries(
         Object.entries(shape.fields).map(([name, field]) => [
           name,
-          toValue(field as GenericValidator, text),
+          toValue(field as GenericValidator, text, member),
         ]),
       )
     case 'array':
-      return [toValue(shape.element, text), toValue(shape.element, text)]
+      return [toValue(shape.element, text, 0), toValue(shape.element, text, -1)]
     case 'union':
-      return toValue(shape.members[0] as GenericValidator, text)
+      return toValue(shape.members.at(member) as GenericValidator, text, member)
     case 'record':
       return { [BAD]: toValue(shape.value as GenericValidator, text) }
     case 'literal':

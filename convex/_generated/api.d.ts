@@ -54,6 +54,7 @@ import type * as model_content_aisectionrule from "../model/content/aisectionrul
 import type * as model_content_appearancecollection from "../model/content/appearancecollection.js";
 import type * as model_content_appearancedraft from "../model/content/appearancedraft.js";
 import type * as model_content_appearancerule from "../model/content/appearancerule.js";
+import type * as model_content_chaptertitlerule from "../model/content/chaptertitlerule.js";
 import type * as model_content_draftfindings from "../model/content/draftfindings.js";
 import type * as model_content_drafts from "../model/content/drafts.js";
 import type * as model_content_editable from "../model/content/editable.js";
@@ -317,6 +318,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/appearancecollection": typeof model_content_appearancecollection;
   "model/content/appearancedraft": typeof model_content_appearancedraft;
   "model/content/appearancerule": typeof model_content_appearancerule;
+  "model/content/chaptertitlerule": typeof model_content_chaptertitlerule;
   "model/content/draftfindings": typeof model_content_draftfindings;
   "model/content/drafts": typeof model_content_drafts;
   "model/content/editable": typeof model_content_editable;

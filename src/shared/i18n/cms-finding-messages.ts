@@ -51,6 +51,8 @@ export const CMS_FINDING_MESSAGES = {
     'Un progetto collegato non è pubblicato o è nascosto: toglilo dalla nota o rendilo visibile.',
   /** Said with its field and language after it (`toFindingSentence`). */
   'profile-text': 'Manca il testo',
+  /** Said with its field and language after it (`toFindingSentence`). */
+  'chapter-title': 'Manca il testo',
   'milestone-name':
     'Alla tappa manca un nome in italiano: scrivi il ruolo e il nome breve.',
   'milestone-face':

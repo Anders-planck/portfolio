@@ -47,6 +47,7 @@ export function toFindingSentence(finding: FindingAt & { rule: string }) {
     case 'note-summary':
       return `${text} · ${toLocaleName(finding.locale)}.`
     case 'profile-text':
+    case 'chapter-title':
       return `${text} · ${toFindingPlace(finding)}.`
     default:
       return `${text} ${toFindingPlace(finding)}.`

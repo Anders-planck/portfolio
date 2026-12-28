@@ -6,6 +6,7 @@
 export const RULE_NAMES = [
   'appearance-font-name',
   'appearance-range',
+  'chapter-title',
   'free-numeral',
   'image-weight',
   'invalid-email',
