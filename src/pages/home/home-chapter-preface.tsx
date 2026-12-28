@@ -24,6 +24,7 @@ export function HomeChapterPreface({ section }: { section: HomeSection }) {
     >
       {section.isAvailable && (
         <StatusDot
+          className="size-2"
           variant="success"
           label={toText(section.availabilityLabel)}
         />

@@ -42,7 +42,7 @@ export function NoteListToolbar({
       {/* Under 1024px (mobile board) the topics scroll to the screen's edges. */}
       <Stack className="max-w-full overflow-x-auto max-lg:-mx-4 max-lg:max-w-none max-lg:px-4">
         <SegmentedControl
-          className="w-max max-w-none p-segment-inset max-lg:*:min-h-11 max-lg:*:px-4"
+          className="w-max max-w-none p-hairline max-lg:*:min-h-11 max-lg:*:px-4"
           size="sm"
           label={noteListCopy.topicFilterLabel}
           value={topic}

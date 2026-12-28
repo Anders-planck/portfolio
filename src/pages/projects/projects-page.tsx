@@ -97,7 +97,7 @@ export function ProjectsPage() {
           <SegmentedControl
             label={copy.filterLabel}
             size="lg"
-            className="w-max max-w-none motion-safe:animate-fade entrance-delay-200 max-lg:gap-1 max-lg:p-0.75 max-lg:*:min-h-11"
+            className="w-max max-w-none motion-safe:animate-fade entrance-delay-200 p-filter-inset max-lg:gap-1 max-lg:*:min-h-11"
             value={activeGroup}
             onChange={(value) => {
               setGroup(groups.find((entry) => entry === value) ?? 'all')

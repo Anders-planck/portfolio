@@ -60,7 +60,7 @@ export function StageProgressBar({
             </Text>
           )}
         </Stack>
-        <Stack className="h-0.5 w-48 overflow-hidden rounded-full bg-(--color-track)">
+        <Stack className="h-hairline w-48 overflow-hidden rounded-full bg-(--color-track)">
           <Stack ref={fillRef} height="100%" className="bg-accent-bg">
             {null}
           </Stack>

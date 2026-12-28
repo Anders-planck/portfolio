@@ -52,7 +52,7 @@ function GalleryFoot({
       </Stack>
       <Stack
         aria-hidden="true"
-        className="h-0.5 w-64 overflow-hidden rounded-full bg-(--color-track)"
+        className="h-hairline w-64 overflow-hidden rounded-full bg-(--color-track)"
       >
         <Stack ref={barRef} height="100%" className="bg-accent-bg">
           {null}

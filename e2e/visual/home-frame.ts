@@ -1,8 +1,12 @@
 import type { Page } from '@playwright/test'
 
-/** Scrolls the live page to a progress through its Stage. */
+/**
+ * Scrolls the live page to a progress through its Stage, and says the one it
+ * reached: the page scrolls by whole pixels, so on a large screen it stops a
+ * little short of a board's progress (0.42998 for 0.43).
+ */
 export async function scrollToProgress(page: Page, progress: number) {
-  await page.evaluate((target) => {
+  const reached = await page.evaluate((target) => {
     const sections = Array.from(document.querySelectorAll('section[id]'))
     const first = sections[0]
     if (first === undefined) {
@@ -13,7 +17,9 @@ export async function scrollToProgress(page: Page, progress: number) {
       0,
     )
     const stageTop = first.getBoundingClientRect().top + window.scrollY
-    window.scrollTo(0, stageTop + target * (stageHeight - window.innerHeight))
+    const travel = stageHeight - window.innerHeight
+    window.scrollTo(0, stageTop + target * travel)
+    return (window.scrollY - stageTop) / travel
   }, progress)
   await page.evaluate(
     () =>
@@ -25,6 +31,7 @@ export async function scrollToProgress(page: Page, progress: number) {
         })
       }),
   )
+  return reached
 }
 
 /** The text of what is written in the chapter text and on the faces, in reading order. */
@@ -86,9 +93,8 @@ export async function syncCopy(
       return undefined
     }
     const problems: string[] = []
-    const columnRoot = document.querySelector(
-      'div[style*="left: 6rem"][style*="top: 8.5rem"]',
-    )
+    // The column is the one 31rem wide; the large boards move it (block 9).
+    const columnRoot = document.querySelector('div[style*="width: 31rem"]')
     const columnProblem =
       columnRoot === null
         ? 'no text column'

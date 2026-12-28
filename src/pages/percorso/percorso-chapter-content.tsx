@@ -146,7 +146,7 @@ export function PercorsoMilestoneContent({
             <Text
               key={`${toText(tag)}#${String(tagIndex)}`}
               size="sm"
-              className="rounded-xs bg-neutral px-2 py-0.5"
+              className="rounded-xs bg-neutral px-2 py-hairline"
             >
               {toText(tag)}
             </Text>

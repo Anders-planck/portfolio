@@ -10,7 +10,12 @@ import {
 } from './project-mockup.fixture'
 import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
-import { expectToOverlayMockup, VIEWPORT } from './visual/page-fidelity'
+import {
+  expectToOverlayMockup,
+  LARGE_VIEWPORT,
+  readHeaderMask,
+  VIEWPORT,
+} from './visual/page-fidelity'
 
 /**
  * Every project page against its mockup, chapter by chapter, at 1440×900
@@ -95,3 +100,28 @@ for (const project of PROJECTS) {
     })
   })
 }
+
+// The large screens (block 9): leco's opening, the header masked in rem
+// (`large-screens-header.spec.ts` measures where it stands).
+test('leco on a large screen overlays LecoGrande', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(LARGE_VIEWPORT)
+  await page.goto('/lavori/leco')
+  await expect(findBlock(page)).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator('#apertura')).toHaveAttribute('data-active', 'true')
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'leco-grande',
+    mockup: {
+      name: 'LecoGrande',
+      props: { slug: 'leco' },
+      rewrite: rewriteMockupSource,
+      prepare: applyProjectDifferences,
+    },
+    masks: [await readHeaderMask(page)],
+  })
+})

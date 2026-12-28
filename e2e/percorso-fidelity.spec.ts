@@ -7,6 +7,8 @@ import { applyCopyDifferences } from './visual/mockup-differences'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
+  LARGE_VIEWPORT,
+  readHeaderMask,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -48,3 +50,40 @@ for (const [chapterIndex, chapter] of PERCORSO_CHAPTERS.entries()) {
     })
   })
 }
+
+// The large screens (block 9): the board's second chapter, the header masked
+// in rem (`large-screens-header.spec.ts` measures where it stands).
+test('Percorso on a large screen overlays PercorsoGrande', async ({
+  page,
+  browser,
+}) => {
+  const [, chapter] = PERCORSO_CHAPTERS
+  if (chapter === undefined) {
+    throw new Error('Percorso has no second chapter')
+  }
+  await page.setViewportSize(LARGE_VIEWPORT)
+  await page.goto('/percorso')
+  await expect(findBlock(page)).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await scrollToProgress(page, 0.25)
+  await expect(page.locator(`#${chapter.id}`)).toHaveAttribute(
+    'data-active',
+    'true',
+  )
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'percorso-grande',
+    mockup: {
+      name: 'PercorsoGrande',
+      progress: 0.25,
+      prepare: async (mockup) => {
+        await applyCopyDifferences(
+          mockup,
+          await chapter.differences(page, mockup),
+        )
+      },
+    },
+    masks: [await readHeaderMask(page)],
+  })
+})

@@ -194,9 +194,21 @@
  * they are written out even when nothing else asks for them.
  */
 @theme static {
-  /* Around the options of a topic filter: 2px as the boards draw it, also
-     where the page grows with the window (Note, NoteGrande). */
-  --spacing-segment-inset: 2px;
+  /* What the boards draw 2px at every size, like a border, also where the
+     page grows with the window (block 9): the chapter index's dashes, the
+     progress tracks, the inset of a topic filter and of a project's tag. */
+  --spacing-hairline: 2px;
+  /* Around Lavori's type filters: 3px as the boards draw it at every size. */
+  --spacing-filter-inset: 3px;
+  /* The cursor keeps its pixels at every size (block 9): its dot, and the
+     ring while it drags the Block (boards Home, HomeGrande). */
+  --spacing-cursor-dot: 6px;
+  --spacing-cursor-drag: 24px;
+  /* The Block's nearer perspectives, Tailwind's 500px and 800px in rem, so
+     the scene keeps its depth where the page grows (block 9, G4); the CMS
+     preview reads them too. */
+  --perspective-normal: 31.25rem;
+  --perspective-midrange: 50rem;
   --width-language-menu: 16rem;
   /* The sections' menu under 1024px (mobile boards). */
   --width-phone-menu: 15rem;
@@ -469,7 +481,7 @@
 /* The cursor ring's 1.5px edge (mockup Home). */
 @utility border-cursor-ring {
   border-style: solid;
-  border-width: 0.09375rem;
+  border-width: 1.5px;
   --cursor-pill-border: 1px;
 }
 

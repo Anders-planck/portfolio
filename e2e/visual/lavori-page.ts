@@ -32,6 +32,38 @@ export async function scrollGalleryTo(page: Page, progress: number) {
 }
 
 /**
+ * Paints the slabs once more, where they now stand. When only its transform
+ * changes, Chromium keeps a slab's earlier paint with the fraction of a pixel
+ * it was painted at: on a large screen the row stands at 1130.67px, and a
+ * slab turned into place shows ~0.5px off until anything repaints it. A board
+ * paints each slab once, at its pose.
+ */
+export async function repaintSlabs(page: Page) {
+  await waitForEntrances(page)
+  const outlineSlabs = async (outline: string) => {
+    // An outline of no width draws nothing, but repaints what it is on.
+    await page
+      .getByRole('main')
+      .getByRole('listitem')
+      .evaluateAll((slabs, value) => {
+        for (const element of slabs.flatMap((slab) => [
+          ...slab.querySelectorAll<HTMLElement>('*'),
+        ])) {
+          element.style.outline = value
+        }
+      }, outline)
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    )
+  }
+  await outlineSlabs('0px solid transparent')
+  await outlineSlabs('')
+}
+
+/**
  * Lavori's words that differ from mockup Lavori, by slab. Titles: the
  * Madisoft project is told by method only (PLAN "Seed content"). Figures:
  * the seed writes only figures a Metric reads (ADR 0004), and no source has

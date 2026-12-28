@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import {
   openLavori,
+  repaintSlabs,
   scrollGalleryTo,
   writeLavoriDifferences,
 } from './visual/lavori-page'
@@ -9,6 +10,8 @@ import { openMockupFrame } from './visual/mockup-page'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
+  LARGE_VIEWPORT,
+  readHeaderMask,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -52,6 +55,29 @@ for (const state of STATES) {
     })
   })
 }
+
+// The gallery grows with the page, its texts in the centred frame (block 9).
+test('Lavori on a large screen overlays LavoriGrande', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(LARGE_VIEWPORT)
+  await openLavori(page)
+  await scrollGalleryTo(page, 0.25)
+  await repaintSlabs(page)
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'lavori-grande',
+    mockup: {
+      name: 'LavoriGrande',
+      progress: 0.25,
+      state: { filter: 'all' },
+      prepare: writeLavoriDifferences,
+    },
+    masks: [await readHeaderMask(page)],
+  })
+})
 
 test('Lavori says the mockup’s words, but for the listed differences', async ({
   page,

@@ -42,7 +42,7 @@ export function ProjectTag({
         size="sm"
         weight="semibold"
         color="inherit"
-        className={`rounded-xs px-2 py-0.5 ${PROJECT_TINT_CLASSES[tint]}`}
+        className={`rounded-xs px-2 py-hairline ${PROJECT_TINT_CLASSES[tint]}`}
       >
         {kind}
       </Text>

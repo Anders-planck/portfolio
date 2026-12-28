@@ -1,9 +1,20 @@
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import {
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
 import { readLiveCopy, scrollToProgress, syncCopy } from './visual/home-frame'
 import { FREEZE_MOTION_CSS, openMockupFrame } from './visual/mockup-page'
-import { expectFramesToOverlay, VIEWPORT } from './visual/page-fidelity'
+import {
+  expectFramesToOverlay,
+  LARGE_VIEWPORT,
+  readHeaderMask,
+  VIEWPORT,
+} from './visual/page-fidelity'
 import type { MaskedArea } from './visual/pixel-diff'
 
 /**
@@ -101,58 +112,137 @@ function readNavigationMasks(page: Page, hasDial: boolean) {
     : Promise.all([readMask(group, NAVIGATION_MARGIN)])
 }
 
+/**
+ * The page at a progress, against the mockup `board` drawn there.
+ * `headerMasks` are read off the live page just before its shot.
+ */
+async function expectHomeToOverlay({
+  page,
+  browser,
+  board,
+  progress,
+  hasDial,
+  label,
+  readHeaderMasks,
+}: {
+  page: Page
+  browser: Browser
+  board: string
+  progress: number
+  hasDial: boolean
+  label: string
+  readHeaderMasks: (page: Page) => Promise<MaskedArea[]>
+}) {
+  const viewport = page.viewportSize() ?? VIEWPORT
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  await page.evaluate(() => document.fonts.ready)
+  const reached = await scrollToProgress(page, progress)
+  await expect(page.locator('section[data-active="true"]')).toBeVisible()
+  const copy = await readLiveCopy(page)
+  const navigationMasks = await readNavigationMasks(page, hasDial)
+  const headerMasks = await readHeaderMasks(page)
+  const liveShot = await page.screenshot()
+
+  const { baseURL } = test.info().project.use
+  const context = await browser.newContext({
+    viewport,
+    ...(baseURL !== undefined && { baseURL }),
+  })
+  const shootMockup = async () => {
+    const mockupPage = await context.newPage()
+    await openMockupFrame(mockupPage, board, reached)
+    expect(await syncCopy(mockupPage, copy)).toEqual([])
+    return mockupPage.screenshot()
+  }
+  const mockupShot = await shootMockup()
+  const masks = [...headerMasks, ...navigationMasks]
+  if (hasDial) {
+    // The mockup's hint is another sentence, so another width.
+    const mockupPage = context.pages().at(-1) ?? page
+    masks.push(
+      await readMask(mockupPage.locator('[aria-label="Ruota il blocco"] + *')),
+    )
+  }
+
+  await expectFramesToOverlay({
+    context,
+    label,
+    liveShot,
+    mockupShot,
+    shootMockup,
+    masks,
+  })
+}
+
 for (const chapter of CHAPTERS) {
   test(`Home at ${chapter.name} overlays its mockup`, async ({
     page,
     browser,
   }) => {
     await page.setViewportSize(VIEWPORT)
-    await page.goto('/')
-    await expect(findBlock(page)).toBeVisible()
-    await page.addStyleTag({ content: FREEZE_MOTION_CSS })
-    await page.evaluate(() => document.fonts.ready)
-    await scrollToProgress(page, chapter.progress)
-    await expect(page.locator('section[data-active="true"]')).toBeVisible()
-    const copy = await readLiveCopy(page)
-    const navigationMasks = await readNavigationMasks(page, chapter.hasDial)
-    const headerEndMask = await readHeaderEndMask(page)
-    const liveShot = await page.screenshot()
-
-    const { baseURL } = test.info().project.use
-    const context = await browser.newContext({
-      viewport: VIEWPORT,
-      ...(baseURL !== undefined && { baseURL }),
-    })
-    const shootMockup = async () => {
-      const mockupPage = await context.newPage()
-      await openMockupFrame(mockupPage, 'Home', chapter.progress)
-      expect(await syncCopy(mockupPage, copy)).toEqual([])
-      return mockupPage.screenshot()
-    }
-    const mockupShot = await shootMockup()
-    const masks = [
-      HEADER_MASK,
-      headerEndMask,
-      ...LINUX_TEXT_MASKS,
-      ...navigationMasks,
-    ]
-    if (chapter.hasDial) {
-      // The mockup's hint is another sentence, so another width.
-      const mockupPage = context.pages().at(-1) ?? page
-      masks.push(
-        await readMask(
-          mockupPage.locator('[aria-label="Ruota il blocco"] + *'),
-        ),
-      )
-    }
-
-    await expectFramesToOverlay({
-      context,
+    await expectHomeToOverlay({
+      page,
+      browser,
+      board: 'Home',
+      progress: chapter.progress,
+      hasDial: chapter.hasDial,
       label: chapter.name,
-      liveShot,
-      mockupShot,
-      shootMockup,
-      masks,
+      readHeaderMasks: async (live) => [
+        HEADER_MASK,
+        await readHeaderEndMask(live),
+        ...LINUX_TEXT_MASKS,
+      ],
+    })
+  })
+}
+
+/**
+ * The large screens (block 9): the page grows with the window and its texts
+ * stand in a centred frame. The shared header is masked in rem (it differs
+ * from the board's in its controls); `large-screens-header.spec.ts` measures
+ * where it stands.
+ */
+const LARGE_FRAMES = [
+  { board: 'HomeGrande', viewport: LARGE_VIEWPORT, progress: 0, hasDial: true },
+  {
+    board: 'HomeGrandeLavori',
+    viewport: LARGE_VIEWPORT,
+    progress: 0.43,
+    hasDial: false,
+  },
+  {
+    board: 'HomeGrandeAI',
+    viewport: LARGE_VIEWPORT,
+    progress: 0.6,
+    hasDial: false,
+  },
+  {
+    board: 'HomeFullHD',
+    viewport: { width: 1920, height: 1080 },
+    progress: 0,
+    hasDial: true,
+  },
+  {
+    board: 'HomeUltra',
+    viewport: { width: 3440, height: 1440 },
+    progress: 0,
+    hasDial: true,
+  },
+]
+
+for (const frame of LARGE_FRAMES) {
+  test(`Home overlays ${frame.board}`, async ({ page, browser }) => {
+    await page.setViewportSize(frame.viewport)
+    await expectHomeToOverlay({
+      page,
+      browser,
+      board: frame.board,
+      progress: frame.progress,
+      hasDial: frame.hasDial,
+      label: frame.board,
+      readHeaderMasks: async (live) => [await readHeaderMask(live)],
     })
   })
 }

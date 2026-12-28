@@ -80,7 +80,7 @@ export function ChapterIndex({
             </Text>
             <Stack
               aria-hidden="true"
-              className={`h-0.5 rounded-full bg-current transition-[width] duration-(--duration-medium) ease-(--ease-move) ${entryClasses.bar}`}
+              className={`h-hairline rounded-full bg-current transition-[width] duration-(--duration-medium) ease-(--ease-move) ${entryClasses.bar}`}
             >
               {null}
             </Stack>
