@@ -48,3 +48,17 @@ test('no blocks say nothing beside the button', () => {
 
   expect(screen.queryByRole('alert')).toBeNull()
 })
+
+test('a step without its role or short name says which', () => {
+  const missing = (field: string) => ({
+    ...block('milestone-name', field),
+    collection: 'milestone' as const,
+  })
+  render(
+    <PublishBlockedNotice blocks={[missing('title'), missing('faceLabel')]} />,
+  )
+
+  expect(screen.getByRole('alert').textContent).toBe(
+    'Pubblicazione bloccata dai controlli. 2 blocchi: manca il ruolo · italiano. Manca il nome breve · italiano.',
+  )
+})

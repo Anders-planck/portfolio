@@ -6,8 +6,13 @@ import { type ComponentProps, useEffect, useState } from 'react'
 import { SaveStatus } from '../../entities/draft/save-status'
 import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
-import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
+import {
+  PublishOutcomeBanner,
+  type PublishState,
+} from '../../entities/release/publish-outcome-banner'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
+import type { MissingNames } from '../../features/milestone-editor/milestone-editor'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
@@ -53,8 +58,7 @@ export function MilestoneWorkspace({
   const [typedTitle, setTypedTitle] = useState<string | null>(null)
   const { saveState, retry, report: ownReport } = useReportedSave()
   const isSaved = saveState === null || isSavedDraftUsable(saveState)
-  const { draft, revision, preview, publishState, publishDraft } =
-    useStepPublishing(milestoneKey, locale, isSaved)
+  const step = useStepPublishing(milestoneKey, locale, isSaved)
 
   // The screen's save state and the swap follow the open step's.
   const { onSaveState, retryRef } = report
@@ -66,7 +70,7 @@ export function MilestoneWorkspace({
     }
   }, [onSaveState, retryRef, retry, saveState])
 
-  const title = typedTitle ?? draft.data?.content.title ?? name
+  const title = typedTitle ?? step.draft.data?.content.title ?? name
   return (
     <CmsPanel
       isOpen={removal.removal === null}
@@ -86,8 +90,9 @@ export function MilestoneWorkspace({
         <MilestoneFooter
           swaps={swaps}
           isSaved={isSaved}
-          revision={revision}
-          publish={publishDraft}
+          revision={step.revision}
+          publish={step.publishDraft}
+          blocks={step.blocks}
           removeRef={removal.removeButton}
           onRemove={removal.ask}
         />
@@ -102,9 +107,9 @@ export function MilestoneWorkspace({
             setTypedTitle(null)
           }}
         />
-        {preview.button}
+        {step.preview.button}
       </HStack>
-      {preview.notice}
+      {step.preview.notice}
       {saveState !== null && saveState.kind !== 'saved' && (
         <SaveStatus saveState={saveState} onRetry={retry} />
       )}
@@ -115,15 +120,42 @@ export function MilestoneWorkspace({
       )}
       <MilestoneDraft
         milestoneKey={milestoneKey}
-        draft={draft}
+        draft={step.draft}
         locale={locale}
         limits={limits}
         report={ownReport}
         onTitleChange={setTypedTitle}
         keptTexts={keptTexts}
         onSaveLost={onSaveLost}
+        missing={toMissingNames(step.blocks, locale)}
       />
-      <PublishOutcomeBanner publishState={publishState} />
+      <StepOutcome publishState={step.publishState} />
     </CmsPanel>
+  )
+}
+
+/** The step's last publish; a block is said beside the button instead. */
+function StepOutcome({ publishState }: { publishState: PublishState }) {
+  const isBlocked =
+    publishState.kind === 'answered' &&
+    publishState.outcome.status === 'blocked'
+  return isBlocked ? null : <PublishOutcomeBanner publishState={publishState} />
+}
+
+/** The step's names its blocks say are missing in `locale`, by field. */
+function toMissingNames(
+  blocks: ReturnType<typeof useStepPublishing>['blocks'],
+  locale: Locale,
+): MissingNames {
+  const missing: Readonly<Record<string, string>> =
+    CMS_MESSAGES.checks.milestoneMissing
+  return Object.fromEntries(
+    blocks
+      .filter(
+        (block) => block.rule === 'milestone-name' && block.locale === locale,
+      )
+      .flatMap(({ field }) =>
+        missing[field] === undefined ? [] : [[field, `${missing[field]}.`]],
+      ),
   )
 }

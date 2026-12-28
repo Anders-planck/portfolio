@@ -17,6 +17,12 @@ import { MilestonePeriodFields } from './milestone-period-fields'
 import { NoteInput } from './note-input'
 
 const EDITOR_COPY = CMS_PERCORSO_MESSAGES.editor
+
+/** What a publish the checks stopped says is missing, by field. */
+export type MissingNames = Readonly<
+  Partial<Record<'title' | 'faceLabel', string>>
+>
+
 const INDEX_FIELDS = [
   ['indexLabel', 'indexLabelHint'],
   ['percorsoTitle', 'percorsoTitleHint'],
@@ -37,6 +43,7 @@ export function MilestoneEditor({
   onTitleChange,
   isSaved = true,
   keptTexts,
+  missing = {},
 }: {
   initialFields: MilestoneFields
   initialContent: MilestoneContent
@@ -48,6 +55,7 @@ export function MilestoneEditor({
   isSaved?: boolean
   /** Where lists over their limits wait while another step is open. */
   keptTexts?: KeptTexts | undefined
+  missing?: MissingNames | undefined
 }) {
   const [fields, setFields] = useFollowedDraft(initialFields, isSaved)
   const [content, setContent] = useFollowedDraft(initialContent, isSaved)
@@ -66,17 +74,19 @@ export function MilestoneEditor({
 
   return (
     <>
-      <TextInput
+      <NameInput
         label={EDITOR_COPY.fields.title}
         value={content.title}
+        missing={missing.title}
         onChange={(title) => {
           editContent({ title })
         }}
       />
       <Grid columns={2} gap={3} className="grid-cols-2">
-        <TextInput
+        <NameInput
           label={EDITOR_COPY.fields.faceLabel}
           value={content.faceLabel}
+          missing={missing.faceLabel}
           onChange={(faceLabel) => {
             editContent({ faceLabel })
           }}
@@ -175,5 +185,32 @@ function MilestoneCopyFields({
         ))}
       </Grid>
     </>
+  )
+}
+
+/** A name the checks say is missing: red, with its message under it. */
+function NameInput({
+  label,
+  value,
+  missing,
+  onChange,
+}: {
+  label: string
+  value: string
+  missing: string | undefined
+  onChange: (value: string) => void
+}) {
+  return (
+    <FieldHint hint={missing ?? null} isError>
+      {(hintId) => (
+        <TextInput
+          label={label}
+          value={value}
+          aria-describedby={hintId}
+          {...(missing !== undefined && { status: { type: 'error' } })}
+          onChange={onChange}
+        />
+      )}
+    </FieldHint>
   )
 }

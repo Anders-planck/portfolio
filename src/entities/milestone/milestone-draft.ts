@@ -1,3 +1,5 @@
+import { api } from '../../../convex/_generated/api'
+import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import {
   type DraftEditOf,
   type EditableDraftOf,
@@ -20,6 +22,14 @@ export interface MilestoneEdit {
 /** The draft of one step in one locale. */
 export function milestoneDraftQueryOptions(key: string, locale: Locale) {
   return editableDraftQueryOptions({ collection: 'milestone', key }, locale)
+}
+
+/** The publish rules on the step's saved draft, live. */
+export function milestoneFindingsQueryOptions(key: string) {
+  return convexQueryOptions(api.content.getDraftFindings, {
+    collection: 'milestone',
+    key,
+  })
 }
 
 /** The `saveDraft` edit for an edit of step `key` in `locale`. */

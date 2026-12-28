@@ -20,6 +20,10 @@ import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
 import { CmsMilestonesSection } from './cms-milestones-section'
 import { ProfileChecksSection } from './profile-checks'
+import {
+  ProfilePublishFooter,
+  useProfileBlocks,
+} from './profile-publish-footer'
 import { ProfilePublishOutcome } from './profile-publish-outcome'
 import { ProfileWorkspace } from './profile-workspace'
 import { useChangedSteps, useProfilePublishing } from './use-profile-publishing'
@@ -54,6 +58,7 @@ export function CmsProfilePage() {
     publishState,
     publishButtonProps,
   } = useProfilePublishing(locale, profile.saveState, titleBlocks)
+  const blocks = useProfileBlocks(publishState)
   const notices = (
     <>
       {preview.notice}
@@ -106,7 +111,9 @@ export function CmsProfilePage() {
         onClose={close}
         report={profile.report}
         publish={publishButtonProps}
-        notice={notices}
+        blocks={blocks}
+        // A block is said beside the button that was pressed.
+        notice={blocks.length > 0 ? preview.notice : notices}
       />
       <PercorsoPart
         open={open}
@@ -164,6 +171,7 @@ function ProfileParts({
   draft,
   locale,
   publish,
+  blocks,
   ...workspace
 }: Omit<
   ComponentProps<typeof ProfileWorkspace>,
@@ -171,6 +179,7 @@ function ProfileParts({
 > & {
   draft: ReturnType<typeof useProfilePublishing>['draft']
   publish: ReturnType<typeof useProfilePublishing>['publishButtonProps']
+  blocks: ReturnType<typeof useProfileBlocks>
 }) {
   const limits = useQuery(percorsoEditorLimitsQueryOptions())
   // A later read that fails leaves the form, and what is typed in it.
@@ -189,14 +198,7 @@ function ProfileParts({
       draft={draft.data}
       locale={locale}
       maxStats={limits.data?.maxStats ?? 0}
-      footer={
-        <Button
-          size="lg"
-          className="flex-1"
-          label={COPY.publish}
-          {...publish}
-        />
-      }
+      footer={<ProfilePublishFooter blocks={blocks} {...publish} />}
     />
   )
 }

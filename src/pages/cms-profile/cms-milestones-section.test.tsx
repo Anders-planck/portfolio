@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,7 +11,11 @@ import {
 import { type ReactNode, useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { milestoneDraftQueryOptions } from '../../entities/milestone/milestone-draft'
+import {
+  type EditableMilestoneDraft,
+  milestoneDraftQueryOptions,
+  milestoneFindingsQueryOptions,
+} from '../../entities/milestone/milestone-draft'
 import {
   milestoneListQueryOptions,
   type MilestoneRow,
@@ -333,4 +338,72 @@ test('steps that cannot be read leave the header row', async () => {
   expect(await screen.findByRole('alert')).toBeDefined()
   expect(screen.getByText('Intestazione')).toBeDefined()
   expect(screen.queryByText('Caricamento del CMS…')).toBeNull()
+})
+
+const NO_SHORT_NAME = {
+  rule: 'milestone-name',
+  severity: 'block',
+  collection: 'milestone',
+  key: 'madisoft',
+  field: 'faceLabel',
+  locale: 'it',
+  message: '',
+} as const
+
+test('a step the checks stop says why beside its button and marks the field, until fixed', async () => {
+  mutations.publish.mockResolvedValue({
+    status: 'blocked',
+    findings: [NO_SHORT_NAME],
+  })
+  let queryClient: QueryClient | undefined
+  renderSection([FIRST], (client) => {
+    queryClient = client
+    client.setQueryData<EditableMilestoneDraft>(
+      milestoneDraftQueryOptions('madisoft', 'it').queryKey,
+      {
+        ...STEP_DRAFT,
+        collection: 'milestone',
+        fields: { ...STEP_DRAFT.fields, faceNumber: 1 },
+        content: {
+          ...STEP_DRAFT.content,
+          title: 'Software Engineer · Madisoft',
+        },
+      },
+    )
+    client.setQueryData(milestoneFindingsQueryOptions('madisoft').queryKey, [
+      NO_SHORT_NAME,
+    ])
+  })
+  fireEvent.click(screen.getByRole('button', { name: /Madisoft/ }))
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Pubblica la tappa' }),
+  )
+
+  const notices = () =>
+    screen
+      .queryAllByRole('alert')
+      .filter(({ textContent }) => textContent.includes('bloccata'))
+  await waitFor(() => {
+    expect(notices().map(({ textContent }) => textContent)).toEqual([
+      'Pubblicazione bloccata dai controlli. 1 blocco: manca il nome breve · italiano.',
+    ])
+  })
+  const shortName = screen.getByLabelText('Nome breve sulla faccia')
+  expect(shortName.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getAllByText('Manca il nome breve.')).not.toHaveLength(0)
+
+  act(() => {
+    queryClient?.setQueryData(
+      milestoneFindingsQueryOptions('madisoft').queryKey,
+      [],
+    )
+  })
+  await waitFor(() => {
+    expect(notices()).toEqual([])
+  })
+  expect(
+    screen
+      .getByLabelText('Nome breve sulla faccia')
+      .getAttribute('aria-invalid'),
+  ).not.toBe('true')
 })

@@ -1,11 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { milestoneDraftQueryOptions } from '../../entities/milestone/milestone-draft'
+import {
+  milestoneDraftQueryOptions,
+  milestoneFindingsQueryOptions,
+} from '../../entities/milestone/milestone-draft'
+import { toBlocksBeside } from '../../entities/release/publish-blocked-notice'
 import { usePublishDraft } from '../../entities/release/use-publish-draft'
 import { useHomePreviewLink } from '../../features/home-preview/home-preview-link'
 import type { Locale } from '../../shared/i18n/locale'
 
-/** The step's draft in one locale with its preview and publish. */
+/**
+ * The step's draft in one locale with its preview and publish, and the
+ * blocks still there after a publish the checks stopped.
+ */
 export function useStepPublishing(
   key: string,
   locale: Locale,
@@ -21,5 +28,7 @@ export function useStepPublishing(
     isDisabled: !isSaved || revision === null,
   })
   const { publishState, publishDraft } = usePublishDraft(document)
-  return { draft, revision, preview, publishState, publishDraft }
+  const findings = useQuery(milestoneFindingsQueryOptions(key))
+  const blocks = toBlocksBeside(publishState, findings.data ?? [])
+  return { draft, revision, preview, publishState, publishDraft, blocks }
 }

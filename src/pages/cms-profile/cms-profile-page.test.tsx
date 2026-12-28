@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { milestoneDraftQueryOptions } from '../../entities/milestone/milestone-draft'
@@ -11,6 +18,7 @@ import {
 import {
   type EditableProfileDraft,
   profileDraftQueryOptions,
+  profileFindingsQueryOptions,
 } from '../../entities/profile/profile-draft'
 import { runWithoutWebAnimations } from '../../shared/happy-dom/run-without-web-animations.fixture'
 import { CmsProfilePage } from './cms-profile-page'
@@ -307,4 +315,44 @@ test('refused text stays, marked, in another language and in a panel opened agai
   expect(
     screen.getByRole<HTMLInputElement>('textbox', { name: 'Email' }).value,
   ).toBe('non-una-mail')
+})
+
+const NO_TEXT = {
+  rule: 'profile-text',
+  severity: 'block',
+  collection: 'profile',
+  key: 'main',
+  field: 'subtitle',
+  locale: 'it',
+  message: '',
+} as const
+
+test('a Profile the checks stop says why beside «Pubblica il profilo», until fixed', async () => {
+  saveDraft.mockResolvedValue({ status: 'blocked', findings: [NO_TEXT] })
+  let queryClient: QueryClient | undefined
+  renderPage((client) => {
+    queryClient = client
+    client.setQueryData(profileDraftQueryOptions('it').queryKey, SAVED_DRAFT)
+    client.setQueryData(profileFindingsQueryOptions().queryKey, [NO_TEXT])
+  })
+  openRow('Contatti e link')
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica il profilo' }))
+
+  const notices = () =>
+    screen
+      .queryAllByRole('alert')
+      .filter(({ textContent }) => textContent.includes('bloccata dai'))
+      .map(({ textContent }) => textContent)
+  await waitFor(() => {
+    expect(notices()).toEqual([
+      'Pubblicazione bloccata dai controlli. 1 blocco: manca il testo · Sottotitolo · italiano.',
+    ])
+  })
+
+  act(() => {
+    queryClient?.setQueryData(profileFindingsQueryOptions().queryKey, [])
+  })
+  await waitFor(() => {
+    expect(notices()).toEqual([])
+  })
 })

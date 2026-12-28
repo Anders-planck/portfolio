@@ -296,6 +296,81 @@ for (const { board, panels, draft } of SCREENS) {
   }
 }
 
+/** What the checks say of Madisoft in ProfiloBloccato: no short name. */
+const NO_SHORT_NAME = {
+  rule: 'milestone-name',
+  severity: 'block',
+  collection: 'milestone',
+  key: 'madisoft',
+  field: 'faceLabel',
+  locale: 'it',
+  message: 'A step needs its short name in Italian',
+}
+
+const BLOCKED_STEP_DATA = {
+  ...toProfileData(PROFILE_DRAFT),
+  'content:getEditableDraft': (args: { collection: string; key: string }) => {
+    const draft = toProfileData(PROFILE_DRAFT)['content:getEditableDraft'](args)
+    return args.key === 'madisoft'
+      ? { ...draft, content: { ...draft.content, faceLabel: '' } }
+      : draft
+  },
+  'content:getDraftFindings': (args: { key: string }) =>
+    args.key === 'madisoft' ? [NO_SHORT_NAME] : [],
+}
+
+// ProfiloBloccato is left out: its Controlli row counts the step's block,
+// and the Profile's checks cover the Profile alone.
+for (const board of ['TProfiloBloccato']) {
+  test(`a step the checks stop says why beside its button, as ${board} draws it`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await stubConvexQueriesByArgs(ownerPage, BLOCKED_STEP_DATA, {
+      'content:publish': {
+        returns: { status: 'blocked', findings: [NO_SHORT_NAME] },
+      },
+    })
+    await openForBoard(ownerPage, board, '/cms/profilo')
+    await ownerPage.getByText('Fuori orario: progetti miei').waitFor()
+    await ownerPage
+      .getByRole('button', { name: /Software Engineer · Madisoft/ })
+      .click()
+    await ownerPage.getByRole('button', { name: 'Pubblica la tappa' }).click()
+    await ownerPage
+      .getByText('1 blocco: manca il nome breve · italiano.')
+      .waitFor()
+    await ownerPage.evaluate(() => {
+      ;(document.activeElement as HTMLElement | null)?.blur()
+    })
+    await ownerPage.mouse.move(0, 0)
+
+    const prepare = async (mockup: Page) => {
+      await relayoutSelects(mockup)
+      await writeProfilo(0)(mockup)
+    }
+    const height = await toBoardWindow(ownerPage, {
+      browser,
+      board,
+      state: 0,
+      prepare,
+    })
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      label: board,
+      // eslint-disable-next-line id-length
+      state: { i: 0 },
+      prepare: async (mockup) => {
+        const width = mockup.viewportSize()?.width ?? 0
+        await mockup.setViewportSize({ width, height })
+        await prepare(mockup)
+      },
+    })
+  })
+}
+
 /**
  * The delete confirmation of each step (`j`), opened from its panel (8);
  * 9 is a delete that failed.

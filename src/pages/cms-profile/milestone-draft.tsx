@@ -9,7 +9,10 @@ import {
 } from '../../entities/milestone/milestone-draft'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import type { KeptTexts } from '../../features/milestone-editor/lines-input'
-import { MilestoneEditor } from '../../features/milestone-editor/milestone-editor'
+import {
+  MilestoneEditor,
+  type MissingNames,
+} from '../../features/milestone-editor/milestone-editor'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
@@ -25,6 +28,7 @@ interface MilestoneFormProps {
   keptTexts: KeptTexts['store']
   /** A save that failed after the panel had left this step. */
   onSaveLost: (milestoneKey: string) => void
+  missing?: MissingNames
 }
 
 /** The open step's draft in one language: on the way, unread, or its fields. */
@@ -58,6 +62,7 @@ function MilestoneForm({
   onTitleChange,
   keptTexts,
   onSaveLost,
+  missing,
 }: MilestoneFormProps & { draft: EditableMilestoneDraft }) {
   const isGone = useRef(false)
   useEffect(() => {
@@ -93,6 +98,7 @@ function MilestoneForm({
       onTitleChange={onTitleChange}
       isSaved={isSavedDraftUsable(saveState)}
       keptTexts={{ store: keptTexts, id: `${milestoneKey}:${locale}` }}
+      missing={missing}
     />
   )
 }

@@ -255,6 +255,11 @@ export const CMS_MESSAGES = {
   checks: {
     findings: CMS_FINDING_MESSAGES,
     severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
+    /** What a step lacks (`milestone-name`), under its field and beside Pubblica. */
+    milestoneMissing: {
+      title: 'Manca il ruolo',
+      faceLabel: 'Manca il nome breve',
+    },
     /** A row of an editor's Controlli says it short, before the field. */
     rowSeverities: { block: 'Blocco', warn: 'Avviso' },
     sharedField: 'tutte le lingue',

@@ -1,7 +1,9 @@
 import { Button } from '@astryxdesign/core/Button'
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
-import type { RefObject } from 'react'
+import { HStack, VStack } from '@astryxdesign/core/Stack'
+import type { ComponentProps, RefObject } from 'react'
 
+import { PublishBlockedNotice } from '../../entities/release/publish-blocked-notice'
 import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 
@@ -14,16 +16,21 @@ export interface MilestoneSwaps {
   down: (() => void) | undefined
 }
 
-/** Elimina, "Scambia faccia" (the two moves of the step) and publish. */
+/**
+ * Elimina, "Scambia faccia" (the two moves of the step) and publish, under
+ * the blocks still there after a publish the checks stopped (ProfiloBloccato).
+ */
 export function MilestoneFooter({
   swaps,
   isSaved,
   revision,
   publish,
+  blocks = [],
   removeRef,
   onRemove,
 }: {
   swaps: MilestoneSwaps
+  blocks?: ComponentProps<typeof PublishBlockedNotice>['blocks']
   isSaved: boolean
   revision: number | null
   publish: (revision: number) => Promise<unknown>
@@ -31,7 +38,7 @@ export function MilestoneFooter({
   onRemove: () => void
 }) {
   const isPublishing = useIsPublishing()
-  return (
+  const buttons = (
     <>
       <Button
         ref={removeRef ?? null}
@@ -70,5 +77,14 @@ export function MilestoneFooter({
         }}
       />
     </>
+  )
+  if (blocks.length === 0) {
+    return buttons
+  }
+  return (
+    <VStack gap={2} className="flex-1">
+      <PublishBlockedNotice blocks={blocks} />
+      <HStack gap={2}>{buttons}</HStack>
+    </VStack>
   )
 }

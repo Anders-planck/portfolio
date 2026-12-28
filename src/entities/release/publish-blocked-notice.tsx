@@ -1,9 +1,12 @@
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import type { PublishState } from './publish-outcome-banner'
 import { toFindingSentence } from './to-finding-text'
 
 const COPY = CMS_MESSAGES.publish.blockedBeside
+const MISSING: Readonly<Record<string, string>> =
+  CMS_MESSAGES.checks.milestoneMissing
 
 type Finding = Parameters<typeof toFindingSentence>[0] & {
   severity: 'block' | 'warn'
@@ -39,12 +42,19 @@ export function PublishBlockedNotice({
   if (blocks.length === 0) {
     return null
   }
-  const sentences = blocks
-    .map((finding) => toFindingSentence(finding))
-    .join(' ')
+  const sentences = blocks.map(toBlockSentence).join(' ')
   return (
     <CmsNotice tone="err" isTopAligned lead={COPY.lead}>
       {COPY.line(blocks.length, sentences)}
     </CmsNotice>
   )
+}
+
+/** A step's missing name says which one («Manca il nome breve · italiano.»). */
+function toBlockSentence(finding: Finding) {
+  const missing =
+    finding.rule === 'milestone-name' ? MISSING[finding.field] : undefined
+  return missing === undefined || finding.locale === null
+    ? toFindingSentence(finding)
+    : `${missing} · ${CMS_PUBLISHING_MESSAGES.localeNames[finding.locale]}.`
 }
