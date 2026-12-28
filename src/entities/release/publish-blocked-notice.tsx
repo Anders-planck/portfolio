@@ -12,6 +12,19 @@ type Finding = Parameters<typeof toFindingSentence>[0] & {
   severity: 'block' | 'warn'
 }
 
+/** Whether the last publish was stopped by the checks. */
+export function isStoppedByChecks(publishState: PublishState) {
+  return (
+    publishState.kind === 'answered' &&
+    publishState.outcome.status === 'blocked'
+  )
+}
+
+/** What a step's `milestone-name` finding says is missing, if it is one. */
+export function toMissingName(finding: { rule: string; field: string }) {
+  return finding.rule === 'milestone-name' ? MISSING[finding.field] : undefined
+}
+
 /**
  * The blocks to say beside the publish button: after a publish the checks
  * stopped, the ones still there now (`findings` are the live checks), none
@@ -21,10 +34,7 @@ export function toBlocksBeside<Checked extends Finding>(
   publishState: PublishState,
   findings: readonly Checked[],
 ): Checked[] {
-  if (
-    publishState.kind !== 'answered' ||
-    publishState.outcome.status !== 'blocked'
-  ) {
+  if (!isStoppedByChecks(publishState)) {
     return []
   }
   return findings.filter(({ severity }) => severity === 'block')
@@ -52,9 +62,8 @@ export function PublishBlockedNotice({
 
 /** A step's missing name says which one («Manca il nome breve · italiano.»). */
 function toBlockSentence(finding: Finding) {
-  const missing =
-    finding.rule === 'milestone-name' ? MISSING[finding.field] : undefined
+  const missing = toMissingName(finding)
   return missing === undefined || finding.locale === null
     ? toFindingSentence(finding)
-    : `${missing} · ${CMS_PUBLISHING_MESSAGES.localeNames[finding.locale]}.`
+    : `${CMS_MESSAGES.checks.findingWhere(missing, CMS_PUBLISHING_MESSAGES.localeNames[finding.locale])}.`
 }

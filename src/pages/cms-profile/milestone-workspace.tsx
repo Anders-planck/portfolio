@@ -7,12 +7,15 @@ import { SaveStatus } from '../../entities/draft/save-status'
 import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import type { PercorsoEditorLimits } from '../../entities/percorso/percorso-query-options'
 import {
+  isStoppedByChecks,
+  toMissingName,
+} from '../../entities/release/publish-blocked-notice'
+import {
   PublishOutcomeBanner,
   type PublishState,
 } from '../../entities/release/publish-outcome-banner'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
 import type { MissingNames } from '../../features/milestone-editor/milestone-editor'
-import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PERCORSO_MESSAGES } from '../../shared/i18n/cms-percorso-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
@@ -136,10 +139,9 @@ export function MilestoneWorkspace({
 
 /** The step's last publish; a block is said beside the button instead. */
 function StepOutcome({ publishState }: { publishState: PublishState }) {
-  const isBlocked =
-    publishState.kind === 'answered' &&
-    publishState.outcome.status === 'blocked'
-  return isBlocked ? null : <PublishOutcomeBanner publishState={publishState} />
+  return isStoppedByChecks(publishState) ? null : (
+    <PublishOutcomeBanner publishState={publishState} />
+  )
 }
 
 /** The step's names its blocks say are missing in `locale`, by field. */
@@ -147,15 +149,12 @@ function toMissingNames(
   blocks: ReturnType<typeof useStepPublishing>['blocks'],
   locale: Locale,
 ): MissingNames {
-  const missing: Readonly<Record<string, string>> =
-    CMS_MESSAGES.checks.milestoneMissing
   return Object.fromEntries(
     blocks
-      .filter(
-        (block) => block.rule === 'milestone-name' && block.locale === locale,
-      )
-      .flatMap(({ field }) =>
-        missing[field] === undefined ? [] : [[field, `${missing[field]}.`]],
-      ),
+      .filter((block) => block.locale === locale)
+      .flatMap((block) => {
+        const missing = toMissingName(block)
+        return missing === undefined ? [] : [[block.field, `${missing}.`]]
+      }),
   )
 }

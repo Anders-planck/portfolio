@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { projectChecksQueryOptions } from '../../entities/project/project-draft'
 import {
+  isStoppedByChecks,
   PublishBlockedNotice,
   toBlocksBeside,
 } from '../../entities/release/publish-blocked-notice'
@@ -74,9 +75,7 @@ export function useChecksSection({
   const warnings = findings.length - blocks
   const tone = blocks > 0 ? 'block' : 'warn'
   const blocksBeside = toBlocksBeside(publishState, findings)
-  const isBlocked =
-    publishState.kind === 'answered' &&
-    publishState.outcome.status === 'blocked'
+  const isBlocked = isStoppedByChecks(publishState)
   // `flex-1` widens it in the footer's row; in a column it would take its height.
   const toPublishButton = (className?: string) => (
     <Button
