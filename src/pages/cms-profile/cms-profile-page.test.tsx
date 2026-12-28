@@ -155,6 +155,52 @@ test('while the draft loads the page says so', () => {
   expect(screen.getAllByText('Caricamento del CMS…')).not.toHaveLength(0)
 })
 
+/** A saved step, A-Cube, in the Percorso list. */
+function seedStep(queryClient: QueryClient) {
+  queryClient.setQueryData(milestoneListQueryOptions().queryKey, [
+    {
+      key: 'a-cube',
+      title: 'A-Cube',
+      startedOn: { year: 2023, month: 3 },
+      endedOn: null,
+      faceNumber: 1,
+      revision: 1,
+      isLive: false,
+    },
+  ])
+  queryClient.setQueryData(percorsoEditorLimitsQueryOptions().queryKey, {
+    year: { min: 1990, max: 2099 },
+    bullets: 6,
+    tags: 8,
+    noteLength: 200,
+    itemLength: 160,
+    maxMilestones: 10,
+    maxStats: 6,
+  })
+  queryClient.setQueryData(
+    milestoneDraftQueryOptions('a-cube', 'it').queryKey,
+    {
+      collection: 'milestone',
+      revision: 1,
+      savedAt: 1,
+      fields: {
+        startedOn: { year: 2023, month: 3 },
+        endedOn: null,
+        faceNumber: 1,
+      },
+      content: {
+        title: 'A-Cube',
+        faceLabel: '',
+        indexLabel: '',
+        percorsoTitle: '',
+        note: '',
+        bullets: [],
+        tags: [],
+      },
+    },
+  )
+}
+
 test('a Profile save that failed is not hidden by a step that is saved', async () => {
   saveDraft.mockRejectedValue(new Error('refused'))
   renderPage((queryClient) => {
@@ -162,48 +208,7 @@ test('a Profile save that failed is not hidden by a step that is saved', async (
       profileDraftQueryOptions('it').queryKey,
       SAVED_DRAFT,
     )
-    queryClient.setQueryData(milestoneListQueryOptions().queryKey, [
-      {
-        key: 'a-cube',
-        title: 'A-Cube',
-        startedOn: { year: 2023, month: 3 },
-        endedOn: null,
-        faceNumber: 1,
-        revision: 1,
-        isLive: false,
-      },
-    ])
-    queryClient.setQueryData(percorsoEditorLimitsQueryOptions().queryKey, {
-      year: { min: 1990, max: 2099 },
-      bullets: 6,
-      tags: 8,
-      noteLength: 200,
-      itemLength: 160,
-      maxMilestones: 10,
-      maxStats: 6,
-    })
-    queryClient.setQueryData(
-      milestoneDraftQueryOptions('a-cube', 'it').queryKey,
-      {
-        collection: 'milestone',
-        revision: 1,
-        savedAt: 1,
-        fields: {
-          startedOn: { year: 2023, month: 3 },
-          endedOn: null,
-          faceNumber: 1,
-        },
-        content: {
-          title: 'A-Cube',
-          faceLabel: '',
-          indexLabel: '',
-          percorsoTitle: '',
-          note: '',
-          bullets: [],
-          tags: [],
-        },
-      },
-    )
+    seedStep(queryClient)
   })
 
   openRow('Hero della home')
@@ -355,4 +360,23 @@ test('a Profile the checks stop says why beside «Pubblica il profilo», until f
   await waitFor(() => {
     expect(notices()).toEqual([])
   })
+})
+
+test('a Profile field in error is not said in a step’s panel', () => {
+  renderPage((queryClient) => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      SAVED_DRAFT,
+    )
+    seedStep(queryClient)
+  })
+  typeWrongEmail()
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+
+  fireEvent.click(screen.getByRole('button', { name: /A-Cube/ }))
+
+  // The page header still says it, once.
+  expect(
+    screen.getAllByText('Non salvato: correggi il campo segnato'),
+  ).toHaveLength(1)
 })

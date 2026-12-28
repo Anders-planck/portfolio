@@ -1,16 +1,29 @@
-import { useCallback, useEffect, useId, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useSyncExternalStore,
+} from 'react'
 
 // The fields whose typed text is refused, by id: their label. An Astryx field
 // keeps the last valid value behind such text, so nothing may be saved or
 // published while one is here.
-const fieldsInError = new Map<string, string>()
+const fieldsInError = new Map<string, { label: string; scope: string | null }>()
 const listeners = new Set<() => void>()
 
-function report(id: string, label: string | null) {
+/**
+ * A part of the page with its own autosave (a step's panel): inside it, the
+ * status speaks only of its own fields. Outside, every field counts.
+ */
+export const FieldErrorScope = createContext<string | null>(null)
+
+function report(id: string, label: string | null, scope: string | null) {
   if (label === null) {
     fieldsInError.delete(id)
   } else {
-    fieldsInError.set(id, label)
+    fieldsInError.set(id, { label, scope })
   }
   for (const listener of listeners) {
     listener()
@@ -24,28 +37,39 @@ function subscribe(listener: () => void) {
   }
 }
 
-export function readFieldInError(): string | null {
-  return fieldsInError.values().next().value ?? null
+export function readFieldInError(scope: string | null = null): string | null {
+  for (const field of fieldsInError.values()) {
+    if (scope === null || field.scope === scope) {
+      return field.label
+    }
+  }
+  return null
 }
 
 export function useFieldInError() {
-  return useSyncExternalStore(subscribe, readFieldInError, () => null)
+  const scope = useContext(FieldErrorScope)
+  return useSyncExternalStore(
+    subscribe,
+    () => readFieldInError(scope),
+    () => null,
+  )
 }
 
 /** What a field calls with its error, null once it has none. */
 export function useEntryError(label: string) {
   const id = useId()
+  const scope = useContext(FieldErrorScope)
   useEffect(
     () => () => {
-      report(id, null)
+      report(id, null, null)
     },
     [id],
   )
   return useCallback(
     (error: unknown) => {
-      report(id, error === null ? null : label)
+      report(id, error === null ? null : label, scope)
     },
-    [id, label],
+    [id, label, scope],
   )
 }
 

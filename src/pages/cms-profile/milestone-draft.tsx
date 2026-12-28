@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 
+import { FieldErrorScope } from '../../entities/draft/entry-errors'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import {
@@ -48,8 +49,13 @@ export function MilestoneDraft({
   if (draft.data === undefined) {
     return <CmsLoading />
   }
-  // Keyed by locale: each locale opens with its own saved values.
-  return <MilestoneForm key={form.locale} {...form} draft={draft.data} />
+  // Keyed by locale: each locale opens with its own saved values. Its status
+  // speaks only of the step's fields, not of the Profile's.
+  return (
+    <FieldErrorScope value="milestone">
+      <MilestoneForm key={form.locale} {...form} draft={draft.data} />
+    </FieldErrorScope>
+  )
 }
 
 /** The fields of one step in one language, saved as the owner types. */
