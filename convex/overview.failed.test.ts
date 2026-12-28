@@ -145,3 +145,50 @@ test('a release the checks stopped stays until its own document goes online afte
 
   expect(await readFailedSchedules(backend)).toEqual([])
 })
+
+test('a release the checks stopped goes once its document is in the Cestino', async () => {
+  const root = createAuthBackend()
+  const backend = await signInAsOwner(root)
+  await backend.mutation(api.metrics.createMetric, {
+    key: 'test-files',
+    label: 'file di test',
+    unit: 'file di test',
+    format: 'at-least',
+    source: { kind: 'manual' },
+  })
+  await recordCount(backend)
+  const key = crypto.randomUUID()
+  await backend.mutation(api.notes.createNote, { key })
+  const { revision } = await backend.mutation(api.notes.saveDraft, {
+    key,
+    fields: { slug: 'nota', topic: 'ai' },
+    localeEdit: {
+      locale: 'it',
+      content: {
+        title: 'Nota',
+        summary: 'Una sintesi.',
+        body: 'Ho scritto {{m:test-files}} test.',
+      },
+    },
+  })
+  await backend.mutation(api.content.publish, {
+    selection: [{ collection: 'note', key, revision }],
+    note: '',
+    requestId: crypto.randomUUID(),
+    scheduledAt: Date.now() + ONE_DAY_MS,
+  })
+  await backend.run(async (ctx) => {
+    for (const reading of await ctx.db.query('metricReadings').take(10)) {
+      await ctx.db.delete(reading._id)
+    }
+  })
+  vi.advanceTimersByTime(ONE_DAY_MS)
+  await root.finishInProgressScheduledFunctions()
+  expect(await readFailedSchedules(backend)).toMatchObject([
+    { failure: 'rules' },
+  ])
+
+  await backend.mutation(api.notes.deleteNote, { key })
+
+  expect(await readFailedSchedules(backend)).toEqual([])
+})
