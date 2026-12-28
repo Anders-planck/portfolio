@@ -1,8 +1,8 @@
-import { expect, type Locator, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { openMockupFrame } from './visual/mockup-page'
-import { LARGE_VIEWPORT } from './visual/page-fidelity'
+import { LARGE_VIEWPORT, readHeaderEdges } from './visual/page-fidelity'
 
 test.beforeAll(publishSeedNote)
 
@@ -30,19 +30,6 @@ const SIZES = [
   { viewport: { width: 3440, height: 1440 }, board: 'HomeUltra' },
 ]
 
-/** Where the first thing in the header starts and the last one ends. */
-function readHeaderEdges(header: Locator) {
-  return header.evaluate((root) => {
-    const boxes = [...root.querySelectorAll('*')]
-      .map((element) => element.getBoundingClientRect())
-      .filter((box) => box.width > 0 && box.height > 0)
-    return {
-      left: Math.min(...boxes.map((box) => box.left)),
-      right: Math.max(...boxes.map((box) => box.right)),
-    }
-  })
-}
-
 for (const size of SIZES) {
   for (const { path, board } of PAGES) {
     test(`the header of ${path} at ${String(size.viewport.width)}px stands on the board's frame`, async ({
@@ -51,7 +38,9 @@ for (const size of SIZES) {
     }) => {
       await page.setViewportSize(size.viewport)
       await page.goto(path)
-      const header = page.locator('.astryx-top-nav')
+      const header = page.getByRole('navigation', {
+        name: 'Navigazione principale',
+      })
       await expect(header).toBeVisible()
       const mockup = await context.newPage()
       await mockup.setViewportSize(size.viewport)

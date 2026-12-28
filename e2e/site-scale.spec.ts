@@ -1,15 +1,12 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+
+import { readRootFontSize } from './visual/page-fidelity'
 
 /**
  * The public site grows with the window (block 9, G1): the root font size
  * follows the smaller of width and height, from the browser's own 16px at
  * 1440×900 up to a third more from 2560×1440. The CMS never grows.
  */
-const readRootFontSize = (page: Page) =>
-  page.evaluate(() =>
-    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
-  )
-
 for (const { width, height, fontSize } of [
   { width: 390, height: 844, fontSize: 16 },
   { width: 1280, height: 720, fontSize: 16 },

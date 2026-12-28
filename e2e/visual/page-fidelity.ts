@@ -27,11 +27,28 @@ export const LARGE_VIEWPORT = { width: 2560, height: 1440 }
 /** `HEADER_MASK`'s height in rem: on a large screen it grows with the page. */
 const HEADER_MASK_HEIGHT_REM = 5.5
 
-/** `HEADER_MASK` on a page of any width, as tall as the root's rem makes it. */
-export async function readHeaderMask(page: Page): Promise<MaskedArea> {
-  const rootFontSizePx = await page.evaluate(() =>
+/** The root's font size in px: what a rem is on this page (block 9). */
+export const readRootFontSize = (page: Page) =>
+  page.evaluate(() =>
     Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   )
+
+/** Where the first thing in a header starts and the last one ends. */
+export function readHeaderEdges(header: Locator) {
+  return header.evaluate((root) => {
+    const boxes = [...root.querySelectorAll('*')]
+      .map((element) => element.getBoundingClientRect())
+      .filter((box) => box.width > 0 && box.height > 0)
+    return {
+      left: Math.min(...boxes.map((box) => box.left)),
+      right: Math.max(...boxes.map((box) => box.right)),
+    }
+  })
+}
+
+/** `HEADER_MASK` on a page of any width, as tall as the root's rem makes it. */
+export async function readHeaderMask(page: Page): Promise<MaskedArea> {
+  const rootFontSizePx = await readRootFontSize(page)
   return {
     left: 0,
     top: 0,

@@ -8,7 +8,11 @@ import {
 } from './immersive-stage.fixture'
 import { publishSeedNote } from './note-seed.fixture'
 import { openLavori, scrollGalleryTo } from './visual/lavori-page'
-import { LARGE_VIEWPORT } from './visual/page-fidelity'
+import {
+  LARGE_VIEWPORT,
+  readHeaderEdges,
+  readRootFontSize,
+} from './visual/page-fidelity'
 
 test.beforeAll(publishSeedNote)
 
@@ -28,7 +32,7 @@ test('on a large screen a drag turns the Block by the same pixels', async ({
   const centre = await readBlockCentre(page)
   await page.mouse.move(centre.left, centre.top)
   await page.mouse.down()
-  // The 1280px drag of `block.spec.ts`: a quarter turn, whatever the rem.
+  // The 120px drag of `block.spec.ts`: a quarter turn, whatever the rem.
   await page.mouse.move(centre.left + 120, centre.top, { steps: 8 })
   await expect(block.locator('[data-dragging]')).toHaveCount(1)
   await page.mouse.up()
@@ -78,24 +82,17 @@ for (const { zoom, viewport } of ZOOMS) {
       })
       const page = await context.newPage()
       await page.goto(path)
-      await expect(page.getByRole('banner')).toBeVisible()
-      const fit = await page.evaluate(() => ({
-        rem: Number.parseFloat(
-          getComputedStyle(document.documentElement).fontSize,
-        ),
-        pageWidth: document.documentElement.scrollWidth,
-        headerRight: Math.max(
-          ...[...document.querySelectorAll('header *')]
-            .map((element) => element.getBoundingClientRect())
-            .filter((box) => box.width > 0 && box.height > 0)
-            .map((box) => box.right),
-        ),
-      }))
-      expect(fit.rem).toBe(16)
-      expect(fit.pageWidth, 'no sideways scroll').toBeLessThanOrEqual(
+      const header = page.getByRole('banner')
+      await expect(header).toBeVisible()
+      expect(await readRootFontSize(page)).toBe(16)
+      const pageWidth = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      )
+      expect(pageWidth, 'no sideways scroll').toBeLessThanOrEqual(
         viewport.width,
       )
-      expect(fit.headerRight, 'the header’s last control').toBeLessThanOrEqual(
+      const { right } = await readHeaderEdges(header)
+      expect(right, 'the header’s last control').toBeLessThanOrEqual(
         viewport.width,
       )
       await context.close()

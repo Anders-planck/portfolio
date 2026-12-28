@@ -20,6 +20,7 @@
  * at most a third more, from 2560×1440. In percent, so the size chosen in
  * the browser still counts. The CMS has no mark (`site-document.tsx`) and
  * keeps the browser's size, also when reached from the site without a reload.
+ * On :root and not in the theme: ADR 0015.
  */
 @layer base {
   :root[data-site-scale] {
@@ -505,6 +506,7 @@
  * edge and stand 0.25rem apart, at every size. Astryx puts a 2px rail and a
  * 0.125rem gap before them and another gap between them, and the theme pulls
  * each back by 0.25rem and adds 0.125rem under it: that adds up only at 16px.
+ * A utility and not the theme: ADR 0015.
  */
 @utility note-outline {
   column-gap: calc(0.25rem - 2px);

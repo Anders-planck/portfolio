@@ -1,0 +1,7 @@
+# 0015 · Large screens: the root scale on `:root`, the note outline in a utility
+
+Status: accepted · 2026-12-28 (block 9)
+
+- **The scale is a `:root` rule, not a theme.** The public pages grow with the window: `:root[data-site-scale] { font-size: clamp(100%, min(1.1111vw, 1.7778vh), 133.3333%) }`, so 16px at 1440×900 and at most 21.33px from 2560×1440, with every rem following. A theme gives one set of values for the whole app. This one depends on the route (the CMS never grows, also after a client navigation from the site) and on the window, so it cannot live in a theme. `site-document.tsx` puts the mark on `<html>` outside `/cms`. It is in percent, so the font size chosen in the browser still counts. THEMES' "never :root overrides" still holds for colours and density.
+- **The note outline keeps a utility.** In Astryx's outline a fixed 2px rail stands next to gaps in rem, and the theme pulls each item back by 0.25rem: the entries line up on the column's edge only at 16px. The theme editor only sets the outline item's spacing in steps (`spacing more --on outline-item`), which changes the CMS outline too and cannot take a px away from a rem. So `note-outline` (globals.css) evens out the rail on the note page only, where the root grows.
+- **What else keeps its pixels.** Borders, radii, the cursor and what the boards draw as 2px hairlines are px tokens (`--spacing-hairline` and the others in `@theme static`). Everything else in the composition is rem.
