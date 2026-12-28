@@ -114,6 +114,8 @@ export const CMS_PROJECT_MESSAGES = {
     noMonth: 'Nessun mese',
     month: 'Mese',
     year: 'Anno',
+    yearError: (first: number, last: number) =>
+      `Scrivi un anno da ${String(first)} a ${String(last)}.`,
     organization: 'Organizzazione',
     subtitle: 'Sottotitolo',
     links: 'Collegamenti',

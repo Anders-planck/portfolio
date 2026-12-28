@@ -41,6 +41,8 @@ export function ProjectEditor({
   checks,
   fieldErrors,
   reachedField,
+  held,
+  onHold,
 }: {
   metricChoices: ProjectTabProps['metricChoices']
   aiShare: ProjectTabProps['aiShare']
@@ -60,6 +62,8 @@ export function ProjectEditor({
   checks: ProjectSection
   fieldErrors?: ProjectTabProps['fieldErrors']
   reachedField?: ProjectTabProps['reachedField']
+  held?: ProjectTabProps['held']
+  onHold?: ProjectTabProps['onHold']
 }) {
   const [fields, setFields] = useFollowedDraft(initialFields, isSaved)
   const [content, setContent] = useFollowedDraft(initialContent, isSaved)
@@ -82,6 +86,8 @@ export function ProjectEditor({
     ...(renderAssistant === undefined ? {} : { renderAssistant }),
     ...(fieldErrors === undefined ? {} : { fieldErrors }),
     ...(reachedField === undefined ? {} : { reachedField }),
+    ...(held === undefined ? {} : { held }),
+    ...(onHold === undefined ? {} : { onHold }),
   }
   const sections = [
     ...toProjectSections(tabProps, {

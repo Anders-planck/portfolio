@@ -135,3 +135,62 @@ test('a list that cannot be read says so, without a loading left under it', asyn
   expect(await screen.findByText('Non riesco a leggere la bozza')).toBeDefined()
   expect(screen.queryByText('Caricamento della bozza…')).toBeNull()
 })
+
+/** Scheda open, with 2150 typed into the start year and left. */
+async function typeYearOutOfRange() {
+  fireEvent.click(await screen.findByRole('button', { name: /^Scheda/ }))
+  const year = screen.getByLabelText('Inizio · Anno')
+  fireEvent.change(year, { target: { value: '2150' } })
+  fireEvent.blur(year)
+}
+
+test('a year out of range holds back only itself: the other fields are saved', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  renderEditor('sdk')
+
+  await typeYearOutOfRange()
+  fireEvent.change(screen.getByLabelText('Titolo'), {
+    target: { value: 'Nuovo titolo' },
+  })
+  await vi.advanceTimersByTimeAsync(2000)
+
+  expect(JSON.stringify(mutation.mock.calls)).toContain('Nuovo titolo')
+  expect(JSON.stringify(mutation.mock.calls)).not.toContain('2150')
+  expect(
+    screen.getAllByText('Non salvato: correggi il campo segnato'),
+  ).not.toHaveLength(0)
+  expect(screen.queryByText(/per salvare/)).toBeNull()
+})
+
+test('a field in error leaves publish and the locale switch to use', async () => {
+  renderEditor('sdk')
+
+  await typeYearOutOfRange()
+
+  const en = screen.getByRole('radio', { name: 'EN' })
+  expect(en.getAttribute('aria-disabled')).not.toBe('true')
+  expect(en.hasAttribute('disabled')).toBe(false)
+  expect(
+    screen
+      .getByRole('button', { name: 'Pubblica' })
+      .getAttribute('aria-disabled'),
+  ).not.toBe('true')
+})
+
+test('a year out of range stays in its field, marked, in another language', async () => {
+  const { queryClient } = renderEditor('sdk')
+  queryClient.setQueryData(
+    projectDraftQueryOptions('sdk', 'en').queryKey,
+    DRAFT,
+  )
+
+  await typeYearOutOfRange()
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+
+  const year = await screen.findByLabelText('Inizio · Anno')
+  expect((year as HTMLInputElement).value).toBe('2150')
+  expect(year.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getAllByText('Scrivi un anno da 1990 a 2099.'),
+  ).not.toHaveLength(0)
+})

@@ -2,6 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
+import { useHeldField } from '../../entities/draft/entry-errors'
+import {
+  isSavedDraftUsable,
+  type SaveState,
+} from '../../entities/draft/use-draft-autosave'
 import { METRICS_OVERVIEW_QUERY_OPTIONS } from '../../entities/metric/metrics-overview-query-options'
 import { aiShareQueryOptions } from '../../entities/project/ai-share-query-options'
 import type {
@@ -15,6 +20,7 @@ import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import type { Locale } from '../../shared/i18n/locale'
 import { toChangedSections } from '../../widgets/project-editor/changed-sections'
 import { ProjectEditor } from '../../widgets/project-editor/project-editor'
+import type { HeldEntries } from '../../widgets/project-editor/project-tab-props'
 import type { ProjectSectionId } from '../../widgets/project-editor/to-project-sections'
 import { useProjectAutosave } from '../../widgets/project-editor/use-project-autosave'
 import { ProjectHeader } from './project-header'
@@ -42,6 +48,27 @@ function useChangedSections(projectKey: string): ReadonlySet<string> {
   )
 }
 
+/** Publishing what is saved of the project, and what the last publish said. */
+function useProjectPublish(
+  projectKey: string,
+  revision: number | null,
+  saveState: SaveState,
+) {
+  const { publishState, publishDraft } = usePublishDraft({
+    collection: 'project',
+    key: projectKey,
+  })
+  return {
+    isPublishDisabled: !isSavedDraftUsable(saveState) || revision === null,
+    onPublish: async () => {
+      if (revision !== null) {
+        await publishDraft(revision)
+      }
+    },
+    notice: <PublishOutcomeBanner publishState={publishState} />,
+  }
+}
+
 /** One locale of a project: the header, the form with its autosave and publish. */
 export function ProjectWorkspace({
   projectKey,
@@ -50,6 +77,8 @@ export function ProjectWorkspace({
   onLocaleChange,
   openId,
   onOpenChange,
+  held,
+  onHold,
 }: {
   projectKey: string
   draft: EditableProjectDraft
@@ -57,12 +86,18 @@ export function ProjectWorkspace({
   onLocaleChange: (locale: Locale) => void
   openId: ProjectSectionId | null
   onOpenChange: (openId: ProjectSectionId | null) => void
+  /** Text the fields refuse, kept by the page across locales. */
+  held: HeldEntries
+  onHold: (field: string, text: string | null) => void
 }) {
   const { saveState, queueEdit, retry } = useProjectAutosave(
     projectKey,
     locale,
     draft.savedAt,
   )
+  // Held text is never saved: the status says so, even with its section shut.
+  const heldFields = Object.keys(held)
+  useHeldField(heldFields.join(', '), heldFields.length > 0)
   const metrics = useQuery(METRICS_OVERVIEW_QUERY_OPTIONS)
   const changed = useChangedSections(projectKey)
   // The two metrics as last picked: the preview does not wait for the save.
@@ -70,18 +105,11 @@ export function ProjectWorkspace({
   const aiShare = useQuery(
     aiShareQueryOptions(pickedShare ?? draft.fields.aiShare),
   )
-  const { publishState, publishDraft } = usePublishDraft({
-    collection: 'project',
-    key: projectKey,
-  })
-  const { revision } = draft
-  const isPublishDisabled = saveState.kind !== 'saved' || revision === null
-  const onPublish = async () => {
-    if (revision !== null) {
-      await publishDraft(revision)
-    }
-  }
-  const notice = <PublishOutcomeBanner publishState={publishState} />
+  const { isPublishDisabled, onPublish, notice } = useProjectPublish(
+    projectKey,
+    draft.revision,
+    saveState,
+  )
   const marks = useFieldMarks({ projectKey, locale, onOpenChange })
   const checks = useChecksSection({
     projectKey,
@@ -124,6 +152,8 @@ export function ProjectWorkspace({
         checks={checks}
         fieldErrors={marks.fieldErrors}
         reachedField={marks.reachedField}
+        held={held}
+        onHold={onHold}
         renderAssistant={({ field, modes, currentText, hint, onApply }) => (
           <AiAssist
             // One per field: a section may hold two.

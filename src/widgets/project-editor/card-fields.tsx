@@ -72,7 +72,23 @@ function ChoiceFields({ fields, onFieldsChange }: ProjectTabProps) {
   )
 }
 
-function DateFields({ fields, onFieldsChange }: ProjectTabProps) {
+/** The hold of one date's year, as its field takes it. */
+function toYearHold(
+  { held, onHold }: ProjectTabProps,
+  date: 'startedOn' | 'endedOn',
+) {
+  const field = `${date}.year`
+  const text = held?.[field]
+  return {
+    heldYear: text === undefined ? undefined : Number(text),
+    onYearHold: (year: number | null) => {
+      onHold?.(field, year === null ? null : String(year))
+    },
+  }
+}
+
+function DateFields(props: ProjectTabProps) {
+  const { fields, onFieldsChange } = props
   return (
     <>
       <MonthYearField
@@ -81,6 +97,7 @@ function DateFields({ fields, onFieldsChange }: ProjectTabProps) {
         onChange={(startedOn) => {
           onFieldsChange({ startedOn })
         }}
+        {...toYearHold(props, 'startedOn')}
       />
       {fields.endedOn !== null && (
         <MonthYearField
@@ -89,6 +106,7 @@ function DateFields({ fields, onFieldsChange }: ProjectTabProps) {
           onChange={(endedOn) => {
             onFieldsChange({ endedOn })
           }}
+          {...toYearHold(props, 'endedOn')}
         />
       )}
     </>
@@ -97,7 +115,7 @@ function DateFields({ fields, onFieldsChange }: ProjectTabProps) {
 
 /** Kind, stage and the period, in the boards' two columns. */
 function PeriodFields(props: ProjectTabProps) {
-  const { fields, onFieldsChange } = props
+  const { fields, onFieldsChange, onHold } = props
   return (
     <>
       <Grid columns={2} gap={3}>
@@ -114,6 +132,10 @@ function PeriodFields(props: ProjectTabProps) {
         className="shrink-0"
         value={fields.endedOn === null}
         onChange={(isOngoing) => {
+          // An end that goes away takes its refused year with it.
+          if (isOngoing) {
+            onHold?.('endedOn.year', null)
+          }
           onFieldsChange({ endedOn: isOngoing ? null : fields.startedOn })
         }}
       />

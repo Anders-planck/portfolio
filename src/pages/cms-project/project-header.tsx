@@ -6,7 +6,10 @@ import { Token } from '@astryxdesign/core/Token'
 import { useQuery } from '@tanstack/react-query'
 
 import { SaveStatus } from '../../entities/draft/save-status'
-import type { SaveState } from '../../entities/draft/use-draft-autosave'
+import {
+  isSavedDraftUsable,
+  type SaveState,
+} from '../../entities/draft/use-draft-autosave'
 import { projectRowsQueryOptions } from '../../entities/project/project-draft'
 import {
   STATUS_BADGE_COLORS,
@@ -34,7 +37,8 @@ function StatusBadge({ projectKey }: { projectKey: string }) {
 
 /**
  * The top of the editor. The locale switch and publish wait until every edit
- * is saved, so they act on the draft the owner sees.
+ * is saved, so they act on the draft the owner sees; a field in error holds
+ * back only itself, and what is saved can be used.
  */
 export function ProjectHeader({
   projectKey,
@@ -97,7 +101,7 @@ export function ProjectHeader({
           <HStack className="min-w-fit">
             <LocaleSwitch
               locale={locale}
-              isDisabled={saveState.kind !== 'saved'}
+              isDisabled={!isSavedDraftUsable(saveState)}
               onChange={onLocaleChange}
             />
           </HStack>

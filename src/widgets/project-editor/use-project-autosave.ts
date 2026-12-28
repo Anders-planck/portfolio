@@ -32,5 +32,7 @@ export function useProjectAutosave(
     saveEdit,
     mergeEdits: mergeDraftEdits<ProjectFields, ProjectContent>,
     lastSavedAt,
+    // A field in error holds back only itself (decisioni 4g).
+    isHeldByFieldInError: false,
   })
 }

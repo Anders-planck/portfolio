@@ -49,4 +49,15 @@ export interface ProjectTabProps {
   fieldErrors?: Readonly<Record<string, string>>
   /** The field a row of Controlli led to: it takes the focus. */
   reachedField?: string | null
+  /** Text a field refuses, by the field's path: shown, marked, never saved. */
+  held?: HeldEntries
+  /** Keeps the text a field refuses, or lets it go with null. */
+  onHold?: (field: string, text: string | null) => void
 }
+
+/**
+ * What the owner typed into the fields that refuse it, by field path. The page
+ * keeps it while it is open: switching locale remounts the editor on what is
+ * saved, and the wrong text must not be lost (decisioni 4g).
+ */
+export type HeldEntries = Readonly<Record<string, string>>

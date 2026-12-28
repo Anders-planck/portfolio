@@ -52,6 +52,8 @@ function renderWorkspace(title: string, onLocaleChange = vi.fn()) {
       onLocaleChange={onLocaleChange}
       openId={null}
       onOpenChange={vi.fn()}
+      held={{}}
+      onHold={vi.fn()}
     />,
     '/cms/progetti/sdk',
     queryClient,
@@ -99,6 +101,8 @@ function OpenWorkspace({ draft }: { draft: EditableProjectDraft }) {
       onLocaleChange={vi.fn()}
       openId={openId}
       onOpenChange={setOpenId}
+      held={{}}
+      onHold={vi.fn()}
     />
   )
 }

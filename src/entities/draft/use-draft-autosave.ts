@@ -39,7 +39,7 @@ export interface DraftAutosaveOptions<Edit> {
   /**
    * Whether a field in error holds back every save (`blocked`). False where a
    * field in error never hands on its text: the rest is saved, and the state
-   * says `invalid` (decisioni 4g). Progetto still holds.
+   * says `invalid` (decisioni 4g). Only the note still holds.
    */
   isHeldByFieldInError?: boolean
 }

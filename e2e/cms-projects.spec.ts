@@ -93,7 +93,7 @@ test('a new project is created, edited in its six tabs, hidden and deleted', asy
   await expect(findProjectRow(ownerPage, title)).toHaveCount(0)
 })
 
-test('a refused year saves nothing and stops publishing until corrected', async ({
+test('a refused year holds back only itself and leaves publishing', async ({
   ownerPage,
 }) => {
   const title = `Anno ${String(Date.now())}`
@@ -109,22 +109,50 @@ test('a refused year saves nothing and stops publishing until corrected', async 
   await year.press('Tab')
   await card.getByLabel('Titolo', { exact: true }).fill(title)
 
-  await expect(
-    ownerPage.getByText('Correggi «Inizio · Anno» per salvare.'),
-  ).toBeVisible()
-  // Longer than the autosave's pause: the title is held too.
-  await ownerPage.waitForTimeout(1500)
+  const status = ownerPage
+    .getByRole('status')
+    .filter({ hasText: 'Non salvato: correggi il campo segnato' })
+  await expect(status).toBeVisible()
+  await expect(ownerPage.getByText(/per salvare/)).toHaveCount(0)
   await expect(year).toHaveValue('41x')
   await expect(
-    ownerPage.getByText('Correggi «Inizio · Anno» per salvare.'),
-  ).toBeVisible()
+    ownerPage.getByRole('button', { name: 'Pubblica', exact: true }),
+  ).toBeEnabled()
+  await expect(ownerPage.getByRole('radio', { name: 'EN' })).toBeEnabled()
 
-  await year.fill(saved)
-  await year.press('Tab')
-  await expectSaved(ownerPage)
+  // The heading is the saved title: the title went on its own, the year not.
+  const heading = ownerPage.getByRole('heading', { level: 1, name: title })
+  await expect(heading).toBeVisible()
   await ownerPage.reload()
+  await expect(heading).toBeVisible()
   await expect(
-    ownerPage.getByRole('heading', { level: 1, name: title }),
+    (await openProjectSection(ownerPage, 'Scheda')).getByLabel('Inizio · Anno'),
+  ).toHaveValue(saved)
+  await openList(ownerPage)
+  await removeProject(ownerPage, title)
+})
+
+test('a year out of range stays in its field, marked, in another language', async ({
+  ownerPage,
+}) => {
+  const title = `Anno fuori ${String(Date.now())}`
+  await openList(ownerPage)
+  await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await expect(ownerPage).toHaveURL(/\/cms\/progetti\/p-/)
+  const card = await openProjectSection(ownerPage, 'Scheda')
+  await card.getByLabel('Titolo', { exact: true }).fill(title)
+  await expectSaved(ownerPage)
+
+  await card.getByLabel('Inizio · Anno').fill('2150')
+  await card.getByLabel('Inizio · Anno').press('Tab')
+  await ownerPage.getByRole('radio', { name: 'EN' }).click()
+  await expect(ownerPage.getByRole('radio', { name: 'EN' })).toBeChecked()
+
+  const year = ownerPage.getByLabel('Inizio · Anno')
+  await expect(year).toHaveValue('2150')
+  await expect(year).toHaveAttribute('aria-invalid', 'true')
+  await expect(
+    ownerPage.getByText('Scrivi un anno da 1990 a 2099.').first(),
   ).toBeVisible()
   await openList(ownerPage)
   await removeProject(ownerPage, title)
