@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { api, internal } from './_generated/api'
+import { MILESTONE_LIMITS } from './model/content/milestone'
+import { CHAPTER_LABEL_MAX_LENGTH } from './model/content/page'
+import { SCENE_LIMITS } from './model/content/scene'
+import {
+  SITE_SETTINGS_KEY,
+  SITE_SETTINGS_LIMITS,
+} from './model/content/sitesettings'
+import type { DocumentRef } from './model/content/snapshot'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
 
 const EXPO = { collection: 'project' as const, key: 'expo' }
@@ -112,6 +120,103 @@ describe('side-by-side editing', () => {
     expect(toRow(rows, 'architecture.0.title').text).toBe('Layer one')
     expect(toRow(rows, 'architecture.0.detail').state).toBe('missing')
   })
+})
+
+/** The English draft's text at `field`, with the revision it was read at. */
+async function readEnglishField(
+  backend: SignedInBackend,
+  document: DocumentRef,
+  field: string,
+) {
+  const read = await backend.query(api.translations.getDocument, {
+    document,
+    locale: 'en',
+  })
+  if (read.status !== 'ready') {
+    throw new Error(`No ${document.collection} ${document.key} to translate`)
+  }
+  return { text: toRow(read.rows, field).text, revision: read.revision }
+}
+
+/** The menu in Italian: the seed leaves the site settings without a draft. */
+async function writeItalianMenu(backend: SignedInBackend) {
+  await backend.mutation(api.content.saveDraft, {
+    edit: {
+      collection: 'siteSettings',
+      key: SITE_SETTINGS_KEY,
+      localeEdit: {
+        locale: 'it',
+        content: {
+          labels: {
+            projects: 'Lavori',
+            notes: 'Note',
+            careerPath: 'Percorso',
+            cv: 'CV',
+          },
+        },
+      },
+    },
+  })
+}
+
+describe('a text past its field’s own limit', () => {
+  const HOME_PAGE = { collection: 'page', key: 'home' } as const
+  const MADISOFT = { collection: 'milestone', key: 'madisoft' } as const
+  for (const [name, document, field, maxLength] of [
+    [
+      'an eyebrow',
+      HOME_PAGE,
+      'chapters.lavori.eyebrow',
+      CHAPTER_LABEL_MAX_LENGTH,
+    ],
+    [
+      'an index name',
+      HOME_PAGE,
+      'chapters.lavori.indexLabel',
+      CHAPTER_LABEL_MAX_LENGTH,
+    ],
+    [
+      'a Scene label',
+      { collection: 'scene', key: 'home' },
+      'faces.backend.label',
+      SCENE_LIMITS.faceLabelMaxLength,
+    ],
+    [
+      'a menu entry',
+      { collection: 'siteSettings', key: SITE_SETTINGS_KEY },
+      'labels.projects',
+      SITE_SETTINGS_LIMITS.menuLabel,
+    ],
+    ['a stop’s note', MADISOFT, 'note', MILESTONE_LIMITS.noteLength],
+    ['a stop’s bullet', MADISOFT, 'bullets.0', MILESTONE_LIMITS.itemLength],
+  ] as const) {
+    test(`${name} is refused as too long, and saved at the exact limit`, async () => {
+      const backend = await createSeededBackend()
+      if (document.collection === 'siteSettings') {
+        await writeItalianMenu(backend)
+      }
+      const before = await readEnglishField(backend, document, field)
+      const save = async (text: string) =>
+        backend.mutation(api.translations.saveText, {
+          document,
+          locale: 'en',
+          field,
+          text,
+          revision: (await readEnglishField(backend, document, field)).revision,
+        })
+
+      expect(await save('x'.repeat(maxLength + 1))).toEqual({
+        kind: 'refused',
+        reason: 'too-long',
+      })
+      expect(await readEnglishField(backend, document, field)).toEqual(before)
+
+      expect((await save('x'.repeat(maxLength))).kind).toBe('saved')
+      expect((await readEnglishField(backend, document, field)).text).toBe(
+        'x'.repeat(maxLength),
+      )
+    })
+  }
 })
 
 describe('staleness and review', () => {

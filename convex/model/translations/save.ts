@@ -3,6 +3,10 @@ import { type Infer, v } from 'convex/values'
 import type { MutationCtx } from '../../_generated/server'
 import { saveDraftEdit } from '../content/drafts'
 import type { Locale } from '../content/locales'
+import { areMilestoneContentInLimits } from '../content/milestone'
+import { areChapterLabelsInLimits } from '../content/page'
+import { areSceneLabelsInLimits } from '../content/scene'
+import { isSiteSettingsContentInLimits } from '../content/sitesettings'
 import type { DocumentRef } from '../content/snapshot'
 import { saveNoteDraftEdit } from '../notes/drafts'
 import { readDraftAtRevision } from './draftread'
@@ -130,10 +134,34 @@ function saveEdit(
 }
 
 /**
+ * Whether the edit fits the limits its collection's save checks (pure): past
+ * them that save throws, so the text is refused before it is sent. Profile,
+ * project and note limits are counts and keys, which a translation never
+ * changes.
+ */
+function isTranslationEditInLimits(edit: TranslationEdit): boolean {
+  switch (edit.collection) {
+    case 'page':
+      return areChapterLabelsInLimits({ chapters: edit.content.chapters ?? [] })
+    case 'scene':
+      return areSceneLabelsInLimits(edit.content)
+    case 'milestone':
+      return areMilestoneContentInLimits(edit.content)
+    case 'siteSettings':
+      return isSiteSettingsContentInLimits(edit.content)
+    case 'profile':
+    case 'project':
+    case 'note':
+      return true
+  }
+}
+
+/**
  * Saves one translated text into the document's draft, through the draft
  * save of its own collection, so every limit and revision rule of that
  * collection applies. Only that field is written. A save for a draft the
- * owner no longer sees (`revision`) writes nothing.
+ * owner no longer sees (`revision`) writes nothing; a text past its field's
+ * limit is refused as `too-long`.
  */
 export async function saveTranslation(
   ctx: MutationCtx,
@@ -149,6 +177,9 @@ export async function saveTranslation(
     return draft
   }
   const edit = toTranslationEdit(draft.snapshot, locale, field, text)
+  if (edit !== null && !isTranslationEditInLimits(edit)) {
+    return { kind: 'refused', reason: 'too-long' }
+  }
   const saved =
     edit === null
       ? null
