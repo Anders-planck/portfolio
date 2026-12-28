@@ -34,6 +34,8 @@ export const CMS_FINDING_MESSAGES = {
   'free-numeral':
     'C’è un numero scritto a mano: usa un riferimento {{m:chiave}}.',
   'unknown-metric': 'Il riferimento nomina una metrica che non esiste.',
+  'metric-without-value':
+    'La fonte non ha ancora un valore: aggiornala o registra un conteggio in Fonti dei numeri, oppure togli il riferimento.',
   'malformed-metric-reference':
     'Un riferimento a metrica è scritto male: {{m:chiave}}.',
   placeholder: 'C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',

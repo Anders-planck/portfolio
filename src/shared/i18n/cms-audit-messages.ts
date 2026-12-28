@@ -130,6 +130,21 @@ export const CMS_AUDIT_MESSAGES = {
       clean: 'Tutto il contenuto online rispetta le regole.',
       open: 'Apri',
       openDocument: (title: string) => `Apri ${title}`,
+      /** A row's title, the rule's name; the checks in Regole keep theirs. */
+      ruleNames: { 'metric-without-value': 'Fonte senza valore' },
+    },
+    /** A scheduled release that failed (MainAvvisi). */
+    failed: {
+      title: 'Non è andata online',
+      scheduledFor: (when: string, cause: string) =>
+        `programmata per ${when}, ${cause}`,
+      causes: {
+        rules: 'bloccata dai controlli',
+        conflict: 'c’erano contenuti più recenti',
+        file: 'c’erano contenuti più recenti',
+        trash: 'un file era nel Cestino',
+      },
+      open: 'Apri Pubblica',
     },
     sources: {
       title: 'Fonti dei numeri',

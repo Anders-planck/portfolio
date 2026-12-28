@@ -7,6 +7,7 @@ export function toRuleContext(
 ): RuleContext {
   return {
     metricKeys: new Set(),
+    metricKeysWithoutValue: new Set(),
     noteSlugClaims: [],
     slugClaims: [],
     noteCount: 0,

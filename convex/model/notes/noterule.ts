@@ -9,9 +9,9 @@ import { MAX_NOTES } from './tables'
  * The publish rule of the `note` collection (pure). It blocks a note the
  * site could not show: a bad or taken slug, no Italian title (the source
  * language every locale falls back to) or an empty one, an empty Italian
- * summary, a body whose
- * directives do not parse, a metric directive naming no metric. Figures
- * are checked by the media rule (`content/mediarule.ts`).
+ * summary, a body whose directives do not parse, a metric directive naming
+ * no metric or one with no value. Figures are checked by the media rule
+ * (`content/mediarule.ts`).
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
  */
 
@@ -25,6 +25,7 @@ interface NoteFinding {
   field: string
   locale: Locale | null
   message: string
+  metricKey?: string
 }
 
 export function noteRule(
@@ -150,18 +151,43 @@ function findBodyFindings(
       ),
     ),
     ...blocks.flatMap((parsed) =>
-      parsed.kind === 'metric' && !context.metricKeys.has(parsed.key)
-        ? [
-            toBlockingFinding(
-              'unknown-metric',
-              'body',
-              locale,
-              'No metric has this key',
-            ),
-          ]
+      parsed.kind === 'metric'
+        ? toMetricFindings(parsed.key, locale, context)
         : [],
     ),
   ]
+}
+
+/** A metric directive names a metric that exists and has a value. */
+function toMetricFindings(
+  key: string,
+  locale: Locale,
+  context: RuleContext,
+): NoteFinding[] {
+  if (!context.metricKeys.has(key)) {
+    return [
+      toBlockingFinding(
+        'unknown-metric',
+        'body',
+        locale,
+        'No metric has this key',
+      ),
+    ]
+  }
+  if (context.metricKeysWithoutValue.has(key)) {
+    return [
+      {
+        ...toBlockingFinding(
+          'metric-without-value',
+          'body',
+          locale,
+          'The metric has no value yet',
+        ),
+        metricKey: key,
+      },
+    ]
+  }
+  return []
 }
 
 function toProblemMessage(problem: MarkdownProblem) {

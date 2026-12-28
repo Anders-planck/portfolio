@@ -39,6 +39,8 @@ export const findingValidator = v.object({
   rule: v.string(),
   /** The address a redirect finding is about, as it was written. */
   address: v.optional(v.string()),
+  /** The metric a finding about a figure is about. */
+  metricKey: v.optional(v.string()),
   severity: severityValidator,
   /** Field path inside the document, e.g. `subtitle` or `skills.frontend`. */
   field: v.string(),

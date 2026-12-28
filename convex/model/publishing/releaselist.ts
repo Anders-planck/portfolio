@@ -11,7 +11,7 @@ import { toDocumentTitle } from './title'
 /** What Pubblica's release list reads: the latest releases. */
 export const RELEASE_PAGE_SIZE = 50
 
-const releaseDocumentValidator = v.object({
+export const releaseDocumentValidator = v.object({
   collection: collectionValidator,
   key: v.string(),
   title: v.string(),
@@ -33,21 +33,23 @@ const releaseEntryFields = {
   isCurrent: v.boolean(),
 }
 
+/**
+ * What failed a release. «file»: a file it swaps was swapped since, newer
+ * content too. «trash»: only a media it swaps went to the Cestino.
+ */
+export const failureCauseValidator = v.union(
+  v.literal('rules'),
+  v.literal('conflict'),
+  v.literal('file'),
+  v.literal('trash'),
+)
+
 /** A failed release always says what failed it; no other one has a failure. */
 export const releaseEntryValidator = v.union(
   v.object({
     ...releaseEntryFields,
     status: v.literal('failed'),
-    /**
-     * «file»: a file it swaps was swapped since, newer content too. «trash»:
-     * only a media it swaps went to the Cestino.
-     */
-    failure: v.union(
-      v.literal('rules'),
-      v.literal('conflict'),
-      v.literal('file'),
-      v.literal('trash'),
-    ),
+    failure: failureCauseValidator,
   }),
   v.object({
     ...releaseEntryFields,
@@ -109,7 +111,9 @@ async function toReleaseEntry(
     : { ...fields, status: release.status, failure: null }
 }
 
-function toFailureCause(failure: ReleaseFailure) {
+export function toFailureCause(
+  failure: ReleaseFailure,
+): Infer<typeof failureCauseValidator> {
   return failure.kind === 'conflict' && failure.mediaIds !== undefined
     ? 'file'
     : failure.kind
@@ -126,7 +130,7 @@ function toReleaseTime(release: Doc<'releases'>) {
   }
 }
 
-async function readReleaseDocuments(
+export async function readReleaseDocuments(
   ctx: QueryCtx,
   versionIds: Doc<'releases'>['versionIds'],
 ) {

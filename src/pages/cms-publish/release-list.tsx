@@ -3,11 +3,13 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import type { FunctionReturnType } from 'convex/server'
+import { useEffect, useRef } from 'react'
 
 import type { api } from '../../../convex/_generated/api'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { toKindAndTitle } from '../../entities/release/to-document-label'
 import { toEditorPath } from '../../entities/release/to-editor-path'
+import { toReleaseAnchor } from '../../entities/release/to-release-anchor'
 import { WholeText } from '../../entities/release/whole-text'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
@@ -146,6 +148,13 @@ function ReleaseRow({
   onRollback: (release: ReleaseEntry) => void
 }) {
   const { title, details } = toLines(release, releases)
+  const row = useRef<HTMLElement>(null)
+  // Panoramica's «Apri Pubblica» names the row; it may load after the page.
+  useEffect(() => {
+    if (window.location.hash === `#${toReleaseAnchor(release.releaseId)}`) {
+      row.current?.scrollIntoView({ block: 'center' })
+    }
+  }, [release.releaseId])
   // On a phone a failed release's long status goes under its line.
   const isStatusBelow = useIsPhoneCms() && release.status === 'failed'
   const status = (
@@ -156,6 +165,7 @@ function ReleaseRow({
   )
   return (
     <CmsRow
+      ref={row}
       title={<WholeText>{title}</WholeText>}
       description={
         <>

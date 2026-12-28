@@ -7,7 +7,14 @@ import { documentFindingValidator } from '../content/rules'
 import { collectionValidator } from '../content/snapshot'
 import { readGithubToken } from '../env'
 import { readSourcesOverview } from '../metrics/overview'
+import { findMetricByKey } from '../metrics/readings'
 import { readPendingSummary } from './pending'
+import {
+  failureCauseValidator,
+  readReleaseDocuments,
+  releaseDocumentValidator,
+  toFailureCause,
+} from './releaselist'
 
 /**
  * Panoramica (resolution 15): the last release, the drafts waiting, what
@@ -34,6 +41,16 @@ export const overviewValidator = v.object({
     count: v.number(),
     nextAt: v.union(v.number(), v.null()),
   }),
+  /** Scheduled releases that failed, while nothing went online after them. */
+  failedSchedules: v.array(
+    v.object({
+      releaseId: v.id('releases'),
+      /** When it was due. */
+      at: v.number(),
+      failure: failureCauseValidator,
+      documents: v.array(releaseDocumentValidator),
+    }),
+  ),
   drafts: v.object({
     total: v.number(),
     newCount: v.number(),
@@ -52,7 +69,12 @@ export const overviewValidator = v.object({
   draftChecks: v.object({ blockCount: v.number(), warnCount: v.number() }),
   /** Live content that fails a rule now (ADR 0003). */
   liveViolations: v.array(
-    v.object({ ...documentFindingValidator.fields, title: v.string() }),
+    v.object({
+      ...documentFindingValidator.fields,
+      title: v.string(),
+      /** For a figure with no value: its source, by its label in Fonti. */
+      sourceLabel: v.union(v.string(), v.null()),
+    }),
   ),
   sources: v.object({
     total: v.number(),
@@ -75,9 +97,14 @@ export async function readOverview(
     readGithubToken() !== null,
     now,
   )
+  const lastRelease = await readLastRelease(ctx)
   return {
-    lastRelease: await readLastRelease(ctx),
+    lastRelease,
     scheduled: await readScheduled(ctx),
+    failedSchedules: await readFailedSchedules(
+      ctx,
+      lastRelease.kind === 'release' ? lastRelease.at : 0,
+    ),
     drafts: {
       total: pending.total,
       newCount: pending.newCount,
@@ -87,7 +114,7 @@ export async function readOverview(
       blockCount: pending.blockCount,
       warnCount: pending.warnCount,
     },
-    liveViolations: await readTitledLiveViolations(ctx),
+    liveViolations: await readLiveViolationsWithSources(ctx),
     sources: {
       total: sources.metrics.length,
       failingCount: countStatus(sources.metrics, 'failing'),
@@ -96,6 +123,19 @@ export async function readOverview(
     },
     ai: await readAiStatus(ctx, now),
   }
+}
+
+async function readLiveViolationsWithSources(ctx: QueryCtx) {
+  const violations = await readTitledLiveViolations(ctx)
+  return Promise.all(
+    violations.map(async (violation) => {
+      const metric =
+        violation.metricKey === undefined
+          ? null
+          : await findMetricByKey(ctx, violation.metricKey)
+      return { ...violation, sourceLabel: metric?.label ?? null }
+    }),
+  )
 }
 
 function countStatus(
@@ -125,6 +165,32 @@ async function readLastRelease(
     note: release.note,
     isRollback: release.rolledBackFrom !== undefined,
   }
+}
+
+/** A failed release stays failed: the overview shows it until the site moves on. */
+async function readFailedSchedules(
+  ctx: QueryCtx,
+  lastPublishedAt: number,
+): Promise<Overview['failedSchedules']> {
+  const releases = await ctx.db
+    .query('releases')
+    .withIndex('by_status', (query) => query.eq('status', 'failed'))
+    .order('desc')
+    .take(MAX_SCHEDULED_READ)
+  return Promise.all(
+    releases.flatMap((release) =>
+      release.status === 'failed' && release.scheduledAt > lastPublishedAt
+        ? [
+            readReleaseDocuments(ctx, release.versionIds).then((documents) => ({
+              releaseId: release._id,
+              at: release.scheduledAt,
+              failure: toFailureCause(release.failure),
+              documents,
+            })),
+          ]
+        : [],
+    ),
+  )
 }
 
 async function readScheduled(ctx: QueryCtx): Promise<Overview['scheduled']> {

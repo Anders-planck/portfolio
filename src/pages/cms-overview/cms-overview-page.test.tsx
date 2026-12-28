@@ -10,6 +10,7 @@ afterEach(cleanup)
 const EMPTY: Overview = {
   lastRelease: { kind: 'none' },
   scheduled: { count: 0, nextAt: null },
+  failedSchedules: [],
   drafts: { total: 0, newCount: 0, listed: [] },
   draftChecks: { blockCount: 0, warnCount: 0 },
   liveViolations: [],
@@ -178,7 +179,7 @@ test('one document to publish is said in the singular', () => {
   expect(screen.getByText('documento · 1 mai pubblicato')).toBeDefined()
 })
 
-test('a problem online names the document and the field, and what happens next', () => {
+test('a problem online is named by its rule, with the document and the language, and what happens next', () => {
   render(
     <OverviewPage
       overview={{
@@ -193,16 +194,92 @@ test('a problem online names the document and the field, and what happens next',
             rule: 'translation-coverage',
             severity: 'warn',
             message: '',
+            sourceLabel: null,
           },
         ],
       }}
     />,
   )
 
-  expect(screen.getByText('Expo Mutual TLS · sommario · tedesco')).toBeDefined()
+  expect(screen.getByText('Traduzioni mancanti')).toBeDefined()
+  expect(screen.getByText('Expo Mutual TLS · tedesco')).toBeDefined()
   expect(screen.getByText(/Correggili in bozza/)).toBeDefined()
   expect(screen.getByText('Avviso')).toBeDefined()
   expect(
     screen.getByRole('link', { name: 'Apri Expo Mutual TLS' }).textContent,
   ).toBe('Apri')
+})
+
+test('a figure online with no value names its source and opens the document', () => {
+  render(
+    <OverviewPage
+      overview={{
+        ...EMPTY,
+        liveViolations: [
+          {
+            collection: 'project',
+            key: 'leco',
+            title: 'LECO',
+            field: 'stats.0.value',
+            locale: 'it',
+            rule: 'metric-without-value',
+            severity: 'block',
+            message: '',
+            metricKey: 'leco-users',
+            sourceLabel: 'LECO · utenti attivi',
+          },
+        ],
+      }}
+    />,
+  )
+
+  expect(screen.getByText('Fonte senza valore')).toBeDefined()
+  expect(screen.getByText('LECO · utenti attivi')).toBeDefined()
+  expect(screen.getByText('Blocca la pubblicazione')).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: 'Apri LECO' }).getAttribute('href'),
+  ).toBe('/cms/progetti/leco')
+})
+
+test('a scheduled release that failed is said first, with the way to its row in Pubblica', () => {
+  render(
+    <OverviewPage
+      overview={{
+        ...EMPTY,
+        failedSchedules: [
+          {
+            releaseId: 'r9' as Id<'releases'>,
+            at: new Date(2026, 11, 22, 9, 0).getTime(),
+            failure: 'rules',
+            documents: [
+              {
+                collection: 'note',
+                key: 'review-agenti',
+                title: 'Review agenti',
+              },
+            ],
+          },
+        ],
+      }}
+    />,
+  )
+
+  expect(
+    screen.getByRole('heading', { name: 'Non è andata online' }),
+  ).toBeDefined()
+  expect(screen.getByText('Review agenti')).toBeDefined()
+  expect(
+    screen.getByText(
+      'Nota · programmata per 22 dic 2026, 09:00, bloccata dai controlli',
+    ),
+  ).toBeDefined()
+  expect(
+    screen.getByRole('link', { name: 'Apri Pubblica' }).getAttribute('href'),
+  ).toBe('/cms/pubblica#release-r9')
+})
+
+test('with no failed release the section is not there', () => {
+  render(<OverviewPage overview={EMPTY} />)
+
+  expect(screen.queryByText('Non è andata online')).toBeNull()
 })

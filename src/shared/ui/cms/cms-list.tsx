@@ -1,7 +1,7 @@
 import { Item } from '@astryxdesign/core/Item'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 import { FieldError } from '../field-error'
 import { CmsIcon } from './cms-icon'
@@ -45,6 +45,8 @@ export interface CmsRowProps {
   isSelected?: boolean
   /** The title wraps at every width, inside a word too, instead of being cut. */
   isTitleWrapped?: boolean
+  /** The row's element, for a page that brings it into view. */
+  ref?: Ref<HTMLElement>
 }
 
 /**
@@ -92,6 +94,23 @@ function toRowDescription(
   )
 }
 
+/** The props given, without the ones left out (Astryx takes no `undefined`). */
+function toDefinedProps({
+  ref,
+  href,
+  onClick,
+}: {
+  ref: Ref<HTMLElement> | undefined
+  href: string | undefined
+  onClick: (() => void) | undefined
+}) {
+  return {
+    ...(ref === undefined ? {} : { ref }),
+    ...(href === undefined ? {} : { href }),
+    ...(onClick === undefined ? {} : { onClick }),
+  }
+}
+
 const SELECTED_CLASS =
   'bg-(--cms-selected-color) inset-ring-2 inset-ring-(--cms-selected-ring) first:rounded-t-(--cms-list-inner-radius) last:rounded-b-(--cms-list-inner-radius)'
 
@@ -108,6 +127,7 @@ export function CmsRow({
   onClick,
   isSelected = false,
   isTitleWrapped,
+  ref,
 }: CmsRowProps) {
   const isPhone = useIsPhoneCms()
   const showsChevron = hasChevron ?? (href !== undefined || !!onClick)
@@ -120,8 +140,7 @@ export function CmsRow({
     <Item
       as="li"
       isSelected={isSelected}
-      {...(href === undefined ? {} : { href })}
-      {...(onClick === undefined ? {} : { onClick })}
+      {...toDefinedProps({ ref, href, onClick })}
       className={`${isSelected ? SELECTED_CLASS : 'bg-surface hover:bg-(--cms-row-hover)'} ${isPhone && showsChevron ? 'gap-2.5' : 'gap-3.5'} min-h-14.5 rounded-none px-3.5 py-2.25`}
       startContent={lead}
       label={

@@ -20,6 +20,7 @@ import { CmsEmpty } from '../../shared/ui/cms/cms-states'
 import { CmsStatus } from '../../shared/ui/cms/cms-status'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import { FailedSchedules } from './failed-schedules'
 import { OverviewAside } from './overview-aside'
 import { OverviewTiles } from './overview-tiles'
 
@@ -70,6 +71,7 @@ export function OverviewPage({ overview }: { overview: Overview }) {
         }
       >
         <VStack className="min-w-0 gap-4.5">
+          <FailedSchedules releases={overview.failedSchedules} />
           <PendingDrafts drafts={overview.drafts} />
           <LiveProblems violations={overview.liveViolations} />
         </VStack>
@@ -84,6 +86,30 @@ const FINDING_COPY: Readonly<Record<string, string>> =
 
 const toFindingLabel = (rule: string) =>
   FINDING_COPY[rule] ?? CMS_MESSAGES.checks.otherFinding(rule)
+
+const RULE_NAMES: Readonly<Record<string, string>> = {
+  ...CMS_AUDIT_MESSAGES.activity.rules,
+  ...COPY.live.ruleNames,
+}
+
+type Violation = Overview['liveViolations'][number]
+
+/** A source with no value says which; a translation, the language. */
+function toViolationDetail(violation: Violation) {
+  if (violation.sourceLabel !== null) {
+    return violation.sourceLabel
+  }
+  const language =
+    violation.locale === null
+      ? CMS_MESSAGES.checks.sharedField
+      : CMS_PUBLISHING_MESSAGES.localeNames[violation.locale]
+  return CMS_MESSAGES.checks.findingWhere(
+    violation.rule === 'translation-coverage'
+      ? violation.title
+      : `${violation.title} · ${toFieldLabel(violation.field).toLowerCase()}`,
+    language,
+  )
+}
 
 type Draft = Overview['drafts']['listed'][number]
 
@@ -161,13 +187,10 @@ function LiveProblems({
                 // Findings are recomputed on every save; their order is stable.
                 key={position}
                 lead={<CmsToneIcon tone={violation.severity} />}
-                title={toFindingLabel(violation.rule)}
-                description={CMS_MESSAGES.checks.findingWhere(
-                  `${violation.title} · ${toFieldLabel(violation.field).toLowerCase()}`,
-                  violation.locale === null
-                    ? CMS_MESSAGES.checks.sharedField
-                    : CMS_PUBLISHING_MESSAGES.localeNames[violation.locale],
-                )}
+                title={
+                  RULE_NAMES[violation.rule] ?? toFindingLabel(violation.rule)
+                }
+                description={toViolationDetail(violation)}
                 end={
                   <Button
                     size="sm"

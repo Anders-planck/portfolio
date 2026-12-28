@@ -36,6 +36,26 @@ test('a reference to a metric that does not exist blocks', () => {
   ])
 })
 
+test('a reference to a metric with no value yet blocks', () => {
+  const context = toRuleContext({
+    metricKeys: new Set(['sdk-commits']),
+    metricKeysWithoutValue: new Set(['sdk-commits']),
+  })
+
+  expect(
+    referenceRule(toProfileSnapshot('{{m:sdk-commits}} commit'), context),
+  ).toEqual([
+    {
+      rule: 'metric-without-value',
+      severity: 'block',
+      field: 'subtitle',
+      locale: 'it',
+      message: 'The metric has no value yet',
+      metricKey: 'sdk-commits',
+    },
+  ])
+})
+
 test('a malformed reference blocks', () => {
   expect(
     referenceRule(

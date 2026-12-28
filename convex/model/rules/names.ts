@@ -11,6 +11,7 @@ export const RULE_NAMES = [
   'image-weight',
   'invalid-email',
   'malformed-metric-reference',
+  'metric-without-value',
   'milestone-face',
   'milestone-name',
   'missing-alt',

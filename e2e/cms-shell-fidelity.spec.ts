@@ -10,12 +10,10 @@ import {
 import { stubConvexQueries } from './visual/convex-stub'
 
 /**
- * Panoramica and the shared shell against Main, TMain and TMenu. The data is
- * the boards' (answered on the wire, nothing seeded). What the screen says
- * differently is written into the board:
+ * Panoramica and the shared shell against Main, TMain, MainAvvisi, TMainAvvisi
+ * and TMenu. The data is the boards' (answered on the wire, nothing seeded).
+ * What the screen says differently is written into the board:
  * - a draft's second line has no field name: the backend's summary has none;
- * - a live problem is worded by the rule that found it, with the document and
- *   the field, under the words that say what happens next;
  * - the date is the CMS's format, the costs are in dollars, the month's
  *   requests stay (they are on screen today), and the sources say why.
  */
@@ -51,6 +49,7 @@ const BOARD_DATA = {
       isRollback: false,
     },
     scheduled: { count: 0, nextAt: null },
+    failedSchedules: [],
     drafts: {
       total: 4,
       newCount: 2,
@@ -74,6 +73,7 @@ const BOARD_DATA = {
         locale: 'de',
         rule: 'translation-coverage',
         severity: 'warn',
+        sourceLabel: null,
       },
     ],
     sources: {
@@ -101,9 +101,6 @@ const writePanoramica = async (mockup: Page) => {
       'Progetto · manca il titolo',
       'Progetto · C’è un segnaposto tra parentesi quadre: scrivi il testo vero.',
     ],
-    ['Traduzioni mancanti', 'Manca la traduzione.'],
-    // The stub's finding is on the title: the row names its field.
-    ['Expo Mutual TLS · tedesco', 'Expo Mutual TLS · titolo · tedesco'],
     [
       'Oggi alle 12:20 · nessuna programmata',
       '22 dic 2026, 12:20 · nessuna programmata',
@@ -114,8 +111,54 @@ const writePanoramica = async (mockup: Page) => {
   ])
 }
 
-async function openPanoramica(page: Page, board: string) {
-  await stubConvexQueries(page, BOARD_DATA)
+/** MainAvvisi: a scheduled note the checks stopped, a figure with no value. */
+const NOTICES_DATA = {
+  ...BOARD_DATA,
+  'overview:getOverview': {
+    ...BOARD_DATA['overview:getOverview'],
+    failedSchedules: [
+      {
+        releaseId: 'r0',
+        at: new Date(2026, 11, 22, 9, 0).getTime(),
+        failure: 'rules',
+        documents: [
+          { collection: 'note', key: 'review-agenti', title: 'Review agenti' },
+        ],
+      },
+    ],
+    liveViolations: [
+      ...BOARD_DATA['overview:getOverview'].liveViolations,
+      {
+        collection: 'project',
+        key: 'leco',
+        title: 'LECO',
+        field: 'stats.0.value',
+        locale: 'it',
+        rule: 'metric-without-value',
+        severity: 'block',
+        metricKey: 'leco-users',
+        sourceLabel: 'LECO · utenti attivi',
+      },
+    ],
+  },
+}
+
+const writeNotices = async (mockup: Page) => {
+  await writePanoramica(mockup)
+  await writeBoardTexts(mockup, [
+    [
+      'Nota · programmata per oggi alle 09:00, bloccata dai controlli',
+      'Nota · programmata per 22 dic 2026, 09:00, bloccata dai controlli',
+    ],
+  ])
+}
+
+async function openPanoramica(
+  page: Page,
+  board: string,
+  data: Readonly<Record<string, unknown>> = BOARD_DATA,
+) {
+  await stubConvexQueries(page, data)
   await openForBoard(page, board, '/cms')
   await page.getByRole('heading', { level: 1, name: 'Panoramica' }).waitFor()
   await page.getByText('Ultima pubblicazione').waitFor()
@@ -133,6 +176,33 @@ for (const board of ['Main', 'TMain']) {
     })
   })
 }
+
+for (const board of ['MainAvvisi', 'TMainAvvisi']) {
+  test(`Panoramica with its notices matches ${board}`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openPanoramica(ownerPage, board, NOTICES_DATA)
+    await ownerPage.getByText('Non è andata online').waitFor()
+
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      prepare: writeNotices,
+    })
+  })
+}
+
+test('«Apri Pubblica» leads to the failed release in Pubblica', async ({
+  ownerPage,
+}) => {
+  await stubConvexQueries(ownerPage, NOTICES_DATA)
+  await ownerPage.goto('/cms')
+  await ownerPage.getByRole('link', { name: 'Apri Pubblica' }).click()
+
+  await expect(ownerPage).toHaveURL(/\/cms\/pubblica#release-r0$/)
+})
 
 test('the phone menu matches TMenu', async ({ ownerPage, browser }) => {
   await openPanoramica(ownerPage, 'TMenu')

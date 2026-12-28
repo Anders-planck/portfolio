@@ -2,7 +2,9 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
+import type { Id } from '../../../convex/_generated/dataModel'
 import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
+import { FailedSchedules } from './failed-schedules'
 import { OverviewAside } from './overview-aside'
 import type { Overview } from './overview-page'
 import { OverviewTiles } from './overview-tiles'
@@ -12,6 +14,7 @@ afterEach(cleanup)
 const OVERVIEW: Overview = {
   lastRelease: { kind: 'none' },
   scheduled: { count: 0, nextAt: null },
+  failedSchedules: [],
   drafts: { total: 3, newCount: 0, listed: [] },
   draftChecks: { blockCount: 1, warnCount: 0 },
   liveViolations: [],
@@ -49,4 +52,44 @@ test('one request and one scheduled release are singular', () => {
   expect(lastRelease.scheduled('2', 'oggi')).toBe(
     '2 programmate · la prossima il oggi',
   )
+})
+
+const FAILED = {
+  releaseId: 'r1' as Id<'releases'>,
+  at: new Date(2026, 11, 22, 9, 0).getTime(),
+  failure: 'trash',
+} as const
+
+test('a failed release names every document it carried, the first by its kind', () => {
+  render(
+    <FailedSchedules
+      releases={[
+        {
+          ...FAILED,
+          documents: [
+            { collection: 'scene', key: 'main', title: 'Scena 3D' },
+            { collection: 'note', key: 'uno', title: 'Una nota' },
+          ],
+        },
+      ]}
+    />,
+  )
+
+  expect(screen.getByText('Scena 3D, Una nota')).toBeDefined()
+  expect(
+    screen.getByText(
+      'Sito · programmata per 22 dic 2026, 09:00, un file era nel Cestino',
+    ),
+  ).toBeDefined()
+})
+
+test('a failed release of files only is a publish', () => {
+  render(<FailedSchedules releases={[{ ...FAILED, documents: [] }]} />)
+
+  expect(screen.getByText('Pubblicazione')).toBeDefined()
+  expect(
+    screen.getByText(
+      'programmata per 22 dic 2026, 09:00, un file era nel Cestino',
+    ),
+  ).toBeDefined()
 })

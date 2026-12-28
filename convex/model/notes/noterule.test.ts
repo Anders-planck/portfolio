@@ -106,6 +106,23 @@ test('a metric directive must name an existing metric', () => {
   ])
 })
 
+test('a metric directive naming a source with no value blocks', () => {
+  const snapshot = toNote({ body: '::metric{key="sdk-downloads"}' })
+  const context = toRuleContext({
+    ...CONTEXT,
+    metricKeysWithoutValue: new Set(['sdk-downloads']),
+  })
+
+  expect(noteRule(snapshot, context)).toMatchObject([
+    {
+      rule: 'metric-without-value',
+      severity: 'block',
+      field: 'body',
+      metricKey: 'sdk-downloads',
+    },
+  ])
+})
+
 test('a figure is left to the media rule', () => {
   expect(rulesOf(toNote({ body: '::figure{media="m1"}' }))).toEqual([])
 })

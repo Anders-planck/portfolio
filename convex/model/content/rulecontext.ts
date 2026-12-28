@@ -1,6 +1,8 @@
+import type { Doc } from '../../_generated/dataModel'
 import type { QueryCtx } from '../../_generated/server'
 import { readUnreviewedAiTexts } from '../ai/unreviewed'
 import { readRuleMedia, type RuleMedia } from '../media/rulemedia'
+import { readLatestReading } from '../metrics/readings'
 import { MAX_METRICS } from '../metrics/tables'
 import { readNoteDrafts } from '../notes/drafts'
 import { type NoteSlugClaim, readNoteSlugClaims } from '../notes/slugclaims'
@@ -34,6 +36,9 @@ export interface UnreviewedAiField {
  */
 export interface RuleContext {
   metricKeys: ReadonlySet<string>
+  /** The metrics that exist but have no verified reading yet: the site
+   * would have no figure to show for them. */
+  metricKeysWithoutValue: ReadonlySet<string>
   noteSlugClaims: readonly NoteSlugClaim[]
   /** The address every project and note has in each language (its own
    * copy's `seoSlug`), as live after the publish: the publish's documents
@@ -149,6 +154,20 @@ async function readSlugClaims(
   ].flatMap(toLocalizedSlugsOfSnapshot)
 }
 
+async function readMetricKeysWithoutValue(
+  ctx: QueryCtx,
+  metrics: readonly Doc<'metrics'>[],
+): Promise<RuleContext['metricKeysWithoutValue']> {
+  const readings = await Promise.all(
+    metrics.map((metric) => readLatestReading(ctx, metric._id)),
+  )
+  return new Set(
+    metrics.flatMap((metric, position) =>
+      readings[position] === null ? [metric.key] : [],
+    ),
+  )
+}
+
 export async function readRuleContext(
   ctx: QueryCtx,
   snapshots: Snapshot[],
@@ -158,6 +177,7 @@ export async function readRuleContext(
   const projects = await readProjectVisibility(ctx, snapshots)
   return {
     metricKeys: new Set(metrics.map((metric) => metric.key)),
+    metricKeysWithoutValue: await readMetricKeysWithoutValue(ctx, metrics),
     noteSlugClaims: await readNoteSlugClaims(ctx, notes),
     slugClaims: await readSlugClaims(ctx, snapshots),
     noteCount: notes.length,

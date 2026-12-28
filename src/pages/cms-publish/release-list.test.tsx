@@ -191,3 +191,33 @@ test('a failed release always carries what failed it', () => {
 
   expect(entry.status).toBe('failed')
 })
+
+test('the release Panoramica links to comes into view', () => {
+  const scrolled: string[] = []
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+    this: Element,
+  ) {
+    scrolled.push(this.textContent)
+  })
+  window.location.hash = '#release-r2'
+
+  render(
+    <ReleaseList
+      releases={[
+        release({ note: 'Prima' }),
+        release({
+          releaseId: 'r2' as Id<'releases'>,
+          note: 'Programmata',
+          status: 'failed',
+          failure: 'rules',
+        }),
+      ]}
+      onRollback={vi.fn()}
+    />,
+  )
+
+  expect(scrolled).toHaveLength(1)
+  expect(scrolled[0]).toContain('Programmata')
+  window.location.hash = ''
+  vi.restoreAllMocks()
+})

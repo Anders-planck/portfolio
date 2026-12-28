@@ -372,6 +372,9 @@ test('copy can be published only with references to metrics that exist', async (
       await publishSubtitle(backend, '{{m:missing}} download'),
     ),
   ).toMatchObject({ status: 'blocked', findings: [{ rule: 'unknown-metric' }] })
+  // A source the site has a figure for: read once.
+  stubFetchRoutes({ [NPM_URL]: () => toJsonResponse({ downloads: 10 }) })
+  await backend.action(api.metrics.refreshNow, {})
   expect(
     await publishSubtitle(backend, '{{m:downloads}} download'),
   ).toMatchObject({ status: 'published' })
