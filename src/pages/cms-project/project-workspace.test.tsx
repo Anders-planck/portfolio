@@ -143,3 +143,33 @@ test('a row of Controlli opens the field it names, focused, with its error under
     ),
   ).toBeDefined()
 })
+
+test('a row of Controlli on a link opens Scheda on that link, focused and marked', async () => {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(projectChecksQueryOptions('sdk').queryKey, [
+    {
+      collection: 'project',
+      key: 'sdk',
+      rule: 'unsafe-address',
+      severity: 'block',
+      field: 'links.live',
+      locale: null,
+      message: 'x',
+    },
+  ])
+  renderAtPath(
+    <OpenWorkspace draft={toDraft('Expo Mutual TLS')} />,
+    '/cms/progetti/sdk',
+    queryClient,
+  )
+
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: /^Un indirizzo non si può aprire/,
+    }),
+  )
+
+  const live = await screen.findByLabelText('Sito online')
+  expect(document.activeElement).toBe(live)
+  expect(live.getAttribute('aria-invalid')).toBe('true')
+})

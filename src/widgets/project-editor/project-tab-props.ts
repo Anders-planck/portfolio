@@ -6,6 +6,7 @@ import type {
   ProjectFields,
 } from '../../entities/project/project-draft'
 import type { AiMode } from '../../features/ai-assist/ai-assist-types'
+import type { Locale } from '../../shared/i18n/locale'
 
 /** What a section asks of the AI assistant beside one of its text fields. */
 export interface ProjectAssistantRequest {
@@ -61,3 +62,11 @@ export interface ProjectTabProps {
  * saved, and the wrong text must not be lost (decisioni 4g).
  */
 export type HeldEntries = Readonly<Record<string, string>>
+
+/**
+ * The held text of a page: what is shared by every locale (`shared`), and
+ * each locale's own for its translated fields.
+ */
+export type HeldScopes = Readonly<
+  Partial<Record<Locale | 'shared', HeldEntries>>
+>

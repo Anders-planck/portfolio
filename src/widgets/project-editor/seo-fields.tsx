@@ -3,15 +3,19 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { MESSAGES_IT } from '../../shared/i18n/messages-it'
+import { isSlug } from '../../shared/router/is-slug'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { CheckedTextInput } from './checked-text-input'
 import { toPreviewText } from './metric-text'
 import { SEO_DESCRIPTION_MODES, SEO_TITLE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
+const FINDING_COPY = CMS_MESSAGES.checks.findings
 
 /** Which page the editor is editing. */
 export interface PageAddress {
@@ -99,12 +103,16 @@ export function SeoFields({
           onContentChange({ seoDescription })
         },
       })}
-      <TextInput
+      <CheckedTextInput
+        {...props}
+        field="seoSlug"
         label={FIELD_COPY.seoSlug}
         description={FIELD_COPY.seoSlugHelp}
         placeholder={address.projectKey}
         value={content.seoSlug}
-        onChange={(seoSlug) => {
+        isAccepted={isSlug}
+        refusal={FINDING_COPY['slug-address']}
+        onAccept={(seoSlug) => {
           onContentChange({ seoSlug })
         }}
       />

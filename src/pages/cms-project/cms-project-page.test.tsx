@@ -194,3 +194,54 @@ test('a year out of range stays in its field, marked, in another language', asyn
     screen.getAllByText('Scrivi un anno da 1990 a 2099.'),
   ).not.toHaveLength(0)
 })
+
+test('an address that cannot be followed stays, marked, and is never saved', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const { queryClient } = renderEditor('sdk')
+  queryClient.setQueryData(
+    projectDraftQueryOptions('sdk', 'en').queryKey,
+    DRAFT,
+  )
+
+  fireEvent.click(await screen.findByRole('button', { name: /^Scheda/ }))
+  fireEvent.change(screen.getByLabelText('Repository'), {
+    target: { value: 'javascript:alert(1)' },
+  })
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  await vi.advanceTimersByTimeAsync(2000)
+
+  const repository = await screen.findByLabelText('Repository')
+  expect((repository as HTMLInputElement).value).toBe('javascript:alert(1)')
+  expect(repository.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getAllByText(
+      'Un indirizzo non si può aprire: usa https://, mailto: o un /percorso del sito.',
+    ),
+  ).not.toHaveLength(0)
+  expect(JSON.stringify(mutation.mock.calls)).not.toContain('javascript')
+})
+
+test('a refused address stays in its own language only', async () => {
+  const { queryClient } = renderEditor('sdk')
+  queryClient.setQueryData(
+    projectDraftQueryOptions('sdk', 'en').queryKey,
+    DRAFT,
+  )
+
+  fireEvent.click(await screen.findByRole('button', { name: /^SEO/ }))
+  fireEvent.change(screen.getByLabelText('Indirizzo in questa lingua'), {
+    target: { value: 'Non Va' },
+  })
+  expect(
+    screen.getAllByText(
+      'L’indirizzo deve essere fatto di parole minuscole unite da trattini, da 2 a 64 caratteri.',
+    ),
+  ).not.toHaveLength(0)
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  const english = await screen.findByLabelText('Indirizzo in questa lingua')
+  expect((english as HTMLInputElement).value).toBe(PROJECT_CONTENT.seoSlug)
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+
+  const italian = await screen.findByLabelText('Indirizzo in questa lingua')
+  expect((italian as HTMLInputElement).value).toBe('Non Va')
+})

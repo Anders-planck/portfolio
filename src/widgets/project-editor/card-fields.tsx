@@ -12,13 +12,17 @@ import {
   PROJECT_KINDS,
   PROJECT_STAGES,
 } from '../../entities/project/project-options'
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { isSafeHref } from '../../shared/router/is-safe-href'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { CheckedTextInput } from './checked-text-input'
 import { MonthYearField } from './month-year-field'
 import { PROSE_MODES } from './project-assist-modes'
 import type { ProjectTabProps } from './project-tab-props'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
+const FINDING_COPY = CMS_MESSAGES.checks.findings
 
 const KIND_OPTIONS = PROJECT_KINDS.map((kind) => ({
   value: kind,
@@ -174,18 +178,23 @@ function VisibilityFields({ fields, onFieldsChange }: ProjectTabProps) {
   )
 }
 
-function LinkFields({ fields, onFieldsChange }: ProjectTabProps) {
+function LinkFields(props: ProjectTabProps) {
+  const { fields, onFieldsChange } = props
   return (
     <>
       <Heading level={3}>{FIELD_COPY.links}</Heading>
       {LINK_FIELDS.map(({ name, label, placeholder }) => (
-        <TextInput
+        <CheckedTextInput
           key={name}
+          {...props}
+          field={`links.${name}`}
           label={label}
           placeholder={placeholder}
-          {...(name === 'live' && { description: FIELD_COPY.linksHelp })}
+          description={name === 'live' ? FIELD_COPY.linksHelp : undefined}
           value={fields.links[name]}
-          onChange={(href) => {
+          isAccepted={isSafeHref}
+          refusal={FINDING_COPY['unsafe-address']}
+          onAccept={(href) => {
             onFieldsChange({ links: { ...fields.links, [name]: href } })
           }}
         />

@@ -158,6 +158,34 @@ test('a year out of range stays in its field, marked, in another language', asyn
   await removeProject(ownerPage, title)
 })
 
+test('an address that cannot be opened says so under its field and is never saved', async ({
+  ownerPage,
+}) => {
+  const title = `Indirizzo rifiutato ${String(Date.now())}`
+  await openList(ownerPage)
+  await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await expect(ownerPage).toHaveURL(/\/cms\/progetti\/p-/)
+  const card = await openProjectSection(ownerPage, 'Scheda')
+  await card.getByLabel('Titolo', { exact: true }).fill(title)
+  await expectSaved(ownerPage)
+
+  const repository = card.getByLabel('Repository')
+  await repository.fill('javascript:alert(1)')
+  await expect(repository).toHaveAttribute('aria-invalid', 'true')
+  await expect(
+    card.getByText('Un indirizzo non si può aprire', { exact: false }).first(),
+  ).toBeVisible()
+  await expect(
+    ownerPage.getByText('Non salvato: correggi il campo segnato'),
+  ).toBeVisible()
+
+  await ownerPage.reload()
+  const reloaded = await openProjectSection(ownerPage, 'Scheda')
+  await expect(reloaded.getByLabel('Repository')).toHaveValue('')
+  await openList(ownerPage)
+  await removeProject(ownerPage, title)
+})
+
 test('beside an open section at 1180 the section names stay whole', async ({
   ownerPage,
 }) => {

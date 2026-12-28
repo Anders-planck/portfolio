@@ -20,7 +20,7 @@ import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import type { Locale } from '../../shared/i18n/locale'
 import { toChangedSections } from '../../widgets/project-editor/changed-sections'
 import { ProjectEditor } from '../../widgets/project-editor/project-editor'
-import type { HeldEntries } from '../../widgets/project-editor/project-tab-props'
+import type { HeldScopes } from '../../widgets/project-editor/project-tab-props'
 import type { ProjectSectionId } from '../../widgets/project-editor/to-project-sections'
 import { useProjectAutosave } from '../../widgets/project-editor/use-project-autosave'
 import { ProjectHeader } from './project-header'
@@ -70,6 +70,34 @@ function useProjectPublish(
   }
 }
 
+/**
+ * The held text this locale shows: its own and the shared. A translated
+ * field's text is held in its locale, as it is saved; held text is never
+ * saved, and the status says so even with its section shut.
+ */
+function useLocaleHold({
+  held,
+  onHold,
+  locale,
+  content,
+}: {
+  held: HeldScopes
+  onHold: (scope: keyof HeldScopes, field: string, text: string | null) => void
+  locale: Locale
+  content: EditableProjectDraft['content']
+}) {
+  const shown = { ...held.shared, ...held[locale] }
+  const fields = Object.keys(shown)
+  useHeldField(fields.join(', '), fields.length > 0)
+  return {
+    held: shown,
+    onHold: (field: string, text: string | null) => {
+      const isTranslated = (field.split('.')[0] ?? '') in content
+      onHold(isTranslated ? locale : 'shared', field, text)
+    },
+  }
+}
+
 /** One locale of a project: the header, the form with its autosave and publish. */
 export function ProjectWorkspace({
   projectKey,
@@ -88,17 +116,15 @@ export function ProjectWorkspace({
   openId: ProjectSectionId | null
   onOpenChange: (openId: ProjectSectionId | null) => void
   /** Text the fields refuse, kept by the page across locales. */
-  held: HeldEntries
-  onHold: (field: string, text: string | null) => void
+  held: HeldScopes
+  onHold: (scope: keyof HeldScopes, field: string, text: string | null) => void
 }) {
   const { saveState, queueEdit, retry } = useProjectAutosave(
     projectKey,
     locale,
     draft.savedAt,
   )
-  // Held text is never saved: the status says so, even with its section shut.
-  const heldFields = Object.keys(held)
-  useHeldField(heldFields.join(', '), heldFields.length > 0)
+  const hold = useLocaleHold({ held, onHold, locale, content: draft.content })
   const metrics = useQuery(METRICS_OVERVIEW_QUERY_OPTIONS)
   const changed = useChangedSections(projectKey)
   // The two metrics as last picked: the preview does not wait for the save.
@@ -150,8 +176,8 @@ export function ProjectWorkspace({
         checks={checks}
         fieldErrors={marks.fieldErrors}
         reachedField={marks.reachedField}
-        held={held}
-        onHold={onHold}
+        held={hold.held}
+        onHold={hold.onHold}
         renderAssistant={({ field, modes, currentText, hint, onApply }) => (
           <AiAssist
             // One per field: a section may hold two.

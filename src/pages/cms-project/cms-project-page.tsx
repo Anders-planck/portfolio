@@ -13,7 +13,7 @@ import {
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
-import type { HeldEntries } from '../../widgets/project-editor/project-tab-props'
+import type { HeldScopes } from '../../widgets/project-editor/project-tab-props'
 import type { ProjectSectionId } from '../../widgets/project-editor/to-project-sections'
 import { ProjectWorkspace } from './project-workspace'
 
@@ -30,7 +30,8 @@ export function CmsProjectPage({ projectKey }: { projectKey: string }) {
   const [openId, setOpenId] = useState<ProjectSectionId | null>(null)
   // Kept across locales too, until the page closes: the editor remounts on
   // what is saved, and the text a field refuses must not be lost.
-  const [held, setHeld] = useState<HeldEntries>({})
+  // The text of a translated field is held in its own locale.
+  const [held, setHeld] = useState<HeldScopes>({})
   const rows = useQuery(projectRowsQueryOptions())
   const draft = useQuery(projectDraftQueryOptions(projectKey, locale))
   const exists = rows.data?.some((row) => row.key === projectKey) === true
@@ -48,12 +49,17 @@ export function CmsProjectPage({ projectKey }: { projectKey: string }) {
         openId={openId}
         onOpenChange={setOpenId}
         held={held}
-        onHold={(field, text) => {
+        onHold={(scope, field, text) => {
           setHeld((current) => {
             const others = Object.fromEntries(
-              Object.entries(current).filter(([path]) => path !== field),
+              Object.entries(current[scope] ?? {}).filter(
+                ([path]) => path !== field,
+              ),
             )
-            return text === null ? others : { ...others, [field]: text }
+            return {
+              ...current,
+              [scope]: text === null ? others : { ...others, [field]: text },
+            }
           })
         }}
       />
