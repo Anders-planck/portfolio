@@ -24,7 +24,7 @@ export function NotFoundPage() {
   const magneticRef = useMagnetic<HTMLAnchorElement>()
 
   return (
-    <Stack className="mx-auto grid w-full max-w-336 grid-cols-1 items-center gap-12 px-4 py-12 lg:grid-cols-2 lg:px-8 lg:pt-11">
+    <Stack className="grid w-full grid-cols-1 items-center gap-12 px-4 py-12 lg:grid-cols-2 lg:px-24 lg:pt-11">
       <Stack gap={5} align="start">
         <Text type="code" size="sm" color="secondary" className={RISE_CLASSES}>
           {notFound.eyebrow}
