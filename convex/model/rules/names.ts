@@ -21,6 +21,7 @@ export const RULE_NAMES = [
   'note-nested-block',
   'note-slug',
   'note-slug-taken',
+  'note-summary',
   'note-title',
   'note-unclosed-directive',
   'note-unclosed-fence',

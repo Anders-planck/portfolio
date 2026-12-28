@@ -8,7 +8,8 @@ import { MAX_NOTES } from './tables'
 /**
  * The publish rule of the `note` collection (pure). It blocks a note the
  * site could not show: a bad or taken slug, no Italian title (the source
- * language every locale falls back to) or an empty one, a body whose
+ * language every locale falls back to) or an empty one, an empty Italian
+ * summary, a body whose
  * directives do not parse, a metric directive naming no metric. Figures
  * are checked by the media rule (`content/mediarule.ts`).
  * Same finding shape as `rules.ts`, without importing it (see `numeralrule.ts`).
@@ -39,6 +40,7 @@ export function noteRule(
       : []),
     ...findSlugFindings(snapshot, context),
     ...findTitleFindings(snapshot),
+    ...findSummaryFindings(snapshot),
     ...findLinkedProjectFindings(snapshot, context),
     ...snapshot.content.flatMap(({ locale, body }) =>
       findBodyFindings({ locale, body }, context),
@@ -117,6 +119,20 @@ function findTitleFindings({ content }: NoteSnapshot): NoteFinding[] {
         toBlockingFinding('note-title', 'title', record.locale, 'Empty title'),
       ),
   ]
+}
+
+/** Every locale falls back to the Italian summary, as to the Italian title. */
+function findSummaryFindings({ content }: NoteSnapshot): NoteFinding[] {
+  return content
+    .filter((record) => record.locale === 'it' && record.summary.trim() === '')
+    .map((record) =>
+      toBlockingFinding(
+        'note-summary',
+        'summary',
+        record.locale,
+        'Empty summary',
+      ),
+    )
 }
 
 function findBodyFindings(

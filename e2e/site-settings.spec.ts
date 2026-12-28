@@ -191,6 +191,7 @@ test('a note the owner names in a language answers there and moves from its slug
   await ownerPage
     .getByLabel('Titolo', { exact: true })
     .fill(`Indirizzi ${word}`)
+  await ownerPage.getByLabel('Sintesi').fill('Una prova dal browser.')
   await ownerPage.getByLabel('Testo in Markdown').fill('Una prova.')
   await openNoteSettings(ownerPage)
   await ownerPage.getByLabel('Slug', { exact: true }).fill(italianSlug)

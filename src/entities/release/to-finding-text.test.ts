@@ -11,6 +11,12 @@ test('a missing title says its language', () => {
   ).toBe('Manca il titolo · inglese.')
 })
 
+test('a missing summary says its language', () => {
+  expect(
+    toFindingSentence({ rule: 'note-summary', field: 'summary', locale: 'it' }),
+  ).toBe('Manca la sintesi · italiano.')
+})
+
 test('a missing Profile text says its field and language', () => {
   expect(
     toFindingSentence({

@@ -13,6 +13,8 @@ export const CMS_FINDING_MESSAGES = {
   'slug-taken': 'Un altro documento ha già questo indirizzo.',
   /** Said with its language after it (`toFindingSentence`). */
   'note-title': 'Manca il titolo',
+  /** Said with its language after it (`toFindingSentence`). */
+  'note-summary': 'Manca la sintesi',
   'note-unknown-directive':
     'Una direttiva non esiste: usa case, metric o figure.',
   'note-malformed-directive':
@@ -88,6 +90,7 @@ export const CMS_FINDING_MESSAGES = {
 /** The findings worded to have their place after them, as sentences alone. */
 export const CMS_FINDING_LINES: Readonly<Record<string, string>> = {
   'note-title': 'Manca il titolo.',
+  'note-summary': 'Manca la sintesi.',
   'project-title': 'Manca il titolo.',
   'project-problem-title': 'Manca il titolo del problema.',
   'profile-text': 'Manca il testo.',

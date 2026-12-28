@@ -22,6 +22,7 @@ async function writeNote(page: Page, title: string, slug: string) {
   await page.goto('/cms/note')
   await page.getByRole('button', { name: 'Nuova nota' }).click()
   await page.getByLabel('Titolo', { exact: true }).fill(title)
+  await page.getByLabel('Sintesi').fill('Una prova dal browser.')
   await page
     .getByLabel('Testo in Markdown')
     .fill('Una prova della pubblicazione.')
