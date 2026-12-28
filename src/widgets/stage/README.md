@@ -17,8 +17,9 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   it is the active one). Linear: a column, the still Block above the
   chapters; navigation, hint, index and progress bar are `hidden`.
 - `chapter-section.tsx`: the text sits in a sticky zero-height wrapper, at
-  the mockup's place (`top-34 left-frame w-124`, the frame's margin), and an `aria-hidden` spacer
-  makes the section `lengthInViewports` tall
+  the mockup's place (`top-lowered-34 left-frame w-124`: the frame's margin,
+  lowered on a tall window), and an `aria-hidden` spacer makes the section
+  `lengthInViewports` tall
   (`entities/chapter/to-chapter-scroll-ranges.ts`, exact shares of the scroll,
   which Pagine e capitoli also reads); the last section keeps one more
   viewport so it can end. Only the active section's text shows

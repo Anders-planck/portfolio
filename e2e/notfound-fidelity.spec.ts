@@ -6,6 +6,8 @@ import { expectNoOverlap, readStyles } from './visual/page-checks'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
+  LARGE_VIEWPORT,
+  readHeaderMask,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -28,6 +30,22 @@ test('404 overlays its mockup', async ({ page, browser }) => {
     label: 'notfound-default',
     mockup: { name: 'NotFound', state: { open: false } },
     masks: [HEADER_MASK],
+  })
+})
+
+// On a large screen the 404 grows and stands in the frame's middle (block 9).
+test('404 on a large screen overlays NotFoundGrande', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(LARGE_VIEWPORT)
+  await page.goto(PATH)
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'notfound-grande',
+    mockup: { name: 'NotFoundGrande', state: { open: false } },
+    masks: [await readHeaderMask(page)],
   })
 })
 

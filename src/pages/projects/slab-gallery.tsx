@@ -167,7 +167,7 @@ export function SlabGallery({
         gap={6}
         className="immersive:sticky immersive:top-0 immersive:h-svh immersive:items-center immersive:justify-center immersive:overflow-hidden immersive:pt-24 immersive:perspective-gallery"
       >
-        <Stack className="z-10 w-full immersive:absolute immersive:inset-x-frame immersive:top-30 immersive:w-auto">
+        <Stack className="z-10 w-full immersive:absolute immersive:inset-x-frame immersive:top-lowered-30 immersive:w-auto">
           {header}
         </Stack>
         <Stack

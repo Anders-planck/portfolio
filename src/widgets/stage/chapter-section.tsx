@@ -72,11 +72,11 @@ function toEyebrowClasses(hasCentredColumn: boolean): string {
 /** Where a chapter's text stands in the immersive layout. */
 function toColumnClasses(isPage: boolean, hasCentredColumn: boolean): string {
   if (hasCentredColumn) {
-    return 'immersive:top-32 immersive:flex immersive:w-140 immersive:tight-stage:top-30 immersive:tight-stage:w-108 immersive:justify-center-safe immersive:h-column'
+    return 'immersive:top-lowered-32 immersive:flex immersive:w-140 immersive:tight-stage:top-lowered-30 immersive:tight-stage:w-108 immersive:justify-center-safe immersive:h-column'
   }
   return isPage
-    ? 'immersive:top-32 immersive:w-128'
-    : 'immersive:top-34 immersive:w-124'
+    ? 'immersive:top-lowered-32 immersive:w-128'
+    : 'immersive:top-lowered-34 immersive:w-124'
 }
 
 /**

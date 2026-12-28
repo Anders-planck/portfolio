@@ -56,6 +56,9 @@
 /* A screen too short for the Block with what goes under it (1280×720). */
 @custom-variant short (@media (max-height: 800px));
 
+/* A window taller than the boards' 56.25rem (block 9, G3). */
+@custom-variant tall (@media (height > 56.25rem));
+
 /*
  * A screen too narrow for the last chapter of Percorso and a project page,
  * whose Block stands further right than in the others (1280×720).
@@ -207,6 +210,20 @@
  */
 @theme {
   --spacing-frame: max(6rem, calc(50% - 39rem));
+  /*
+   * A window taller than the boards' 56.25rem (block 9, G3): the texts come
+   * down by half the difference, so they stay level with the scene; the
+   * header and the bar at the foot stay on the edges.
+   */
+  --spacing-frame-drop: max(0rem, calc((100vh - 56.25rem) / 2));
+}
+
+/* A text's top or a hint's foot on the boards' grid, plus the drop. */
+@utility top-lowered-* {
+  top: calc(--spacing(--value(number)) + var(--spacing-frame-drop));
+}
+@utility bottom-raised-* {
+  bottom: calc(--spacing(--value(number)) + var(--spacing-frame-drop));
 }
 
 /* The widest name of a chapter in the index: 24 characters (`max-w-index-name`). */
@@ -394,7 +411,6 @@
   border-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-/* A project page's column: the screen less its top and foot (ProgettoView). */
 /*
  * A still stack's layers (features/block/layer-stack): placed by CSS, so the
  * server's page shows them apart. `--layer-step` is how far apart they stand,
@@ -417,8 +433,15 @@
   );
 }
 
+/* The screen under the header: the 404 stands in its middle (NotFoundGrande). */
+@utility min-h-below-header {
+  min-height: calc(100svh - var(--spacing-header));
+}
+
+/* A project page's column: the screen less its top and foot (ProgettoView),
+   and less the drop above and below on a tall window. */
 @utility h-column {
-  height: calc(100svh - 13.5rem);
+  height: calc(100svh - 13.5rem - 2 * var(--spacing-frame-drop));
 }
 
 /*
