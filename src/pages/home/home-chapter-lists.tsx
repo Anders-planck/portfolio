@@ -1,5 +1,4 @@
 import { Link } from '@astryxdesign/core/Link'
-import { List, ListItem } from '@astryxdesign/core/List'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
@@ -19,37 +18,10 @@ type SectionOf<Kind extends HomeSection['kind']> = Extract<
   { kind: Kind }
 >
 
-export function FaceList({
-  section,
-  locale,
-}: {
-  section: SectionOf<'faces'>
-  locale: Locale
-}) {
-  const toText = usePlainText()
-  const { faceDetail } = HOME_COPY[locale]
-  return (
-    <List density="compact">
-      {section.faces.map((face, faceIndex) => {
-        const year = String(face.year)
-        return (
-          <ListItem
-            key={face.key}
-            startContent={<Text type="code">{toFaceNumber(faceIndex)}</Text>}
-            label={toText(face.label)}
-            description={
-              face.projectTitle === null
-                ? year
-                : faceDetail(year, toText(face.projectTitle))
-            }
-          />
-        )
-      })}
-    </List>
-  )
-}
-
-/** The faces on phones (mockup HomeMobile): a card each, two to a row. */
+/**
+ * The faces in the linear layout: a card each, two to a row on phones (mockup
+ * HomeMobile), all in one row from 1024px (board HomeLineare).
+ */
 export function FaceCards({
   section,
   locale,
@@ -59,7 +31,11 @@ export function FaceCards({
 }) {
   const toText = usePlainText()
   return (
-    <Stack as="ul" gap={2} className="mt-6 grid list-none grid-cols-2 p-0">
+    <Stack
+      as="ul"
+      gap={2}
+      className="mt-6 grid list-none grid-cols-2 p-0 lg:flex lg:flex-row lg:flex-wrap"
+    >
       {section.faces.map((face, faceIndex) => (
         <Stack
           as="li"

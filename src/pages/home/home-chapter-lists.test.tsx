@@ -5,7 +5,7 @@ import { afterEach, expect, test } from 'vitest'
 import { READY_HOME } from '../../entities/home/home.fixture'
 import type { HomeSection } from '../../entities/home/home-query-options'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
-import { FaceList, PointList, SlabGrid, Timeline } from './home-chapter-lists'
+import { FaceCards, PointList, SlabGrid, Timeline } from './home-chapter-lists'
 
 afterEach(cleanup)
 
@@ -19,11 +19,13 @@ function sectionOf<Kind extends HomeSection['kind']>(kind: Kind) {
   return chapter.section as Extract<HomeSection, { kind: Kind }>
 }
 
-test('each face is listed with its year and project', async () => {
-  renderAtPath(<FaceList section={sectionOf('faces')} locale="it" />, '/')
+test('each face is a card that links in the reader’s locale', async () => {
+  renderAtPath(<FaceCards section={sectionOf('faces')} locale="en" />, '/')
 
-  expect(await screen.findByText('Backend')).toBeDefined()
-  expect(screen.getByText('2026 · SDK e-receipts')).toBeDefined()
+  const card = await screen.findByRole('link', { name: /Backend/ })
+  // The fixture's faces name no project key: the card opens the gallery.
+  expect(card.getAttribute('href')).toBe('/en/lavori')
+  expect(card.textContent).toContain('→ SDK e-receipts')
 })
 
 test('the slabs link to their projects in the reader’s locale', async () => {

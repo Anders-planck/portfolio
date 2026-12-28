@@ -35,13 +35,14 @@ test('the hero shows the Profile subtitle and its calls to action', async () => 
   ).toBe('/lavori')
 })
 
-test('the disciplines list each face with its year and project', async () => {
+test('the disciplines show each face once, as a linked card with its project', async () => {
   renderChapter('discipline')
 
-  // The rows from 1024px and the cards of the phones; CSS shows one of the two.
-  expect(await screen.findAllByText('Backend')).toHaveLength(2)
-  expect(screen.getByText('2026 · SDK e-receipts')).toBeDefined()
-  expect(screen.getByText('→ SDK e-receipts')).toBeDefined()
+  // One list for the whole linear layout, phones and from 1024px alike.
+  expect(await screen.findAllByText('Backend')).toHaveLength(1)
+  const card = screen.getByRole('link', { name: /Backend/ })
+  expect(card.getAttribute('href')).toBe('/lavori')
+  expect(card.textContent).toContain('→ SDK e-receipts')
 })
 
 test('the gallery shows slabs that link to their projects, figures rendered', async () => {

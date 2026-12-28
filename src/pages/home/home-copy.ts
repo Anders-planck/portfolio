@@ -7,8 +7,6 @@ import type { Locale } from '../../shared/i18n/locale'
 export interface HomeCopy {
   /** The end of a career step still going on: "mar 2026 — oggi". */
   ongoing: string
-  /** Under a discipline face: its year and the project it stands for. */
-  faceDetail: (year: string, projectTitle: string) => string
   preview: {
     draftNotice: string
     loading: string
@@ -21,7 +19,6 @@ export interface HomeCopy {
 export const HOME_COPY: Record<Locale, HomeCopy> = {
   it: {
     ongoing: 'oggi',
-    faceDetail: (year, projectTitle) => `${year} · ${projectTitle}`,
     preview: {
       draftNotice: 'Stai guardando una bozza: il sito pubblico non è cambiato.',
       loading: 'Caricamento dell’anteprima…',
@@ -32,7 +29,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   },
   en: {
     ongoing: 'today',
-    faceDetail: (year, projectTitle) => `${year} · ${projectTitle}`,
     preview: {
       draftNotice:
         'You are looking at a draft: the public site has not changed.',
@@ -44,7 +40,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   },
   fr: {
     ongoing: 'aujourd’hui',
-    faceDetail: (year, projectTitle) => `${year} · ${projectTitle}`,
     preview: {
       draftNotice:
         'Vous regardez un brouillon : le site public n’a pas changé.',
@@ -57,7 +52,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   },
   de: {
     ongoing: 'heute',
-    faceDetail: (year, projectTitle) => `${year} · ${projectTitle}`,
     preview: {
       draftNotice:
         'Du siehst einen Entwurf: Die öffentliche Seite hat sich nicht geändert.',
