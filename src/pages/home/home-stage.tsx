@@ -124,7 +124,7 @@ export function HomeStage({
     )
   }
   return (
-    <Stack gap={4}>
+    <Stack gap={4} className="lg:px-frame immersive:px-0">
       {home.shownLocale !== locale && (
         <TranslationFallbackNotice shownLocale={home.shownLocale} />
       )}

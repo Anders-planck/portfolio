@@ -145,7 +145,7 @@ export function PercorsoStage({
     )
   }
   return (
-    <Stack gap={4} className="lg:px-8 immersive:px-0">
+    <Stack gap={4} className="lg:px-frame immersive:px-0">
       {percorso.shownLocale !== locale && (
         <TranslationFallbackNotice shownLocale={percorso.shownLocale} />
       )}

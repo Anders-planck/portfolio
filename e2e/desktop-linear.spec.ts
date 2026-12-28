@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { LARGE_VIEWPORT, readHeaderEdges } from './visual/page-fidelity'
+
 /**
  * From 1024px up the linear layout is not the phones' one: the mobile boards
  * do not reach a desktop with reduced motion or a wide tablet (issue 29).
@@ -52,5 +54,58 @@ for (const { name, use } of VIEWS) {
         secondary,
       )
     })
+  })
+}
+
+/**
+ * The linear layout from 1024px up keeps the header's frame (block 9, G5):
+ * a chapter's text starts where the logo does, on the four Stage pages, and
+ * nothing scrolls sideways. A landscape tablet lands here by its coarse
+ * pointer, with motion allowed.
+ */
+const FRAMED_PAGES = ['/', '/lavori', '/percorso', '/lavori/leco']
+const FRAMED_VIEWS = [
+  ...[
+    { width: 1024, height: 768 },
+    { width: 1440, height: 900 },
+    LARGE_VIEWPORT,
+  ].map((viewport) => ({
+    name: `reduced motion at ${String(viewport.width)}×${String(viewport.height)}`,
+    use: { viewport, contextOptions: { reducedMotion: 'reduce' as const } },
+  })),
+  {
+    name: 'a coarse pointer at 1024×768',
+    use: {
+      viewport: { width: 1024, height: 768 },
+      hasTouch: true,
+      isMobile: true,
+    },
+  },
+]
+
+for (const { name, use } of FRAMED_VIEWS) {
+  test.describe(`linear, ${name}`, () => {
+    test.use(use)
+
+    for (const path of FRAMED_PAGES) {
+      test(`${path} starts its text on the logo's edge`, async ({ page }) => {
+        await page.goto(path)
+        const heading = page.getByRole('main').getByRole('heading', {
+          level: 1,
+        })
+        await expect(heading).toBeVisible()
+        const { left: logoLeft } = await readHeaderEdges(
+          page.getByRole('navigation', { name: 'Navigazione principale' }),
+        )
+        const textLeft = (await heading.boundingBox())?.x
+        expect(textLeft).toBeCloseTo(logoLeft, 0)
+        const pageWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        )
+        expect(pageWidth, 'no sideways scroll').toBeLessThanOrEqual(
+          use.viewport.width,
+        )
+      })
+    }
   })
 }

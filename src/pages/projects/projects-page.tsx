@@ -123,14 +123,14 @@ export function ProjectsPage() {
 
   if (slabs.length === 0) {
     return (
-      <Stack gap={6} className="px-4 pt-8 lg:px-8">
+      <Stack gap={6} className="px-4 pt-8 lg:px-frame immersive:px-8">
         {header}
         <EmptyState title={copy.empty} headingLevel={2} />
       </Stack>
     )
   }
   return (
-    <Stack className="px-4 pt-8 pb-12 lg:px-8 lg:pb-0 immersive:p-0">
+    <Stack className="px-4 pt-8 pb-12 lg:px-frame lg:pb-0 immersive:p-0">
       <SlabGallery
         header={header}
         slabs={slabs}

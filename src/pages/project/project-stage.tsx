@@ -55,7 +55,7 @@ function ReadyProjectStage({
   const { chapters, faces, layers } = useProjectBlock(project, locale, copy)
   const { index, total } = project.position
   return (
-    <Stack gap={0} className="lg:px-8 immersive:px-0">
+    <Stack gap={0} className="lg:px-frame immersive:px-0">
       <ProjectBreadcrumb
         title={toText(project.title)}
         position={copy.position(toChapterNumber(index), toChapterNumber(total))}
