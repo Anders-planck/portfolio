@@ -81,9 +81,9 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
             </div>
             <div class="fade" style="display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2)">
               <div role="group" aria-label="Capitolo" style="display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-1); border-radius: var(--radius-full); background: var(--color-background-surface); border: 1px solid var(--color-border); font-size: var(--font-size-sm)">
-                <button type="button" class="dial" onPointerDown="{{stop}}" onClick="{{prev}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{cubeIn}}" aria-label="Capitolo precedente"><svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+                <button type="button" class="dial" onPointerDown="{{stop}}" onClick="{{prev}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{cubeIn}}" aria-label="Capitolo precedente"><svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
                 <span aria-live="polite" style="min-width: 13rem; text-align: center"><strong>{{chapNum}} / 05 · {{chapName}}</strong></span>
-                <button type="button" class="dial" onPointerDown="{{stop}}" onClick="{{next}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{cubeIn}}" aria-label="Capitolo successivo"><svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+                <button type="button" class="dial" onPointerDown="{{stop}}" onClick="{{next}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{cubeIn}}" aria-label="Capitolo successivo"><svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
               </div>
               <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{hint}}</span>
             </div>
