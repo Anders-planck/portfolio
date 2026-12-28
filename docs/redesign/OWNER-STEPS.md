@@ -49,6 +49,22 @@ The five storage values are all-or-none: with only some set, Media refuses to lo
 
 Run `scripts/wizard/anthropic-key.sh` from the repo root of the checkout whose `.env.local` links the cloud dev deployment. It walks you through creating an API key in the Anthropic Console (name it for this site, give its workspace a spend limit) and sets `ANTHROPIC_API_KEY` (read hidden, sent through stdin, never written to disk) and optionally `AI_MONTHLY_BUDGET_USD` (default 10) in the Convex env of that deployment. Until the key is set the AI panels say the assistant is not active and the rest of the CMS works as before. Production gets its own key with the production deployment's ticket. `AI_PROVIDER=fake` is for the local backend only (e2e): it is ignored on any cloud deployment.
 
+### Launch · Convex production and the Worker on planck-anders.com (ticket 17, only once every launch block is closed)
+
+Run `scripts/wizard/cloudflare-launch.sh` from the repo root of the main checkout (its `.env.local` links the project through the dev deployment, which the wizard never writes to), on the commit to launch, signed in to Convex, Wrangler and GitHub. It asks for the production deployment name and HTTP Actions URL and refuses the dev ones, then, with a confirmation at every step:
+
+1. The production GitHub OAuth app (homepage `https://planck-anders.com`, callback on the production `.convex.site`): `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `OWNER_GITHUB_IDS`, `AUTH_REDIRECT_ORIGINS=https://planck-anders.com`.
+2. R2: the media domain `media.planck-anders.com`, the production origin in the bucket's CORS rule and the two Transform Rules; then a token with Object Read & Write on `portfolio-media` only, and the five storage values (`MEDIA_PUBLIC_ORIGIN=https://media.planck-anders.com`), plus `IMAGE_TRANSFORM_ORIGIN` if Image transformations are on.
+3. The Anthropic key (`ANTHROPIC_API_KEY`, optional `AI_MONTHLY_BUDGET_USD`).
+4. `RESERVED_TERMS_SALT` and `PREVIEW_TOKEN_SECRET`, generated and piped straight in. Convex Auth needs no keys of its own.
+5. `bunx convex deploy`, which stops before pushing unless the target is the production URL.
+6. The data steps: `metrics:fillMissingUnits` (check `unknownKeys`), `history:backfillVersionedDocuments`, `history:addInitialVersions`; then `seed:publishSeedContent`.
+7. The build with the production Convex URL and `wrangler deploy` without `SITE_ORIGIN` (pages stay `noindex`).
+8. A pause while you check the site on the domain, the sign-in, an upload, Inclinazione 5/8 and the Tema draft against the code defaults.
+9. `SITE_ORIGIN` in `wrangler.jsonc` `vars`, a second build and deploy. Commit that change.
+
+Secrets are typed hidden and reach Convex through stdin; nothing secret is printed or written to disk. Progress and the public values live in `~/.local/state/portfolio-launch/`, so a run stopped anywhere resumes where it left off. Detaching Vercel and the merge to `master` come after, outside the wizard.
+
 ## Later tickets
 
 - **Content of the nine projects (ticket 09).** The seed leaves these empty or out on purpose; the CMS (Progetti) shows them as missing until written: "Cosa ho imparato" for every project (the mockups only had the placeholder "[Due o tre righe tue.]"); the pizzeria's client need; LECO's users; the links (repo, npm, live) of each project; and the numbers (add each metric in Fonti, then reference it as `{{m:key}}` in "In breve" and the copy; the seed has none that the mockups do not source). Translations (EN, FR, ES) fall back to Italian field by field until written.
@@ -62,7 +78,7 @@ Run `scripts/wizard/anthropic-key.sh` from the repo root of the checkout whose `
 
 - **Seed of a new deployment (production at the cutover).** After the first push, run `bunx convex run seed:seedDeployment` against it (the parent session can run it; nothing to enter). It creates the metrics, reads the npm and GitHub sources once, then publishes the seed content, which the publish rules refuse while a source it cites has no value. If a source does not answer it stops and names the source's key; running it again resumes from there.
 
-- Convex production deployment and deploy key; production GitHub OAuth app; production R2 token and `IMAGE_TRANSFORM_ORIGIN`; Convex env vars (`docs/redesign/PLAN.md` → Environments and secrets); DNS cutover. Each gets its wizard in the ticket that needs it.
+- Convex production, its env vars and the Worker on the domain: see Launch above.
 
 - **Cronologia backfill (ticket 15b, once per deployment that already has versions).** Versions written before ticket 15b have no row in `versionedDocuments`, so Cronologia would not list their documents. After pushing the new functions, run `bunx convex run history:backfillVersionedDocuments` against that deployment (the parent session can run it; nothing to enter). It reads the versions a page at a time, chains itself, and rewrites each document row with exact values, so running it again changes nothing.
 
