@@ -68,6 +68,14 @@ const STEP_COPY: Record<string, { short: string; note: string }> = {
   fuori: { short: 'Fuori orario', note: '' },
 }
 
+/**
+ * The boards write `github.com/Anders-planck`, an address the publish rule
+ * refuses and the field marks: the draft holds one that opens, and the
+ * board's field is given it (`writeProfilo`).
+ */
+const BOARD_HREF = 'github.com/Anders-planck'
+const GITHUB_HREF = `https://${BOARD_HREF}`
+
 const PROFILE_DRAFT = {
   collection: 'profile',
   revision: 3,
@@ -75,7 +83,7 @@ const PROFILE_DRAFT = {
   fields: {
     name: 'Anders Planck',
     email: 'nome@esempio.it',
-    links: [{ label: 'GitHub', href: 'github.com/Anders-planck' }],
+    links: [{ label: 'GitHub', href: GITHUB_HREF }],
     isAvailable: true,
     skills: {
       frontend: 'React, React Native, TypeScript, TanStack',
@@ -205,6 +213,13 @@ const writeProfilo = (state: number) => async (mockup: Page) => {
     ...toStepTexts(state),
     ...(PANEL_TEXTS[state] ?? []),
   ])
+  await mockup
+    .locator(`input[value="${BOARD_HREF}"]`)
+    .evaluateAll((inputs, href) => {
+      for (const input of inputs) {
+        input.setAttribute('value', href)
+      }
+    }, GITHUB_HREF)
 }
 
 async function openProfilo(

@@ -3,9 +3,12 @@ import { Grid } from '@astryxdesign/core/Grid'
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
+import { useEffect, useState } from 'react'
 
+import { useEntryError } from '../../entities/draft/entry-errors'
 import type { ProfileLink } from '../../entities/profile/profile-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { isSafeHref } from '../../shared/router/is-safe-href'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { ReorderButtons } from './reorder-buttons'
@@ -70,11 +73,9 @@ export function ProfileLinksEditor({
                   replaceLink(index, { ...link, label })
                 }}
               />
-              <TextInput
-                type="url"
-                label={LINKS_COPY.href}
-                aria-label={LINKS_COPY.hrefOf(index + 1)}
-                value={link.href}
+              <HrefInput
+                label={LINKS_COPY.hrefOf(index + 1)}
+                href={link.href}
                 onChange={(href) => {
                   replaceLink(index, { ...link, href })
                 }}
@@ -93,5 +94,51 @@ export function ProfileLinksEditor({
         />
       </HStack>
     </VStack>
+  )
+}
+
+/**
+ * A link's address. One that cannot be opened stays on screen with why and is
+ * never saved, as the email (`email-input.tsx`): the saved one stays.
+ */
+function HrefInput({
+  label,
+  href,
+  onChange,
+}: {
+  label: string
+  href: string
+  onChange: (href: string) => void
+}) {
+  const [state, setState] = useState({ seen: href, text: href })
+  // Saved elsewhere, or another row moved here: show it.
+  if (state.seen !== href) {
+    setState({ seen: href, text: href })
+  }
+  const isRefused = state.text !== '' && !isSafeHref(state.text)
+  const onEntryError = useEntryError(label)
+  useEffect(() => {
+    onEntryError(isRefused ? 'unsafe-address' : null)
+  }, [isRefused, onEntryError])
+
+  return (
+    <TextInput
+      type="url"
+      label={LINKS_COPY.href}
+      aria-label={label}
+      value={state.text}
+      {...(isRefused && {
+        status: {
+          type: 'error' as const,
+          message: CMS_MESSAGES.checks.findings['unsafe-address'],
+        },
+      })}
+      onChange={(text) => {
+        setState({ seen: href, text })
+        if (text === '' || isSafeHref(text)) {
+          onChange(text)
+        }
+      }}
+    />
   )
 }

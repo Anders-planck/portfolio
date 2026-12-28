@@ -64,6 +64,28 @@ describe('ProfileLinksEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith([LINKEDIN])
   })
 
+  test('an address that cannot be opened stays, marked, and is never saved', () => {
+    const onChange = renderLinks()
+
+    const href = screen.getByLabelText('Indirizzo del link 1')
+    fireEvent.change(href, { target: { value: 'javascript:alert(1)' } })
+
+    expect((href as HTMLInputElement).value).toBe('javascript:alert(1)')
+    expect(href.getAttribute('aria-invalid')).toBe('true')
+    expect(
+      screen.getAllByText(
+        'Un indirizzo non si può aprire: usa https://, mailto: o un /percorso del sito.',
+      ),
+    ).not.toHaveLength(0)
+    expect(onChange).not.toHaveBeenCalled()
+
+    fireEvent.change(href, { target: { value: 'https://github.com/a' } })
+    expect(onChange).toHaveBeenLastCalledWith([
+      { ...GITHUB, href: 'https://github.com/a' },
+      LINKEDIN,
+    ])
+  })
+
   test('no links says so', () => {
     renderLinks([])
 
