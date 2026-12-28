@@ -13,17 +13,22 @@ export interface SlabGalleryElements {
   bar?: HTMLElement | null
 }
 
-/** How far the row leans at the window's edges (mockup Lavori). */
-const TILT_X_DEG = 5
-const TILT_Y_DEG = 8
+/** How far the row leans at the window's edges: the published card tilt. */
+export interface SlabGalleryTilt {
+  pitchDeg: number
+  yawDeg: number
+}
 
 /** Leans the row of slabs toward a mouse pointer. */
-function followPointer(row: HTMLElement) {
+function followPointer(
+  row: HTMLElement,
+  { pitchDeg, yawDeg }: SlabGalleryTilt,
+) {
   const tilt = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') {
       const across = (event.clientX / window.innerWidth) * 2 - 1
       const down = (event.clientY / window.innerHeight) * 2 - 1
-      row.style.transform = `rotateX(${(-down * TILT_X_DEG).toFixed(2)}deg) rotateY(${(across * TILT_Y_DEG).toFixed(2)}deg)`
+      row.style.transform = `rotateX(${(-down * pitchDeg).toFixed(2)}deg) rotateY(${(across * yawDeg).toFixed(2)}deg)`
     }
   }
   window.addEventListener('pointermove', tilt, { passive: true })
@@ -58,6 +63,7 @@ function readScrollProgress(section: HTMLElement): number {
 export function driveSlabGallery(
   { section, slabs, bar }: SlabGalleryElements,
   onCentredChange: (centredIndex: number) => void,
+  tilt: SlabGalleryTilt,
 ): SlabGalleryDrive {
   let pendingFrameId = 0
   let centredIndex = -1
@@ -117,7 +123,7 @@ export function driveSlabGallery(
     slab.dataset.posed = 'true'
   })
   const row = slabs[0]?.parentElement
-  const stopTilt = row ? followPointer(row) : undefined
+  const stopTilt = row ? followPointer(row, tilt) : undefined
 
   return {
     centreSlab: (slabIndex) => {

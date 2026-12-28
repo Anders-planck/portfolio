@@ -44,7 +44,7 @@ test('the screen is the knobs, their durations and our details as rows', () => {
       .map((heading) => heading.textContent),
   ).toEqual(['Durate con questo tempo', 'Dettagli nostri'])
   expect(screen.getByText('28 px · cascata 60 ms')).toBeDefined()
-  expect(screen.getByText('200 px · 35% · 0° e 6°')).toBeDefined()
+  expect(screen.getByText('200 px · 35% · 5° e 8°')).toBeDefined()
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
@@ -167,7 +167,7 @@ test('the card tilt changes only the axis moved', () => {
 
   expect(onChange).toHaveBeenCalledWith({
     ...MOTION,
-    cardTilt: { ...MOTION.cardTilt, yawDeg: 7 },
+    cardTilt: { ...MOTION.cardTilt, yawDeg: 9 },
   })
 })
 

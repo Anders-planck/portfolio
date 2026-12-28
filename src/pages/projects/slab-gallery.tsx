@@ -4,6 +4,7 @@ import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 
 import type { ProjectColorToken } from '../../entities/project/project-color'
 import { markOnEntry } from '../../features/motion/mark-on-entry'
+import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { Slab } from '../../features/slab/slab'
 import { useImmersiveLayout } from '../../widgets/stage/use-immersive-layout'
 import { driveSlabGallery, type SlabGalleryDrive } from './drive-slab-gallery'
@@ -81,6 +82,7 @@ function GalleryScroll({ lengthInViewports }: { lengthInViewports: number }) {
  */
 function useSlabGalleryDrive(slabKeys: string) {
   const isImmersive = useImmersiveLayout()
+  const { cardTiltPitchDeg, cardTiltYawDeg } = useMotionSettings().knobs
   const sectionRef = useRef<HTMLElement>(null)
   const slabElementsRef = useRef<(HTMLElement | null)[]>([])
   const driveRef = useRef<SlabGalleryDrive | null>(null)
@@ -99,13 +101,14 @@ function useSlabGalleryDrive(slabKeys: string) {
     const drive = driveSlabGallery(
       { section, slabs: slabElements, bar: barRef.current },
       setCentredIndex,
+      { pitchDeg: cardTiltPitchDeg, yawDeg: cardTiltYawDeg },
     )
     driveRef.current = drive
     return () => {
       drive.stop()
       driveRef.current = null
     }
-  }, [isImmersive, slabKeys])
+  }, [isImmersive, slabKeys, cardTiltPitchDeg, cardTiltYawDeg])
 
   return { sectionRef, slabElementsRef, barRef, driveRef, centredIndex }
 }
