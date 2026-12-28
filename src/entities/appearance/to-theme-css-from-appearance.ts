@@ -28,12 +28,12 @@ export function toThemeCssFromAppearance(
 
 /**
  * The site's own motion params as custom properties on the themed element
- * (not Astryx tokens): the cursor ring sizes, the card tilt and the delays of
- * heading lines and list rows. Every value
- * is a number Convex range-checked, so none can break out of the rule.
+ * (not Astryx tokens): the cursor ring sizes and the delays of heading lines
+ * and list rows (the card tilt goes to the Lavori gallery's script, not to
+ * CSS). Every value is a number Convex range-checked, so none can break out of the rule.
  */
 function toSiteVariablesCss({ motion }: Appearance): string {
-  const { cursor, cardTilt, tempo, lineDelayMs, staggerDelayMs } = motion
+  const { cursor, tempo, lineDelayMs, staggerDelayMs } = motion
   const declarations = [
     `--site-cursor-ring: ${String(cursor.ringDiameterPx)}px`,
     `--site-cursor-link: ${String(cursor.linkDiameterPx)}px`,
@@ -44,8 +44,6 @@ function toSiteVariablesCss({ motion }: Appearance): string {
     `--site-cursor-wide: ${String(toWideCursorDiameterPx(cursor.labelDiameterPx))}px`,
     `--site-line-delay: ${String(lineDelayMs * tempo)}ms`,
     `--site-stagger-delay: ${String(staggerDelayMs * tempo)}ms`,
-    `--site-card-tilt-pitch: ${String(cardTilt.pitchDeg)}deg`,
-    `--site-card-tilt-yaw: ${String(cardTilt.yawDeg)}deg`,
   ]
   return `[data-astryx-theme] {\n  ${declarations.join(';\n  ')};\n}`
 }

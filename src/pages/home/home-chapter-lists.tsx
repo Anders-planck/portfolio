@@ -117,7 +117,7 @@ export function SlabGrid({
     <Stack
       role="list"
       gap={3}
-      className="mt-6 grid grid-cols-2 perspective-midrange max-lg:mt-4 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
+      className="mt-6 grid grid-cols-2 max-lg:mt-4 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
     >
       {section.slabs.map((slab, slabIndex) => (
         <Stack

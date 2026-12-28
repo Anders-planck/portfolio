@@ -154,9 +154,10 @@ test('the theme the owner publishes reaches the server-rendered HTML', async ({
   )
 })
 
-test('the motion the owner publishes reaches the HTML and the site variables', async ({
+test('the motion the owner publishes reaches the HTML and the Lavori gallery', async ({
   ownerPage,
   request,
+  page,
 }) => {
   await publishMotion(ownerPage, {
     tempo: 1.5,
@@ -166,7 +167,19 @@ test('the motion the owner publishes reaches the HTML and the site variables', a
   })
   const html = await (await request.get('/')).text()
   expect(html).toContain('--_astryx-motion-tempo: 1.5;')
-  expect(html).toContain('--site-card-tilt-yaw: 5deg')
+  // The row of slabs leans toward the mouse, half its published yaw halfway
+  // to the right edge.
+  await page.goto('/lavori')
+  const row = page.locator('[data-posed]').first().locator('..')
+  await expect(row).toBeVisible()
+  const viewport = page.viewportSize()
+  await page.mouse.move(
+    ((viewport?.width ?? 0) * 3) / 4,
+    (viewport?.height ?? 0) / 2,
+  )
+  await expect
+    .poll(() => row.evaluate((element) => element.style.transform))
+    .toContain('rotateY(2.5deg)')
 })
 
 /** How far "Scrivimi" and its label lean toward a pointer beside it. */

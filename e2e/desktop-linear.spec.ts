@@ -57,6 +57,29 @@ for (const { name, use } of VIEWS) {
   })
 }
 
+// A coarse pointer with motion allowed: nothing follows a pointer here (board
+// HomeLineare), so the slabs lie flat.
+test.describe('Home linear, a coarse pointer', () => {
+  test.use({
+    viewport: { width: 1024, height: 768 },
+    hasTouch: true,
+    isMobile: true,
+  })
+
+  test("Home's slabs lie flat", async ({ page }) => {
+    await page.goto('/')
+    const slabs = page.locator('#lavori [role="listitem"] a')
+    await expect(slabs.first()).toBeVisible()
+    const turns = await slabs.evaluateAll((links) =>
+      links.map((link) => {
+        const style = getComputedStyle(link)
+        return `${style.transform} ${style.rotate}`
+      }),
+    )
+    expect(new Set(turns)).toEqual(new Set(['none none']))
+  })
+})
+
 /**
  * The linear layout from 1024px up keeps the header's frame (block 9, G5):
  * a chapter's text starts where the logo does, on the four Stage pages, and

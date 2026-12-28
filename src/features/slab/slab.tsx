@@ -15,9 +15,12 @@ export interface SlabDetails {
   proof: string
 }
 
-/** Away from the gallery a slab is turned a little, and faces on hover. */
-const REST_CLASSES =
-  'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4 transform-3d lg:motion-safe:rotate-x-(--site-card-tilt-pitch) lg:motion-safe:-rotate-y-(--site-card-tilt-yaw) lg:motion-safe:transition-transform lg:motion-safe:duration-(--duration-medium) lg:motion-safe:ease-(--ease-move) lg:motion-safe:hover:rotate-x-0 lg:motion-safe:hover:rotate-y-0 lg:motion-safe:focus-visible:rotate-x-0 lg:motion-safe:focus-visible:rotate-y-0'
+/**
+ * Away from the gallery a slab lies flat: it is Home's, shown only in the
+ * linear layout, where nothing follows a pointer (boards HomeMobile and
+ * HomeLineare).
+ */
+const REST_CLASSES = 'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4'
 
 /**
  * A slab at rest. Under 1024px (mockup HomeMobile) the year joins the ordinal
@@ -74,10 +77,9 @@ function RestSlab({
 }
 
 /**
- * A Slab (GLOSSARY, "lastra"): one project as a card in CSS 3D (ADR 0007),
- * a link to the project. It wears the project's colour, turns a little
- * away at rest and faces the reader on hover or focus; with reduced motion
- * it does not move (resolution 9).
+ * A Slab (GLOSSARY, "lastra"): one project as a card, a link to the project,
+ * in the project's colour. At rest (Home) it lies flat; in the Lavori gallery
+ * the drive poses it in CSS 3D (ADR 0007).
  *
  * With `details` (Lavori) the line and proof also go in a visually hidden
  * description of the link, so every slab has them for a screen reader; the

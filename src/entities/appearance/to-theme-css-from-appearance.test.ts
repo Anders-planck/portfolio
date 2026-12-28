@@ -158,7 +158,7 @@ test('nothing in the CSS can close the style element it goes into', () => {
   expect(css).toContain('(width < 1024px)')
 })
 
-test('the cursor sizes and the card tilt become custom properties of the themed element', () => {
+test('the cursor sizes become custom properties of the themed element, the card tilt does not', () => {
   const css = renderCss({
     motion: {
       cursor: {
@@ -174,8 +174,8 @@ test('the cursor sizes and the card tilt become custom properties of the themed 
   expect(css).toContain('--site-cursor-ring: 40px')
   expect(css).toContain('--site-cursor-link: 60px')
   expect(css).toContain('--site-cursor-label: 90px')
-  expect(css).toContain('--site-card-tilt-pitch: 3deg')
-  expect(css).toContain('--site-card-tilt-yaw: 5deg')
+  // Only the Lavori gallery's script reads the tilt (use-motion-settings).
+  expect(css).not.toContain('tilt')
   // Over a label: Percorso and a project page, then a slab (mockups).
   expect(css).toContain('--site-cursor-page: 94px')
   expect(css).toContain('--site-cursor-wide: 98px')
