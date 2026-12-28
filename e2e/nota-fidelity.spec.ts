@@ -6,6 +6,9 @@ import { openMockupFrame } from './visual/mockup-page'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
+  LARGE_VIEWPORT,
+  readFooterMask,
+  readHeaderMask,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -101,13 +104,6 @@ function writeNoteDifferences(
   }
 }
 
-/** The site footer stays (decided); the mockup draws none. */
-async function readFooterMask(page: Page) {
-  const box = await page.getByRole('contentinfo').boundingBox()
-  const top = Math.min(Math.floor(box?.y ?? VIEWPORT.height), VIEWPORT.height)
-  return { left: 0, top, width: VIEWPORT.width, height: VIEWPORT.height - top }
-}
-
 for (const state of STATES) {
   test(`Nota (${state.name}) overlays its mockup`, async ({
     page,
@@ -137,6 +133,32 @@ for (const state of STATES) {
     })
   })
 }
+
+// NotaGrande is drawn as tall as the whole note at 2560 (block 9).
+test('Nota on a large screen overlays NotaGrande', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: LARGE_VIEWPORT.width, height: 2565 })
+  await page.goto('/note/review-agenti')
+  await waitForEntrances(page)
+  // The whole note is on screen: two headings stand above the reading line
+  // (30% of the way down), so the live rule marks the second entry.
+  const active = 1
+  await expect(
+    page.locator('.astryx-outline-item').nth(active),
+  ).toHaveAttribute('data-active', 'active')
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'nota-grande',
+    mockup: {
+      name: 'NotaGrande',
+      prepare: writeNoteDifferences(await readLiveFacts(page), active, 0),
+    },
+    masks: [await readHeaderMask(page), await readFooterMask(page)],
+  })
+})
 
 test('Nota says the mockup’s words, but for the listed differences', async ({
   page,

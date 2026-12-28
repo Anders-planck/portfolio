@@ -15,6 +15,19 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source('../');
 
 /*
+ * The public site grows with the window (block 9, G1): the root follows the
+ * smaller of width and height, so 16px at 1440×900, 19.2px at 1920×1080 and
+ * at most a third more, from 2560×1440. In percent, so the size chosen in
+ * the browser still counts. The CMS has no mark (`site-document.tsx`) and
+ * keeps the browser's size, also when reached from the site without a reload.
+ */
+@layer base {
+  :root[data-site-scale] {
+    font-size: clamp(100%, min(1.1111vw, 1.7778vh), 133.3333%);
+  }
+}
+
+/*
  * The immersive layout of a Stage (ADR 0008, resolution 7): a wide screen, a
  * fine pointer and motion allowed. CSS lays it out, so the server already
  * renders the right geometry; JS only adds behaviour. Keep in sync with
@@ -178,6 +191,9 @@
  * they are written out even when nothing else asks for them.
  */
 @theme static {
+  /* Around the options of a topic filter: 2px as the boards draw it, also
+     where the page grows with the window (Note, NoteGrande). */
+  --spacing-segment-inset: 2px;
   --width-language-menu: 16rem;
   /* The sections' menu under 1024px (mobile boards). */
   --width-phone-menu: 15rem;
@@ -437,6 +453,22 @@
     transform var(--duration-medium-max) var(--ease-move),
     opacity var(--duration-medium) var(--ease-move),
     filter var(--duration-medium) var(--ease-move);
+}
+
+/*
+ * A note's contents (Nota, NotaGrande): the entries start on the column's
+ * edge and stand 0.25rem apart, at every size. Astryx puts a 2px rail and a
+ * 0.125rem gap before them and another gap between them, and the theme pulls
+ * each back by 0.25rem and adds 0.125rem under it: that adds up only at 16px.
+ */
+@utility note-outline {
+  column-gap: calc(0.25rem - 2px);
+  & > * {
+    row-gap: 0;
+  }
+  & .astryx-outline-item {
+    margin-block-end: 0.25rem;
+  }
 }
 
 /* A heading line clips its rising text; the padding keeps descenders. */

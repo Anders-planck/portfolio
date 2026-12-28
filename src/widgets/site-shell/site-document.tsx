@@ -29,6 +29,8 @@ const NO_SCRIPTS_MARK = {
   'data-no-scripts': '',
   suppressHydrationWarning: true,
 }
+/** The public pages grow with the window (`globals.css`); the CMS does not. */
+const SITE_SCALE_MARK = { 'data-site-scale': '' }
 const TAKE_NO_SCRIPTS_OFF =
   "document.documentElement.removeAttribute('data-no-scripts')"
 
@@ -48,7 +50,9 @@ export function SiteDocument({ children }: { children: ReactNode }) {
   const { mode, fonts } = appearance.theme
   const fontsHref = toFontsHref(fonts)
   const locale = useLocale()
-  const { pathname } = useLocation()
+  const isCms = isCmsPathname(
+    useLocation({ select: (location) => location.pathname }),
+  )
   return (
     // The mode is on <html> from the server; <Theme> keeps it in sync. So is
     // `data-no-scripts`, until the first script below takes it off.
@@ -57,6 +61,7 @@ export function SiteDocument({ children }: { children: ReactNode }) {
       data-astryx-theme={SITE_THEME.name}
       data-theme={toHtmlDataThemeFromMode(mode)}
       {...NO_SCRIPTS_MARK}
+      {...(isCms ? {} : SITE_SCALE_MARK)}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: TAKE_NO_SCRIPTS_OFF }} />
@@ -73,11 +78,7 @@ export function SiteDocument({ children }: { children: ReactNode }) {
       <body className="data-custom-cursor:**:cursor-none">
         <Theme theme={SITE_THEME} mode={mode}>
           <AppearancePreviewContext value={previewToken}>
-            {isCmsPathname(pathname) ? (
-              children
-            ) : (
-              <SiteShell>{children}</SiteShell>
-            )}
+            {isCms ? children : <SiteShell>{children}</SiteShell>}
           </AppearancePreviewContext>
         </Theme>
         <Scripts />

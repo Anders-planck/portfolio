@@ -57,3 +57,10 @@ test('site pages get the site shell; the CMS gets the document without it', asyn
   expect(cmsHtml).not.toContain('data-site-shell')
   expect(cmsHtml).toContain('<p>Pagina</p>')
 })
+
+test('site pages mark <html> for the site’s scale; the CMS keeps the browser’s', async () => {
+  expect(await renderDocumentAt('/note')).toMatch(
+    /<html [^>]*data-site-scale=""/,
+  )
+  expect(await renderDocumentAt('/cms')).not.toContain('data-site-scale')
+})

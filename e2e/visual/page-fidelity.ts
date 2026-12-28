@@ -21,6 +21,38 @@ export const VIEWPORT = { width: 1440, height: 900 }
  */
 export const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 88 }
 
+/** The large-screen boards' window (block 9), but for those drawn otherwise. */
+export const LARGE_VIEWPORT = { width: 2560, height: 1440 }
+
+/** `HEADER_MASK`'s height in rem: on a large screen it grows with the page. */
+const HEADER_MASK_HEIGHT_REM = 5.5
+
+/** `HEADER_MASK` on a page of any width, as tall as the root's rem makes it. */
+export async function readHeaderMask(page: Page): Promise<MaskedArea> {
+  const rootFontSizePx = await page.evaluate(() =>
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+  )
+  return {
+    left: 0,
+    top: 0,
+    width: page.viewportSize()?.width ?? VIEWPORT.width,
+    height: Math.ceil(HEADER_MASK_HEIGHT_REM * rootFontSizePx),
+  }
+}
+
+/** The site footer from where it starts on screen (the boards draw none). */
+export async function readFooterMask(page: Page): Promise<MaskedArea> {
+  const viewport = page.viewportSize() ?? VIEWPORT
+  const box = await page.getByRole('contentinfo').boundingBox()
+  const top = Math.min(Math.floor(box?.y ?? viewport.height), viewport.height)
+  return {
+    left: 0,
+    top,
+    width: viewport.width,
+    height: viewport.height - top,
+  }
+}
+
 /**
  * A page against its mockup, pixel by pixel: the noise floor is the mockup
  * against a second render of itself, and the page may sit this far above it.

@@ -7,6 +7,9 @@ import { readLiveFacts, writeNoteDifferences } from './visual/note-differences'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
+  LARGE_VIEWPORT,
+  readFooterMask,
+  readHeaderMask,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -19,13 +22,6 @@ function writeDesktopDifferences(
   return async (mockup: Page) => {
     await writeNoteDifferences(facts, isFiltered)(mockup)
   }
-}
-
-/** What the page reads from data rather than from the mockup. */
-async function readFooterMask(page: Page) {
-  const box = await page.getByRole('contentinfo').boundingBox()
-  const top = Math.min(Math.floor(box?.y ?? VIEWPORT.height), VIEWPORT.height)
-  return { left: 0, top, width: VIEWPORT.width, height: VIEWPORT.height - top }
 }
 
 for (const state of [
@@ -64,6 +60,26 @@ for (const state of [
     })
   })
 }
+
+// The list grows with the page and stays centred in its column (block 9).
+test('Note on a large screen overlays NoteGrande', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(LARGE_VIEWPORT)
+  await page.goto('/note')
+  await waitForEntrances(page)
+  await expectToOverlayMockup({
+    page,
+    browser,
+    label: 'note-grande',
+    mockup: {
+      name: 'NoteGrande',
+      prepare: writeDesktopDifferences(await readLiveFacts(page), false),
+    },
+    masks: [await readHeaderMask(page), await readFooterMask(page)],
+  })
+})
 
 test('Note says the mockup’s words, but for the listed differences', async ({
   page,

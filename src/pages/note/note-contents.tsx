@@ -64,6 +64,7 @@ export function NoteContents({
           </Text>
           <LinkProvider component={EntryLink}>
             <Outline
+              className="note-outline"
               label={notePageCopy.outlineLabel}
               items={outline}
               density="compact"
