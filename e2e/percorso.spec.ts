@@ -9,7 +9,7 @@ import {
 } from './immersive-stage.fixture'
 import { waitForEntrances } from './stillness.fixture'
 
-// The Convex webServer runs `seed:publishSeedContent`, which publishes the
+// The Convex webServer runs `e2e:seedTestDeployment`, which publishes the
 // seed Profile and the four steps once. cms-percorso.spec.ts edits and
 // restores them in its own project, after these specs.
 
@@ -85,9 +85,7 @@ test('a narrow screen gets the linear timeline, steps in face order, with no axe
   expect(results.violations).toEqual([])
 })
 
-test('the header stats are metrics, shown as n/d until a figure is verified', async ({
-  page,
-}) => {
+test('the header stats are metrics', async ({ page }) => {
   await page.setViewportSize(NARROW)
   await page.goto('/percorso')
 

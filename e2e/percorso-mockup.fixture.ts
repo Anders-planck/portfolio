@@ -96,7 +96,7 @@ const CHAPTERS: readonly PercorsoChapter[] = [
         ],
         [
           'SDK e-receipts: 157/157 commit, 8.489 download/anno',
-          readFigureText(sdk, 'SDK e-receipts: # commit, # download/anno'),
+          readFigureText(sdk, 'SDK e-receipts: #/# commit, # download/anno'),
         ],
         [
           'expo-mutual-tls: Swift e Kotlin, 2.150 download/anno',

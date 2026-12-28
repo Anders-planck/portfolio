@@ -6,7 +6,6 @@ import {
   removeUnwritten,
   rewriteMockupSource,
 } from './project-mockup.fixture'
-import { setTestReadings } from './test-readings'
 import { expectToOverlayBoard, PHONE } from './visual/phone-board'
 
 /**
@@ -33,10 +32,6 @@ function rewriteBoard(source: string): string {
 
 /** A project page on the boards' phone, whole, against ProgettoMobile. */
 test.use(PHONE)
-
-test.beforeAll(({ testSignInSecret }) => {
-  setTestReadings(testSignInSecret, true)
-})
 
 for (const { slug } of PROJECTS) {
   test(`${slug} on a phone overlays its mockup`, async ({ page, browser }) => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import {
   createAuthBackend,
   createOwnerBackend,
@@ -8,6 +8,7 @@ import {
   type SignedInBackend,
   signInAsOwner,
 } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 // Synthetic salt and term: real reserved terms never appear in the repo.
 const SALT = 'a-test-salt-that-is-at-least-thirty-two-bytes'
@@ -241,7 +242,7 @@ describe('the current release is the one that went live last', () => {
   test('a release scheduled first but applied after a later one is the current one', async () => {
     const root = createAuthBackend()
     const backend = await signInAsOwner(root)
-    await backend.mutation(internal.seed.publishSeedContent, {})
+    await publishSeed(backend)
     const profile = await saveSubtitle(backend, 'Domani')
     const scheduled = await backend.mutation(api.content.publish, {
       selection: [

@@ -36,7 +36,7 @@ const e2eEnv = {
 const SEED_CONTENT_SPECS =
   /((lavori|note|nota)-(fidelity|details)|(mobile|cms-shell|cms-parts|cms-qualita|cms-content|cms-projects|cms-progetto|cms-note|cms-media|cms-publishing)-fidelity|cms-content-names)\.spec\.ts/
 
-/** Specs that need the mockups' figures recorded for the automated sources. */
+/** The project pages against their mockups (`project-mockup.fixture.ts`). */
 const PROJECT_MOCKUP_SPECS =
   /project-(fidelity|computed|motion|mobile|mobile-motion)\.spec\.ts/
 
@@ -62,18 +62,11 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       testMatch: SEED_CONTENT_SPECS,
     },
     {
-      // The project pages against their mockups, with the mockups' figures
-      // recorded for the automated sources.
+      // The project pages against their mockups, still on the seeded content.
       name: 'project-fidelity',
       use: { ...devices['Desktop Chrome'] },
       testMatch: PROJECT_MOCKUP_SPECS,
       dependencies: ['seed-content'],
-    },
-    {
-      // Takes those figures back before anything else reads them.
-      name: 'project-fidelity-cleanup',
-      testMatch: 'test-readings-removal.spec.ts',
-      dependencies: ['project-fidelity'],
     },
     {
       // Uploads a CV and publishes the Profile with it, so the header's CV
@@ -81,7 +74,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       name: 'media',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'cms-media.spec.ts',
-      dependencies: ['project-fidelity-cleanup'],
+      dependencies: ['project-fidelity'],
     },
     {
       // The phone boards that show the CV: after its upload, before the specs
@@ -100,7 +93,6 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'site-settings.spec.ts',
         'cms-media.spec.ts',
         PROJECT_MOCKUP_SPECS,
-        'test-readings-removal.spec.ts',
         'immersive-performance.spec.ts',
         'cms-home.spec.ts',
         'cms.spec.ts',
@@ -189,8 +181,9 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       // First the local backend's env (convex.config.ts needs it to push;
       // the script refuses any other deployment). The site port (HTTP
       // actions) sits next to the cloud port, as by default.
-      // `seed:publishSeedContent` publishes the seed Profile and Home once (a no-op afterwards).
-      command: `bun scripts/local-convex/prepare-local-convex.ts && bunx convex dev --tail-logs disable --local-cloud-port ${String(CONVEX_PORT)} --local-site-port ${String(CONVEX_PORT + 1)} --run seed:publishSeedContent`,
+      // `e2e:seedTestDeployment` gives the automated sources the mockups'
+      // figures (no network) and publishes the seed once (a no-op afterwards).
+      command: `bun scripts/local-convex/prepare-local-convex.ts && bunx convex dev --tail-logs disable --local-cloud-port ${String(CONVEX_PORT)} --local-site-port ${String(CONVEX_PORT + 1)} --run e2e:seedTestDeployment`,
       env: { CONVEX_AGENT_MODE: 'anonymous', ...e2eEnv },
       url: `${convexUrl}/version`,
       reuseExistingServer: !process.env.CI,

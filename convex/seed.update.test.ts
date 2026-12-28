@@ -8,6 +8,7 @@ import { readDraftSnapshot, saveDraftEdit } from './model/content/drafts'
 import { publishSelection } from './model/content/releases'
 import { HOME_PAGE, HOME_SCENE } from './model/home/read'
 import schema from './schema'
+import { publishSeed } from './seed.fixture'
 
 const modules = import.meta.glob('./**/*.ts')
 
@@ -90,7 +91,7 @@ async function countWrites(ctx: MutationCtx) {
 
 async function seedOldHome(ownerTitle?: string) {
   const backend = convexTest(schema, modules)
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   await backend.run((ctx) => publishOldHome(ctx, ownerTitle))
   return backend
 }

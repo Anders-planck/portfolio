@@ -2,8 +2,10 @@ import { ConvexError, v } from 'convex/values'
 
 import { components } from './_generated/api'
 import { internalMutation } from './_generated/server'
+import { publishSeedContentOnce } from './model/content/seedcontent'
 import { readOwnerGithubIds, readTestSignInSecret } from './model/env'
-import { findMetricByKey, readLatestReading } from './model/metrics/readings'
+import { seedMetricsOnce } from './model/metrics/seed'
+import { recordTestReadings } from './model/metrics/testreadings'
 import { admitTestOwner } from './model/owner'
 import { isSameSecret } from './model/secret'
 
@@ -61,47 +63,24 @@ export const signInAsTestOwner = internalMutation({
   },
 })
 
-/** Marks the readings a test made, so it can take them back. */
-const TEST_EVIDENCE = 'Lettura di prova dei test e2e'
-
 /**
- * The mockups' figures of the automated sources, which a test backend never
- * reads: sdk and expo downloads and commits, as of 23 November 2026.
+ * Starts a test backend: the seed metrics, the mockups' figures for the
+ * sources it never reads (no network in the e2e), then the seed content,
+ * whose rules refuse a figure no source has. The e2e webServer runs it
+ * (`--run e2e:seedTestDeployment`), which passes no argument, so it takes the
+ * secret from the environment and refuses without it. Safe to run again.
  */
-const TEST_READINGS = [
-  { key: 'sdk-downloads', value: 8489, total: null },
-  { key: 'expo-mtls-downloads', value: 2150, total: null },
-  { key: 'sdk-commits', value: 157, total: 157 },
-  { key: 'expo-mtls-commits', value: 31, total: 31 },
-]
-const TEST_READINGS_AT = Date.UTC(2026, 10, 23)
-
-/** Gives those metrics a reading for a comparison, or takes it back. */
-export const setTestReadings = internalMutation({
-  args: { secret: v.string(), isRecorded: v.boolean() },
+export const seedTestDeployment = internalMutation({
+  args: {},
   returns: v.null(),
-  handler: async (ctx, { secret, isRecorded }) => {
-    requireTestSecret(secret)
-    for (const { key, value, total } of TEST_READINGS) {
-      const metric = await findMetricByKey(ctx, key)
-      if (metric === null) {
-        throw new Error(`no metric ${key}: seed the content first`)
-      }
-      const latest = await readLatestReading(ctx, metric._id)
-      if (latest?.evidence === TEST_EVIDENCE) {
-        await ctx.db.delete(latest._id)
-      }
-      if (isRecorded) {
-        await ctx.db.insert('metricReadings', {
-          metricId: metric._id,
-          value,
-          total,
-          verifiedAt: TEST_READINGS_AT,
-          evidence: TEST_EVIDENCE,
-          recordedAt: Date.now(),
-        })
-      }
+  handler: async (ctx) => {
+    if (readTestSignInSecret() === null) {
+      throw new ConvexError({ kind: 'test-sign-in-disabled' })
     }
+    const now = Date.now()
+    await seedMetricsOnce(ctx, now)
+    await recordTestReadings(ctx, now)
+    await publishSeedContentOnce(ctx, now)
     return null
   },
 })

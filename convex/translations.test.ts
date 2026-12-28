@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import { MILESTONE_LIMITS } from './model/content/milestone'
 import { CHAPTER_LABEL_MAX_LENGTH } from './model/content/page'
 import { SCENE_LIMITS } from './model/content/scene'
@@ -10,12 +10,13 @@ import {
 } from './model/content/sitesettings'
 import type { DocumentRef } from './model/content/snapshot'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 const EXPO = { collection: 'project' as const, key: 'expo' }
 
 async function createSeededBackend() {
   const backend = await createOwnerBackend()
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   return backend
 }
 
@@ -368,7 +369,7 @@ describe('the glossary', () => {
     await backend.mutation(api.translations.removeGlossaryEntry, {
       term: 'lastra',
     })
-    await backend.mutation(internal.seed.publishSeedContent, {})
+    await publishSeed(backend)
 
     expect(await terms()).not.toContain('lastra')
   })

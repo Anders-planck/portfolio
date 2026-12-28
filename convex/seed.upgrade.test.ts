@@ -12,6 +12,7 @@ import { SEED_NOTE } from './model/notes/seed'
 import { SEED_MILESTONES } from './model/percorso/seed'
 import { SEED_PROJECTS } from './model/projects/seed'
 import schema from './schema'
+import { publishSeed } from './seed.fixture'
 import {
   forgetEarlierVersions,
   OLD_BODY,
@@ -61,7 +62,7 @@ async function publishOldSeed(ctx: MutationCtx) {
 
 async function freshSeed() {
   const convex = convexTest(schema, modules)
-  await convex.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(convex)
   await convex.mutation(internal.seed.publishSeedNote, {})
   return convex
 }

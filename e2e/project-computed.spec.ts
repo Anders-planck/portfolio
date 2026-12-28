@@ -9,16 +9,11 @@ import {
   rewriteMockupSource,
 } from './project-mockup.fixture'
 import { waitForStillness } from './stillness.fixture'
-import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
 import { openMockupFrame } from './visual/mockup-page'
 import { readPainted } from './visual/painted'
 
 const VIEWPORT = { width: 1440, height: 900 }
-
-test.beforeAll(({ testSignInSecret }) => {
-  setTestReadings(testSignInSecret, true)
-})
 
 for (const project of PROJECTS) {
   test(`${project.slug}: every fill, edge, radius and line of text is the mockup’s`, async ({

@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 async function createSeededBackend() {
   const backend = await createOwnerBackend()
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   return backend
 }
 
@@ -40,9 +41,13 @@ describe('Percorso', () => {
       ['madisoft', 1],
       ['progetti-miei', 4],
     ])
-    // The seed metrics have no reading yet: the figure is unavailable, never 0.
     expect(percorso.stats[0]?.value).toEqual([
-      { kind: 'unavailable', key: 'sdk-downloads' },
+      {
+        kind: 'metric',
+        key: 'sdk-downloads',
+        text: '8.489',
+        verifiedAt: Date.UTC(2026, 10, 23),
+      },
     ])
   })
 

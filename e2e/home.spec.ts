@@ -9,7 +9,7 @@ import {
 } from './immersive-stage.fixture'
 import { waitForEntrances } from './stillness.fixture'
 
-// The Convex webServer runs `seed:publishSeedContent`, which publishes the
+// The Convex webServer runs `e2e:seedTestDeployment`, which publishes the
 // seed Profile and Home once. The CMS specs edit the Percorso title and the
 // AI face, so nothing here reads those.
 

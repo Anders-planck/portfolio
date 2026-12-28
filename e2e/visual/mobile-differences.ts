@@ -66,7 +66,7 @@ export async function writePercorsoMobileDifferences(mockup: Page, page: Page) {
       'SDK e-receipts: 157/157 commit, 8.489 download/anno',
       readFigureLine(
         bulletAt('SDK e-receipts:'),
-        'SDK e-receipts: # commit, # download/anno',
+        'SDK e-receipts: #/# commit, # download/anno',
       ),
     ],
     [

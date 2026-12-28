@@ -1,34 +1,28 @@
 import { v } from 'convex/values'
 
-import { internalMutation } from './_generated/server'
-import { publishSeedProfileOnce } from './model/content/seed'
+import { internal } from './_generated/api'
+import { internalAction, internalMutation } from './_generated/server'
+import { publishSeedContentOnce } from './model/content/seedcontent'
 import {
   pagesUpdateValidator,
   updatePublishedPages,
 } from './model/content/updatepages'
-import { publishSeedHomeOnce } from './model/home/seed'
+import { readGithubToken } from './model/env'
 import { homeUpdateValidator, updatePublishedHome } from './model/home/update'
+import { refreshSources } from './model/metrics/refresh'
 import { seedMetricsOnce } from './model/metrics/seed'
+import { toUnreadKeys } from './model/metrics/targets'
 import { publishSeedNoteOnce } from './model/notes/seed'
-import { publishSeedProjectsOnce } from './model/projects/seed'
-import { seedGlossaryOnce } from './model/translations/seed'
 
 /**
- * Publishes the seed content: the metrics, the Profile, the nine projects,
- * then Home (its page, scene and milestones) and the translation glossary. Run with `bunx convex run seed:publishSeedContent`;
- * each part does nothing once it has been published, so retries are safe.
+ * Publishes the seed content (`publishSeedContentOnce`). Run with
+ * `bunx convex run seed:publishSeedContent`; safe to run again.
  */
 export const publishSeedContent = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const now = Date.now()
-    // Percorso's stats and bullets reference these metrics.
-    await seedMetricsOnce(ctx, now)
-    await publishSeedProfileOnce(ctx, now)
-    await publishSeedProjectsOnce(ctx, now)
-    await publishSeedHomeOnce(ctx, now)
-    await seedGlossaryOnce(ctx, now)
+    await publishSeedContentOnce(ctx, Date.now())
     return null
   },
 })
@@ -42,6 +36,35 @@ export const seedMetrics = internalMutation({
   returns: v.null(),
   handler: async (ctx) => {
     await seedMetricsOnce(ctx, Date.now())
+    return null
+  },
+})
+
+/**
+ * Seeds a deployment: the metrics, a first reading of every automated
+ * source, then the content, whose rules refuse a figure no source has read.
+ * `bun run dev` runs it, and so does a new deployment
+ * (`bunx convex run seed:seedDeployment`). A source that cannot be read stops
+ * it, by its key; a second run reads only what is still unread, then
+ * publishes.
+ */
+export const seedDeployment = internalAction({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await ctx.runMutation(internal.seed.seedMetrics, {})
+    // The body of `metrics:refreshDueSources`: an action calls another
+    // action only across runtimes.
+    await refreshSources(ctx, 'due', readGithubToken(), Date.now())
+    const unread = toUnreadKeys(
+      await ctx.runQuery(internal.metrics.listRefreshTargets, {}),
+    )
+    if (unread.length > 0) {
+      throw new Error(
+        `The seed stops: no reading of ${unread.join(', ')}. Run it again once the source answers.`,
+      )
+    }
+    await ctx.runMutation(internal.seed.publishSeedContent, {})
     return null
   },
 })

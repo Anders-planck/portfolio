@@ -7,7 +7,6 @@ import {
   rewriteMockupSource,
 } from './project-mockup.fixture'
 import { waitForStillness } from './stillness.fixture'
-import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
 import {
   openMovingMockupFrame,
@@ -26,10 +25,6 @@ test.use({ viewport: VIEWPORT })
 
 const toProgress = (chapterIndex: number) => (chapterIndex + 0.5) / 6
 const PROPS = { props: { slug: 'sdk' }, rewrite: rewriteMockupSource }
-
-test.beforeAll(({ testSignInSecret }) => {
-  setTestReadings(testSignInSecret, true)
-})
 
 async function openProject(page: Page) {
   await page.goto('/lavori/sdk')

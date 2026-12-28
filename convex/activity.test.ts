@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import {
   createAuthBackend,
   createOwnerBackend,
@@ -8,6 +8,7 @@ import {
   type SignedInBackend,
   signInAsOwner,
 } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 const SALT = 'a-test-salt-that-is-at-least-thirty-two-bytes'
 
@@ -99,7 +100,7 @@ describe('the name an activity row shows', () => {
 
   test('a step is logged when deleted, restored and deleted for good', async () => {
     const backend = await createOwnerBackend()
-    await backend.mutation(internal.seed.publishSeedContent, {})
+    await publishSeed(backend)
 
     await backend.mutation(api.percorso.deleteMilestone, {
       key: 'progetti-miei',

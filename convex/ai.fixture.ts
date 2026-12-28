@@ -1,7 +1,7 @@
 import type { FunctionArgs, FunctionReturnType } from 'convex/server'
 import { expect, vi } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import type { Id } from './_generated/dataModel'
 import {
   type AuthBackend,
@@ -9,6 +9,7 @@ import {
   type SignedInBackend,
   signInAsOwner,
 } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 /** Shared set-up of the AI assistant tests: a signed-in owner and the fake model (ADR 0011). */
 
@@ -32,7 +33,7 @@ export interface Session {
 export async function createSession(): Promise<Session> {
   const root = createAuthBackend()
   const owner = await signInAsOwner(root)
-  await owner.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(owner)
   vi.stubEnv('AI_PROVIDER', 'fake')
   vi.stubEnv('RESERVED_TERMS_SALT', SALT)
   return { root, owner }

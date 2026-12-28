@@ -8,6 +8,7 @@ import { type DraftEdit, saveDraftEdit } from './model/content/drafts'
 import { readPublishedSnapshot } from './model/content/pointers'
 import { publishSelection } from './model/content/releases'
 import schema from './schema'
+import { publishSeed } from './seed.fixture'
 
 const modules = import.meta.glob('./**/*.ts')
 
@@ -65,7 +66,7 @@ async function publish(ctx: MutationCtx, edits: DraftEdit[], note: string) {
 
 async function setUp(edits: DraftEdit[] = OLD_EDITS) {
   const convex = convexTest(schema, modules)
-  await convex.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(convex)
   await convex.run((ctx) => publish(ctx, edits, 'test:old-percorso'))
   return convex
 }

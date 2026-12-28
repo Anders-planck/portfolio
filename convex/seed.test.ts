@@ -6,6 +6,7 @@ import { api, internal } from './_generated/api'
 import { AI_SHARE_METRIC_KEYS } from './model/metrics/seed'
 import { createOwnerBackend } from './owner.fixture'
 import schema from './schema'
+import { publishSeed } from './seed.fixture'
 const modules = import.meta.glob('./**/*.ts')
 
 async function readPublishedProfile(backend: ReturnType<typeof convexTest>) {
@@ -19,8 +20,8 @@ async function readPublishedProfile(backend: ReturnType<typeof convexTest>) {
 
 test('the seed publishes the profile, the projects, then Home, once each', async () => {
   const backend = convexTest(schema, modules)
-  await backend.mutation(internal.seed.publishSeedContent, {})
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
+  await publishSeed(backend)
 
   const profile = await readPublishedProfile(backend)
   expect(profile?.collection === 'profile' && profile.fields.name).toBe(
@@ -40,7 +41,7 @@ test('the seed publishes the profile, the projects, then Home, once each', async
 
 test('the seeded Home shows the mockup chapters in order, the first five projects and the timeline oldest first', async () => {
   const backend = convexTest(schema, modules)
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
 
   const home = await backend.query(api.home.getPublished, { locales: ['it'] })
   if (home.status !== 'ready') {
@@ -81,7 +82,7 @@ test('the seeded Home shows the mockup chapters in order, the first five project
 
 test('the seeded copy has no free numbers (ADR 0004)', async () => {
   const backend = convexTest(schema, modules)
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
 
   const profile = await readPublishedProfile(backend)
   expect(JSON.stringify(Object.values(profile?.content ?? {}))).not.toMatch(

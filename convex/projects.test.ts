@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import type {
   ProjectContentFields,
   ProjectFields,
 } from './model/content/project'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 async function createSeededBackend() {
   const backend = await createOwnerBackend()
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   return backend
 }
 
@@ -86,13 +87,18 @@ describe('seed projects', () => {
     expect(textOf(page.title)).toBe('Madisoft')
   })
 
-  test('a figure with no verified reading is unavailable, never a guessed number', async () => {
+  test('a figure is the verified reading of its source', async () => {
     const backend = await createSeededBackend()
 
     const page = await readPage(backend, 'sdk')
 
     expect(page.stats[0]?.value).toEqual([
-      { kind: 'unavailable', key: 'sdk-downloads' },
+      {
+        kind: 'metric',
+        key: 'sdk-downloads',
+        text: '8.489',
+        verifiedAt: Date.UTC(2026, 10, 23),
+      },
     ])
   })
 
@@ -537,7 +543,7 @@ describe('seeding the projects', () => {
       backend.query(api.projects.listPublished, { locales: ['it'] })
     expect(await list()).toHaveLength(7)
 
-    await backend.mutation(internal.seed.publishSeedContent, {})
+    await publishSeed(backend)
 
     const keys = (await list()).map((card) => card.key)
     expect(keys).toHaveLength(9)

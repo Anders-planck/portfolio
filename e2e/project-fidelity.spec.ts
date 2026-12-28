@@ -8,7 +8,6 @@ import {
   PROJECTS,
   rewriteMockupSource,
 } from './project-mockup.fixture'
-import { setTestReadings } from './test-readings'
 import { scrollToProgress } from './visual/home-frame'
 import {
   expectToOverlayMockup,
@@ -26,10 +25,6 @@ import {
  * `site-shell.spec.ts` covers it.
  */
 const HEADER_MASK = { left: 0, top: 0, width: 1440, height: 84 }
-
-test.beforeAll(({ testSignInSecret }) => {
-  setTestReadings(testSignInSecret, true)
-})
 
 for (const project of PROJECTS) {
   for (const [chapterIndex, chapterId] of CHAPTER_IDS.entries()) {

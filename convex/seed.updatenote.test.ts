@@ -8,6 +8,7 @@ import { readPublishedSnapshot } from './model/content/pointers'
 import { publishSelection } from './model/content/releases'
 import { saveNoteDraftEdit } from './model/notes/drafts'
 import schema from './schema'
+import { publishSeed } from './seed.fixture'
 import { OLD_BODY } from './seed.old.fixture'
 
 const modules = import.meta.glob('./**/*.ts')
@@ -45,7 +46,7 @@ async function readBody(ctx: MutationCtx) {
 
 async function setUp(body: string) {
   const convex = convexTest(schema, modules)
-  await convex.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(convex)
   await convex.mutation(internal.seed.publishSeedNote, {})
   await convex.run((ctx) => publishBody(ctx, body))
   return convex

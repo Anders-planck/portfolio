@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest'
 
 import { api, internal } from './_generated/api'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 /**
  * A project's or note's address in a language lives in its own copy
@@ -12,7 +13,7 @@ import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
 
 async function createSeededBackend() {
   const backend = await createOwnerBackend()
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   return backend
 }
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import { createOwnerBackend } from './owner.fixture'
+import { publishSeed } from './seed.fixture'
 
 /**
  * Rows and versions written before ticket 10 lack the face, the new copy
@@ -11,7 +12,7 @@ import { createOwnerBackend } from './owner.fixture'
 
 async function createSeededBackend() {
   const backend = await createOwnerBackend()
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   return backend
 }
 

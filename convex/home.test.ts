@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { api, internal } from './_generated/api'
+import { api } from './_generated/api'
 import type { RenderedText } from './model/home/view'
 import { createOwnerBackend, type SignedInBackend } from './owner.fixture'
 import { keepBlockingFindings } from './publish.fixture'
+import { publishSeed } from './seed.fixture'
 
 const PREVIEW_SECRET = 'test-preview-secret-of-at-least-32-bytes'
 const HOME_PAGE = { collection: 'page', key: 'home' } as const
@@ -14,7 +15,7 @@ type Backend = SignedInBackend
 /** The owner's backend with the seed Profile and Home published. */
 async function createSeededBackend() {
   const backend = await createOwnerBackend()
-  await backend.mutation(internal.seed.publishSeedContent, {})
+  await publishSeed(backend)
   return backend
 }
 

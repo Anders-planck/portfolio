@@ -2,7 +2,6 @@ import { expect, type Page } from '@playwright/test'
 
 import { test } from './cms-test'
 import { removeUnwritten, rewriteMockupSource } from './project-mockup.fixture'
-import { setTestReadings } from './test-readings'
 import { openMovingMockupFrame } from './visual/mockup-motion'
 import { PHONE } from './visual/phone-board'
 
@@ -38,10 +37,6 @@ const readArrivals = (page: Page) =>
 
 /** How a project page arrives on a phone, against ProgettoMobile. */
 test.use({ ...PHONE, contextOptions: { reducedMotion: 'no-preference' } })
-
-test.beforeAll(({ testSignInSecret }) => {
-  setTestReadings(testSignInSecret, true)
-})
 
 test('every part arrives on a phone as in the mockup, with its delay', async ({
   page,
