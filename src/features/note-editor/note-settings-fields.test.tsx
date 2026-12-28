@@ -43,6 +43,20 @@ test('the address and the search address are edited apart', () => {
   expect(form.editContent).toHaveBeenCalledWith({ seoSlug: 'ricerca' })
 })
 
+test('a slug that is not lowercase words stays, marked, and is never saved', () => {
+  const form = renderFields()
+
+  const slug = screen.getByRole('textbox', { name: COPY.slug })
+  fireEvent.change(slug, { target: { value: 'Non Va' } })
+
+  expect((slug as HTMLInputElement).value).toBe('Non Va')
+  expect(slug.getAttribute('aria-invalid')).toBe('true')
+  expect(
+    screen.getAllByText(CMS_MESSAGES.checks.findings['note-slug']),
+  ).not.toHaveLength(0)
+  expect(form.editFields).not.toHaveBeenCalled()
+})
+
 test('ticking a project links it beside the ones already linked', () => {
   const form = renderFields(['expo'])
 
