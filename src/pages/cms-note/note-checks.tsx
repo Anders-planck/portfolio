@@ -18,7 +18,7 @@ const CHECKS_COPY = CMS_MESSAGES.checks
 type Finding = EditableNote['findings'][number]
 
 function toWhere(finding: Finding) {
-  return `${CHECKS_COPY.severities[finding.severity]} · ${toFindingPlace(finding)}`
+  return `${CHECKS_COPY.rowSeverities[finding.severity]} · ${toFindingPlace(finding)}`
 }
 
 function PassedRow({ label }: { label: string }) {

@@ -481,60 +481,54 @@ const BLOCKED_PUBLISH = {
   },
 }
 
-// TProgettoBloccato is left out: its row says «Blocco · Problema», and the
-// app's longer words wrap on a phone, a state the board does not draw.
-test('a blocked publish says why beside its button, as ProgettoBloccato draws it', async ({
-  ownerPage,
-  browser,
-}) => {
-  await stubConvexQueriesByArgs(
+for (const board of ['ProgettoBloccato', 'TProgettoBloccato']) {
+  test(`a blocked publish says why beside its button, as ${board} draws it`, async ({
     ownerPage,
-    NO_PROBLEM_TITLE_DATA,
-    BLOCKED_PUBLISH,
-  )
-  await openForBoard(ownerPage, 'ProgettoBloccato', '/cms/progetti/mtls')
-  await ownerPage.getByText('1 blocco, un avviso').waitFor()
-  await openProjectSection(ownerPage, 'Controlli')
-  await ownerPage.getByRole('button', { name: 'Pubblica il progetto' }).click()
-  await ownerPage
-    .getByRole('alert')
-    .filter({ hasText: 'Pubblicazione bloccata dai controlli.' })
-    .waitFor()
-  await ownerPage.waitForLoadState('networkidle')
-  const prepare = async (mockup: Page) => {
-    await writeProgetto(mockup, 8)
-    // The row names the field and says what a block does, as every list
-    // of the CMS does (CMS_MESSAGES.checks.severities).
-    await writeBoardTexts(mockup, [
-      [
-        'Blocco · Problema · italiano',
-        'Blocca la pubblicazione · Titolo del problema · italiano',
-      ],
-    ])
-  }
-  const height = await toBoardWindow(ownerPage, {
     browser,
-    board: 'ProgettoBloccato',
-    state: 8,
-    prepare,
+  }) => {
+    await stubConvexQueriesByArgs(
+      ownerPage,
+      NO_PROBLEM_TITLE_DATA,
+      BLOCKED_PUBLISH,
+    )
+    await openForBoard(ownerPage, board, '/cms/progetti/mtls')
+    await ownerPage.getByText('1 blocco, un avviso').waitFor()
+    await openProjectSection(ownerPage, 'Controlli')
+    await ownerPage
+      .getByRole('button', { name: 'Pubblica il progetto' })
+      .click()
+    await ownerPage
+      .getByRole('alert')
+      .filter({ hasText: 'Pubblicazione bloccata dai controlli.' })
+      .waitFor()
+    await ownerPage.waitForLoadState('networkidle')
+    const prepare = async (mockup: Page) => {
+      await writeProgetto(mockup, 8)
+    }
+    const height = await toBoardWindow(ownerPage, {
+      browser,
+      board,
+      state: 8,
+      prepare,
+    })
+    // The button just pressed would stay under the pointer.
+    await ownerPage.mouse.move(0, 0)
+    await expectToOverlayCmsBoard({
+      page: ownerPage,
+      browser,
+      board,
+      label: board,
+      // The boards name the open section `i`.
+      // eslint-disable-next-line id-length
+      state: { i: 8 },
+      prepare: async (mockup) => {
+        const width = mockup.viewportSize()?.width ?? 0
+        await mockup.setViewportSize({ width, height })
+        await prepare(mockup)
+      },
+    })
   })
-  // The button just pressed would stay under the pointer.
-  await ownerPage.mouse.move(0, 0)
-  await expectToOverlayCmsBoard({
-    page: ownerPage,
-    browser,
-    board: 'ProgettoBloccato',
-    label: 'ProgettoBloccato',
-    // The boards name the open section `i`.
-    // eslint-disable-next-line id-length
-    state: { i: 8 },
-    prepare: async (mockup) => {
-      const width = mockup.viewportSize()?.width ?? 0
-      await mockup.setViewportSize({ width, height })
-      await prepare(mockup)
-    },
-  })
-})
+}
 
 /** Controls a finger misses: less than 44px of them answer up and down. */
 const findSmallTargets = (page: Page) =>

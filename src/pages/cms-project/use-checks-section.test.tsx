@@ -98,9 +98,7 @@ test('a finding names the field in the owner’s words and the locale', async ()
   ])
 
   expect(
-    await screen.findByText(
-      'Blocca la pubblicazione · AI nello sviluppo · inglese',
-    ),
+    await screen.findByText('Blocco · AI nello sviluppo · inglese'),
   ).toBeDefined()
   // The summary and the badge.
   expect(screen.getAllByText('1 blocco')).toHaveLength(2)
@@ -138,8 +136,7 @@ test('a finding inside a list is named by its item, never by its key', async () 
     { ...finding, field: 'unnamed field' },
   ])
 
-  const where = (label: string) =>
-    `Blocca la pubblicazione · ${label} · tutte le lingue`
+  const where = (label: string) => `Blocco · ${label} · tutte le lingue`
   expect(await screen.findByText(where('Numero 2, valore'))).toBeDefined()
   expect(screen.getByText(where('Limite 1'))).toBeDefined()
   expect(screen.getByText(where('Altro campo'))).toBeDefined()

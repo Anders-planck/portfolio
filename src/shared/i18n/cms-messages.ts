@@ -256,6 +256,8 @@ export const CMS_MESSAGES = {
   checks: {
     findings: CMS_FINDING_MESSAGES,
     severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
+    /** A row of an editor's Controlli says it short, before the field. */
+    rowSeverities: { block: 'Blocco', warn: 'Avviso' },
     sharedField: 'tutte le lingue',
     otherFinding: (rule: string) => `Regola non rispettata: ${rule}`,
     findingWhere: (field: string, locale: string) => `${field} · ${locale}`,

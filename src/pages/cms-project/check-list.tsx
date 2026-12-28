@@ -108,7 +108,7 @@ export function CheckList({
               className="whitespace-normal"
             >
               {[
-                CHECKS_COPY.severities[finding.severity],
+                CHECKS_COPY.rowSeverities[finding.severity],
                 toProjectFieldLabel(finding.field),
                 finding.locale === null
                   ? CHECKS_COPY.sharedField
