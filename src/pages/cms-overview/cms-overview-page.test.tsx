@@ -210,35 +210,94 @@ test('a problem online is named by its rule, with the document and the language,
   ).toBe('Apri')
 })
 
-test('a figure online with no value names its source and opens the document', () => {
+const NO_VALUE = {
+  field: 'subtitle',
+  rule: 'metric-without-value',
+  severity: 'block',
+  message: '',
+  metricKey: 'leco-users',
+  sourceLabel: 'LECO · utenti attivi',
+} as const
+
+test('a source with no value is one row, however many documents and languages cite it, and opens Fonti', () => {
   render(
     <OverviewPage
       overview={{
         ...EMPTY,
         liveViolations: [
           {
+            ...NO_VALUE,
             collection: 'project',
             key: 'leco',
             title: 'LECO',
-            field: 'stats.0.value',
             locale: 'it',
-            rule: 'metric-without-value',
-            severity: 'block',
-            message: '',
-            metricKey: 'leco-users',
-            sourceLabel: 'LECO · utenti attivi',
+          },
+          {
+            ...NO_VALUE,
+            collection: 'project',
+            key: 'leco',
+            title: 'LECO',
+            locale: 'en',
+          },
+          {
+            ...NO_VALUE,
+            collection: 'project',
+            key: 'leco',
+            title: 'LECO',
+            locale: 'de',
+          },
+          {
+            ...NO_VALUE,
+            collection: 'profile',
+            key: 'main',
+            title: 'Profilo',
+            locale: 'it',
           },
         ],
       }}
     />,
   )
 
-  expect(screen.getByText('Fonte senza valore')).toBeDefined()
+  expect(screen.getAllByText('Fonte senza valore')).toHaveLength(1)
   expect(screen.getByText('LECO · utenti attivi')).toBeDefined()
   expect(screen.getByText('Blocca la pubblicazione')).toBeDefined()
   expect(
-    screen.getByRole('link', { name: 'Apri LECO' }).getAttribute('href'),
-  ).toBe('/cms/progetti/leco')
+    screen
+      .getByRole('link', { name: 'Apri LECO · utenti attivi' })
+      .getAttribute('href'),
+  ).toBe('/cms/fonti')
+})
+
+test('a missing translation is one row per document and language, whatever its empty fields', () => {
+  const missing = {
+    collection: 'project',
+    key: 'expo',
+    title: 'Expo Mutual TLS',
+    locale: 'de',
+    rule: 'translation-coverage',
+    severity: 'block',
+    message: '',
+    sourceLabel: null,
+  } as const
+  render(
+    <OverviewPage
+      overview={{
+        ...EMPTY,
+        liveViolations: [
+          { ...missing, field: 'title' },
+          { ...missing, field: 'summary' },
+          { ...missing, field: 'title', locale: 'en' },
+        ],
+      }}
+    />,
+  )
+
+  expect(
+    screen.getAllByText(/^Expo Mutual TLS · /).map((line) => line.textContent),
+  ).toEqual(['Expo Mutual TLS · tedesco', 'Expo Mutual TLS · inglese'])
+  expect(
+    screen.getAllByRole('link', { name: 'Apri Expo Mutual TLS' }),
+  ).toHaveLength(2)
 })
 
 test('a scheduled release that failed is said first, with the way to its row in Pubblica', () => {
