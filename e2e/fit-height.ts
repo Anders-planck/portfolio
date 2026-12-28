@@ -4,7 +4,7 @@ import { openMockupFrame } from './visual/mockup-page'
 import { PHONE } from './visual/phone-board'
 
 /** Grows the window until nothing is left to scroll; gives its height. */
-async function toFitHeight(page: Page): Promise<number> {
+async function toFitHeight(page: Page, isRoundedUp = false): Promise<number> {
   const size = page.viewportSize() ?? { width: 0, height: 0 }
   let height = size.height
   // Panels fill in as their queries answer, over a socket no load state sees:
@@ -39,6 +39,15 @@ async function toFitHeight(page: Page): Promise<number> {
     height += 2
     await page.setViewportSize({ width: size.width, height })
   }
+  // scrollHeight drops a fraction of a pixel: a board 1087.3px tall stays in
+  // a 1087px window, its pinned footer pushed below the edge.
+  const whole = await page.evaluate(() =>
+    Math.ceil(document.documentElement.getBoundingClientRect().height),
+  )
+  if (isRoundedUp && whole > height) {
+    height = whole
+    await page.setViewportSize({ width: size.width, height })
+  }
   return height
 }
 
@@ -54,12 +63,19 @@ export async function toBoardWindow(
     board,
     state,
     prepare,
+    isRoundedUp = false,
   }: {
     browser: Browser
     board: string
     /** The open panel `i`; none keeps the board's own first state. */
     state?: number
     prepare: (mockup: Page) => Promise<void>
+    /**
+     * The board ends between two pixels with its footer pinned to the bottom:
+     * the window takes the last pixel whole. Not for every board: a centred
+     * dialog (PubblicaFallita-4) is drawn for the window cut short.
+     */
+    isRoundedUp?: boolean
   },
 ): Promise<number> {
   // The window `openForBoard` gave, the board's own: read before it grows.
@@ -82,7 +98,7 @@ export async function toBoardWindow(
     state === undefined ? {} : { state: Object.fromEntries([['i', state]]) },
   )
   await prepare(mockup)
-  const height = await toFitHeight(mockup)
+  const height = await toFitHeight(mockup, isRoundedUp)
   await context.close()
   await page.setViewportSize({ width: viewport.width, height })
   return height

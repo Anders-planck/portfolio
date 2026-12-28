@@ -319,9 +319,7 @@ const BLOCKED_STEP_DATA = {
     args.key === 'madisoft' ? [NO_SHORT_NAME] : [],
 }
 
-// ProfiloBloccato is left out: its Controlli row counts the step's block,
-// and the Profile's checks cover the Profile alone.
-for (const board of ['TProfiloBloccato']) {
+for (const board of ['ProfiloBloccato', 'TProfiloBloccato']) {
   test(`a step the checks stop says why beside its button, as ${board} draws it`, async ({
     ownerPage,
     browser,
@@ -354,6 +352,7 @@ for (const board of ['TProfiloBloccato']) {
       board,
       state: 0,
       prepare,
+      isRoundedUp: true,
     })
     await expectToOverlayCmsBoard({
       page: ownerPage,
