@@ -167,3 +167,50 @@ test('a wider headings font in Tema makes a line that fitted a block', async () 
 
   expect(await screen.findByText('Nessun avviso, un blocco')).toBeDefined()
 })
+
+test('«Sviluppatrice.» typed in line 2 saves, is marked and blocks Pubblica through Controlli', async () => {
+  mutate.mockResolvedValue({ savedAt: Date.now() })
+  const queryClient = renderPage('Engineer.')
+  fireEvent.click(screen.getByText('Hero della home'))
+  await screen.findByText('Nessun avviso, nessun blocco')
+
+  fireEvent.change(screen.getByLabelText('Titolo · riga 2'), {
+    target: { value: 'Sviluppatrice.' },
+  })
+
+  // The draft text is what the preview and the row show.
+  expect(screen.getByText('Sviluppatrice.')).toBeDefined()
+  expect(
+    screen.getByText('«Software Sviluppatrice.» · disponibile'),
+  ).toBeDefined()
+  expect(screen.getByText(TOO_WIDE)).toBeDefined()
+  // A Controlli block, not a field error: nothing is held back from saving.
+  expect(
+    screen.queryByText('Non salvato: correggi il campo segnato'),
+  ).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+  await vi.waitFor(() => {
+    expect(mutate).toHaveBeenCalledWith({
+      edit: {
+        collection: 'profile',
+        key: 'main',
+        localeEdit: { locale: 'it', content: { titleLine2: 'Sviluppatrice.' } },
+      },
+    })
+  })
+
+  // The saved draft comes back from the server.
+  act(() => {
+    queryClient.setQueryData(
+      profileDraftQueryOptions('it').queryKey,
+      toProfileDraft('Sviluppatrice.'),
+    )
+  })
+  expect(await screen.findByText('Nessun avviso, un blocco')).toBeDefined()
+  mutate.mockClear()
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica' }))
+  expect(
+    await screen.findByText('Pubblicazione bloccata dai controlli'),
+  ).toBeDefined()
+  expect(mutate).not.toHaveBeenCalled()
+})
