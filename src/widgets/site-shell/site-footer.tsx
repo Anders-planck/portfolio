@@ -19,6 +19,12 @@ import { toSectionLabel, toVisibleSections } from './site-sections'
 const LINK_CLASSES = 'max-lg:inline-flex max-lg:min-h-11 max-lg:items-center'
 
 /**
+ * From 1024px the content sits in the header's frame, the background and the
+ * line stay full width; the footer's own inline padding gives way to it.
+ */
+const FRAME_CLASSES = 'lg:px-frame lg:*:px-0'
+
+/**
  * The footer of every page: the wordmark home, the same sections as the
  * header, the published CV, and the contacts and social links of the published Profile (none
  * before it is published, or while it cannot be read). The shell loader
@@ -33,7 +39,12 @@ export function SiteFooter() {
   const { menu, labels, isCvButtonVisible } = useSiteSettings()
 
   return (
-    <LayoutFooter role="contentinfo" label={navigation.footerLabel} hasDivider>
+    <LayoutFooter
+      role="contentinfo"
+      label={navigation.footerLabel}
+      hasDivider
+      className={FRAME_CLASSES}
+    >
       <Stack
         ref={revealRef}
         direction="horizontal"
