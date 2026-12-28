@@ -180,6 +180,12 @@ export const CMS_MESSAGES = {
     stale:
       'La bozza è cambiata nel frattempo: ricontrolla e pubblica di nuovo.',
     blocked: 'Pubblicazione bloccata dai controlli',
+    /** The block said beside the button that was pressed. */
+    blockedBeside: {
+      lead: 'Pubblicazione bloccata dai controlli.',
+      count: (count: number) =>
+        count === 1 ? '1 blocco' : `${String(count)} blocchi`,
+    },
     failed: 'Pubblicazione non riuscita',
     networkError: 'Pubblicazione non confermata: riprova.',
   },

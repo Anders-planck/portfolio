@@ -65,6 +65,7 @@ function useProjectPublish(
         await publishDraft(revision)
       }
     },
+    publishState,
     notice: <PublishOutcomeBanner publishState={publishState} />,
   }
 }
@@ -105,11 +106,8 @@ export function ProjectWorkspace({
   const aiShare = useQuery(
     aiShareQueryOptions(pickedShare ?? draft.fields.aiShare),
   )
-  const { isPublishDisabled, onPublish, notice } = useProjectPublish(
-    projectKey,
-    draft.revision,
-    saveState,
-  )
+  const { isPublishDisabled, onPublish, publishState, notice } =
+    useProjectPublish(projectKey, draft.revision, saveState)
   const marks = useFieldMarks({ projectKey, locale, onOpenChange })
   const checks = useChecksSection({
     projectKey,
@@ -117,7 +115,7 @@ export function ProjectWorkspace({
     onReachField: marks.reachField,
     isPublishDisabled,
     onPublish,
-    notice: openId === 'checks' ? notice : null,
+    publishState: openId === 'checks' ? publishState : { kind: 'idle' },
   })
 
   return (

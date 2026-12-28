@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient } from '@tanstack/react-query'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { api } from '../../../convex/_generated/api'
@@ -8,31 +8,43 @@ import {
   projectChecksQueryOptions,
   type ProjectFinding,
 } from '../../entities/project/project-draft'
+import type { PublishState } from '../../entities/release/publish-outcome-banner'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { useChecksSection } from './use-checks-section'
 
 afterEach(cleanup)
 
-function Checks({ onReachField }: { onReachField: (field: string) => void }) {
-  const { summary, panelBadge, fields } = useChecksSection({
+function Checks({
+  onReachField,
+  publishState,
+}: {
+  onReachField: (field: string) => void
+  publishState: PublishState
+}) {
+  const { summary, panelBadge, fields, footer } = useChecksSection({
     projectKey: 'expo',
     locale: 'it',
     onReachField,
     isPublishDisabled: false,
     onPublish: () => Promise.resolve(),
-    notice: null,
+    publishState,
   })
   return (
     <>
       <p>{summary}</p>
       {panelBadge}
       {fields}
+      <footer>{footer}</footer>
     </>
   )
 }
 
-function renderChecks(findings: ProjectFinding[], onReachField = vi.fn()) {
+function renderChecks(
+  findings: ProjectFinding[],
+  onReachField = vi.fn(),
+  publishState: PublishState = { kind: 'idle' },
+) {
   const queryClient = new QueryClient()
   queryClient.setQueryData(projectChecksQueryOptions('expo').queryKey, findings)
   queryClient.setQueryData(
@@ -57,7 +69,7 @@ function renderChecks(findings: ProjectFinding[], onReachField = vi.fn()) {
     },
   )
   return renderAtPath(
-    <Checks onReachField={onReachField} />,
+    <Checks onReachField={onReachField} publishState={publishState} />,
     '/cms/progetti/expo',
     queryClient,
   )
@@ -158,4 +170,30 @@ test('a block on a field of the locale being edited leads to that field; one in 
 
   expect(onReachField).toHaveBeenCalledWith('problemTitle')
   expect(german?.closest('button')).toBeNull()
+})
+
+const NO_PROBLEM_TITLE: ProjectFinding = {
+  rule: 'project-problem-title',
+  severity: 'block',
+  collection: 'project',
+  key: 'expo',
+  field: 'problemTitle',
+  locale: 'it',
+  message: '',
+}
+
+test('a blocked publish says why beside its button, with how many blocks', async () => {
+  renderChecks([NO_PROBLEM_TITLE], vi.fn(), {
+    kind: 'answered',
+    outcome: { status: 'blocked', findings: [NO_PROBLEM_TITLE] },
+  })
+
+  const footer = await screen.findByRole('contentinfo')
+  const notice = within(footer).getByRole('alert')
+  expect(notice.textContent).toBe(
+    'Pubblicazione bloccata dai controlli. 1 blocco: manca il titolo del problema · italiano.',
+  )
+  expect(
+    within(footer).getByRole('button', { name: 'Pubblica il progetto' }),
+  ).toBeDefined()
 })
