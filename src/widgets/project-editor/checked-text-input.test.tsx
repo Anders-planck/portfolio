@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
+import { isSafeHref } from '../../shared/router/is-safe-href'
 import { CheckedTextInput } from './checked-text-input'
 
 afterEach(cleanup)
@@ -53,4 +55,12 @@ test('accepted or empty text lets the hold go and is saved', () => {
 
   expect(onHold).toHaveBeenCalledExactlyOnceWith('links.repo', null)
   expect(onAccept).toHaveBeenCalledExactlyOnceWith('')
+})
+
+test('the link placeholders show addresses that open', () => {
+  const { linkRepoPlaceholder, linkNpmPlaceholder } =
+    CMS_PROJECT_MESSAGES.fields
+  for (const placeholder of [linkRepoPlaceholder, linkNpmPlaceholder]) {
+    expect(isSafeHref(placeholder)).toBe(true)
+  }
 })

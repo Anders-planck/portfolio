@@ -28,7 +28,11 @@ const FIELDS = {
   startedOn: { year: 2025, month: 8 },
   endedOn: { year: 2025, month: 10 },
   organization: 'A-Cube',
-  links: { repo: 'github.com/…', npm: 'npmjs.com/package/…', live: '' },
+  links: {
+    repo: 'https://github.com/…',
+    npm: 'https://npmjs.com/package/…',
+    live: '',
+  },
   aiShare: { countMetricKey: 'agent-commits', totalMetricKey: 'my-commits' },
 }
 
