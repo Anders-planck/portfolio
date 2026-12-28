@@ -21,5 +21,5 @@ test('a row moves past its neighbour and stops at the end', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Su' }))
   expect(onChange).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Giù' }))
-  expect(onChange).toHaveBeenCalledWith(['b', 'a'])
+  expect(onChange).toHaveBeenCalledWith(['b', 'a'], 1)
 })

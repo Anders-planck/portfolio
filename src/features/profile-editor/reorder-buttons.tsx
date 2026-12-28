@@ -15,7 +15,8 @@ export function ReorderButtons<Row>({
   index: number
   upLabel: string
   downLabel: string
-  onChange: (items: Row[]) => void
+  /** The list with the row moved, and where it went. */
+  onChange: (items: Row[], to: number) => void
 }) {
   const move = (to: number) => {
     const moved = items[index]
@@ -23,7 +24,7 @@ export function ReorderButtons<Row>({
       return
     }
     const rest = items.filter((_, at) => at !== index)
-    onChange([...rest.slice(0, to), moved, ...rest.slice(to)])
+    onChange([...rest.slice(0, to), moved, ...rest.slice(to)], to)
   }
   return (
     <HStack gap={0.5}>

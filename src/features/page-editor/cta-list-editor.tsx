@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
 
+import { useHeldRows } from '../../entities/draft/held-texts'
 import { RefusingTextInput } from '../../entities/draft/refusing-text-input'
 import type { Cta } from '../../entities/page/page-draft'
 import { CMS_HOME_MESSAGES } from '../../shared/i18n/cms-home-messages'
@@ -36,6 +37,7 @@ export function CtaListEditor({
   const [rowIds, setRowIds] = useState(() =>
     ctas.map(() => crypto.randomUUID()),
   )
+  const heldRows = useHeldRows(field)
   const replaceCta = (ctaIndex: number, cta: Cta) => {
     onChange(ctas.map((current, at) => (at === ctaIndex ? cta : current)))
   }
@@ -76,6 +78,7 @@ export function CtaListEditor({
                 label={CTA_COPY.remove(name)}
                 onClick={() => {
                   setRowIds(rowIds.filter((_, at) => at !== ctaIndex))
+                  heldRows.remove(ctaIndex)
                   onChange(ctas.filter((_, at) => at !== ctaIndex))
                 }}
               >

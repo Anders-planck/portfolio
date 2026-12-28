@@ -4,6 +4,7 @@ import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 
+import { useHeldRows } from '../../entities/draft/held-texts'
 import { RefusingTextInput } from '../../entities/draft/refusing-text-input'
 import type { ProfileLink } from '../../entities/profile/profile-draft'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -26,6 +27,7 @@ export function ProfileLinksEditor({
   links: ProfileLink[]
   onChange: (links: ProfileLink[]) => void
 }) {
+  const heldRows = useHeldRows('links')
   const replaceLink = (index: number, link: ProfileLink) => {
     onChange(links.map((current, at) => (at === index ? link : current)))
   }
@@ -52,13 +54,17 @@ export function ProfileLinksEditor({
                 index={index}
                 upLabel={LINKS_COPY.moveUp(name)}
                 downLabel={LINKS_COPY.moveDown(name)}
-                onChange={onChange}
+                onChange={(moved, to) => {
+                  heldRows.swap(index, to)
+                  onChange(moved)
+                }}
               />
               <Button
                 isIconOnly
                 icon={<CmsIcon name="close" />}
                 label={LINKS_COPY.remove(name)}
                 onClick={() => {
+                  heldRows.remove(index)
                   onChange(links.filter((_, at) => at !== index))
                 }}
               />

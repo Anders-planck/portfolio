@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
+import { HeldTexts } from '../../entities/draft/held-texts'
 import { ProfileLinksEditor } from './profile-links-editor'
 
 afterEach(cleanup)
@@ -91,4 +93,26 @@ describe('ProfileLinksEditor', () => {
 
     expect(screen.getByText('Nessun link.')).toBeDefined()
   })
+})
+
+test('a moved row takes its refused address with it', () => {
+  function Harness() {
+    const [links, setLinks] = useState([GITHUB, LINKEDIN])
+    return (
+      <HeldTexts scope="shared">
+        <ProfileLinksEditor links={links} onChange={setLinks} />
+      </HeldTexts>
+    )
+  }
+  render(<Harness />)
+  fireEvent.change(screen.getByLabelText('Indirizzo del link 1'), {
+    target: { value: '//x' },
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: 'Sposta giù GitHub' }))
+
+  const value = (label: string) =>
+    screen.getByLabelText<HTMLInputElement>(label).value
+  expect(value('Indirizzo del link 1')).toBe(LINKEDIN.href)
+  expect(value('Indirizzo del link 2')).toBe('//x')
 })

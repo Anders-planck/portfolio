@@ -21,6 +21,8 @@ type HeldEntries = Readonly<Record<string, HeldText>>
 interface HeldTextsStore {
   held: HeldEntries
   onHold: (field: string, entry: HeldText | null) => void
+  /** Moves the texts of `list`'s rows to their new position, or drops them. */
+  onRows: (list: string, toIndex: (index: number) => number | null) => void
 }
 
 const HeldTextsContext = createContext<HeldTextsStore | null>(null)
@@ -56,9 +58,33 @@ export function HeldTexts({
     },
     [scope],
   )
+  const onRows = useCallback(
+    (list: string, toIndex: (index: number) => number | null) => {
+      const prefix = `${list}.`
+      setByScope((current) => {
+        const moved = Object.entries(current[scope] ?? {}).flatMap(
+          ([key, entry]) => {
+            if (!key.startsWith(prefix)) {
+              return [[key, entry] as const]
+            }
+            const [index, ...tail] = key.slice(prefix.length).split('.')
+            const to = toIndex(Number(index))
+            return to === null
+              ? []
+              : [[[list, to, ...tail].join('.'), entry] as const]
+          },
+        )
+        return { ...current, [scope]: Object.fromEntries(moved) }
+      })
+    },
+    [scope],
+  )
   const first = Object.values(held)[0]
   useHeldField(first?.label ?? '', first !== undefined)
-  const store = useMemo(() => ({ held, onHold }), [held, onHold])
+  const store = useMemo(
+    () => ({ held, onHold, onRows }),
+    [held, onHold, onRows],
+  )
   return (
     <HeldTextsContext.Provider value={store}>
       {children}
@@ -85,4 +111,25 @@ export function useHeldText(field: string) {
     [onHold, field],
   )
   return [store === null ? own : (store.held[field] ?? null), setHeld] as const
+}
+
+/**
+ * What a list calls when a row goes or moves, so the refused texts of its
+ * rows (`list.<index>.…`) stay with their row.
+ */
+export function useHeldRows(list: string) {
+  const onRows = useContext(HeldTextsContext)?.onRows
+  return useMemo(
+    () => ({
+      remove: (removed: number) =>
+        onRows?.(list, (index) =>
+          index === removed ? null : index > removed ? index - 1 : index,
+        ),
+      swap: (from: number, to: number) =>
+        onRows?.(list, (index) =>
+          index === from ? to : index === to ? from : index,
+        ),
+    }),
+    [onRows, list],
+  )
 }
