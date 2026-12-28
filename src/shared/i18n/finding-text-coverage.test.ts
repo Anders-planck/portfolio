@@ -3,6 +3,7 @@
 import { expect, test } from 'vitest'
 
 import { RULE_NAMES } from '../../../convex/model/rules/names'
+import { CMS_FINDING_LINES } from './cms-finding-messages'
 import { CMS_MESSAGES } from './cms-messages'
 
 test('every rule that can stop or warn a publish has its Italian words', () => {
@@ -13,4 +14,17 @@ test('every rule that can stop or warn a publish has its Italian words', () => {
   )
 
   expect(unworded).toEqual([])
+})
+
+test('every rule read on a line of its own is a whole sentence', () => {
+  // Words written to have their place after them («Manca il testo · …») have
+  // a line of their own here, with its full stop.
+  const unfinished = RULE_NAMES.filter(
+    (rule) =>
+      !(CMS_FINDING_LINES[rule] ?? CMS_MESSAGES.checks.findings[rule]).endsWith(
+        '.',
+      ),
+  )
+
+  expect(unfinished).toEqual([])
 })

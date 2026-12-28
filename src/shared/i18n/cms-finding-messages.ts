@@ -96,4 +96,5 @@ export const CMS_FINDING_LINES: Readonly<Record<string, string>> = {
   'project-title': 'Manca il titolo.',
   'project-problem-title': 'Manca il titolo del problema.',
   'profile-text': 'Manca il testo.',
+  'chapter-title': 'Manca il testo.',
 }
