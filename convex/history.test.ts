@@ -112,6 +112,23 @@ describe('initial version', () => {
   })
 })
 
+describe('a publish with nothing new', () => {
+  test('publishing a draft the same as the live version adds no version', async () => {
+    const backend = await createOwnerBackend()
+    await saveWrittenProfile(backend)
+    await publishCurrentDraft(backend, 'Prima')
+    const profile = { collection: 'profile', key: 'main' } as const
+    const before = await backend.query(api.history.listVersions, profile)
+
+    await publishCurrentDraft(backend, 'Di nuovo')
+
+    const after = await backend.query(api.history.listVersions, profile)
+    expect(after.versions).toEqual(before.versions)
+    const { documents } = await backend.query(api.history.listDocuments, {})
+    expect(documents).toEqual([expect.objectContaining({ versionCount: 2 })])
+  })
+})
+
 describe('version detail, paging and restore', () => {
   test('the oldest version listed is diffed against its real predecessor, and more can be asked for', async () => {
     const backend = await createOwnerBackend()

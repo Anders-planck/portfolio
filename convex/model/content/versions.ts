@@ -15,26 +15,21 @@ import { toSnapshotFromStored } from './storedsnapshot'
 /** Documents one run of `addMissingInitialVersions` reads: far more than the site has. */
 const MAX_DOCUMENTS_MIGRATED = 1000
 
-export async function writeVersions(
+export async function writeVersion(
   ctx: MutationCtx,
-  snapshots: Snapshot[],
+  snapshot: Snapshot,
   now: number,
 ) {
-  return Promise.all(
-    snapshots.map(async (snapshot) => {
-      const isFirst = (await readOldestVersion(ctx, snapshot)) === null
-      const hasInitial =
-        isFirst && (await writeInitialVersion(ctx, snapshot, now))
-      const versionId = await ctx.db.insert('versions', {
-        collection: snapshot.collection,
-        key: snapshot.key,
-        snapshot,
-        createdAt: now,
-      })
-      await recordVersionedDocument(ctx, snapshot, now, hasInitial ? 2 : 1)
-      return versionId
-    }),
-  )
+  const isFirst = (await readOldestVersion(ctx, snapshot)) === null
+  const hasInitial = isFirst && (await writeInitialVersion(ctx, snapshot, now))
+  const versionId = await ctx.db.insert('versions', {
+    collection: snapshot.collection,
+    key: snapshot.key,
+    snapshot,
+    createdAt: now,
+  })
+  await recordVersionedDocument(ctx, snapshot, now, hasInitial ? 2 : 1)
+  return versionId
 }
 
 /**

@@ -88,6 +88,7 @@ import type * as model_content_redirectrule from "../model/content/redirectrule.
 import type * as model_content_referencerule from "../model/content/referencerule.js";
 import type * as model_content_releasefailure from "../model/content/releasefailure.js";
 import type * as model_content_releases from "../model/content/releases.js";
+import type * as model_content_releaseversions from "../model/content/releaseversions.js";
 import type * as model_content_removal from "../model/content/removal.js";
 import type * as model_content_requests from "../model/content/requests.js";
 import type * as model_content_reservedrule from "../model/content/reservedrule.js";
@@ -350,6 +351,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/referencerule": typeof model_content_referencerule;
   "model/content/releasefailure": typeof model_content_releasefailure;
   "model/content/releases": typeof model_content_releases;
+  "model/content/releaseversions": typeof model_content_releaseversions;
   "model/content/removal": typeof model_content_removal;
   "model/content/requests": typeof model_content_requests;
   "model/content/reservedrule": typeof model_content_reservedrule;

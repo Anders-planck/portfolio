@@ -26,6 +26,7 @@ import {
   unpublishDocuments,
 } from './pointers'
 import { releaseFailureValidator, toReleaseFailure } from './releasefailure'
+import { writeReleaseVersions } from './releaseversions'
 import { readSelection } from './removal'
 import { findRepeatedRequest, requestKindValidator } from './requests'
 import { readRuleContext } from './rulecontext'
@@ -41,7 +42,7 @@ import {
   type ReviewedDraft,
 } from './snapshot'
 import { toSnapshotFromStored } from './storedsnapshot'
-import { readVersions, writeVersions } from './versions'
+import { readVersions } from './versions'
 
 /**
  * Releases (ADR 0003): publish freezes the selected drafts into immutable
@@ -162,7 +163,7 @@ export async function publishSelection(
   if (hasBlockingFinding(findings)) {
     return { status: 'blocked', findings }
   }
-  const versionIds = await writeVersions(ctx, snapshots, now)
+  const versionIds = await writeReleaseVersions(ctx, snapshots, now)
   const releaseFields = {
     versionIds,
     ...(removed.length === 0 ? {} : { removedDocuments: removed }),
