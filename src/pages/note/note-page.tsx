@@ -67,7 +67,10 @@ export function NotePage({ slug }: { slug: string }) {
       {knobs.isReadingBarOn && (
         <ReadingBar label={notePageCopy.progressLabel} percent={percentRead} />
       )}
-      <NoteContents outline={translation.outline} />
+      <NoteContents
+        outline={translation.outline}
+        {...toLanguageMark(picked.toGroupLocale('body'), locale)}
+      />
       <Stack as="article" ref={articleRef} gap={5}>
         {picked.kind === 'fallback' && (
           <TranslationFallbackNotice shownLocale={picked.locale} />
@@ -91,6 +94,7 @@ export function NotePage({ slug }: { slug: string }) {
           caseRef={caseRef}
           blocks={translation.blocks}
           locale={picked.toGroupLocale('body') ?? picked.locale}
+          {...toLanguageMark(picked.toGroupLocale('body'), locale)}
         />
         {note.next !== null && <NextNoteCard next={note.next} />}
       </Stack>

@@ -100,3 +100,33 @@ test('a French page showing the English title marks it as English', async () => 
   })
   expect(heading.closest('[lang]')?.getAttribute('lang')).toBe('en')
 })
+
+test('an English page with the Italian body marks the body and its outline as Italian, not the title', async () => {
+  renderNoteAt('/en/note/review-agenti', {
+    ...NOTE_PAGE,
+    translations: [
+      toTranslation('it', 'Titolo italiano'),
+      toTranslation('en', 'English title', { blocks: [], outline: [] }),
+    ],
+  })
+
+  const heading = await screen.findByRole('heading', {
+    level: 1,
+    name: 'English title',
+  })
+  const toLanguage = (element: Element | null) =>
+    element?.closest('[lang]')?.getAttribute('lang')
+  expect.soft(heading.getAttribute('lang')).toBeNull()
+  expect.soft(toLanguage(screen.getByText('Una modifica piccola.'))).toBe('it')
+  expect
+    .soft(
+      toLanguage(screen.getByRole('link', { name: 'Errori di architettura' })),
+    )
+    .toBe('it')
+  expect
+    .soft(toLanguage(screen.getByRole('navigation', { name: 'In this note' })))
+    .not.toBe('it')
+  expect
+    .soft(toLanguage(screen.getByRole('link', { name: 'All notes' })))
+    .not.toBe('it')
+})

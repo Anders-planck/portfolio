@@ -23,14 +23,17 @@ export function NoteBody({
   blocks,
   locale,
   caseRef,
+  lang,
 }: {
   blocks: NoteBlock[]
   locale: Locale
   /** Set on each boxed case: the public page brings it in on scroll. */
   caseRef?: Ref<HTMLDivElement>
+  /** The language of the blocks, when the page around them has another. */
+  lang?: Locale
 }) {
   return (
-    <Stack gap={5}>
+    <Stack gap={5} {...(lang === undefined ? {} : { lang })}>
       {blocks.map((block, position) => (
         // Blocks never move, so their position is a stable key.
         <NoteBlockView
