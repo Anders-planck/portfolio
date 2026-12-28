@@ -12,16 +12,16 @@ for (const { width, height, fontSize } of [
   { width: 1280, height: 720, fontSize: 16 },
   { width: 1440, height: 900, fontSize: 16 },
   { width: 1920, height: 1080, fontSize: 19.2 },
-  { width: 2560, height: 1440, fontSize: 21.333 },
-  { width: 3440, height: 1440, fontSize: 21.333 },
+  { width: 2560, height: 1440, fontSize: 64 / 3 },
+  { width: 3440, height: 1440, fontSize: 64 / 3 },
 ]) {
-  test(`the site's root is ${String(fontSize)}px at ${String(width)}×${String(height)}`, async ({
+  test(`the site's root is ${fontSize.toFixed(4)}px at ${String(width)}×${String(height)}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/lavori')
-    // 1.7778vh of 1080px is 19.2002px: two decimals are the scale.
-    expect(await readRootFontSizePx(page)).toBeCloseTo(fontSize, 2)
+    // The boards' 90rem by 56.25rem, divided exactly: 19.2px is 19.2px.
+    expect(await readRootFontSizePx(page)).toBeCloseTo(fontSize, 4)
   })
 }
 
@@ -33,7 +33,7 @@ test('the CMS stays at 16px at 2560×1440, also reached from the site', async ({
   expect(await readRootFontSizePx(page)).toBe(16)
 
   await page.goto('/')
-  expect(await readRootFontSizePx(page)).toBeCloseTo(21.333, 2)
+  expect(await readRootFontSizePx(page)).toBeCloseTo(64 / 3, 4)
   // The router follows the address without a reload, as any link would.
   await page.evaluate(() => {
     Object.defineProperty(window, 'keptAcrossNavigation', { value: true })

@@ -17,14 +17,15 @@
 /*
  * The public site grows with the window (block 9, G1): the root follows the
  * smaller of width and height, so 16px at 1440×900, 19.2px at 1920×1080 and
- * at most a third more, from 2560×1440. In percent, so the size chosen in
+ * at most a third more, from 2560×1440. The window is divided by the boards'
+ * 90rem by 56.25rem exactly: four rounded digits drew 19.2002px. In percent, so the size chosen in
  * the browser still counts. The CMS has no mark (`site-document.tsx`) and
  * keeps the browser's size, also when reached from the site without a reload.
  * On :root and not in the theme: ADR 0015.
  */
 @layer base {
   :root[data-site-scale] {
-    font-size: clamp(100%, min(1.1111vw, 1.7778vh), 133.3333%);
+    font-size: clamp(100%, min(100vw / 90, 100vh / 56.25), 400% / 3);
   }
 }
 
