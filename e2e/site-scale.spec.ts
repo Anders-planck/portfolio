@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { readRootFontSize } from './visual/page-fidelity'
+import { readRootFontSizePx } from './visual/page-fidelity'
 
 /**
  * The public site grows with the window (block 9, G1): the root font size
@@ -21,7 +21,7 @@ for (const { width, height, fontSize } of [
     await page.setViewportSize({ width, height })
     await page.goto('/lavori')
     // 1.7778vh of 1080px is 19.2002px: two decimals are the scale.
-    expect(await readRootFontSize(page)).toBeCloseTo(fontSize, 2)
+    expect(await readRootFontSizePx(page)).toBeCloseTo(fontSize, 2)
   })
 }
 
@@ -30,10 +30,10 @@ test('the CMS stays at 16px at 2560×1440, also reached from the site', async ({
 }) => {
   await page.setViewportSize({ width: 2560, height: 1440 })
   await page.goto('/cms')
-  expect(await readRootFontSize(page)).toBe(16)
+  expect(await readRootFontSizePx(page)).toBe(16)
 
   await page.goto('/')
-  expect(await readRootFontSize(page)).toBeCloseTo(21.333, 2)
+  expect(await readRootFontSizePx(page)).toBeCloseTo(21.333, 2)
   // The router follows the address without a reload, as any link would.
   await page.evaluate(() => {
     Object.defineProperty(window, 'keptAcrossNavigation', { value: true })
@@ -41,6 +41,6 @@ test('the CMS stays at 16px at 2560×1440, also reached from the site', async ({
     window.dispatchEvent(new PopStateEvent('popstate'))
   })
   await expect(page).toHaveURL(/\/cms$/)
-  await expect.poll(() => readRootFontSize(page)).toBe(16)
+  await expect.poll(() => readRootFontSizePx(page)).toBe(16)
   expect(await page.evaluate(() => 'keptAcrossNavigation' in window)).toBe(true)
 })

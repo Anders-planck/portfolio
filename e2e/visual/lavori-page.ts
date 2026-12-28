@@ -2,6 +2,15 @@ import { expect, type Page } from '@playwright/test'
 
 import { waitForEntrances } from '../stillness.fixture'
 
+/** Waits until the page has drawn two more frames. */
+const waitForTwoFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  )
+
 /** Opens Lavori and waits for the gallery to have posed its slabs. */
 export async function openLavori(page: Page, path = '/lavori') {
   await page.goto(path)
@@ -23,12 +32,7 @@ export async function scrollGalleryTo(page: Page, progress: number) {
       )
     }, progress)
   // The pose is written on the frame after the scroll.
-  await page.evaluate(
-    () =>
-      new Promise((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(done)),
-      ),
-  )
+  await waitForTwoFrames(page)
 }
 
 /**
@@ -52,12 +56,7 @@ export async function repaintSlabs(page: Page) {
           element.style.outline = value
         }
       }, outline)
-    await page.evaluate(
-      () =>
-        new Promise((done) =>
-          requestAnimationFrame(() => requestAnimationFrame(done)),
-        ),
-    )
+    await waitForTwoFrames(page)
   }
   await outlineSlabs('0px solid transparent')
   await outlineSlabs('')

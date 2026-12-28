@@ -11,7 +11,7 @@ import { openLavori, scrollGalleryTo } from './visual/lavori-page'
 import {
   LARGE_VIEWPORT,
   readHeaderEdges,
-  readRootFontSize,
+  readRootFontSizePx,
 } from './visual/page-fidelity'
 
 test.beforeAll(publishSeedNote)
@@ -84,7 +84,7 @@ for (const { zoom, viewport } of ZOOMS) {
       await page.goto(path)
       const header = page.getByRole('banner')
       await expect(header).toBeVisible()
-      expect(await readRootFontSize(page)).toBe(16)
+      expect(await readRootFontSizePx(page)).toBe(16)
       const pageWidth = await page.evaluate(
         () => document.documentElement.scrollWidth,
       )

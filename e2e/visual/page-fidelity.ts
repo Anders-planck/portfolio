@@ -28,7 +28,7 @@ export const LARGE_VIEWPORT = { width: 2560, height: 1440 }
 const HEADER_MASK_HEIGHT_REM = 5.5
 
 /** The root's font size in px: what a rem is on this page (block 9). */
-export const readRootFontSize = (page: Page) =>
+export const readRootFontSizePx = (page: Page) =>
   page.evaluate(() =>
     Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   )
@@ -48,7 +48,7 @@ export function readHeaderEdges(header: Locator) {
 
 /** `HEADER_MASK` on a page of any width, as tall as the root's rem makes it. */
 export async function readHeaderMask(page: Page): Promise<MaskedArea> {
-  const rootFontSizePx = await readRootFontSize(page)
+  const rootFontSizePx = await readRootFontSizePx(page)
   return {
     left: 0,
     top: 0,

@@ -57,15 +57,17 @@ test('Percorso on a large screen overlays PercorsoGrande', async ({
   page,
   browser,
 }) => {
-  const [, chapter] = PERCORSO_CHAPTERS
+  const chapterIndex = 1
+  const chapter = PERCORSO_CHAPTERS[chapterIndex]
   if (chapter === undefined) {
     throw new Error('Percorso has no second chapter')
   }
+  const progress = (chapterIndex + 0.5) / PERCORSO_CHAPTERS.length
   await page.setViewportSize(LARGE_VIEWPORT)
   await page.goto('/percorso')
   await expect(findBlock(page)).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
-  await scrollToProgress(page, 0.25)
+  await scrollToProgress(page, progress)
   await expect(page.locator(`#${chapter.id}`)).toHaveAttribute(
     'data-active',
     'true',
@@ -76,7 +78,7 @@ test('Percorso on a large screen overlays PercorsoGrande', async ({
     label: 'percorso-grande',
     mockup: {
       name: 'PercorsoGrande',
-      progress: 0.25,
+      progress,
       prepare: async (mockup) => {
         await applyCopyDifferences(
           mockup,
