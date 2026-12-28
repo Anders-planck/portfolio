@@ -28,14 +28,18 @@ const TRAILING_VIEWPORTS = 1
  */
 const STAGE_MARK = { 'data-stage': '', suppressHydrationWarning: true }
 
-/** Under 1024px (mobile boards): where the Block goes, and the spacing. */
+/**
+ * In the linear layout: where the Block goes, and the spacing (mobile boards;
+ * from 1024px, board HomeLineare for Home's).
+ */
 const PHONE_BLOCK_CLASSES = {
   first: { scene: '', gap: '', isBlockBare: false },
   'after-opening': {
-    // A wider linear layout keeps the Block on top.
+    // From 1024px the linear layout sets the Block beside the opening's text
+    // (board HomeLineare), and the chapter after it starts below both.
     scene:
-      'lg:linear:-order-1 max-lg:my-8 max-lg:h-92 max-lg:justify-center max-lg:motion-safe:animate-fade',
-    gap: 'max-lg:gap-0',
+      'lg:linear:col-start-2 lg:linear:row-span-4 lg:linear:row-start-1 lg:linear:self-center lg:linear:[&+section]:mt-12 linear:h-92 linear:justify-center max-lg:my-8 max-lg:motion-safe:animate-fade',
+    gap: 'lg:linear:grid lg:linear:grid-cols-[31rem_minmax(0,1fr)] lg:linear:gap-x-12 lg:linear:gap-y-0 lg:linear:pt-12 max-lg:gap-0',
     isBlockBare: true,
   },
   none: { scene: 'max-lg:hidden', gap: 'max-lg:gap-0', isBlockBare: false },

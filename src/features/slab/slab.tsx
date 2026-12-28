@@ -20,12 +20,9 @@ export interface SlabDetails {
  * linear layout, where nothing follows a pointer (boards HomeMobile and
  * HomeLineare).
  */
-const REST_CLASSES = 'max-lg:min-h-40 max-lg:p-6 rounded-xs p-4'
+const REST_CLASSES = 'min-h-40 p-6 rounded-xs'
 
-/**
- * A slab at rest. Under 1024px (mockup HomeMobile) the year joins the ordinal
- * and the line sits over the title.
- */
+/** A slab at rest: the year beside the ordinal, the line over the title. */
 function RestSlab({
   ordinal,
   title,
@@ -38,37 +35,26 @@ function RestSlab({
   year: number | undefined
 }) {
   return (
-    <Stack
-      gap={2}
-      className="max-lg:min-h-27.5 max-lg:justify-between max-lg:gap-6"
-    >
+    <Stack gap={2} className="min-h-27.5 justify-between gap-6">
       <Stack direction="horizontal" justify="between">
-        <Text
-          type="code"
-          color="inherit"
-          className="max-lg:text-sm max-lg:leading-normal"
-        >
+        <Text type="code" color="inherit" className="text-sm leading-normal">
           {ordinal}
         </Text>
         {year !== undefined && (
-          <Text type="code" size="sm" color="inherit" className="lg:hidden">
+          <Text type="code" size="sm" color="inherit">
             {year}
           </Text>
         )}
       </Stack>
-      <Stack gap={2} className="max-lg:flex-col-reverse max-lg:gap-1">
+      <Stack gap={2} className="flex-col-reverse gap-1">
         <Text
           weight="bold"
           color="inherit"
-          className="max-lg:text-xl max-lg:leading-slab-title"
+          className="text-xl leading-slab-title"
         >
           {title}
         </Text>
-        <Text
-          type="supporting"
-          color="inherit"
-          className="max-lg:font-semibold"
-        >
+        <Text type="supporting" color="inherit" className="font-semibold">
           {line}
         </Text>
       </Stack>
@@ -97,7 +83,7 @@ export function Slab({
   cursorLabel,
   year,
 }: {
-  /** Home's slabs on phones: the year beside the ordinal (mockup HomeMobile). */
+  /** Home's slabs: the year beside the ordinal (boards HomeMobile, HomeLineare). */
   year?: number
   href: string
   /** The slab's place in its gallery, e.g. "01": a bare ordinal. */

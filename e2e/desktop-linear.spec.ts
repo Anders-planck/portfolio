@@ -25,7 +25,8 @@ for (const { name, use } of VIEWS) {
   test.describe(name, () => {
     test.use({ ...use, contextOptions: { reducedMotion: 'reduce' } })
 
-    test('Home keeps the Block above the opening', async ({ page }) => {
+    // Board HomeLineare: the opening's text on the left, the Block beside it.
+    test('Home sets the Block beside the opening', async ({ page }) => {
       await page.goto('/')
       const block = await page
         .locator('[role="main"] .select-none')
@@ -33,7 +34,10 @@ for (const { name, use } of VIEWS) {
       const heading = await page
         .getByRole('heading', { level: 1 })
         .boundingBox()
-      expect(block?.y).toBeLessThan(heading?.y ?? 0)
+      expect(block?.x).toBeGreaterThan(
+        (heading?.x ?? 0) + (heading?.width ?? 0),
+      )
+      expect(block?.y).toBeLessThan((heading?.y ?? 0) + (heading?.height ?? 0))
     })
 
     test('Percorso keeps the Block, grey years and no line', async ({
@@ -133,6 +137,20 @@ for (const { name, use } of FRAMED_VIEWS) {
   })
 }
 
+test.describe('Home linear, the header', () => {
+  test.use({
+    viewport: { width: 1440, height: 900 },
+    contextOptions: { reducedMotion: 'reduce' },
+  })
+
+  // The reading counter belongs to the immersive layout only.
+  test('shows no reading counter', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('main')).toBeVisible()
+    await expect(page.getByText(/\d{3} \/ 100/)).toBeHidden()
+  })
+})
+
 /**
  * Lavori in the linear layout at 1024×768: the slabs are a still grid, so
  * the count says nothing of scrolling them, and the type filter fits beside
@@ -169,6 +187,28 @@ for (const { name, use } of NARROW_LINEAR_VIEWS) {
           .getByRole('heading', { level: 1 })
           .locator('xpath=following-sibling::p[1]')
         await expect(count).toHaveText(/^\d+ \S+$/, { useInnerText: true })
+      })
+    }
+  })
+}
+
+/** Home at 1024 in every language: the longest copy still fits the window. */
+const HOME_PATHS = ['/', '/en', '/fr', '/de']
+
+for (const { name, use } of NARROW_LINEAR_VIEWS) {
+  test.describe(`Home linear, ${name}`, () => {
+    test.use(use)
+
+    for (const path of HOME_PATHS) {
+      test(`${path} does not scroll sideways`, async ({ page }) => {
+        await page.goto(path)
+        await expect(
+          page.getByRole('main').getByRole('heading', { level: 1 }),
+        ).toBeVisible()
+        const pageWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        )
+        expect(pageWidth).toBeLessThanOrEqual(use.viewport.width)
       })
     }
   })

@@ -226,7 +226,7 @@ export function StageScene({
               scene={scene}
               stageRef={stageElementRef}
               settings={blockSettings}
-              isBareOnPhones={phone.isBlockBare}
+              isBareWhenLinear={phone.isBlockBare}
               chapterFaceIndex={isPage ? activeChapterIndex - 1 : undefined}
             />
             <UnderBlock

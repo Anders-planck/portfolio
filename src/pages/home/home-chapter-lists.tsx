@@ -93,7 +93,7 @@ export function SlabGrid({
     <Stack
       role="list"
       gap={3}
-      className="mt-6 grid grid-cols-2 max-lg:mt-4 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
+      className="mt-6 grid grid-cols-3 max-lg:mt-4 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
     >
       {section.slabs.map((slab, slabIndex) => (
         <Stack
@@ -154,7 +154,7 @@ export function Timeline({
     <Stack
       as="ol"
       gap={3}
-      className="list-none border-l-2 border-accent-bg p-0 pl-6 max-lg:m-0 max-lg:gap-4 max-lg:pl-5"
+      className="list-none border-l-2 border-accent-bg p-0 pl-6 max-lg:m-0 linear:gap-4 linear:pl-5"
     >
       {section.milestones.map((milestone, milestoneIndex) => (
         <Stack
@@ -170,7 +170,7 @@ export function Timeline({
           >
             {toMilestonePeriodText(milestone, locale, ongoing)}
           </Text>
-          <Text size="lg" weight="bold" className="max-lg:leading-step-title">
+          <Text size="lg" weight="bold" className="linear:leading-step-title">
             {toText(milestone.title)}
           </Text>
         </Stack>

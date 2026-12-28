@@ -66,7 +66,9 @@ function toHeadingGapClass(chapter: StageChapter, isPage: boolean): string {
 }
 
 function toEyebrowClasses(hasCentredColumn: boolean): string {
-  return hasCentredColumn ? 'block' : 'lg:relative lg:top-px lg:leading-6'
+  return hasCentredColumn
+    ? 'block'
+    : 'immersive:relative immersive:top-px immersive:leading-6'
 }
 
 /** Where a chapter's text stands in the immersive layout. */
@@ -126,6 +128,7 @@ export function ChapterSection({
       className={toClassName(
         'group scroll-mt-header immersive:relative immersive:scroll-mt-0',
         chapter.phoneClassName,
+        chapter.linearClassName,
       )}
     >
       <Stack className="immersive:sticky immersive:top-0 immersive:h-0">

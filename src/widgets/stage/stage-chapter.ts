@@ -44,6 +44,8 @@ export interface StageChapter {
   content: ReactNode
   /** The chapter's spacing under 1024px (mobile boards). */
   phoneClassName?: string
+  /** The chapter's spacing in the linear layout from 1024px (board HomeLineare). */
+  linearClassName?: string
   /** The heading under 1024px (mobile boards). */
   phoneHeadingClassName?: string
 }

@@ -66,6 +66,18 @@ const PHONE_CLASSES: Record<
 }
 
 /**
+ * From 1024px the linear layout follows board HomeLineare: each chapter padded
+ * 3rem above and below, its heading 4xl. The opening's text joins the Stage's
+ * grid, its column beside the Block (`stage.tsx`), so its section and the two
+ * wrappers ChapterSection puts around the text leave no box of their own.
+ */
+const LINEAR_CHAPTER_CLASSES = 'lg:linear:col-span-full lg:linear:py-12'
+const LINEAR_OPENING_CLASSES =
+  'lg:linear:contents lg:linear:[&>:first-child]:contents lg:linear:[&>:first-child>:first-child]:contents'
+const LINEAR_HEADING_CLASSES =
+  'lg:linear:text-4xl lg:linear:leading-none lg:linear:tracking-section-title'
+
+/**
  * Home as the immersive engine shows it: its chapters and Block from
  * Convex, in a plain Stack (never inside `LayoutContent`, which scrolls and
  * would unpin the scene). Missing while the page or scene is not published;
@@ -96,10 +108,16 @@ export function HomeStage({
             blockPose: chapter.blockPose,
             headingSize: HEADING_SIZES[chapter.section.kind],
             ...PHONE_CLASSES[chapter.section.kind],
-            ...(chapter.section.kind === 'profile' && {
-              hasParallax: true,
-              preface: <HomeChapterPreface section={chapter.section} />,
-            }),
+            ...(chapter.section.kind === 'profile'
+              ? {
+                  hasParallax: true,
+                  preface: <HomeChapterPreface section={chapter.section} />,
+                  linearClassName: LINEAR_OPENING_CLASSES,
+                }
+              : {
+                  linearClassName: LINEAR_CHAPTER_CLASSES,
+                  headingClassName: LINEAR_HEADING_CLASSES,
+                }),
             content: <HomeChapterContent chapter={chapter} locale={locale} />,
           }))
         : [],

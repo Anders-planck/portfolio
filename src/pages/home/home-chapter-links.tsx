@@ -26,8 +26,9 @@ export function Contacts({ section }: { section: SectionOf<'contacts'> }) {
       direction="horizontal"
       align="center"
       gap={3}
-      // On phones (mockup HomeMobile): the address across, the links in two.
-      className={`mt-8 flex-wrap max-lg:grid max-lg:grid-cols-2 max-lg:gap-2 ${FADE_CLASSES}`}
+      // Linear: pills, on phones the address across and the links in two
+      // (mockup HomeMobile), from 1024px all in one row (board HomeLineare).
+      className={`mt-8 flex-wrap linear:gap-2 max-lg:grid max-lg:grid-cols-2 ${FADE_CLASSES}`}
     >
       {section.email !== '' && (
         <Button
@@ -36,7 +37,7 @@ export function Contacts({ section }: { section: SectionOf<'contacts'> }) {
           label={toText(section.contactLabel)}
           variant="primary"
           size="lg"
-          className="h-auto min-h-14 rounded-full px-8 py-4 text-lg leading-7.5 font-bold max-lg:col-span-2 max-lg:px-4 max-lg:py-3 transition-transform duration-(--duration-medium) ease-(--ease-move)"
+          className="h-auto min-h-14 rounded-full px-8 py-4 text-lg leading-7.5 font-bold lg:linear:py-3 max-lg:col-span-2 max-lg:px-4 max-lg:py-3 transition-transform duration-(--duration-medium) ease-(--ease-move)"
         >
           <Stack
             as="span"
@@ -54,7 +55,7 @@ export function Contacts({ section }: { section: SectionOf<'contacts'> }) {
           weight="semibold"
           color="primary"
           hasUnderline
-          className="max-lg:flex max-lg:min-h-12 max-lg:items-center max-lg:justify-center max-lg:rounded-full max-lg:bg-neutral max-lg:no-underline"
+          className="linear:flex linear:min-h-12 linear:items-center linear:justify-center linear:rounded-full linear:bg-neutral linear:no-underline lg:linear:px-6"
         >
           {toText(link.label)}
         </Link>
@@ -86,7 +87,7 @@ export function CallsToAction({
     <Stack
       direction="horizontal"
       gap={3}
-      className={`${areButtons ? 'mt-6 max-lg:grid max-lg:grid-cols-2 max-lg:gap-2' : `${toLinkMarginClass(chapter)} max-lg:mt-3`} flex-wrap ${FADE_CLASSES}`}
+      className={`${areButtons ? 'mt-6 linear:gap-2 lg:linear:items-stretch max-lg:grid max-lg:grid-cols-2' : `${toLinkMarginClass(chapter)} linear:mt-3`} flex-wrap ${FADE_CLASSES}`}
     >
       {chapter.ctas.map((cta, ctaIndex) => {
         const href = toCtaHref(cta.href, locale)
@@ -97,7 +98,7 @@ export function CallsToAction({
             label={toText(cta.label)}
             variant={ctaIndex === 0 ? 'primary' : 'secondary'}
             size="lg"
-            className="min-h-12 rounded-full px-6 font-semibold max-lg:px-4"
+            className="min-h-12 rounded-full px-6 font-semibold lg:linear:h-auto max-lg:px-4"
           />
         ) : (
           <Link
@@ -106,7 +107,7 @@ export function CallsToAction({
             weight="semibold"
             color="primary"
             hasUnderline
-            className="max-lg:inline-flex max-lg:min-h-11 max-lg:items-center"
+            className="linear:inline-flex linear:min-h-11 linear:items-center"
           >
             {`${toText(cta.label)} →`}
           </Link>

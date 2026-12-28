@@ -97,7 +97,7 @@ function toFacePress({
 function toFrameClasses(
   isGallery: boolean,
   isOpenable: boolean,
-  isBareOnPhones: boolean,
+  isBareWhenLinear: boolean,
 ) {
   if (isGallery) {
     return 'p-0'
@@ -105,7 +105,9 @@ function toFrameClasses(
   if (isOpenable) {
     return 'px-16 pt-12'
   }
-  const room = isBareOnPhones ? 'lg:px-20 lg:pt-12' : 'px-20 pt-12'
+  const room = isBareWhenLinear
+    ? 'immersive:px-20 immersive:pt-12'
+    : 'px-20 pt-12'
   // The server's page may land on the gallery (`stage-arrival.ts`).
   return `${room} immersive:arriving-gallery:p-0`
 }
@@ -120,8 +122,11 @@ interface BlockProps {
   layers?: BlockLayers | undefined
   /** The face that stands for the chapter being read, ringed at the front. */
   chapterFaceIndex?: number | undefined
-  /** No room around the Block under 1024px (mockup HomeMobile). */
-  isBareOnPhones?: boolean
+  /**
+   * No room around the Block in the linear layout (mockup HomeMobile, board
+   * HomeLineare): it stands centred in the Stage's box.
+   */
+  isBareWhenLinear?: boolean
   faces: BlockFaces
   slabs?: readonly BlockSlab[]
   scene?: BlockScene | undefined
@@ -152,7 +157,7 @@ export function Block({
   stageRef,
   settings = DEFAULT_BLOCK_SETTINGS,
   chapterFaceIndex,
-  isBareOnPhones = false,
+  isBareWhenLinear = false,
   cursorLabel,
   openLabel,
   layers,
@@ -187,7 +192,7 @@ export function Block({
         ref={dragAreaRef}
         {...groupProps}
         align="center"
-        className={`touch-pan-y select-none transform-3d ${toFrameClasses(isGallery, layers !== undefined, isBareOnPhones)} data-cursor:cursor-grab`}
+        className={`touch-pan-y select-none transform-3d ${toFrameClasses(isGallery, layers !== undefined, isBareWhenLinear)} data-cursor:cursor-grab`}
       >
         <OpenableBlock
           layers={layers}
