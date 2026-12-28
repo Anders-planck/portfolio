@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { HeldTexts } from '../../entities/draft/held-texts'
 import { noteDraftQueryOptions } from '../../entities/note/note-draft'
 import { useNotePublishing } from '../../features/publish-note/use-note-publishing'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -27,17 +28,20 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
 
   if (draft.isSuccess && draft.data !== null) {
     return (
-      // Keyed by locale: each locale saves its own edits.
-      <NoteWorkspace
-        key={locale}
-        noteKey={noteKey}
-        draft={draft.data}
-        locale={locale}
-        onLocaleChange={setLocale}
-        panel={panel}
-        onPanelChange={setPanel}
-        publishing={publishing}
-      />
+      // Keyed by locale: each locale saves its own edits. A refused slug
+      // outlives it: the slug is the same in every locale.
+      <HeldTexts scope="shared">
+        <NoteWorkspace
+          key={locale}
+          noteKey={noteKey}
+          draft={draft.data}
+          locale={locale}
+          onLocaleChange={setLocale}
+          panel={panel}
+          onPanelChange={setPanel}
+          publishing={publishing}
+        />
+      </HeldTexts>
     )
   }
   return (

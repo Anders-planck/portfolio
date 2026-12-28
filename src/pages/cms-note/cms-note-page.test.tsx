@@ -54,10 +54,16 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function renderEditor(draft: EditableNote | null) {
+function renderEditor(draft: EditableNote | null, otherLocale?: 'en') {
   const queryClient = new QueryClient()
   const { queryKey } = noteDraftQueryOptions(NOTE_KEY, 'it')
   queryClient.setQueryData(queryKey, draft)
+  if (otherLocale !== undefined) {
+    queryClient.setQueryData(
+      noteDraftQueryOptions(NOTE_KEY, otherLocale).queryKey,
+      draft,
+    )
+  }
   renderAtPath(
     <CmsNotePage noteKey={NOTE_KEY} />,
     `/cms/note/${NOTE_KEY}`,
@@ -159,6 +165,19 @@ test('a refused slug holds back only itself: the rest is saved and usable', asyn
   expect(isDisabled(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(
     false,
   )
+})
+
+test('a refused slug stays, marked, in another language', async () => {
+  renderEditor(EDITABLE_NOTE, 'en')
+  await open('Impostazioni')
+
+  type('Slug', 'Non Va')
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  await open('Impostazioni')
+
+  const slug = screen.getByLabelText('Slug')
+  expect(slug).toHaveProperty('value', 'Non Va')
+  expect(slug.getAttribute('aria-invalid')).toBe('true')
 })
 
 test('a new note’s slug fills itself from the title', async () => {

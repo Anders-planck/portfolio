@@ -155,3 +155,22 @@ test('an index name held back is still there, marked, after a trip to another la
   expect(screen.getByText('30 di 24 caratteri: accorcia di 6.')).toBeDefined()
   expect(screen.getByText(UNSAVED)).toBeDefined()
 })
+
+test('an invitation address refused stays, marked, in its own language only', () => {
+  renderPage(seedTwoLanguages)
+  const openAddress = () => {
+    const rows = screen.getByRole('list', { name: 'Capitoli della home' })
+    fireEvent.click(within(rows).getByRole('button', { name: /Hero/ }))
+    return within(screen.getByRole('complementary')).getByLabelText('Indirizzo')
+  }
+  fireEvent.change(openAddress(), { target: { value: '//altro.sito' } })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  expect(screen.queryByText(UNSAVED)).toBeNull()
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+
+  const field = openAddress()
+  expect((field as HTMLInputElement).value).toBe('//altro.sito')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText(UNSAVED)).toBeDefined()
+})

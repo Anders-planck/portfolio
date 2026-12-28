@@ -90,6 +90,7 @@ export function NoteSettingsFields({
     <>
       <VStack gap={1.5}>
         <RefusingTextInput
+          field="slug"
           label={FIELD_COPY.slug}
           aria-describedby={slugHelp}
           value={fields.slug}

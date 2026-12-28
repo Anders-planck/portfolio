@@ -285,6 +285,7 @@ export function ChapterEditor({
         }}
       />
       <CtaListEditor
+        field={`chapters.${copy.chapterKey}.ctas`}
         ctas={copy.ctas}
         onChange={(ctas) => {
           onCopyChange({ ctas })

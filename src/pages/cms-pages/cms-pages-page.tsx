@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { useHeldField } from '../../entities/draft/entry-errors'
+import { HeldTexts } from '../../entities/draft/held-texts'
 import { useContentDraftAutosave } from '../../entities/draft/use-content-draft-autosave'
 import { homeEditorLimitsQueryOptions } from '../../entities/home/home-query-options'
 import {
@@ -43,19 +44,22 @@ export function CmsPagesPage() {
   if (draft.isSuccess && limits.isSuccess && !profile.isPending) {
     const { titleLine1 = '', titleLine2 = '' } = profile.data?.content ?? {}
     return (
-      // Keyed by locale: each locale opens with its own saved values.
-      <PageDraftWorkspace
-        key={locale}
-        draft={draft.data}
-        limits={limits.data}
-        heroTitle={`${titleLine1} ${titleLine2}`.trim()}
-        locale={locale}
-        onLocaleChange={setLocale}
-        held={heldByLocale[locale] ?? {}}
-        onHeldChange={(held) => {
-          setHeldByLocale((current) => ({ ...current, [locale]: held }))
-        }}
-      />
+      // Keyed by locale: each locale opens with its own saved values. The
+      // refused addresses outlive it, each in its own locale.
+      <HeldTexts scope={locale}>
+        <PageDraftWorkspace
+          key={locale}
+          draft={draft.data}
+          limits={limits.data}
+          heroTitle={`${titleLine1} ${titleLine2}`.trim()}
+          locale={locale}
+          onLocaleChange={setLocale}
+          held={heldByLocale[locale] ?? {}}
+          onHeldChange={(held) => {
+            setHeldByLocale((current) => ({ ...current, [locale]: held }))
+          }}
+        />
+      </HeldTexts>
     )
   }
   return (

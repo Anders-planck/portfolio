@@ -20,9 +20,12 @@ const CTA_COPY = CMS_HOME_MESSAGES.pages.ctas
  * shows them. Each change hands back the whole list.
  */
 export function CtaListEditor({
+  field,
   ctas,
   onChange,
 }: {
+  /** The list's path, as the page holds a refused address. */
+  field: string
   ctas: readonly Cta[]
   onChange: (ctas: Cta[]) => void
 }) {
@@ -56,6 +59,7 @@ export function CtaListEditor({
                   }}
                 />
                 <RefusingTextInput
+                  field={`${field}.${String(ctaIndex)}.href`}
                   label={CTA_COPY.href}
                   value={cta.href}
                   isAccepted={isSafeHref}

@@ -282,3 +282,29 @@ test('a field in error leaves publish, preview and the locale switch to use', ()
     ).not.toBe('true')
   }
 })
+
+test('refused text stays, marked, in another language and in a panel opened again', () => {
+  renderPage((queryClient) => {
+    for (const locale of ['it', 'en'] as const) {
+      queryClient.setQueryData(
+        profileDraftQueryOptions(locale).queryKey,
+        SAVED_DRAFT,
+      )
+    }
+  })
+
+  typeWrongEmail()
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  const email = screen.getByRole('textbox', { name: 'Email' })
+  expect((email as HTMLInputElement).value).toBe('non-una-mail')
+  expect(email.getAttribute('aria-invalid')).toBe('true')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+  expect(
+    screen.getAllByText('Non salvato: correggi il campo segnato'),
+  ).not.toHaveLength(0)
+  openRow('Contatti e link')
+  expect(
+    screen.getByRole<HTMLInputElement>('textbox', { name: 'Email' }).value,
+  ).toBe('non-una-mail')
+})

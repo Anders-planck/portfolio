@@ -11,6 +11,7 @@ function renderInput() {
   const onChange = vi.fn()
   render(
     <RefusingTextInput
+      field="code"
       label="Codice"
       value="ab"
       isAccepted={(text) => /^[a-z]+$/.test(text)}

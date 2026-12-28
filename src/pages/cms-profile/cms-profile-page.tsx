@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import { useQuery } from '@tanstack/react-query'
 import { type ComponentProps, type ReactNode, useState } from 'react'
 
+import { HeldTexts } from '../../entities/draft/held-texts'
 import { SaveStatus } from '../../entities/draft/save-status'
 import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import { percorsoEditorLimitsQueryOptions } from '../../entities/percorso/percorso-query-options'
@@ -71,7 +72,8 @@ export function CmsProfilePage() {
       ? { saveState: step.saveState, retry: step.retry }
       : { saveState, retry: profile.retry }
   return (
-    <>
+    // A refused email or link outlives the locale switch (same in every locale).
+    <HeldTexts scope="shared">
       <ProfileHeader
         saveState={header.saveState}
         onRetry={header.retry}
@@ -120,7 +122,7 @@ export function CmsProfilePage() {
         onClose={close}
         titleBlocks={titleBlocks}
       />
-    </>
+    </HeldTexts>
   )
 }
 

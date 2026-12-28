@@ -11,7 +11,7 @@ const CTAS = [{ label: 'Tutti i lavori', href: '/lavori' }]
 
 test('an edit hands back the whole list', () => {
   const onChange = vi.fn()
-  render(<CtaListEditor ctas={CTAS} onChange={onChange} />)
+  render(<CtaListEditor field="ctas" ctas={CTAS} onChange={onChange} />)
 
   fireEvent.change(screen.getByLabelText('Indirizzo'), {
     target: { value: '/note' },
@@ -24,7 +24,7 @@ test('an edit hands back the whole list', () => {
 
 test('an address that cannot be opened stays, marked, and is never saved', () => {
   const onChange = vi.fn()
-  render(<CtaListEditor ctas={CTAS} onChange={onChange} />)
+  render(<CtaListEditor field="ctas" ctas={CTAS} onChange={onChange} />)
 
   const href = screen.getByLabelText('Indirizzo')
   fireEvent.change(href, { target: { value: '//altro.sito' } })
@@ -41,7 +41,7 @@ test('an address that cannot be opened stays, marked, and is never saved', () =>
 
 test('an invitation is added empty and removed by name', () => {
   const onChange = vi.fn()
-  render(<CtaListEditor ctas={CTAS} onChange={onChange} />)
+  render(<CtaListEditor field="ctas" ctas={CTAS} onChange={onChange} />)
 
   fireEvent.click(screen.getByRole('button', { name: 'Aggiungi invito' }))
   fireEvent.click(
@@ -55,7 +55,7 @@ test('an invitation is added empty and removed by name', () => {
 })
 
 test('with no invitation it says so', () => {
-  render(<CtaListEditor ctas={[]} onChange={vi.fn()} />)
+  render(<CtaListEditor field="ctas" ctas={[]} onChange={vi.fn()} />)
 
   expect(screen.getByText('Nessun invito.')).toBeDefined()
 })
@@ -67,7 +67,7 @@ test('removing a row keeps the other row’s inputs, with their focus', () => {
   ]
   function Harness() {
     const [list, setList] = useState(ctas)
-    return <CtaListEditor ctas={list} onChange={setList} />
+    return <CtaListEditor field="ctas" ctas={list} onChange={setList} />
   }
   render(<Harness />)
   const second = screen.getAllByLabelText('Indirizzo')[1]

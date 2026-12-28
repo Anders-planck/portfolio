@@ -73,6 +73,7 @@ export function ProfileLinksEditor({
                 }}
               />
               <RefusingTextInput
+                field={`links.${String(index)}.href`}
                 type="url"
                 label={LINKS_COPY.href}
                 aria-label={LINKS_COPY.hrefOf(index + 1)}

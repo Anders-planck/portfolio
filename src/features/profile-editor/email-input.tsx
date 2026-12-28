@@ -17,6 +17,7 @@ export function EmailInput({
 }) {
   return (
     <RefusingTextInput
+      field="email"
       type="email"
       label={CMS_MESSAGES.profile.fields.email}
       value={email}
