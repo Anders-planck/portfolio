@@ -125,7 +125,7 @@ function StageFrame({
   return (
     <>
       <Stack
-        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-24 immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : ''}`}
+        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-frame immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : ''}`}
       >
         <ChapterIndex
           chapters={chapters}

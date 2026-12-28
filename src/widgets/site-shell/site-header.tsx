@@ -54,6 +54,7 @@ export function SiteHeader() {
 
   const topNav = (
     <TopNav
+      className="px-frame"
       label={navigation.label}
       heading={
         <TopNavHeading

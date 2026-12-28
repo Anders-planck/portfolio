@@ -47,7 +47,7 @@ export function StageProgressBar({
         align="center"
         gap={4}
         data-stage-bar=""
-        className="absolute right-24 bottom-12 left-24"
+        className="absolute inset-x-frame bottom-12"
       >
         <Stack className="flex-1">
           {hasHint && (

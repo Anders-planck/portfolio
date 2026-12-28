@@ -199,6 +199,16 @@
   --width-phone-menu: 15rem;
 }
 
+/*
+ * The frame of the public pages (block 9, G2): 90rem wide and centred, with
+ * the header, the texts, the chapter index and the bar at the foot on its
+ * margin. Up to 1440×900 it is the boards' 6rem; past it the frame grows
+ * with the root (G1) and the rest of the window is shared on both sides.
+ */
+@theme {
+  --spacing-frame: max(6rem, calc(50% - 39rem));
+}
+
 /* The widest name of a chapter in the index: 24 characters (`max-w-index-name`). */
 @theme {
   --max-width-index-name: 24ch;

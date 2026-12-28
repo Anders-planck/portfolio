@@ -132,7 +132,7 @@ export function ChapterSection({
         <Stack
           ref={textRef}
           gap={0}
-          className={`transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:left-24 ${toColumnClasses(isPage, hasCentredColumn)}`}
+          className={`transition-transform duration-(--duration-medium-max) ease-(--ease-move) immersive:pointer-events-auto immersive:absolute immersive:group-data-[active=false]:pointer-events-none immersive:group-data-[active=false]:opacity-0 immersive:left-frame ${toColumnClasses(isPage, hasCentredColumn)}`}
         >
           {hasPreface ? (
             <Stack

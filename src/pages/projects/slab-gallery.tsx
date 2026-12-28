@@ -40,7 +40,7 @@ function GalleryFoot({
       direction="horizontal"
       align="center"
       gap={6}
-      className="hidden immersive:absolute immersive:inset-x-24 immersive:bottom-12 immersive:flex"
+      className="hidden immersive:absolute immersive:inset-x-frame immersive:bottom-12 immersive:flex"
     >
       <Stack gap={0} className="flex-1">
         <Text type="code" size="sm" color="secondary">
@@ -167,7 +167,7 @@ export function SlabGallery({
         gap={6}
         className="immersive:sticky immersive:top-0 immersive:h-svh immersive:items-center immersive:justify-center immersive:overflow-hidden immersive:pt-24 immersive:perspective-gallery"
       >
-        <Stack className="z-10 w-full immersive:absolute immersive:inset-x-24 immersive:top-30 immersive:w-auto">
+        <Stack className="z-10 w-full immersive:absolute immersive:inset-x-frame immersive:top-30 immersive:w-auto">
           {header}
         </Stack>
         <Stack
