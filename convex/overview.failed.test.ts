@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { api } from './_generated/api'
+import { SEED_PROFILE } from './model/content/seed'
 import {
   createAuthBackend,
   saveWrittenProfile,
@@ -72,6 +73,75 @@ test('a scheduled release that failed shows until something goes online after it
 
   const after = await saveSubtitle(backend, 'Ancora più nuova')
   await publishProfile(backend, after.revision)
+
+  expect(await readFailedSchedules(backend)).toEqual([])
+})
+
+async function recordCount(backend: SignedInBackend) {
+  await backend.mutation(api.metrics.recordManualCount, {
+    key: 'test-files',
+    value: 750,
+    countedAt: Date.now(),
+    evidence: 'Conteggio dei file *.test.ts nel repository',
+  })
+}
+
+/** A second written Profile document: publishing it moves the site on. */
+function saveOtherProfile(backend: SignedInBackend) {
+  const { localeEdit } = SEED_PROFILE
+  return backend.mutation(api.content.saveDraft, {
+    edit: {
+      ...SEED_PROFILE,
+      key: 'other',
+      localeEdit: {
+        ...localeEdit,
+        content: { ...localeEdit.content, stats: [] },
+      },
+    },
+  })
+}
+
+test('a release the checks stopped stays until its own document goes online after it was due', async () => {
+  const root = createAuthBackend()
+  const backend = await signInAsOwner(root)
+  await saveWrittenProfile(backend)
+  await backend.mutation(api.metrics.createMetric, {
+    key: 'test-files',
+    label: 'file di test',
+    unit: 'file di test',
+    format: 'at-least',
+    source: { kind: 'manual' },
+  })
+  await recordCount(backend)
+  const cited = await saveSubtitle(backend, 'Ho scritto {{m:test-files}} test')
+  await publishProfile(backend, cited.revision, Date.now() + ONE_DAY_MS)
+  // The source loses its value before the release is due: the checks stop it.
+  await backend.run(async (ctx) => {
+    for (const reading of await ctx.db.query('metricReadings').take(10)) {
+      await ctx.db.delete(reading._id)
+    }
+  })
+  vi.advanceTimersByTime(ONE_DAY_MS)
+  await root.finishInProgressScheduledFunctions()
+  expect(await readFailedSchedules(backend)).toMatchObject([
+    { failure: 'rules' },
+  ])
+
+  const other = await saveOtherProfile(backend)
+  await backend.mutation(api.content.publish, {
+    selection: [
+      { collection: 'profile', key: 'other', revision: other.revision },
+    ],
+    note: '',
+    requestId: crypto.randomUUID(),
+  })
+
+  expect(await readFailedSchedules(backend)).toMatchObject([
+    { failure: 'rules' },
+  ])
+
+  await recordCount(backend)
+  await publishProfile(backend, cited.revision)
 
   expect(await readFailedSchedules(backend)).toEqual([])
 })

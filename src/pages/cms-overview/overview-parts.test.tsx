@@ -60,27 +60,42 @@ const FAILED = {
   failure: 'trash',
 } as const
 
-test('a failed release names every document it carried, the first by its kind', () => {
+test('a failed release names every document it carried, and a kind only when they share it', () => {
   render(
     <FailedSchedules
       releases={[
         {
           ...FAILED,
           documents: [
-            { collection: 'scene', key: 'main', title: 'Scena 3D' },
             { collection: 'note', key: 'uno', title: 'Una nota' },
+            { collection: 'project', key: 'expo', title: 'Expo Mutual TLS' },
+          ],
+        },
+        {
+          ...FAILED,
+          releaseId: 'r2' as Id<'releases'>,
+          documents: [
+            { collection: 'scene', key: 'main', title: 'Scena 3D' },
+            { collection: 'appearance', key: 'main', title: 'Tema' },
           ],
         },
       ]}
     />,
   )
 
-  expect(screen.getByText('Scena 3D, Una nota')).toBeDefined()
+  expect(screen.getByText('Una nota, Expo Mutual TLS')).toBeDefined()
+  expect(screen.getByText('Scena 3D, Tema')).toBeDefined()
+  // A note and a project: no kind. The scene and the theme are both «Sito».
   expect(
-    screen.getByText(
-      'Sito · programmata per 22 dic 2026, 09:00, un file era nel Cestino',
-    ),
-  ).toBeDefined()
+    screen
+      .getAllByText(
+        /programmata per 22 dic 2026, 09:00, un file era nel Cestino$/,
+      )
+      .map((line) => line.textContent),
+  ).toEqual([
+    'programmata per 22 dic 2026, 09:00, un file era nel Cestino',
+    'Sito · programmata per 22 dic 2026, 09:00, un file era nel Cestino',
+  ])
 })
 
 test('a failed release of files only is a publish', () => {

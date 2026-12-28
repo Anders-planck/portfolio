@@ -18,10 +18,12 @@ type FailedSchedule = Overview['failedSchedules'][number]
 
 function toFailedDetail({ at, failure, documents }: FailedSchedule) {
   const when = COPY.scheduledFor(formatCmsDateTime(at), COPY.causes[failure])
-  const [first] = documents
-  return first === undefined
-    ? when
-    : `${toKindName(first.collection)} · ${when}`
+  // The kind only when every document shares it («Nota · …»).
+  const kinds = new Set(
+    documents.map(({ collection }) => toKindName(collection)),
+  )
+  const [kind] = kinds
+  return kind === undefined || kinds.size > 1 ? when : `${kind} · ${when}`
 }
 
 /** Scheduled releases that failed, each leading to its row in Pubblica (P-D6). */

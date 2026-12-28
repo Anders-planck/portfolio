@@ -208,6 +208,7 @@ import type * as model_projects_view from "../model/projects/view.js";
 import type * as model_publishing_backfill from "../model/publishing/backfill.js";
 import type * as model_publishing_diff from "../model/publishing/diff.js";
 import type * as model_publishing_droplocales from "../model/publishing/droplocales.js";
+import type * as model_publishing_failedschedules from "../model/publishing/failedschedules.js";
 import type * as model_publishing_history from "../model/publishing/history.js";
 import type * as model_publishing_overview from "../model/publishing/overview.js";
 import type * as model_publishing_pending from "../model/publishing/pending.js";
@@ -474,6 +475,7 @@ declare const fullApi: ApiFromModules<{
   "model/publishing/backfill": typeof model_publishing_backfill;
   "model/publishing/diff": typeof model_publishing_diff;
   "model/publishing/droplocales": typeof model_publishing_droplocales;
+  "model/publishing/failedschedules": typeof model_publishing_failedschedules;
   "model/publishing/history": typeof model_publishing_history;
   "model/publishing/overview": typeof model_publishing_overview;
   "model/publishing/pending": typeof model_publishing_pending;

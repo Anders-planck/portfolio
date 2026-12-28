@@ -8,13 +8,8 @@ import { collectionValidator } from '../content/snapshot'
 import { readGithubToken } from '../env'
 import { readSourcesOverview } from '../metrics/overview'
 import { findMetricByKey } from '../metrics/readings'
+import { failedScheduleValidator, readFailedSchedules } from './failedschedules'
 import { readPendingSummary } from './pending'
-import {
-  failureCauseValidator,
-  readReleaseDocuments,
-  releaseDocumentValidator,
-  toFailureCause,
-} from './releaselist'
 
 /**
  * Panoramica (resolution 15): the last release, the drafts waiting, what
@@ -41,16 +36,8 @@ export const overviewValidator = v.object({
     count: v.number(),
     nextAt: v.union(v.number(), v.null()),
   }),
-  /** Scheduled releases that failed, while nothing went online after them. */
-  failedSchedules: v.array(
-    v.object({
-      releaseId: v.id('releases'),
-      /** When it was due. */
-      at: v.number(),
-      failure: failureCauseValidator,
-      documents: v.array(releaseDocumentValidator),
-    }),
-  ),
+  /** Scheduled releases that failed and still say something (P-D6). */
+  failedSchedules: v.array(failedScheduleValidator),
   drafts: v.object({
     total: v.number(),
     newCount: v.number(),
@@ -165,32 +152,6 @@ async function readLastRelease(
     note: release.note,
     isRollback: release.rolledBackFrom !== undefined,
   }
-}
-
-/** A failed release stays failed: the overview shows it until the site moves on. */
-async function readFailedSchedules(
-  ctx: QueryCtx,
-  lastPublishedAt: number,
-): Promise<Overview['failedSchedules']> {
-  const releases = await ctx.db
-    .query('releases')
-    .withIndex('by_status', (query) => query.eq('status', 'failed'))
-    .order('desc')
-    .take(MAX_SCHEDULED_READ)
-  return Promise.all(
-    releases.flatMap((release) =>
-      release.status === 'failed' && release.scheduledAt > lastPublishedAt
-        ? [
-            readReleaseDocuments(ctx, release.versionIds).then((documents) => ({
-              releaseId: release._id,
-              at: release.scheduledAt,
-              failure: toFailureCause(release.failure),
-              documents,
-            })),
-          ]
-        : [],
-    ),
-  )
 }
 
 async function readScheduled(ctx: QueryCtx): Promise<Overview['scheduled']> {
