@@ -19,7 +19,6 @@ const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
   unsaved: 'clock',
   saving: 'clock',
   failed: 'error',
-  blocked: 'error',
   invalid: 'error',
 }
 
@@ -95,8 +94,6 @@ function toSaveStatusText(saveState: SaveState) {
       return SAVE_COPY.saving
     case 'failed':
       return SAVE_COPY.failed
-    case 'blocked':
-      return SAVE_COPY.blocked(saveState.field)
     case 'invalid':
       return SAVE_COPY.invalid
   }

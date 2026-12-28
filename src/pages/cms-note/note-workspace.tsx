@@ -6,6 +6,7 @@ import {
 import { VStack } from '@astryxdesign/core/Stack'
 import { useState } from 'react'
 
+import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
 import {
@@ -139,7 +140,7 @@ export function NoteWorkspace({
           noteKey={noteKey}
           draft={draft}
           publishing={publishing}
-          isPublishDisabled={saveState.kind !== 'saved'}
+          isPublishDisabled={!isSavedDraftUsable(saveState)}
           onClose={close}
         />
       )}

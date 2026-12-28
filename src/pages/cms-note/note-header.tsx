@@ -5,7 +5,10 @@ import { Text } from '@astryxdesign/core/Text'
 import { Token } from '@astryxdesign/core/Token'
 
 import { SaveStatus } from '../../entities/draft/save-status'
-import type { SaveState } from '../../entities/draft/use-draft-autosave'
+import {
+  isSavedDraftUsable,
+  type SaveState,
+} from '../../entities/draft/use-draft-autosave'
 import type { EditableNote } from '../../entities/note/note-draft'
 import { toNoteStatus } from '../../entities/note/note-status'
 import { LocaleSwitch } from '../../features/locale-switch/locale-switch'
@@ -105,7 +108,7 @@ export function NoteHeader({
           <HStack className="min-w-fit">
             <LocaleSwitch
               locale={locale}
-              isDisabled={saveState.kind !== 'saved'}
+              isDisabled={!isSavedDraftUsable(saveState)}
               onChange={onLocaleChange}
             />
           </HStack>

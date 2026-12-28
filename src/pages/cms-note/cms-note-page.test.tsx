@@ -138,6 +138,29 @@ test('typing saves the edit of this note and locale after a pause', async () => 
   })
 })
 
+test('a refused slug holds back only itself: the rest is saved and usable', async () => {
+  renderEditor(EDITABLE_NOTE)
+  await open('Impostazioni')
+
+  type('Slug', 'Non Va')
+  type('Indirizzo in questa lingua', 'first-note')
+  await pause()
+
+  expect(mutation).toHaveBeenCalledExactlyOnceWith({
+    key: NOTE_KEY,
+    localeEdit: { locale: 'it', content: { seoSlug: 'first-note' } },
+  })
+  expect(
+    screen.getAllByText('Non salvato: correggi il campo segnato'),
+  ).not.toHaveLength(0)
+  expect(screen.queryByText(/per salvare/)).toBeNull()
+  expect(isDisabled(screen.getByRole('radio', { name: 'EN' }))).toBe(false)
+  await open('Pubblica')
+  expect(isDisabled(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(
+    false,
+  )
+})
+
 test('a new note’s slug fills itself from the title', async () => {
   renderEditor({
     ...EDITABLE_NOTE,

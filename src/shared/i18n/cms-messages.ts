@@ -165,7 +165,6 @@ export const CMS_MESSAGES = {
     failed: 'Salvataggio non riuscito',
     retry: 'Riprova',
     neverSaved: 'Nessuna bozza salvata',
-    blocked: (field: string) => `Correggi «${field}» per salvare.`,
     invalid: 'Non salvato: correggi il campo segnato',
   },
   field: {

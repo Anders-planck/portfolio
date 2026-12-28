@@ -1,7 +1,7 @@
 import { type RouterHistory, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { readFieldInError, useFieldInError } from './entry-errors'
+import { useFieldInError } from './entry-errors'
 
 /** Typing pauses this long before an edit is saved. */
 export const AUTOSAVE_DELAY_MS = 800
@@ -15,8 +15,6 @@ export type SaveState =
   | { kind: 'unsaved' }
   | { kind: 'saving' }
   | { kind: 'failed' }
-  /** A field's text is refused: nothing is saved until it is corrected. */
-  | { kind: 'blocked'; field: string }
   /**
    * A marked field's text is not saved: the one status of the CMS (TStati).
    * Where only that field waits, what is saved can still be used.
@@ -36,12 +34,6 @@ export interface DraftAutosaveOptions<Edit> {
   lastSavedAt: number | null
   /** Told of a failed save; it can arrive after the editor is gone. */
   onError?: (() => void) | undefined
-  /**
-   * Whether a field in error holds back every save (`blocked`). False where a
-   * field in error never hands on its text: the rest is saved, and the state
-   * says `invalid` (decisioni 4g). Only the note still holds.
-   */
-  isHeldByFieldInError?: boolean
 }
 
 /**
@@ -55,7 +47,6 @@ export function useDraftAutosave<Edit>({
   mergeEdits,
   lastSavedAt,
   onError,
-  isHeldByFieldInError = true,
 }: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
@@ -75,12 +66,6 @@ export function useDraftAutosave<Edit>({
       return running.current
     }
     if (edit === null) {
-      return Promise.resolve(true)
-    }
-    if (isHeldByFieldInError && readFieldInError() !== null) {
-      timer.current = setTimeout(() => {
-        void saveNow()
-      }, AUTOSAVE_DELAY_MS)
       return Promise.resolve(true)
     }
     pendingEdit.current = null
@@ -111,7 +96,7 @@ export function useDraftAutosave<Edit>({
     }
     running.current = save()
     return running.current
-  }, [saveEdit, mergeEdits, onError, isHeldByFieldInError])
+  }, [saveEdit, mergeEdits, onError])
 
   useSaveBeforeLeaving(saveNow, () => ({
     isWaiting: isSaving.current || pendingEdit.current !== null,
@@ -144,14 +129,12 @@ export function useDraftAutosave<Edit>({
   // The same object until something changes: an effect that reports it to the
   // screen would otherwise redraw the screen without end.
   const shownState = useMemo<SaveState>(() => {
-    if (fieldInError === null) {
+    // A field in error never hands on its text: the rest is saved (4g).
+    if (fieldInError === null || saveState.kind !== 'saved') {
       return saveState
     }
-    if (isHeldByFieldInError) {
-      return { kind: 'blocked', field: fieldInError }
-    }
-    return saveState.kind === 'saved' ? { kind: 'invalid' } : saveState
-  }, [fieldInError, isHeldByFieldInError, saveState])
+    return { kind: 'invalid' }
+  }, [fieldInError, saveState])
 
   return {
     saveState: shownState,

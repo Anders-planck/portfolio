@@ -53,5 +53,5 @@ test('a field in error is reported once, not on every render', async () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
   })
 
-  expect(screen.getByRole('status').textContent).toBe('blocked')
+  expect(screen.getByRole('status').textContent).toBe('invalid')
 })

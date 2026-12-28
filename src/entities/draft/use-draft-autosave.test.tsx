@@ -97,36 +97,8 @@ test('retry saves the failed edit at once', async () => {
   expect(result.current.saveState.kind).toBe('saved')
 })
 
-test('nothing is saved while a field is in error, and it goes once corrected', async () => {
+test('a field in error holds back only itself: the rest is saved', async () => {
   const { result } = renderAutosave()
-  const { result: report } = renderHook(() => useEntryError('Anno'))
-
-  act(() => {
-    report.current('not-a-number')
-    result.current.queueEdit(['uno'])
-  })
-  await waitForAutosave()
-
-  expect(saveEdit).not.toHaveBeenCalled()
-  expect(result.current.saveState).toEqual({ kind: 'blocked', field: 'Anno' })
-
-  act(() => {
-    report.current(null)
-  })
-  await waitForAutosave()
-
-  expect(saveEdit).toHaveBeenCalledExactlyOnceWith(['uno'])
-})
-
-test('where a field in error holds back only itself, the rest is saved', async () => {
-  const { result } = renderHook(() =>
-    useDraftAutosave({
-      saveEdit,
-      mergeEdits: mergeWords,
-      lastSavedAt: null,
-      isHeldByFieldInError: false,
-    }),
-  )
   const { result: report } = renderHook(() => useEntryError('Email'))
 
   act(() => {
@@ -146,5 +118,4 @@ test('what is saved can be used, with or without a field held back', () => {
   expect(isSavedDraftUsable({ kind: 'saved', savedAt: null })).toBe(true)
   expect(isSavedDraftUsable({ kind: 'invalid' })).toBe(true)
   expect(isSavedDraftUsable({ kind: 'unsaved' })).toBe(false)
-  expect(isSavedDraftUsable({ kind: 'blocked', field: 'Anno' })).toBe(false)
 })
