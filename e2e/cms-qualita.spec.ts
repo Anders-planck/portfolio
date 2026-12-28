@@ -44,6 +44,9 @@ async function open(page: Page, path: string, name: string | RegExp | null) {
   // resizes below then lose the finger. These contexts have their own.
   await openScreen(page, 'Fonti', path, QUERIES)
   await page.setViewportSize({ width: 390, height: 844 })
+  // The phone's shape comes a render after the resize; the menu button comes
+  // in the same one, from the same media query.
+  await page.getByRole('button', { name: 'Apri il menu' }).waitFor()
   if (name !== null) {
     await page.getByRole('button', { name }).first().click()
     await page.getByRole('heading', { level: 2 }).first().waitFor()
