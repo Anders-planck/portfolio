@@ -76,7 +76,8 @@ export function NoteHeader({
       badge={<Token color={status.color} label={status.label} />}
       description={
         // One line of text, as the project's header: the save state sits 3px
-        // under its baseline, without a length of our own.
+        // under its baseline, without a length of our own; wrapped, the 3px
+        // stay in its height, as the boards' vertical-align keeps them.
         <>
           <Text type="body" size="sm">
             <BackToNotes />
@@ -88,7 +89,7 @@ export function NoteHeader({
             color="secondary"
             className="inline-block"
           >
-            <HStack as="span" className="relative top-0.75 -mt-0.75">
+            <HStack as="span" className="relative top-0.75 -mt-0.75 mb-0.75">
               <SaveStatus
                 saveState={saveState}
                 onRetry={onRetry}

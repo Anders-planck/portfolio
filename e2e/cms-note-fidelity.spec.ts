@@ -592,17 +592,9 @@ for (const board of ['NotaOffline', 'TNotaOffline']) {
     ownerPage: page,
     browser,
   }) => {
-    await openEditor(page, board, -1)
-    await page.context().setOffline(true)
-    await page.getByText('Offline: salvo appena torna la rete').waitFor()
+    await openNotaOffline(page, board)
     const prepare = async (mockup: Page) => {
-      await writeBoardTexts(mockup, [
-        ['Review agenti', TITLES[0] ?? ''],
-        [
-          'Offline: salvo appena torna la rete',
-          'Offline: salvo appena torna la rete · 1 avviso',
-        ],
-      ])
+      await writeNotaOffline(mockup)
       await relayoutSelects(mockup)
     }
     await expectEditorBoard({
@@ -661,6 +653,71 @@ test('two blocks beside «Pubblica ora» fit the narrowest phone panel', async (
     ),
   ).toBeLessThanOrEqual(0)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+
+/** The editor of NotaOffline, offline, once its status says so. */
+async function openNotaOffline(page: Page, board: string) {
+  await openEditor(page, board, -1)
+  await page.context().setOffline(true)
+  await page.getByText('Offline: salvo appena torna la rete').waitFor()
+}
+
+/** The title and the warning count the offline board's header leaves out. */
+async function writeNotaOffline(mockup: Page) {
+  await writeBoardTexts(mockup, [
+    ['Review agenti', TITLES[0] ?? ''],
+    [
+      'Offline: salvo appena torna la rete',
+      'Offline: salvo appena torna la rete · 1 avviso',
+    ],
+  ])
+}
+
+/**
+ * Spreads the status line until it wraps, in the screen as in the board: on
+ * Linux the text is a little wider and wraps where the Mac's still fits.
+ */
+const wrapStatus = (on: Page) =>
+  on.evaluate(() => {
+    for (const element of document.querySelectorAll<HTMLElement>('*')) {
+      const ownText = [...element.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent)
+        .join('')
+      if (ownText.startsWith('Offline: salvo appena torna la rete')) {
+        element.style.letterSpacing = '6px'
+      }
+    }
+  })
+
+/** Where the fields start: the header's height, from the same top. */
+const readFieldsTopPx = (on: Page) =>
+  on
+    .getByText('Titolo', { exact: true })
+    .first()
+    .evaluate((label) => label.getBoundingClientRect().top)
+
+test('a status wrapped to two lines keeps the header as tall as NotaOffline draws it', async ({
+  ownerPage: page,
+  browser,
+}) => {
+  await openNotaOffline(page, 'NotaOffline')
+  await wrapStatus(page)
+  let boardFieldsTopPx = 0
+  const prepare = async (mockup: Page) => {
+    await writeNotaOffline(mockup)
+    await wrapStatus(mockup)
+    await relayoutSelects(mockup)
+    boardFieldsTopPx = await readFieldsTopPx(mockup)
+  }
+  await expectEditorBoard({
+    page,
+    browser,
+    board: 'NotaOffline',
+    state: -1,
+    prepare,
+  })
+  expect(await readFieldsTopPx(page)).toBeCloseTo(boardFieldsTopPx, 1)
 })
 
 test('a note title with no spaces wraps inside its row', async ({

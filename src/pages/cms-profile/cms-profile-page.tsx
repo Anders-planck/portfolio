@@ -146,7 +146,8 @@ function ProfileHeader({
       title={COPY.title}
       description={
         // One line of text, as the boards set it: the save state sits 3px
-        // under its baseline, without a length of our own.
+        // under its baseline, without a length of our own; wrapped, the 3px
+        // stay in its height, as the boards' vertical-align keeps them.
         <>
           {`${COPY.description} · `}
           <Text
@@ -155,7 +156,7 @@ function ProfileHeader({
             color="secondary"
             className="inline-block"
           >
-            <HStack as="span" className="relative top-0.75 -mt-0.75">
+            <HStack as="span" className="relative top-0.75 -mt-0.75 mb-0.75">
               <SaveStatus {...status} look="inline" />
             </HStack>
           </Text>

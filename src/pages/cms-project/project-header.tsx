@@ -65,7 +65,8 @@ export function ProjectHeader({
       badge={<StatusBadge projectKey={projectKey} />}
       description={
         // One line of text, as the profile's header: the save state sits 3px
-        // under its baseline, without a length of our own.
+        // under its baseline, without a length of our own; wrapped, the 3px
+        // stay in its height, as the boards' vertical-align keeps them.
         <>
           <Text type="body" size="sm">
             <Link
@@ -86,7 +87,7 @@ export function ProjectHeader({
             color="secondary"
             className="inline-block"
           >
-            <HStack as="span" className="relative top-0.75 -mt-0.75">
+            <HStack as="span" className="relative top-0.75 -mt-0.75 mb-0.75">
               <SaveStatus
                 saveState={saveState}
                 onRetry={onRetry}
