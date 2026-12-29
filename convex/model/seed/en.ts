@@ -299,7 +299,7 @@ export const SEED_EN = {
         step('GCP + Cloudflare', 'Terraform, ADR, Sentry'),
       ],
       architectureNote:
-        'Deploys from CI, with a check that blocks manual changes to the infrastructure.',
+        'Deploys from CI; a check blocks manual changes to the infrastructure.',
       aiProduct:
         'Feed embeddings with Gemini, Anthropic as a fallback. Computed in the background, never during the request; if the provider goes down, the ranking goes back to neutral.',
       aiShareLabel: SIGNED,

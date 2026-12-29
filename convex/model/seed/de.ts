@@ -189,7 +189,7 @@ export const SEED_DE = {
       line: 'TypeScript für Node und React Native',
       proof: '{{m:sdk-downloads}} Downloads/Jahr',
       subtitle:
-        'Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobilgeräten.',
+        'Eine TypeScript-Bibliothek für Node und React Native: eine Logik, ein Adapter je Plattform, mTLS auf Mobilgeräten.',
       sourceText: 'Quellen: npm und GitHub',
       stats: [
         { label: 'npm-Downloads/Jahr', value: '{{m:sdk-downloads}}' },
@@ -219,7 +219,7 @@ export const SEED_DE = {
       line: 'Swift + Kotlin, eine einzige API',
       proof: '{{m:expo-mtls-downloads}} Downloads · {{m:expo-mtls-commits}}',
       subtitle:
-        'Ein Expo-Modul, das die App mit einem Client-Zertifikat authentifiziert, mit einer einzigen TypeScript-API für iOS und Android.',
+        'Ein Expo-Modul, das die App per Client-Zertifikat authentifiziert: eine TypeScript-API für iOS und Android.',
       sourceText: 'Quellen: npm und GitHub',
       stats: [
         { label: 'npm-Downloads/Jahr', value: '{{m:expo-mtls-downloads}}' },
@@ -246,7 +246,7 @@ export const SEED_DE = {
       ],
     },
     pizzeria: {
-      title: 'QR-Bestellungen für eine Pizzeria',
+      title: 'Bestellen per QR in einer Pizzeria',
       line: 'Küche in Echtzeit',
       proof: '',
       subtitle:
@@ -305,7 +305,7 @@ export const SEED_DE = {
         step('GCP + Cloudflare', 'Terraform, ADR, Sentry'),
       ],
       architectureNote:
-        'Deploys aus der CI, mit einer Prüfung, die manuelle Änderungen an der Infrastruktur blockiert.',
+        'Deploys über CI; manuelle Eingriffe in die Infrastruktur sind gesperrt.',
       aiProduct:
         'Feed-Embeddings mit Gemini, Anthropic als Reserve. Im Hintergrund berechnet, nie während der Anfrage; fällt der Anbieter aus, wird das Ranking wieder neutral.',
       aiShareLabel: SIGNED,

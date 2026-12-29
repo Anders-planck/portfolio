@@ -106,7 +106,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     headings: {
       architecture: 'How it is built',
-      ai: 'Where AI is, and where it is not',
+      ai: 'Where AI is, and isn’t',
       limits: 'Plainly said',
     },
     eyebrows: {
@@ -149,7 +149,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     headings: {
       architecture: 'Comment c’est fait',
-      ai: 'Où il y a de l’IA, et où il n’y en a pas',
+      ai: 'Où est l’IA, et où non',
       limits: 'Dit clairement',
     },
     eyebrows: {
@@ -192,7 +192,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     headings: {
       architecture: 'So ist es gebaut',
-      ai: 'Wo KI im Spiel ist, und wo nicht',
+      ai: 'Wo KI ist, und wo nicht',
       limits: 'Klar gesagt',
     },
     eyebrows: {

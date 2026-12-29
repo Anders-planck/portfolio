@@ -60,7 +60,7 @@
     "field": "percorsoTitle",
     "it": "Da Ferrara,\nun passo alla volta.",
     "en": "From Ferrara,\none step at a time.",
-    "fr": "De Ferrare,\nun pas après l’autre.",
+    "fr": "De Ferrare,\npas à pas.",
     "de": "Von Ferrara aus,\nSchritt für Schritt."
   },
   {
@@ -365,7 +365,7 @@
     "it": "Una libreria TypeScript per Node e React Native: stessa logica, adapter per piattaforma, mTLS su mobile.",
     "en": "A TypeScript library for Node and React Native: same logic, one adapter per platform, mTLS on mobile.",
     "fr": "Une bibliothèque TypeScript pour Node et React Native : même logique, un adapter par plateforme, mTLS sur mobile.",
-    "de": "Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobilgeräten."
+    "de": "Eine TypeScript-Bibliothek für Node und React Native: eine Logik, ein Adapter je Plattform, mTLS auf Mobilgeräten."
   },
   {
     "document": "project/sdk",
@@ -565,7 +565,7 @@
     "it": "Un modulo Expo che autentica l'app con un certificato client, con un'unica API TypeScript per iOS e Android.",
     "en": "An Expo module that authenticates the app with a client certificate, with a single TypeScript API for iOS and Android.",
     "fr": "Un module Expo qui authentifie l’app avec un certificat client, avec une seule API TypeScript pour iOS et Android.",
-    "de": "Ein Expo-Modul, das die App mit einem Client-Zertifikat authentifiziert, mit einer einzigen TypeScript-API für iOS und Android."
+    "de": "Ein Expo-Modul, das die App per Client-Zertifikat authentifiziert: eine TypeScript-API für iOS und Android."
   },
   {
     "document": "project/expo",
@@ -740,8 +740,8 @@
     "field": "title",
     "it": "Ordini da QR per una pizzeria",
     "en": "QR ordering for a pizzeria",
-    "fr": "Commandes par QR code pour une pizzeria",
-    "de": "QR-Bestellungen für eine Pizzeria"
+    "fr": "Commandes par QR code en pizzeria",
+    "de": "Bestellen per QR in einer Pizzeria"
   },
   {
     "document": "project/pizzeria",
@@ -756,7 +756,7 @@
     "field": "subtitle",
     "it": "Ordini dal tavolo con il QR, schermi della cucina aggiornati in tempo reale e approvazione degli orari.",
     "en": "Orders from the table by QR, kitchen screens updated in real time, and approval of order times.",
-    "fr": "Commandes depuis la table avec le QR code, écrans de cuisine mis à jour en temps réel et validation des horaires de commande.",
+    "fr": "Commandes à table par QR code, écrans de cuisine en temps réel et validation des horaires de commande.",
     "de": "Bestellungen vom Tisch per QR, Küchenbildschirme in Echtzeit aktualisiert und Freigabe der Bestellzeiten."
   },
   {
@@ -979,9 +979,9 @@
     "document": "project/leco",
     "field": "architectureNote",
     "it": "Deploy da CI, con un controllo che blocca modifiche manuali all’infrastruttura.",
-    "en": "Deploys from CI, with a check that blocks manual changes to the infrastructure.",
-    "fr": "Déploiements depuis la CI, avec un contrôle qui bloque les modifications manuelles de l’infrastructure.",
-    "de": "Deploys aus der CI, mit einer Prüfung, die manuelle Änderungen an der Infrastruktur blockiert."
+    "en": "Deploys from CI; a check blocks manual changes to the infrastructure.",
+    "fr": "Déploiement par la CI ; toute modification manuelle de l’infra est bloquée.",
+    "de": "Deploys über CI; manuelle Eingriffe in die Infrastruktur sind gesperrt."
   },
   {
     "document": "project/leco",
@@ -2068,7 +2068,7 @@
     "field": "chapters.percorso.title",
     "it": "Da Ferrara,\nun passo alla volta.",
     "en": "From Ferrara,\none step at a time.",
-    "fr": "De Ferrare,\nun pas après l’autre.",
+    "fr": "De Ferrare,\npas à pas.",
     "de": "Von Ferrara aus,\nSchritt für Schritt."
   },
   {

@@ -10,7 +10,7 @@ import { step } from './step'
 const NO_COPY = { title: '', body: '', points: [], ctas: [] }
 const SIGNED = 'des commits cosignés avec Claude'
 const WITH_AGENT = 'des commits avec un agent'
-const PATH_TITLE = 'De Ferrare,\nun pas après l’autre.'
+const PATH_TITLE = 'De Ferrare,\npas à pas.'
 
 export const SEED_FR = {
   profile: {
@@ -248,11 +248,11 @@ export const SEED_FR = {
       ],
     },
     pizzeria: {
-      title: 'Commandes par QR code pour une pizzeria',
+      title: 'Commandes par QR code en pizzeria',
       line: 'Cuisine en temps réel',
       proof: '',
       subtitle:
-        'Commandes depuis la table avec le QR code, écrans de cuisine mis à jour en temps réel et validation des horaires de commande.',
+        'Commandes à table par QR code, écrans de cuisine en temps réel et validation des horaires de commande.',
       whenText: '2026 · en production',
       sourceText: 'Source : GitHub (repo du client)',
       stats: [
@@ -308,7 +308,7 @@ export const SEED_FR = {
         step('GCP + Cloudflare', 'Terraform, ADR, Sentry'),
       ],
       architectureNote:
-        'Déploiements depuis la CI, avec un contrôle qui bloque les modifications manuelles de l’infrastructure.',
+        'Déploiement par la CI ; toute modification manuelle de l’infra est bloquée.',
       aiProduct:
         'Embeddings du fil avec Gemini, Anthropic en secours. Calculés en arrière-plan, jamais pendant la requête ; si le fournisseur tombe, le classement redevient neutre.',
       aiShareLabel: SIGNED,
