@@ -20,6 +20,7 @@ import type { NotePublishing } from '../../features/publish-note/use-note-publis
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import type { Locale } from '../../shared/i18n/locale'
+import { isMissingSummaryIn } from './note-checks'
 import { NoteHeader } from './note-header'
 import {
   type NotePanelId,
@@ -127,9 +128,7 @@ export function NoteWorkspace({
         isSummaryMissing={toBlocksBeside(
           publishing.publishState,
           draft.findings,
-        ).some(
-          ({ rule, locale: at }) => rule === 'note-summary' && at === locale,
-        )}
+        ).some((finding) => isMissingSummaryIn(finding, locale))}
         onFocusField={setAssistedField}
         viewSwitch={
           <ViewSwitch isPreview={isPreview} onChange={setIsPreview} />

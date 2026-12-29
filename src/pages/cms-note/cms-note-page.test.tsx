@@ -296,12 +296,15 @@ const NO_SUMMARY = {
   key: NOTE_KEY,
 } as const
 
+/** A note whose Italian summary is missing, as the checks say. */
+const NOTE_WITHOUT_SUMMARY = {
+  ...EDITABLE_NOTE,
+  content: { ...EDITABLE_NOTE.content, summary: '' },
+  findings: [NO_SUMMARY],
+}
+
 test('a missing summary is named as the editor names the field', async () => {
-  renderEditor({
-    ...EDITABLE_NOTE,
-    content: { ...EDITABLE_NOTE.content, summary: '' },
-    findings: [NO_SUMMARY],
-  })
+  renderEditor(NOTE_WITHOUT_SUMMARY)
   await screen.findByRole('button', { name: 'Pubblica' })
 
   await open('Pubblica')
@@ -309,11 +312,7 @@ test('a missing summary is named as the editor names the field', async () => {
 })
 
 test('a note the checks stop says why above «Pubblica ora», until fixed', async () => {
-  const blocked = {
-    ...EDITABLE_NOTE,
-    content: { ...EDITABLE_NOTE.content, summary: '' },
-    findings: [NO_SUMMARY],
-  }
+  const blocked = NOTE_WITHOUT_SUMMARY
   const { saveElsewhere } = renderEditor(blocked)
   mutation.mockResolvedValue({ status: 'blocked', findings: [NO_SUMMARY] })
   await open('Pubblica')
@@ -330,11 +329,7 @@ test('a note the checks stop says why above «Pubblica ora», until fixed', asyn
 })
 
 test('a summary the checks stop is marked under the field, until fixed', async () => {
-  const blocked = {
-    ...EDITABLE_NOTE,
-    content: { ...EDITABLE_NOTE.content, summary: '' },
-    findings: [NO_SUMMARY],
-  }
+  const blocked = NOTE_WITHOUT_SUMMARY
   const { saveElsewhere } = renderEditor(blocked)
   mutation.mockResolvedValue({ status: 'blocked', findings: [NO_SUMMARY] })
   await open('Pubblica')
@@ -355,11 +350,7 @@ test('a summary the checks stop is marked under the field, until fixed', async (
 })
 
 test('the row of a missing summary leads to its field', async () => {
-  renderEditor({
-    ...EDITABLE_NOTE,
-    content: { ...EDITABLE_NOTE.content, summary: '' },
-    findings: [NO_SUMMARY],
-  })
+  renderEditor(NOTE_WITHOUT_SUMMARY)
   await open('Pubblica')
 
   fireEvent.click(screen.getByRole('button', { name: /Manca la sintesi/ }))

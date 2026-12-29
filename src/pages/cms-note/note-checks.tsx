@@ -53,10 +53,18 @@ function PassedRow({ label }: { label: string }) {
   )
 }
 
+/** A missing summary in `locale`: its row leads to the field, marked. */
+export function isMissingSummaryIn(
+  finding: Pick<Finding, 'rule' | 'locale'>,
+  locale: Locale,
+) {
+  return finding.rule === 'note-summary' && finding.locale === locale
+}
+
 /**
- * What publish would refuse or warn about. The rows are not `CmsRow`, which
- * cuts its lines: here every message is read in full. A missing summary in
- * this locale leads to its field, as a row of Progetto does.
+ * What publish would refuse or warn about, every message read in full. A
+ * missing summary in this locale is a `CmsRow` that leads to its field, as a
+ * row of Progetto does; the other rows lead nowhere.
  */
 export function NoteChecks({
   findings,
@@ -77,12 +85,30 @@ export function NoteChecks({
         <PassedRow label={CMS_NOTE_MESSAGES.editor.noBlocks} />
       )}
       {findings.map((finding, position) =>
-        finding.rule === 'note-summary' && finding.locale === locale ? (
+        isMissingSummaryIn(finding, locale) ? (
           <CmsRow
             key={position}
             lead={<CmsToneIcon tone={finding.severity} />}
-            title={toFindingText(finding.rule)}
-            description={toWhere(finding)}
+            // Both wrap: `CmsRow` would cut them to one line.
+            title={
+              <Text
+                display="block"
+                weight="semibold"
+                className="whitespace-normal"
+              >
+                {toFindingText(finding.rule)}
+              </Text>
+            }
+            description={
+              <Text
+                display="block"
+                type="supporting"
+                color="secondary"
+                className="whitespace-normal"
+              >
+                {toWhere(finding)}
+              </Text>
+            }
             onClick={onReachSummary}
             // The arrow on phones too, where a row has none: it leads on.
             hasChevron={false}
