@@ -286,6 +286,28 @@ test('what the checks found is counted in the header and worded in the panel', a
   expect(screen.getByText('Blocco · Testo · italiano')).toBeDefined()
 })
 
+const NO_SUMMARY = {
+  rule: 'note-summary',
+  severity: 'block',
+  field: 'summary',
+  locale: 'it',
+  message: '',
+  collection: 'note',
+  key: NOTE_KEY,
+} as const
+
+test('a missing summary is named as the editor names the field', async () => {
+  renderEditor({
+    ...EDITABLE_NOTE,
+    content: { ...EDITABLE_NOTE.content, summary: '' },
+    findings: [NO_SUMMARY],
+  })
+  await screen.findByRole('button', { name: 'Pubblica' })
+
+  await open('Pubblica')
+  expect(screen.getByText('Blocco · Sintesi · italiano')).toBeDefined()
+})
+
 test('an unknown note key says the note does not exist', async () => {
   renderEditor(null)
 
