@@ -20,10 +20,22 @@ export type SaveState =
    * Where only that field waits, what is saved can still be used.
    */
   | { kind: 'invalid' }
+  /**
+   * A text changed in another tab while this one was typed: its saves wait
+   * for the owner's choice; `noun` names it («sintesi»).
+   */
+  | { kind: 'paused'; noun: string }
 
-/** What is saved can be previewed, published, or left for another locale. */
+/**
+ * What is saved can be previewed, published, or left for another locale;
+ * a text held back (invalid, or paused for a choice) waits above the editor.
+ */
 export function isSavedDraftUsable(saveState: SaveState) {
-  return saveState.kind === 'saved' || saveState.kind === 'invalid'
+  return (
+    saveState.kind === 'saved' ||
+    saveState.kind === 'invalid' ||
+    saveState.kind === 'paused'
+  )
 }
 
 export interface DraftAutosaveOptions<Edit> {

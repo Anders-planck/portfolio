@@ -14,6 +14,8 @@ import {
   MARKDOWN_TOOLS,
   type MarkdownTool,
 } from './insert-markdown'
+import { NoteConflictNotice } from './note-conflict-notice'
+import type { NoteConflict } from './use-note-autosave'
 import type { NoteForm } from './use-note-form'
 
 const FIELD_COPY = CMS_MESSAGES.notes.editor.fields
@@ -79,7 +81,77 @@ function useMarkdownInsert(
   }
 }
 
-export type NoteTextField = 'title' | 'summary' | 'body'
+export type NoteTextField = NoteConflict['field']
+
+/** The notice under a text another tab changed; a choice saves that text. */
+function bindConflictNotices(
+  { content, editContent }: NoteForm,
+  conflicts: readonly NoteConflict[],
+  onResolveConflict: (field: NoteTextField) => void,
+) {
+  return (field: NoteTextField) => {
+    const conflict = conflicts.find((entry) => entry.field === field)
+    if (conflict === undefined) {
+      return null
+    }
+    const choose = (text: string) => {
+      onResolveConflict(field)
+      editContent({ [field]: text })
+    }
+    return (
+      <NoteConflictNotice
+        conflict={conflict}
+        onKeepMine={() => {
+          choose(content[field])
+        }}
+        onTakeTheirs={() => {
+          choose(conflict.text)
+        }}
+      />
+    )
+  }
+}
+
+/** The summary, with what is wrong with it and what another tab did to it. */
+function NoteSummaryField({
+  fieldRef,
+  value,
+  isMissing,
+  notice,
+  onFocus,
+  onChange,
+}: {
+  fieldRef: RefObject<HTMLTextAreaElement | null> | undefined
+  value: string
+  isMissing: boolean
+  notice: ReactNode
+  onFocus: () => void
+  onChange: (summary: string) => void
+}) {
+  const help = useId()
+  const missing = useId()
+  return (
+    <VStack gap={1.5}>
+      <TextArea
+        {...(fieldRef !== undefined && { ref: fieldRef })}
+        label={FIELD_COPY.summary}
+        onFocus={onFocus}
+        aria-describedby={isMissing ? `${missing} ${help}` : help}
+        {...(isMissing && { status: { type: 'error' } })}
+        value={value}
+        rows={2}
+        onChange={onChange}
+      />
+      {isMissing && (
+        <FieldError id={missing}>{FIELD_COPY.summaryMissing}</FieldError>
+      )}
+      {notice}
+      <Text id={help} type="supporting" size="xsm" color="secondary">
+        {FIELD_COPY.summaryHelp}
+      </Text>
+    </VStack>
+  )
+}
 
 /**
  * The note's texts in one locale: the toolbar beside the view switch, then
@@ -92,7 +164,12 @@ export function NoteTextFields({
   onFocusField,
   isSummaryMissing = false,
   summaryRef,
+  conflicts = [],
+  onResolveConflict = () => undefined,
 }: {
+  /** Texts another tab changed while this one typed them (NotaConflitto). */
+  conflicts?: readonly NoteConflict[]
+  onResolveConflict?: (field: NoteTextField) => void
   /** The summary's textarea, which a row of Controlli leads to. */
   summaryRef?: RefObject<HTMLTextAreaElement | null>
   onFocusField: (field: NoteTextField) => void
@@ -105,8 +182,11 @@ export function NoteTextFields({
   const { content, editContent } = form
   const textarea = useRef<HTMLTextAreaElement>(null)
   const insert = useMarkdownInsert(textarea, form)
-  const summaryHelp = useId()
-  const summaryMissing = useId()
+  const showConflictNotice = bindConflictNotices(
+    form,
+    conflicts,
+    onResolveConflict,
+  )
   const bodyHelp = useId()
   return (
     <>
@@ -126,39 +206,19 @@ export function NoteTextFields({
               editContent({ title })
             }}
           />
-          <VStack gap={1.5}>
-            <TextArea
-              {...(summaryRef !== undefined && { ref: summaryRef })}
-              label={FIELD_COPY.summary}
-              onFocus={() => {
-                onFocusField('summary')
-              }}
-              aria-describedby={
-                isSummaryMissing
-                  ? `${summaryMissing} ${summaryHelp}`
-                  : summaryHelp
-              }
-              {...(isSummaryMissing && { status: { type: 'error' } })}
-              value={content.summary}
-              rows={2}
-              onChange={(summary) => {
-                editContent({ summary })
-              }}
-            />
-            {isSummaryMissing && (
-              <FieldError id={summaryMissing}>
-                {FIELD_COPY.summaryMissing}
-              </FieldError>
-            )}
-            <Text
-              id={summaryHelp}
-              type="supporting"
-              size="xsm"
-              color="secondary"
-            >
-              {FIELD_COPY.summaryHelp}
-            </Text>
-          </VStack>
+          {showConflictNotice('title')}
+          <NoteSummaryField
+            fieldRef={summaryRef}
+            value={content.summary}
+            isMissing={isSummaryMissing}
+            notice={showConflictNotice('summary')}
+            onFocus={() => {
+              onFocusField('summary')
+            }}
+            onChange={(summary) => {
+              editContent({ summary })
+            }}
+          />
           <VStack gap={1.5} className="flex-1">
             <TextArea
               ref={textarea}
@@ -177,6 +237,7 @@ export function NoteTextFields({
                 editContent({ body })
               }}
             />
+            {showConflictNotice('body')}
             <Text id={bodyHelp} type="supporting" size="xsm" color="secondary">
               {FIELD_COPY.bodyHelp}
             </Text>

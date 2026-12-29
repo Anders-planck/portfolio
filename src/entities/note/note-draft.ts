@@ -31,17 +31,24 @@ export function noteDraftQueryOptions(key: string, locale: Locale) {
   return convexQueryOptions(api.notes.getEditableNote, { key, locale })
 }
 
-/** The `notes.saveDraft` arguments for an edit of note `key` in `locale`. */
+/**
+ * The `notes.saveDraft` arguments for an edit of note `key` in `locale`.
+ * `seen` holds the saved texts the edit was typed over, which the server
+ * checks before writing them.
+ */
 export function toDraftEditFromNoteEdit(
   key: string,
   edit: NoteEdit,
   locale: Locale,
+  seen: Partial<NoteContent> = {},
 ): FunctionArgs<typeof api.notes.saveDraft> {
+  const { fields, content } = edit
+  const checked = Object.keys(seen).length === 0 ? {} : { seen }
   return {
     key,
-    ...(edit.fields === undefined ? {} : { fields: edit.fields }),
-    ...(edit.content === undefined
+    ...(fields === undefined ? {} : { fields }),
+    ...(content === undefined
       ? {}
-      : { localeEdit: { locale, content: edit.content } }),
+      : { localeEdit: { locale, content, ...checked } }),
   }
 }

@@ -47,7 +47,10 @@ afterAll(() => {
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   mutation.mockReset()
-  mutation.mockResolvedValue({ savedAt: EDITABLE_NOTE.savedAt + 1 })
+  mutation.mockResolvedValue({
+    savedAt: EDITABLE_NOTE.savedAt + 1,
+    conflicts: [],
+  })
 })
 afterEach(() => {
   cleanup()
@@ -199,7 +202,11 @@ test('a new note’s slug fills itself from the title', async () => {
   expect(mutation).toHaveBeenCalledWith({
     key: NOTE_KEY,
     fields: { slug: 'il-metodo-gia-provato' },
-    localeEdit: { locale: 'it', content: { title: 'Il metodo, già provato' } },
+    localeEdit: {
+      locale: 'it',
+      content: { title: 'Il metodo, già provato' },
+      seen: { title: '' },
+    },
   })
 })
 
@@ -409,4 +416,77 @@ test('leaving the screen saves what was just typed', async () => {
   expect(JSON.stringify(mutation.mock.calls)).toContain(
     'Scritto appena prima di uscire',
   )
+})
+
+/** The summary another tab saved at 14:35, while this one typed its own. */
+async function typeOverOtherTab(otherLocale?: 'en') {
+  mutation.mockResolvedValueOnce({
+    savedAt: EDITABLE_NOTE.savedAt + 1,
+    conflicts: [
+      {
+        field: 'summary',
+        text: 'Quella dell’altra scheda',
+        changedAt: new Date(2026, 11, 22, 14, 35).getTime(),
+      },
+    ],
+  })
+  renderEditor(EDITABLE_NOTE, otherLocale)
+  await screen.findByLabelText('Titolo')
+  type('Sintesi', 'La mia sintesi')
+  await pause()
+}
+
+test('a summary changed in another tab keeps both texts until one is chosen', async () => {
+  await typeOverOtherTab()
+
+  expect(screen.getByLabelText('Sintesi')).toHaveProperty(
+    'value',
+    'La mia sintesi',
+  )
+  expect(
+    screen.getByText('La sintesi è cambiata in un’altra scheda alle 14:35.'),
+  ).toBeDefined()
+  expect(
+    screen.getByText('Lì dice: «Quella dell’altra scheda»', { exact: false }),
+  ).toBeDefined()
+  expect(
+    screen.getByText('In pausa: scegli quale sintesi tenere'),
+  ).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: 'Prendi l’altro' }))
+  expect(screen.getByLabelText('Sintesi')).toHaveProperty(
+    'value',
+    'Quella dell’altra scheda',
+  )
+  expect(screen.queryByRole('button', { name: 'Tieni il mio' })).toBeNull()
+})
+
+test('«Tieni il mio» saves this tab’s summary over the other one', async () => {
+  await typeOverOtherTab()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Tieni il mio' }))
+  await pause()
+
+  expect(mutation).toHaveBeenLastCalledWith({
+    key: NOTE_KEY,
+    localeEdit: {
+      locale: 'it',
+      content: { summary: 'La mia sintesi' },
+      seen: { summary: 'Quella dell’altra scheda' },
+    },
+  })
+})
+
+test('both summaries outlive a visit to another language', async () => {
+  await typeOverOtherTab('en')
+
+  fireEvent.click(screen.getByRole('radio', { name: 'EN' }))
+  await screen.findByRole('radio', { name: 'EN', checked: true })
+  fireEvent.click(screen.getByRole('radio', { name: 'IT' }))
+  await screen.findByRole('radio', { name: 'IT', checked: true })
+
+  expect(screen.getByLabelText('Sintesi')).toHaveProperty(
+    'value',
+    'La mia sintesi',
+  )
+  expect(screen.getByRole('button', { name: 'Prendi l’altro' })).toBeDefined()
 })

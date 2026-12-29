@@ -12,6 +12,7 @@ import {
 import { deleteNoteDraft } from './model/notes/delete'
 import {
   createNoteDraft,
+  noteDraftConflictValidator,
   noteDraftEditValidator,
   saveNoteDraftEdit,
 } from './model/notes/drafts'
@@ -85,12 +86,16 @@ export const getEditableNote = query({
 /** Live-saves a note edit; the revision is what `content.publish` checks. */
 export const saveDraft = mutation({
   args: noteDraftEditValidator,
-  returns: v.object({ savedAt: v.number(), revision: v.number() }),
+  returns: v.object({
+    savedAt: v.number(),
+    revision: v.number(),
+    conflicts: v.array(noteDraftConflictValidator),
+  }),
   handler: async (ctx, edit) => {
     await requireOwner(ctx)
     const savedAt = Date.now()
-    const { revision } = await saveNoteDraftEdit(ctx, edit, savedAt)
-    return { savedAt, revision }
+    const { revision, conflicts } = await saveNoteDraftEdit(ctx, edit, savedAt)
+    return { savedAt, revision, conflicts }
   },
 })
 

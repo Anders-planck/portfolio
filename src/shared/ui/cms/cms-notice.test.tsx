@@ -20,3 +20,19 @@ test('a notice never shrinks in a scrolling column', () => {
 
   expect(screen.getByRole('status').className).toContain('shrink-0')
 })
+
+// happy-dom lays nothing out: the classes are what let the action wrap.
+test('a wrapping action goes to a line of its own, at its end', () => {
+  render(
+    <CmsNotice isActionWrapping action={<button type="button">Scegli</button>}>
+      In attesa
+    </CmsNotice>,
+  )
+
+  expect(screen.getByText('In attesa').parentElement?.className).toContain(
+    'basis-60',
+  )
+  expect(screen.getByRole('button').parentElement?.className).toContain(
+    'ml-auto',
+  )
+})

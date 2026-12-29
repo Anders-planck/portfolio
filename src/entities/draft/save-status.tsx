@@ -4,15 +4,11 @@ import { HStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { formatCmsTime } from '../../shared/i18n/format-cms-time'
 import { CmsIcon, type CmsIconName } from '../../shared/ui/cms/cms-icon'
 import type { SaveState } from './use-draft-autosave'
 
 const SAVE_COPY = CMS_MESSAGES.save
-
-const TIME_FORMAT = new Intl.DateTimeFormat('it-IT', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
 
 const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
   saved: 'check',
@@ -20,6 +16,7 @@ const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
   saving: 'clock',
   failed: 'error',
   invalid: 'error',
+  paused: 'warning',
 }
 
 /**
@@ -43,6 +40,9 @@ const LOOKS = {
   plain: { gap: 'gap-2', icon: null, text: {} },
 } as const
 
+/** States the boards draw with their icon whole, 16px, even inline. */
+const WHOLE_ICON_STATES: ReadonlySet<SaveState['kind']> = new Set(['paused'])
+
 /** The autosave indicator, "Salvato · hh:mm" (resolution 14), announced politely. */
 export function SaveStatus({
   saveState,
@@ -57,7 +57,7 @@ export function SaveStatus({
   const look = LOOKS[lookName]
   return (
     <HStack align="center" className={look.gap}>
-      {look.icon === null ? (
+      {look.icon === null || WHOLE_ICON_STATES.has(saveState.kind) ? (
         icon
       ) : (
         <Center className={look.icon}>{icon}</Center>
@@ -87,7 +87,7 @@ function toSaveStatusText(saveState: SaveState) {
     case 'saved':
       return saveState.savedAt === null
         ? SAVE_COPY.neverSaved
-        : SAVE_COPY.saved(TIME_FORMAT.format(saveState.savedAt))
+        : SAVE_COPY.saved(formatCmsTime(saveState.savedAt))
     case 'unsaved':
       return SAVE_COPY.unsaved
     case 'saving':
@@ -96,5 +96,7 @@ function toSaveStatusText(saveState: SaveState) {
       return SAVE_COPY.failed
     case 'invalid':
       return SAVE_COPY.invalid
+    case 'paused':
+      return SAVE_COPY.paused(saveState.noun)
   }
 }

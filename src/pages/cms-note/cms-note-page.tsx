@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { HeldTexts } from '../../entities/draft/held-texts'
 import { noteDraftQueryOptions } from '../../entities/note/note-draft'
+import type { PausedNoteText } from '../../features/note-editor/use-note-autosave'
 import { useNotePublishing } from '../../features/publish-note/use-note-publishing'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
@@ -13,6 +14,8 @@ import type { NotePanelId } from './note-panels'
 import { NoteWorkspace } from './note-workspace'
 
 const EDITOR_COPY = CMS_MESSAGES.notes.editor
+
+const NO_PAUSED_TEXTS: readonly PausedNoteText[] = []
 
 /** `/cms/note/<key>`: edit one note, saved as you type, and publish it. */
 export function CmsNotePage({ noteKey }: { noteKey: string }) {
@@ -25,6 +28,18 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
   const [panel, setPanel] = useState<NotePanelId | null>(null)
   const publishing = useNotePublishing(noteKey)
   const draft = useQuery(noteDraftQueryOptions(noteKey, locale))
+  // Texts changed in another tab wait here for a choice, per locale: the
+  // editor under them remounts when the locale changes.
+  const [pausedTexts, setPausedTexts] = useState<
+    Partial<Record<Locale, readonly PausedNoteText[]>>
+  >({})
+  // Stable: the autosave saves at once when its callbacks change.
+  const holdPausedTexts = useCallback(
+    (texts: readonly PausedNoteText[]) => {
+      setPausedTexts((current) => ({ ...current, [locale]: texts }))
+    },
+    [locale],
+  )
 
   if (draft.isSuccess && draft.data !== null) {
     return (
@@ -40,6 +55,10 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
           panel={panel}
           onPanelChange={setPanel}
           publishing={publishing}
+          paused={{
+            texts: pausedTexts[locale] ?? NO_PAUSED_TEXTS,
+            onChange: holdPausedTexts,
+          }}
         />
       </HeldTexts>
     )

@@ -68,6 +68,27 @@ function ViewSwitch({
 }
 
 /**
+ * A row of Controlli led here: the summary takes the focus once the panel,
+ * which gives the focus back to its opener, is gone.
+ */
+function useReachSummary(panel: NotePanelId | null) {
+  const summary = useRef<HTMLTextAreaElement>(null)
+  const [isReachingSummary, setIsReachingSummary] = useState(false)
+  useEffect(() => {
+    if (isReachingSummary && panel === null) {
+      summary.current?.focus()
+      setIsReachingSummary(false)
+    }
+  }, [isReachingSummary, panel])
+  return {
+    summary,
+    reachSummary: () => {
+      setIsReachingSummary(true)
+    },
+  }
+}
+
+/**
  * One locale of a note: the header, the texts with their autosave, and in
  * the panel the settings or the publication.
  */
@@ -79,6 +100,7 @@ export function NoteWorkspace({
   panel,
   onPanelChange,
   publishing,
+  paused,
 }: {
   noteKey: string
   draft: EditableNote
@@ -87,29 +109,29 @@ export function NoteWorkspace({
   panel: NotePanelId | null
   onPanelChange: (panel: NotePanelId | null) => void
   publishing: NotePublishing
+  /** Texts changed in another tab, held above the editor for a choice. */
+  paused: Parameters<typeof useNoteAutosave>[3]
 }) {
-  const { saveState, queueEdit, retry } = useNoteAutosave(
+  const { saveState, queueEdit, retry, resolveConflict } = useNoteAutosave(
     noteKey,
     locale,
     draft.savedAt,
+    paused,
   )
-  const form = useNoteForm({ draft, locale, saveState, queueEdit })
+  const form = useNoteForm({
+    draft,
+    locale,
+    saveState,
+    queueEdit,
+    pausedTexts: paused.texts,
+  })
   const [isPreview, setIsPreview] = useState(false)
   // The text last written in, which the assistant works on.
   const [assistedField, setAssistedField] = useState<NoteTextField>('body')
   const close = () => {
     onPanelChange(null)
   }
-  // A row of Controlli led here: the summary takes the focus once the panel,
-  // which gives the focus back to its opener, is gone.
-  const summary = useRef<HTMLTextAreaElement>(null)
-  const [isReachingSummary, setIsReachingSummary] = useState(false)
-  useEffect(() => {
-    if (isReachingSummary && panel === null) {
-      summary.current?.focus()
-      setIsReachingSummary(false)
-    }
-  }, [isReachingSummary, panel])
+  const { summary, reachSummary } = useReachSummary(panel)
 
   return (
     <>
@@ -125,6 +147,8 @@ export function NoteWorkspace({
       <NoteTextFields
         form={form}
         summaryRef={summary}
+        conflicts={paused.texts}
+        onResolveConflict={resolveConflict}
         isSummaryMissing={toBlocksBeside(
           publishing.publishState,
           draft.findings,
@@ -162,7 +186,7 @@ export function NoteWorkspace({
           onReachSummary={() => {
             // The preview hides the fields: the summary comes back with them.
             setIsPreview(false)
-            setIsReachingSummary(true)
+            reachSummary()
             close()
           }}
           onClose={close}

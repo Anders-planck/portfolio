@@ -30,6 +30,11 @@ export const noteDraftEditValidator = v.object({
     v.object({
       locale: localeValidator,
       content: noteContentFieldsValidator.partial(),
+      /**
+       * The saved values the tab typed over, for the fields it checks: one
+       * that no longer matches was changed elsewhere and is not written.
+       */
+      seen: v.optional(noteContentFieldsValidator.partial()),
     }),
   ),
 })
@@ -99,7 +104,19 @@ export async function createNoteDraft(
   return { kind: 'created', note: { _id: noteId, _creationTime: now, ...note } }
 }
 
-/** Applies a live-save edit, creating the note if needed. */
+/** A text another tab saved over the value this edit was typed on. */
+export const noteDraftConflictValidator = v.object({
+  field: v.union(v.literal('title'), v.literal('summary'), v.literal('body')),
+  text: v.string(),
+  changedAt: v.number(),
+})
+type NoteDraftConflict = Infer<typeof noteDraftConflictValidator>
+
+/**
+ * Applies a live-save edit, creating the note if needed. A checked field
+ * changed elsewhere keeps the other text and comes back as a conflict; the
+ * rest of the edit is written.
+ */
 export async function saveNoteDraftEdit(
   ctx: MutationCtx,
   edit: NoteDraftEdit,
@@ -113,14 +130,15 @@ export async function saveNoteDraftEdit(
   const { note } = creation
   const revision = note.revision + 1
   await ctx.db.patch(note._id, { ...edit.fields, revision, updatedAt: savedAt })
-  if (edit.localeEdit !== undefined) {
-    await saveNoteContent(ctx, {
-      noteId: note._id,
-      ...edit.localeEdit,
-      savedAt,
-    })
-  }
-  return { revision }
+  const conflicts =
+    edit.localeEdit === undefined
+      ? []
+      : await saveNoteContent(ctx, {
+          noteId: note._id,
+          ...edit.localeEdit,
+          savedAt,
+        })
+  return { revision, conflicts }
 }
 
 /** The whole draft of a note, or null when the note does not exist. */
@@ -151,25 +169,53 @@ async function saveNoteContent(
     noteId: Id<'notes'>
     locale: Locale
     content: Partial<NoteContentFields>
+    seen?: Partial<NoteContentFields> | undefined
     savedAt: number
   },
-) {
-  const { noteId, locale, content, savedAt } = edit
+): Promise<NoteDraftConflict[]> {
+  const { noteId, locale, content, seen = {}, savedAt } = edit
   const record = await ctx.db
     .query('noteContent')
     .withIndex('by_note_and_locale', (query) =>
       query.eq('noteId', noteId).eq('locale', locale),
     )
     .unique()
+  const stored =
+    record === null ? EMPTY_NOTE_CONTENT_FIELDS : pickNoteContentFields(record)
+  const conflicts = toNoteDraftConflicts(stored, seen, record?.updatedAt ?? 0)
+  const written = Object.fromEntries(
+    Object.entries(content).filter(([field]) =>
+      conflicts.every((conflict) => conflict.field !== field),
+    ),
+  )
   if (record !== null) {
-    await ctx.db.patch(record._id, { ...content, updatedAt: savedAt })
-    return
+    await ctx.db.patch(record._id, { ...written, updatedAt: savedAt })
+    return conflicts
   }
   await ctx.db.insert('noteContent', {
     noteId,
     locale,
     ...EMPTY_NOTE_CONTENT_FIELDS,
-    ...content,
+    ...written,
     updatedAt: savedAt,
   })
+  return conflicts
 }
+
+/** The checked fields whose stored text is no longer the one the tab saw. */
+function toNoteDraftConflicts(
+  stored: NoteContentFields,
+  seen: Partial<NoteContentFields>,
+  changedAt: number,
+): NoteDraftConflict[] {
+  return CHECKED_FIELD_NAMES.flatMap((field) =>
+    seen[field] === undefined || seen[field] === stored[field]
+      ? []
+      : [{ field, text: stored[field], changedAt }],
+  )
+}
+
+/** The texts a save may check: the ones the editor's conflict notice shows. */
+const CHECKED_FIELD_NAMES = noteDraftConflictValidator.fields.field.members.map(
+  (member) => member.value,
+)

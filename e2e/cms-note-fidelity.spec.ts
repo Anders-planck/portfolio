@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { type Browser, expect, type Page } from '@playwright/test'
 
 import { CMS_MESSAGES } from '../src/shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../src/shared/i18n/cms-note-messages'
@@ -17,6 +17,7 @@ import {
   openForBoard,
   writeBoardTexts,
 } from './visual/cms-board'
+import type { MaskedArea } from './visual/pixel-diff'
 
 test.use({ launchOptions: { args: SHEET_LAUNCH_ARGS } })
 
@@ -415,6 +416,44 @@ const EDITOR_SCREENS = [
   { board: 'TNotaProgrammata', state: 3 },
 ]
 
+/**
+ * The editor against `board` at panel `state`: the board is cut to the page's
+ * height first, so a taller screen is measured whole.
+ */
+async function expectEditorBoard({
+  page,
+  browser,
+  board,
+  state,
+  label = board,
+  toMasks = () => Promise.resolve([]),
+  prepare,
+}: {
+  page: Page
+  browser: Browser
+  board: string
+  state: number
+  label?: string
+  /** Read once the page has grown to its height. */
+  toMasks?: () => Promise<MaskedArea[]>
+  prepare: (mockup: Page) => Promise<void>
+}) {
+  const height = await toBoardWindow(page, { browser, board, state, prepare })
+  await expectToOverlayCmsBoard({
+    page,
+    browser,
+    board,
+    label,
+    state: Object.fromEntries([['i', state]]),
+    masks: await toMasks(),
+    prepare: async (mockup) => {
+      const width = mockup.viewportSize()?.width ?? 0
+      await mockup.setViewportSize({ width, height })
+      await prepare(mockup)
+    },
+  })
+}
+
 for (const { board, state } of EDITOR_SCREENS) {
   test(`the ${board} board, state ${String(state)}`, async ({
     ownerPage: page,
@@ -430,24 +469,14 @@ for (const { board, state } of EDITOR_SCREENS) {
         await expectSameCheckboxes(page, mockup)
       }
     }
-    const height = await toBoardWindow(page, {
-      browser,
-      board,
-      state,
-      prepare,
-    })
-    await expectToOverlayCmsBoard({
+    await expectEditorBoard({
       page,
       browser,
       board,
+      state,
       label: `${board}-${String(state)}`,
-      state: Object.fromEntries([['i', state]]),
-      masks: board === 'TNotaD' ? await toCheckboxMasks(page) : [],
-      prepare: async (mockup) => {
-        const width = mockup.viewportSize()?.width ?? 0
-        await mockup.setViewportSize({ width, height })
-        await prepare(mockup)
-      },
+      ...(board === 'TNotaD' && { toMasks: () => toCheckboxMasks(page) }),
+      prepare,
     })
   })
 }
@@ -498,23 +527,62 @@ for (const board of ['NotaBloccata', 'TNotaBloccata']) {
       ])
       await relayoutSelects(mockup)
     }
-    const height = await toBoardWindow(page, {
+    await expectEditorBoard({
+      page,
       browser,
       board,
       state: 1,
       prepare,
     })
-    await expectToOverlayCmsBoard({
+  })
+}
+
+/** What the other tab saved, as NotaConflitto writes it. */
+const OTHER_TAB_SUMMARY = {
+  field: 'summary',
+  text: 'Cinque errori degli agenti e come li intercetto prima del merge.',
+  changedAt: new Date(2026, 11, 22, 14, 35).getTime(),
+}
+
+for (const board of ['NotaConflitto', 'TNotaConflitto']) {
+  test(`a summary changed in another tab waits for a choice, as ${board} draws it`, async ({
+    ownerPage: page,
+    browser,
+  }) => {
+    await stubConvexQueriesByArgs(page, EDITOR_DATA, {
+      'notes:saveDraft': {
+        returns: {
+          savedAt: SAVED_AT,
+          revision: 2,
+          conflicts: [OTHER_TAB_SUMMARY],
+        },
+      },
+    })
+    await openForBoard(page, board, '/cms/note/note-0000')
+    // The owner's own summary is the one on screen, as the board has it.
+    const summary = page.getByLabel('Sintesi', { exact: true })
+    const text = await summary.inputValue()
+    await summary.fill(`${text} `)
+    await summary.fill(text)
+    await page.getByRole('button', { name: 'Prendi l’altro' }).waitFor()
+    await blur(page)
+    await page.mouse.move(0, 0)
+    const prepare = async (mockup: Page) => {
+      await writeBoardTexts(mockup, [
+        ['Review agenti', TITLES[0] ?? ''],
+        [
+          'In pausa: scegli quale sintesi tenere',
+          'In pausa: scegli quale sintesi tenere · 1 avviso',
+        ],
+      ])
+      await relayoutSelects(mockup)
+    }
+    await expectEditorBoard({
       page,
       browser,
       board,
-      label: board,
-      state: Object.fromEntries([['i', 1]]),
-      prepare: async (mockup) => {
-        const width = mockup.viewportSize()?.width ?? 0
-        await mockup.setViewportSize({ width, height })
-        await prepare(mockup)
-      },
+      state: -1,
+      prepare,
     })
   })
 }

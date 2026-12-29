@@ -25,6 +25,8 @@ export interface CmsNoticeProps {
   action?: ReactNode
   /** The icon stays on the first line when the text wraps. */
   isTopAligned?: boolean
+  /** Where the text gets narrow, the action goes to a line of its own, at its end. */
+  isActionWrapping?: boolean
   /** The bold first words of the message. */
   lead?: ReactNode
   /** The rest of it; its own `Text` takes `color="inherit"` for the tone's. */
@@ -40,6 +42,7 @@ export function CmsNotice({
   icon,
   action,
   isTopAligned = false,
+  isActionWrapping = false,
   lead,
   children,
 }: CmsNoticeProps) {
@@ -47,30 +50,61 @@ export function CmsNotice({
     <HStack
       role={tone === 'err' ? 'alert' : 'status'}
       align={isTopAligned ? 'start' : 'center'}
+      wrap={isActionWrapping ? 'wrap' : 'nowrap'}
       className={`min-h-10 shrink-0 gap-2.5 rounded-lg px-3.5 py-2 ${TONES[tone].className}`}
     >
       <CmsIcon name={icon ?? TONES[tone].icon} size="md" />
-      <VStack className="min-w-0 flex-1">
-        <Text type="body" color="inherit">
-          {lead !== undefined && (
-            <Text type="body" weight="semibold" color="inherit">
-              {lead}
-            </Text>
-          )}
-          {/* A string keeps its space in the same text run: split apart,
-              the words are not set where the boards set them. */}
-          {lead !== undefined && typeof children === 'string' ? (
-            ` ${children}`
-          ) : (
-            <>
-              {lead !== undefined && children !== undefined && ' '}
-              {children}
-            </>
-          )}
-        </Text>
+      <VStack
+        className={`min-w-0 ${isActionWrapping ? 'grow basis-60' : 'flex-1'}`}
+      >
+        <NoticeText lead={lead} isLeading={isActionWrapping}>
+          {children}
+        </NoticeText>
       </VStack>
-      {action}
+      {isActionWrapping ? (
+        <HStack gap={2} className="ml-auto">
+          {action}
+        </HStack>
+      ) : (
+        action
+      )}
     </HStack>
+  )
+}
+
+/** The bold lead and the rest, in one run of text. */
+function NoticeText({
+  lead,
+  isLeading,
+  children,
+}: {
+  lead: ReactNode
+  /** The board's open line height, beside an action that may wrap. */
+  isLeading: boolean
+  children: ReactNode
+}) {
+  return (
+    <Text
+      type="body"
+      color="inherit"
+      className={isLeading ? 'leading-normal' : ''}
+    >
+      {lead !== undefined && (
+        <Text type="body" weight="semibold" color="inherit">
+          {lead}
+        </Text>
+      )}
+      {/* A string keeps its space in the same text run: split apart,
+          the words are not set where the boards set them. */}
+      {lead !== undefined && typeof children === 'string' ? (
+        ` ${children}`
+      ) : (
+        <>
+          {lead !== undefined && children !== undefined && ' '}
+          {children}
+        </>
+      )}
+    </Text>
   )
 }
 

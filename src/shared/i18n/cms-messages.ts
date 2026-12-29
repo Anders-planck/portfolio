@@ -166,6 +166,7 @@ export const CMS_MESSAGES = {
     retry: 'Riprova',
     neverSaved: 'Nessuna bozza salvata',
     invalid: 'Non salvato: correggi il campo segnato',
+    paused: (noun: string) => `In pausa: scegli quale ${noun} tenere`,
   },
   field: {
     /** A text past its limit, under the field that holds it. */

@@ -73,5 +73,24 @@ export const CMS_NOTE_MESSAGES = {
     notPublished: 'Non ancora pubblicata',
     noBlocks: 'Nessun blocco',
     dateAndTime: 'Giorno e ora',
+    /** The same text changed in another tab (NotaConflitto). */
+    conflict: {
+      nouns: {
+        title: 'titolo',
+        summary: 'sintesi',
+        body: 'testo',
+      },
+      changed: {
+        title: (time: string) =>
+          `Il titolo è cambiato in un’altra scheda alle ${time}.`,
+        summary: (time: string) =>
+          `La sintesi è cambiata in un’altra scheda alle ${time}.`,
+        body: (time: string) =>
+          `Il testo è cambiato in un’altra scheda alle ${time}.`,
+      },
+      theirs: (text: string) => `Lì dice: «${text}»`,
+      keepMine: 'Tieni il mio',
+      takeTheirs: 'Prendi l’altro',
+    },
   },
 } as const

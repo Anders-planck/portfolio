@@ -32,10 +32,13 @@ test('a new note’s slug comes from its Italian title, saved with it', () => {
   })
 
   expect(form().fields.slug).toBe('il-metodo-gia-provato')
-  expect(queueEdit).toHaveBeenLastCalledWith({
-    fields: { slug: 'il-metodo-gia-provato' },
-    content: { title: 'Il metodo, già provato' },
-  })
+  expect(queueEdit).toHaveBeenLastCalledWith(
+    {
+      fields: { slug: 'il-metodo-gia-provato' },
+      content: { title: 'Il metodo, già provato' },
+    },
+    {},
+  )
 })
 
 test('once the owner edits the slug, the title no longer changes it', () => {
@@ -52,9 +55,10 @@ test('once the owner edits the slug, the title no longer changes it', () => {
   })
 
   expect(form().fields.slug).toBe('metodo')
-  expect(queueEdit).toHaveBeenLastCalledWith({
-    content: { title: 'Il metodo rivisto' },
-  })
+  expect(queueEdit).toHaveBeenLastCalledWith(
+    { content: { title: 'Il metodo rivisto' } },
+    {},
+  )
 })
 
 test('a slug that is not the title’s stays when the title changes', () => {
@@ -106,4 +110,26 @@ test('a title in another language leaves the slug, the Italian address', () => {
   })
 
   expect(form().fields.slug).toBe('')
+})
+
+test('a text is sent with the saved one it was typed over, the first time only', () => {
+  const { form, queueEdit } = renderForm(EDITABLE_NOTE)
+
+  act(() => {
+    form().editContent({ summary: 'Errori tipici, e come li vedo.' })
+  })
+  act(() => {
+    form().editContent({ summary: 'Errori tipici, e come li fermo.' })
+  })
+
+  expect(queueEdit).toHaveBeenNthCalledWith(
+    1,
+    { content: { summary: 'Errori tipici, e come li vedo.' } },
+    { summary: 'Errori tipici.' },
+  )
+  expect(queueEdit).toHaveBeenNthCalledWith(
+    2,
+    { content: { summary: 'Errori tipici, e come li fermo.' } },
+    {},
+  )
 })
