@@ -74,7 +74,9 @@ function toEyebrowClasses(hasCentredColumn: boolean): string {
 /** Where a chapter's text stands in the immersive layout. */
 function toColumnClasses(isPage: boolean, hasCentredColumn: boolean): string {
   if (hasCentredColumn) {
-    return 'immersive:top-lowered-32 immersive:flex immersive:w-140 immersive:tight-stage:top-lowered-30 immersive:tight-stage:w-108 immersive:justify-center-safe immersive:h-column'
+    // On a short window it shrinks from its top-left corner, so its longest
+    // text (LECO's opening) stays clear of the foot.
+    return 'immersive:top-lowered-32 immersive:flex immersive:w-140 immersive:tight-stage:top-lowered-30 immersive:tight-stage:w-108 immersive:justify-center-safe immersive:h-column immersive:very-short:origin-top-left immersive:very-short:scale-94'
   }
   return isPage
     ? 'immersive:top-lowered-32 immersive:w-128'
