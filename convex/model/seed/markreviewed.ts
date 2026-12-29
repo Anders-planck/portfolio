@@ -56,7 +56,11 @@ async function markDocument(
       { document, locale, fields, revision },
       now,
     )
-    marked += outcome.kind === 'marked' ? outcome.marked : 0
+    if (outcome.kind !== 'marked') {
+      const reason = outcome.kind === 'refused' ? outcome.reason : outcome.kind
+      throw new Error(`${path} ${locale} was not marked reviewed (${reason})`)
+    }
+    marked += outcome.marked
   }
   return { marked, left }
 }
