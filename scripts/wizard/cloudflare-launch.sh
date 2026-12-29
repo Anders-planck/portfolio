@@ -200,7 +200,7 @@ finish() {
 
 run_wizard() {
 
-TOTAL_STAGES=12
+TOTAL_STAGES=13
 cd "$(dirname "$0")/../.."
 
 SITE_ORIGIN_VALUE="https://planck-anders.com"
@@ -231,7 +231,29 @@ mark_done() { grep -qx "$1" "$DONE_FILE" || printf '%s\n' "$1" >> "$DONE_FILE"; 
 # Every Convex command but the deploy names the production deployment.
 convex_prod() { bunx convex "$@" --deployment "$PROD_DEPLOYMENT"; }
 # set_prod NAME: the value comes on stdin, so it never shows in a process list.
-set_prod() { convex_prod env set "$1" >/dev/null; printf '  %s✓ set%s %s on %s\n' "$GREEN" "$RESET" "$1" "$PROD_DEPLOYMENT"; }
+# An empty value stops the wizard, so the step is never marked done.
+set_prod() {
+  local value
+  value=$(cat)
+  if [[ -z "$value" ]]; then
+    warn "$1 is empty: nothing set. Run the wizard again."
+    exit 1
+  fi
+  printf '%s' "$value" | convex_prod env set "$1" >/dev/null
+  printf '  %s✓ set%s %s on %s\n' "$GREEN" "$RESET" "$1" "$PROD_DEPLOYMENT"
+}
+
+# check_checkout: the commit to build is the remote branch's, with its lockfile.
+check_checkout() {
+  local remote
+  git fetch -q
+  remote=$(git rev-parse '@{u}') || { warn "The branch has no remote to compare with."; exit 1; }
+  if [[ "$(git rev-parse HEAD)" != "$remote" ]]; then
+    warn "HEAD is not the remote branch: pull or push first, then run the wizard again."
+    exit 1
+  fi
+  bun install --frozen-lockfile
+}
 
 read_dotenv() { grep -E "^$1=" .env.local 2>/dev/null | head -n 1 | cut -d= -f2- | cut -d'#' -f1 | tr -d " '\"" || true; }
 DEV_LINK=$(read_dotenv CONVEX_DEPLOYMENT)
@@ -248,7 +270,7 @@ if [[ "$DEV_LINK" != dev:* || -z "$DEV_DEPLOYMENT" ]]; then
   warn "Run this from the main checkout of the portfolio, then again."
   exit 1
 fi
-if [[ -n "$(git status --porcelain)" ]]; then
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   warn "The checkout has uncommitted changes: deploy only committed code."
   exit 1
 fi
@@ -378,6 +400,26 @@ if ! skip_done anthropic; then
 fi
 pause
 
+stage "GitHub: a read-only token for the metrics (optional)"
+if ! skip_done github-token; then
+  say "The seed reads the GitHub sources once. Without a token GitHub answers"
+  say "anonymous reads up to a limit shared by everyone on your IP, and the seed"
+  say "can stop on it. Create a fine-grained token just for this:"
+  step "Token name: portfolio-metrics-prod · Expiration: your choice"
+  step "Repository access: Public repositories (read-only) → Generate token"
+  warn "Not the token of the gh CLI: that one can write to your account."
+  open_url "https://github.com/settings/personal-access-tokens/new"
+  ask_secret GITHUB_TOKEN "Token (hidden, Enter to go without):" || true
+  if [[ -z "${GITHUB_TOKEN:-}" ]]; then
+    SKIPPED+=("GITHUB_TOKEN on $PROD_DEPLOYMENT (anonymous GitHub reads)")
+  elif confirm "Set GITHUB_TOKEN on $PROD_DEPLOYMENT now?"; then
+    printf '%s' "$GITHUB_TOKEN" | set_prod GITHUB_TOKEN
+    mark_done github-token
+  fi
+  unset GITHUB_TOKEN
+fi
+pause
+
 stage "Generated secrets → Convex env"
 if ! skip_done generated; then
   say "Two random values, made here and piped straight to the Convex env:"
@@ -412,9 +454,27 @@ if ! skip_done convex-deploy; then
 fi
 pause
 
+stage "Convex: the seed content"
+if ! skip_done seed; then
+  say "Production's content is the seed. seed:seedDeployment creates the metrics,"
+  say "reads every automated source once, then publishes the content, which the"
+  say "rules refuse while a figure it cites was never read. seed:publishSeedNote"
+  say "publishes the note. A source that does not answer stops the seed by its"
+  say "key; running the wizard again resumes from there."
+  if confirm "Seed $PROD_DEPLOYMENT?"; then
+    convex_prod run seed:seedDeployment
+    convex_prod run seed:publishSeedNote
+    mark_done seed
+  else
+    warn "Not seeded. Run the wizard again to resume here."
+    exit 1
+  fi
+fi
+pause
+
 stage "Convex: the data steps"
 if ! skip_done data-steps; then
-  say "In the order decided for the launch (block 8, issue #26):"
+  say "In the order decided for the launch (block 8, issue #26), on the seeded data:"
   step "metrics:fillMissingUnits — prints filled and unknownKeys; a key left in"
   step "    unknownKeys gets its unit from you in Fonti, never from its label."
   step "history:backfillVersionedDocuments, then history:addInitialVersions (S-D9)."
@@ -431,25 +491,13 @@ if ! skip_done data-steps; then
 fi
 pause
 
-stage "Convex: the seed content"
-if ! skip_done seed; then
-  say "seed:publishSeedContent publishes the seed (metrics, Profile, projects,"
-  say "Home, glossary). Each part does nothing once it has been published."
-  if confirm "Publish the seed on $PROD_DEPLOYMENT?"; then
-    convex_prod run seed:publishSeedContent
-    mark_done seed
-  else
-    SKIPPED+=("seed:publishSeedContent on $PROD_DEPLOYMENT")
-  fi
-fi
-pause
-
 stage "Worker: build for production and deploy (no SITE_ORIGIN)"
 if ! skip_done worker-first; then
   if grep -q '"SITE_ORIGIN"' wrangler.jsonc; then
     warn "wrangler.jsonc already sets SITE_ORIGIN: this deploy must go out without it."
     exit 1
   fi
+  check_checkout
   bunx wrangler whoami
   say "The build reads Convex at $CONVEX_CLOUD_URL. The Worker 'portfolio' then"
   say "takes $SITE_ORIGIN_VALUE as its Custom Domain (DNS and certificate are made"
@@ -490,16 +538,18 @@ if ! skip_done worker-site-origin; then
   say "overrides variables changed in the dashboard. With it, canonical, hreflang"
   say "and og:url point at $SITE_ORIGIN_VALUE, the sitemap opens and the domain is indexed."
   if confirm "Add SITE_ORIGIN, build and deploy again?"; then
-    if ! grep -q '"SITE_ORIGIN"' wrangler.jsonc; then
-      perl -pi -e "s|^  \"routes\":|  \"vars\": { \"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\" },\n  \"routes\":|" wrangler.jsonc
-    fi
-    grep -q "\"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\"" wrangler.jsonc || { warn "Could not add SITE_ORIGIN to wrangler.jsonc."; exit 1; }
-    VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' bun run build
-    if ! grep -qF "\"SITE_ORIGIN\":\"$SITE_ORIGIN_VALUE\"" dist/server/wrangler.json || grep -rqF "${DEV_URL:-no-dev-url}" dist; then
-      warn "The build is not the production one with SITE_ORIGIN: nothing deployed."
+    check_checkout
+    grep -q '"SITE_ORIGIN"' wrangler.jsonc || perl -pi -e "s|^  \"routes\":|  \"vars\": { \"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\" },\n  \"routes\":|" wrangler.jsonc
+    # On any failure the file goes back as committed, so the next run starts.
+    if ! { grep -q "\"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\"" wrangler.jsonc \
+      && VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' bun run build \
+      && grep -qF "\"SITE_ORIGIN\":\"$SITE_ORIGIN_VALUE\"" dist/server/wrangler.json \
+      && ! grep -rqF "${DEV_URL:-no-dev-url}" dist \
+      && bunx wrangler deploy; }; then
+      git checkout -- wrangler.jsonc
+      warn "The deploy with SITE_ORIGIN did not go out; wrangler.jsonc is back as committed."
       exit 1
     fi
-    bunx wrangler deploy
     mark_done worker-site-origin
     say "Commit the wrangler.jsonc change, or the next deploy drops SITE_ORIGIN."
     say "Detaching Vercel and the merge to master come next, outside this wizard."

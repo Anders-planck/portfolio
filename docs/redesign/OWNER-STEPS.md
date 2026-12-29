@@ -56,14 +56,15 @@ Run `scripts/wizard/cloudflare-launch.sh` from the repo root of the main checkou
 1. The production GitHub OAuth app (homepage `https://planck-anders.com`, callback on the production `.convex.site`): `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `OWNER_GITHUB_IDS`, `AUTH_REDIRECT_ORIGINS=https://planck-anders.com`.
 2. R2: the media domain `media.planck-anders.com`, the production origin in the bucket's CORS rule and the two Transform Rules; then a token with Object Read & Write on `portfolio-media` only, and the five storage values (`MEDIA_PUBLIC_ORIGIN=https://media.planck-anders.com`), plus `IMAGE_TRANSFORM_ORIGIN` if Image transformations are on.
 3. The Anthropic key (`ANTHROPIC_API_KEY`, optional `AI_MONTHLY_BUDGET_USD`).
-4. `RESERVED_TERMS_SALT` and `PREVIEW_TOKEN_SECRET`, generated and piped straight in. Convex Auth needs no keys of its own.
-5. `bunx convex deploy`, which stops before pushing unless the target is the production URL.
-6. The data steps: `metrics:fillMissingUnits` (check `unknownKeys`), `history:backfillVersionedDocuments`, `history:addInitialVersions`; then `seed:publishSeedContent`.
-7. The build with the production Convex URL and `wrangler deploy` without `SITE_ORIGIN` (pages stay `noindex`).
-8. A pause while you check the site on the domain, the sign-in, an upload, Inclinazione 5/8 and the Tema draft against the code defaults.
-9. `SITE_ORIGIN` in `wrangler.jsonc` `vars`, a second build and deploy. Commit that change.
+4. Optional `GITHUB_TOKEN`: a fine-grained token, public repositories only, read-only (never the `gh` CLI's token). Without it the seed reads GitHub anonymously, under a limit shared by everyone on your IP, and can stop on it.
+5. `RESERVED_TERMS_SALT` and `PREVIEW_TOKEN_SECRET`, generated and piped straight in. Convex Auth needs no keys of its own.
+6. `bunx convex deploy`, which stops before pushing unless the target is the production URL.
+7. Production's content is the seed (no import from dev): `seed:seedDeployment` (metrics, a first reading of every automated source, then the content) and `seed:publishSeedNote`. Then the data steps on that data: `metrics:fillMissingUnits` (check `unknownKeys`), `history:backfillVersionedDocuments`, `history:addInitialVersions`.
+8. The build with the production Convex URL and `wrangler deploy` without `SITE_ORIGIN` (pages stay `noindex`). Before each build the wizard fetches, stops unless `HEAD` is the remote branch, and runs `bun install --frozen-lockfile`.
+9. A pause while you check the site on the domain, the sign-in, an upload, Inclinazione 5/8 and the Tema draft against the code defaults.
+10. `SITE_ORIGIN` in `wrangler.jsonc` `vars`, a second build and deploy. Commit that change. If that build or deploy fails, `wrangler.jsonc` goes back as committed.
 
-Secrets are typed hidden and reach Convex through stdin; nothing secret is printed or written to disk. Progress and the public values live in `~/.local/state/portfolio-launch/`, so a run stopped anywhere resumes where it left off. Detaching Vercel and the merge to `master` come after, outside the wizard.
+Secrets are typed hidden and reach Convex through stdin; nothing secret is printed or written to disk. An empty value stops the wizard without marking the step done. Progress and the public values live in `~/.local/state/portfolio-launch/`, so a run stopped anywhere resumes where it left off. Detaching Vercel and the merge to `master` come after, outside the wizard.
 
 ## Later tickets
 
@@ -76,7 +77,7 @@ Secrets are typed hidden and reach Convex through stdin; nothing secret is print
 
 - **`RESERVED_TERMS_SALT` (set on the cloud dev deployment by the parent session).** Each deployment gets its own random value of at least 32 bytes (production with its deployment); the owner then enters the reserved terms in Regole on that deployment, since the stored hashes depend on the salt.
 
-- **Seed of a new deployment (production at the cutover).** After the first push, run `bunx convex run seed:seedDeployment` against it (the parent session can run it; nothing to enter). It creates the metrics, reads the npm and GitHub sources once, then publishes the seed content, which the publish rules refuse while a source it cites has no value. If a source does not answer it stops and names the source's key; running it again resumes from there.
+- **Seed of a new deployment (production at the cutover).** After the first push, run `bunx convex run seed:seedDeployment` against it (the parent session can run it; nothing to enter; on production the launch wizard runs it, then `seed:publishSeedNote`). It creates the metrics, reads the npm and GitHub sources once, then publishes the seed content, which the publish rules refuse while a source it cites has no value. If a source does not answer it stops and names the source's key; running it again resumes from there.
 
 - Convex production, its env vars and the Worker on the domain: see Launch above.
 
