@@ -80,21 +80,6 @@ test('Nota is server-rendered with its title and SEO head', async ({
   expect(html).toContain('id="errori-di-architettura"')
 })
 
-test('a note in an untranslated locale falls back to Italian with a notice', async ({
-  page,
-}) => {
-  await page.goto(`/en${SEED_PATH}`)
-
-  await expect(
-    page.getByText(
-      'This page is not translated yet: you are reading it in Italian.',
-    ),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { level: 1, name: SEED_TITLE }),
-  ).toBeVisible()
-})
-
 test('an unknown note slug is the 404 page', async ({ page }) => {
   const response = await page.goto('/note/nessuna-nota-qui')
 

@@ -297,21 +297,6 @@ test('Home shows the published Profile and has no axe violations', async ({
   expect(results.violations).toEqual([])
 })
 
-test('an untranslated locale shows the Italian Home with a notice', async ({
-  page,
-}) => {
-  // The seed publishes Italian only, so English falls back to it.
-  await page.goto('/en')
-  await expect(
-    page.getByText(
-      'This page is not translated yet: you are reading it in Italian.',
-    ),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Software Engineer.' }),
-  ).toBeVisible()
-})
-
 test('the footer carries the published contacts', async ({ page }) => {
   await page.goto('/de')
   await expect(

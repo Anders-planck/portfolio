@@ -58,11 +58,19 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   },
   projects: [
     {
+      // Takes a translation away from pages every locale's specs read, and
+      // brings it back: it runs first and alone, while no draft is open.
+      name: 'untranslated',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'untranslated.spec.ts',
+    },
+    {
       // Pages compared with their mockups on the seeded content alone: they
       // run before any spec that writes content.
       name: 'seed-content',
       use: { ...devices['Desktop Chrome'] },
       testMatch: SEED_CONTENT_SPECS,
+      dependencies: ['untranslated'],
     },
     {
       // The project pages against their mockups, still on the seeded content.
@@ -103,6 +111,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
         'mobile-cv-fidelity.spec.ts',
+        'untranslated.spec.ts',
       ],
       dependencies: ['phones-with-cv'],
     },

@@ -2,12 +2,16 @@ import { ConvexError, v } from 'convex/values'
 
 import { components } from './_generated/api'
 import { internalMutation } from './_generated/server'
+import { readDraftSnapshot } from './model/content/drafts'
 import { publishSeedContentOnce } from './model/content/seedcontent'
+import { documentRefValidator, toDocumentPath } from './model/content/snapshot'
 import { readOwnerGithubIds, readTestSignInSecret } from './model/env'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { recordTestReadings } from './model/metrics/testreadings'
 import { admitTestOwner } from './model/owner'
 import { isSameSecret } from './model/secret'
+import { readTranslationFill, writeTranslationFill } from './model/seed/fill'
+import { toTranslationFields } from './model/translations/fields'
 
 /**
  * What only the e2e tests call.
@@ -86,6 +90,42 @@ export const seedTestDeployment = internalMutation({
     await seedMetricsOnce(ctx, now)
     await recordTestReadings(ctx, now)
     await publishSeedContentOnce(ctx, now)
+    return null
+  },
+})
+
+/**
+ * Takes one translation of a published document away (`isPresent: false`:
+ * every field blank, so the page falls back) or brings the seed's back, and
+ * publishes it. The specs that need an untranslated page run it around their
+ * test, alone (`playwright.config.ts`). It refuses a document with
+ * unpublished changes, which publishing would put out.
+ */
+export const setTestTranslation = internalMutation({
+  args: {
+    document: documentRefValidator,
+    locale: v.union(v.literal('en'), v.literal('fr'), v.literal('de')),
+    isPresent: v.boolean(),
+  },
+  returns: v.null(),
+  handler: async (ctx, { document, locale, isPresent }) => {
+    if (readTestSignInSecret() === null) {
+      throw new ConvexError({ kind: 'test-sign-in-disabled' })
+    }
+    const { pending, fills } = await readTranslationFill(ctx, [document])
+    const draft = await readDraftSnapshot(ctx, document)
+    if (pending.length > 0 || draft === null) {
+      throw new Error(`${toDocumentPath(document)} has unpublished changes`)
+    }
+    const blank = {
+      document,
+      path: toDocumentPath(document),
+      skipped: [],
+      writes: toTranslationFields(draft, locale)
+        .filter(({ text }) => text !== '')
+        .map(({ field }) => ({ field, locale, text: '' })),
+    }
+    await writeTranslationFill(ctx, isPresent ? fills : [blank], Date.now())
     return null
   },
 })

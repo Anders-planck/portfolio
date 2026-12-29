@@ -92,15 +92,3 @@ test('the header stats are metrics', async ({ page }) => {
   await expect(page.getByText('Download/anno · SDK')).toBeVisible()
   await expect(page.getByText('Università di Ferrara')).toBeVisible()
 })
-
-test('an untranslated locale shows the Italian Percorso with a notice', async ({
-  page,
-}) => {
-  await page.goto('/en/percorso')
-
-  await expect(
-    page.getByText(
-      'This page is not translated yet: you are reading it in Italian.',
-    ),
-  ).toBeVisible()
-})
