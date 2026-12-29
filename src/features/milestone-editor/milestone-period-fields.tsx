@@ -3,7 +3,10 @@ import { Selector } from '@astryxdesign/core/Selector'
 import { Switch } from '@astryxdesign/core/Switch'
 
 import { useEntryError, useHeldField } from '../../entities/draft/entry-errors'
-import { useStandingHeldText } from '../../entities/draft/held-texts'
+import {
+  useHeldText,
+  useStandingHeldText,
+} from '../../entities/draft/held-texts'
 import { YearInput } from '../../entities/draft/year-input'
 import { isEndBeforeStart } from '../../entities/milestone/is-end-before-start'
 import type { MonthOfYear } from '../../entities/milestone/milestone-draft'
@@ -111,6 +114,8 @@ export function MilestonePeriodFields({
   const heldField = `milestones.${milestoneKey}`
   const seen = toHeldPeriodText({ startedOn, endedOn })
   const [held, setHeld] = useStandingHeldText(`${heldField}.period`, seen)
+  const endYearField = `${heldField}.endedOn.year`
+  const [, setHeldEndYear] = useHeldText(endYearField)
   const heldPeriod = held === null ? null : toPeriodFromHeldText(held.text)
   useHeldField(FIELDS.endYear, heldPeriod !== null)
   const shown = heldPeriod ?? { startedOn, endedOn }
@@ -123,6 +128,10 @@ export function MilestonePeriodFields({
         ? { seen, text: toHeldPeriodText(period), label: FIELDS.endYear }
         : null,
     )
+    // A step set going on has no end: its refused end year goes with it.
+    if (period.endedOn === null) {
+      setHeldEndYear(null)
+    }
     if (!isBackwards) {
       onChange(period)
     }
@@ -146,7 +155,7 @@ export function MilestonePeriodFields({
             monthLabel={FIELDS.endMonth}
             value={shown.endedOn}
             limits={limits}
-            heldField={`${heldField}.endedOn.year`}
+            heldField={endYearField}
             onChange={(next) => {
               handOver({ startedOn: shown.startedOn, endedOn: next })
             }}

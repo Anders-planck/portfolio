@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { readFieldInError } from '../../entities/draft/entry-errors'
 import { HeldTexts } from '../../entities/draft/held-texts'
 import type { EditableMilestoneDraft } from '../../entities/milestone/milestone-draft'
 import type { Locale } from '../../shared/i18n/locale'
@@ -114,3 +115,16 @@ test.each([
     expect(screen.queryByText(message)).toBeNull()
   },
 )
+
+test('a step set going on lets its refused end year go with the field', () => {
+  render(toPage('madisoft', 'it'))
+  const endYear = screen.getByLabelText('Anno di fine')
+  fireEvent.change(endYear, { target: { value: '1800' } })
+  fireEvent.blur(endYear)
+  expect(readFieldInError()).toBe('Anno di fine')
+
+  fireEvent.click(screen.getByRole('switch', { name: 'In corso' }))
+
+  expect(screen.queryByLabelText('Anno di fine')).toBeNull()
+  expect(readFieldInError()).toBeNull()
+})
