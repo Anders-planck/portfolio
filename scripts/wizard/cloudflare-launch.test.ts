@@ -131,18 +131,19 @@ test('a run stopped midway resumes without redoing what it did', () => {
   expect(calls('env set AUTH_GITHUB_ID')).toHaveLength(1)
 })
 
-test('a checkout that is not the remote branch is never built', () => {
+test('a checkout that is not the remote branch deploys nothing', () => {
   mkdirSync(join(root, 'state/portfolio-launch'), { recursive: true })
   writeFileSync(
     join(root, 'state/portfolio-launch/launch.env'),
     `PROD_DEPLOYMENT='${PROD}'\nCONVEX_SITE_URL='${PROD_SITE}'\nCONVEX_CLOUD_URL='https://${PROD}.convex.cloud'\n`,
   )
-  writeFileSync(
-    done,
-    'github\nr2-dashboard\nr2-token\nanthropic\ngithub-token\ngenerated\nconvex-deploy\nseed\ndata-steps\n',
-  )
+  const before =
+    'github\nr2-dashboard\nr2-token\nanthropic\ngithub-token\ngenerated\n'
+  writeFileSync(done, before)
 
-  const run = runWizard(['', '', '', '', ...Array<string>(30).fill('n')], {
+  // Keep the saved values, skip the six steps already done, then "y" to the
+  // Convex deploy, should the wizard get that far.
+  const run = runWizard(['', '', '', '', ...Array<string>(12).fill('n'), 'y'], {
     FAKE_HEAD: 'local-commit',
     FAKE_REMOTE: 'remote-commit',
   })
@@ -150,6 +151,7 @@ test('a checkout that is not the remote branch is never built', () => {
   expect(run.status).not.toBe(0)
   expect(run.stdout).toContain('is not the remote branch')
   expect(calls('git fetch')).toHaveLength(1)
-  expect(calls('bun run build')).toEqual([])
-  expect(calls('wrangler deploy')).toEqual([])
+  expect(calls('convex deploy')).toEqual([])
+  expect(calls('bun ')).toEqual([])
+  expect(readFileSync(done, 'utf8')).toBe(before)
 })

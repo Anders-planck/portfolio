@@ -275,6 +275,9 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   warn "The checkout has uncommitted changes: deploy only committed code."
   exit 1
 fi
+# On every start, before anything is deployed: the Convex functions and both
+# Worker builds then come from the remote branch, with its lockfile.
+prepare_build_checkout
 step "Branch $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
 step "Dev deployment (never touched here): $DEV_DEPLOYMENT"
 say "In the Convex dashboard open the project 'portafoglio' → Production →"
@@ -500,7 +503,6 @@ if ! skip_done worker-first; then
     warn "wrangler.jsonc already sets SITE_ORIGIN: this deploy must go out without it."
     exit 1
   fi
-  prepare_build_checkout
   bunx wrangler whoami
   say "The build reads Convex at $CONVEX_CLOUD_URL. The Worker 'portfolio' then"
   say "takes $SITE_ORIGIN_VALUE as its Custom Domain (DNS and certificate are made"
@@ -541,7 +543,6 @@ if ! skip_done worker-site-origin; then
   say "overrides variables changed in the dashboard. With it, canonical, hreflang"
   say "and og:url point at $SITE_ORIGIN_VALUE, the sitemap opens and the domain is indexed."
   if confirm "Add SITE_ORIGIN, build and deploy again?"; then
-    prepare_build_checkout
     grep -q '"SITE_ORIGIN"' wrangler.jsonc || perl -pi -e "s|^  \"routes\":|  \"vars\": { \"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\" },\n  \"routes\":|" wrangler.jsonc
     # On any failure the file goes back as committed, so the next run starts.
     if ! { grep -q "\"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\"" wrangler.jsonc \
