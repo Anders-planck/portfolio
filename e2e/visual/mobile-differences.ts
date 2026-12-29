@@ -87,9 +87,17 @@ export async function writePercorsoMobileDifferences(mockup: Page, page: Page) {
   ])
 }
 
-/** NoteMobile draws the same list as mockup Note, with the same differences. */
+/**
+ * NoteMobile draws the same list as mockup Note, with the same differences.
+ * Its four topics fill the row, so the feed's link wraps under them; the seed
+ * has fewer, and the link stays under them all the same.
+ */
 export async function writeNoteMobileDifferences(mockup: Page, page: Page) {
   await writeNoteDifferences(await readLiveFacts(page), false)(mockup)
+  await mockup.locator('a[href="#rss"]').evaluate((link) => {
+    link.parentElement?.style.setProperty('flex-direction', 'column')
+    link.parentElement?.style.setProperty('align-items', 'flex-start')
+  })
 }
 
 /**

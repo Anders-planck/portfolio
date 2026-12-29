@@ -69,14 +69,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
       <p style="margin: 0; max-width: 40rem; font-size: var(--font-size-lg); color: var(--color-text-secondary)">Come costruisco software con gli agenti senza perdere il controllo, e cosa imparo dai progetti. Scritte in Markdown, in quattro lingue quando le traduco.</p>
     </div>
 
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-4); flex-wrap: wrap">
+    <div style="position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-4); flex-wrap: wrap">
       <div class="scroller" style="max-width: calc(100% + 2 * var(--spacing-4)); box-sizing: border-box; margin: 0 calc(-1 * var(--spacing-4)); padding: 0 var(--spacing-4); overflow-x: auto"><div role="group" aria-label="Filtra per tema" style="display: inline-flex; padding: 2px; border-radius: var(--radius-full); background: var(--color-neutral); font-size: var(--font-size-sm); font-weight: 600">
         <button type="button" aria-pressed="true" style="all: unset; cursor: pointer; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; padding: var(--spacing-2) var(--spacing-4); border-radius: var(--radius-full); background: var(--color-background-surface)">Tutte · 5</button>
         <button type="button" aria-pressed="false" style="all: unset; cursor: pointer; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; padding: var(--spacing-2) var(--spacing-4); color: var(--color-text-secondary)">AI · 3</button>
         <button type="button" aria-pressed="false" style="all: unset; cursor: pointer; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; padding: var(--spacing-2) var(--spacing-4); color: var(--color-text-secondary)">Mobile · 1</button>
         <button type="button" aria-pressed="false" style="all: unset; cursor: pointer; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; padding: var(--spacing-2) var(--spacing-4); color: var(--color-text-secondary)">Architettura · 1</button>
       </div></div>
-      <a href="#rss" style="min-height: 44px; display: inline-flex; align-items: center; font-size: var(--font-size-sm); color: var(--color-text-secondary)">Feed RSS</a>
+      <div aria-hidden="true" style="position: absolute; right: 0; bottom: calc(-1 * var(--spacing-8)); pointer-events: none"><dc-import name="Ritratto" gesto="scrive" altezza="8" hint-size="0px,0px"></dc-import></div>
+      <a href="#rss" style="margin-top: 4rem; min-height: 44px; display: inline-flex; align-items: center; font-size: var(--font-size-sm); color: var(--color-text-secondary)">Feed RSS</a>
     </div>
 
     <ol data-stagger="" style="list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-border)">
@@ -110,7 +111,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":2046}}'>
+<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":2110}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { menu: props.menu === true }; }
   renderVals() {

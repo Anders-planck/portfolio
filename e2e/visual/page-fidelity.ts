@@ -57,7 +57,23 @@ export async function readHeaderMask(page: Page): Promise<MaskedArea> {
   }
 }
 
-/** The site footer from where it starts on screen (the boards draw none). */
+/** Every pixel the box touches: one that ends mid-pixel shades it too. */
+function toWholePixels(box: {
+  x: number
+  y: number
+  width: number
+  height: number
+}): MaskedArea {
+  const left = Math.floor(box.x)
+  const top = Math.floor(box.y)
+  return {
+    left,
+    top,
+    width: Math.ceil(box.x + box.width) - left,
+    height: Math.ceil(box.y + box.height) - top,
+  }
+}
+
 /**
  * The portraits on screen, where their parts settle: a mockup draws its
  * portrait as a component its frame does not render.
@@ -69,13 +85,10 @@ export async function readPortraitMasks(page: Page): Promise<MaskedArea[]> {
       (portrait) => portrait.boundingBox(),
     ),
   )
-  return boxes.flatMap((box) =>
-    box === null
-      ? []
-      : [{ left: box.x, top: box.y, width: box.width, height: box.height }],
-  )
+  return boxes.flatMap((box) => (box === null ? [] : [toWholePixels(box)]))
 }
 
+/** The site footer from where it starts on screen (the boards draw none). */
 export async function readFooterMask(page: Page): Promise<MaskedArea> {
   const viewport = page.viewportSize() ?? VIEWPORT
   const box = await page.getByRole('contentinfo').boundingBox()

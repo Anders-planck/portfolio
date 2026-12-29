@@ -15,6 +15,7 @@ import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { PROJECTS_PAGE_COPY, type ProjectsPageCopy } from './projects-page-copy'
 import { SlabGallery } from './slab-gallery'
 import {
@@ -32,6 +33,20 @@ function CountLine({ copy, count }: { copy: ProjectsPageCopy; count: number }) {
         {` · ${copy.galleryHint}`}
       </Text>
     </>
+  )
+}
+
+/**
+ * Phones: beside the title, standing on the filters' row; it points again for
+ * each filter. As wide as the title leaves it, or gone under 6rem of height.
+ */
+function PhonePortrait({ filter }: { filter: FilterGroup | 'all' }) {
+  return (
+    <Stack className="@container relative flex-1 md:hidden">
+      <Stack className="absolute right-0 -bottom-14 @max-[7.4rem]:hidden [--ritratto-room:calc(88cqw-0.5rem)]">
+        <Ritratto key={filter} gesture="indica" heightRem={7.75} isMirrored />
+      </Stack>
+    </Stack>
   )
 }
 
@@ -72,17 +87,20 @@ export function ProjectsPage() {
       className="max-lg:gap-5 md:flex-row md:items-end md:justify-between"
     >
       <Stack gap={0}>
-        <Heading level={1} type="display-1" className="font-extrabold">
-          <Text type="inherit" className="line-clip">
-            <Text
-              type="inherit"
-              display="block"
-              className={isTitleLinesOn ? 'motion-safe:animate-rise' : ''}
-            >
-              {projects.title}
+        <Stack direction="horizontal">
+          <Heading level={1} type="display-1" className="font-extrabold">
+            <Text type="inherit" className="line-clip">
+              <Text
+                type="inherit"
+                display="block"
+                className={isTitleLinesOn ? 'motion-safe:animate-rise' : ''}
+              >
+                {projects.title}
+              </Text>
             </Text>
-          </Text>
-        </Heading>
+          </Heading>
+          <PhonePortrait filter={activeGroup} />
+        </Stack>
         <Text
           as="p"
           color="secondary"

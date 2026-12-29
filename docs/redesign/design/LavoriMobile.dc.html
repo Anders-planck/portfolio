@@ -68,7 +68,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
     </sc-if>
   </header>
   <main style="padding: var(--spacing-8) var(--spacing-4) var(--spacing-12)">
-    <div data-reveal="">
+    <div data-reveal="" style="position: relative">
+      <div aria-hidden="true" style="position: absolute; right: 0; bottom: 50px; pointer-events: none"><dc-import name="Ritratto" gesto="indica" altezza="7.75" specchio="{{ true }}" giro="{{filtro}}" hint-size="0px,0px"></dc-import></div>
       <h1 style="margin: 0 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em"><span class="line"><span>Lavori</span></span></h1>
       <p class="fade" aria-live="polite" style="margin: var(--spacing-3) 0 0; color: var(--color-text-secondary)">{{countLabel}}</p>
       <div class="scroller fade" style="margin: var(--spacing-5) calc(-1 * var(--spacing-4)) 0; padding: 0 var(--spacing-4); overflow-x: auto">
@@ -116,7 +117,7 @@ class Component extends DCLogic {
     const F = [['all', 'Tutti'], ['lavoro', 'Lavoro'], ['oss', 'Open source'], ['mio', 'Personali'], ['dev', 'In sviluppo']];
     return {
       slabs: list.map((x) => ({ ...x, href: `p-${x.slug}-mobile.dc.html`, num: String(all.indexOf(x) + 1).padStart(2, '0') })),
-      countLabel: `${n} ${n === 1 ? 'progetto' : 'progetti'}`,
+      filtro: this.state.filter, countLabel: `${n} ${n === 1 ? 'progetto' : 'progetti'}`,
       filters: F.map(([k, l]) => ({ label: l, on: s.filter === k ? 'true' : 'false', bg: s.filter === k ? 'var(--color-background-surface)' : 'transparent', fg: s.filter === k ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', pick: () => this.setState({ filter: k }) })),
       menuOpen: this.state.menu, menuExpanded: this.state.menu ? 'true' : 'false', menuLabel: this.state.menu ? 'Chiudi il menu' : 'Apri il menu',
       menuIcon: this.state.menu ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16', toggleMenu: () => this.setState({ menu: !this.state.menu })

@@ -146,3 +146,26 @@ test('at 1440×900 in Italian every Stage portrait keeps its board height', asyn
     }
   }
 })
+
+test('the Lavori’s portrait points by the count, its strip asked for only there', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  const strips = recordStrips(page)
+  await page.goto('/lavori')
+  await expect(page.locator('[data-ritratto]:visible')).toHaveAttribute(
+    'data-ritratto',
+    'indica',
+  )
+  await page.waitForLoadState('networkidle')
+  expect(strips).toEqual(['indica'])
+})
+
+test('the Notes’ portrait writes on the list’s row', async ({ page }) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/note')
+  await expect(page.locator('[data-ritratto]:visible')).toHaveAttribute(
+    'data-ritratto',
+    'scrive',
+  )
+})
