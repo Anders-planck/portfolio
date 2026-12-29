@@ -41,7 +41,9 @@ async function readBody(ctx: MutationCtx) {
     collection: 'note',
     key: KEY,
   })
-  return note?.collection === 'note' ? note.content[0]?.body : undefined
+  return note?.collection === 'note'
+    ? note.content.find(({ locale }) => locale === 'it')?.body
+    : undefined
 }
 
 async function setUp(body: string) {

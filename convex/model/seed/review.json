@@ -1,0 +1,2466 @@
+[
+  {
+    "document": "profile/main",
+    "field": "statusLabel",
+    "it": "Software Engineer @ Madisoft · Ferrara",
+    "en": "Software Engineer @ Madisoft · Ferrara",
+    "fr": "Software Engineer @ Madisoft · Ferrare",
+    "de": "Software Engineer @ Madisoft · Ferrara"
+  },
+  {
+    "document": "profile/main",
+    "field": "availabilityLabel",
+    "it": "Disponibile",
+    "en": "Available",
+    "fr": "Disponible",
+    "de": "Verfügbar"
+  },
+  {
+    "document": "profile/main",
+    "field": "titleLine1",
+    "it": "Software",
+    "en": "Software",
+    "fr": "Software",
+    "de": "Software"
+  },
+  {
+    "document": "profile/main",
+    "field": "titleLine2",
+    "it": "Engineer.",
+    "en": "Engineer.",
+    "fr": "Engineer.",
+    "de": "Engineer."
+  },
+  {
+    "document": "profile/main",
+    "field": "subtitle",
+    "it": "Frontend e full-stack in TypeScript.",
+    "en": "Frontend and full-stack in TypeScript.",
+    "fr": "Frontend et full-stack en TypeScript.",
+    "de": "Frontend und Full-Stack mit TypeScript."
+  },
+  {
+    "document": "profile/main",
+    "field": "contactLabel",
+    "it": "Scrivimi",
+    "en": "Write to me",
+    "fr": "Écrivez-moi",
+    "de": "Schreiben Sie mir"
+  },
+  {
+    "document": "profile/main",
+    "field": "languages",
+    "it": "Francese madrelingua · italiano · inglese.",
+    "en": "Native French · Italian · English.",
+    "fr": "Français langue maternelle · italien · anglais.",
+    "de": "Französisch als Muttersprache · Italienisch · Englisch."
+  },
+  {
+    "document": "profile/main",
+    "field": "percorsoTitle",
+    "it": "Da Ferrara,\nun passo alla volta.",
+    "en": "From Ferrara,\none step at a time.",
+    "fr": "De Ferrare,\nun pas après l’autre.",
+    "de": "Von Ferrara aus,\nSchritt für Schritt."
+  },
+  {
+    "document": "profile/main",
+    "field": "percorsoLead",
+    "it": "Aziende, lauree e i miei progetti fuori orario.",
+    "en": "Companies, degrees and my after-hours projects.",
+    "fr": "Entreprises, diplômes et mes projets en dehors du travail.",
+    "de": "Unternehmen, Abschlüsse und meine Projekte nach Feierabend."
+  },
+  {
+    "document": "profile/main",
+    "field": "percorsoOpeningIndexLabel",
+    "it": "Inizio",
+    "en": "Start",
+    "fr": "Début",
+    "de": "Anfang"
+  },
+  {
+    "document": "profile/main",
+    "field": "percorsoClosingIndexLabel",
+    "it": "Competenze",
+    "en": "Skills",
+    "fr": "Compétences",
+    "de": "Kompetenzen"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.0.label",
+    "it": "Download/anno · SDK",
+    "en": "Downloads/year · SDK",
+    "fr": "Téléchargements/an · SDK",
+    "de": "Downloads/Jahr · SDK"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.0.value",
+    "it": "{{m:sdk-downloads}}",
+    "en": "{{m:sdk-downloads}}",
+    "fr": "{{m:sdk-downloads}}",
+    "de": "{{m:sdk-downloads}}"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.1.label",
+    "it": "Lauree",
+    "en": "Degrees",
+    "fr": "Diplômes",
+    "de": "Abschlüsse"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.1.value",
+    "it": "Unife",
+    "en": "Unife",
+    "fr": "Unife",
+    "de": "Unife"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.2.label",
+    "it": "Lingue",
+    "en": "Languages",
+    "fr": "Langues",
+    "de": "Sprachen"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.2.value",
+    "it": "FR · IT · EN",
+    "en": "FR · IT · EN",
+    "fr": "FR · IT · EN",
+    "de": "FR · IT · EN"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.3.label",
+    "it": "Download/anno · expo-mutual-tls",
+    "en": "Downloads/year · expo-mutual-tls",
+    "fr": "Téléchargements/an · expo-mutual-tls",
+    "de": "Downloads/Jahr · expo-mutual-tls"
+  },
+  {
+    "document": "profile/main",
+    "field": "stats.3.value",
+    "it": "{{m:expo-mtls-downloads}}",
+    "en": "{{m:expo-mtls-downloads}}",
+    "fr": "{{m:expo-mtls-downloads}}",
+    "de": "{{m:expo-mtls-downloads}}"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "title",
+    "it": "Madisoft",
+    "en": "Madisoft",
+    "fr": "Madisoft",
+    "de": "Madisoft"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "line",
+    "it": "Responsabile del frontend",
+    "en": "In charge of the frontend",
+    "fr": "Responsable du frontend",
+    "de": "Verantwortlich für das Frontend"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "proof",
+    "it": "{{m:madisoft-prs}} PR",
+    "en": "{{m:madisoft-prs}} PRs",
+    "fr": "{{m:madisoft-prs}} PR",
+    "de": "{{m:madisoft-prs}} PRs"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "subtitle",
+    "it": "Responsabile del frontend: impianto, regole, test. Il prodotto resta riservato: racconto come lo costruisco, non cosa fa.",
+    "en": "In charge of the frontend: setup, rules, tests. The product stays confidential: I describe how I build it, not what it does.",
+    "fr": "Responsable du frontend : mise en place, règles, tests. Le produit reste confidentiel : je raconte comment je le construis, pas ce qu’il fait.",
+    "de": "Verantwortlich für das Frontend: Aufbau, Regeln, Tests. Das Produkt bleibt vertraulich: Ich erzähle, wie ich es baue, nicht, was es tut."
+  },
+  {
+    "document": "project/madisoft",
+    "field": "problemTitle",
+    "it": "Un frontend che regge un team e gli agenti",
+    "en": "A frontend that holds up for a team and agents",
+    "fr": "Un frontend qui tient pour une équipe et des agents",
+    "de": "Ein Frontend, das ein Team und Agenten trägt"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "problem",
+    "it": "Il frontend doveva crescere in fretta senza perdere coerenza, con persone e agenti AI che ci lavorano insieme ogni giorno.",
+    "en": "The frontend had to grow fast without losing consistency, with people and AI agents working on it together every day.",
+    "fr": "Le frontend devait grandir vite sans perdre en cohérence, avec des personnes et des agents IA qui y travaillent ensemble chaque jour.",
+    "de": "Das Frontend musste schnell wachsen, ohne an Konsistenz zu verlieren, während Menschen und KI-Agenten jeden Tag gemeinsam daran arbeiten."
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architectureNote",
+    "it": "Guardie al commit e al push con husky e lint-staged; CI in parallelo a blocchi; copertura su ogni PR.",
+    "en": "Commit and push guards with husky and lint-staged; CI in parallel blocks; coverage on every PR.",
+    "fr": "Gardes au commit et au push avec husky et lint-staged ; CI en blocs parallèles ; couverture sur chaque PR.",
+    "de": "Prüfungen bei Commit und Push mit husky und lint-staged; CI in parallelen Blöcken; Coverage bei jedem PR."
+  },
+  {
+    "document": "project/madisoft",
+    "field": "whenText",
+    "it": "mar 2026 — oggi · repo privato",
+    "en": "Mar 2026 — today · private repo",
+    "fr": "mars 2026 — aujourd’hui · repo privé",
+    "de": "März 2026 — heute · privates Repo"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "sourceText",
+    "it": "Fonte: GitHub (repo privato)",
+    "en": "Source: GitHub (private repo)",
+    "fr": "Source : GitHub (repo privé)",
+    "de": "Quelle: GitHub (privates Repo)"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "aiProduct",
+    "it": "Non ne parlo: riguarda il prodotto, che è riservato.",
+    "en": "I don’t talk about it: it concerns the product, which is confidential.",
+    "fr": "Je n’en parle pas : cela concerne le produit, qui est confidentiel.",
+    "de": "Darüber spreche ich nicht: Es betrifft das Produkt, und das ist vertraulich."
+  },
+  {
+    "document": "project/madisoft",
+    "field": "aiDev",
+    "it": "Ho scritto AGENTS.md, un CODING_STANDARDS e una skill con i documenti del progetto; gli hook limitano cosa possono fare gli agenti.",
+    "en": "I wrote AGENTS.md, a CODING_STANDARDS and a skill with the project’s documents; hooks limit what the agents can do.",
+    "fr": "J’ai écrit AGENTS.md, un CODING_STANDARDS et une skill avec les documents du projet ; des hooks limitent ce que les agents peuvent faire.",
+    "de": "Ich habe AGENTS.md, ein CODING_STANDARDS und einen Skill mit den Projektdokumenten geschrieben; Hooks begrenzen, was die Agenten tun können."
+  },
+  {
+    "document": "project/madisoft",
+    "field": "stats.0.label",
+    "it": "PR mergiati",
+    "en": "Merged PRs",
+    "fr": "PR mergées",
+    "de": "Gemergte PRs"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "stats.0.value",
+    "it": "{{m:madisoft-prs}}",
+    "en": "{{m:madisoft-prs}}",
+    "fr": "{{m:madisoft-prs}}",
+    "de": "{{m:madisoft-prs}}"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.0.title",
+    "it": "React + Vite",
+    "en": "React + Vite",
+    "fr": "React + Vite",
+    "de": "React + Vite"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.0.detail",
+    "it": "moduli per feature, design system aziendale",
+    "en": "feature modules, company design system",
+    "fr": "modules par feature, design system de l’entreprise",
+    "de": "Module pro Feature, Design-System des Unternehmens"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.1.title",
+    "it": "Confini nel lint",
+    "en": "Lint boundaries",
+    "fr": "Frontières dans le lint",
+    "de": "Grenzen im Lint"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.1.detail",
+    "it": "tra moduli e accessibilità, bloccanti",
+    "en": "between modules and for accessibility, blocking",
+    "fr": "entre modules et pour l’accessibilité, bloquantes",
+    "de": "zwischen Modulen und für Barrierefreiheit, blockierend"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.2.title",
+    "it": "RTK Query + MSW",
+    "en": "RTK Query + MSW",
+    "fr": "RTK Query + MSW",
+    "de": "RTK Query + MSW"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.2.detail",
+    "it": "contratti frontend/backend documentati",
+    "en": "documented frontend/backend contracts",
+    "fr": "contrats frontend/backend documentés",
+    "de": "dokumentierte Frontend/Backend-Verträge"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.3.title",
+    "it": "API Symfony",
+    "en": "Symfony API",
+    "fr": "API Symfony",
+    "de": "Symfony-API"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "architecture.3.detail",
+    "it": "backend del team",
+    "en": "the team’s backend",
+    "fr": "le backend de l’équipe",
+    "de": "das Backend des Teams"
+  },
+  {
+    "document": "project/madisoft",
+    "field": "limits.0",
+    "it": "I dettagli del prodotto sono riservati.",
+    "en": "Product details are confidential.",
+    "fr": "Les détails du produit sont confidentiels.",
+    "de": "Details zum Produkt sind vertraulich."
+  },
+  {
+    "document": "project/madisoft",
+    "field": "limits.1",
+    "it": "Il titolo è Software Engineer: «responsabile del frontend» descrive il lavoro, non un titolo formale.",
+    "en": "The title is Software Engineer: “in charge of the frontend” describes the work, not a formal title.",
+    "fr": "Le titre est Software Engineer : « responsable du frontend » décrit le travail, pas un titre officiel.",
+    "de": "Der Titel ist Software Engineer: „Verantwortlich für das Frontend“ beschreibt die Arbeit, keinen offiziellen Titel."
+  },
+  {
+    "document": "project/sdk",
+    "field": "title",
+    "it": "SDK e-receipts",
+    "en": "SDK e-receipts",
+    "fr": "SDK e-receipts",
+    "de": "SDK e-receipts"
+  },
+  {
+    "document": "project/sdk",
+    "field": "line",
+    "it": "TypeScript per Node e React Native",
+    "en": "TypeScript for Node and React Native",
+    "fr": "TypeScript pour Node et React Native",
+    "de": "TypeScript für Node und React Native"
+  },
+  {
+    "document": "project/sdk",
+    "field": "proof",
+    "it": "{{m:sdk-downloads}} download/anno",
+    "en": "{{m:sdk-downloads}} downloads/year",
+    "fr": "{{m:sdk-downloads}} téléchargements/an",
+    "de": "{{m:sdk-downloads}} Downloads/Jahr"
+  },
+  {
+    "document": "project/sdk",
+    "field": "subtitle",
+    "it": "Una libreria TypeScript per Node e React Native: stessa logica, adapter per piattaforma, mTLS su mobile.",
+    "en": "A TypeScript library for Node and React Native: same logic, one adapter per platform, mTLS on mobile.",
+    "fr": "Une bibliothèque TypeScript pour Node et React Native : même logique, un adapter par plateforme, mTLS sur mobile.",
+    "de": "Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobile."
+  },
+  {
+    "document": "project/sdk",
+    "field": "problemTitle",
+    "it": "Un solo SDK, server e mobile",
+    "en": "One SDK for server and mobile",
+    "fr": "Un seul SDK, serveur et mobile",
+    "de": "Ein SDK für Server und Mobile"
+  },
+  {
+    "document": "project/sdk",
+    "field": "problem",
+    "it": "A-Cube aveva bisogno di un unico SDK per gli scontrini elettronici, usabile sia da server Node sia da app React Native.",
+    "en": "A-Cube needed a single SDK for electronic receipts, usable from Node servers and from React Native apps.",
+    "fr": "A-Cube avait besoin d’un SDK unique pour les tickets de caisse électroniques, utilisable depuis des serveurs Node comme depuis des apps React Native.",
+    "de": "A-Cube brauchte ein einziges SDK für elektronische Kassenbelege, nutzbar sowohl von Node-Servern als auch von React-Native-Apps."
+  },
+  {
+    "document": "project/sdk",
+    "field": "architectureNote",
+    "it": "Architettura esagonale; Zod, RxJS, axios, idb.",
+    "en": "Hexagonal architecture; Zod, RxJS, axios, idb.",
+    "fr": "Architecture hexagonale ; Zod, RxJS, axios, idb.",
+    "de": "Hexagonale Architektur; Zod, RxJS, axios, idb."
+  },
+  {
+    "document": "project/sdk",
+    "field": "sourceText",
+    "it": "Fonti: npm e GitHub",
+    "en": "Sources: npm and GitHub",
+    "fr": "Sources : npm et GitHub",
+    "de": "Quellen: npm und GitHub"
+  },
+  {
+    "document": "project/sdk",
+    "field": "aiProduct",
+    "it": "Nessuna.",
+    "en": "None.",
+    "fr": "Aucune.",
+    "de": "Keine."
+  },
+  {
+    "document": "project/sdk",
+    "field": "aiDev",
+    "it": "{{m:sdk-agent-commits}} commit su {{m:sdk-commits:total}} fatti con Claude Code; il resto senza agenti.",
+    "en": "{{m:sdk-agent-commits}} of {{m:sdk-commits:total}} commits made with Claude Code; the rest without agents.",
+    "fr": "{{m:sdk-agent-commits}} commits sur {{m:sdk-commits:total}} faits avec Claude Code ; le reste sans agents.",
+    "de": "{{m:sdk-agent-commits}} von {{m:sdk-commits:total}} Commits mit Claude Code gemacht; der Rest ohne Agenten."
+  },
+  {
+    "document": "project/sdk",
+    "field": "aiShareLabel",
+    "it": "dei commit con Claude Code",
+    "en": "of commits with Claude Code",
+    "fr": "des commits avec Claude Code",
+    "de": "der Commits mit Claude Code"
+  },
+  {
+    "document": "project/sdk",
+    "field": "stats.0.label",
+    "it": "Download npm/anno",
+    "en": "npm downloads/year",
+    "fr": "Téléchargements npm/an",
+    "de": "npm-Downloads/Jahr"
+  },
+  {
+    "document": "project/sdk",
+    "field": "stats.0.value",
+    "it": "{{m:sdk-downloads}}",
+    "en": "{{m:sdk-downloads}}",
+    "fr": "{{m:sdk-downloads}}",
+    "de": "{{m:sdk-downloads}}"
+  },
+  {
+    "document": "project/sdk",
+    "field": "stats.1.label",
+    "it": "Commit miei",
+    "en": "My commits",
+    "fr": "Mes commits",
+    "de": "Meine Commits"
+  },
+  {
+    "document": "project/sdk",
+    "field": "stats.1.value",
+    "it": "{{m:sdk-commits}}",
+    "en": "{{m:sdk-commits}}",
+    "fr": "{{m:sdk-commits}}",
+    "de": "{{m:sdk-commits}}"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.0.title",
+    "it": "domain",
+    "en": "domain",
+    "fr": "domain",
+    "de": "domain"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.0.detail",
+    "it": "regole e modelli",
+    "en": "rules and models",
+    "fr": "règles et modèles",
+    "de": "Regeln und Modelle"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.1.title",
+    "it": "application",
+    "en": "application",
+    "fr": "application",
+    "de": "application"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.1.detail",
+    "it": "servizi e porte",
+    "en": "services and ports",
+    "fr": "services et ports",
+    "de": "Services und Ports"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.2.title",
+    "it": "adapters",
+    "en": "adapters",
+    "fr": "adapters",
+    "de": "adapters"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.2.detail",
+    "it": "node | react-native",
+    "en": "node | react-native",
+    "fr": "node | react-native",
+    "de": "node | react-native"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.3.title",
+    "it": "mTLS su mobile",
+    "en": "mTLS on mobile",
+    "fr": "mTLS sur mobile",
+    "de": "mTLS auf Mobile"
+  },
+  {
+    "document": "project/sdk",
+    "field": "architecture.3.detail",
+    "it": "tramite expo-mutual-tls",
+    "en": "through expo-mutual-tls",
+    "fr": "via expo-mutual-tls",
+    "de": "über expo-mutual-tls"
+  },
+  {
+    "document": "project/sdk",
+    "field": "limits.0",
+    "it": "Nessuna CI nel repo pubblico.",
+    "en": "No CI in the public repo.",
+    "fr": "Pas de CI dans le repo public.",
+    "de": "Keine CI im öffentlichen Repo."
+  },
+  {
+    "document": "project/sdk",
+    "field": "limits.1",
+    "it": "Le versioni npm uscite dopo la mia uscita da A-Cube non sono mie.",
+    "en": "npm versions released after I left A-Cube are not mine.",
+    "fr": "Les versions npm sorties après mon départ d’A-Cube ne sont pas de moi.",
+    "de": "npm-Versionen, die nach meinem Weggang von A-Cube erschienen sind, stammen nicht von mir."
+  },
+  {
+    "document": "project/expo",
+    "field": "title",
+    "it": "Expo Mutual TLS",
+    "en": "Expo Mutual TLS",
+    "fr": "Expo Mutual TLS",
+    "de": "Expo Mutual TLS"
+  },
+  {
+    "document": "project/expo",
+    "field": "line",
+    "it": "Swift + Kotlin, un’API sola",
+    "en": "Swift + Kotlin, one API",
+    "fr": "Swift + Kotlin, une seule API",
+    "de": "Swift + Kotlin, eine einzige API"
+  },
+  {
+    "document": "project/expo",
+    "field": "proof",
+    "it": "{{m:expo-mtls-downloads}} download · {{m:expo-mtls-commits}}",
+    "en": "{{m:expo-mtls-downloads}} downloads · {{m:expo-mtls-commits}}",
+    "fr": "{{m:expo-mtls-downloads}} téléchargements · {{m:expo-mtls-commits}}",
+    "de": "{{m:expo-mtls-downloads}} Downloads · {{m:expo-mtls-commits}}"
+  },
+  {
+    "document": "project/expo",
+    "field": "subtitle",
+    "it": "Un modulo Expo che autentica l'app con un certificato client, con un'unica API TypeScript per iOS e Android.",
+    "en": "An Expo module that authenticates the app with a client certificate, with a single TypeScript API for iOS and Android.",
+    "fr": "Un module Expo qui authentifie l’app avec un certificat client, avec une seule API TypeScript pour iOS et Android.",
+    "de": "Ein Expo-Modul, das die App mit einem Client-Zertifikat authentifiziert, mit einer einzigen TypeScript-API für iOS und Android."
+  },
+  {
+    "document": "project/expo",
+    "field": "problemTitle",
+    "it": "Un certificato client, anche da React Native",
+    "en": "A client certificate, from React Native too",
+    "fr": "Un certificat client, aussi depuis React Native",
+    "de": "Ein Client-Zertifikat, auch aus React Native"
+  },
+  {
+    "document": "project/expo",
+    "field": "problem",
+    "it": "L'SDK e-receipts doveva parlare con un server che chiede un certificato client. Non c'era un modulo Expo con la stessa API su iOS e Android.",
+    "en": "The e-receipts SDK had to talk to a server that asks for a client certificate. There was no Expo module with the same API on iOS and Android.",
+    "fr": "Le SDK e-receipts devait parler à un serveur qui demande un certificat client. Il n’existait pas de module Expo avec la même API sur iOS et Android.",
+    "de": "Das SDK e-receipts musste mit einem Server sprechen, der ein Client-Zertifikat verlangt. Es gab kein Expo-Modul mit derselben API auf iOS und Android."
+  },
+  {
+    "document": "project/expo",
+    "field": "architectureNote",
+    "it": "Eventi comuni alle due piattaforme: onCertificateExpiry, onError, onDebugLog.",
+    "en": "Events shared by both platforms: onCertificateExpiry, onError, onDebugLog.",
+    "fr": "Événements communs aux deux plateformes : onCertificateExpiry, onError, onDebugLog.",
+    "de": "Gemeinsame Events für beide Plattformen: onCertificateExpiry, onError, onDebugLog."
+  },
+  {
+    "document": "project/expo",
+    "field": "sourceText",
+    "it": "Fonti: npm e GitHub",
+    "en": "Sources: npm and GitHub",
+    "fr": "Sources : npm et GitHub",
+    "de": "Quellen: npm und GitHub"
+  },
+  {
+    "document": "project/expo",
+    "field": "aiProduct",
+    "it": "Nessuna: è un modulo di rete e sicurezza.",
+    "en": "None: it is a networking and security module.",
+    "fr": "Aucune : c’est un module de réseau et de sécurité.",
+    "de": "Keine: Es ist ein Netzwerk- und Sicherheitsmodul."
+  },
+  {
+    "document": "project/expo",
+    "field": "aiDev",
+    "it": "Nessun commit co-firmato da agenti: Swift e Kotlin scritti senza agenti.",
+    "en": "No commits co-signed by agents: Swift and Kotlin written without agents.",
+    "fr": "Aucun commit cosigné par des agents : Swift et Kotlin écrits sans agents.",
+    "de": "Keine von Agenten mitsignierten Commits: Swift und Kotlin ohne Agenten geschrieben."
+  },
+  {
+    "document": "project/expo",
+    "field": "aiShareLabel",
+    "it": "dei commit con un agente",
+    "en": "of commits with an agent",
+    "fr": "des commits avec un agent",
+    "de": "der Commits mit einem Agenten"
+  },
+  {
+    "document": "project/expo",
+    "field": "stats.0.label",
+    "it": "Download npm/anno",
+    "en": "npm downloads/year",
+    "fr": "Téléchargements npm/an",
+    "de": "npm-Downloads/Jahr"
+  },
+  {
+    "document": "project/expo",
+    "field": "stats.0.value",
+    "it": "{{m:expo-mtls-downloads}}",
+    "en": "{{m:expo-mtls-downloads}}",
+    "fr": "{{m:expo-mtls-downloads}}",
+    "de": "{{m:expo-mtls-downloads}}"
+  },
+  {
+    "document": "project/expo",
+    "field": "stats.1.label",
+    "it": "Commit miei",
+    "en": "My commits",
+    "fr": "Mes commits",
+    "de": "Meine Commits"
+  },
+  {
+    "document": "project/expo",
+    "field": "stats.1.value",
+    "it": "{{m:expo-mtls-commits}}",
+    "en": "{{m:expo-mtls-commits}}",
+    "fr": "{{m:expo-mtls-commits}}",
+    "de": "{{m:expo-mtls-commits}}"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.0.title",
+    "it": "API TypeScript",
+    "en": "TypeScript API",
+    "fr": "API TypeScript",
+    "de": "TypeScript-API"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.0.detail",
+    "it": "ExpoMutualTlsModule.ts",
+    "en": "ExpoMutualTlsModule.ts",
+    "fr": "ExpoMutualTlsModule.ts",
+    "de": "ExpoMutualTlsModule.ts"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.1.title",
+    "it": "Expo Modules",
+    "en": "Expo Modules",
+    "fr": "Expo Modules",
+    "de": "Expo Modules"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.1.detail",
+    "it": "ponte unico verso il nativo",
+    "en": "a single bridge to native code",
+    "fr": "un seul pont vers le code natif",
+    "de": "eine einzige Brücke zum nativen Code"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.2.title",
+    "it": "iOS · Swift",
+    "en": "iOS · Swift",
+    "fr": "iOS · Swift",
+    "de": "iOS · Swift"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.2.detail",
+    "it": "SSLContextManager + Keychain",
+    "en": "SSLContextManager + Keychain",
+    "fr": "SSLContextManager + Keychain",
+    "de": "SSLContextManager + Keychain"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.3.title",
+    "it": "Android · Kotlin",
+    "en": "Android · Kotlin",
+    "fr": "Android · Kotlin",
+    "de": "Android · Kotlin"
+  },
+  {
+    "document": "project/expo",
+    "field": "architecture.3.detail",
+    "it": "Keystore + PemCertificateParser",
+    "en": "Keystore + PemCertificateParser",
+    "fr": "Keystore + PemCertificateParser",
+    "de": "Keystore + PemCertificateParser"
+  },
+  {
+    "document": "project/expo",
+    "field": "limits.0",
+    "it": "La biometria (o il PIN) è richiesta solo su Android; su iOS non ancora.",
+    "en": "Biometrics (or the PIN) are required only on Android; not yet on iOS.",
+    "fr": "La biométrie (ou le code PIN) n’est demandée que sur Android ; pas encore sur iOS.",
+    "de": "Biometrie (oder PIN) wird nur auf Android verlangt; auf iOS noch nicht."
+  },
+  {
+    "document": "project/expo",
+    "field": "limits.1",
+    "it": "Il repo non ha test automatici né CI.",
+    "en": "The repo has no automated tests or CI.",
+    "fr": "Le repo n’a ni tests automatisés ni CI.",
+    "de": "Das Repo hat weder automatische Tests noch CI."
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "title",
+    "it": "Ordini da QR per una pizzeria",
+    "en": "QR ordering for a pizzeria",
+    "fr": "Commandes par QR pour une pizzeria",
+    "de": "QR-Bestellungen für eine Pizzeria"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "line",
+    "it": "Cucina in tempo reale",
+    "en": "Real-time kitchen",
+    "fr": "Cuisine en temps réel",
+    "de": "Küche in Echtzeit"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "subtitle",
+    "it": "Ordini dal tavolo con il QR, schermi della cucina aggiornati in tempo reale e approvazione degli orari.",
+    "en": "Orders from the table by QR, kitchen screens updated in real time, and approval of times.",
+    "fr": "Commandes depuis la table avec le QR, écrans de cuisine mis à jour en temps réel et validation des horaires.",
+    "de": "Bestellungen vom Tisch per QR, Küchenbildschirme in Echtzeit aktualisiert und Freigabe der Zeiten."
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "problemTitle",
+    "it": "Dal tavolo alla cucina, senza passaggi a voce",
+    "en": "From table to kitchen, with nothing passed on by voice",
+    "fr": "De la table à la cuisine, sans rien transmettre de vive voix",
+    "de": "Vom Tisch in die Küche, ohne mündliche Weitergabe"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architectureNote",
+    "it": "Regole vincolanti in CODING_STANDARDS, confini tra cartelle nel lint, knip nel check pre-commit e in CI.",
+    "en": "Binding rules in CODING_STANDARDS, folder boundaries in the lint, knip in the pre-commit check and in CI.",
+    "fr": "Règles obligatoires dans CODING_STANDARDS, frontières entre dossiers dans le lint, knip dans le contrôle pre-commit et en CI.",
+    "de": "Verbindliche Regeln in CODING_STANDARDS, Ordnergrenzen im Lint, knip im Pre-Commit-Check und in der CI."
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "whenText",
+    "it": "2026 · in produzione",
+    "en": "2026 · in production",
+    "fr": "2026 · en production",
+    "de": "2026 · in Produktion"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "sourceText",
+    "it": "Fonte: GitHub (repo del cliente)",
+    "en": "Source: GitHub (client’s repo)",
+    "fr": "Source : GitHub (repo du client)",
+    "de": "Quelle: GitHub (Repo des Kunden)"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "aiProduct",
+    "it": "Nessuna.",
+    "en": "None.",
+    "fr": "Aucune.",
+    "de": "Keine."
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "aiDev",
+    "it": "{{m:pizzeria-agent-commits}} commit su {{m:pizzeria-commits}} co-firmati con Claude, dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.",
+    "en": "{{m:pizzeria-agent-commits}} of {{m:pizzeria-commits}} commits co-signed with Claude, within mandatory rules and CI. A real case: a customer’s reply could change an order already settled; closed with conditions in the same transaction.",
+    "fr": "{{m:pizzeria-agent-commits}} commits sur {{m:pizzeria-commits}} cosignés avec Claude, dans un cadre de règles et de CI obligatoires. Un cas réel : une réponse du client pouvait modifier une commande déjà réglée ; corrigé par des conditions dans la même transaction.",
+    "de": "{{m:pizzeria-agent-commits}} von {{m:pizzeria-commits}} Commits mit Claude mitsigniert, innerhalb verbindlicher Regeln und CI. Ein echter Fall: Eine Antwort des Kunden konnte eine bereits entschiedene Bestellung ändern; behoben mit Bedingungen in derselben Transaktion."
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "aiShareLabel",
+    "it": "dei commit co-firmati con Claude",
+    "en": "of commits co-signed with Claude",
+    "fr": "des commits cosignés avec Claude",
+    "de": "der Commits mit Claude mitsigniert"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "stats.0.label",
+    "it": "Co-firmati con Claude",
+    "en": "Co-signed with Claude",
+    "fr": "Cosignés avec Claude",
+    "de": "Mit Claude mitsigniert"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "stats.0.value",
+    "it": "{{m:pizzeria-agent-commits}}",
+    "en": "{{m:pizzeria-agent-commits}}",
+    "fr": "{{m:pizzeria-agent-commits}}",
+    "de": "{{m:pizzeria-agent-commits}}"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "stats.1.label",
+    "it": "CI",
+    "en": "CI",
+    "fr": "CI",
+    "de": "CI"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "stats.1.value",
+    "it": "su ogni PR",
+    "en": "on every PR",
+    "fr": "sur chaque PR",
+    "de": "bei jedem PR"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.0.title",
+    "it": "Next",
+    "en": "Next",
+    "fr": "Next",
+    "de": "Next"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.0.detail",
+    "it": "sito, tavolo e banco",
+    "en": "site, table and counter",
+    "fr": "site, table et comptoir",
+    "de": "Website, Tisch und Theke"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.1.title",
+    "it": "Drizzle + Neon",
+    "en": "Drizzle + Neon",
+    "fr": "Drizzle + Neon",
+    "de": "Drizzle + Neon"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.1.detail",
+    "it": "Postgres serverless",
+    "en": "serverless Postgres",
+    "fr": "Postgres serverless",
+    "de": "Serverless Postgres"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.2.title",
+    "it": "SSE",
+    "en": "SSE",
+    "fr": "SSE",
+    "de": "SSE"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.2.detail",
+    "it": "schermi cucina in tempo reale",
+    "en": "real-time kitchen screens",
+    "fr": "écrans de cuisine en temps réel",
+    "de": "Küchenbildschirme in Echtzeit"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.3.title",
+    "it": "next-auth",
+    "en": "next-auth",
+    "fr": "next-auth",
+    "de": "next-auth"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "architecture.3.detail",
+    "it": "accesso dello staff",
+    "en": "staff sign-in",
+    "fr": "connexion du personnel",
+    "de": "Anmeldung des Personals"
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "limits.0",
+    "it": "Nessuna metrica d'uso pubblicata.",
+    "en": "No usage metrics published.",
+    "fr": "Aucune métrique d’usage publiée.",
+    "de": "Keine Nutzungsmetriken veröffentlicht."
+  },
+  {
+    "document": "project/pizzeria",
+    "field": "limits.1",
+    "it": "Il nome del cliente non è pubblico.",
+    "en": "The client’s name is not public.",
+    "fr": "Le nom du client n’est pas public.",
+    "de": "Der Name des Kunden ist nicht öffentlich."
+  },
+  {
+    "document": "project/leco",
+    "field": "title",
+    "it": "LECO",
+    "en": "LECO",
+    "fr": "LECO",
+    "de": "LECO"
+  },
+  {
+    "document": "project/leco",
+    "field": "line",
+    "it": "Laravel · TanStack · GCP",
+    "en": "Laravel · TanStack · GCP",
+    "fr": "Laravel · TanStack · GCP",
+    "de": "Laravel · TanStack · GCP"
+  },
+  {
+    "document": "project/leco",
+    "field": "proof",
+    "it": "{{m:leco-commits}} commit · Sentry",
+    "en": "{{m:leco-commits}} commits · Sentry",
+    "fr": "{{m:leco-commits}} commits · Sentry",
+    "de": "{{m:leco-commits}} Commits · Sentry"
+  },
+  {
+    "document": "project/leco",
+    "field": "subtitle",
+    "it": "Una piattaforma di apprendimento con feed, domande e risposte e corsi, costruita da solo: API, frontend, back-office e infrastruttura.",
+    "en": "A learning platform with a feed, questions and answers, and courses, built on my own: API, frontend, back office and infrastructure.",
+    "fr": "Une plateforme d’apprentissage avec un fil, des questions-réponses et des cours, construite seul : API, frontend, back-office et infrastructure.",
+    "de": "Eine Lernplattform mit Feed, Fragen und Antworten und Kursen, allein gebaut: API, Frontend, Backoffice und Infrastruktur."
+  },
+  {
+    "document": "project/leco",
+    "field": "problemTitle",
+    "it": "Studiare senza saltare tra dieci strumenti",
+    "en": "Studying without jumping between ten tools",
+    "fr": "Étudier sans jongler entre dix outils",
+    "de": "Lernen, ohne zwischen zehn Tools zu springen"
+  },
+  {
+    "document": "project/leco",
+    "field": "problem",
+    "it": "Volevo una piattaforma in cui chi studia trova insieme feed, domande con risposte e corsi. È il primo dei miei progetti con l'obiettivo di diventare una startup.",
+    "en": "I wanted a platform where students find a feed, questions with answers and courses in one place. It is the first of my projects meant to become a startup.",
+    "fr": "Je voulais une plateforme où l’on trouve au même endroit un fil, des questions avec leurs réponses et des cours. C’est le premier de mes projets qui vise à devenir une startup.",
+    "de": "Ich wollte eine Plattform, auf der Lernende Feed, Fragen mit Antworten und Kurse an einem Ort finden. Es ist das erste meiner Projekte mit dem Ziel, ein Startup zu werden."
+  },
+  {
+    "document": "project/leco",
+    "field": "architectureNote",
+    "it": "Deploy da CI, con un controllo che blocca modifiche manuali all’infrastruttura.",
+    "en": "Deploys from CI, with a check that blocks manual changes to the infrastructure.",
+    "fr": "Déploiements depuis la CI, avec un contrôle qui bloque les modifications manuelles de l’infrastructure.",
+    "de": "Deploys aus der CI, mit einer Prüfung, die manuelle Änderungen an der Infrastruktur blockiert."
+  },
+  {
+    "document": "project/leco",
+    "field": "whenText",
+    "it": "apr–ago 2026 · sere e weekend",
+    "en": "Apr–Aug 2026 · evenings and weekends",
+    "fr": "avr.–août 2026 · soirs et week-ends",
+    "de": "Apr.–Aug. 2026 · abends und am Wochenende"
+  },
+  {
+    "document": "project/leco",
+    "field": "sourceText",
+    "it": "Fonte: GitHub (repo privati)",
+    "en": "Source: GitHub (private repos)",
+    "fr": "Source : GitHub (repos privés)",
+    "de": "Quelle: GitHub (private Repos)"
+  },
+  {
+    "document": "project/leco",
+    "field": "aiProduct",
+    "it": "Embedding del feed con Gemini, Anthropic come riserva. Calcolati in background, mai durante la richiesta; se il provider cade, il ranking torna neutro.",
+    "en": "Feed embeddings with Gemini, Anthropic as a fallback. Computed in the background, never during the request; if the provider goes down, the ranking goes back to neutral.",
+    "fr": "Embeddings du fil avec Gemini, Anthropic en secours. Calculés en arrière-plan, jamais pendant la requête ; si le fournisseur tombe, le classement redevient neutre.",
+    "de": "Feed-Embeddings mit Gemini, Anthropic als Reserve. Im Hintergrund berechnet, nie während der Anfrage; fällt der Anbieter aus, wird das Ranking wieder neutral."
+  },
+  {
+    "document": "project/leco",
+    "field": "aiDev",
+    "it": "AGENTS.md e CLAUDE.md in ogni repo, CI obbligatoria; {{m:leco-agent-commits}} commit su {{m:leco-all-commits}} co-firmati con Claude.",
+    "en": "AGENTS.md and CLAUDE.md in every repo, mandatory CI; {{m:leco-agent-commits}} of {{m:leco-all-commits}} commits co-signed with Claude.",
+    "fr": "AGENTS.md et CLAUDE.md dans chaque repo, CI obligatoire ; {{m:leco-agent-commits}} commits sur {{m:leco-all-commits}} cosignés avec Claude.",
+    "de": "AGENTS.md und CLAUDE.md in jedem Repo, verpflichtende CI; {{m:leco-agent-commits}} von {{m:leco-all-commits}} Commits mit Claude mitsigniert."
+  },
+  {
+    "document": "project/leco",
+    "field": "aiShareLabel",
+    "it": "dei commit co-firmati con Claude",
+    "en": "of commits co-signed with Claude",
+    "fr": "des commits cosignés avec Claude",
+    "de": "der Commits mit Claude mitsigniert"
+  },
+  {
+    "document": "project/leco",
+    "field": "stats.0.label",
+    "it": "Commit miei",
+    "en": "My commits",
+    "fr": "Mes commits",
+    "de": "Meine Commits"
+  },
+  {
+    "document": "project/leco",
+    "field": "stats.0.value",
+    "it": "{{m:leco-commits}}",
+    "en": "{{m:leco-commits}}",
+    "fr": "{{m:leco-commits}}",
+    "de": "{{m:leco-commits}}"
+  },
+  {
+    "document": "project/leco",
+    "field": "stats.1.label",
+    "it": "File di test",
+    "en": "Test files",
+    "fr": "Fichiers de test",
+    "de": "Testdateien"
+  },
+  {
+    "document": "project/leco",
+    "field": "stats.1.value",
+    "it": "{{m:leco-test-files}}",
+    "en": "{{m:leco-test-files}}",
+    "fr": "{{m:leco-test-files}}",
+    "de": "{{m:leco-test-files}}"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.0.title",
+    "it": "App e back-office",
+    "en": "App and back office",
+    "fr": "App et back-office",
+    "de": "App und Backoffice"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.0.detail",
+    "it": "TanStack Start",
+    "en": "TanStack Start",
+    "fr": "TanStack Start",
+    "de": "TanStack Start"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.1.title",
+    "it": "API Laravel",
+    "en": "Laravel API",
+    "fr": "API Laravel",
+    "de": "Laravel-API"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.1.detail",
+    "it": "domini e azioni separati, API versionata, OpenAPI",
+    "en": "separate domains and actions, versioned API, OpenAPI",
+    "fr": "domaines et actions séparés, API versionnée, OpenAPI",
+    "de": "getrennte Domänen und Aktionen, versionierte API, OpenAPI"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.2.title",
+    "it": "Postgres + Redis",
+    "en": "Postgres + Redis",
+    "fr": "Postgres + Redis",
+    "de": "Postgres + Redis"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.2.detail",
+    "it": "dati e code",
+    "en": "data and queues",
+    "fr": "données et files d’attente",
+    "de": "Daten und Queues"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.3.title",
+    "it": "GCP + Cloudflare",
+    "en": "GCP + Cloudflare",
+    "fr": "GCP + Cloudflare",
+    "de": "GCP + Cloudflare"
+  },
+  {
+    "document": "project/leco",
+    "field": "architecture.3.detail",
+    "it": "Terraform, ADR, Sentry",
+    "en": "Terraform, ADR, Sentry",
+    "fr": "Terraform, ADR, Sentry",
+    "de": "Terraform, ADR, Sentry"
+  },
+  {
+    "document": "project/leco",
+    "field": "limits.0",
+    "it": "Non ci sono ancora metriche d'uso pubbliche.",
+    "en": "There are no public usage metrics yet.",
+    "fr": "Il n’y a pas encore de métriques d’usage publiques.",
+    "de": "Es gibt noch keine öffentlichen Nutzungsmetriken."
+  },
+  {
+    "document": "project/leco",
+    "field": "limits.1",
+    "it": "Costruito fuori orario: volume alto, una persona sola.",
+    "en": "Built after hours: high volume, one person.",
+    "fr": "Construit en dehors du travail : beaucoup de volume, une seule personne.",
+    "de": "Nach Feierabend gebaut: viel Umfang, eine einzige Person."
+  },
+  {
+    "document": "project/parseur",
+    "field": "title",
+    "it": "Parseur",
+    "en": "Parseur",
+    "fr": "Parseur",
+    "de": "Parseur"
+  },
+  {
+    "document": "project/parseur",
+    "field": "line",
+    "it": "OpenAI + Claude, output Zod",
+    "en": "OpenAI + Claude, Zod output",
+    "fr": "OpenAI + Claude, sortie Zod",
+    "de": "OpenAI + Claude, Zod-Ausgabe"
+  },
+  {
+    "document": "project/parseur",
+    "field": "proof",
+    "it": "Online",
+    "en": "Online",
+    "fr": "En ligne",
+    "de": "Online"
+  },
+  {
+    "document": "project/parseur",
+    "field": "subtitle",
+    "it": "Estrae dati strutturati da PDF e immagini con OpenAI e Claude, e chiede una revisione umana quando non è sicuro.",
+    "en": "It extracts structured data from PDFs and images with OpenAI and Claude, and asks for human review when it is not sure.",
+    "fr": "Il extrait des données structurées de PDF et d’images avec OpenAI et Claude, et demande une relecture humaine quand il n’est pas sûr.",
+    "de": "Es extrahiert strukturierte Daten aus PDFs und Bildern mit OpenAI und Claude und bittet um eine menschliche Prüfung, wenn es nicht sicher ist."
+  },
+  {
+    "document": "project/parseur",
+    "field": "problemTitle",
+    "it": "Documenti senza regole per ogni layout",
+    "en": "Documents without rules for every layout",
+    "fr": "Des documents sans règles pour chaque mise en page",
+    "de": "Dokumente ohne Regeln für jedes Layout"
+  },
+  {
+    "document": "project/parseur",
+    "field": "problem",
+    "it": "Le pipeline OCR tradizionali sono fragili e chiedono regole manuali per ogni layout.",
+    "en": "Traditional OCR pipelines are fragile and need manual rules for every layout.",
+    "fr": "Les pipelines OCR classiques sont fragiles et demandent des règles manuelles pour chaque mise en page.",
+    "de": "Klassische OCR-Pipelines sind fragil und brauchen manuelle Regeln für jedes Layout."
+  },
+  {
+    "document": "project/parseur",
+    "field": "architectureNote",
+    "it": "Retry su ogni passo della pipeline.",
+    "en": "Retries on every step of the pipeline.",
+    "fr": "Retry à chaque étape de la pipeline.",
+    "de": "Retries bei jedem Schritt der Pipeline."
+  },
+  {
+    "document": "project/parseur",
+    "field": "whenText",
+    "it": "ott 2025",
+    "en": "Oct 2025",
+    "fr": "oct. 2025",
+    "de": "Okt. 2025"
+  },
+  {
+    "document": "project/parseur",
+    "field": "sourceText",
+    "it": "Fonte: GitHub pubblico",
+    "en": "Source: public GitHub",
+    "fr": "Source : GitHub public",
+    "de": "Quelle: öffentliches GitHub"
+  },
+  {
+    "document": "project/parseur",
+    "field": "aiProduct",
+    "it": "È il cuore del prodotto: output validato con Zod, regole deterministiche che pesano più del modello, stato «da rivedere» se la confidenza è bassa.",
+    "en": "It is the core of the product: output validated with Zod, deterministic rules that weigh more than the model, a “to review” status when confidence is low.",
+    "fr": "C’est le cœur du produit : sortie validée avec Zod, règles déterministes qui pèsent plus que le modèle, statut « à relire » quand la confiance est basse.",
+    "de": "Es ist der Kern des Produkts: mit Zod validierte Ausgabe, deterministische Regeln, die mehr zählen als das Modell, Status „zu prüfen“ bei geringer Konfidenz."
+  },
+  {
+    "document": "project/parseur",
+    "field": "aiDev",
+    "it": "Nessun commit co-firmato da agenti.",
+    "en": "No commits co-signed by agents.",
+    "fr": "Aucun commit cosigné par des agents.",
+    "de": "Keine von Agenten mitsignierten Commits."
+  },
+  {
+    "document": "project/parseur",
+    "field": "aiShareLabel",
+    "it": "dei commit con un agente",
+    "en": "of commits with an agent",
+    "fr": "des commits avec un agent",
+    "de": "der Commits mit einem Agenten"
+  },
+  {
+    "document": "project/parseur",
+    "field": "stats.0.label",
+    "it": "Commit",
+    "en": "Commits",
+    "fr": "Commits",
+    "de": "Commits"
+  },
+  {
+    "document": "project/parseur",
+    "field": "stats.0.value",
+    "it": "{{m:parseur-commits}}",
+    "en": "{{m:parseur-commits}}",
+    "fr": "{{m:parseur-commits}}",
+    "de": "{{m:parseur-commits}}"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.0.title",
+    "it": "Next",
+    "en": "Next",
+    "fr": "Next",
+    "de": "Next"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.0.detail",
+    "it": "upload e revisione",
+    "en": "upload and review",
+    "fr": "upload et relecture",
+    "de": "Upload und Prüfung"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.1.title",
+    "it": "Inngest",
+    "en": "Inngest",
+    "fr": "Inngest",
+    "de": "Inngest"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.1.detail",
+    "it": "scarica → classifica → estrai → valida → correggi",
+    "en": "download → classify → extract → validate → correct",
+    "fr": "télécharger → classer → extraire → valider → corriger",
+    "de": "laden → klassifizieren → extrahieren → validieren → korrigieren"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.2.title",
+    "it": "OpenAI + Anthropic",
+    "en": "OpenAI + Anthropic",
+    "fr": "OpenAI + Anthropic",
+    "de": "OpenAI + Anthropic"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.2.detail",
+    "it": "output Zod, strategie multi-provider",
+    "en": "Zod output, multi-provider strategies",
+    "fr": "sortie Zod, stratégies multi-fournisseurs",
+    "de": "Zod-Ausgabe, Multi-Provider-Strategien"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.3.title",
+    "it": "Prisma + Neon · S3/MinIO",
+    "en": "Prisma + Neon · S3/MinIO",
+    "fr": "Prisma + Neon · S3/MinIO",
+    "de": "Prisma + Neon · S3/MinIO"
+  },
+  {
+    "document": "project/parseur",
+    "field": "architecture.3.detail",
+    "it": "dati e file",
+    "en": "data and files",
+    "fr": "données et fichiers",
+    "de": "Daten und Dateien"
+  },
+  {
+    "document": "project/parseur",
+    "field": "limits.0",
+    "it": "Prototipo di pochi giorni.",
+    "en": "A prototype built in a few days.",
+    "fr": "Un prototype de quelques jours.",
+    "de": "Ein Prototyp aus wenigen Tagen."
+  },
+  {
+    "document": "project/parseur",
+    "field": "limits.1",
+    "it": "Il costo per chiamata non è tracciato; nessun confronto misurato tra i modelli.",
+    "en": "Cost per call is not tracked; no measured comparison between the models.",
+    "fr": "Le coût par appel n’est pas suivi ; aucune comparaison mesurée entre les modèles.",
+    "de": "Die Kosten pro Aufruf werden nicht erfasst; kein gemessener Vergleich zwischen den Modellen."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "title",
+    "it": "Wortschatz",
+    "en": "Wortschatz",
+    "fr": "Wortschatz",
+    "de": "Wortschatz"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "line",
+    "it": "FSRS · Gemini con costo",
+    "en": "FSRS · Gemini with costs",
+    "fr": "FSRS · Gemini avec coûts",
+    "de": "FSRS · Gemini mit Kosten"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "proof",
+    "it": "Repo pubblico",
+    "en": "Public repo",
+    "fr": "Repo public",
+    "de": "Öffentliches Repo"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "subtitle",
+    "it": "Tedesco per italiani: vocabolario, ripetizione dilazionata, conversazione e letture graduate.",
+    "en": "German for Italian speakers: vocabulary, spaced repetition, conversation and graded readings.",
+    "fr": "L’allemand pour les italophones : vocabulaire, répétition espacée, conversation et lectures graduées.",
+    "de": "Deutsch für Italienischsprachige: Wortschatz, verteilte Wiederholung, Konversation und gestufte Lektüre."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "problemTitle",
+    "it": "Parole con un contesto",
+    "en": "Words with context",
+    "fr": "Des mots avec un contexte",
+    "de": "Wörter mit Kontext"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "problem",
+    "it": "Le app di lingue sono generiche e usano poco l'AI per dare contesto alle parole.",
+    "en": "Language apps are generic and make little use of AI to give words context.",
+    "fr": "Les apps de langues sont génériques et utilisent peu l’IA pour donner un contexte aux mots.",
+    "de": "Sprach-Apps sind generisch und nutzen KI kaum, um Wörtern einen Kontext zu geben."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architectureNote",
+    "it": "ts-fsrs per la ripetizione dilazionata.",
+    "en": "ts-fsrs for spaced repetition.",
+    "fr": "ts-fsrs pour la répétition espacée.",
+    "de": "ts-fsrs für die verteilte Wiederholung."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "whenText",
+    "it": "2026 · repo pubblico",
+    "en": "2026 · public repo",
+    "fr": "2026 · repo public",
+    "de": "2026 · öffentliches Repo"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "sourceText",
+    "it": "Fonte: GitHub pubblico",
+    "en": "Source: public GitHub",
+    "fr": "Source : GitHub public",
+    "de": "Quelle: öffentliches GitHub"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "aiProduct",
+    "it": "Gemini con output tipizzato Zod; ogni chiamata registra token e costo in una tabella dedicata.",
+    "en": "Gemini with Zod-typed output; every call records tokens and cost in a dedicated table.",
+    "fr": "Gemini avec une sortie typée par Zod ; chaque appel enregistre les tokens et le coût dans une table dédiée.",
+    "de": "Gemini mit Zod-typisierter Ausgabe; jeder Aufruf speichert Tokens und Kosten in einer eigenen Tabelle."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "aiDev",
+    "it": "Specifiche e piani scritti in docs/ prima del codice.",
+    "en": "Specs and plans written in docs/ before the code.",
+    "fr": "Spécifications et plans écrits dans docs/ avant le code.",
+    "de": "Spezifikationen und Pläne in docs/ geschrieben, vor dem Code."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "stats.0.label",
+    "it": "Ripetizione",
+    "en": "Repetition",
+    "fr": "Répétition",
+    "de": "Wiederholung"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "stats.0.value",
+    "it": "FSRS",
+    "en": "FSRS",
+    "fr": "FSRS",
+    "de": "FSRS"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.0.title",
+    "it": "Expo Router",
+    "en": "Expo Router",
+    "fr": "Expo Router",
+    "de": "Expo Router"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.0.detail",
+    "it": "schermate per funzione",
+    "en": "screens by function",
+    "fr": "écrans par fonction",
+    "de": "Bildschirme nach Funktion"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.1.title",
+    "it": "Moduli per feature",
+    "en": "Feature modules",
+    "fr": "Modules par feature",
+    "de": "Module pro Feature"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.1.detail",
+    "it": "ripasso, chat, letture",
+    "en": "review, chat, readings",
+    "fr": "révision, chat, lectures",
+    "de": "Wiederholung, Chat, Lektüre"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.2.title",
+    "it": "expo-sqlite",
+    "en": "expo-sqlite",
+    "fr": "expo-sqlite",
+    "de": "expo-sqlite"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.2.detail",
+    "it": "dati in locale",
+    "en": "local data",
+    "fr": "données en local",
+    "de": "lokale Daten"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.3.title",
+    "it": "Gemini",
+    "en": "Gemini",
+    "fr": "Gemini",
+    "de": "Gemini"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "architecture.3.detail",
+    "it": "chiamato dal client",
+    "en": "called from the client",
+    "fr": "appelé depuis le client",
+    "de": "vom Client aufgerufen"
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "limits.0",
+    "it": "La chiave API sta nell'app: va spostata su un backend.",
+    "en": "The API key lives in the app: it has to move to a backend.",
+    "fr": "La clé d’API est dans l’app : elle doit passer sur un backend.",
+    "de": "Der API-Schlüssel steckt in der App: Er muss in ein Backend."
+  },
+  {
+    "document": "project/wortschatz",
+    "field": "limits.1",
+    "it": "Nessun test né CI; nessuna sincronizzazione.",
+    "en": "No tests or CI; no sync.",
+    "fr": "Ni tests ni CI ; pas de synchronisation.",
+    "de": "Keine Tests und keine CI; keine Synchronisierung."
+  },
+  {
+    "document": "project/bussola",
+    "field": "title",
+    "it": "Bussola",
+    "en": "Bussola",
+    "fr": "Bussola",
+    "de": "Bussola"
+  },
+  {
+    "document": "project/bussola",
+    "field": "line",
+    "it": "Chat finanziaria con fonti",
+    "en": "Finance chat with sources",
+    "fr": "Chat financier avec sources",
+    "de": "Finanz-Chat mit Quellen"
+  },
+  {
+    "document": "project/bussola",
+    "field": "subtitle",
+    "it": "Finanza personale con al centro la chat «Chiedi ai tuoi soldi…»: quanto puoi spendere, quanto ti resta, sempre con le fonti.",
+    "en": "Personal finance built around the “Ask your money…” chat: how much you can spend, how much you have left, always with sources.",
+    "fr": "Des finances personnelles autour du chat « Demandez à votre argent… » : combien vous pouvez dépenser, combien il vous reste, toujours avec les sources.",
+    "de": "Persönliche Finanzen rund um den Chat „Fragen Sie Ihr Geld …“: wie viel Sie ausgeben können, wie viel Ihnen bleibt, immer mit Quellen."
+  },
+  {
+    "document": "project/bussola",
+    "field": "problemTitle",
+    "it": "Risposte sui soldi che non inventano",
+    "en": "Money answers that don’t make things up",
+    "fr": "Des réponses sur l’argent qui n’inventent rien",
+    "de": "Antworten zum Geld, die nichts erfinden"
+  },
+  {
+    "document": "project/bussola",
+    "field": "problem",
+    "it": "Volevo gestire le mie finanze senza fogli di calcolo, con risposte che non inventano numeri.",
+    "en": "I wanted to manage my finances without spreadsheets, with answers that don’t make up numbers.",
+    "fr": "Je voulais gérer mes finances sans tableurs, avec des réponses qui n’inventent pas de chiffres.",
+    "de": "Ich wollte meine Finanzen ohne Tabellen verwalten, mit Antworten, die keine Zahlen erfinden."
+  },
+  {
+    "document": "project/bussola",
+    "field": "architectureNote",
+    "it": "Ogni modifica proposta dall'assistente resta una bozza finché la persona non conferma.",
+    "en": "Every change the assistant proposes stays a draft until the person confirms it.",
+    "fr": "Chaque modification proposée par l’assistant reste un brouillon tant que la personne ne la confirme pas.",
+    "de": "Jede vom Assistenten vorgeschlagene Änderung bleibt ein Entwurf, bis die Person sie bestätigt."
+  },
+  {
+    "document": "project/bussola",
+    "field": "whenText",
+    "it": "da ott 2026 · repo privato",
+    "en": "since Oct 2026 · private repo",
+    "fr": "depuis oct. 2026 · repo privé",
+    "de": "seit Okt. 2026 · privates Repo"
+  },
+  {
+    "document": "project/bussola",
+    "field": "sourceText",
+    "it": "Fonte: GitHub (repo privato)",
+    "en": "Source: GitHub (private repo)",
+    "fr": "Source : GitHub (repo privé)",
+    "de": "Quelle: GitHub (privates Repo)"
+  },
+  {
+    "document": "project/bussola",
+    "field": "aiProduct",
+    "it": "Agente Anthropic con una regola fissa: ogni numero di una risposta deve venire da un tool o da un dato, altrimenti la frase si toglie.",
+    "en": "An Anthropic agent with one fixed rule: every number in an answer must come from a tool or from data, otherwise the sentence is removed.",
+    "fr": "Un agent Anthropic avec une règle fixe : chaque chiffre d’une réponse doit venir d’un outil ou d’une donnée, sinon la phrase est retirée.",
+    "de": "Ein Anthropic-Agent mit einer festen Regel: Jede Zahl in einer Antwort muss aus einem Tool oder aus Daten kommen, sonst wird der Satz entfernt."
+  },
+  {
+    "document": "project/bussola",
+    "field": "aiDev",
+    "it": "{{m:bussola-agent-commits}} commit su {{m:bussola-commits}} co-firmati con Claude: un agente a contesto vuoto per ticket, review su due assi. Caso reale: dopo il merge ho trovato dei buchi e li ho chiusi con test.",
+    "en": "{{m:bussola-agent-commits}} of {{m:bussola-commits}} commits co-signed with Claude: one agent with an empty context per ticket, review on two axes. A real case: after the merge I found gaps and closed them with tests.",
+    "fr": "{{m:bussola-agent-commits}} commits sur {{m:bussola-commits}} cosignés avec Claude : un agent au contexte vide par ticket, une relecture sur deux axes. Un cas réel : après le merge, j’ai trouvé des trous et je les ai comblés avec des tests.",
+    "de": "{{m:bussola-agent-commits}} von {{m:bussola-commits}} Commits mit Claude mitsigniert: ein Agent mit leerem Kontext pro Ticket, Review auf zwei Achsen. Ein echter Fall: Nach dem Merge habe ich Lücken gefunden und sie mit Tests geschlossen."
+  },
+  {
+    "document": "project/bussola",
+    "field": "aiShareLabel",
+    "it": "dei commit co-firmati con Claude",
+    "en": "of commits co-signed with Claude",
+    "fr": "des commits cosignés avec Claude",
+    "de": "der Commits mit Claude mitsigniert"
+  },
+  {
+    "document": "project/bussola",
+    "field": "stats.0.label",
+    "it": "Commit",
+    "en": "Commits",
+    "fr": "Commits",
+    "de": "Commits"
+  },
+  {
+    "document": "project/bussola",
+    "field": "stats.0.value",
+    "it": "{{m:bussola-commits}}",
+    "en": "{{m:bussola-commits}}",
+    "fr": "{{m:bussola-commits}}",
+    "de": "{{m:bussola-commits}}"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.0.title",
+    "it": "Expo",
+    "en": "Expo",
+    "fr": "Expo",
+    "de": "Expo"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.0.detail",
+    "it": "solo interfaccia",
+    "en": "interface only",
+    "fr": "interface seulement",
+    "de": "nur Oberfläche"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.1.title",
+    "it": "FastAPI",
+    "en": "FastAPI",
+    "fr": "FastAPI",
+    "de": "FastAPI"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.1.detail",
+    "it": "l'unico che calcola",
+    "en": "the only part that calculates",
+    "fr": "le seul qui calcule",
+    "de": "der einzige Teil, der rechnet"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.2.title",
+    "it": "Postgres + Supabase",
+    "en": "Postgres + Supabase",
+    "fr": "Postgres + Supabase",
+    "de": "Postgres + Supabase"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.2.detail",
+    "it": "auth, storage, code",
+    "en": "auth, storage, queues",
+    "fr": "auth, stockage, files d’attente",
+    "de": "Auth, Storage, Queues"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.3.title",
+    "it": "Fly.io",
+    "en": "Fly.io",
+    "fr": "Fly.io",
+    "de": "Fly.io"
+  },
+  {
+    "document": "project/bussola",
+    "field": "architecture.3.detail",
+    "it": "deploy",
+    "en": "deploy",
+    "fr": "déploiement",
+    "de": "Deploy"
+  },
+  {
+    "document": "project/bussola",
+    "field": "limits.0",
+    "it": "Scheletro funzionante, nessun utente esterno.",
+    "en": "A working skeleton, no outside users.",
+    "fr": "Un squelette qui fonctionne, aucun utilisateur externe.",
+    "de": "Ein funktionierendes Grundgerüst, keine externen Nutzer."
+  },
+  {
+    "document": "project/bussola",
+    "field": "limits.1",
+    "it": "Le eval sul modello reale stanno fuori dalla CI delle PR.",
+    "en": "Evals on the real model run outside the PR CI.",
+    "fr": "Les evals sur le vrai modèle tournent en dehors de la CI des PR.",
+    "de": "Die Evals mit dem echten Modell laufen außerhalb der PR-CI."
+  },
+  {
+    "document": "project/comanda",
+    "field": "title",
+    "it": "Comanda",
+    "en": "Comanda",
+    "fr": "Comanda",
+    "de": "Comanda"
+  },
+  {
+    "document": "project/comanda",
+    "field": "line",
+    "it": "SaaS per ristoranti",
+    "en": "SaaS for restaurants",
+    "fr": "SaaS pour restaurants",
+    "de": "SaaS für Restaurants"
+  },
+  {
+    "document": "project/comanda",
+    "field": "subtitle",
+    "it": "SaaS per ristoranti: vetrina con ordine diretto, cucina, sala, CRM e back-office. Abbonamento fisso, nessuna commissione nel piano base.",
+    "en": "SaaS for restaurants: storefront with direct ordering, kitchen, dining room, CRM and back office. Flat subscription, no commission on the basic plan.",
+    "fr": "SaaS pour restaurants : vitrine avec commande directe, cuisine, salle, CRM et back-office. Abonnement fixe, aucune commission dans l’offre de base.",
+    "de": "SaaS für Restaurants: Schaufenster mit Direktbestellung, Küche, Gastraum, CRM und Backoffice. Festes Abo, keine Provision im Basistarif."
+  },
+  {
+    "document": "project/comanda",
+    "field": "problemTitle",
+    "it": "Un sistema unico per locali di ogni tipo",
+    "en": "One system for every kind of venue",
+    "fr": "Un seul système pour tous les types d’établissements",
+    "de": "Ein System für Lokale jeder Art"
+  },
+  {
+    "document": "project/comanda",
+    "field": "problem",
+    "it": "È nata da una richiesta di un cliente attuale: pizzerie, trattorie, sushi, bar con lo stesso strumento.",
+    "en": "It came from a request by a current client: pizzerias, trattorias, sushi places and bars with the same tool.",
+    "fr": "Il est né de la demande d’un client actuel : pizzerias, trattorias, restaurants de sushis et bars avec le même outil.",
+    "de": "Es entstand aus der Anfrage eines aktuellen Kunden: Pizzerien, Trattorien, Sushi-Lokale und Bars mit demselben Werkzeug."
+  },
+  {
+    "document": "project/comanda",
+    "field": "architectureNote",
+    "it": "Lo sviluppo parte quando arriva il riscontro del cliente sul design.",
+    "en": "Development starts once the client’s feedback on the design arrives.",
+    "fr": "Le développement commence quand le retour du client sur le design arrive.",
+    "de": "Die Entwicklung beginnt, sobald das Feedback des Kunden zum Design da ist."
+  },
+  {
+    "document": "project/comanda",
+    "field": "whenText",
+    "it": "nov 2026",
+    "en": "Nov 2026",
+    "fr": "nov. 2026",
+    "de": "Nov. 2026"
+  },
+  {
+    "document": "project/comanda",
+    "field": "sourceText",
+    "it": "Fonte: GitHub e canvas di design",
+    "en": "Source: GitHub and design canvas",
+    "fr": "Source : GitHub et canvas de design",
+    "de": "Quelle: GitHub und Design-Canvas"
+  },
+  {
+    "document": "project/comanda",
+    "field": "aiProduct",
+    "it": "Nel design: suggerimenti e revisione AI durante l’import del menu.",
+    "en": "In the design: AI suggestions and review while importing the menu.",
+    "fr": "Dans le design : suggestions et relecture par l’IA pendant l’import du menu.",
+    "de": "Im Design: KI-Vorschläge und KI-Prüfung beim Import der Speisekarte."
+  },
+  {
+    "document": "project/comanda",
+    "field": "aiDev",
+    "it": "Specifica, user story, flussi e schermate di design fatte con Claude; {{m:comanda-agent-commits}} commit su {{m:comanda-commits}} co-firmati.",
+    "en": "Spec, user stories, flows and design screens made with Claude; {{m:comanda-agent-commits}} of {{m:comanda-commits}} commits co-signed.",
+    "fr": "Spécification, user stories, parcours et écrans de design faits avec Claude ; {{m:comanda-agent-commits}} commits sur {{m:comanda-commits}} cosignés.",
+    "de": "Spezifikation, User Stories, Abläufe und Design-Screens mit Claude erstellt; {{m:comanda-agent-commits}} von {{m:comanda-commits}} Commits mitsigniert."
+  },
+  {
+    "document": "project/comanda",
+    "field": "aiShareLabel",
+    "it": "dei commit co-firmati con Claude",
+    "en": "of commits co-signed with Claude",
+    "fr": "des commits cosignés avec Claude",
+    "de": "der Commits mit Claude mitsigniert"
+  },
+  {
+    "document": "project/comanda",
+    "field": "stats.0.label",
+    "it": "Commit",
+    "en": "Commits",
+    "fr": "Commits",
+    "de": "Commits"
+  },
+  {
+    "document": "project/comanda",
+    "field": "stats.0.value",
+    "it": "{{m:comanda-commits}}",
+    "en": "{{m:comanda-commits}}",
+    "fr": "{{m:comanda-commits}}",
+    "de": "{{m:comanda-commits}}"
+  },
+  {
+    "document": "project/comanda",
+    "field": "stats.1.label",
+    "it": "UI",
+    "en": "UI",
+    "fr": "UI",
+    "de": "UI"
+  },
+  {
+    "document": "project/comanda",
+    "field": "stats.1.value",
+    "it": "Astryx",
+    "en": "Astryx",
+    "fr": "Astryx",
+    "de": "Astryx"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.0.title",
+    "it": "TanStack Start",
+    "en": "TanStack Start",
+    "fr": "TanStack Start",
+    "de": "TanStack Start"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.0.detail",
+    "it": "vetrina, cucina, sala",
+    "en": "storefront, kitchen, dining room",
+    "fr": "vitrine, cuisine, salle",
+    "de": "Schaufenster, Küche, Gastraum"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.1.title",
+    "it": "Convex",
+    "en": "Convex",
+    "fr": "Convex",
+    "de": "Convex"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.1.detail",
+    "it": "dati in tempo reale",
+    "en": "real-time data",
+    "fr": "données en temps réel",
+    "de": "Daten in Echtzeit"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.2.title",
+    "it": "Stripe Connect",
+    "en": "Stripe Connect",
+    "fr": "Stripe Connect",
+    "de": "Stripe Connect"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.2.detail",
+    "it": "pagamenti dei locali",
+    "en": "venue payments",
+    "fr": "paiements des établissements",
+    "de": "Zahlungen der Lokale"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.3.title",
+    "it": "Astryx",
+    "en": "Astryx",
+    "fr": "Astryx",
+    "de": "Astryx"
+  },
+  {
+    "document": "project/comanda",
+    "field": "architecture.3.detail",
+    "it": "design system, tema cucina",
+    "en": "design system, kitchen theme",
+    "fr": "design system, thème cuisine",
+    "de": "Design-System, Küchen-Theme"
+  },
+  {
+    "document": "project/comanda",
+    "field": "limits.0",
+    "it": "Nessun codice di prodotto.",
+    "en": "No product code.",
+    "fr": "Aucun code de produit.",
+    "de": "Kein Produktcode."
+  },
+  {
+    "document": "project/comanda",
+    "field": "limits.1",
+    "it": "Nessun utente.",
+    "en": "No users.",
+    "fr": "Aucun utilisateur.",
+    "de": "Keine Nutzer."
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.hero.eyebrow",
+    "it": "Hero",
+    "en": "Hero",
+    "fr": "Hero",
+    "de": "Hero"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.hero.ctas.0.label",
+    "it": "Tutti i lavori",
+    "en": "All work",
+    "fr": "Tous les projets",
+    "de": "Alle Projekte"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.hero.ctas.1.label",
+    "it": "CV · PDF",
+    "en": "CV · PDF",
+    "fr": "CV · PDF",
+    "de": "CV · PDF"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.discipline.eyebrow",
+    "it": "Discipline",
+    "en": "Disciplines",
+    "fr": "Disciplines",
+    "de": "Disziplinen"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.discipline.title",
+    "it": "Gli strati\ndello stesso lavoro.",
+    "en": "The layers\nof the same work.",
+    "fr": "Les couches\nd’un même travail.",
+    "de": "Die Schichten\nderselben Arbeit."
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.discipline.body",
+    "it": "Frontend, backend, mobile nativo e AI con regole. Ogni lastra rimanda a un progetto che si può verificare.",
+    "en": "Frontend, backend, native mobile and AI with rules. Each slab points to a project that can be verified.",
+    "fr": "Frontend, backend, mobile natif et IA avec des règles. Chaque plaque renvoie à un projet que l’on peut vérifier.",
+    "de": "Frontend, Backend, natives Mobile und KI mit Regeln. Jede Platte verweist auf ein Projekt, das sich überprüfen lässt."
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.lavori.eyebrow",
+    "it": "Lavori selezionati",
+    "en": "Selected work",
+    "fr": "Projets choisis",
+    "de": "Ausgewählte Projekte"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.lavori.indexLabel",
+    "it": "Lavori",
+    "en": "Work",
+    "fr": "Projets",
+    "de": "Projekte"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.lavori.title",
+    "it": "Ogni lastra è un progetto.",
+    "en": "Each slab is a project.",
+    "fr": "Chaque plaque est un projet.",
+    "de": "Jede Platte ist ein Projekt."
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.lavori.ctas.0.label",
+    "it": "Tutti i lavori",
+    "en": "All work",
+    "fr": "Tous les projets",
+    "de": "Alle Projekte"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.eyebrow",
+    "it": "Come uso l’AI",
+    "en": "How I use AI",
+    "fr": "Comment j’utilise l’IA",
+    "de": "Wie ich KI nutze"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.indexLabel",
+    "it": "AI",
+    "en": "AI",
+    "fr": "IA",
+    "de": "KI"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.title",
+    "it": "Gli agenti propongono,\nio rivedo.",
+    "en": "Agents propose,\nI review.",
+    "fr": "Les agents proposent,\nje relis.",
+    "de": "Agenten schlagen vor,\nich prüfe."
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.body",
+    "it": "Leggo il diff prima del merge e cerco questi problemi:",
+    "en": "I read the diff before the merge and look for these problems:",
+    "fr": "Je lis le diff avant le merge et je cherche ces problèmes :",
+    "de": "Ich lese den Diff vor dem Merge und suche nach diesen Problemen:"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.points.0",
+    "it": "Errori di architettura",
+    "en": "Architecture mistakes",
+    "fr": "Erreurs d’architecture",
+    "de": "Architekturfehler"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.points.1",
+    "it": "Codice morto e modifiche parallele",
+    "en": "Dead code and parallel changes",
+    "fr": "Code mort et modifications parallèles",
+    "de": "Toter Code und parallele Änderungen"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.points.2",
+    "it": "Regole perse a contesto pieno",
+    "en": "Rules lost when the context is full",
+    "fr": "Règles perdues quand le contexte est plein",
+    "de": "Regeln, die bei vollem Kontext verloren gehen"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.points.3",
+    "it": "Decisioni prese da solo",
+    "en": "Decisions made alone",
+    "fr": "Décisions prises seul",
+    "de": "Entscheidungen im Alleingang"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.points.4",
+    "it": "Merge tra worktree che si sovrascrivono",
+    "en": "Merges between worktrees that overwrite each other",
+    "fr": "Merges entre worktrees qui s’écrasent",
+    "de": "Merges zwischen Worktrees, die sich überschreiben"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.ai.ctas.0.label",
+    "it": "Leggi la nota con un caso reale",
+    "en": "Read the note with a real case",
+    "fr": "Lire la note avec un cas réel",
+    "de": "Die Notiz mit einem echten Fall lesen"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.percorso.eyebrow",
+    "it": "Percorso",
+    "en": "Path",
+    "fr": "Parcours",
+    "de": "Werdegang"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.percorso.title",
+    "it": "Da Ferrara,\nun passo alla volta.",
+    "en": "From Ferrara,\none step at a time.",
+    "fr": "De Ferrare,\nun pas après l’autre.",
+    "de": "Von Ferrara aus,\nSchritt für Schritt."
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.percorso.ctas.0.label",
+    "it": "Percorso completo",
+    "en": "Full path",
+    "fr": "Parcours complet",
+    "de": "Der ganze Werdegang"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.contatti.eyebrow",
+    "it": "Contatti",
+    "en": "Contact",
+    "fr": "Contact",
+    "de": "Kontakt"
+  },
+  {
+    "document": "page/home",
+    "field": "chapters.contatti.title",
+    "it": "Parliamo del\ntuo progetto.",
+    "en": "Let’s talk about\nyour project.",
+    "fr": "Parlons de\nvotre projet.",
+    "de": "Sprechen wir über\nIhr Projekt."
+  },
+  {
+    "document": "scene/home",
+    "field": "faces.frontend.label",
+    "it": "Frontend",
+    "en": "Frontend",
+    "fr": "Frontend",
+    "de": "Frontend"
+  },
+  {
+    "document": "scene/home",
+    "field": "faces.backend.label",
+    "it": "Backend",
+    "en": "Backend",
+    "fr": "Backend",
+    "de": "Backend"
+  },
+  {
+    "document": "scene/home",
+    "field": "faces.mobile.label",
+    "it": "Mobile nativo",
+    "en": "Native mobile",
+    "fr": "Mobile natif",
+    "de": "Natives Mobile"
+  },
+  {
+    "document": "scene/home",
+    "field": "faces.ai.label",
+    "it": "AI controllata",
+    "en": "Controlled AI",
+    "fr": "IA maîtrisée",
+    "de": "Kontrollierte KI"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "title",
+    "it": "Triennale e magistrale · Unife",
+    "en": "Bachelor’s and master’s · Unife",
+    "fr": "Licence et master · Unife",
+    "de": "Bachelor und Master · Unife"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "faceLabel",
+    "it": "Unife",
+    "en": "Unife",
+    "fr": "Unife",
+    "de": "Unife"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "indexLabel",
+    "it": "Studi",
+    "en": "Studies",
+    "fr": "Études",
+    "de": "Studium"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "percorsoTitle",
+    "it": "Università di Ferrara",
+    "en": "University of Ferrara",
+    "fr": "Université de Ferrare",
+    "de": "Universität Ferrara"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "note",
+    "it": "Triennale in Informatica ed Elettronica, poi magistrale in Ingegneria Informatica e dell’Automazione.",
+    "en": "Bachelor’s in Computer Science and Electronics, then a master’s in Computer and Automation Engineering.",
+    "fr": "Licence en informatique et électronique, puis master en ingénierie informatique et automatique.",
+    "de": "Bachelor in Informatik und Elektronik, danach Master in Informatik- und Automatisierungstechnik."
+  },
+  {
+    "document": "milestone/unife",
+    "field": "bullets.0",
+    "it": "Triennale 2020–2023",
+    "en": "Bachelor’s 2020–2023",
+    "fr": "Licence 2020–2023",
+    "de": "Bachelor 2020–2023"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "bullets.1",
+    "it": "Magistrale 2023–2025, in parallelo al lavoro",
+    "en": "Master’s 2023–2025, alongside work",
+    "fr": "Master 2023–2025, en parallèle du travail",
+    "de": "Master 2023–2025, parallel zur Arbeit"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "tags.0",
+    "it": "Informatica",
+    "en": "Computer Science",
+    "fr": "Informatique",
+    "de": "Informatik"
+  },
+  {
+    "document": "milestone/unife",
+    "field": "tags.1",
+    "it": "Automazione",
+    "en": "Automation",
+    "fr": "Automatique",
+    "de": "Automatisierung"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "title",
+    "it": "Full Stack Developer · A-Cube",
+    "en": "Full Stack Developer · A-Cube",
+    "fr": "Full Stack Developer · A-Cube",
+    "de": "Full Stack Developer · A-Cube"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "faceLabel",
+    "it": "A-Cube",
+    "en": "A-Cube",
+    "fr": "A-Cube",
+    "de": "A-Cube"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "note",
+    "it": "I primi mesi in parallelo alla triennale.",
+    "en": "The first months alongside my bachelor’s.",
+    "fr": "Les premiers mois en parallèle de la licence.",
+    "de": "Die ersten Monate parallel zum Bachelor."
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "bullets.0",
+    "it": "SDK e-receipts: {{m:sdk-commits}} commit, {{m:sdk-downloads}} download/anno",
+    "en": "SDK e-receipts: {{m:sdk-commits}} commits, {{m:sdk-downloads}} downloads/year",
+    "fr": "SDK e-receipts : {{m:sdk-commits}} commits, {{m:sdk-downloads}} téléchargements/an",
+    "de": "SDK e-receipts: {{m:sdk-commits}} Commits, {{m:sdk-downloads}} Downloads/Jahr"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "bullets.1",
+    "it": "expo-mutual-tls: Swift e Kotlin, {{m:expo-mtls-downloads}} download/anno",
+    "en": "expo-mutual-tls: Swift and Kotlin, {{m:expo-mtls-downloads}} downloads/year",
+    "fr": "expo-mutual-tls : Swift et Kotlin, {{m:expo-mtls-downloads}} téléchargements/an",
+    "de": "expo-mutual-tls: Swift und Kotlin, {{m:expo-mtls-downloads}} Downloads/Jahr"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "bullets.2",
+    "it": "Interfacce PSD2 e un’app Stripe in repo privati",
+    "en": "PSD2 interfaces and a Stripe app in private repos",
+    "fr": "Interfaces PSD2 et une app Stripe dans des repos privés",
+    "de": "PSD2-Schnittstellen und eine Stripe-App in privaten Repos"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "tags.0",
+    "it": "TypeScript",
+    "en": "TypeScript",
+    "fr": "TypeScript",
+    "de": "TypeScript"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "tags.1",
+    "it": "React Native",
+    "en": "React Native",
+    "fr": "React Native",
+    "de": "React Native"
+  },
+  {
+    "document": "milestone/a-cube",
+    "field": "tags.2",
+    "it": "PHP/Symfony",
+    "en": "PHP/Symfony",
+    "fr": "PHP/Symfony",
+    "de": "PHP/Symfony"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "title",
+    "it": "Software Engineer · Madisoft",
+    "en": "Software Engineer · Madisoft",
+    "fr": "Software Engineer · Madisoft",
+    "de": "Software Engineer · Madisoft"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "faceLabel",
+    "it": "Madisoft",
+    "en": "Madisoft",
+    "fr": "Madisoft",
+    "de": "Madisoft"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "note",
+    "it": "Responsabile del frontend.",
+    "en": "In charge of the frontend.",
+    "fr": "Responsable du frontend.",
+    "de": "Verantwortlich für das Frontend."
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "bullets.0",
+    "it": "{{m:madisoft-prs}} PR mergiati",
+    "en": "{{m:madisoft-prs}} merged PRs",
+    "fr": "{{m:madisoft-prs}} PR mergées",
+    "de": "{{m:madisoft-prs}} gemergte PRs"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "bullets.1",
+    "it": "Confini tra moduli e accessibilità bloccanti nel lint",
+    "en": "Module boundaries and accessibility blocking in the lint",
+    "fr": "Frontières entre modules et accessibilité bloquantes dans le lint",
+    "de": "Modulgrenzen und Barrierefreiheit als blockierende Lint-Regeln"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "bullets.2",
+    "it": "Regole e skill per gli agenti AI del frontend",
+    "en": "Rules and skills for the frontend’s AI agents",
+    "fr": "Règles et skills pour les agents IA du frontend",
+    "de": "Regeln und Skills für die KI-Agenten im Frontend"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "tags.0",
+    "it": "React",
+    "en": "React",
+    "fr": "React",
+    "de": "React"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "tags.1",
+    "it": "RTK Query",
+    "en": "RTK Query",
+    "fr": "RTK Query",
+    "de": "RTK Query"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "tags.2",
+    "it": "Vitest",
+    "en": "Vitest",
+    "fr": "Vitest",
+    "de": "Vitest"
+  },
+  {
+    "document": "milestone/madisoft",
+    "field": "tags.3",
+    "it": "Symfony",
+    "en": "Symfony",
+    "fr": "Symfony",
+    "de": "Symfony"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "title",
+    "it": "Fuori orario: progetti miei",
+    "en": "After hours: my own projects",
+    "fr": "Hors travail : mes projets",
+    "de": "Nach Feierabend: eigene Projekte"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "faceLabel",
+    "it": "Progetti miei",
+    "en": "My projects",
+    "fr": "Mes projets",
+    "de": "Eigene Projekte"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "percorsoTitle",
+    "it": "Progetti miei, verso una startup",
+    "en": "My own projects, toward a startup",
+    "fr": "Mes projets, vers une startup",
+    "de": "Eigene Projekte, auf dem Weg zum Startup"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "note",
+    "it": "La sera e nel weekend, fuori dall’orario di lavoro.",
+    "en": "Evenings and weekends, outside working hours.",
+    "fr": "Le soir et le week-end, en dehors des heures de travail.",
+    "de": "Abends und am Wochenende, außerhalb der Arbeitszeit."
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "bullets.0",
+    "it": "LECO: piattaforma learning, {{m:leco-commits}} commit, Sentry in produzione",
+    "en": "LECO: learning platform, {{m:leco-commits}} commits, Sentry in production",
+    "fr": "LECO : plateforme d’apprentissage, {{m:leco-commits}} commits, Sentry en production",
+    "de": "LECO: Lernplattform, {{m:leco-commits}} Commits, Sentry in Produktion"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "bullets.1",
+    "it": "Bussola: finanza personale con chat che cita le fonti",
+    "en": "Bussola: personal finance with a chat that cites its sources",
+    "fr": "Bussola : finances personnelles avec un chat qui cite ses sources",
+    "de": "Bussola: persönliche Finanzen mit einem Chat, der seine Quellen nennt"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "bullets.2",
+    "it": "Comanda: SaaS per ristoranti, design pronto",
+    "en": "Comanda: SaaS for restaurants, design ready",
+    "fr": "Comanda : SaaS pour restaurants, design prêt",
+    "de": "Comanda: SaaS für Restaurants, Design fertig"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "tags.0",
+    "it": "Laravel",
+    "en": "Laravel",
+    "fr": "Laravel",
+    "de": "Laravel"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "tags.1",
+    "it": "TanStack",
+    "en": "TanStack",
+    "fr": "TanStack",
+    "de": "TanStack"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "tags.2",
+    "it": "FastAPI",
+    "en": "FastAPI",
+    "fr": "FastAPI",
+    "de": "FastAPI"
+  },
+  {
+    "document": "milestone/progetti-miei",
+    "field": "tags.3",
+    "it": "GCP",
+    "en": "GCP",
+    "fr": "GCP",
+    "de": "GCP"
+  },
+  {
+    "document": "note/seed-review-agenti",
+    "field": "title",
+    "it": "Cosa cerco quando rivedo il codice di un agente",
+    "en": "What I look for when I review an agent’s code",
+    "fr": "Ce que je cherche quand je relis le code d’un agent",
+    "de": "Worauf ich achte, wenn ich den Code eines Agenten prüfe"
+  },
+  {
+    "document": "note/seed-review-agenti",
+    "field": "summary",
+    "it": "Cinque errori tipici degli agenti, come li intercetto e perché nessuna review è perfetta.",
+    "en": "Five typical agent mistakes, how I catch them, and why no review is perfect.",
+    "fr": "Cinq erreurs typiques des agents, comment je les repère et pourquoi aucune relecture n’est parfaite.",
+    "de": "Fünf typische Fehler von Agenten, wie ich sie abfange und warum kein Review perfekt ist."
+  },
+  {
+    "document": "note/seed-review-agenti",
+    "field": "body",
+    "it": "Uso gli agenti ogni giorno. Quello che fanno funziona quasi sempre a schermo. Il problema è quello che non si vede a schermo.\n\n## Perché leggere il diff\n\nAppoggiarsi solo al risultato della UI o della risposta dell'API non basta, perché non le puoi testare a trecentosessanta gradi. Una lettura del codice, anche veloce, è quello che separa «funziona» da «è giusto». Ecco i cinque problemi che cerco.\n\n## Errori di architettura {toc=\"Architettura\" numbered=\"true\"}\n\nQuando non viene controllato, l'agente introduce errori di architettura: una modifica piccola che attraversa livelli che non dovrebbe toccare. Per questo i confini tra moduli li impongo nel lint. Non mi fido della buona volontà, né della mia né dell'agente.\n\n## Codice morto e modifiche parallele {toc=\"Codice morto\" numbered=\"true\"}\n\nPer fare una sola modifica, a volte l'agente ne introduce altre in parallelo che non hanno motivo di esistere. Il risultato è codice morto: file, export e dipendenze che nessuno usa. Uno strumento come knip nel check di pre-commit li fa emergere subito.\n\n## Regole perse a contesto pieno {toc=\"Regole perse\" numbered=\"true\"}\n\nQuando il contesto è pieno, l'agente non riesce più a seguire le regole di sviluppo e scrive codice che non rispetta il clean code previsto dal coding standard. La regola che ne ho tratto: le regole devono stare nel repo e nel lint, non nella memoria dell'agente.\n\n## Decisioni prese da solo {toc=\"Decisioni da solo\" numbered=\"true\"}\n\nSe usi l'agente in modalità automatica, o con i permessi aggirati, ha il diritto di prendere decisioni senza chiederti. Per questo rileggo la logica, non solo il risultato.\n\n## Merge tra worktree che si sovrascrivono {toc=\"Merge tra worktree\" numbered=\"true\"}\n\nCon più agenti o più sessioni in parallelo, ognuno lavora nel suo worktree. Al momento di unire tutto in una PR o in più PR, è l'agente a fare merge e rebase. Se le feature non sono indipendenti, capita spesso che sovrascriva una logica con un'altra, perché non sa quale delle due deve prevalere. Così nascono buchi di logica.\n\n:::case{title=\"Il metodo: review in loop con agenti a contesto vuoto\" toc=\"Il metodo\"}\nChi ha scritto il codice non lo rivede. Uso un altro agente, che non sa niente di quello che è stato fatto e parte con un contesto vuoto. Segue solo il problema e la soluzione di base, e per questo legge il codice con più attenzione e trova le parti che non vanno.\n:::\n\n## Nessuna review è perfetta\n\nSu una feature di Bussola avevo fatto tutto: review sulla UI, review con il loop di agenti, nessun bug di logica trovato. L'ho mergiata. Solo lavorando alla feature successiva mi sono accorto che una scelta di logica che avevo deciso io non era quella giusta.\n\nL'ho corretta con un hotfix. In altri casi metto la correzione direttamente dentro la feature che sto facendo. In entrambi i casi aggiungo il test che l'avrebbe fermata.\n\n> **In una frase:** l'agente scrive veloce, la review decide cosa resta, e ogni errore che passa diventa un test.",
+    "en": "I use agents every day. What they do almost always works on screen. The problem is what doesn’t show on screen.\n\n## Why read the diff\n\nRelying only on the result in the UI or on the API’s response is not enough, because you can’t test them from every angle. Reading the code, even quickly, is what separates “it works” from “it’s right”. Here are the five problems I look for.\n\n## Architecture mistakes {toc=\"Architecture\" numbered=\"true\"}\n\nWhen nobody checks it, the agent introduces architecture mistakes: a small change that crosses layers it shouldn’t touch. That’s why I enforce module boundaries in the lint. I don’t trust good intentions, neither mine nor the agent’s.\n\n## Dead code and parallel changes {toc=\"Dead code\" numbered=\"true\"}\n\nTo make a single change, the agent sometimes adds others alongside it that have no reason to exist. The result is dead code: files, exports and dependencies nobody uses. A tool like knip in the pre-commit check brings them out right away.\n\n## Rules lost when the context is full {toc=\"Lost rules\" numbered=\"true\"}\n\nWhen the context is full, the agent can no longer follow the development rules and writes code that breaks the clean code the coding standard asks for. The rule I took from it: rules belong in the repo and in the lint, not in the agent’s memory.\n\n## Decisions made alone {toc=\"Decisions alone\" numbered=\"true\"}\n\nIf you use the agent in automatic mode, or with its permissions bypassed, it is allowed to make decisions without asking you. That’s why I reread the logic, not just the result.\n\n## Merges between worktrees that overwrite each other {toc=\"Worktree merges\" numbered=\"true\"}\n\nWith several agents or several sessions in parallel, each one works in its own worktree. When it’s time to bring everything together in one PR or several, the agent does the merge and the rebase. If the features are not independent, it often overwrites one piece of logic with another, because it doesn’t know which one should win. That’s how logic gaps appear.\n\n:::case{title=\"The method: review in a loop with empty-context agents\" toc=\"The method\"}\nWhoever wrote the code doesn’t review it. I use another agent, which knows nothing about what was done and starts with an empty context. It follows only the problem and the basic solution, and that’s why it reads the code more carefully and finds the parts that are wrong.\n:::\n\n## No review is perfect\n\nOn a Bussola feature I had done everything: a review of the UI, a review with the agent loop, no logic bug found. I merged it. Only while working on the next feature did I notice that a logic choice I had made myself was not the right one.\n\nI fixed it with a hotfix. In other cases I put the fix straight into the feature I’m working on. Either way, I add the test that would have stopped it.\n\n> **In one sentence:** the agent writes fast, the review decides what stays, and every mistake that gets through becomes a test.",
+    "fr": "J’utilise des agents tous les jours. Ce qu’ils font marche presque toujours à l’écran. Le problème, c’est ce qui ne se voit pas à l’écran.\n\n## Pourquoi lire le diff\n\nSe fier seulement au résultat dans l’interface ou à la réponse de l’API ne suffit pas, parce qu’on ne peut pas les tester sous tous les angles. Lire le code, même vite, c’est ce qui sépare « ça marche » de « c’est juste ». Voici les cinq problèmes que je cherche.\n\n## Erreurs d’architecture {toc=\"Architecture\" numbered=\"true\"}\n\nQuand personne ne contrôle, l’agent introduit des erreurs d’architecture : une petite modification qui traverse des couches qu’elle ne devrait pas toucher. C’est pour ça que j’impose les frontières entre modules dans le lint. Je ne me fie pas aux bonnes intentions, ni aux miennes ni à celles de l’agent.\n\n## Code mort et modifications parallèles {toc=\"Code mort\" numbered=\"true\"}\n\nPour faire une seule modification, l’agent en ajoute parfois d’autres à côté, qui n’ont aucune raison d’exister. Le résultat, c’est du code mort : des fichiers, des exports et des dépendances que personne n’utilise. Un outil comme knip dans le contrôle pre-commit les fait ressortir tout de suite.\n\n## Règles perdues quand le contexte est plein {toc=\"Règles perdues\" numbered=\"true\"}\n\nQuand le contexte est plein, l’agent n’arrive plus à suivre les règles de développement et écrit du code qui casse le code propre que demande le standard de code. La règle que j’en ai tirée : les règles vont dans le repo et dans le lint, pas dans la mémoire de l’agent.\n\n## Décisions prises seul {toc=\"Décisions seul\" numbered=\"true\"}\n\nSi l’agent tourne en mode automatique, ou avec ses permissions contournées, il a le droit de prendre des décisions sans vous demander. C’est pour ça que je relis la logique, pas seulement le résultat.\n\n## Merges entre worktrees qui s’écrasent {toc=\"Merges de worktrees\" numbered=\"true\"}\n\nAvec plusieurs agents ou plusieurs sessions en parallèle, chacun travaille dans son propre worktree. Au moment de tout réunir dans une PR ou dans plusieurs, c’est l’agent qui fait le merge et le rebase. Si les features ne sont pas indépendantes, il écrase souvent une logique avec une autre, parce qu’il ne sait pas laquelle doit l’emporter. C’est comme ça qu’apparaissent des trous dans la logique.\n\n:::case{title=\"La méthode : relecture en boucle avec des agents au contexte vide\" toc=\"La méthode\"}\nCelui qui a écrit le code ne le relit pas. J’utilise un autre agent, qui ne sait rien de ce qui a été fait et part d’un contexte vide. Il ne suit que le problème et la solution de base, et c’est pour ça qu’il lit le code avec plus d’attention et trouve les parties qui ne vont pas.\n:::\n\n## Aucune relecture n’est parfaite\n\nSur une feature de Bussola, j’avais tout fait : relecture de l’interface, relecture avec la boucle d’agents, aucun bug de logique trouvé. Je l’ai mergée. C’est seulement en travaillant sur la feature suivante que je me suis rendu compte qu’un choix de logique que j’avais fait moi-même n’était pas le bon.\n\nJe l’ai corrigé avec un hotfix. Dans d’autres cas, je mets la correction directement dans la feature en cours. Dans les deux cas, j’ajoute le test qui l’aurait arrêté.\n\n> **En une phrase :** l’agent écrit vite, la relecture décide de ce qui reste, et chaque erreur qui passe devient un test.",
+    "de": "Ich nutze jeden Tag Agenten. Was sie tun, funktioniert auf dem Bildschirm fast immer. Das Problem ist das, was man auf dem Bildschirm nicht sieht.\n\n## Warum den Diff lesen\n\nSich nur auf das Ergebnis in der Oberfläche oder auf die Antwort der API zu verlassen, reicht nicht, weil man sie nicht aus jedem Blickwinkel testen kann. Den Code zu lesen, auch nur schnell, trennt „es funktioniert“ von „es ist richtig“. Das sind die fünf Probleme, nach denen ich suche.\n\n## Architekturfehler {toc=\"Architektur\" numbered=\"true\"}\n\nWenn niemand prüft, baut der Agent Architekturfehler ein: eine kleine Änderung, die Schichten durchquert, die sie nicht berühren sollte. Deshalb erzwinge ich die Grenzen zwischen Modulen im Lint. Ich verlasse mich nicht auf gute Absichten, weder auf meine noch auf die des Agenten.\n\n## Toter Code und parallele Änderungen {toc=\"Toter Code\" numbered=\"true\"}\n\nUm eine einzige Änderung zu machen, fügt der Agent manchmal weitere daneben ein, die keinen Grund haben zu existieren. Das Ergebnis ist toter Code: Dateien, Exports und Abhängigkeiten, die niemand nutzt. Ein Tool wie knip im Pre-Commit-Check bringt sie sofort ans Licht.\n\n## Regeln, die bei vollem Kontext verloren gehen {toc=\"Verlorene Regeln\" numbered=\"true\"}\n\nWenn der Kontext voll ist, kann der Agent die Entwicklungsregeln nicht mehr befolgen und schreibt Code, der den sauberen Code bricht, den der Coding-Standard verlangt. Die Regel, die ich daraus gezogen habe: Regeln gehören ins Repo und in den Lint, nicht ins Gedächtnis des Agenten.\n\n## Entscheidungen im Alleingang {toc=\"Alleingang\" numbered=\"true\"}\n\nWenn der Agent im automatischen Modus läuft oder seine Berechtigungen umgangen werden, darf er Entscheidungen treffen, ohne Sie zu fragen. Deshalb lese ich die Logik noch einmal, nicht nur das Ergebnis.\n\n## Merges zwischen Worktrees, die sich überschreiben {toc=\"Worktree-Merges\" numbered=\"true\"}\n\nMit mehreren Agenten oder mehreren Sitzungen parallel arbeitet jeder in seinem eigenen Worktree. Wenn alles in einem PR oder in mehreren zusammenkommen soll, macht der Agent den Merge und den Rebase. Sind die Features nicht unabhängig, überschreibt er oft eine Logik mit einer anderen, weil er nicht weiß, welche gewinnen soll. So entstehen Lücken in der Logik.\n\n:::case{title=\"Die Methode: Review in Schleife mit Agenten mit leerem Kontext\" toc=\"Die Methode\"}\nWer den Code geschrieben hat, prüft ihn nicht. Ich nutze einen anderen Agenten, der nichts von dem weiß, was gemacht wurde, und mit leerem Kontext startet. Er folgt nur dem Problem und der Grundlösung, und deshalb liest er den Code aufmerksamer und findet die Stellen, die nicht stimmen.\n:::\n\n## Kein Review ist perfekt\n\nBei einem Feature von Bussola hatte ich alles gemacht: Review der Oberfläche, Review mit der Agenten-Schleife, kein Logikfehler gefunden. Ich habe es gemergt. Erst bei der Arbeit am nächsten Feature habe ich gemerkt, dass eine Logikentscheidung, die ich selbst getroffen hatte, nicht die richtige war.\n\nIch habe sie mit einem Hotfix korrigiert. In anderen Fällen baue ich die Korrektur direkt in das Feature ein, an dem ich gerade arbeite. In beiden Fällen füge ich den Test hinzu, der sie aufgehalten hätte.\n\n> **In einem Satz:** Der Agent schreibt schnell, das Review entscheidet, was bleibt, und jeder Fehler, der durchkommt, wird zu einem Test."
+  }
+]

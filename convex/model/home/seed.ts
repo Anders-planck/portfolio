@@ -1,8 +1,9 @@
 import type { MutationCtx } from '../../_generated/server'
-import { type DraftEdit, saveDraftEdit } from '../content/drafts'
+import type { DraftEdit } from '../content/drafts'
 import { findPublishedPointer } from '../content/pointers'
 import { publishSelection } from '../content/releases'
 import { SEED_MILESTONES } from '../percorso/seed'
+import { saveSeedDraftEdit } from '../seed/translations'
 import { HOME_PAGE, HOME_SCENE } from './read'
 
 /**
@@ -16,8 +17,8 @@ import { HOME_PAGE, HOME_SCENE } from './read'
  * "Next 16" and the slab proofs wait for metrics), anything about Madisoft
  * beyond the employer name and the method (its title is the employer's
  * name, its domain stays out), and "i due casi reali" (resolution 12: "un
- * caso reale" until the note tells two). Only Italian: the other locales
- * fall back to it until the owner translates.
+ * caso reale" until the note tells two). Written in Italian; the other
+ * locales come from `../seed/translations`.
  */
 
 const HOME_CHAPTERS = [
@@ -197,7 +198,7 @@ export async function publishSeedHomeOnce(ctx: MutationCtx, now: number) {
   // Different documents: the saves do not touch each other.
   const selection = await Promise.all(
     edits.map(async (edit) => {
-      const { revision } = await saveDraftEdit(ctx, edit, now)
+      const { revision } = await saveSeedDraftEdit(ctx, edit, now)
       return { collection: edit.collection, key: edit.key, revision }
     }),
   )

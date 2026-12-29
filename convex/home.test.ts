@@ -256,7 +256,7 @@ describe('Home chapter copy and addresses', () => {
     })
   })
 
-  test('copy edited in one chapter of a new locale leaves the other chapters in Italian', async () => {
+  test('copy edited in one chapter of a locale leaves the other chapters as they were', async () => {
     const backend = await createSeededBackend()
     const { revision } = await backend.mutation(api.content.saveDraft, {
       edit: {
@@ -288,7 +288,7 @@ describe('Home chapter copy and addresses', () => {
     }
     const titles = home.chapters.map((chapter) => textOf(chapter.title))
     expect(titles).toContain('De Ferrare, pas à pas.')
-    expect(titles).toContain('Gli strati\ndello stesso lavoro.')
+    expect(titles).toContain('Les couches\nd’un même travail.')
   })
 })
 

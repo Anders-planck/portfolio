@@ -70,7 +70,8 @@ test('updates what the old seed left, and keeps the colour the owner chose', asy
       key: 'main',
     })
     expect(
-      profile?.collection === 'profile' && profile.content[0]?.percorsoTitle,
+      profile?.collection === 'profile' &&
+        profile.content.find(({ locale }) => locale === 'it')?.percorsoTitle,
     ).toBe('Da Ferrara,\nun passo alla volta.')
     expect(await readColor(ctx, 'wortschatz')).toBe('purple')
     expect(await readColor(ctx, 'bussola')).toBe('yellow')

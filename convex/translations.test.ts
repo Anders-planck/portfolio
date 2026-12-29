@@ -20,6 +20,24 @@ async function createSeededBackend() {
   return backend
 }
 
+/** The seed with Expo's copy only in Italian, as before any translation. */
+async function createItalianExpoBackend() {
+  const backend = await createSeededBackend()
+  await backend.run(async (ctx) => {
+    const expo = await ctx.db
+      .query('projects')
+      .withIndex('by_key', (query) => query.eq('key', EXPO.key))
+      .unique()
+    if (expo === null) {
+      throw new Error('The seed has the Expo project')
+    }
+    await ctx.db.patch(expo._id, {
+      content: expo.content.filter(({ locale }) => locale === 'it'),
+    })
+  })
+  return backend
+}
+
 async function readRows(backend: SignedInBackend, locale: 'en' | 'fr' = 'en') {
   const document = await backend.query(api.translations.getDocument, {
     document: EXPO,
@@ -59,7 +77,7 @@ async function writeEnglish(
 
 describe('the translation matrix', () => {
   test('lists every document that has Italian copy, a locale with nothing written as missing', async () => {
-    const backend = await createSeededBackend()
+    const backend = await createItalianExpoBackend()
 
     const overview = await backend.query(api.translations.getOverview, {})
 
@@ -73,7 +91,7 @@ describe('the translation matrix', () => {
 
 describe('side-by-side editing', () => {
   test('writes only the field edited and never stores the others as empty', async () => {
-    const backend = await createSeededBackend()
+    const backend = await createItalianExpoBackend()
 
     const outcome = await writeEnglish(backend, 'title', 'Expo Mutual TLS EN')
     expect(outcome.kind).toBe('saved')
@@ -113,7 +131,7 @@ describe('side-by-side editing', () => {
   })
 
   test('a list entry the locale lacks is added blank and only the written text is filled', async () => {
-    const backend = await createSeededBackend()
+    const backend = await createItalianExpoBackend()
 
     await writeEnglish(backend, 'architecture.0.title', 'Layer one')
 
@@ -259,7 +277,7 @@ describe('staleness and review', () => {
   })
 
   test('marking a field nobody wrote does nothing', async () => {
-    const backend = await createSeededBackend()
+    const backend = await createItalianExpoBackend()
     expect(
       await backend.mutation(api.translations.markReviewed, {
         document: EXPO,

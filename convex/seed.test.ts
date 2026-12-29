@@ -133,7 +133,11 @@ test('the seed publishes the mockup note once, past every rule', async () => {
   const page = await backend.query(api.notes.getPublished, {
     slug: 'review-agenti',
   })
-  expect(page?.translations[0]?.outline.map((entry) => entry.label)).toEqual([
+  expect(
+    page?.translations
+      .find((translation) => translation.locale === 'it')
+      ?.outline.map((entry) => entry.label),
+  ).toEqual([
     'Perché leggere il diff',
     '1 · Architettura',
     '2 · Codice morto',

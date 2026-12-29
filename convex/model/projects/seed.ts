@@ -1,9 +1,11 @@
 import type { MutationCtx } from '../../_generated/server'
-import { type DraftEdit, saveDraftEdit } from '../content/drafts'
+import type { DraftEdit } from '../content/drafts'
 import { findPublishedPointer } from '../content/pointers'
 import type { ProjectContentFields, ProjectFields } from '../content/project'
 import { publishSelection } from '../content/releases'
 import { seedMetricsOnce } from '../metrics/seed'
+import { step } from '../seed/step'
+import { saveSeedDraftEdit } from '../seed/translations'
 
 /**
  * Seed the nine projects of the `ProgettoView` and `Lavori` mockups (PLAN →
@@ -18,7 +20,7 @@ import { seedMetricsOnce } from '../metrics/seed'
  *   the page leaves them out (docs/redesign/OWNER-STEPS.md lists them).
  * - everything that tells the reserved project's product or domain: its title
  *   is the employer's name and its copy is method only.
- * Only Italian: the other locales fall back to it until the owner translates.
+ * Written in Italian; the other locales come from `../seed/translations`.
  */
 
 const NO_LINKS = { repo: '', npm: '', live: '' }
@@ -73,12 +75,6 @@ const toShare = (countMetricKey: string, totalMetricKey: string) => ({
 })
 const LABEL_SIGNED = 'dei commit co-firmati con Claude'
 const LABEL_WITH_AGENT = 'dei commit con un agente'
-
-const step = (title: string, detail: string, isEmphasis = false) => ({
-  title,
-  detail,
-  isEmphasis,
-})
 
 export const SEED_PROJECTS: readonly SeedProject[] = [
   {
@@ -548,7 +544,7 @@ export async function publishSeedProjectsOnce(ctx: MutationCtx, now: number) {
   await seedMetricsOnce(ctx, now)
   const selection = await Promise.all(
     missing.map(async ({ project, position }) => {
-      const { revision } = await saveDraftEdit(
+      const { revision } = await saveSeedDraftEdit(
         ctx,
         toDraftEditFromSeedProject(project, position),
         now,

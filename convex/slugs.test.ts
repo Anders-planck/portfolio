@@ -420,6 +420,17 @@ async function createOldSettingsBackend() {
     if (draft === null || version?.snapshot.collection !== 'siteSettings') {
       throw new Error('Expected site settings, draft and live')
     }
+    // A project with no English copy: its slug has nowhere to go.
+    const comanda = await ctx.db
+      .query('projects')
+      .withIndex('by_key', (query) => query.eq('key', 'comanda'))
+      .unique()
+    if (comanda === null) {
+      throw new Error('Expected the seed project comanda')
+    }
+    await ctx.db.patch(comanda._id, {
+      content: comanda.content.filter(({ locale }) => locale !== 'en'),
+    })
     await ctx.db.patch(draft._id, {
       localizedSlugs: [
         {

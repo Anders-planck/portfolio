@@ -1,5 +1,6 @@
 import type { MutationCtx } from '../../_generated/server'
-import { type DraftEdit, saveDraftEdit } from './drafts'
+import { saveSeedDraftEdit } from '../seed/translations'
+import type { DraftEdit } from './drafts'
 import { readPublishedDocument } from './pointers'
 import { publishSelection } from './releases'
 
@@ -68,7 +69,7 @@ export async function publishSeedProfileOnce(ctx: MutationCtx, now: number) {
   if (published !== null) {
     return
   }
-  const { revision } = await saveDraftEdit(ctx, SEED_PROFILE, now)
+  const { revision } = await saveSeedDraftEdit(ctx, SEED_PROFILE, now)
   const outcome = await publishSelection(
     ctx,
     {

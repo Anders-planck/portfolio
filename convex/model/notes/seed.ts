@@ -1,7 +1,8 @@
 import type { MutationCtx } from '../../_generated/server'
 import { findPublishedPointer } from '../content/pointers'
 import { publishSelection } from '../content/releases'
-import { type NoteDraftEdit, saveNoteDraftEdit } from './drafts'
+import { saveSeedNoteDraftEdit } from '../seed/translations'
+import type { NoteDraftEdit } from './drafts'
 
 /**
  * The seed note: the one note the mockup (`Nota`) shows as published, in
@@ -51,7 +52,7 @@ export async function publishSeedNoteOnce(ctx: MutationCtx, now: number) {
   if ((await findPublishedPointer(ctx, ref)) !== null) {
     return
   }
-  const { revision } = await saveNoteDraftEdit(ctx, SEED_NOTE, now)
+  const { revision } = await saveSeedNoteDraftEdit(ctx, SEED_NOTE, now)
   const outcome = await publishSelection(
     ctx,
     {
