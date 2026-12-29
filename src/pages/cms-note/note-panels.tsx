@@ -146,6 +146,7 @@ export function NotePublicationPanel({
         publishing={publishing}
         revision={revision}
         isDisabled={isPublishDisabled}
+        findings={findings}
       />
     </CmsPanel>
   )

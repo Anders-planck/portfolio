@@ -308,6 +308,27 @@ test('a missing summary is named as the editor names the field', async () => {
   expect(screen.getByText('Blocco · Sintesi · italiano')).toBeDefined()
 })
 
+test('a note the checks stop says why above «Pubblica ora», until fixed', async () => {
+  const blocked = {
+    ...EDITABLE_NOTE,
+    content: { ...EDITABLE_NOTE.content, summary: '' },
+    findings: [NO_SUMMARY],
+  }
+  const { saveElsewhere } = renderEditor(blocked)
+  mutation.mockResolvedValue({ status: 'blocked', findings: [NO_SUMMARY] })
+  await open('Pubblica')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+
+  const notice = await screen.findByText(/1 blocco:/)
+  expect(notice.closest('[role=alert]')?.textContent).toBe(
+    'Pubblicazione bloccata dai controlli. 1 blocco: manca la sintesi · italiano.',
+  )
+  await saveElsewhere({ ...blocked, findings: [] })
+  expect(screen.queryByText(/1 blocco:/)).toBeNull()
+  expect(screen.queryByText(/Pubblicazione bloccata/)).toBeNull()
+})
+
 test('an unknown note key says the note does not exist', async () => {
   renderEditor(null)
 

@@ -38,6 +38,7 @@ function Controls({
       revision={4}
       isDisabled={isDisabled}
       scheduledAt={scheduledAt}
+      findings={[]}
     />
   )
 }

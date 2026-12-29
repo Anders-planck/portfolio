@@ -9,6 +9,11 @@ import { useId, useState } from 'react'
 
 import { api } from '../../../convex/_generated/api'
 import { toLongDate } from '../../entities/note/note-status'
+import {
+  isStoppedByChecks,
+  PublishBlockedNotice,
+  toBlocksBeside,
+} from '../../entities/release/publish-blocked-notice'
 import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -132,6 +137,7 @@ export function PublishNoteControls({
   revision,
   isDisabled,
   scheduledAt: pendingAt,
+  findings,
 }: {
   noteKey: string
   publishing: NotePublishing
@@ -139,6 +145,8 @@ export function PublishNoteControls({
   isDisabled: boolean
   /** When a scheduled release of the note goes online, if one waits. */
   scheduledAt: number | null
+  /** What the checks find now: a stopped publish says the blocks still there. */
+  findings: Parameters<typeof toBlocksBeside>[1]
 }) {
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
   // Both buttons send the same revision: a second ask would answer with the
@@ -159,6 +167,7 @@ export function PublishNoteControls({
 
   return (
     <>
+      <PublishBlockedNotice blocks={toBlocksBeside(publishState, findings)} />
       <Button
         variant="primary"
         size="lg"
@@ -174,7 +183,9 @@ export function PublishNoteControls({
           {RELEASE_COPY.publishNow}
         </HStack>
       </Button>
-      <PublishOutcomeBanner publishState={publishState} />
+      {!isStoppedByChecks(publishState) && (
+        <PublishOutcomeBanner publishState={publishState} />
+      )}
       {pendingAt !== null && (
         <ScheduledRelease noteKey={noteKey} scheduledAt={pendingAt} />
       )}
