@@ -120,7 +120,11 @@ function UnderBlock({
 const INDEX_FADE_CLASSES =
   'transition-opacity duration-(--duration-medium) ease-(--ease-move) focus-within:pointer-events-auto focus-within:opacity-100 index-arriving-gallery:pointer-events-none index-arriving-gallery:opacity-0'
 
-/** What frames the scene where it is immersive: the index and the bar. */
+/**
+ * What frames the scene where it is immersive: the index and the bar. On a
+ * narrow stage the index stands nearer the edge, clear of the Block's faces
+ * (a project page's tight one has its own place).
+ */
 function StageFrame({
   chapters,
   activeChapterIndex,
@@ -135,7 +139,7 @@ function StageFrame({
   return (
     <>
       <Stack
-        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-frame immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : ''} ${INDEX_FADE_CLASSES} ${isOverGallery ? 'pointer-events-none opacity-0' : ''}`}
+        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-frame immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : 'immersive:narrow-stage:right-12'} ${INDEX_FADE_CLASSES} ${isOverGallery ? 'pointer-events-none opacity-0' : ''}`}
       >
         <ChapterIndex
           chapters={chapters}
