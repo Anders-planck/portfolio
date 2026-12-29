@@ -1,3 +1,4 @@
+import { CMS_DOCUMENT_TITLE } from './cms-document-title'
 import { CMS_FINDING_MESSAGES } from './cms-finding-messages'
 
 /**
@@ -5,7 +6,7 @@ import { CMS_FINDING_MESSAGES } from './cms-finding-messages'
  * localized, so it has one Italian catalog; the site's locales do not apply.
  */
 export const CMS_MESSAGES = {
-  documentTitle: 'CMS · Anders Planck',
+  documentTitle: CMS_DOCUMENT_TITLE,
   brand: 'CMS',
   shellFrame: {
     privateLabel: 'CMS · privato',

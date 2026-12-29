@@ -2,10 +2,11 @@ import { gzipSync } from 'node:zlib'
 
 import { expect, type Page, test } from '@playwright/test'
 
-// Every script the Home asks for, gzip -9 file by file: 412.4 KB measured
-// after the demo, the reference screens and zod left the initial chunk
-// (e2e build), plus 5%. A guard against regressions, not the 200 KB goal.
-const HOME_SCRIPTS_GZIP_BUDGET_BYTES = 433_000
+// Every script the Home asks for, gzip -9 file by file: 407.3 KB measured
+// after the demo, the reference screens, zod and the CMS copy left the
+// initial chunk (e2e build), plus 5%. A guard against regressions, not the
+// 200 KB goal.
+const HOME_SCRIPTS_GZIP_BUDGET_BYTES = 427_700
 
 /** The body of every script the Home asks for, until the network is idle. */
 async function readHomeScripts(page: Page) {
@@ -65,5 +66,15 @@ test('the Home downloads no CMS page', async ({ page }) => {
   // holds no CMS page, so it may come.
   expect(
     scripts.filter((script) => script.includes('Le date usano il')).length,
+  ).toBe(0)
+})
+
+test('the Home downloads none of the CMS copy', async ({ page }) => {
+  const scripts = await readHomeScripts(page)
+
+  // A sentence of the CMS's shared copy, written nowhere else.
+  expect(
+    scripts.filter((script) => script.includes('Accedi per modificare il sito'))
+      .length,
   ).toBe(0)
 })
