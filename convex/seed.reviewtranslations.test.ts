@@ -38,15 +38,21 @@ test('a fresh seed publishes its 308 approved texts reviewed, in three languages
   expect(tallies.reduce((sum, { reviewed }) => sum + reviewed, 0)).toBe(924)
 })
 
-test('the step marks again what the seed would, on a deployment it updated', async () => {
+test('on a deployment seeded before the approval, the step marks the approved texts', async () => {
   const backend = await createSeededBackend()
+  // Before the approval no translation carried a mark.
+  await backend.run(async (ctx) => {
+    const marks = await ctx.db.query('translationMarks').take(2000)
+    await Promise.all(marks.map(({ _id }) => ctx.db.delete(_id)))
+  })
+  expect((await readState(backend, 'subtitle')).state).toBe('to-review')
 
   const outcome = await backend.mutation(
     internal.seed.markSeedTranslationsReviewed,
     {},
   )
 
-  expect(outcome.left).toEqual([])
+  expect(outcome).toEqual({ marked: 924, left: [] })
   expect((await readState(backend, 'subtitle')).state).toBe('reviewed')
 })
 

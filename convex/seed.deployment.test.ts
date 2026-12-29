@@ -5,10 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { api, internal } from './_generated/api'
 import { toDocumentPath } from './model/content/snapshot'
 import { toJsonResponse } from './model/metrics/http.fixture'
-import {
-  SEED_HOME_DOCUMENTS,
-  SEED_PAGE_DOCUMENTS,
-} from './model/seed/documents'
+import { SEED_DOCUMENTS } from './model/seed/documents'
 import schema from './schema'
 const modules = import.meta.glob('./**/*.ts')
 
@@ -73,9 +70,7 @@ test('a new deployment publishes every translated seed document, the note too', 
     (await ctx.db.query('publishedPointers').take(100)).map(toDocumentPath),
   )
   expect(published).toEqual(
-    expect.arrayContaining(
-      [...SEED_HOME_DOCUMENTS, ...SEED_PAGE_DOCUMENTS].map(toDocumentPath),
-    ),
+    expect.arrayContaining(SEED_DOCUMENTS.map(toDocumentPath)),
   )
 })
 

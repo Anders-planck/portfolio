@@ -12,13 +12,10 @@ import { homeUpdateValidator, updatePublishedHome } from './model/home/update'
 import { refreshSources } from './model/metrics/refresh'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { toUnreadKeys } from './model/metrics/targets'
-import { publishSeedNoteOnce, SEED_NOTE } from './model/notes/seed'
-import {
-  SEED_HOME_DOCUMENTS,
-  SEED_PAGE_DOCUMENTS,
-} from './model/seed/documents'
+import { SEED_DOCUMENTS } from './model/seed/documents'
 import {
   markSeedTranslationsReviewed as markReviewed,
+  publishSeedNoteReviewed,
   seedReviewOutcomeValidator,
 } from './model/seed/markreviewed'
 
@@ -86,9 +83,7 @@ export const publishSeedNote = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const now = Date.now()
-    await publishSeedNoteOnce(ctx, now)
-    await markReviewed(ctx, [{ collection: 'note', key: SEED_NOTE.key }], now)
+    await publishSeedNoteReviewed(ctx, Date.now())
     return null
   },
 })
@@ -130,10 +125,5 @@ export const updateSeedPages = internalMutation({
 export const markSeedTranslationsReviewed = internalMutation({
   args: {},
   returns: seedReviewOutcomeValidator,
-  handler: (ctx) =>
-    markReviewed(
-      ctx,
-      [...SEED_HOME_DOCUMENTS, ...SEED_PAGE_DOCUMENTS],
-      Date.now(),
-    ),
+  handler: (ctx) => markReviewed(ctx, SEED_DOCUMENTS, Date.now()),
 })

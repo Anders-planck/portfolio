@@ -2,7 +2,7 @@ import type { MutationCtx } from '../../_generated/server'
 import { publishSeedHomeOnce } from '../home/seed'
 import { seedMetricsOnce } from '../metrics/seed'
 import { publishSeedProjectsOnce } from '../projects/seed'
-import { SEED_HOME_DOCUMENTS, SEED_PAGE_DOCUMENTS } from '../seed/documents'
+import { SEED_DOCUMENTS } from '../seed/documents'
 import { markSeedTranslationsReviewed } from '../seed/markreviewed'
 import { seedGlossaryOnce } from '../translations/seed'
 import { publishSeedProfileOnce } from './seed'
@@ -20,9 +20,5 @@ export async function publishSeedContentOnce(ctx: MutationCtx, now: number) {
   await publishSeedProjectsOnce(ctx, now)
   await publishSeedHomeOnce(ctx, now)
   await seedGlossaryOnce(ctx, now)
-  await markSeedTranslationsReviewed(
-    ctx,
-    [...SEED_HOME_DOCUMENTS, ...SEED_PAGE_DOCUMENTS],
-    now,
-  )
+  await markSeedTranslationsReviewed(ctx, SEED_DOCUMENTS, now)
 }

@@ -3,7 +3,9 @@ import { v } from 'convex/values'
 import type { MutationCtx } from '../../_generated/server'
 import { readDraftRevision, readDraftSnapshot } from '../content/drafts'
 import { type DocumentRef, toDocumentPath } from '../content/snapshot'
+import { publishSeedNoteOnce } from '../notes/seed'
 import { markTranslationsReviewed } from '../translations/review'
+import { SEED_NOTE_DOCUMENT } from './documents'
 import { toTexts } from './fill'
 import { readSeedReviewRows, SEED_TRANSLATED_LOCALES } from './reviewtable'
 
@@ -71,4 +73,10 @@ export async function markSeedTranslationsReviewed(
     marked: outcomes.reduce((sum, { marked }) => sum + marked, 0),
     left: outcomes.flatMap(({ left }) => left),
   }
+}
+
+/** Publishes the seed note, its approved translations reviewed. */
+export async function publishSeedNoteReviewed(ctx: MutationCtx, now: number) {
+  await publishSeedNoteOnce(ctx, now)
+  await markSeedTranslationsReviewed(ctx, [SEED_NOTE_DOCUMENT], now)
 }
