@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -93,4 +94,180 @@ test('a source that reads itself shows its text code and copies it', async () =>
 
   expect(await screen.findByText('Codice copiato.')).toBeDefined()
   expect(writeText).toHaveBeenCalledWith('{{m:sdk-downloads}}')
+})
+
+/** The manual row again, under another key: two counts to type. */
+const SECOND_MANUAL = SOURCES_OVERVIEW.metrics.flatMap((row) =>
+  row.key === 'leco-test-files'
+    ? [{ ...row, key: 'leco-fixtures', label: 'fixture in LECO' }]
+    : [],
+)
+
+async function openCount(name: RegExp) {
+  fireEvent.click(screen.getByRole('button', { name }))
+  return screen.findByRole('spinbutton', { name: /Valore contato/ })
+}
+
+function typeCount(value: string, evidence = '') {
+  const field = screen.getByRole('spinbutton', { name: /Valore contato/ })
+  fireEvent.change(field, { target: { value } })
+  fireEvent.blur(field)
+  if (evidence !== '') {
+    fireEvent.change(screen.getByRole('textbox', { name: /Prova/ }), {
+      target: { value: evidence },
+    })
+  }
+}
+
+const cancel = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+}
+
+/** A count and its proof typed, then «Annulla». */
+async function cancelTypedCount() {
+  await openCount(/file di test in LECO/)
+  typeCount('760', 'find tests | wc -l')
+  cancel()
+}
+
+/** A count typed in the LECO row, then its panel closed by `close`. */
+async function closeTypedCount(close: () => void) {
+  await openCount(/file di test in LECO/)
+  typeCount('760')
+  close()
+}
+
+const expectCountKept = async () => {
+  expect(await openCount(/file di test in LECO/)).toHaveProperty('value', '760')
+}
+
+const closeWithX = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+}
+
+test('«Annulla» on a typed count asks, worded with its proof', async () => {
+  renderPage()
+
+  await cancelTypedCount()
+
+  const question = await screen.findByRole('dialog', {
+    name: 'Scartare il conteggio?',
+  })
+  expect(
+    within(question).getByText(
+      'Hai scritto un conteggio e la sua prova ma non l’hai registrato. Se chiudi, si perde.',
+    ),
+  ).toBeDefined()
+})
+
+test('«Continua a scrivere» goes back to the count as it was', async () => {
+  renderPage()
+  await cancelTypedCount()
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Continua a scrivere' }),
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  expect(
+    screen.getByRole('spinbutton', { name: /Valore contato/ }),
+  ).toHaveProperty('value', '760')
+})
+
+test('«Scarta il conteggio» empties the count and closes, recording nothing', async () => {
+  const props = renderPage()
+  await cancelTypedCount()
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Scarta il conteggio' }),
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  expect(await openCount(/file di test in LECO/)).toHaveProperty('value', '')
+  expect(props.onRecordManualCount).not.toHaveBeenCalled()
+})
+
+test('a count typed without its proof is worded without it', async () => {
+  renderPage()
+
+  await closeTypedCount(cancel)
+
+  expect(
+    await screen.findByText(
+      'Hai scritto un conteggio ma non l’hai registrato. Se chiudi, si perde.',
+    ),
+  ).toBeDefined()
+})
+
+test('«Annulla» with nothing typed closes at once', async () => {
+  renderPage()
+  await openCount(/file di test in LECO/)
+
+  cancel()
+
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('«Annulla» on another row asks nothing and leaves the first row’s count', async () => {
+  renderPage({
+    overview: {
+      ...SOURCES_OVERVIEW,
+      metrics: [...SOURCES_OVERVIEW.metrics, ...SECOND_MANUAL],
+    },
+  })
+  await closeTypedCount(closeWithX)
+  await openCount(/fixture in LECO/)
+
+  cancel()
+
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await expectCountKept()
+})
+
+async function fillNewSource() {
+  fireEvent.click(screen.getByRole('button', { name: 'Nuova fonte' }))
+  fireEvent.change(await screen.findByRole('textbox', { name: /Chiave/ }), {
+    target: { value: 'nuovo-pacchetto' },
+  })
+}
+
+test('«Annulla» on a filled new source asks with its own words', async () => {
+  renderPage()
+  await fillNewSource()
+
+  cancel()
+
+  const question = await screen.findByRole('dialog', {
+    name: 'Scartare la fonte?',
+  })
+  expect(
+    within(question).getByText(
+      'Hai compilato una fonte ma non l’hai creata. Se chiudi, si perde.',
+    ),
+  ).toBeDefined()
+})
+
+test('«Scarta la fonte» closes, creating nothing', async () => {
+  const props = renderPage()
+  await fillNewSource()
+  cancel()
+
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Scarta la fonte' }),
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  expect(props.onCreateMetric).not.toHaveBeenCalled()
 })

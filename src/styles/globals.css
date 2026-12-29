@@ -542,3 +542,17 @@
     }
   }
 }
+
+/*
+ * A day in the native date field (TFontiConteggio, TFontiScarta), the one
+ * Astryx renders on a touch screen: it shows the day over the field in a row
+ * 20px high, the boards in a 14px line at 1.4. The 0.2px between them moves
+ * the text a pixel where the row starts on a fraction. Without a native field
+ * nothing matches. Here and not in the theme, which reaches no inner part of
+ * the field: ADR 0016.
+ */
+@layer components {
+  .astryx-date-input span:has(> input[type='date']) {
+    block-size: 1.4em;
+  }
+}

@@ -370,6 +370,57 @@ for (const board of ['FontiConteggio', 'TFontiConteggio']) {
   })
 }
 
+/**
+ * The board's proof ends in an arrow Figtree does not draw: each side would
+ * take it from its own fallback font.
+ */
+const DISCARDED_PROOF = 'find src -name "*.test.ts" | wc -l'
+
+/**
+ * A phone shows nothing past its window. The board's sheet cuts the shadows
+ * there; ours, in the top layer, fall on the page the full picture goes on to.
+ */
+const BELOW_THE_WINDOW = { left: 0, top: 844, width: 390, height: 24 }
+
+for (const board of ['FontiScarta', 'TFontiScarta']) {
+  test(`«Annulla» on a typed count asks first, as ${board} draws it`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await openSources(ownerPage, board)
+    await ownerPage.getByRole('button', { name: /LECO.*Conteggio del/ }).click()
+    const panel = toPanel(ownerPage, board, '750+')
+    await panel.getByRole('spinbutton', { name: /Valore contato/ }).fill('812')
+    await panel.getByRole('textbox', { name: /Prova/ }).fill(DISCARDED_PROOF)
+    await panel.getByRole('button', { name: 'Annulla' }).click()
+    await ownerPage
+      .getByRole('dialog', { name: 'Scartare il conteggio?' })
+      .waitFor()
+    await settle(ownerPage)
+
+    // The question covers the window: the board is compared whole.
+    await expectBoard({
+      page: ownerPage,
+      browser,
+      board,
+      state: { ...toBoardState(1), ...Object.fromEntries([['q', 1]]) },
+      // The native select below the window is as wide as its system draws it.
+      widths: toSeparatorWidths(ownerPage),
+      ...(isPhone(board) && { masks: [BELOW_THE_WINDOW] }),
+      prepare: async (mockup) => {
+        if (!isPhone(board)) {
+          await mockup.addStyleTag({ content: STICKY_PANEL_CSS })
+        }
+        await writeFontiTexts(mockup)
+        await writeBoardTexts(mockup, [
+          ['Elenco dei file in tests/', 'Conteggio'],
+          [`${DISCARDED_PROOF} → 812`, DISCARDED_PROOF],
+        ])
+      },
+    })
+  })
+}
+
 for (const board of ['FontiNuova', 'TFontiNuova']) {
   test(`a new source matches ${board}`, async ({ ownerPage, browser }) => {
     await openSources(ownerPage, board)

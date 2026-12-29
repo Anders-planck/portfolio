@@ -17,11 +17,13 @@ import { SOURCES_MESSAGES } from './sources-messages'
 import {
   type Cadence,
   EMPTY_NEW_SOURCE_FORM,
+  isFormFilled,
   type MetricDefinition,
   type NewSourceForm,
   type SourceKind,
   toMetricDefinitionFromForm,
 } from './to-metric-definition-from-form'
+import { useAskedDiscard } from './use-asked-discard'
 import {
   FIELD_PROBLEMS,
   type FieldInputs,
@@ -124,12 +126,12 @@ export function NewSourcePanel({
     setForm(next)
     onKeepForm?.(next)
   }
-
-  /** Saved or given up: nothing to come back to. */
-  const discard = () => {
-    onKeepForm?.(undefined)
-    onClose()
-  }
+  const { discard, cancel, question } = useAskedDiscard({
+    isTyped: isFormFilled(form),
+    copy: MESSAGES.discard,
+    onKeep: onKeepForm,
+    onClose,
+  })
 
   const submitSource = async () => {
     setHasFailed(false)
@@ -167,7 +169,7 @@ export function NewSourcePanel({
       onClose={onClose}
       footer={
         <>
-          <Button size="lg" label={MESSAGES.cancel} onClick={discard} />
+          <Button size="lg" label={MESSAGES.cancel} onClick={cancel} />
           <Button
             size="lg"
             variant="primary"
@@ -175,6 +177,7 @@ export function NewSourcePanel({
             label={MESSAGES.submit}
             clickAction={submitSource}
           />
+          {question}
         </>
       }
     >

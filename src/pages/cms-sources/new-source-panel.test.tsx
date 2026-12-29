@@ -190,7 +190,7 @@ test('the fields a source cannot do without say so to a screen reader', () => {
   ).toBe('true')
 })
 
-test('a half-written source is found again, and Annulla gives it up', () => {
+test('a half-written source is found again, and «Scarta» after Annulla gives it up', async () => {
   const onKeepForm = vi.fn()
   render(
     <NewSourcePanel
@@ -203,6 +203,9 @@ test('a half-written source is found again, and Annulla gives it up', () => {
 
   expect(screen.getByDisplayValue('Bozza')).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Scarta la fonte' }),
+  )
 
   expect(onKeepForm).toHaveBeenLastCalledWith(undefined)
 })

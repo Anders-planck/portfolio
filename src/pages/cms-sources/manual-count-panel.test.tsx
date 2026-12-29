@@ -118,7 +118,7 @@ test('cancel closes the panel without recording', () => {
   expect(onRecordManualCount).not.toHaveBeenCalled()
 })
 
-test('what was typed is reported, and Annulla gives it up', () => {
+test('what was typed is reported, and «Scarta» after Annulla gives it up', async () => {
   if (ROW === undefined) {
     throw new Error('the fixture has no manual source')
   }
@@ -142,6 +142,9 @@ test('what was typed is reported, and Annulla gives it up', () => {
     expect.objectContaining({ value: 3, evidence: 'Elenco nuovo' }),
   )
   fireEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Scarta il conteggio' }),
+  )
 
   expect(onKeepCount).toHaveBeenLastCalledWith(undefined)
 })

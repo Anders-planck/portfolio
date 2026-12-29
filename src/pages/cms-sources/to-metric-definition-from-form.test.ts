@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   EMPTY_NEW_SOURCE_FORM,
+  isFormFilled,
   toMetricDefinitionFromForm,
 } from './to-metric-definition-from-form'
 
@@ -79,4 +80,13 @@ test('npm and search sources count', () => {
       needsToken: true,
     },
   })
+})
+
+test('the empty form is not filled; any field changed is', () => {
+  expect(isFormFilled(EMPTY_NEW_SOURCE_FORM)).toBe(false)
+  expect(isFormFilled({ ...EMPTY_NEW_SOURCE_FORM, key: 'k' })).toBe(true)
+  expect(isFormFilled({ ...EMPTY_NEW_SOURCE_FORM, kind: 'manual' })).toBe(true)
+  expect(isFormFilled({ ...EMPTY_NEW_SOURCE_FORM, needsToken: true })).toBe(
+    true,
+  )
 })

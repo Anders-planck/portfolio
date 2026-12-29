@@ -6,6 +6,7 @@ import { useState } from 'react'
 import type { api } from '../../../convex/_generated/api'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
+import { isCountTyped } from './count-draft'
 import {
   type CountDraft,
   CountFields,
@@ -21,6 +22,7 @@ import {
   type SourceRow,
   toSourceRowViewFromRow,
 } from './to-source-row-view'
+import { useAskedDiscard } from './use-asked-discard'
 
 type ManualCount = FunctionArgs<typeof api.metrics.recordManualCount>
 type ManualCountOutcome = FunctionReturnType<
@@ -113,6 +115,15 @@ function CountActions({
   )
 }
 
+/** The question before dropping a count, worded with or without its proof. */
+function toCountDiscardCopy(evidence: string) {
+  const { withEvidence, withoutEvidence } = MESSAGES.discard
+  return {
+    ...MESSAGES.discard,
+    description: evidence === '' ? withoutEvidence : withEvidence,
+  }
+}
+
 /** Fonti, a manual source: records a new count with its evidence (ADR 0004). */
 export function ManualCountPanel({
   row,
@@ -124,11 +135,12 @@ export function ManualCountPanel({
   const today = toTodayIsoDate()
   const [count, edit] = useCount(keptCount, onKeepCount)
   const { value, countedOn, evidence } = count
-  /** Saved or given up: nothing to come back to. */
-  const discard = () => {
-    onKeepCount?.(undefined)
-    onClose()
-  }
+  const { discard, cancel, question } = useAskedDiscard({
+    isTyped: isCountTyped(count, today),
+    copy: toCountDiscardCopy(evidence),
+    onKeep: onKeepCount,
+    onClose,
+  })
   const [problems, setProblems] = useState<Problem[]>([])
   const [hasFailed, setHasFailed] = useState(false)
   const view = toSourceRowViewFromRow(row)
@@ -179,7 +191,12 @@ export function ManualCountPanel({
         />
       }
       onClose={onClose}
-      footer={<CountActions onCancel={discard} onSubmit={submitCount} />}
+      footer={
+        <>
+          <CountActions onCancel={cancel} onSubmit={submitCount} />
+          {question}
+        </>
+      }
     >
       <RefusalNotices reasons={errors} />
       <ExpiryNotice isExpired={row.status.kind === 'expired'} />

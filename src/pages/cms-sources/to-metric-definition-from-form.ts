@@ -46,6 +46,13 @@ export const EMPTY_NEW_SOURCE_FORM: NewSourceForm = {
   cadence: 'daily',
 }
 
+/** Anything filled in: the form differs from the empty one. */
+export function isFormFilled(form: NewSourceForm) {
+  return Object.entries(EMPTY_NEW_SOURCE_FORM).some(
+    ([field, empty]) => form[field as keyof NewSourceForm] !== empty,
+  )
+}
+
 function toRepoList(repos: string) {
   return repos
     .split(',')

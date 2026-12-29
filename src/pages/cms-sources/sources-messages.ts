@@ -86,6 +86,15 @@ export const SOURCES_MESSAGES = {
     expiryHint: 'Registrane uno nuovo per tenerlo sul sito come aggiornato.',
     cancel: 'Annulla',
     submit: 'Registra conteggio',
+    discard: {
+      title: 'Scartare il conteggio?',
+      withEvidence:
+        'Hai scritto un conteggio e la sua prova ma non l’hai registrato. Se chiudi, si perde.',
+      withoutEvidence:
+        'Hai scritto un conteggio ma non l’hai registrato. Se chiudi, si perde.',
+      keep: 'Continua a scrivere',
+      confirm: 'Scarta il conteggio',
+    },
     failed: 'Conteggio non salvato. Riprova.',
     wrongValue: 'Correggi il valore.',
     wrongDay: 'Correggi il giorno del conteggio.',
@@ -99,6 +108,13 @@ export const SOURCES_MESSAGES = {
   },
   newSourceDialog: {
     title: 'Nuova fonte',
+    discard: {
+      title: 'Scartare la fonte?',
+      description:
+        'Hai compilato una fonte ma non l’hai creata. Se chiudi, si perde.',
+      keep: 'Continua a scrivere',
+      confirm: 'Scarta la fonte',
+    },
     description: 'Un numero del sito, con la sua prova',
     key: 'Chiave',
     keyHint: 'Minuscole, cifre e trattini. Si usa nei testi.',
