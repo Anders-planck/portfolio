@@ -20,3 +20,13 @@ test('a page that failed to load says so in its locale and can try again', async
   fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
   expect(invalidate).toHaveBeenCalledOnce()
 })
+
+test('the portrait stands by the error, still decoration', async () => {
+  const { container } = renderAtPath(<PageErrorPage />, '/lavori')
+  await screen.findByRole('heading', { level: 1 })
+  const portraits = container.querySelectorAll('[data-ritratto="errore"]')
+  expect(portraits.length).toBeGreaterThan(0)
+  for (const portrait of portraits) {
+    expect(portrait.getAttribute('aria-hidden')).toBe('true')
+  }
+})

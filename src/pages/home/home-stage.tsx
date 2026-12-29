@@ -1,5 +1,3 @@
-import { EmptyState } from '@astryxdesign/core/EmptyState'
-import { Layout, LayoutContent } from '@astryxdesign/core/Layout'
 import { Stack } from '@astryxdesign/core/Stack'
 import { useMemo } from 'react'
 
@@ -19,6 +17,7 @@ import {
 } from '../../widgets/stage/stage-chapter'
 import { HomeChapterContent } from './home-chapter-content'
 import { HomeChapterPreface } from './home-chapter-preface'
+import { HomeEmptyPage } from './home-empty-page'
 import { toBlockFacesFromHome } from './to-block-faces-from-home'
 import { toBlockSlabsFromHome } from './to-block-slabs-from-home'
 import { useHomePortrait } from './use-home-portrait'
@@ -144,13 +143,7 @@ export function HomeStage({
   )
 
   if (home.status === 'missing' || faces === null) {
-    return (
-      <Layout height="auto">
-        <LayoutContent padding={8}>
-          <EmptyState title={homeCopy.emptyTitle} headingLevel={1} />
-        </LayoutContent>
-      </Layout>
-    )
+    return <HomeEmptyPage title={homeCopy.emptyTitle} />
   }
   return (
     <Stack gap={4} className="lg:px-frame immersive:relative immersive:px-0">

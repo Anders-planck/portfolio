@@ -13,6 +13,18 @@ import {
 
 const PATH = '/questa-pagina-non-esiste'
 
+/** The mockup's portrait is a component its frame does not draw. */
+async function readPortraitMask(page: Page) {
+  const box = await page
+    .locator('[data-ritratto]')
+    .filter({ visible: true })
+    .boundingBox()
+  if (box === null) {
+    throw new Error('the portrait is not on screen')
+  }
+  return { left: box.x, top: box.y, width: box.width, height: box.height }
+}
+
 /**
  * Outside the menu's 16px corners shows the page under it, which the two
  * frames have in different places; the radius is asserted below.
@@ -29,7 +41,7 @@ test('404 overlays its mockup', async ({ page, browser }) => {
     browser,
     label: 'notfound-default',
     mockup: { name: 'NotFound', state: { open: false } },
-    masks: [HEADER_MASK],
+    masks: [HEADER_MASK, await readPortraitMask(page)],
   })
 })
 
@@ -45,7 +57,7 @@ test('404 on a large screen overlays NotFoundGrande', async ({
     browser,
     label: 'notfound-grande',
     mockup: { name: 'NotFoundGrande', state: { open: false } },
-    masks: [await readHeaderMask(page)],
+    masks: [await readHeaderMask(page), await readPortraitMask(page)],
   })
 })
 
@@ -137,7 +149,9 @@ const PIECE = [
 ]
 
 const pieces = (page: Page) =>
-  page.getByRole('main').locator('[aria-hidden="true"] > *')
+  page
+    .getByRole('main')
+    .locator('[aria-hidden="true"]:not([data-ritratto]) > *')
 
 test('404 computes the mockup’s type, fills, motion and entrances', async ({
   page,
@@ -170,9 +184,9 @@ test('404 computes the mockup’s type, fills, motion and entrances', async ({
     }
   }
   const drawnPieces = mockup.locator('.piece')
-  await expect(drawnPieces).toHaveCount(5)
-  await expect(pieces(page)).toHaveCount(5)
-  for (let index = 0; index < 5; index++) {
+  await expect(drawnPieces).toHaveCount(4)
+  await expect(pieces(page)).toHaveCount(4)
+  for (let index = 0; index < 4; index++) {
     expect(
       await readStyles(pieces(page).nth(index), PIECE),
       `piece ${String(index)}`,
@@ -181,15 +195,14 @@ test('404 computes the mockup’s type, fills, motion and entrances', async ({
   // The mockup tilts with `transform`, we with `rotate`: same tilts, in
   // order (the pixel diff above places them).
   const tilts = await Promise.all(
-    [0, 1, 2, 3, 4].map((index) =>
+    [0, 1, 2, 3].map((index) =>
       readStyles(pieces(page).nth(index), ['rotate']),
     ),
   )
   expect(tilts.map((tilt) => tilt.rotate)).toEqual([
     '-18deg',
-    '9deg',
-    '-6deg',
-    '22deg',
+    '12deg',
+    '-8deg',
     '4deg',
   ])
   // Entrances: the text rises in three steps, as the mockup's `.hero-rise`.
@@ -256,7 +269,9 @@ for (const viewport of [VIEWPORT, { width: 1280, height: 720 }]) {
       main.getByRole('heading', { level: 1 }),
       main.getByText(/^Il blocco/),
       main.getByRole('link', { name: 'Torna alla home' }),
-      pieces(page).nth(1),
+      // The board tucks the second piece under the header; the third stands
+      // clear of everything.
+      pieces(page).nth(2),
     ])
   })
 }
