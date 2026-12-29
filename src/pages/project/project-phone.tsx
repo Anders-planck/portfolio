@@ -10,6 +10,7 @@ import {
 } from '../../entities/project/project-color'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import { type Locale, toPathnameInLocale } from '../../shared/i18n/locale'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { WORK_PATH } from '../../widgets/site-shell/site-sections'
 import {
   CHAPTER_FADE_CLASSES,
@@ -93,8 +94,12 @@ export function PhoneNext({
         <Link
           href={toPathnameInLocale(`/lavori/${next.key}`, locale)}
           color="inherit"
-          className={`block no-underline ${toUpClasses('cards', 0)} max-lg:entrance-delay-0`}
+          className={`relative block no-underline ${toUpClasses('cards', 0)} max-lg:entrance-delay-0`}
         >
+          {/* The portrait points at the next project it stands on. */}
+          <Stack as="span" className="absolute right-4 bottom-full lg:hidden">
+            <Ritratto gesture="indica" heightRem={6} isMirrored />
+          </Stack>
           <Stack
             as="span"
             gap={0}

@@ -5,6 +5,7 @@ import { toPlainTextFromRenderedText } from '../../entities/metric/to-plain-text
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import type { Locale } from '../../shared/i18n/locale'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { toUpClasses } from '../../widgets/stage/chapter-entrance'
 import type { ProjectPageCopy } from './project-page-copy'
 
@@ -90,7 +91,14 @@ export function AiContent({
   return (
     <Stack gap={3} className="mt-6 max-lg:mt-5 immersive:tight-stage:mt-4">
       {(development !== '' || project.aiShare !== null) && (
-        <Stack gap={0} className={`${CARD_CLASSES} ${toUpClasses('cards', 0)}`}>
+        <Stack
+          gap={0}
+          className={`relative ${CARD_CLASSES} ${toUpClasses('cards', 0)}`}
+        >
+          {/* On a phone the portrait rests on the card (board ProgettoMobile). */}
+          <Stack className="absolute right-4 bottom-full lg:hidden">
+            <Ritratto gesture="lavora" heightRem={6.5} />
+          </Stack>
           <Text
             as="h3"
             size="lg"

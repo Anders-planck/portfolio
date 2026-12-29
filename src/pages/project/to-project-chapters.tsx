@@ -35,6 +35,13 @@ const PHONE_OVERRIDES: Record<string, Partial<StageChapter>> = {
     phoneHeadingClassName:
       'max-lg:text-4xl max-lg:leading-none max-lg:tracking-section-title max-lg:text-wrap',
   },
+  // The heading wraps clear of the portrait resting on the block under it.
+  ai: {
+    phoneHeadingClassName: `${PHONE_CLASSES.phoneHeadingClassName} max-lg:pr-30`,
+  },
+  limiti: {
+    phoneHeadingClassName: `${PHONE_CLASSES.phoneHeadingClassName} max-lg:pr-30`,
+  },
   prossimo: {
     phoneClassName: 'max-lg:px-4 max-lg:pt-8 max-lg:pb-12',
     // On a phone the next project's title is on its cover.

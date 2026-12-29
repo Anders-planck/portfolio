@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text'
 
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
+import { Ritratto } from '../../shared/ui/ritratto'
 import {
   CHAPTER_FADE_CLASSES,
   toUpClasses,
@@ -41,7 +42,7 @@ export function LimitsContent({
       <Stack
         as="ul"
         gap={0}
-        className={`list-none rounded-lg bg-yellow-subtle px-6 py-2 max-lg:px-5 max-lg:py-1 text-yellow-vivid ${toUpClasses('cards', 0)}`}
+        className={`relative list-none rounded-lg bg-yellow-subtle px-6 py-2 max-lg:px-5 max-lg:py-1 text-yellow-vivid ${toUpClasses('cards', 0)}`}
       >
         {project.limits.map((limit, limitIndex) => (
           <Stack
@@ -59,6 +60,13 @@ export function LimitsContent({
             </Text>
           </Stack>
         ))}
+        {/* On a phone the portrait rests on the list (board ProgettoMobile). */}
+        <Stack
+          as="li"
+          className="absolute right-4 bottom-full border-t-0 lg:hidden"
+        >
+          <Ritratto gesture="errore" heightRem={6} />
+        </Stack>
       </Stack>
       {learned !== '' && (
         <Stack

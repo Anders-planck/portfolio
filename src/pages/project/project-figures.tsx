@@ -71,7 +71,7 @@ function FiguresCard({
       <Stack
         direction="horizontal"
         gap={4}
-        className={`relative col-span-3 items-baseline ${rest.length > 0 ? 'border-b border-border pb-5' : ''} max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4`}
+        className={`relative col-span-3 items-baseline ${rest.length > 0 ? 'border-b border-border pb-5' : ''} max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4 min-[360px]:max-lg:pr-32`}
       >
         <Stack as="dd" className="m-0">
           <Text className="text-5xl leading-none font-extrabold tracking-figure max-lg:leading-section-title">
@@ -83,6 +83,10 @@ function FiguresCard({
           {/* On the row's edge (the row is its frame): a `dl` holds only its terms. */}
           <Stack className="absolute right-0 bottom-0 hidden immersive:flex">
             <Ritratto gesture="numeri" heightRem={8.25} />
+          </Stack>
+          {/* Under 360px the figure leaves it no room: not drawn. */}
+          <Stack className="absolute right-0 bottom-0 max-[359px]:hidden lg:hidden">
+            <Ritratto gesture="numeri" heightRem={7.25} />
           </Stack>
         </Stack>
       </Stack>
