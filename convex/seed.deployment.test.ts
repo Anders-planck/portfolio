@@ -6,6 +6,7 @@ import { api, internal } from './_generated/api'
 import { toDocumentPath } from './model/content/snapshot'
 import { toJsonResponse } from './model/metrics/http.fixture'
 import { SEED_DOCUMENTS } from './model/seed/documents'
+import { readTranslationOverview } from './model/translations/overview'
 import schema from './schema'
 const modules = import.meta.glob('./**/*.ts')
 
@@ -57,9 +58,10 @@ test('a new deployment reads its sources, then publishes the seed', async () => 
   expect(await readPublishedProfile(backend)).not.toBeNull()
 })
 
-// Unreviewed translations block nothing: the unreviewed-AI rule is about
-// what the AI assistant wrote, and the seed's translations stay to review.
-test('a new deployment publishes every translated seed document, the note too', async () => {
+// The launch wizard's two commands: every translated seed document is
+// published (the unreviewed-AI rule is about what the AI assistant wrote),
+// its translations reviewed, as the owner approved them.
+test('a new deployment publishes every translated seed document, the note too, none to review', async () => {
   const backend = convexTest(schema, modules)
   stubSources(ROUTES)
 
@@ -72,6 +74,9 @@ test('a new deployment publishes every translated seed document, the note too', 
   expect(published).toEqual(
     expect.arrayContaining(SEED_DOCUMENTS.map(toDocumentPath)),
   )
+  const overview = await backend.run(readTranslationOverview)
+  const tallies = overview.flatMap(({ cells }) => cells)
+  expect(tallies.reduce((sum, { tally }) => sum + tally.toReview, 0)).toBe(0)
 })
 
 test('a source that does not answer stops the seed, named, and a second run resumes', async () => {
