@@ -15,13 +15,12 @@ test('an end in an earlier year or an earlier month is before the start', () => 
   ).toBe(true)
 })
 
-test('a year without its month counts from its January, as the server does', () => {
-  expect(
-    isEndBeforeStart({ year: 2023, month: 3 }, { year: 2023, month: null }),
-  ).toBe(true)
-  expect(
-    isEndBeforeStart({ year: 2023, month: null }, { year: 2023, month: 1 }),
-  ).toBe(false)
+test('a year without its month is its whole year, as the server reads it', () => {
+  const startedOn = { year: 2025, month: 8 }
+
+  expect(isEndBeforeStart(startedOn, { year: 2025, month: null })).toBe(false)
+  expect(isEndBeforeStart(startedOn, { year: 2024, month: null })).toBe(true)
+  expect(isEndBeforeStart(startedOn, { year: 2025, month: 7 })).toBe(true)
 })
 
 test('an end in the same month or later is not', () => {

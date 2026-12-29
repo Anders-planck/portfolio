@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { readFieldInError } from '../../entities/draft/entry-errors'
@@ -121,4 +127,30 @@ test('an end put back after the start is handed back with the start', () => {
     endedOn: { year: 2025, month: 12 },
   })
   expect(screen.queryByText('È prima dell’inizio, marzo 2023.')).toBeNull()
+})
+
+test("an end in the start's year with no month is the whole year: it is handed back", () => {
+  const onChange = vi.fn()
+  render(
+    <MilestonePeriodFields
+      milestoneKey="madisoft"
+      startedOn={{ year: 2025, month: 8 }}
+      endedOn={{ year: 2025, month: 12 }}
+      limits={LIMITS}
+      onChange={onChange}
+    />,
+  )
+
+  const endMonth = screen.getByRole('combobox', { name: 'Mese di fine' })
+  fireEvent.click(endMonth)
+  const options = screen.getByRole('listbox', {
+    name: 'Mese di fine',
+  })
+  fireEvent.click(within(options).getByRole('option', { name: 'Solo l’anno' }))
+
+  expect(onChange).toHaveBeenLastCalledWith({
+    startedOn: { year: 2025, month: 8 },
+    endedOn: { year: 2025, month: null },
+  })
+  expect(screen.queryByText('È prima dell’inizio, agosto 2025.')).toBeNull()
 })

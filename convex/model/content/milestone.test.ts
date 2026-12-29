@@ -71,6 +71,29 @@ describe('areMilestoneFieldsInLimits', () => {
       }),
     ).toBe(true)
   })
+
+  it('reads a year without its month as the whole year, as a project does', () => {
+    const startedOn = { year: 2025, month: 8 }
+
+    expect(
+      areMilestoneFieldsInLimits({
+        startedOn,
+        endedOn: { year: 2025, month: null },
+      }),
+    ).toBe(true)
+    expect(
+      areMilestoneFieldsInLimits({
+        startedOn,
+        endedOn: { year: 2024, month: null },
+      }),
+    ).toBe(false)
+    expect(
+      areMilestoneFieldsInLimits({
+        startedOn,
+        endedOn: { year: 2025, month: 7 },
+      }),
+    ).toBe(false)
+  })
 })
 
 describe('areMilestoneContentInLimits', () => {

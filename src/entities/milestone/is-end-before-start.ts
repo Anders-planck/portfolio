@@ -1,16 +1,17 @@
 import type { MonthOfYear } from './milestone-draft'
 
-const MONTHS_PER_YEAR = 12
-
-/** A month counts from its year's January when the step names only a year. */
-const toMonthIndex = ({ year, month }: MonthOfYear) =>
-  year * MONTHS_PER_YEAR + (month ?? 1)
-
 /**
  * Whether a step's end comes before its start: the save the server refuses
- * (`areMilestoneFieldsInLimits`), so the CMS holds it and says why.
+ * (`isPeriodBackwards`, through `areMilestoneFieldsInLimits`), so the CMS
+ * holds it and says why. A date without its month is its whole year. The
+ * CMS may not import the server's rule; a test runs both on the same dates.
  */
 export const isEndBeforeStart = (
   startedOn: MonthOfYear,
   endedOn: MonthOfYear,
-) => toMonthIndex(endedOn) < toMonthIndex(startedOn)
+) =>
+  endedOn.year < startedOn.year ||
+  (endedOn.year === startedOn.year &&
+    endedOn.month !== null &&
+    startedOn.month !== null &&
+    endedOn.month < startedOn.month)

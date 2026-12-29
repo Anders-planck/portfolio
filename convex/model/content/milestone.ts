@@ -1,5 +1,7 @@
 import { type Infer, v } from 'convex/values'
 
+import { isPeriodBackwards } from './projectperiodrule'
+
 /**
  * Milestone collection (GLOSSARY: Milestone): one document per step of the
  * career path, keyed by a slug that is also its anchor on Percorso. Home's
@@ -163,7 +165,7 @@ export function areMilestoneFieldsInLimits(
     (startedOn === undefined ||
       endedOn === undefined ||
       endedOn === null ||
-      toMonthIndex(endedOn) >= toMonthIndex(startedOn))
+      !isPeriodBackwards(startedOn, endedOn))
   )
 }
 

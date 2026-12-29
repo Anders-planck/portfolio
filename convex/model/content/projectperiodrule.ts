@@ -2,12 +2,15 @@ import type { MonthOfYear } from './milestone'
 import type { Snapshot } from './snapshot'
 
 /**
- * Whether a project's period runs backwards. A date without its month reads
- * as its whole year, on purpose: an end of «2025» after a start of «agosto
- * 2025» is not before it, so the block never says so. A step's save check
- * (`toMonthIndex` in `milestone.ts`) counts such a date from January instead.
+ * Whether a period runs backwards: a project's, and a step's on save
+ * (`areMilestoneFieldsInLimits`). The one comparison of the two. A date
+ * without its month reads as its whole year: an end of «2025» after a start
+ * of «agosto 2025» is not before it.
  */
-const isPeriodBackwards = (startedOn: MonthOfYear, endedOn: MonthOfYear) =>
+export const isPeriodBackwards = (
+  startedOn: MonthOfYear,
+  endedOn: MonthOfYear,
+) =>
   endedOn.year < startedOn.year ||
   (endedOn.year === startedOn.year &&
     endedOn.month !== null &&
