@@ -27,7 +27,10 @@ export function CmsPageHeader({
     <HStack as="header" gap={3} align="start" wrap="wrap">
       <VStack className="min-w-0 grow basis-65">
         <HStack className="gap-2.5" align="center" wrap="wrap">
-          <Heading level={1}>{title}</Heading>
+          {/* A title with no spaces still wraps (C-D15). */}
+          <Heading level={1} className="wrap-anywhere">
+            {title}
+          </Heading>
           {badge}
         </HStack>
         {description !== undefined && (

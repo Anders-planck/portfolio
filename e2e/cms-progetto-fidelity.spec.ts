@@ -717,3 +717,63 @@ test.describe('the project editor by touch', () => {
     })
   }
 })
+
+/** The example project with another title. */
+const withTitle = (title: string) => ({
+  ...DATA,
+  'content:getEditableDraft': {
+    ...DATA['content:getEditableDraft'],
+    content: { ...CONTENT, title },
+  },
+})
+
+const LONG_TITLE =
+  'Expo Mutual TLS: certificato client per iOS e Android con la stessa API'
+
+/** ProgettoTitolo with Problema open, TProgettoTitolo closed. */
+for (const { board, state } of [
+  { board: 'ProgettoTitolo', state: 2 },
+  { board: 'TProgettoTitolo', state: -1 },
+]) {
+  test(`a long title wraps beside its actions, as ${board} draws it`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await stubConvexQueriesByArgs(ownerPage, withTitle(LONG_TITLE))
+    await openForBoard(ownerPage, board, '/cms/progetti/mtls')
+    await ownerPage.getByText('Un avviso, nessun blocco').waitFor()
+    await ownerPage.getByRole('img', { name: 'Modificato in bozza' }).waitFor()
+    const name = PANELS[state]
+    if (name !== undefined) {
+      await openProjectSection(ownerPage, name)
+    }
+    // The assistant's boxes answer after the form.
+    await ownerPage.waitForLoadState('networkidle')
+    await expectProjectBoard({ page: ownerPage, browser, board, state })
+  })
+}
+
+test.describe('a long title on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('a title with no spaces wraps inside a 320 px screen', async ({
+    ownerPage,
+  }) => {
+    await stubConvexQueriesByArgs(
+      ownerPage,
+      withTitle('Expomutualtlscertificatoclientperiosandroidconlastessaapi'),
+    )
+    await ownerPage.setViewportSize({ width: 320, height: 844 })
+    await ownerPage.goto('/cms/progetti/mtls')
+    const heading = ownerPage.getByRole('heading', { level: 1 })
+    await heading.waitFor()
+
+    expect(await findSideways(ownerPage)).toEqual([])
+    // A word too wide for its column would run under the card's clipped edge.
+    expect(
+      await heading.evaluate(
+        (element) => element.getBoundingClientRect().right <= window.innerWidth,
+      ),
+    ).toBe(true)
+  })
+})
