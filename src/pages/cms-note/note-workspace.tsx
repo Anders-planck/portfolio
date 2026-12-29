@@ -17,10 +17,7 @@ import {
   type NoteTextField,
   NoteTextFields,
 } from '../../features/note-editor/note-text-fields'
-import {
-  type PausedNoteText,
-  useNoteAutosave,
-} from '../../features/note-editor/use-note-autosave'
+import { useNoteAutosave } from '../../features/note-editor/use-note-autosave'
 import { useNoteForm } from '../../features/note-editor/use-note-form'
 import type { NotePublishing } from '../../features/publish-note/use-note-publishing'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -94,12 +91,29 @@ function useReachSummary(panel: NotePanelId | null) {
   }
 }
 
-/** Not saved, or a conflict waiting for a choice: neither text is published. */
+/**
+ * Not saved, or a conflict waiting for a choice in any language: publishing
+ * takes every language, so neither text is published.
+ */
 function isPublishBlocked(
   saveState: SaveState,
-  pausedTexts: readonly PausedNoteText[],
+  pausedLocales: readonly Locale[],
 ) {
-  return !isSavedDraftUsable(saveState) || pausedTexts.length > 0
+  return !isSavedDraftUsable(saveState) || pausedLocales.length > 0
+}
+
+interface NoteWorkspaceProps {
+  noteKey: string
+  draft: EditableNote
+  locale: Locale
+  onLocaleChange: (locale: Locale) => void
+  panel: NotePanelId | null
+  onPanelChange: (panel: NotePanelId | null) => void
+  publishing: NotePublishing
+  /** Texts changed in another tab, held above the editor for a choice. */
+  paused: Parameters<typeof useNoteAutosave>[3]
+  /** The languages with a text paused for a choice, this one included. */
+  pausedLocales: readonly Locale[]
 }
 
 /**
@@ -115,17 +129,8 @@ export function NoteWorkspace({
   onPanelChange,
   publishing,
   paused,
-}: {
-  noteKey: string
-  draft: EditableNote
-  locale: Locale
-  onLocaleChange: (locale: Locale) => void
-  panel: NotePanelId | null
-  onPanelChange: (panel: NotePanelId | null) => void
-  publishing: NotePublishing
-  /** Texts changed in another tab, held above the editor for a choice. */
-  paused: Parameters<typeof useNoteAutosave>[3]
-}) {
+  pausedLocales,
+}: NoteWorkspaceProps) {
   const { saveState, queueEdit, retry, resolveConflict } = useNoteAutosave(
     noteKey,
     locale,
@@ -195,7 +200,8 @@ export function NoteWorkspace({
           noteKey={noteKey}
           draft={draft}
           publishing={publishing}
-          isPublishDisabled={isPublishBlocked(saveState, paused.texts)}
+          isPublishDisabled={isPublishBlocked(saveState, pausedLocales)}
+          pausedIn={pausedLocales.find((other) => other !== locale) ?? null}
           locale={locale}
           onReachSummary={() => {
             // The preview hides the fields: the summary comes back with them.

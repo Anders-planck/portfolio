@@ -1,5 +1,6 @@
 import { Text } from '@astryxdesign/core/Text'
 
+import { CmsButtonNote } from './cms-button-note'
 import { CMS_UI_MESSAGES } from './cms-ui-messages'
 
 /**
@@ -30,13 +31,6 @@ export function CmsOfflineNote({
       {text}
     </Text>
   ) : (
-    <Text
-      type="supporting"
-      size="sm"
-      color="secondary"
-      className="leading-normal"
-    >
-      {text}
-    </Text>
+    <CmsButtonNote>{text}</CmsButtonNote>
   )
 }

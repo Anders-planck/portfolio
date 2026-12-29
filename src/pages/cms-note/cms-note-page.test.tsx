@@ -18,6 +18,7 @@ import {
   noteDraftQueryOptions,
 } from '../../entities/note/note-draft'
 import { EDITABLE_NOTE } from '../../entities/note/note-draft.fixture'
+import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { CmsNotePage } from './cms-note-page'
 
@@ -56,6 +57,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  setNetwork(true)
 })
 
 function renderEditor(draft: EditableNote | null, otherLocale?: 'en') {
@@ -532,4 +534,45 @@ test('a conflict in another language still asks before another page', async () =
 
   await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
   expect(router.history.location.pathname).toBe(`/cms/note/${NOTE_KEY}`)
+})
+
+const PAUSED_IN_IT =
+  'In IT c’è un testo in pausa: scegli quale tenere, poi pubblica.'
+
+test('a conflict in IT keeps EN from publishing, and EN says where it waits', async () => {
+  await typeOverOtherTab('en')
+  await switchTo('EN')
+
+  await open('Pubblica')
+
+  expect(isDisabled(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(
+    true,
+  )
+  expect(isDisabled(screen.getByRole('button', { name: 'Programma' }))).toBe(
+    true,
+  )
+  expect(screen.getByText(PAUSED_IN_IT)).toBeDefined()
+})
+
+test('in its own language the conflict is not said again under «Pubblica ora»', async () => {
+  await typeOverOtherTab()
+
+  await open('Pubblica')
+
+  expect(screen.queryByText(PAUSED_IN_IT)).toBeNull()
+})
+
+test('without the network only the offline note shows under «Pubblica ora»', async () => {
+  await typeOverOtherTab('en')
+  await switchTo('EN')
+  await open('Pubblica')
+
+  act(() => {
+    setNetwork(false)
+  })
+
+  expect(
+    screen.getByText('Senza rete non si pubblica: riprova quando torna.'),
+  ).toBeDefined()
+  expect(screen.queryByText(PAUSED_IN_IT)).toBeNull()
 })

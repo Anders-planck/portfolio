@@ -122,6 +122,7 @@ export function NotePublicationPanel({
   draft: { publication, findings, revision },
   publishing,
   isPublishDisabled,
+  pausedIn,
   locale,
   onReachSummary,
   onClose,
@@ -129,6 +130,7 @@ export function NotePublicationPanel({
   noteKey: string
   publishing: NotePublishing
   isPublishDisabled: boolean
+  pausedIn: Locale | null
   locale: Locale
   onReachSummary: () => void
 }) {
@@ -154,6 +156,7 @@ export function NotePublicationPanel({
         publishing={publishing}
         revision={revision}
         isDisabled={isPublishDisabled}
+        pausedIn={pausedIn}
         findings={findings}
       />
     </CmsPanel>

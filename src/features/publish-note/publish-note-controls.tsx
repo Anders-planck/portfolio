@@ -18,7 +18,9 @@ import { useIsPublishing } from '../../entities/release/publish-in-flight'
 import { PublishOutcomeBanner } from '../../entities/release/publish-outcome-banner'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
+import type { Locale } from '../../shared/i18n/locale'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
+import { CmsButtonNote } from '../../shared/ui/cms/cms-button-note'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
@@ -144,6 +146,7 @@ export function PublishNoteControls({
   publishing: { publishState, publishDraft, dateTime, setDateTime },
   revision,
   isDisabled,
+  pausedIn,
   scheduledAt: pendingAt,
   findings,
 }: {
@@ -151,6 +154,8 @@ export function PublishNoteControls({
   publishing: NotePublishing
   revision: number
   isDisabled: boolean
+  /** Another language with a text paused for a choice: it keeps these off. */
+  pausedIn: Locale | null
   /** When a scheduled release of the note goes online, if one waits. */
   scheduledAt: number | null
   /** What the checks find now: a stopped publish says the blocks still there. */
@@ -194,6 +199,11 @@ export function PublishNoteControls({
         </HStack>
       </Button>
       <CmsOfflineNote isOnline={isOnline} action="publish" />
+      {isOnline && pausedIn !== null && (
+        <CmsButtonNote>
+          {RELEASE_COPY.pausedIn(CMS_MESSAGES.locale.names[pausedIn])}
+        </CmsButtonNote>
+      )}
       {!isStoppedByChecks(publishState) && (
         <PublishOutcomeBanner publishState={publishState} />
       )}

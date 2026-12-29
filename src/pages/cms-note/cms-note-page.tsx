@@ -7,7 +7,7 @@ import { noteDraftQueryOptions } from '../../entities/note/note-draft'
 import type { PausedNoteText } from '../../features/note-editor/use-note-autosave'
 import { useNotePublishing } from '../../features/publish-note/use-note-publishing'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import { DEFAULT_LOCALE, type Locale } from '../../shared/i18n/locale'
+import { DEFAULT_LOCALE, type Locale, LOCALES } from '../../shared/i18n/locale'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsEmpty, CmsLoading } from '../../shared/ui/cms/cms-states'
 import { BackToNotes } from './note-header'
@@ -46,9 +46,12 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
   )
   // Every locale's: the editor of a locale left behind is gone, its
   // conflict is not.
+  const pausedLocales = LOCALES.filter(
+    (each) => (pausedTexts[each]?.length ?? 0) > 0,
+  )
   useGuardedDraft(nothingToSave, () => ({
     isWaiting: false,
-    isHeldBack: Object.values(pausedTexts).some((texts) => texts.length > 0),
+    isHeldBack: pausedLocales.length > 0,
   }))
 
   if (draft.isSuccess && draft.data !== null) {
@@ -69,6 +72,7 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
             texts: pausedTexts[locale] ?? NO_PAUSED_TEXTS,
             onChange: holdPausedTexts,
           }}
+          pausedLocales={pausedLocales}
         />
       </HeldTexts>
     )

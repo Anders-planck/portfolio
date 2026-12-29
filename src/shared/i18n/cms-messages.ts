@@ -279,6 +279,9 @@ export const CMS_MESSAGES = {
   },
   release: {
     publishNow: 'Pubblica ora',
+    /** Under «Pubblica ora», in another language than the conflict's. */
+    pausedIn: (code: string) =>
+      `In ${code} c’è un testo in pausa: scegli quale tenere, poi pubblica.`,
     scheduleAt: 'Programma la pubblicazione',
     scheduleAction: 'Programma',
     schedulePast: 'Scegli una data futura.',

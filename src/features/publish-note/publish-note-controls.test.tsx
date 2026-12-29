@@ -31,9 +31,11 @@ const BUSY_SUITE_WAIT = { timeout: 5000 }
 function Controls({
   isDisabled,
   scheduledAt,
+  pausedIn = null,
 }: {
   isDisabled: boolean
   scheduledAt: number | null
+  pausedIn?: 'it' | null
 }) {
   return (
     <PublishNoteControls
@@ -41,6 +43,7 @@ function Controls({
       publishing={useNotePublishing('note-a')}
       revision={4}
       isDisabled={isDisabled}
+      pausedIn={pausedIn}
       scheduledAt={scheduledAt}
       findings={[]}
     />
@@ -286,4 +289,23 @@ test('without the network a schedule is not cancelled', () => {
   )
 
   expect(publish).not.toHaveBeenCalled()
+})
+
+const PAUSED_IN_IT =
+  'In IT c’è un testo in pausa: scegli quale tenere, poi pubblica.'
+
+test('a text paused in another language says so under «Pubblica ora»', () => {
+  render(<Controls isDisabled scheduledAt={null} pausedIn="it" />)
+
+  expect(screen.getByText(PAUSED_IN_IT)).toBeDefined()
+})
+
+test('without the network the paused language gives way to the offline note', () => {
+  setNetwork(false)
+  render(<Controls isDisabled scheduledAt={null} pausedIn="it" />)
+
+  expect(screen.queryByText(PAUSED_IN_IT)).toBeNull()
+  expect(
+    screen.getByText('Senza rete non si pubblica: riprova quando torna.'),
+  ).toBeDefined()
 })
