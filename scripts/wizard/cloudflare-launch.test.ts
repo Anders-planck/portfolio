@@ -98,10 +98,8 @@ const PREFLIGHT = ['', PROD, PROD_SITE, '']
 test('untracked files alone do not stop the preflight', () => {
   const run = runWizard(PREFLIGHT)
 
+  expect(run.stdout).not.toContain('uncommitted changes')
   expect(run.stdout).toContain(`Production: ${PROD}`)
-  expect(calls('git status')).toEqual([
-    'git status --porcelain --untracked-files=no',
-  ])
 })
 
 test('an empty value stops the wizard before anything is set', () => {

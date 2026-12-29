@@ -243,8 +243,9 @@ set_prod() {
   printf '  %s✓ set%s %s on %s\n' "$GREEN" "$RESET" "$1" "$PROD_DEPLOYMENT"
 }
 
-# check_checkout: the commit to build is the remote branch's, with its lockfile.
-check_checkout() {
+# prepare_build_checkout: stops unless HEAD is the remote branch, then installs
+# exactly its lockfile, so the build is that commit and nothing else.
+prepare_build_checkout() {
   local remote
   git fetch -q
   remote=$(git rev-parse '@{u}') || { warn "The branch has no remote to compare with."; exit 1; }
@@ -415,6 +416,8 @@ if ! skip_done github-token; then
   elif confirm "Set GITHUB_TOKEN on $PROD_DEPLOYMENT now?"; then
     printf '%s' "$GITHUB_TOKEN" | set_prod GITHUB_TOKEN
     mark_done github-token
+  else
+    SKIPPED+=("GITHUB_TOKEN on $PROD_DEPLOYMENT")
   fi
   unset GITHUB_TOKEN
 fi
@@ -497,7 +500,7 @@ if ! skip_done worker-first; then
     warn "wrangler.jsonc already sets SITE_ORIGIN: this deploy must go out without it."
     exit 1
   fi
-  check_checkout
+  prepare_build_checkout
   bunx wrangler whoami
   say "The build reads Convex at $CONVEX_CLOUD_URL. The Worker 'portfolio' then"
   say "takes $SITE_ORIGIN_VALUE as its Custom Domain (DNS and certificate are made"
@@ -538,7 +541,7 @@ if ! skip_done worker-site-origin; then
   say "overrides variables changed in the dashboard. With it, canonical, hreflang"
   say "and og:url point at $SITE_ORIGIN_VALUE, the sitemap opens and the domain is indexed."
   if confirm "Add SITE_ORIGIN, build and deploy again?"; then
-    check_checkout
+    prepare_build_checkout
     grep -q '"SITE_ORIGIN"' wrangler.jsonc || perl -pi -e "s|^  \"routes\":|  \"vars\": { \"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\" },\n  \"routes\":|" wrangler.jsonc
     # On any failure the file goes back as committed, so the next run starts.
     if ! { grep -q "\"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\"" wrangler.jsonc \
