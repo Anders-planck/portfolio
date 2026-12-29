@@ -1,8 +1,8 @@
-import { type RouterHistory, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 import { useFieldInError } from './entry-errors'
+import { useGuardedDraft } from './leave-guard'
 
 /** Typing pauses this long before an edit is saved. */
 export const AUTOSAVE_DELAY_MS = 800
@@ -125,9 +125,8 @@ export function useDraftAutosave<Edit>({
     return running.current
   }, [saveEdit, mergeEdits, onError])
 
-  useSaveBeforeLeaving(saveNow, () => ({
+  useGuardedDraft(saveNow, () => ({
     isWaiting: isSaving.current || pendingEdit.current !== null,
-    hasFailed: hasFailed.current,
     isHeldBack: isHeldBack?.() ?? false,
   }))
 
@@ -188,55 +187,6 @@ function useShownSaveState(saveState: SaveState, isOnline: boolean) {
     }
     return { kind: 'invalid' }
   }, [fieldInError, isOnline, saveState])
-}
-
-/**
- * Leaving the page waits for the server to have what was typed: a reload or a
- * closed tab right after would drop a save still on its way. A save that was
- * already refused does not hold the owner here a second time; a text held
- * back always does. Closing or reloading with something unsaved sends it and
- * asks first.
- */
-function useSaveBeforeLeaving(
-  saveNow: () => Promise<boolean>,
-  readProgress: () => {
-    isWaiting: boolean
-    hasFailed: boolean
-    isHeldBack: boolean
-  },
-) {
-  // Absent where an editor is rendered alone.
-  const router = useRouter({ warn: false }) as {
-    history: RouterHistory
-  } | null
-  const read = useRef(readProgress)
-  useEffect(() => {
-    read.current = readProgress
-  })
-  useEffect(
-    () =>
-      router?.history.block({
-        blockerFn: async ({ currentLocation, nextLocation }) => {
-          const { isWaiting, hasFailed, isHeldBack } = read.current()
-          if (
-            !(isWaiting || isHeldBack) ||
-            currentLocation.pathname === nextLocation.pathname
-          ) {
-            return false
-          }
-          const saved = saveNow()
-          return isHeldBack || (!hasFailed && !(await saved))
-        },
-        enableBeforeUnload: () => {
-          const { isWaiting, isHeldBack } = read.current()
-          if (isWaiting) {
-            void saveNow()
-          }
-          return isWaiting || isHeldBack
-        },
-      }),
-    [router, saveNow],
-  )
 }
 
 // A function, so the type checker does not keep the narrowing it made

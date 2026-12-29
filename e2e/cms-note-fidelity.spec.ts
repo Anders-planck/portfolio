@@ -544,39 +544,47 @@ const OTHER_TAB_SUMMARY = {
   changedAt: new Date(2026, 11, 22, 14, 35).getTime(),
 }
 
+/**
+ * The note open at `board`'s size with its summary paused: the other tab
+ * saved first (NotaConflitto). Returns the board's texts set to match.
+ */
+async function openSummaryConflict(page: Page, board: string) {
+  await stubConvexQueriesByArgs(page, EDITOR_DATA, {
+    'notes:saveDraft': {
+      returns: {
+        savedAt: SAVED_AT,
+        revision: 2,
+        conflicts: [OTHER_TAB_SUMMARY],
+      },
+    },
+  })
+  await openForBoard(page, board, '/cms/note/note-0000')
+  // The owner's own summary is the one on screen, as the board has it.
+  const summary = page.getByLabel('Sintesi', { exact: true })
+  const text = await summary.inputValue()
+  await summary.fill(`${text} `)
+  await summary.fill(text)
+  await page.getByRole('button', { name: 'Prendi l’altro' }).waitFor()
+  return async (mockup: Page) => {
+    await writeBoardTexts(mockup, [
+      ['Review agenti', TITLES[0] ?? ''],
+      [
+        'In pausa: scegli quale sintesi tenere',
+        'In pausa: scegli quale sintesi tenere · 1 avviso',
+      ],
+    ])
+    await relayoutSelects(mockup)
+  }
+}
+
 for (const board of ['NotaConflitto', 'TNotaConflitto']) {
   test(`a summary changed in another tab waits for a choice, as ${board} draws it`, async ({
     ownerPage: page,
     browser,
   }) => {
-    await stubConvexQueriesByArgs(page, EDITOR_DATA, {
-      'notes:saveDraft': {
-        returns: {
-          savedAt: SAVED_AT,
-          revision: 2,
-          conflicts: [OTHER_TAB_SUMMARY],
-        },
-      },
-    })
-    await openForBoard(page, board, '/cms/note/note-0000')
-    // The owner's own summary is the one on screen, as the board has it.
-    const summary = page.getByLabel('Sintesi', { exact: true })
-    const text = await summary.inputValue()
-    await summary.fill(`${text} `)
-    await summary.fill(text)
-    await page.getByRole('button', { name: 'Prendi l’altro' }).waitFor()
+    const prepare = await openSummaryConflict(page, board)
     await blur(page)
     await page.mouse.move(0, 0)
-    const prepare = async (mockup: Page) => {
-      await writeBoardTexts(mockup, [
-        ['Review agenti', TITLES[0] ?? ''],
-        [
-          'In pausa: scegli quale sintesi tenere',
-          'In pausa: scegli quale sintesi tenere · 1 avviso',
-        ],
-      ])
-      await relayoutSelects(mockup)
-    }
     await expectEditorBoard({
       page,
       browser,
@@ -586,6 +594,64 @@ for (const board of ['NotaConflitto', 'TNotaConflitto']) {
     })
   })
 }
+
+test('«Esci» with a conflict open asks first, as NotaEsci draws it', async ({
+  ownerPage: page,
+  browser,
+}) => {
+  const prepare = await openSummaryConflict(page, 'NotaEsci')
+  await page.getByRole('button', { name: 'Esci', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Uscire senza salvare?' }).waitFor()
+  await page.mouse.move(0, 0)
+  await expectEditorBoard({
+    page,
+    browser,
+    board: 'NotaEsci',
+    state: -1,
+    prepare,
+  })
+})
+
+test('«Esci» in the phone menu with a conflict open asks first, as TMenuEsci draws it', async ({
+  ownerPage: page,
+  browser,
+}) => {
+  await openSummaryConflict(page, 'TMenuEsci')
+  await page.getByRole('button', { name: 'Apri il menu' }).click()
+  await page.getByRole('button', { name: 'Esci', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Uscire senza salvare?' }).waitFor()
+  await page.mouse.move(0, 700)
+  // Reaching «Esci» scrolled the menu; the board draws it from the top.
+  await page.evaluate(() => {
+    for (const scrolled of document.querySelectorAll('dialog *')) {
+      scrolled.scrollTop = 0
+    }
+  })
+
+  await expectEditorBoard({
+    page,
+    browser,
+    board: 'TMenuEsci',
+    state: -1,
+    // The board opens the menu on Panoramica; «Esci» asks only where a
+    // draft is open, here the note. Its dialog sits in the menu's `.sheet`,
+    // which dims a second time: one backdrop, as every other dialog.
+    prepare: (mockup) =>
+      mockup.evaluate(() => {
+        const wrapper = document.querySelector('.dlg')?.parentElement
+        wrapper?.style.setProperty('background', 'none')
+        const items = [...document.querySelectorAll('a.it')]
+        const current = items.find((item) =>
+          item.textContent.startsWith('Panoramica'),
+        )
+        const note = items.find((item) => item.textContent.startsWith('Note'))
+        current?.classList.remove('on')
+        current?.removeAttribute('aria-current')
+        note?.classList.add('on')
+        note?.setAttribute('aria-current', 'page')
+      }),
+  })
+})
 
 for (const board of ['NotaOffline', 'TNotaOffline']) {
   test(`without the network the status says the text waits, as ${board} draws it`, async ({

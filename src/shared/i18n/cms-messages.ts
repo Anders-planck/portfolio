@@ -169,6 +169,14 @@ export const CMS_MESSAGES = {
     paused: (noun: string) => `In pausa: scegli quale ${noun} tenere`,
     offline: 'Offline: salvo appena torna la rete',
   },
+  /** Leaving a page, or «Esci», with something not saved (NotaEsci). */
+  leave: {
+    title: 'Uscire senza salvare?',
+    description:
+      'L’ultima modifica non è ancora salvata. Se esci adesso, si perde.',
+    stay: 'Resta',
+    leaveAnyway: 'Esci senza salvare',
+  },
   field: {
     /** A text past its limit, under the field that holds it. */
     overLimit: (length: number, maxLength: number) =>

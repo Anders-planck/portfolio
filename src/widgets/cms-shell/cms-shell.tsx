@@ -4,6 +4,7 @@ import { Link } from '@astryxdesign/core/Link'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { type ReactNode, useMemo, useState } from 'react'
 
+import { LeaveGuardProvider } from '../../entities/draft/leave-guard'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsPanelSlot } from '../../shared/ui/cms/cms-panel-slot'
@@ -41,47 +42,49 @@ export function CmsShell({
   const notice = useMemo(() => ({ slot: noticeSlot, setIsTaken }), [noticeSlot])
 
   return (
-    <CmsPanelSlot value={panelSlot}>
-      <HStack
-        align="stretch"
-        // A wrapping column would grow to its widest content, past the phone.
-        {...(isNarrow && !isPhone ? { wrap: 'wrap' as const } : {})}
-        className={`bg-body min-h-dvh tabular-nums ${isPhone ? 'flex-col' : ''}`}
-      >
-        {isPhone ? (
-          <PhoneHeader counts={counts} ownerName={ownerName} />
-        ) : (
-          <VStack
-            as="nav"
-            aria-label={CMS_MESSAGES.brand}
-            className="sticky top-0 h-dvh w-62 shrink-0 self-start overflow-y-auto p-3"
-          >
-            <SkipLink />
-            <CmsMenu counts={counts} ownerName={ownerName} />
-          </VStack>
-        )}
-        <VStack
-          as="main"
-          id={CONTENT_ID}
-          // The skip link moves the focus here.
-          tabIndex={-1}
-          gap={2}
-          className={`min-w-0 flex-1 ${isPhone ? 'p-2' : 'basis-140 py-2 pr-2'}`}
+    <LeaveGuardProvider>
+      <CmsPanelSlot value={panelSlot}>
+        <HStack
+          align="stretch"
+          // A wrapping column would grow to its widest content, past the phone.
+          {...(isNarrow && !isPhone ? { wrap: 'wrap' as const } : {})}
+          className={`bg-body min-h-dvh tabular-nums ${isPhone ? 'flex-col' : ''}`}
         >
-          {pendingCount > 0 && !isNoticeTaken && (
-            <DraftsNotice count={pendingCount} />
+          {isPhone ? (
+            <PhoneHeader counts={counts} ownerName={ownerName} />
+          ) : (
+            <VStack
+              as="nav"
+              aria-label={CMS_MESSAGES.brand}
+              className="sticky top-0 h-dvh w-62 shrink-0 self-start overflow-y-auto p-3"
+            >
+              <SkipLink />
+              <CmsMenu counts={counts} ownerName={ownerName} />
+            </VStack>
           )}
-          <VStack ref={setNoticeSlot} className="empty:hidden" />
-          {/* A screen wider than the phone scrolls here, not the page. */}
           <VStack
-            className={`gap-4.5 bg-surface min-w-0 flex-1 overflow-x-auto shadow-md ${isPhone ? 'rounded-3xl px-4 py-5' : 'rounded-xl px-7 pt-6 pb-7'}`}
+            as="main"
+            id={CONTENT_ID}
+            // The skip link moves the focus here.
+            tabIndex={-1}
+            gap={2}
+            className={`min-w-0 flex-1 ${isPhone ? 'p-2' : 'basis-140 py-2 pr-2'}`}
           >
-            <CmsNoticeSlot value={notice}>{children}</CmsNoticeSlot>
+            {pendingCount > 0 && !isNoticeTaken && (
+              <DraftsNotice count={pendingCount} />
+            )}
+            <VStack ref={setNoticeSlot} className="empty:hidden" />
+            {/* A screen wider than the phone scrolls here, not the page. */}
+            <VStack
+              className={`gap-4.5 bg-surface min-w-0 flex-1 overflow-x-auto shadow-md ${isPhone ? 'rounded-3xl px-4 py-5' : 'rounded-xl px-7 pt-6 pb-7'}`}
+            >
+              <CmsNoticeSlot value={notice}>{children}</CmsNoticeSlot>
+            </VStack>
           </VStack>
-        </VStack>
-        <HStack ref={setPanelSlot} className="contents" />
-      </HStack>
-    </CmsPanelSlot>
+          <HStack ref={setPanelSlot} className="contents" />
+        </HStack>
+      </CmsPanelSlot>
+    </LeaveGuardProvider>
   )
 }
 

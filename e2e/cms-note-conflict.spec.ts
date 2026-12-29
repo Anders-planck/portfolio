@@ -63,16 +63,34 @@ test('a summary typed in two tabs at once keeps both texts until one is chosen',
   await expect(saved.page.getByLabel('Sintesi')).toHaveValue(paused.text)
 })
 
-test('with a conflict open the editor stays when another page is chosen', async ({
+const askToLeave = (page: Page) =>
+  page.getByRole('dialog', { name: 'Uscire senza salvare?' })
+
+test('with a conflict open another page asks first; «Resta» keeps the editor', async ({
   ownerPage,
 }) => {
   const { paused } = await openConflict(ownerPage)
   const noteUrl = paused.page.url()
 
   await paused.page.getByRole('link', { name: 'Media' }).click()
+  await askToLeave(paused.page).getByRole('button', { name: 'Resta' }).click()
 
+  await expect(askToLeave(paused.page)).toBeHidden()
   await expect(paused.page).toHaveURL(noteUrl)
   await expect(paused.page.getByLabel('Sintesi')).toHaveValue(paused.text)
+})
+
+test('with a conflict open «Esci senza salvare» goes to the other page', async ({
+  ownerPage,
+}) => {
+  const { paused } = await openConflict(ownerPage)
+
+  await paused.page.getByRole('link', { name: 'Media' }).click()
+  await askToLeave(paused.page)
+    .getByRole('button', { name: 'Esci senza salvare' })
+    .click()
+
+  await expect(paused.page).toHaveURL(/\/cms\/media$/)
 })
 
 test('with a conflict open the browser asks before the tab closes', async ({

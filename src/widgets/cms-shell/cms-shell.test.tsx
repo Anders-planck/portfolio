@@ -7,6 +7,7 @@ import { CmsShell } from './cms-shell'
 
 vi.mock('@tanstack/react-router', () => ({
   useLocation: () => ({ pathname: '/cms/profilo' }),
+  useRouter: () => null,
 }))
 vi.mock('@convex-dev/auth/react', () => ({
   useAuthActions: () => ({ signOut: vi.fn() }),
