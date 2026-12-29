@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices, type Project } from '@playwright/test'
 
 // The e2e run needs a Convex backend. Locally and in CI it is the anonymous
 // local backend (`CONVEX_AGENT_MODE=anonymous convex dev`), so no login is needed.
@@ -44,6 +44,30 @@ const PROJECT_MOCKUP_SPECS =
   /project-(fidelity|computed|motion|mobile|mobile-motion)\.spec\.ts/
 
 // The options `e2e/cms-test.ts` declares (config may not import e2e code).
+/**
+ * CI splits the run over machines, each with its own backend: E2E_SKIP names
+ * the projects another machine runs. What waited for a skipped project waits
+ * for that project's own dependencies instead, so the order holds.
+ */
+const skippedProjects = process.env.E2E_SKIP?.split(',') ?? []
+
+function withoutSkipped<T extends Project>(projects: T[]): T[] {
+  const resolveDependency = (name: string): string[] =>
+    skippedProjects.includes(name)
+      ? (
+          projects.find((project) => project.name === name)?.dependencies ?? []
+        ).flatMap(resolveDependency)
+      : [name]
+  return projects
+    .filter(({ name }) => !skippedProjects.includes(name ?? ''))
+    .map((project) => ({
+      ...project,
+      dependencies: [
+        ...new Set(project.dependencies?.flatMap(resolveDependency)),
+      ],
+    }))
+}
+
 export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
   testDir: './e2e',
   fullyParallel: true,
@@ -56,7 +80,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
     convexUrl,
     testSignInSecret: e2eEnv.E2E_SIGN_IN_SECRET,
   },
-  projects: [
+  projects: withoutSkipped([
     {
       // Takes a translation away from pages every locale's specs read, and
       // brings it back: it runs first and alone, while no draft is open.
@@ -180,7 +204,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       testMatch: 'site-settings.spec.ts',
       dependencies: ['appearance'],
     },
-  ],
+  ]),
   webServer: [
     {
       // Before the backend: its media env points here.
