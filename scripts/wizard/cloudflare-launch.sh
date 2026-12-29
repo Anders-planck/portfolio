@@ -508,7 +508,7 @@ if ! skip_done worker-first; then
   say "takes $SITE_ORIGIN_VALUE as its Custom Domain (DNS and certificate are made"
   say "by Cloudflare); every page stays noindex until SITE_ORIGIN is set."
   if confirm "Build and deploy the Worker?"; then
-    VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' bun run build
+    VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' VITE_ENGINE_DEMO='' bun run build
     if ! grep -rqF "$CONVEX_CLOUD_URL" dist/client || grep -rqF "${DEV_URL:-no-dev-url}" dist; then
       warn "The build does not read production Convex only: nothing deployed."
       exit 1
@@ -546,7 +546,7 @@ if ! skip_done worker-site-origin; then
     grep -q '"SITE_ORIGIN"' wrangler.jsonc || perl -pi -e "s|^  \"routes\":|  \"vars\": { \"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\" },\n  \"routes\":|" wrangler.jsonc
     # On any failure the file goes back as committed, so the next run starts.
     if ! { grep -q "\"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\"" wrangler.jsonc \
-      && VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' bun run build \
+      && VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' VITE_ENGINE_DEMO='' bun run build \
       && grep -qF "\"SITE_ORIGIN\":\"$SITE_ORIGIN_VALUE\"" dist/server/wrangler.json \
       && ! grep -rqF "${DEV_URL:-no-dev-url}" dist \
       && bunx wrangler deploy; }; then

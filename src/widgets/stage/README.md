@@ -2,7 +2,7 @@
 
 The engine of every immersive page (GLOSSARY): Home, Lavori, Percorso and the
 project pages give it their chapters and Block faces as data (`StageChapter`,
-`BlockFaces`); the demo at `/demo` runs it on placeholder copy.
+`BlockFaces`); the demo at `/demo` runs it on placeholder copy (in development and in the e2e build only: `VITE_ENGINE_DEMO`; deployed, it answers 404).
 
 ## Flow
 

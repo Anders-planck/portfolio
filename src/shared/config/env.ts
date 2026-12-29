@@ -36,3 +36,11 @@ export function readSiteOriginSetting(): string | undefined {
  */
 export const HAS_REFERENCE_SCREENS: boolean =
   import.meta.env.DEV || import.meta.env.VITE_CMS_REFERENCE === 'true'
+
+/**
+ * Whether /demo, the immersive engine's test page (placeholder copy), exists:
+ * in development and in the e2e build (`VITE_ENGINE_DEMO`), whose specs drive
+ * the engine there. In what is deployed it answers 404, without its code.
+ */
+export const HAS_ENGINE_DEMO: boolean =
+  import.meta.env.DEV || import.meta.env.VITE_ENGINE_DEMO === 'true'
