@@ -93,12 +93,8 @@ export function NoteHeader({
                 saveState={saveState}
                 onRetry={onRetry}
                 look="inline"
+                after={found === '' ? '' : `\u00a0· ${found}`}
               />
-              {found !== '' && (
-                <Text type="body" size="sm" color="secondary">
-                  {`\u00a0· ${found}`}
-                </Text>
-              )}
             </HStack>
           </Text>
         </>

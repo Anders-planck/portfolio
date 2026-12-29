@@ -52,10 +52,16 @@ export function SaveStatus({
   saveState,
   onRetry,
   look: lookName = 'plain',
+  after = '',
 }: {
   saveState: SaveState
   onRetry: () => void
   look?: keyof typeof LOOKS
+  /**
+   * What the line goes on with (a header's count), in the same text: a narrow
+   * column wraps the two as one sentence, not as two columns.
+   */
+  after?: string
 }) {
   const icon = <CmsIcon name={toSaveIcon(saveState)} />
   const look = LOOKS[lookName]
@@ -72,7 +78,7 @@ export function SaveStatus({
         role="status"
         className={lookName === 'row' ? 'flex-1' : ''}
       >
-        {toSaveStatusText(saveState)}
+        {toSaveStatusText(saveState) + after}
       </Text>
       {saveState.kind === 'failed' && (
         <Button size="sm" label={SAVE_COPY.retry} onClick={onRetry} />

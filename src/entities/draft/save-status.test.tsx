@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { SaveStatus } from './save-status'
 
 afterEach(cleanup)
@@ -39,4 +40,18 @@ test('a failed save offers a retry', () => {
   expect(screen.getByText('Salvataggio non riuscito')).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: 'Riprova' }))
   expect(onRetry).toHaveBeenCalledOnce()
+})
+
+test('what the line goes on with is in the same status text', () => {
+  render(
+    <SaveStatus
+      saveState={{ kind: 'unsaved' }}
+      onRetry={vi.fn()}
+      after=" · 1 avviso"
+    />,
+  )
+
+  expect(screen.getByRole('status').textContent).toBe(
+    `${CMS_MESSAGES.save.unsaved} · 1 avviso`,
+  )
 })

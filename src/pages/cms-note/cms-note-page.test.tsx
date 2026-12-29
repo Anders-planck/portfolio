@@ -283,7 +283,9 @@ test('what the checks found is counted in the header and worded in the panel', a
   expect(
     await screen.findByRole('heading', { level: 1, name: 'Nota senza titolo' }),
   ).toBeDefined()
-  expect(screen.getByText('· 1 blocco')).toBeDefined()
+  expect(
+    screen.getByText(/ · 1 blocco$/, { selector: '[role=status]' }),
+  ).toBeDefined()
   await open('Pubblica')
   expect(
     screen.getByText(
