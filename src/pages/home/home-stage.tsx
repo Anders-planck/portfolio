@@ -21,6 +21,7 @@ import { HomeChapterContent } from './home-chapter-content'
 import { HomeChapterPreface } from './home-chapter-preface'
 import { toBlockFacesFromHome } from './to-block-faces-from-home'
 import { toBlockSlabsFromHome } from './to-block-slabs-from-home'
+import { useHomePortrait } from './use-home-portrait'
 
 /** The mockup's heading sizes: the opening, disciplines and contacts are the largest. */
 const HEADING_SIZES: Record<HomeSection['kind'], StageHeadingSize> = {
@@ -124,6 +125,16 @@ export function HomeStage({
     [home, locale, toText],
   )
 
+  const renderPortrait = useHomePortrait(
+    useMemo(
+      () =>
+        home.status === 'ready'
+          ? home.chapters.map((chapter) => chapter.section.kind)
+          : [],
+      [home],
+    ),
+  )
+
   const slabs = useMemo(
     () =>
       home.status === 'ready'
@@ -152,6 +163,7 @@ export function HomeStage({
         slabs={slabs}
         blockSettings={home.block}
         phoneBlock="after-opening"
+        renderPortrait={renderPortrait}
       />
     </Stack>
   )

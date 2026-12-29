@@ -13,6 +13,7 @@
 @import '@astryxdesign/core/tailwind-theme.css';
 /* Scan only app code for utilities, not docs/ mockups. */
 @import 'tailwindcss/utilities.css' layer(utilities) source('../');
+@import './ritratto.css';
 
 /*
  * The public site grows with the window (block 9, G1): the root follows the

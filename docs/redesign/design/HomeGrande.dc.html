@@ -133,7 +133,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
             <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">05 / Contatti</span>
             <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em"><span class="line"><span>Parliamo del</span></span><span class="line d1"><span>tuo progetto.</span></span></h2>
             <div style="margin-top: var(--spacing-8); display: flex; gap: var(--spacing-3); align-items: center">
-              <a href="mailto:anders@anders-games.com" class="fade" ref="{{btnRef}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="min-height: 3.5rem; box-sizing: border-box; padding: var(--spacing-4) var(--spacing-8); display: inline-flex; align-items: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg); cursor: none; transform: {{magT}}; transition: transform var(--duration-medium) var(--ease-move)"><span style="display: inline-block; transform: {{magInnerT}}; transition: transform var(--duration-medium) var(--ease-move)">Scrivimi</span></a>
+              <a href="mailto:anders@anders-games.com" class="fade" ref="{{btnRef}}" onClick="{{scrivi}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="min-height: 3.5rem; box-sizing: border-box; padding: var(--spacing-4) var(--spacing-8); display: inline-flex; align-items: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg); cursor: none; transform: {{magT}}; transition: transform var(--duration-medium) var(--ease-move)"><span style="display: inline-block; transform: {{magInnerT}}; transition: transform var(--duration-medium) var(--ease-move)">Scrivimi</span></a>
               <a href="https://linkedin.com/in/anders-planck-53184b1b4" class="fade" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="cursor: none; font-weight: 600">LinkedIn</a>
               <a href="https://github.com/Anders-planck" class="fade" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="cursor: none; font-weight: 600">GitHub</a>
             </div>
@@ -150,8 +150,9 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
           </sc-for>
         </nav>
 
+        <sc-if value="{{ritratto}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: max(6rem, calc(50% - 39rem)); bottom: 0; pointer-events: none"><dc-import name="Ritratto" gesto="{{rg}}" altezza="{{rh}}" hint-size="0px,0px"></dc-import></div></sc-if>
         <div aria-hidden="true" style="position: absolute; left: max(6rem, calc(50% - 39rem)); right: max(6rem, calc(50% - 39rem)); bottom: var(--spacing-12); display: flex; align-items: center; gap: var(--spacing-4); font-size: var(--font-size-sm); color: var(--color-text-secondary)">
-          <sc-if value="{{c0}}" hint-placeholder-val="{{ true }}"><span class="fade">Scorri per smontare il blocco</span></sc-if>
+          <sc-if value="{{c0}}" hint-placeholder-val="{{ true }}"><span class="fade" style="margin-left: 19rem">Scorri per smontare il blocco</span></sc-if>
           <span style="flex-grow: 1"></span>
           <span style="width: 12rem; height: 2px; border-radius: var(--radius-full); background: var(--color-track); overflow: hidden"><span style="display: block; height: 100%; width: {{barW}}; background: var(--color-accent)"></span></span>
         </div>
@@ -166,8 +167,8 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2560,"height":1440}}'>
 class Component extends DCLogic {
   constructor(props) {
-    super(props);
-    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: 0, hover: -1, hk: '', inside: false, yaw: 0, pitch: 0, drag: false, used: false };
+    super(props); ['f81e85e7bb45de5ad50e33370a98ed3f', 'd167e8c2d84d582dbd364d044be3ac0b', '3874ea2c72ce9a5d81594c6ce225e198', '80976ce152627c3a059f4a88a99f9fcd', '11beaf17accc4338a6b7b54626b2b72d', '42f861edc47c3926508fbca181db1604', '76540ca79488dfa49952789bd603098e'].forEach((x) => { new Image().src = `/_blob/${x}`; });
+    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: props.inizio || 0, hover: -1, hk: '', inside: false, yaw: 0, pitch: 0, drag: false, used: false };
     this.next = null; this.raf = null; this.loop = null; this.sc = null; this.btn = null;
     this.scale = 1; this.dragStart = null; this.moved = false; this.baseNow = 20; this.phaseNow = 0;
   }
@@ -225,10 +226,10 @@ class Component extends DCLogic {
     const problems = ['Errori di architettura', 'Codice morto e modifiche parallele', 'Regole perse a contesto pieno', 'Decisioni prese da solo', 'Merge tra worktree che si sovrascrivono'].map((x, i) => ({ n: `0${i + 1}`, t: x, delay: `${180 + i * 90}ms` }));
     const steps = [['mar 2026 — oggi', 'Software Engineer · Madisoft'], ['gen 2023 — feb 2026', 'Full Stack Developer · A-Cube'], ['2020 — 2025', 'Triennale e magistrale · Unife'], ['apr 2026 — oggi', 'Fuori orario: progetti miei']].map((x, i) => ({ when: x[0], what: x[1], delay: `${180 + i * 110}ms` }));
     return {
-      idxOp: phase === 2 ? 0 : 1, idxEv: phase === 2 ? 'none' : 'auto', scRef: (el) => { if (el && !this.sc) el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); this.sc = el; }, btnRef: (el) => { this.btn = el; },
+      idxOp: phase === 2 ? 0 : 1, idxEv: phase === 2 ? 'none' : 'auto', scrivi: () => this.setState({ posta: true }), scRef: (el) => { this.sc = el; if (el && !this.partito) { this.partito = true; if (this.state.p) requestAnimationFrame(() => { el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); }); } }, btnRef: (el) => { this.btn = el; },
       onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.scale = r.width / 2560 || 1; const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; this.next = { mx: x * 2 - 1, my: y * 2 - 1, cx: x * 2560, cy: y * 1440, inside: true }; if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = null; this.setState(this.next); this.follow(); }); },
       onOut: () => this.setState({ inside: false, hk: '', hover: -1 }),
-      onScroll: (e) => { const el = e.currentTarget; this.setState({ p: el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight) }); },
+      onScroll: (e) => { const el = e.currentTarget; this.setState({ posta: false, p: el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight) }); },
       pDown: (e) => { if (this.phaseNow === 2 || e.button > 0) return; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); this.dragStart = { x: e.clientX, y: e.clientY, yaw: this.state.yaw, pitch: this.state.pitch }; this.moved = false; this.setState({ drag: true, used: true }); },
       pMove: (e) => { const d = this.dragStart; if (!d) return; const dx = (e.clientX - d.x) / this.scale, dy = (e.clientY - d.y) / this.scale; if (Math.abs(dx) + Math.abs(dy) > 4) this.moved = true; this.setState({ yaw: d.yaw + dx * 0.45, pitch: clamp(d.pitch - dy * 0.25, -20, 20) }); },
       pUp: () => { if (!this.dragStart) return; this.dragStart = null; this.setState({ drag: false, yaw: this.snapTo(this.state.yaw, 0), pitch: 0 }); },
@@ -242,6 +243,7 @@ class Component extends DCLogic {
       hitPad: phase === 2 ? '0' : '3rem 5rem 0', showDial: phase === 0 || phase === 5,
       faceNum: front + 1, faceDisc: base[front].disc, faceProj: base[front].proj,
       textT: phase === 0 ? `translate(${mx * -10}px, ${my * -6}px)` : 'translate(0px, 0px)',
+      ritratto: !this.props.zitto, rg: phase === 5 && s.posta ? 'posta' : ['lavora', 'numeri', 'indica', 'scrive', 'mappa', 'ciao'][phase], rh: [18, 21, 13, 18, 15.5, 26][phase],
       c0: phase === 0, c1: phase === 1, c2: phase === 2, c3: phase === 3, c4: phase === 4, c5: phase === 5,
       pct: String(Math.round(p * 100)).padStart(3, '0'), barW: `${Math.round(p * 100)}%`,
       chapters: labels.map((l, i) => ({ label: l, current: i === phase ? 'step' : 'false', color: i === phase ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', w: i === phase ? '3rem' : '1rem', go: () => { if (this.sc) this.sc.scrollTo({ top: ((B[i] + B[i + 1]) / 2) * (this.sc.scrollHeight - this.sc.clientHeight), behavior: 'smooth' }); } })),

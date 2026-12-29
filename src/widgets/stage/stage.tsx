@@ -1,5 +1,5 @@
 import { Stack } from '@astryxdesign/core/Stack'
-import { useId, useMemo, useRef } from 'react'
+import { type ReactNode, useId, useMemo, useRef } from 'react'
 
 import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
 import {
@@ -49,27 +49,7 @@ function toDefaultSettings(isPage: boolean): BlockSettings {
   return isPage ? PAGE_BLOCK_SETTINGS : DEFAULT_BLOCK_SETTINGS
 }
 
-/**
- * The Stage of an immersive page: its chapters (all in the DOM, with
- * anchors and headings) and the Block. Window scroll, never an inner
- * scroller, so Back, `#chapter` links and Page Up/Down, Space and the arrow
- * keys work as on any page (resolution 2). CSS picks the layout (the
- * `immersive:` variant: wide, fine pointer, motion allowed; resolution 7),
- * so the server renders the right geometry; JS adds the moving Block, the
- * active chapter and the chapter navigation. The scene sticks to the
- * viewport while the chapters scroll over it, from the very top of the
- * page (the header sits over it).
- */
-export function Stage({
-  chapters,
-  faces,
-  slabs = [],
-  isPage = false,
-  hasCentredColumn = false,
-  layers,
-  blockSettings = toDefaultSettings(isPage),
-  phoneBlock = 'first',
-}: {
+interface StageProps {
   /**
    * Under 1024px: the Block before the chapters, after the opening (mockup
    * HomeMobile) or nowhere (PercorsoMobile). Out of `first`, the chapters
@@ -91,7 +71,32 @@ export function Stage({
   slabs?: readonly BlockSlab[]
   /** The scene's Block settings (cms-scena); the mockup's by default. */
   blockSettings?: BlockSettings
-}) {
+  /** The portrait the active chapter shows on the page's bottom edge. */
+  renderPortrait?: (chapterIndex: number) => ReactNode
+}
+
+/**
+ * The Stage of an immersive page: its chapters (all in the DOM, with
+ * anchors and headings) and the Block. Window scroll, never an inner
+ * scroller, so Back, `#chapter` links and Page Up/Down, Space and the arrow
+ * keys work as on any page (resolution 2). CSS picks the layout (the
+ * `immersive:` variant: wide, fine pointer, motion allowed; resolution 7),
+ * so the server renders the right geometry; JS adds the moving Block, the
+ * active chapter and the chapter navigation. The scene sticks to the
+ * viewport while the chapters scroll over it, from the very top of the
+ * page (the header sits over it).
+ */
+export function Stage({
+  chapters,
+  faces,
+  slabs = [],
+  isPage = false,
+  hasCentredColumn = false,
+  layers,
+  blockSettings = toDefaultSettings(isPage),
+  phoneBlock = 'first',
+  renderPortrait,
+}: StageProps) {
   const isImmersive = useImmersiveLayout()
   const {
     stageRef,
@@ -149,6 +154,7 @@ export function Stage({
       phone={PHONE_BLOCK_CLASSES[phoneBlock]}
       onGoToChapter={goToChapter}
       onGoToAdjacentChapter={goToAdjacentChapter}
+      portrait={renderPortrait?.(activeChapterIndex)}
     />
   )
 

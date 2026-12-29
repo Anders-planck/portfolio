@@ -1,0 +1,315 @@
+/*
+
+ * The portrait's strips (Ritratto): one WebP per gesture, its poses side by
+
+ * side. A strip loads only when a portrait of that gesture is drawn. The
+
+ * gesture plays once, in steps, then stays on its last pose; with reduced
+
+ * motion only that pose shows. Numbers from the character's reference.
+
+ */
+
+.ritratto {
+  width: 100%;
+  background-repeat: no-repeat;
+}
+
+@keyframes ritratto-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.ritratto-ciao {
+  background-image: url('/ritratto/a-ciao.webp');
+  background-size: 300% 100%;
+  background-position-x: 0%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-ciao 2651ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-ciao {
+  0% {
+    background-position-x: 0%;
+  }
+  18.86% {
+    background-position-x: 50%;
+  }
+  35.84% {
+    background-position-x: 0%;
+  }
+  49.04% {
+    background-position-x: 50%;
+  }
+  66.01% {
+    background-position-x: 100%;
+  }
+  99.96% {
+    background-position-x: 0%;
+  }
+  100% {
+    background-position-x: 0%;
+  }
+}
+
+.ritratto-posta {
+  background-image: url('/ritratto/a-posta.webp');
+  background-size: 300% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-posta 1601ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-posta {
+  0% {
+    background-position-x: 0%;
+  }
+  31.23% {
+    background-position-x: 50%;
+  }
+  99.94% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-legge {
+  background-image: url('/ritratto/a-legge.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-legge 3601ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-legge {
+  0% {
+    background-position-x: 0%;
+  }
+  36.1% {
+    background-position-x: 33.33%;
+  }
+  72.2% {
+    background-position-x: 66.67%;
+  }
+  99.97% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-numeri {
+  background-image: url('/ritratto/a-numeri.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-numeri 1801ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-numeri {
+  0% {
+    background-position-x: 0%;
+  }
+  38.87% {
+    background-position-x: 33.33%;
+  }
+  66.63% {
+    background-position-x: 66.67%;
+  }
+  99.94% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-errore {
+  background-image: url('/ritratto/a-errore.webp');
+  background-size: 300% 100%;
+  background-position-x: 0%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-errore 2801ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-errore {
+  0% {
+    background-position-x: 0%;
+  }
+  24.99% {
+    background-position-x: 50%;
+  }
+  49.98% {
+    background-position-x: 100%;
+  }
+  89.25% {
+    background-position-x: 50%;
+  }
+  99.96% {
+    background-position-x: 0%;
+  }
+  100% {
+    background-position-x: 0%;
+  }
+}
+
+.ritratto-404 {
+  background-image: url('/ritratto/a-404.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-404 3101ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-404 {
+  0% {
+    background-position-x: 0%;
+  }
+  35.47% {
+    background-position-x: 33.33%;
+  }
+  67.72% {
+    background-position-x: 66.67%;
+  }
+  99.97% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-lavora {
+  background-image: url('/ritratto/a-lavora.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-lavora 2501ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-lavora {
+  0% {
+    background-position-x: 0%;
+  }
+  35.99% {
+    background-position-x: 33.33%;
+  }
+  71.97% {
+    background-position-x: 66.67%;
+  }
+  99.96% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-indica {
+  background-image: url('/ritratto/a-indica.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-indica 1751ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-indica {
+  0% {
+    background-position-x: 0%;
+  }
+  28.56% {
+    background-position-x: 33.33%;
+  }
+  48.54% {
+    background-position-x: 66.67%;
+  }
+  99.94% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-scrive {
+  background-image: url('/ritratto/a-scrive.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-scrive 2501ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-scrive {
+  0% {
+    background-position-x: 0%;
+  }
+  23.99% {
+    background-position-x: 33.33%;
+  }
+  43.98% {
+    background-position-x: 0%;
+  }
+  63.97% {
+    background-position-x: 66.67%;
+  }
+  99.96% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-mappa {
+  background-image: url('/ritratto/a-mappa.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-mappa 2501ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-mappa {
+  0% {
+    background-position-x: 0%;
+  }
+  31.99% {
+    background-position-x: 33.33%;
+  }
+  63.97% {
+    background-position-x: 66.67%;
+  }
+  99.96% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+/* Until the portrait enters the view. */
+.ritratto-waiting {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritratto {
+    animation: none;
+  }
+}

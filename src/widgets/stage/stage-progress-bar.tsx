@@ -14,9 +14,12 @@ import { useOnStageProgress } from '../../shared/stage-progress/stage-progress-s
 export function StageProgressBar({
   hasHint,
   hasSlabHint,
+  hasPortrait = false,
 }: {
   hasHint: boolean
   hasSlabHint: boolean
+  /** A portrait stands at the foot's start: the hint starts after it. */
+  hasPortrait?: boolean
 }) {
   const { immersive } = useMessages()
   const fillRef = useRef<HTMLDivElement>(null)
@@ -54,7 +57,7 @@ export function StageProgressBar({
             <Text
               size="sm"
               color="secondary"
-              className="immersive:animate-fade"
+              className={`immersive:animate-fade ${hasPortrait ? 'ml-76' : ''}`}
             >
               {immersive.scrollHint}
             </Text>

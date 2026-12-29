@@ -20,6 +20,11 @@ interface MockupComponent {
 
 type MockupComponentClass = new (props: object) => MockupComponent
 
+/** `new Image()` in a mockup's script: the frame loads nothing. */
+class PreloadedImage {
+  src = ''
+}
+
 export interface MockupParts {
   /** The `<style>` blocks of the mockup's `<helmet>`. */
   styles: string
@@ -78,6 +83,8 @@ export function createMockupComponent(
   }
   const build = runInNewContext(
     `(DCLogic) => {\n${componentSource}\nreturn Component\n}`,
+    // A mockup may warm the portrait's strips; the frame draws no image.
+    { Image: PreloadedImage },
   ) as (base: typeof DCLogic) => MockupComponentClass
   const component = new (build(DCLogic))(props)
   Object.assign(component.state, state)
