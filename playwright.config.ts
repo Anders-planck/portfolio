@@ -39,6 +39,12 @@ const e2eEnv = {
 const SEED_CONTENT_SPECS =
   /((lavori|note|nota)-(fidelity|details)|(mobile|cms-shell|cms-parts|cms-qualita|cms-content|cms-projects|cms-progetto|cms-note|cms-media|cms-publishing)-fidelity|cms-content-names)\.spec\.ts/
 
+/** The «not translated» notice, on pages that lose their translation. */
+const UNTRANSLATED_SPECS = [
+  'untranslated.spec.ts',
+  'translation-fallback-notice.spec.ts',
+]
+
 /** The project pages against their mockups (`project-mockup.fixture.ts`). */
 const PROJECT_MOCKUP_SPECS =
   /project-(fidelity|computed|motion|mobile|mobile-motion)\.spec\.ts/
@@ -86,7 +92,8 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       // brings it back: it runs first and alone, while no draft is open.
       name: 'untranslated',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: 'untranslated.spec.ts',
+      testMatch: UNTRANSLATED_SPECS,
+      workers: 1,
     },
     {
       // Pages compared with their mockups on the seeded content alone: they
@@ -135,7 +142,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'cms-percorso.spec.ts',
         'cms-publish.spec.ts',
         'mobile-cv-fidelity.spec.ts',
-        'untranslated.spec.ts',
+        ...UNTRANSLATED_SPECS,
       ],
       dependencies: ['phones-with-cv'],
     },
