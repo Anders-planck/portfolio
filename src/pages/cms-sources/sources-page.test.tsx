@@ -271,3 +271,45 @@ test('«Scarta la fonte» closes, creating nothing', async () => {
   })
   expect(props.onCreateMetric).not.toHaveBeenCalled()
 })
+
+test('X closes the count without asking, and keeps it', async () => {
+  renderPage()
+
+  await closeTypedCount(closeWithX)
+
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  await expectCountKept()
+})
+
+test('Escape closes the count without asking, and keeps it', async () => {
+  renderPage()
+
+  await closeTypedCount(() => {
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: 'Escape',
+    })
+  })
+
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  await expectCountKept()
+})
+
+test('another row replaces the count without asking, and keeps it', async () => {
+  renderPage()
+
+  await closeTypedCount(() => {
+    fireEvent.click(
+      screen.getByRole('button', { name: /download\/ ?anno SDK e-receipts/ }),
+    )
+  })
+
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByText('{{m:sdk-downloads}}')).toBeDefined()
+  await expectCountKept()
+})
