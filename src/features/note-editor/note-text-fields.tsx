@@ -8,6 +8,7 @@ import { flushSync } from 'react-dom'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
+import { FieldError } from '../../shared/ui/field-error'
 import {
   insertMarkdown,
   MARKDOWN_TOOLS,
@@ -89,8 +90,11 @@ export function NoteTextFields({
   viewSwitch,
   preview,
   onFocusField,
+  isSummaryMissing = false,
 }: {
   onFocusField: (field: NoteTextField) => void
+  /** A publish the checks stopped for this summary: it is marked. */
+  isSummaryMissing?: boolean
   form: NoteForm
   viewSwitch: ReactNode
   preview: ReactNode
@@ -99,6 +103,7 @@ export function NoteTextFields({
   const textarea = useRef<HTMLTextAreaElement>(null)
   const insert = useMarkdownInsert(textarea, form)
   const summaryHelp = useId()
+  const summaryMissing = useId()
   const bodyHelp = useId()
   return (
     <>
@@ -124,13 +129,23 @@ export function NoteTextFields({
               onFocus={() => {
                 onFocusField('summary')
               }}
-              aria-describedby={summaryHelp}
+              aria-describedby={
+                isSummaryMissing
+                  ? `${summaryMissing} ${summaryHelp}`
+                  : summaryHelp
+              }
+              {...(isSummaryMissing && { status: { type: 'error' } })}
               value={content.summary}
               rows={2}
               onChange={(summary) => {
                 editContent({ summary })
               }}
             />
+            {isSummaryMissing && (
+              <FieldError id={summaryMissing}>
+                {FIELD_COPY.summaryMissing}
+              </FieldError>
+            )}
             <Text
               id={summaryHelp}
               type="supporting"

@@ -329,6 +329,31 @@ test('a note the checks stop says why above «Pubblica ora», until fixed', asyn
   expect(screen.queryByText(/Pubblicazione bloccata/)).toBeNull()
 })
 
+test('a summary the checks stop is marked under the field, until fixed', async () => {
+  const blocked = {
+    ...EDITABLE_NOTE,
+    content: { ...EDITABLE_NOTE.content, summary: '' },
+    findings: [NO_SUMMARY],
+  }
+  const { saveElsewhere } = renderEditor(blocked)
+  mutation.mockResolvedValue({ status: 'blocked', findings: [NO_SUMMARY] })
+  await open('Pubblica')
+  const summary = screen.getByLabelText('Sintesi')
+  expect(summary.getAttribute('aria-invalid')).not.toBe('true')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+
+  expect(
+    await screen.findByText(
+      'Manca la sintesi: senza, la nota non si pubblica.',
+    ),
+  ).toBeDefined()
+  expect(summary.getAttribute('aria-invalid')).toBe('true')
+  await saveElsewhere({ ...blocked, findings: [] })
+  expect(summary.getAttribute('aria-invalid')).not.toBe('true')
+  expect(screen.queryByText(/senza, la nota non si pubblica/)).toBeNull()
+})
+
 test('an unknown note key says the note does not exist', async () => {
   renderEditor(null)
 

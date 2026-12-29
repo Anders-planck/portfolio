@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
+import { toBlocksBeside } from '../../entities/release/publish-blocked-notice'
 import {
   type NoteTextField,
   NoteTextFields,
@@ -112,6 +113,12 @@ export function NoteWorkspace({
       />
       <NoteTextFields
         form={form}
+        isSummaryMissing={toBlocksBeside(
+          publishing.publishState,
+          draft.findings,
+        ).some(
+          ({ rule, locale: at }) => rule === 'note-summary' && at === locale,
+        )}
         onFocusField={setAssistedField}
         viewSwitch={
           <ViewSwitch isPreview={isPreview} onChange={setIsPreview} />
