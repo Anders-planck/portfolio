@@ -65,12 +65,20 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
       testMatch: 'untranslated.spec.ts',
     },
     {
+      // The «not translated» notice's layout, on translations it takes away
+      // the same way: after `untranslated`, alone, before any other spec.
+      name: 'untranslated-notice',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'translation-fallback-notice.spec.ts',
+      dependencies: ['untranslated'],
+    },
+    {
       // Pages compared with their mockups on the seeded content alone: they
       // run before any spec that writes content.
       name: 'seed-content',
       use: { ...devices['Desktop Chrome'] },
       testMatch: SEED_CONTENT_SPECS,
-      dependencies: ['untranslated'],
+      dependencies: ['untranslated-notice'],
     },
     {
       // The project pages against their mockups, still on the seeded content.
@@ -112,6 +120,7 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         'cms-publish.spec.ts',
         'mobile-cv-fidelity.spec.ts',
         'untranslated.spec.ts',
+        'translation-fallback-notice.spec.ts',
       ],
       dependencies: ['phones-with-cv'],
     },
