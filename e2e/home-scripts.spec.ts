@@ -1,4 +1,11 @@
+import { gzipSync } from 'node:zlib'
+
 import { expect, type Page, test } from '@playwright/test'
+
+// Every script the Home asks for, gzip -9 file by file: 412.4 KB measured
+// after the demo, the reference screens and zod left the initial chunk
+// (e2e build), plus 5%. A guard against regressions, not the 200 KB goal.
+const HOME_SCRIPTS_GZIP_BUDGET_BYTES = 433_000
 
 /** The body of every script the Home asks for, until the network is idle. */
 async function readHomeScripts(page: Page) {
@@ -38,4 +45,25 @@ test('the Home downloads no zod: its preview token is checked by a function', as
 
   // `_zod` is the property zod puts on every schema.
   expect(scripts.filter((script) => script.includes('_zod')).length).toBe(0)
+})
+
+test('the Home stays within its script budget', async ({ page }) => {
+  const scripts = await readHomeScripts(page)
+
+  const gzipBytes = scripts.reduce(
+    (sum, script) => sum + gzipSync(script, { level: 9 }).length,
+    0,
+  )
+  expect(gzipBytes).toBeLessThanOrEqual(HOME_SCRIPTS_GZIP_BUDGET_BYTES)
+})
+
+test('the Home downloads no CMS page', async ({ page }) => {
+  const scripts = await readHomeScripts(page)
+
+  // Every CMS page runs in the CMS shell, the only one that gives Astryx its
+  // Italian overrides. The CMS theme (a file Astryx generates imports it)
+  // holds no CMS page, so it may come.
+  expect(
+    scripts.filter((script) => script.includes('Le date usano il')).length,
+  ).toBe(0)
 })
