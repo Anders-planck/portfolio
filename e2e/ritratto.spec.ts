@@ -60,3 +60,17 @@ test('writing from the Home turns the greeting into the letter', async ({
   await page.locator('a[href^="mailto:"]').first().click()
   await expect(portrait).toHaveAttribute('data-ritratto', 'posta')
 })
+
+test('the 404 page’s portrait stands on its bottom edge, with the 404 gesture', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  const strips = recordStrips(page)
+  await page.goto('/non-esiste')
+  const portrait = page.locator('[data-ritratto]').filter({ visible: true })
+  await expect(portrait).toHaveAttribute('data-ritratto', '404')
+  const box = await portrait.boundingBox()
+  expect(box && Math.round(box.y + box.height)).toBe(VIEWPORT.height)
+  await page.waitForLoadState('networkidle')
+  expect(strips).toEqual(['404'])
+})
