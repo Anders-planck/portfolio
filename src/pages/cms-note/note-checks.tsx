@@ -7,12 +7,14 @@ import {
   toFindingPlace,
   toFindingText,
 } from '../../entities/release/to-finding-text'
+import type { NoteCheckedField } from '../../features/note-editor/note-text-fields'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
+import { toMissingFieldIn } from './to-missing-field-in'
 
 const CHECKS_COPY = CMS_MESSAGES.checks
 
@@ -39,27 +41,19 @@ function PassedRow({ label }: { label: string }) {
   )
 }
 
-/** A missing summary in `locale`: its row leads to the field, marked. */
-export function isMissingSummaryIn(
-  finding: Pick<Finding, 'rule' | 'locale'>,
-  locale: Locale,
-) {
-  return finding.rule === 'note-summary' && finding.locale === locale
-}
-
 /**
  * What publish would refuse or warn about, every message read in full. A
- * missing summary in this locale is a `CmsRow` that leads to its field, as a
- * row of Progetto does; the other rows lead nowhere.
+ * missing title or summary in this locale is a `CmsRow` that leads to its
+ * field, as a row of Progetto does; the other rows lead nowhere.
  */
 export function NoteChecks({
   findings,
   locale,
-  onReachSummary,
+  onReach,
 }: {
   findings: readonly Finding[]
   locale: Locale
-  onReachSummary: () => void
+  onReach: (field: NoteCheckedField) => void
 }) {
   const isBlocked = findings.some(({ severity }) => severity === 'block')
   return (
@@ -70,8 +64,9 @@ export function NoteChecks({
       {findings.length > 0 && !isBlocked && (
         <PassedRow label={CMS_NOTE_MESSAGES.editor.noBlocks} />
       )}
-      {findings.map((finding, position) =>
-        isMissingSummaryIn(finding, locale) ? (
+      {findings.map((finding, position) => {
+        const field = toMissingFieldIn(finding, locale)
+        return field !== null ? (
           <CmsRow
             key={position}
             lead={<CmsToneIcon tone={finding.severity} />}
@@ -95,7 +90,9 @@ export function NoteChecks({
                 {toWhere(finding)}
               </Text>
             }
-            onClick={onReachSummary}
+            onClick={() => {
+              onReach(field)
+            }}
             // The arrow on phones too, where a row has none: it leads on.
             hasChevron={false}
             end={
@@ -122,8 +119,8 @@ export function NoteChecks({
               </Text>
             </VStack>
           </HStack>
-        ),
-      )}
+        )
+      })}
     </CmsList>
   )
 }

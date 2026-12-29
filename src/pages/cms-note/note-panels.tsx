@@ -12,7 +12,10 @@ import { toLongDate, toNoteStatus } from '../../entities/note/note-status'
 import { toPublicationLabel } from '../../entities/note/to-publication-label'
 import { projectChoicesQueryOptions } from '../../entities/project/project-draft'
 import { NoteSettingsFields } from '../../features/note-editor/note-settings-fields'
-import type { NoteTextField } from '../../features/note-editor/note-text-fields'
+import type {
+  NoteCheckedField,
+  NoteTextField,
+} from '../../features/note-editor/note-text-fields'
 import type { NoteForm } from '../../features/note-editor/use-note-form'
 import { PublishNoteControls } from '../../features/publish-note/publish-note-controls'
 import type { NotePublishing } from '../../features/publish-note/use-note-publishing'
@@ -124,7 +127,7 @@ export function NotePublicationPanel({
   isPublishDisabled,
   pausedIn,
   locale,
-  onReachSummary,
+  onReach,
   onClose,
 }: NotePanelProps & {
   noteKey: string
@@ -132,7 +135,7 @@ export function NotePublicationPanel({
   isPublishDisabled: boolean
   pausedIn: Locale | null
   locale: Locale
-  onReachSummary: () => void
+  onReach: (field: NoteCheckedField) => void
 }) {
   const status = toNoteStatus(publication)
   return (
@@ -145,11 +148,7 @@ export function NotePublicationPanel({
       onClose={onClose}
     >
       <Heading level={3}>{EDITOR_COPY.checksSection}</Heading>
-      <NoteChecks
-        findings={findings}
-        locale={locale}
-        onReachSummary={onReachSummary}
-      />
+      <NoteChecks findings={findings} locale={locale} onReach={onReach} />
       <PublishNoteControls
         noteKey={noteKey}
         scheduledAt={toScheduledAt(publication)}

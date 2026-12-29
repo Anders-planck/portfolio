@@ -318,11 +318,27 @@ const NO_SUMMARY = {
   key: NOTE_KEY,
 } as const
 
+const NO_TITLE = { ...NO_SUMMARY, rule: 'note-title', field: 'title' } as const
+
 /** A note whose Italian summary is missing, as the checks say. */
 const NOTE_WITHOUT_SUMMARY = {
   ...EDITABLE_NOTE,
   content: { ...EDITABLE_NOTE.content, summary: '' },
   findings: [NO_SUMMARY],
+}
+
+/** A note whose Italian title is missing, as the checks say. */
+const NOTE_WITHOUT_TITLE = {
+  ...EDITABLE_NOTE,
+  content: { ...EDITABLE_NOTE.content, title: '' },
+  findings: [NO_TITLE],
+}
+
+/** A note with neither title nor summary in Italian. */
+const NOTE_WITHOUT_TITLE_OR_SUMMARY = {
+  ...NOTE_WITHOUT_SUMMARY,
+  content: { ...NOTE_WITHOUT_SUMMARY.content, title: '' },
+  findings: [NO_TITLE, NO_SUMMARY],
 }
 
 test('a missing summary is named as the editor names the field', async () => {
@@ -351,13 +367,8 @@ test('a note the checks stop says why above «Pubblica ora», until fixed', asyn
 })
 
 test('with two blocks the notice counts both and says each', async () => {
-  const noTitle = { ...NO_SUMMARY, rule: 'note-title', field: 'title' } as const
-  renderEditor({
-    ...NOTE_WITHOUT_SUMMARY,
-    content: { ...NOTE_WITHOUT_SUMMARY.content, title: '' },
-    findings: [noTitle, NO_SUMMARY],
-  })
-  mutation.mockResolvedValue({ status: 'blocked', findings: [noTitle] })
+  renderEditor(NOTE_WITHOUT_TITLE_OR_SUMMARY)
+  mutation.mockResolvedValue({ status: 'blocked', findings: [NO_TITLE] })
   await open('Pubblica')
 
   fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
@@ -369,26 +380,37 @@ test('with two blocks the notice counts both and says each', async () => {
   )
 })
 
-test('a summary the checks stop is marked under the field, until fixed', async () => {
-  const blocked = NOTE_WITHOUT_SUMMARY
-  const { saveElsewhere } = renderEditor(blocked)
-  mutation.mockResolvedValue({ status: 'blocked', findings: [NO_SUMMARY] })
-  await open('Pubblica')
-  const summary = screen.getByLabelText('Sintesi')
-  expect(summary.getAttribute('aria-invalid')).not.toBe('true')
+test.each([
+  {
+    blocked: NOTE_WITHOUT_SUMMARY,
+    finding: NO_SUMMARY,
+    label: 'Sintesi',
+    message: 'Manca la sintesi: senza, la nota non si pubblica.',
+  },
+  {
+    blocked: NOTE_WITHOUT_TITLE,
+    finding: NO_TITLE,
+    label: 'Titolo',
+    message: 'Manca il titolo: senza, la nota non si pubblica.',
+  },
+])(
+  'a $label the checks stop is marked under the field, until fixed',
+  async ({ blocked, finding, label, message }) => {
+    const { saveElsewhere } = renderEditor(blocked)
+    mutation.mockResolvedValue({ status: 'blocked', findings: [finding] })
+    await open('Pubblica')
+    const field = screen.getByLabelText(label)
+    expect(field.getAttribute('aria-invalid')).not.toBe('true')
 
-  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
 
-  expect(
-    await screen.findByText(
-      'Manca la sintesi: senza, la nota non si pubblica.',
-    ),
-  ).toBeDefined()
-  expect(summary.getAttribute('aria-invalid')).toBe('true')
-  await saveElsewhere({ ...blocked, findings: [] })
-  expect(summary.getAttribute('aria-invalid')).not.toBe('true')
-  expect(screen.queryByText(/senza, la nota non si pubblica/)).toBeNull()
-})
+    expect(await screen.findByText(message)).toBeDefined()
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    await saveElsewhere({ ...blocked, findings: [] })
+    expect(field.getAttribute('aria-invalid')).not.toBe('true')
+    expect(screen.queryByText(/senza, la nota non si pubblica/)).toBeNull()
+  },
+)
 
 test('the row of a missing summary leads to its field', async () => {
   renderEditor(NOTE_WITHOUT_SUMMARY)
@@ -402,17 +424,48 @@ test('the row of a missing summary leads to its field', async () => {
   expect(screen.queryByRole('button', { name: 'Pubblica ora' })).toBeNull()
 })
 
-test('from «Anteprima» the row of a missing summary brings its field back', async () => {
-  renderEditor(NOTE_WITHOUT_SUMMARY)
-  fireEvent.click(await screen.findByRole('radio', { name: 'Anteprima' }))
-  await open('Pubblica')
+test.each([
+  { note: NOTE_WITHOUT_SUMMARY, row: /Manca la sintesi/, label: 'Sintesi' },
+  { note: NOTE_WITHOUT_TITLE, row: /Manca il titolo/, label: 'Titolo' },
+])(
+  'from «Anteprima» the row of a missing $label brings its field back',
+  async ({ note, row, label }) => {
+    renderEditor(note)
+    fireEvent.click(await screen.findByRole('radio', { name: 'Anteprima' }))
+    await open('Pubblica')
 
+    fireEvent.click(screen.getByRole('button', { name: row }))
+
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByLabelText(label))
+    })
+    expect(screen.queryByRole('button', { name: 'Pubblica ora' })).toBeNull()
+    expect(screen.getByLabelText('Sintesi')).toBeDefined()
+  },
+)
+
+test('with title and summary missing, each row leads to its own field', async () => {
+  renderEditor(NOTE_WITHOUT_TITLE_OR_SUMMARY)
+  await open('Pubblica')
+  fireEvent.click(screen.getByRole('button', { name: /Manca il titolo/ }))
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(screen.getByLabelText('Titolo'))
+  })
+
+  await open('Pubblica')
   fireEvent.click(screen.getByRole('button', { name: /Manca la sintesi/ }))
 
   await vi.waitFor(() => {
     expect(document.activeElement).toBe(screen.getByLabelText('Sintesi'))
   })
-  expect(screen.queryByRole('button', { name: 'Pubblica ora' })).toBeNull()
+})
+
+test('a title missing in another language leads nowhere', async () => {
+  renderEditor({ ...EDITABLE_NOTE, findings: [{ ...NO_TITLE, locale: 'en' }] })
+  await open('Pubblica')
+
+  expect(screen.getByText('Blocco · Titolo · inglese')).toBeDefined()
+  expect(screen.queryByRole('button', { name: /Manca il titolo/ })).toBeNull()
 })
 
 test('an unknown note key says the note does not exist', async () => {

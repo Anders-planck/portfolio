@@ -63,7 +63,7 @@ test('the publication panel shows the state, the checks and the controls', () =>
       isPublishDisabled={false}
       pausedIn={null}
       locale="it"
-      onReachSummary={vi.fn()}
+      onReach={vi.fn()}
       onClose={vi.fn()}
     />,
   )

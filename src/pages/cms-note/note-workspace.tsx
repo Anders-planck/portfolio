@@ -14,6 +14,7 @@ import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
 import { toBlocksBeside } from '../../entities/release/publish-blocked-notice'
 import {
+  type NoteCheckedField,
   type NoteTextField,
   NoteTextFields,
 } from '../../features/note-editor/note-text-fields'
@@ -23,13 +24,13 @@ import type { NotePublishing } from '../../features/publish-note/use-note-publis
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import type { Locale } from '../../shared/i18n/locale'
-import { isMissingSummaryIn } from './note-checks'
 import { NoteHeader } from './note-header'
 import {
   type NotePanelId,
   NotePublicationPanel,
   NoteSettingsPanel,
 } from './note-panels'
+import { toMissingFieldIn } from './to-missing-field-in'
 
 const COPY = CMS_NOTE_MESSAGES.editor
 
@@ -71,24 +72,21 @@ function ViewSwitch({
 }
 
 /**
- * A row of Controlli led here: the summary takes the focus once the panel,
+ * A row of Controlli led here: its field takes the focus once the panel,
  * which gives the focus back to its opener, is gone.
  */
-function useReachSummary(panel: NotePanelId | null) {
+function useReachField(panel: NotePanelId | null) {
+  const title = useRef<HTMLInputElement>(null)
   const summary = useRef<HTMLTextAreaElement>(null)
-  const [isReachingSummary, setIsReachingSummary] = useState(false)
+  const [reaching, setReaching] = useState<NoteCheckedField | null>(null)
   useEffect(() => {
-    if (isReachingSummary && panel === null) {
-      summary.current?.focus()
-      setIsReachingSummary(false)
+    if (reaching !== null && panel === null) {
+      const field = reaching === 'title' ? title.current : summary.current
+      field?.focus()
+      setReaching(null)
     }
-  }, [isReachingSummary, panel])
-  return {
-    summary,
-    reachSummary: () => {
-      setIsReachingSummary(true)
-    },
-  }
+  }, [reaching, panel])
+  return { fieldRefs: { title, summary }, reach: setReaching }
 }
 
 /**
@@ -150,7 +148,7 @@ export function NoteWorkspace({
   const close = () => {
     onPanelChange(null)
   }
-  const { summary, reachSummary } = useReachSummary(panel)
+  const { fieldRefs, reach } = useReachField(panel)
 
   return (
     <>
@@ -165,13 +163,13 @@ export function NoteWorkspace({
       />
       <NoteTextFields
         form={form}
-        summaryRef={summary}
+        fieldRefs={fieldRefs}
         conflicts={paused.texts}
         onResolveConflict={resolveConflict}
-        isSummaryMissing={toBlocksBeside(
+        missingFields={toBlocksBeside(
           publishing.publishState,
           draft.findings,
-        ).some((finding) => isMissingSummaryIn(finding, locale))}
+        ).flatMap((finding) => toMissingFieldIn(finding, locale) ?? [])}
         onFocusField={setAssistedField}
         viewSwitch={
           <ViewSwitch isPreview={isPreview} onChange={setIsPreview} />
@@ -203,10 +201,10 @@ export function NoteWorkspace({
           isPublishDisabled={isPublishBlocked(saveState, pausedLocales)}
           pausedIn={pausedLocales.find((other) => other !== locale) ?? null}
           locale={locale}
-          onReachSummary={() => {
-            // The preview hides the fields: the summary comes back with them.
+          onReach={(field) => {
+            // The preview hides the fields: the field comes back with them.
             setIsPreview(false)
-            reachSummary()
+            reach(field)
             close()
           }}
           onClose={close}

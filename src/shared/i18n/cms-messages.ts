@@ -240,6 +240,7 @@ export const CMS_MESSAGES = {
         summaryHelp:
           'Una frase sotto il titolo in Note; è anche la descrizione per i motori di ricerca.',
         summaryMissing: 'Manca la sintesi: senza, la nota non si pubblica.',
+        titleMissing: 'Manca il titolo: senza, la nota non si pubblica.',
         body: 'Testo in Markdown',
         bodyHelp:
           'Titoli ## e ###, elenchi, citazioni, codice. Direttive: :::case{title="…"} … :::, ::metric[etichetta]{key="…"}, ::figure[didascalia]{media="…"}. Ogni numero è un riferimento {{m:chiave}}.',

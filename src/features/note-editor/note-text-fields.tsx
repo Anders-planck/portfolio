@@ -83,6 +83,24 @@ function useMarkdownInsert(
 
 export type NoteTextField = NoteConflict['field']
 
+/** The texts the checks can find missing: a row of Controlli leads to each. */
+export type NoteCheckedField = Extract<NoteTextField, 'title' | 'summary'>
+
+const MISSING_COPY = {
+  title: FIELD_COPY.titleMissing,
+  summary: FIELD_COPY.summaryMissing,
+}
+
+/** A field a publish the checks stopped left missing: marked, and why. */
+function useMissingMark(field: NoteCheckedField, isMissing: boolean) {
+  const id = useId()
+  return {
+    id: isMissing ? id : null,
+    status: isMissing ? { status: { type: 'error' as const } } : {},
+    error: isMissing && <FieldError id={id}>{MISSING_COPY[field]}</FieldError>,
+  }
+}
+
 /** The notice under a text another tab changed; a choice saves that text. */
 function bindConflictNotices(
   { content, editContent }: NoteForm,
@@ -129,22 +147,20 @@ function NoteSummaryField({
   onChange: (summary: string) => void
 }) {
   const help = useId()
-  const missing = useId()
+  const missing = useMissingMark('summary', isMissing)
   return (
     <VStack gap={1.5}>
       <TextArea
         {...(fieldRef !== undefined && { ref: fieldRef })}
         label={FIELD_COPY.summary}
         onFocus={onFocus}
-        aria-describedby={isMissing ? `${missing} ${help}` : help}
-        {...(isMissing && { status: { type: 'error' } })}
+        aria-describedby={missing.id === null ? help : `${missing.id} ${help}`}
+        {...missing.status}
         value={value}
         rows={2}
         onChange={onChange}
       />
-      {isMissing && (
-        <FieldError id={missing}>{FIELD_COPY.summaryMissing}</FieldError>
-      )}
+      {missing.error}
       {notice}
       <Text id={help} type="supporting" size="xsm" color="secondary">
         {FIELD_COPY.summaryHelp}
@@ -162,19 +178,22 @@ export function NoteTextFields({
   viewSwitch,
   preview,
   onFocusField,
-  isSummaryMissing = false,
-  summaryRef,
+  missingFields = [],
+  fieldRefs,
   conflicts = [],
   onResolveConflict = () => undefined,
 }: {
   /** Texts another tab changed while this one typed them (NotaConflitto). */
   conflicts?: readonly NoteConflict[]
   onResolveConflict?: (field: NoteTextField) => void
-  /** The summary's textarea, which a row of Controlli leads to. */
-  summaryRef?: RefObject<HTMLTextAreaElement | null>
+  /** The fields a row of Controlli leads to. */
+  fieldRefs?: {
+    title: RefObject<HTMLInputElement | null>
+    summary: RefObject<HTMLTextAreaElement | null>
+  }
   onFocusField: (field: NoteTextField) => void
-  /** A publish the checks stopped for this summary: it is marked. */
-  isSummaryMissing?: boolean
+  /** The texts a publish the checks stopped found missing: each is marked. */
+  missingFields?: readonly NoteCheckedField[]
   form: NoteForm
   viewSwitch: ReactNode
   preview: ReactNode
@@ -188,6 +207,7 @@ export function NoteTextFields({
     onResolveConflict,
   )
   const bodyHelp = useId()
+  const missingTitle = useMissingMark('title', missingFields.includes('title'))
   return (
     <>
       <HStack gap={2} align="center" justify="between" wrap="wrap">
@@ -196,21 +216,30 @@ export function NoteTextFields({
       </HStack>
       {preview ?? (
         <>
-          <TextInput
-            label={FIELD_COPY.title}
-            onFocus={() => {
-              onFocusField('title')
-            }}
-            value={content.title}
-            onChange={(title) => {
-              editContent({ title })
-            }}
-          />
+          {/* The mark sits under the field, as the summary's does. */}
+          <VStack gap={1.5}>
+            <TextInput
+              {...(fieldRefs !== undefined && { ref: fieldRefs.title })}
+              label={FIELD_COPY.title}
+              {...(missingTitle.id !== null && {
+                'aria-describedby': missingTitle.id,
+              })}
+              {...missingTitle.status}
+              onFocus={() => {
+                onFocusField('title')
+              }}
+              value={content.title}
+              onChange={(title) => {
+                editContent({ title })
+              }}
+            />
+            {missingTitle.error}
+          </VStack>
           {showConflictNotice('title')}
           <NoteSummaryField
-            fieldRef={summaryRef}
+            fieldRef={fieldRefs?.summary}
             value={content.summary}
-            isMissing={isSummaryMissing}
+            isMissing={missingFields.includes('summary')}
             notice={showConflictNotice('summary')}
             onFocus={() => {
               onFocusField('summary')

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { toFindingPlace } from '../../entities/release/to-finding-text'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -9,8 +9,8 @@ import { NoteChecks } from './note-checks'
 
 afterEach(cleanup)
 
-/** Where the rows are read: a missing summary would lead to its field. */
-const ROW = { locale: 'it', onReachSummary: () => undefined } as const
+/** Where the rows are read: a missing title or summary would lead to its field. */
+const ROW = { locale: 'it', onReach: () => undefined } as const
 
 const FINDING = {
   collection: 'note',
@@ -64,4 +64,23 @@ test('a finding says where it is as every screen does', () => {
   render(<NoteChecks {...ROW} findings={[finding]} />)
 
   expect(screen.getByText(`Avviso · ${toFindingPlace(finding)}`)).toBeDefined()
+})
+
+test('a missing title and a missing summary each lead to their own field', () => {
+  const onReach = vi.fn()
+  render(
+    <NoteChecks
+      locale="it"
+      onReach={onReach}
+      findings={[
+        { ...FINDING, rule: 'note-title', severity: 'block', locale: 'it' },
+        { ...FINDING, rule: 'note-summary', severity: 'block', locale: 'it' },
+      ]}
+    />,
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: /Manca il titolo/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Manca la sintesi/ }))
+
+  expect(onReach.mock.calls).toEqual([['title'], ['summary']])
 })
