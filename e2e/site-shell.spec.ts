@@ -59,8 +59,9 @@ test('a page is server-rendered with canonical, hreflang and Open Graph', async 
   const html = await (await request.get('/fr')).text()
   const head = html.slice(0, html.indexOf('</head>'))
   expect(head).toContain('<html lang="fr"')
-  expect(head).toMatch(
-    /<link rel="canonical" href="http:\/\/localhost:\d+\/fr"/,
+  // The public origin of wrangler.jsonc, whatever host answers.
+  expect(head).toContain(
+    '<link rel="canonical" href="https://planck-anders.com/fr"',
   )
   for (const [hrefLang, path] of [
     ['it', '/'],
@@ -71,13 +72,13 @@ test('a page is server-rendered with canonical, hreflang and Open Graph', async 
   ] as const) {
     expect(head).toMatch(
       new RegExp(
-        `<link rel="alternate" hrefLang="${hrefLang}" href="http://localhost:\\d+${path}"`,
+        `<link rel="alternate" hrefLang="${hrefLang}" href="https://planck-anders\\.com${path}"`,
         'i',
       ),
     )
   }
   expect(head).toContain('<meta property="og:locale" content="fr_FR"')
-  // No SITE_ORIGIN is configured here, so the host is not the production one.
+  // This host is not the production one, so it stays out of search results.
   expect(head).toContain('<meta name="robots" content="noindex"')
   expect(head).toContain(
     '<meta name="description" content="Frontend et full-stack en TypeScript."',
