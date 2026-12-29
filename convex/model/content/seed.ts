@@ -17,7 +17,7 @@ export const SEED_PROFILE = {
   key: 'main',
   fields: {
     name: 'Anders Planck',
-    email: 'anders@planck-anders.com',
+    email: 'ciao@planck-anders.com',
     links: [
       {
         label: 'LinkedIn',
