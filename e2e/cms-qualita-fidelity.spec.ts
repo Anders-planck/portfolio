@@ -26,6 +26,7 @@ import {
   writeBoardTexts,
 } from './visual/cms-board'
 import { openMockupFrame } from './visual/mockup-page'
+import { PHONE } from './visual/phone-board'
 
 /**
  * Fonti, Regole and Traduzioni against their boards. The data is the boards',
@@ -380,7 +381,12 @@ const DISCARDED_PROOF = 'find src -name "*.test.ts" | wc -l'
  * A phone shows nothing past its window. The board's sheet cuts the shadows
  * there; ours, in the top layer, fall on the page the full picture goes on to.
  */
-const BELOW_THE_WINDOW = { left: 0, top: 844, width: 390, height: 24 }
+const BELOW_THE_WINDOW = {
+  left: 0,
+  top: PHONE.viewport.height,
+  width: PHONE.viewport.width,
+  height: 24,
+}
 
 for (const board of ['FontiScarta', 'TFontiScarta']) {
   test(`«Annulla» on a typed count asks first, as ${board} draws it`, async ({
