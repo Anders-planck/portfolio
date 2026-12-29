@@ -14,6 +14,10 @@ import { seedMetricsOnce } from './model/metrics/seed'
 import { toUnreadKeys } from './model/metrics/targets'
 import { publishSeedNoteOnce } from './model/notes/seed'
 import {
+  SEED_HOME_DOCUMENTS,
+  SEED_PAGE_DOCUMENTS,
+} from './model/seed/documents'
+import {
   markSeedTranslationsReviewed as markReviewed,
   seedReviewOutcomeValidator,
 } from './model/seed/markreviewed'
@@ -113,16 +117,20 @@ export const updateSeedPages = internalMutation({
 })
 
 /**
- * Run ONLY after the owner's yes to the review table
- * (`convex/model/seed/review.json`, ADR 0006): marks reviewed the seed's
- * translations still identical to that table, on a fresh deployment (after
- * `seedDeployment` and `publishSeedNote`) or on one updated with
- * `updateSeedHome` and `updateSeedPages`. Run with
+ * Marks reviewed the seed's translations still identical to the table the
+ * owner approved (`convex/model/seed/review.json`, ADR 0006), on a
+ * deployment updated with `updateSeedHome` and `updateSeedPages` (a fresh
+ * seed marks its own). Run with
  * `bunx convex run seed:markSeedTranslationsReviewed`; it lists what it left
  * to review.
  */
 export const markSeedTranslationsReviewed = internalMutation({
   args: {},
   returns: seedReviewOutcomeValidator,
-  handler: (ctx) => markReviewed(ctx, Date.now()),
+  handler: (ctx) =>
+    markReviewed(
+      ctx,
+      [...SEED_HOME_DOCUMENTS, ...SEED_PAGE_DOCUMENTS],
+      Date.now(),
+    ),
 })

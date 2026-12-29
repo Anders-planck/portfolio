@@ -1,6 +1,7 @@
 import type { MutationCtx } from '../../_generated/server'
 import { findPublishedPointer } from '../content/pointers'
 import { publishSelection } from '../content/releases'
+import { markSeedTranslationsReviewed } from '../seed/markreviewed'
 import { saveSeedNoteDraftEdit } from '../seed/translations'
 import type { NoteDraftEdit } from './drafts'
 
@@ -49,9 +50,17 @@ export const SEED_NOTE = {
  */
 export async function publishSeedNoteOnce(ctx: MutationCtx, now: number) {
   const ref = { collection: 'note' as const, key: SEED_NOTE.key }
-  if ((await findPublishedPointer(ctx, ref)) !== null) {
-    return
+  if ((await findPublishedPointer(ctx, ref)) === null) {
+    await publishSeedNote(ctx, ref, now)
   }
+  await markSeedTranslationsReviewed(ctx, [ref], now)
+}
+
+async function publishSeedNote(
+  ctx: MutationCtx,
+  ref: { collection: 'note'; key: string },
+  now: number,
+) {
   const { revision } = await saveSeedNoteDraftEdit(ctx, SEED_NOTE, now)
   const outcome = await publishSelection(
     ctx,

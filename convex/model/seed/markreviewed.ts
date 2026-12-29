@@ -4,14 +4,14 @@ import type { MutationCtx } from '../../_generated/server'
 import { readDraftRevision, readDraftSnapshot } from '../content/drafts'
 import { type DocumentRef, toDocumentPath } from '../content/snapshot'
 import { markTranslationsReviewed } from '../translations/review'
-import { SEED_HOME_DOCUMENTS, SEED_PAGE_DOCUMENTS } from './documents'
 import { toTexts } from './fill'
 import { readSeedReviewRows, SEED_TRANSLATED_LOCALES } from './reviewtable'
 
 /**
- * The owner's yes to the review table (ADR 0006), run only after it: marks
+ * The owner approved the review table (`review.json`, ADR 0006): marks
  * reviewed every seed translation whose text, and whose Italian, are still
- * the ones in the table he read. Anything else stays to review and is
+ * the table's. The seed marks what it publishes; `seed:markSeedTranslationsReviewed`
+ * marks a deployment the seed updated. Anything else stays to review and is
  * listed. A text changed after the marking goes back to review on its own:
  * a mark holds the hashes of both texts (`translations/status.ts`).
  */
@@ -61,9 +61,9 @@ async function markDocument(
 
 export async function markSeedTranslationsReviewed(
   ctx: MutationCtx,
+  documents: readonly DocumentRef[],
   now: number,
 ) {
-  const documents = [...SEED_HOME_DOCUMENTS, ...SEED_PAGE_DOCUMENTS]
   const outcomes = await Promise.all(
     documents.map((document) => markDocument(ctx, document, now)),
   )

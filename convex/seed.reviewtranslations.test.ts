@@ -27,12 +27,18 @@ async function readState(backend: SignedInBackend, field: string) {
   }
 }
 
-test('until the yes, every seed translation is to review', async () => {
+test('a fresh seed publishes its 308 approved texts reviewed, in three languages', async () => {
   const backend = await createSeededBackend()
-  expect((await readState(backend, 'subtitle')).state).toBe('to-review')
+
+  const tallies = (await backend.query(api.translations.getOverview, {}))
+    .flatMap(({ cells }) => cells)
+    .map(({ tally }) => tally)
+
+  expect(tallies.reduce((sum, { toReview }) => sum + toReview, 0)).toBe(0)
+  expect(tallies.reduce((sum, { reviewed }) => sum + reviewed, 0)).toBe(924)
 })
 
-test('the yes marks reviewed the translations still as in the table', async () => {
+test('the step marks again what the seed would, on a deployment it updated', async () => {
   const backend = await createSeededBackend()
 
   const outcome = await backend.mutation(
@@ -41,11 +47,10 @@ test('the yes marks reviewed the translations still as in the table', async () =
   )
 
   expect(outcome.left).toEqual([])
-  expect(outcome.marked).toBeGreaterThan(0)
   expect((await readState(backend, 'subtitle')).state).toBe('reviewed')
 })
 
-test('a translation changed before the yes stays to review, listed', async () => {
+test('a translation no longer the approved one goes back to review, and the step lists it', async () => {
   const backend = await createSeededBackend()
   const { revision } = await readState(backend, 'subtitle')
   await backend.mutation(api.translations.saveText, {
@@ -62,22 +67,6 @@ test('a translation changed before the yes stays to review, listed', async () =>
   )
 
   expect(outcome.left).toEqual(['project/sdk subtitle en'])
-  expect((await readState(backend, 'subtitle')).state).toBe('to-review')
-})
-
-test('a translation changed after the yes goes back to review', async () => {
-  const backend = await createSeededBackend()
-  await backend.mutation(internal.seed.markSeedTranslationsReviewed, {})
-  const { revision } = await readState(backend, 'subtitle')
-
-  await backend.mutation(api.translations.saveText, {
-    document: SDK,
-    locale: 'en',
-    field: 'subtitle',
-    text: 'Another subtitle.',
-    revision,
-  })
-
   expect((await readState(backend, 'subtitle')).state).toBe('to-review')
   expect((await readState(backend, 'title')).state).toBe('reviewed')
 })
