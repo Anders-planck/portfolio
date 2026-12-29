@@ -8,6 +8,10 @@ import {
   openImmersiveDemo,
 } from './immersive-stage.fixture'
 
+// The ‹ › flake (Giro 5) passed on its retry, which is all the suite traces:
+// keep the trace of a first run that fails. Only the demo is on screen.
+test.use({ trace: 'retain-on-first-failure' })
+
 /**
  * Presses `key` and waits until the scroll it starts has ended: Chrome
  * animates keyboard scrolling, and a key pressed meanwhile can be lost.

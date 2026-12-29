@@ -46,11 +46,20 @@ jobs:
       - run: bun run e2e
         env:
           CI: true
+      # A trace exists only for a first run that failed (a retry, or the
+      # specs that keep it): a green run with a flaky test uploads it too.
+      - id: traces
+        if: ${{ !cancelled() }}
+        run: |
+          if find test-results -name trace.zip -print -quit 2>/dev/null | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: ${{ failure() || steps.traces.outputs.found == 'true' }}
         with:
           name: playwright-report
           path: |
             playwright-report
             test-results
+          if-no-files-found: ignore
           retention-days: 7
