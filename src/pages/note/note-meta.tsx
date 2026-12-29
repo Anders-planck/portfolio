@@ -18,11 +18,12 @@ const META_DOT = '·'
  * A finger's room on a phone (44 px high, 32 wide) for each code, without
  * moving the line or covering a neighbour: the first code's area reaches
  * over the words before it, the last one's into the space after it, a
- * middle one's is 32 px around its code. The space between two codes lets
- * a touch through, or it would take the edge of the code before it.
+ * middle one's is 32 px around its code. On a phone only the codes take a
+ * touch: the space between two would take the edge of the code before it.
  */
 function toTouchArea(index: number, count: number) {
-  const room = 'max-lg:inline-block max-lg:-my-3.5 max-lg:min-w-8 max-lg:py-3.5'
+  const room =
+    'max-lg:pointer-events-auto max-lg:inline-block max-lg:-my-3.5 max-lg:min-w-8 max-lg:py-3.5'
   if (index === 0) {
     return `${room} max-lg:-ml-6 max-lg:pl-6`
   }
@@ -75,11 +76,15 @@ export function NoteMeta({
         </Text>
       )}
       {otherLocales.length > 0 && (
-        <Text type="supporting" color="secondary">
+        <Text
+          type="supporting"
+          color="secondary"
+          className="max-lg:pointer-events-none"
+        >
           {notePageCopy.alsoIn}
           {otherLocales.map((otherLocale, index) => (
             <Fragment key={otherLocale}>
-              <span className="pointer-events-none"> </span>
+              {' '}
               <Link
                 href={toPathnameInLocale(`/note/${slug}`, otherLocale)}
                 type="inherit"
