@@ -9,6 +9,7 @@ import type { api } from '../../../convex/_generated/api'
 import { FieldChanges } from '../../entities/release/field-changes'
 import { formatCmsDateTime } from '../../entities/release/format-cms-date-time'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import type { Locale } from '../../shared/i18n/locale'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 import { CmsNotice, CmsNoticeLink } from '../../shared/ui/cms/cms-notice'
 import { CmsPanel } from '../../shared/ui/cms/cms-panel'
@@ -107,12 +108,11 @@ export function VersionDetail({
       {isConfirming && found !== null && createdAt !== undefined && (
         <ConfirmDialog
           title={COPY.restoreTitle}
-          description={COPY.restoreDescription(
+          description={toRestoreDescription(
             title,
-            formatCmsDateTime(createdAt),
-            found.droppedLocales.map(
-              (locale) => CMS_PUBLISHING_MESSAGES.localeNames[locale],
-            ),
+            createdAt,
+            found.collection,
+            found.droppedLocales,
           )}
           confirmLabel={COPY.confirm}
           cancelLabel={COPY.cancel}
@@ -127,6 +127,24 @@ export function VersionDetail({
       )}
     </>
   )
+}
+
+/** A version without Italian is the empty one from before the first publish. */
+function toRestoreDescription(
+  title: string,
+  createdAt: number,
+  collection: string,
+  droppedLocales: readonly Locale[],
+) {
+  return droppedLocales.includes('it')
+    ? COPY.restoreEmptyDescription(title, collection)
+    : COPY.restoreDescription(
+        title,
+        formatCmsDateTime(createdAt),
+        droppedLocales.map(
+          (locale) => CMS_PUBLISHING_MESSAGES.localeNames[locale],
+        ),
+      )
 }
 
 function Changes({ detail }: { detail: VersionDetailProps['detail'] }) {

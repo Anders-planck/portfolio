@@ -9,7 +9,10 @@ import { toSnapshotFromStored } from './storedsnapshot'
 /**
  * Versions: immutable snapshots of a document, written only by publish. A
  * document's first publish also writes its initial version, the document as
- * it was before (S-D9), so that publish can be undone like any other.
+ * it was before (S-D9), so Cronologia shows what the first publish changed.
+ * For a note, project or tappa the owner created, that version is empty:
+ * restoring it empties the draft, which the rules then keep from going out,
+ * so the document leaves the site by being deleted, not restored.
  */
 
 /** Documents one run of `addMissingInitialVersions` reads: far more than the site has. */

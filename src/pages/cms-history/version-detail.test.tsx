@@ -36,11 +36,13 @@ const PANEL = {
 function renderDetail(
   detail: VersionDetailData | 'failed' | null,
   notice: RestoreNotice = 'none',
+  title = PANEL.title,
 ) {
   const onRestore = vi.fn(() => Promise.resolve())
   render(
     <VersionDetail
       {...PANEL}
+      title={title}
       createdAt={AT}
       detail={detail}
       notice={notice}
@@ -83,6 +85,54 @@ test('the restore dialog names the locales it deletes, and says nothing when non
   renderDetail(FOUND)
   fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
   expect(screen.queryByText(/eliminat|compres/)).toBeNull()
+})
+
+function openRestore(detail: VersionDetailData, title: string) {
+  renderDetail(detail, 'none', title)
+  fireEvent.click(screen.getByRole('button', { name: 'Ripristina in bozza' }))
+  return screen.getByRole('dialog').textContent
+}
+
+test('restoring an empty note says the draft empties and how the note leaves the site', () => {
+  const text = openRestore(
+    { ...FOUND, collection: 'note', droppedLocales: ['it', 'en'] },
+    'Prova',
+  )
+  expect(text).toContain(
+    'Questa versione è vuota: è di prima della prima pubblicazione. Se la ripristini, la bozza di Prova si svuota, e non puoi pubblicarla finché non la riscrivi. Il sito non cambia finché non pubblichi. Per togliere Prova dal sito, eliminala dalla sua lista e pubblica: resta nel Cestino.',
+  )
+  expect(text).not.toContain('traduzione')
+})
+
+test('restoring an empty project says «eliminalo»', () => {
+  const text = openRestore(
+    { ...FOUND, collection: 'project', droppedLocales: ['it'] },
+    'Comanda',
+  )
+  expect(text).toContain(
+    'Per togliere Comanda dal sito, eliminalo dalla sua lista e pubblica: resta nel Cestino.',
+  )
+})
+
+test('restoring an empty profile, which cannot be deleted, leaves out how to remove it', () => {
+  const text = openRestore({ ...FOUND, droppedLocales: ['it'] }, 'Anders')
+  expect(text).toContain(
+    'non puoi pubblicarla finché non la riscrivi. Il sito non cambia finché non pubblichi.',
+  )
+  expect(text).not.toContain('Cestino')
+})
+
+test('a version that only lacks one translation keeps today’s sentence', () => {
+  const text = openRestore(
+    { ...FOUND, collection: 'note', droppedLocales: ['en'] },
+    'Prova',
+  )
+  // The hour is left out: it is the machine's time zone, not the sentence.
+  expect(text).toContain('La bozza di Prova torna alla versione del 2 dic 2026')
+  expect(text).toContain(
+    'Perdi le modifiche non pubblicate, compresa la bozza in inglese. Il sito non cambia finché non pubblichi. La versione non ha la traduzione in inglese: viene eliminata.',
+  )
+  expect(text).not.toContain('vuota')
 })
 
 test('a detail that cannot be read says so, without waiting on', () => {

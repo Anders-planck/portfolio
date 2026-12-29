@@ -245,6 +245,22 @@ export const CMS_PUBLISHING_MESSAGES = {
           ? `${sentence(`, compresa la bozza in ${names}`)} La versione non ha la traduzione in ${names}: viene eliminata.`
           : `${sentence(`, comprese le bozze in ${names}`)} La versione non ha le traduzioni in ${names}: vengono eliminate.`
       },
+      /**
+       * A version without Italian is the empty one from before the first
+       * publish; only notes, projects and tappe can be deleted to leave the
+       * site, so only they say how.
+       */
+      restoreEmptyDescription: (title: string, collection: string) => {
+        const deleteIt = new Map([
+          ['note', 'eliminala'],
+          ['milestone', 'eliminala'],
+          ['project', 'eliminalo'],
+        ]).get(collection)
+        const empty = `Questa versione è vuota: è di prima della prima pubblicazione. Se la ripristini, la bozza di ${title} si svuota, e non puoi pubblicarla finché non la riscrivi. Il sito non cambia finché non pubblichi.`
+        return deleteIt === undefined
+          ? empty
+          : `${empty} Per togliere ${title} dal sito, ${deleteIt} dalla sua lista e pubblica: resta nel Cestino.`
+      },
       confirm: 'Ripristina',
       cancel: 'Annulla',
       restored: 'Ripristinata in bozza: la trovi in Pubblica.',
