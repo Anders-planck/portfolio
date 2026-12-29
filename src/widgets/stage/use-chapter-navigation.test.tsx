@@ -94,3 +94,64 @@ test('where the Stage says where a chapter is read, the scroll goes there', () =
   expect(scrollTo).toHaveBeenCalledWith({ top: 2250, behavior: 'smooth' })
   scrollTo.mockRestore()
 })
+
+test('a request that produced no scroll does not close the next one', () => {
+  const { result, rerender } = renderHook(
+    ({ active }) => useChapterNavigation(IDS, active),
+    { initialProps: { active: 1 } },
+  )
+  // Already on chapter 1: no scroll, so no scrollend for this request.
+  act(() => {
+    result.current.goToChapter(1)
+  })
+
+  act(() => {
+    expect(result.current.goToAdjacentChapter(1)).toBe(2)
+  })
+  // The next chapter's scroll is under way: the active chapter passes 1.
+  rerender({ active: 1 })
+
+  expect(result.current.goToAdjacentChapter(1)).toBe(3)
+})
+
+/** How many scrollend listeners `run` adds still answer a scrollend after it. */
+function countScrollendListeners(run: () => void) {
+  let answered = 0
+  const addEventListener = window.addEventListener.bind(window)
+  const add = vi.spyOn(window, 'addEventListener')
+  add.mockImplementation((type, listener, options) => {
+    const counted =
+      type === 'scrollend' && typeof listener === 'function'
+        ? (event: Event) => {
+            answered += 1
+            listener(event)
+          }
+        : listener
+    addEventListener(type, counted, options)
+  })
+  run()
+  add.mockRestore()
+  window.dispatchEvent(new Event('scrollend'))
+  return answered
+}
+
+test("a new request takes the last one's scrollend listener away, and leaving takes its own", () => {
+  const { result, unmount } = renderHook(() => useChapterNavigation(IDS, 1))
+
+  expect(
+    countScrollendListeners(() => {
+      act(() => {
+        result.current.goToChapter(1)
+        result.current.goToChapter(2)
+      })
+    }),
+  ).toBe(1)
+  expect(
+    countScrollendListeners(() => {
+      act(() => {
+        result.current.goToChapter(3)
+      })
+      unmount()
+    }),
+  ).toBe(0)
+})

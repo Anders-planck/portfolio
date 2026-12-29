@@ -37,6 +37,15 @@ export function useChapterNavigation(
   const { mode } = useMotionSettings()
   const requestedChapterIndexRef = useRef<number>(undefined)
   const hasScrollEndedRef = useRef(false)
+  // The scrollend listener of the request under way, and only of it.
+  const scrollEndListenerRef = useRef<AbortController>(undefined)
+
+  useEffect(
+    () => () => {
+      scrollEndListenerRef.current?.abort()
+    },
+    [],
+  )
 
   useEffect(() => {
     if (
@@ -55,6 +64,9 @@ export function useChapterNavigation(
       }
       requestedChapterIndexRef.current = chapterIndex
       hasScrollEndedRef.current = false
+      scrollEndListenerRef.current?.abort()
+      const listener = new AbortController()
+      scrollEndListenerRef.current = listener
       window.addEventListener(
         'scrollend',
         () => {
@@ -63,7 +75,7 @@ export function useChapterNavigation(
             requestedChapterIndexRef.current = undefined
           }
         },
-        { once: true },
+        { once: true, signal: listener.signal },
       )
       const behavior = mode === 'reduced' ? 'instant' : 'smooth'
       const top = readChapterScrollTop?.(chapterIndex)
