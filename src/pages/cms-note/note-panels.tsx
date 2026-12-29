@@ -122,11 +122,15 @@ export function NotePublicationPanel({
   draft: { publication, findings, revision },
   publishing,
   isPublishDisabled,
+  locale,
+  onReachSummary,
   onClose,
 }: NotePanelProps & {
   noteKey: string
   publishing: NotePublishing
   isPublishDisabled: boolean
+  locale: Locale
+  onReachSummary: () => void
 }) {
   const status = toNoteStatus(publication)
   return (
@@ -139,7 +143,11 @@ export function NotePublicationPanel({
       onClose={onClose}
     >
       <Heading level={3}>{EDITOR_COPY.checksSection}</Heading>
-      <NoteChecks findings={findings} />
+      <NoteChecks
+        findings={findings}
+        locale={locale}
+        onReachSummary={onReachSummary}
+      />
       <PublishNoteControls
         noteKey={noteKey}
         scheduledAt={toScheduledAt(publication)}

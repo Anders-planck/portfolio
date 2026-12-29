@@ -61,6 +61,8 @@ test('the publication panel shows the state, the checks and the controls', () =>
       draft={EDITABLE_NOTE}
       publishing={{} as NotePublishing}
       isPublishDisabled={false}
+      locale="it"
+      onReachSummary={vi.fn()}
       onClose={vi.fn()}
     />,
   )

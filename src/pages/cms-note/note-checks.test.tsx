@@ -9,6 +9,9 @@ import { NoteChecks } from './note-checks'
 
 afterEach(cleanup)
 
+/** Where the rows are read: a missing summary would lead to its field. */
+const ROW = { locale: 'it', onReachSummary: () => undefined } as const
+
 const FINDING = {
   collection: 'note',
   key: 'note',
@@ -18,14 +21,17 @@ const FINDING = {
 } as const
 
 test('a note with no findings has passed the checks', () => {
-  render(<NoteChecks findings={[]} />)
+  render(<NoteChecks {...ROW} findings={[]} />)
 
   expect(screen.getByText(CMS_MESSAGES.notes.editor.checksPassed)).toBeDefined()
 })
 
 test('a warning says nothing blocks, an unknown rule is named', () => {
   render(
-    <NoteChecks findings={[{ ...FINDING, severity: 'warn', locale: null }]} />,
+    <NoteChecks
+      {...ROW}
+      findings={[{ ...FINDING, severity: 'warn', locale: null }]}
+    />,
   )
 
   expect(screen.getByText(CMS_NOTE_MESSAGES.editor.noBlocks)).toBeDefined()
@@ -36,7 +42,10 @@ test('a warning says nothing blocks, an unknown rule is named', () => {
 
 test('with a blocking finding nothing claims the note can be published', () => {
   render(
-    <NoteChecks findings={[{ ...FINDING, severity: 'block', locale: 'it' }]} />,
+    <NoteChecks
+      {...ROW}
+      findings={[{ ...FINDING, severity: 'block', locale: 'it' }]}
+    />,
   )
 
   expect(screen.queryByText(CMS_NOTE_MESSAGES.editor.noBlocks)).toBeNull()
@@ -52,7 +61,7 @@ test('a finding says where it is as every screen does', () => {
     locale: 'en',
   } as const
 
-  render(<NoteChecks findings={[finding]} />)
+  render(<NoteChecks {...ROW} findings={[finding]} />)
 
   expect(screen.getByText(`Avviso · ${toFindingPlace(finding)}`)).toBeDefined()
 })

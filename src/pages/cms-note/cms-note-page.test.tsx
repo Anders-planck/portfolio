@@ -354,6 +354,22 @@ test('a summary the checks stop is marked under the field, until fixed', async (
   expect(screen.queryByText(/senza, la nota non si pubblica/)).toBeNull()
 })
 
+test('the row of a missing summary leads to its field', async () => {
+  renderEditor({
+    ...EDITABLE_NOTE,
+    content: { ...EDITABLE_NOTE.content, summary: '' },
+    findings: [NO_SUMMARY],
+  })
+  await open('Pubblica')
+
+  fireEvent.click(screen.getByRole('button', { name: /Manca la sintesi/ }))
+
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(screen.getByLabelText('Sintesi'))
+  })
+  expect(screen.queryByRole('button', { name: 'Pubblica ora' })).toBeNull()
+})
+
 test('an unknown note key says the note does not exist', async () => {
   renderEditor(null)
 

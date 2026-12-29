@@ -4,7 +4,7 @@ import {
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl'
 import { VStack } from '@astryxdesign/core/Stack'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
 import { NoteBody } from '../../entities/note/note-body'
@@ -99,6 +99,16 @@ export function NoteWorkspace({
   const close = () => {
     onPanelChange(null)
   }
+  // A row of Controlli led here: the summary takes the focus once the panel,
+  // which gives the focus back to its opener, is gone.
+  const summary = useRef<HTMLTextAreaElement>(null)
+  const [isReachingSummary, setIsReachingSummary] = useState(false)
+  useEffect(() => {
+    if (isReachingSummary && panel === null) {
+      summary.current?.focus()
+      setIsReachingSummary(false)
+    }
+  }, [isReachingSummary, panel])
 
   return (
     <>
@@ -113,6 +123,7 @@ export function NoteWorkspace({
       />
       <NoteTextFields
         form={form}
+        summaryRef={summary}
         isSummaryMissing={toBlocksBeside(
           publishing.publishState,
           draft.findings,
@@ -148,6 +159,11 @@ export function NoteWorkspace({
           draft={draft}
           publishing={publishing}
           isPublishDisabled={!isSavedDraftUsable(saveState)}
+          locale={locale}
+          onReachSummary={() => {
+            setIsReachingSummary(true)
+            close()
+          }}
           onClose={close}
         />
       )}

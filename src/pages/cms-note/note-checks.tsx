@@ -10,8 +10,9 @@ import {
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
+import type { Locale } from '../../shared/i18n/locale'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
-import { CmsList } from '../../shared/ui/cms/cms-list'
+import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsToneIcon } from '../../shared/ui/cms/cms-tone-icon'
 
 const CHECKS_COPY = CMS_MESSAGES.checks
@@ -54,9 +55,18 @@ function PassedRow({ label }: { label: string }) {
 
 /**
  * What publish would refuse or warn about. The rows are not `CmsRow`, which
- * cuts its lines: here every message is read in full.
+ * cuts its lines: here every message is read in full. A missing summary in
+ * this locale leads to its field, as a row of Progetto does.
  */
-export function NoteChecks({ findings }: { findings: readonly Finding[] }) {
+export function NoteChecks({
+  findings,
+  locale,
+  onReachSummary,
+}: {
+  findings: readonly Finding[]
+  locale: Locale
+  onReachSummary: () => void
+}) {
   const isBlocked = findings.some(({ severity }) => severity === 'block')
   return (
     <CmsList label={CMS_MESSAGES.notes.editor.checksSection}>
@@ -66,25 +76,42 @@ export function NoteChecks({ findings }: { findings: readonly Finding[] }) {
       {findings.length > 0 && !isBlocked && (
         <PassedRow label={CMS_NOTE_MESSAGES.editor.noBlocks} />
       )}
-      {findings.map((finding, position) => (
-        <HStack
-          as="li"
-          // Findings are recomputed on every save; their order is stable.
-          key={position}
-          align="center"
-          className="bg-surface min-h-14.5 gap-3.5 px-3.5 py-2"
-        >
-          <CmsToneIcon tone={finding.severity} />
-          <VStack className="min-w-0">
-            <Text type="body" weight="semibold">
-              {toFindingText(finding.rule)}
-            </Text>
-            <Text type="supporting" color="secondary">
-              {toWhere(finding)}
-            </Text>
-          </VStack>
-        </HStack>
-      ))}
+      {findings.map((finding, position) =>
+        finding.rule === 'note-summary' && finding.locale === locale ? (
+          <CmsRow
+            key={position}
+            lead={<CmsToneIcon tone={finding.severity} />}
+            title={toFindingText(finding.rule)}
+            description={toWhere(finding)}
+            onClick={onReachSummary}
+            // The arrow on phones too, where a row has none: it leads on.
+            hasChevron={false}
+            end={
+              <HStack className="text-(--cms-faint-color)">
+                <CmsIcon name="chevron" />
+              </HStack>
+            }
+          />
+        ) : (
+          <HStack
+            as="li"
+            // Findings are recomputed on every save; their order is stable.
+            key={position}
+            align="center"
+            className="bg-surface min-h-14.5 gap-3.5 px-3.5 py-2"
+          >
+            <CmsToneIcon tone={finding.severity} />
+            <VStack className="min-w-0">
+              <Text type="body" weight="semibold">
+                {toFindingText(finding.rule)}
+              </Text>
+              <Text type="supporting" color="secondary">
+                {toWhere(finding)}
+              </Text>
+            </VStack>
+          </HStack>
+        ),
+      )}
     </CmsList>
   )
 }

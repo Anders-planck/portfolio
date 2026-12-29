@@ -91,7 +91,10 @@ export function NoteTextFields({
   preview,
   onFocusField,
   isSummaryMissing = false,
+  summaryRef,
 }: {
+  /** The summary's textarea, which a row of Controlli leads to. */
+  summaryRef?: RefObject<HTMLTextAreaElement | null>
   onFocusField: (field: NoteTextField) => void
   /** A publish the checks stopped for this summary: it is marked. */
   isSummaryMissing?: boolean
@@ -125,6 +128,7 @@ export function NoteTextFields({
           />
           <VStack gap={1.5}>
             <TextArea
+              {...(summaryRef !== undefined && { ref: summaryRef })}
               label={FIELD_COPY.summary}
               onFocus={() => {
                 onFocusField('summary')
