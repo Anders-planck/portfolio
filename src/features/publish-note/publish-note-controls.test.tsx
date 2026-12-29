@@ -261,9 +261,7 @@ test('without the network the note is not published now, and it says why', () =>
 
   expect(publish).not.toHaveBeenCalled()
   expect(
-    screen.getByText(
-      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
-    ),
+    screen.getByText('Senza rete non si pubblica: riprova quando torna.'),
   ).toBeDefined()
 })
 

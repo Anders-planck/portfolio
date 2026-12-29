@@ -24,9 +24,7 @@ test('a summary typed without the network stays and is saved when it returns', a
     ownerPage.getByRole('button', { name: 'Pubblica ora' }),
   ).toBeDisabled()
   await expect(
-    ownerPage.getByText(
-      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
-    ),
+    ownerPage.getByText('Senza rete non si pubblica: riprova quando torna.'),
   ).toBeVisible()
   await ownerPage.context().setOffline(false)
 

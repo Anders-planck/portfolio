@@ -607,6 +607,32 @@ for (const board of ['NotaOffline', 'TNotaOffline']) {
   })
 }
 
+for (const board of ['NotaPubblicaOffline', 'TNotaPubblicaOffline']) {
+  test(`without the network the panel says why «Pubblica ora» is off, as ${board} draws it`, async ({
+    ownerPage: page,
+    browser,
+  }) => {
+    await openEditor(page, board, 1)
+    await page.context().setOffline(true)
+    await page
+      .getByText('Senza rete non si pubblica: riprova quando torna.')
+      .waitFor()
+    const prepare = async (mockup: Page) => {
+      await writeBoardTexts(mockup, [
+        ['Review agenti', TITLES[0] ?? ''],
+        [
+          'Offline: salvo appena torna la rete',
+          'Offline: salvo appena torna la rete · 1 avviso',
+        ],
+        ['Traduzione da rivedere', 'Manca la traduzione.'],
+        ['Avviso · testo · inglese', 'Avviso · Testo · inglese'],
+      ])
+      await relayoutSelects(mockup)
+    }
+    await expectEditorBoard({ page, browser, board, state: 1, prepare })
+  })
+}
+
 test('two blocks beside «Pubblica ora» fit the narrowest phone panel', async ({
   ownerPage: page,
 }) => {

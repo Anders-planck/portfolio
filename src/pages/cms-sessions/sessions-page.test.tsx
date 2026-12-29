@@ -109,7 +109,7 @@ test('without the network every session cannot be ended, and it says why', () =>
   expect(onRevokeAll).not.toHaveBeenCalled()
   expect(
     screen.getByText(
-      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
+      'Senza rete non si chiudono gli accessi: riprova quando torna.',
     ),
   ).toBeDefined()
 })

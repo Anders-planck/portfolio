@@ -117,7 +117,7 @@ function ScheduledRelease({
           </CmsNotice>
         )}
         <Button
-          className="bg-surface"
+          className="bg-surface aria-disabled:opacity-45! disabled:opacity-45!"
           label={RELEASE_COPY.cancelSchedule}
           isDisabled={!isOnline}
           clickAction={async () => {
@@ -181,6 +181,7 @@ export function PublishNoteControls({
         variant="primary"
         size="lg"
         label={RELEASE_COPY.publishNow}
+        className="aria-disabled:opacity-45! disabled:opacity-45!"
         isDisabled={isDisabled || isPublishing || !isOnline}
         clickAction={async () => {
           await publishDraft(revision)
@@ -192,7 +193,7 @@ export function PublishNoteControls({
           {RELEASE_COPY.publishNow}
         </HStack>
       </Button>
-      <CmsOfflineNote isOnline={isOnline} />
+      <CmsOfflineNote isOnline={isOnline} action="publish" />
       {!isStoppedByChecks(publishState) && (
         <PublishOutcomeBanner publishState={publishState} />
       )}
@@ -216,7 +217,7 @@ export function PublishNoteControls({
               }
             />
             <Button
-              className="bg-surface"
+              className="bg-surface aria-disabled:opacity-45! disabled:opacity-45!"
               label={RELEASE_COPY.scheduleAction}
               isDisabled={isDisabled || isPublishing || !isOnline}
               clickAction={schedule}

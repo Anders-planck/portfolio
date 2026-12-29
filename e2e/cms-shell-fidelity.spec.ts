@@ -214,6 +214,25 @@ test('the phone menu matches TMenu', async ({ ownerPage, browser }) => {
   await expectToOverlayCmsBoard({ page: ownerPage, browser, board: 'TMenu' })
 })
 
+test('without the network the phone menu says why «Esci» is off, as TMenuOffline draws it', async ({
+  ownerPage,
+  browser,
+}) => {
+  await openPanoramica(ownerPage, 'TMenuOffline')
+  await ownerPage.context().setOffline(true)
+  await ownerPage.getByRole('button', { name: 'Apri il menu' }).click()
+  await ownerPage.getByRole('dialog').waitFor()
+  await ownerPage.getByText('Senza rete non si esce.').waitFor()
+  // The pointer would otherwise rest on the close button and light it.
+  await ownerPage.mouse.move(0, 700)
+
+  await expectToOverlayCmsBoard({
+    page: ownerPage,
+    browser,
+    board: 'TMenuOffline',
+  })
+})
+
 for (const board of ['Stati', 'TStati']) {
   test(`the shared states match ${board}`, async ({ ownerPage, browser }) => {
     await stubConvexQueries(ownerPage, BOARD_DATA)

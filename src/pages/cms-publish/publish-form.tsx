@@ -80,7 +80,7 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
           size="lg"
           variant="primary"
           label={COPY.publishNow}
-          className="grow basis-50"
+          className="grow basis-50 aria-disabled:opacity-45! disabled:opacity-45!"
           isDisabled={isEmpty || sending !== null || !isOnline}
           isLoading={sending === 'now'}
           onClick={() => {
@@ -104,14 +104,14 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
           <Button
             size="lg"
             label={COPY.schedule}
-            className="bg-surface"
+            className="bg-surface aria-disabled:opacity-45! disabled:opacity-45!"
             isDisabled={isEmpty || sending !== null || !isOnline}
             isLoading={sending === 'schedule'}
             onClick={schedule}
           />
         </HStack>
       </HStack>
-      <CmsOfflineNote isOnline={isOnline} />
+      <CmsOfflineNote isOnline={isOnline} action="publish" />
     </VStack>
   )
 }

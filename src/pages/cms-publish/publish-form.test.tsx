@@ -144,9 +144,7 @@ test('without the network nothing is published now, and it says why', () => {
 
   expect(isOff(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(true)
   expect(
-    screen.getByText(
-      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
-    ),
+    screen.getByText('Senza rete non si pubblica: riprova quando torna.'),
   ).toBeDefined()
 })
 

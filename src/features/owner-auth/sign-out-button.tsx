@@ -3,8 +3,13 @@ import { useAuthActions } from '@convex-dev/auth/react'
 import type { ReactNode } from 'react'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 
-/** Ends the owner's session; the CMS then shows Accesso again. */
+/**
+ * Ends the owner's session; the CMS then shows Accesso again. Off without
+ * the network: the sign-out would clear this browser's tokens and leave the
+ * server's session open.
+ */
 export function SignOutButton({
   size = 'md',
   variant = 'secondary',
@@ -18,12 +23,15 @@ export function SignOutButton({
   children?: ReactNode
 }) {
   const { signOut } = useAuthActions()
+  const isOnline = useIsOnline()
   return (
     <Button
       variant={variant}
       size={size}
-      {...(className === undefined ? {} : { className })}
+      // Off, the boards set it at 45% (NotaOffline, TMenuOffline).
+      className={`aria-disabled:opacity-45! disabled:opacity-45! ${className ?? ''}`}
       label={CMS_MESSAGES.access.signOut}
+      isDisabled={!isOnline}
       clickAction={async () => {
         await signOut()
       }}

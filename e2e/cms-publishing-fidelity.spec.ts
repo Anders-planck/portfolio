@@ -539,6 +539,14 @@ const writeAccessi = (mockup: Page) =>
 
 const press = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name }).first().click()
+/** The network gone, and the page saying so under the button it stops. */
+const goOffline = async (page: Page, note: string) => {
+  await page.context().setOffline(true)
+  await page.getByText(note).first().waitFor()
+}
+const PUBLISH_OFFLINE = 'Senza rete non si pubblica: riprova quando torna.'
+const SESSIONS_OFFLINE =
+  'Senza rete non si chiudono gli accessi: riprova quando torna.'
 const openRow = (page: Page, text: string) =>
   // The row's title: a checkbox's hidden label says it too, and comes first.
   page
@@ -928,6 +936,34 @@ const SCREENS: Screen[] = [
     boards: ['AccessiTermina', 'TAccessiTermina'],
     act: (page) => press(page, 'Termina tutte le sessioni'),
     prepare: writeAccessi,
+  },
+  {
+    path: '/cms/sessioni',
+    heading: 'Accessi',
+    boards: ['AccessiOffline', 'TAccessiOffline'],
+    act: async (page) => {
+      await press(page, 'Termina tutte le sessioni')
+      await goOffline(page, SESSIONS_OFFLINE)
+    },
+    prepare: writeAccessi,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['TPubblicaOffline'],
+    act: (page) => goOffline(page, PUBLISH_OFFLINE),
+    prepare: writePubblica,
+  },
+  {
+    path: '/cms/pubblica',
+    heading: 'Pubblica',
+    boards: ['PubblicaOffline'],
+    isFitToBoard: true,
+    act: async (page) => {
+      await goOffline(page, PUBLISH_OFFLINE)
+      await openRow(page, 'Expo Mutual TLS')
+    },
+    prepare: all(writePubblica, writeWarning),
   },
 ]
 

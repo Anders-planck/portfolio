@@ -183,7 +183,7 @@ function RevokeDialog({
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      <CmsOfflineNote isOnline={isOnline} />
+      <CmsOfflineNote isOnline={isOnline} action="sessions" />
     </ConfirmDialog>
   )
 }

@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { CmsMenu } from './cms-menu'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -34,4 +35,18 @@ test('the brand closes the menu page it is on', () => {
   fireEvent.click(screen.getByRole('link', { name: /anders\/planck/ }))
 
   expect(onNavigate).toHaveBeenCalled()
+})
+
+test('without the network «Esci» is off, and the menu says why under it', () => {
+  render(<CmsMenu counts={COUNTS} ownerName="A" />)
+
+  setNetwork(false)
+
+  const signOut = screen.getByRole('button', { name: 'Esci' })
+  expect(
+    signOut.hasAttribute('disabled') ||
+      signOut.getAttribute('aria-disabled') === 'true',
+  ).toBe(true)
+  expect(screen.getByText('Senza rete non si esce.')).toBeDefined()
+  setNetwork(true)
 })

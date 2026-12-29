@@ -10,7 +10,9 @@ import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PATHNAME } from '../../shared/router/is-cms-pathname'
 import { toInitials } from '../../shared/text/to-initials'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
+import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 import { CMS_MENU_GROUPS, type CmsMenuCounts } from './cms-menu-groups'
 
 const COPY = CMS_MESSAGES.shellFrame
@@ -35,6 +37,7 @@ export function CmsMenu({
   onNavigate,
 }: CmsMenuProps) {
   const isPhone = useIsPhoneCms()
+  const isOnline = useIsOnline()
   return (
     <>
       <HStack align="center" justify="between">
@@ -93,6 +96,7 @@ export function CmsMenu({
           />
         </HStack>
       </HStack>
+      <CmsOfflineNote isOnline={isOnline} action="signOut" />
     </>
   )
 }

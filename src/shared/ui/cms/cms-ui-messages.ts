@@ -10,7 +10,10 @@ export const CMS_UI_MESSAGES = {
   sectionChanged: 'Modificata',
   loading: 'Caricamento del CMS…',
   severities: { block: 'Blocca la pubblicazione', warn: 'Avviso' },
-  /** Under the buttons that need the network (Stati, «Senza rete»). */
-  offlineActions:
-    'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
+  /** Under a button that needs the network, each of its own action. */
+  offline: {
+    publish: 'Senza rete non si pubblica: riprova quando torna.',
+    sessions: 'Senza rete non si chiudono gli accessi: riprova quando torna.',
+    signOut: 'Senza rete non si esce.',
+  },
 } as const
