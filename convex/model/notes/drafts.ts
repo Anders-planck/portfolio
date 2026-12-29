@@ -182,7 +182,11 @@ async function saveNoteContent(
     .unique()
   const stored =
     record === null ? EMPTY_NOTE_CONTENT_FIELDS : pickNoteContentFields(record)
-  const conflicts = toNoteDraftConflicts(stored, seen, record?.updatedAt ?? 0)
+  const conflicts = toNoteDraftConflicts(
+    stored,
+    { seen, sent: content },
+    record?.updatedAt ?? 0,
+  )
   const written = Object.fromEntries(
     Object.entries(content).filter(([field]) =>
       conflicts.every((conflict) => conflict.field !== field),
@@ -202,16 +206,38 @@ async function saveNoteContent(
   return conflicts
 }
 
-/** The checked fields whose stored text is no longer the one the tab saw. */
+/**
+ * The checked fields whose stored text is no longer the one the tab saw. A
+ * stored text equal to the one sent is no conflict: it is this same save,
+ * sent again after its answer was lost.
+ */
 function toNoteDraftConflicts(
   stored: NoteContentFields,
-  seen: Partial<NoteContentFields>,
+  {
+    seen,
+    sent,
+  }: { seen: Partial<NoteContentFields>; sent: Partial<NoteContentFields> },
   changedAt: number,
 ): NoteDraftConflict[] {
   return CHECKED_FIELD_NAMES.flatMap((field) =>
-    seen[field] === undefined || seen[field] === stored[field]
-      ? []
-      : [{ field, text: stored[field], changedAt }],
+    isFieldInConflict(field, stored, { seen, sent })
+      ? [{ field, text: stored[field], changedAt }]
+      : [],
+  )
+}
+
+function isFieldInConflict(
+  field: keyof NoteContentFields,
+  stored: NoteContentFields,
+  {
+    seen,
+    sent,
+  }: { seen: Partial<NoteContentFields>; sent: Partial<NoteContentFields> },
+) {
+  return (
+    seen[field] !== undefined &&
+    seen[field] !== stored[field] &&
+    sent[field] !== stored[field]
   )
 }
 

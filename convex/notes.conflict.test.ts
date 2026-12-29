@@ -69,3 +69,21 @@ test('a text saved over the value the tab saw has no conflict', async () => {
 
   expect(saved.conflicts).toEqual([])
 })
+
+test('the same save sent twice, its answer lost, has no conflict', async () => {
+  const backend = await createOwnerBackend()
+  await backend.mutation(api.notes.createNote, { key: KEY })
+  const save = {
+    key: KEY,
+    localeEdit: {
+      locale: 'it' as const,
+      content: { summary: 'Mia' },
+      seen: { summary: '' },
+    },
+  }
+  await backend.mutation(api.notes.saveDraft, save)
+
+  const resent = await backend.mutation(api.notes.saveDraft, save)
+
+  expect(resent.conflicts).toEqual([])
+})
