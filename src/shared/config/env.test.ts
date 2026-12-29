@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { readSiteOriginSetting } from './env'
+import { readMediaOrigins, readSiteOriginSetting } from './env'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -27,5 +27,25 @@ test.each([
 
   expect(() => readSiteOriginSetting()).toThrow(
     'SITE_ORIGIN must be a bare origin',
+  )
+})
+
+test('a media origin is read as it is', () => {
+  vi.stubEnv('VITE_MEDIA_ORIGIN', 'https://media.example.com')
+
+  expect(readMediaOrigins().publicOrigin).toBe('https://media.example.com')
+})
+
+test('a media origin left empty is undefined', () => {
+  vi.stubEnv('VITE_MEDIA_UPLOAD_ORIGIN', '')
+
+  expect(readMediaOrigins().uploadOrigin).toBeUndefined()
+})
+
+test('a media origin with a path fails loudly', () => {
+  vi.stubEnv('VITE_MEDIA_ORIGIN', 'https://media.example.com/files')
+
+  expect(() => readMediaOrigins()).toThrow(
+    'VITE_MEDIA_ORIGIN must be a bare origin',
   )
 })

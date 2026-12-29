@@ -278,8 +278,12 @@ async function readSitePages(request: APIRequestContext) {
     for (const path of ['/', '/percorso']) {
       const response = await request.get(`${prefix}${path}`)
       expect(response.ok()).toBe(true)
+      // Scripts and the CSP nonce change with every request.
       pages.push(
-        (await response.text()).replace(/<script[\s\S]*?<\/script>/g, ''),
+        (await response.text())
+          .replace(/<script[\s\S]*?<\/script>/g, '')
+          .replace(/ nonce="[^"]*"/g, '')
+          .replace(/<meta property="csp-nonce"[^>]*>/, ''),
       )
     }
   }

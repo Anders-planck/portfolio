@@ -17,16 +17,38 @@ export function readConvexUrl(): string {
  * vars under `nodejs_compat`. A value that is not a bare origin fails loudly.
  */
 export function readSiteOriginSetting(): string | undefined {
-  const siteOrigin = process.env.SITE_ORIGIN
-  if (siteOrigin === undefined || siteOrigin === '') {
+  return checkBareOrigin('SITE_ORIGIN', process.env.SITE_ORIGIN)
+}
+
+/**
+ * The media's origins, for the CSP: `VITE_MEDIA_ORIGIN` serves the uploaded
+ * files, `VITE_MEDIA_UPLOAD_ORIGIN` (R2's S3 endpoint) takes the uploads.
+ * Baked into the build like the Convex URL; one not set is undefined, and a
+ * value that is not a bare origin fails loudly.
+ */
+export function readMediaOrigins() {
+  return {
+    publicOrigin: checkBareOrigin(
+      'VITE_MEDIA_ORIGIN',
+      import.meta.env.VITE_MEDIA_ORIGIN,
+    ),
+    uploadOrigin: checkBareOrigin(
+      'VITE_MEDIA_UPLOAD_ORIGIN',
+      import.meta.env.VITE_MEDIA_UPLOAD_ORIGIN,
+    ),
+  }
+}
+
+function checkBareOrigin(variableName: string, origin: string | undefined) {
+  if (origin === undefined || origin === '') {
     return undefined
   }
-  if (!URL.canParse(siteOrigin) || new URL(siteOrigin).origin !== siteOrigin) {
+  if (!URL.canParse(origin) || new URL(origin).origin !== origin) {
     throw new Error(
-      `SITE_ORIGIN must be a bare origin such as https://example.com, got ${siteOrigin}`,
+      `${variableName} must be a bare origin such as https://example.com, got ${origin}`,
     )
   }
-  return siteOrigin
+  return origin
 }
 
 /**

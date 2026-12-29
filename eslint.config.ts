@@ -166,7 +166,7 @@ export default defineConfig(
       ],
       'boundaries/files': [
         {
-          pattern: 'src/{router.tsx,routeTree.gen.ts,vite-env.d.ts}',
+          pattern: 'src/{router.tsx,start.ts,routeTree.gen.ts,vite-env.d.ts}',
           category: 'app',
         },
         { pattern: 'src/astryx-themes.js', category: 'theme' },

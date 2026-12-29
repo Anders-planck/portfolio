@@ -198,6 +198,9 @@ export default defineConfig<{ convexUrl: string; testSignInSecret: string }>({
         VITE_CONVEX_URL: convexUrl,
         VITE_CMS_REFERENCE: 'true',
         VITE_ENGINE_DEMO: 'true',
+        // The CSP's media origins: the fake R2 serves and takes the files.
+        VITE_MEDIA_ORIGIN: fakeR2Origin,
+        VITE_MEDIA_UPLOAD_ORIGIN: fakeR2Origin,
       },
       url: `http://localhost:${APP_PORT}`,
       reuseExistingServer: !process.env.CI,

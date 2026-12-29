@@ -4,6 +4,7 @@ import {
   Scripts,
   useLocation,
   useMatch,
+  useRouter,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
@@ -53,6 +54,8 @@ export function SiteDocument({ children }: { children: ReactNode }) {
   const isCms = isCmsPathname(
     useLocation({ select: (location) => location.pathname }),
   )
+  // The request's CSP nonce (src/start.ts), for the one inline script here.
+  const nonce = useRouter().options.ssr?.nonce
   return (
     // The mode is on <html> from the server; <Theme> keeps it in sync. So is
     // `data-no-scripts`, until the first script below takes it off.
@@ -64,7 +67,10 @@ export function SiteDocument({ children }: { children: ReactNode }) {
       {...(isCms ? {} : SITE_SCALE_MARK)}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: TAKE_NO_SCRIPTS_OFF }} />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: TAKE_NO_SCRIPTS_OFF }}
+        />
         <HeadContent />
         {fontsHref === undefined ? null : (
           <link rel="stylesheet" href={fontsHref} />
