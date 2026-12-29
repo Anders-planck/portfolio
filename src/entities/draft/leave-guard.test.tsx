@@ -10,6 +10,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
+import { HeldBackText } from './held-back-text.fixture'
 import { LeaveGuardProvider } from './leave-guard'
 import { useDraftAutosave } from './use-draft-autosave'
 
@@ -33,13 +34,13 @@ async function typeInEditor(saveEdit: SaveEdit, isHeldBack = false) {
       saveEdit,
       mergeEdits: keepLast,
       lastSavedAt: null,
-      isHeldBack: () => isHeldBack,
     }).queueEdit
     return null
   }
   const { router } = renderAtPath(
     <LeaveGuardProvider>
       <Editor />
+      {isHeldBack && <HeldBackText />}
     </LeaveGuardProvider>,
     '/cms/editor',
   )

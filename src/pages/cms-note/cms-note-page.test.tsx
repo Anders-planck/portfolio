@@ -11,6 +11,7 @@ import {
   vi,
 } from 'vitest'
 
+import { LeaveGuardProvider } from '../../entities/draft/leave-guard'
 import { AUTOSAVE_DELAY_MS } from '../../entities/draft/use-draft-autosave'
 import {
   type EditableNote,
@@ -67,12 +68,16 @@ function renderEditor(draft: EditableNote | null, otherLocale?: 'en') {
       draft,
     )
   }
-  renderAtPath(
-    <CmsNotePage noteKey={NOTE_KEY} />,
+  // Inside the CMS's guard, as the shell renders every screen.
+  const { router } = renderAtPath(
+    <LeaveGuardProvider>
+      <CmsNotePage noteKey={NOTE_KEY} />
+    </LeaveGuardProvider>,
     `/cms/note/${NOTE_KEY}`,
     queryClient,
   )
   return {
+    router,
     saveElsewhere: (next: EditableNote) =>
       act(async () => {
         queryClient.setQueryData(queryKey, next)
@@ -432,10 +437,16 @@ async function typeOverOtherTab(otherLocale?: 'en') {
       },
     ],
   })
-  renderEditor(EDITABLE_NOTE, otherLocale)
+  const { router } = renderEditor(EDITABLE_NOTE, otherLocale)
   await screen.findByLabelText('Titolo')
   type('Sintesi', 'La mia sintesi')
   await pause()
+  return router
+}
+
+async function switchTo(locale: 'IT' | 'EN') {
+  fireEvent.click(screen.getByRole('radio', { name: locale }))
+  await screen.findByRole('radio', { name: locale, checked: true })
 }
 
 test('a summary changed in another tab keeps both texts until one is chosen', async () => {
@@ -508,4 +519,17 @@ test('with a conflict open nothing is published or scheduled; preview and langua
   expect(isDisabled(screen.getByRole('radio', { name: 'Anteprima' }))).toBe(
     false,
   )
+})
+
+test('a conflict in another language still asks before another page', async () => {
+  const router = await typeOverOtherTab('en')
+  await switchTo('EN')
+
+  await act(async () => {
+    void router.navigate({ to: '/cms' })
+    await vi.advanceTimersByTimeAsync(1)
+  })
+
+  await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
+  expect(router.history.location.pathname).toBe(`/cms/note/${NOTE_KEY}`)
 })

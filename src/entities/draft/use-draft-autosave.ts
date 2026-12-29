@@ -55,11 +55,6 @@ export interface DraftAutosaveOptions<Edit> {
   lastSavedAt: number | null
   /** Told of a failed save; it can arrive after the editor is gone. */
   onError?: (() => void) | undefined
-  /**
-   * A text the editor keeps out of its saves (a conflict waiting for the
-   * owner's choice): leaving now would drop it.
-   */
-  isHeldBack?: () => boolean
 }
 
 /**
@@ -73,7 +68,6 @@ export function useDraftAutosave<Edit>({
   mergeEdits,
   lastSavedAt,
   onError,
-  isHeldBack,
 }: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
@@ -127,7 +121,7 @@ export function useDraftAutosave<Edit>({
 
   useGuardedDraft(saveNow, () => ({
     isWaiting: isSaving.current || pendingEdit.current !== null,
-    isHeldBack: isHeldBack?.() ?? false,
+    isHeldBack: false,
   }))
 
   const queueEdit = useCallback(

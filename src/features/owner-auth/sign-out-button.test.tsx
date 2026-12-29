@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { HeldBackText } from '../../entities/draft/held-back-text.fixture'
 import { LeaveGuardProvider } from '../../entities/draft/leave-guard'
 import { useDraftAutosave } from '../../entities/draft/use-draft-autosave'
 import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
@@ -61,13 +62,13 @@ async function typeThenSignOut(saveEdit: SaveEdit, isHeldBack = false) {
       saveEdit,
       mergeEdits: keepLast,
       lastSavedAt: null,
-      isHeldBack: () => isHeldBack,
     }).queueEdit
     return null
   }
   render(
     <LeaveGuardProvider>
       <Editor />
+      {isHeldBack && <HeldBackText />}
       <SignOutButton />
     </LeaveGuardProvider>,
   )

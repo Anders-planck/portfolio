@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 
 import { HeldTexts } from '../../entities/draft/held-texts'
+import { useGuardedDraft } from '../../entities/draft/leave-guard'
 import { noteDraftQueryOptions } from '../../entities/note/note-draft'
 import type { PausedNoteText } from '../../features/note-editor/use-note-autosave'
 import { useNotePublishing } from '../../features/publish-note/use-note-publishing'
@@ -16,6 +17,9 @@ import { NoteWorkspace } from './note-workspace'
 const EDITOR_COPY = CMS_MESSAGES.notes.editor
 
 const NO_PAUSED_TEXTS: readonly PausedNoteText[] = []
+
+// A paused text is not saved by waiting: only the owner's choice saves it.
+const nothingToSave = () => Promise.resolve(true)
 
 /** `/cms/note/<key>`: edit one note, saved as you type, and publish it. */
 export function CmsNotePage({ noteKey }: { noteKey: string }) {
@@ -40,6 +44,12 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
     },
     [locale],
   )
+  // Every locale's: the editor of a locale left behind is gone, its
+  // conflict is not.
+  useGuardedDraft(nothingToSave, () => ({
+    isWaiting: false,
+    isHeldBack: Object.values(pausedTexts).some((texts) => texts.length > 0),
+  }))
 
   if (draft.isSuccess && draft.data !== null) {
     return (

@@ -106,3 +106,24 @@ test('with a conflict open the browser asks before the tab closes', async ({
   await dialog.dismiss()
   await expect(paused.page.getByLabel('Sintesi')).toHaveValue(paused.text)
 })
+
+test('a conflict left in IT still asks from EN, before another page and the tab closing', async ({
+  ownerPage,
+}) => {
+  const { paused } = await openConflict(ownerPage)
+  const noteUrl = paused.page.url()
+  await paused.page.getByRole('radio', { name: 'EN' }).click()
+  await expect(
+    paused.page.getByRole('radio', { name: 'EN', checked: true }),
+  ).toBeVisible()
+
+  await paused.page.getByRole('link', { name: 'Media' }).click()
+  await askToLeave(paused.page).getByRole('button', { name: 'Resta' }).click()
+  await expect(paused.page).toHaveURL(noteUrl)
+
+  const asked = paused.page.waitForEvent('dialog')
+  await paused.page.close({ runBeforeUnload: true })
+  const dialog = await asked
+  expect(dialog.type()).toBe('beforeunload')
+  await dialog.dismiss()
+})
