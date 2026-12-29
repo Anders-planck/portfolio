@@ -159,7 +159,8 @@ export async function writeTranslationFill(
     {
       selection,
       note: 'Traduzioni dal seed',
-      requestId: `seed:translations:fill:${revisions}`,
+      // A document's revisions can repeat; the same id twice publishes once.
+      requestId: `seed:translations:fill:${String(now)}:${revisions}`,
     },
     now,
   )
