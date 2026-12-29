@@ -39,6 +39,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
 .fade{animation:fade var(--duration-medium) var(--ease-entrance) both;animation-delay:220ms}
 .up{animation:up var(--duration-medium-max) var(--ease-entrance) both}
 .face,.stage{transition:transform var(--duration-medium-max) var(--ease-move),opacity var(--duration-medium) var(--ease-move)}
+.idx:focus-within{opacity:1!important;pointer-events:auto!important}
 .chap{all:unset;cursor:none;display:flex;align-items:center;gap:var(--spacing-3);min-height:1.875rem;font-size:var(--font-size-sm);font-weight:600}
 .dial{all:unset;cursor:none;width:2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:var(--radius-full);background:var(--color-neutral)}
 .nav a{cursor:none;text-decoration:none}
@@ -143,7 +144,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
           <p class="fade" style="position: absolute; left: 0; right: 0; bottom: 11.6251rem; margin: 0; text-align: center; color: var(--color-text-secondary); font-size: var(--font-size-sm)">Passa sopra una lastra, poi clicca: si apre il progetto</p>
         </sc-if>
 
-        <nav aria-label="Capitoli" style="position: absolute; right: max(6rem, calc(50% - 39rem)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: var(--spacing-2); align-items: flex-end">
+        <nav aria-label="Capitoli" class="idx" style="opacity: {{idxOp}}; pointer-events: {{idxEv}}; transition: opacity var(--duration-medium) var(--ease-move); position: absolute; right: max(6rem, calc(50% - 39rem)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: var(--spacing-2); align-items: flex-end">
           <sc-for list="{{chapters}}" as="c" hint-placeholder-count="6">
             <button type="button" class="chap" onClick="{{c.go}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" aria-current="{{c.current}}" style="color: {{c.color}}">{{c.label}}<span style="height: 2px; border-radius: var(--radius-full); background: currentColor; width: {{c.w}}; transition: width var(--duration-medium) var(--ease-move)"></span></button>
           </sc-for>
@@ -224,7 +225,7 @@ class Component extends DCLogic {
     const problems = ['Errori di architettura', 'Codice morto e modifiche parallele', 'Regole perse a contesto pieno', 'Decisioni prese da solo', 'Merge tra worktree che si sovrascrivono'].map((x, i) => ({ n: `0${i + 1}`, t: x, delay: `${180 + i * 90}ms` }));
     const steps = [['mar 2026 — oggi', 'Software Engineer · Madisoft'], ['gen 2023 — feb 2026', 'Full Stack Developer · A-Cube'], ['2020 — 2025', 'Triennale e magistrale · Unife'], ['apr 2026 — oggi', 'Fuori orario: progetti miei']].map((x, i) => ({ when: x[0], what: x[1], delay: `${180 + i * 110}ms` }));
     return {
-      scRef: (el) => { if (el && !this.sc) el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); this.sc = el; }, btnRef: (el) => { this.btn = el; },
+      idxOp: phase === 2 ? 0 : 1, idxEv: phase === 2 ? 'none' : 'auto', scRef: (el) => { if (el && !this.sc) el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); this.sc = el; }, btnRef: (el) => { this.btn = el; },
       onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.scale = r.width / 2560 || 1; const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; this.next = { mx: x * 2 - 1, my: y * 2 - 1, cx: x * 2560, cy: y * 1440, inside: true }; if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = null; this.setState(this.next); this.follow(); }); },
       onOut: () => this.setState({ inside: false, hk: '', hover: -1 }),
       onScroll: (e) => { const el = e.currentTarget; this.setState({ p: el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight) }); },

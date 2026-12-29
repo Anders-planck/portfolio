@@ -1,13 +1,16 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import {
   findBlock,
+  findChapterIndex,
+  findChapterIndexFrame,
   findFrontFace,
   NARROW,
   WIDE,
 } from './immersive-stage.fixture'
 import { waitForEntrances } from './stillness.fixture'
+import { scrollToProgress } from './visual/home-frame'
 
 // The Convex webServer runs `e2e:seedTestDeployment`, which publishes the
 // seed Profile and Home once. The CMS specs edit the Percorso title and the
@@ -69,6 +72,76 @@ test('in the immersive layout the Block becomes the gallery: five slabs that lin
       links.map((link) => link.getAttribute('href')),
     ),
   ).toEqual(FIRST_FIVE_PROJECTS)
+})
+
+// In Lavori the index's «Lavori» lies over the LECO slab (0.33–0.43 of the
+// Home at 1440, longer at 1280): the index fades out there, the ‹ › control
+// under the Block moves instead.
+const OVER_LECO_PROGRESS = 0.38
+
+async function openHomeAt(
+  page: Page,
+  viewport: { width: number; height: number },
+  progress: number,
+) {
+  await page.setViewportSize(viewport)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  await scrollToProgress(page, progress)
+}
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+]) {
+  test(`at ${String(viewport.width)}×${String(viewport.height)} the chapter index fades out in Lavori and a click on «Lavori» reaches the LECO slab`, async ({
+    page,
+  }) => {
+    await openHomeAt(page, viewport, OVER_LECO_PROGRESS)
+    const index = findChapterIndex(page)
+    const frame = findChapterIndexFrame(page)
+    await expect(frame).toHaveCSS('opacity', '0')
+    const entry = await index
+      .getByRole('button', { name: 'Lavori', exact: true })
+      .boundingBox()
+    expect(entry).not.toBeNull()
+    await page.mouse.click(
+      (entry?.x ?? 0) + (entry?.width ?? 0) / 2,
+      (entry?.y ?? 0) + (entry?.height ?? 0) / 2,
+    )
+    await expect(page).toHaveURL(/\/lavori\/leco$/)
+  })
+}
+
+test('in Lavori, Tab onto the chapter index brings it back, clickable', async ({
+  page,
+}) => {
+  await openHomeAt(page, WIDE, OVER_LECO_PROGRESS)
+  const index = findChapterIndex(page)
+  const frame = findChapterIndexFrame(page)
+  await expect(frame).toHaveCSS('opacity', '0')
+  await page.getByRole('button', { name: 'Capitolo successivo' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(index.getByRole('button').first()).toBeFocused()
+  await expect(frame).toHaveCSS('opacity', '1')
+  const lavori = index.getByRole('button', { name: 'Lavori', exact: true })
+  expect(
+    await lavori.evaluate((button) => {
+      const { left, top, width, height } = button.getBoundingClientRect()
+      return button.contains(
+        document.elementFromPoint(left + width / 2, top + height / 2),
+      )
+    }),
+  ).toBe(true)
+})
+
+test('in the other chapters the chapter index stays shown', async ({
+  page,
+}) => {
+  for (const progress of [0.07, 0.24, 0.61, 0.77, 0.92]) {
+    await openHomeAt(page, WIDE, progress)
+    await expect(findChapterIndexFrame(page)).toHaveCSS('opacity', '1')
+  }
 })
 
 test('the timeline is in chronological order', async ({ page }) => {

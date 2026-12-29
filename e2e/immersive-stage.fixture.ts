@@ -28,6 +28,11 @@ export function findChapterIndex(page: Page) {
   return page.getByRole('navigation', { name: 'Capitoli' })
 }
 
+/** The box the chapter index fades with, over the gallery. */
+export function findChapterIndexFrame(page: Page) {
+  return findChapterIndex(page).locator('xpath=..')
+}
+
 /**
  * The active chapter as the ‹ › control shows it ("n / N · name"), not the
  * hidden announcement beside it, which names the chapter asked for at once.

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { findChapterIndexFrame } from './immersive-stage.fixture'
 import { PROJECTS } from './project-mockup.fixture'
 
 /**
@@ -519,6 +520,18 @@ for (const { path, chapter, counter } of [
     expect(await readWhereShown(page)).toEqual(before)
   })
 }
+
+test('/#lavori: the chapter index is faded from the first paint, before the scripts and after', async ({
+  page,
+}) => {
+  await openChapterLink(page, '/#lavori', { width: 1280, height: 720 })
+  const frame = findChapterIndexFrame(page)
+  expect(
+    await frame.evaluate((element) => getComputedStyle(element).opacity),
+  ).toBe('0')
+  await waitForDrive(page)
+  await expect(frame).toHaveCSS('opacity', '0')
+})
 
 test('the header counter shows only on a page with a Stage', async ({
   page,

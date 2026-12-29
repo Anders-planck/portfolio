@@ -181,6 +181,14 @@
 @custom-variant index-arriving-elsewhere (
   body:not(:has([data-driven])):has([data-index-chapter][data-here]) &:not([data-index-chapter][data-here], [data-index-chapter][data-here] *)
 );
+/* The index faded from the first paint when the page lands on the gallery, unless it has focus. */
+@custom-variant index-arriving-gallery (
+  body:not(:has([data-driven])):is(
+    :has(section[data-arrival~='gallery'][data-here]),
+    :not(:has([data-here])):has(section[data-arrival~='gallery']:target)
+  )
+  &:not(:focus-within)
+);
 
 /* A Block's stage while the drive places it for the first time. */
 [data-still],

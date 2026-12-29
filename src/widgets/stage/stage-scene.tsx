@@ -112,20 +112,30 @@ function UnderBlock({
   )
 }
 
+/**
+ * The index fades out over the gallery, where its entries lie on the slabs
+ * (the ‹ › control moves instead), and comes back while it has focus. Only
+ * the immersive layout shows it, so reduced motion never sees the fade.
+ */
+const INDEX_FADE_CLASSES =
+  'transition-opacity duration-(--duration-medium) ease-(--ease-move) focus-within:pointer-events-auto focus-within:opacity-100 index-arriving-gallery:pointer-events-none index-arriving-gallery:opacity-0'
+
 /** What frames the scene where it is immersive: the index and the bar. */
 function StageFrame({
   chapters,
   activeChapterIndex,
   onGoToChapter,
   hasHint,
-  hasSlabHint,
+  isOverGallery,
   isTight,
-}: { isTight: boolean } & ComponentProps<typeof ChapterIndex> &
-  ComponentProps<typeof StageProgressBar>) {
+}: { isTight: boolean; isOverGallery: boolean } & ComponentProps<
+  typeof ChapterIndex
+> &
+  Omit<ComponentProps<typeof StageProgressBar>, 'hasSlabHint'>) {
   return (
     <>
       <Stack
-        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-frame immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : ''}`}
+        className={`hidden immersive:absolute immersive:top-1/2 immersive:right-frame immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : ''} ${INDEX_FADE_CLASSES} ${isOverGallery ? 'pointer-events-none opacity-0' : ''}`}
       >
         <ChapterIndex
           chapters={chapters}
@@ -134,7 +144,7 @@ function StageFrame({
         />
       </Stack>
       <Stack className="hidden immersive:contents">
-        <StageProgressBar hasHint={hasHint} hasSlabHint={hasSlabHint} />
+        <StageProgressBar hasHint={hasHint} hasSlabHint={isOverGallery} />
       </Stack>
     </>
   )
@@ -243,7 +253,7 @@ export function StageScene({
           activeChapterIndex={activeChapterIndex}
           onGoToChapter={onGoToChapter}
           hasHint={isOpening && !isPage}
-          hasSlabHint={arrangement === 'gallery'}
+          isOverGallery={arrangement === 'gallery'}
           isTight={column.isTight}
         />
       </Stack>
