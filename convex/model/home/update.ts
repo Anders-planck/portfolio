@@ -6,6 +6,12 @@ import { readPublishedSnapshot } from '../content/pointers'
 import { publishSelection } from '../content/releases'
 import { type SnapshotOf, toDocumentPath } from '../content/snapshot'
 import { toFieldChanges } from '../publishing/diff'
+import {
+  readTranslationFill,
+  toFillReport,
+  translationFillValidator,
+  writeTranslationFill,
+} from '../seed/fill'
 import { HOME_PAGE, HOME_SCENE } from './read'
 import { SEED_PAGE, SEED_SCENE } from './seed'
 
@@ -14,8 +20,13 @@ import { SEED_PAGE, SEED_SCENE } from './seed'
  * a release like any edit. Only what is still as that seed left it changes: a
  * missing stage setting, a title still on one line, a missing index label.
  * With unpublished changes to the page or the scene it stops, so it never
- * publishes the owner's work in progress.
+ * publishes the owner's work in progress. Then it brings the seed's
+ * translations to both (`seed/fill.ts`). A dry run writes nothing and says
+ * what a run would write; the translations it lists are read against the
+ * Italian as it is before the run.
  */
+
+const HOME_DOCUMENTS = [HOME_PAGE, HOME_SCENE]
 
 /** Titles as the first seed wrote them: on one line. */
 const FIRST_TITLES: Partial<Record<string, string>> = {
@@ -26,12 +37,24 @@ const FIRST_TITLES: Partial<Record<string, string>> = {
 }
 
 export const homeUpdateValidator = v.union(
-  v.object({ status: v.literal('updated') }),
-  v.object({ status: v.literal('up-to-date') }),
+  v.object({
+    status: v.literal('updated'),
+    translations: translationFillValidator,
+  }),
+  v.object({
+    status: v.literal('up-to-date'),
+    translations: translationFillValidator,
+  }),
   v.object({ status: v.literal('not-published') }),
   v.object({
     status: v.literal('draft-pending'),
     documents: v.array(v.string()),
+  }),
+  v.object({
+    status: v.literal('dry-run'),
+    /** The documents a run would bring to the mockup, in Italian. */
+    documents: v.array(v.string()),
+    translations: translationFillValidator,
   }),
 )
 type HomeUpdate = Infer<typeof homeUpdateValidator>
@@ -95,35 +118,35 @@ async function readHome(ctx: MutationCtx) {
   return { page, scene, pending }
 }
 
-export async function updatePublishedHome(
-  ctx: MutationCtx,
-  now: number,
-): Promise<HomeUpdate> {
-  const home = await readHome(ctx)
-  if (home === null) {
-    return { status: 'not-published' }
-  }
-  if (home.pending.length > 0) {
-    return { status: 'draft-pending', documents: home.pending }
-  }
+/** The Home's Italian and stage as the mockup has them, and what changes. */
+function toUpdatedHome(
+  home: NonNullable<Awaited<ReturnType<typeof readHome>>>,
+) {
   const chapters = toUpdatedChapters(home.page)
   const chapterMotion = toUpdatedMotion(home.scene)
   const { page, scene } = home
-  const next = {
-    page: {
-      ...page,
-      content: page.content.map((copy) =>
-        copy.locale === 'it' ? { ...copy, chapters } : copy,
-      ),
-    },
-    scene: { ...scene, fields: { ...scene.fields, chapterMotion } },
+  const nextPage = {
+    ...page,
+    content: page.content.map((copy) =>
+      copy.locale === 'it' ? { ...copy, chapters } : copy,
+    ),
   }
-  if (
-    toFieldChanges(page, next.page).length === 0 &&
-    toFieldChanges(scene, next.scene).length === 0
-  ) {
-    return { status: 'up-to-date' }
+  const nextScene = { ...scene, fields: { ...scene.fields, chapterMotion } }
+  return {
+    chapters,
+    chapterMotion,
+    changed: [
+      ...(toFieldChanges(page, nextPage).length > 0 ? [page] : []),
+      ...(toFieldChanges(scene, nextScene).length > 0 ? [scene] : []),
+    ].map(toDocumentPath),
   }
+}
+
+async function writeMockupHome(
+  ctx: MutationCtx,
+  { chapters, chapterMotion }: ReturnType<typeof toUpdatedHome>,
+  now: number,
+) {
   const edits = [
     {
       ...HOME_PAGE,
@@ -146,5 +169,39 @@ export async function updatePublishedHome(
   if (outcome.status !== 'published') {
     throw new Error(`The Home update was not published (${outcome.status})`)
   }
-  return { status: 'updated' }
+}
+
+export async function updatePublishedHome(
+  ctx: MutationCtx,
+  now: number,
+  isDryRun: boolean,
+): Promise<HomeUpdate> {
+  const home = await readHome(ctx)
+  if (home === null) {
+    return { status: 'not-published' }
+  }
+  if (home.pending.length > 0) {
+    return { status: 'draft-pending', documents: home.pending }
+  }
+  const updated = toUpdatedHome(home)
+  const fill = await readTranslationFill(ctx, HOME_DOCUMENTS)
+  if (isDryRun) {
+    return {
+      status: 'dry-run',
+      documents: updated.changed,
+      translations: toFillReport(fill.fills),
+    }
+  }
+  const isChanged = updated.changed.length > 0
+  if (isChanged) {
+    await writeMockupHome(ctx, updated, now)
+  }
+  // The Italian may have just changed: the fill reads it again.
+  const { fills } = isChanged
+    ? await readTranslationFill(ctx, HOME_DOCUMENTS)
+    : fill
+  await writeTranslationFill(ctx, fills, now)
+  const translations = toFillReport(fills)
+  const isUpdated = isChanged || translations.written.length > 0
+  return { status: isUpdated ? 'updated' : 'up-to-date', translations }
 }

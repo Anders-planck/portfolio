@@ -3,14 +3,24 @@ import { type Infer, v } from 'convex/values'
 import type { MutationCtx } from '../../_generated/server'
 import { addMissingSeedMetrics, AI_SHARE_METRIC_KEYS } from '../metrics/seed'
 import { type NoteDraftEdit, saveNoteDraftEdit } from '../notes/drafts'
+import { SEED_NOTE } from '../notes/seed'
 import { readSeedNoteEdit } from '../notes/updateseed'
+import { SEED_MILESTONES } from '../percorso/seed'
 import { readPercorsoEdits } from '../percorso/update'
+import { SEED_PROJECTS } from '../projects/seed'
 import { readProjectEdits } from '../projects/update'
 import { toFieldChanges } from '../publishing/diff'
+import {
+  readTranslationFill,
+  toFillReport,
+  translationFillValidator,
+  writeTranslationFill,
+} from '../seed/fill'
 import { type DraftEdit, readDraftSnapshot, saveDraftEdit } from './drafts'
 import { readPublishedSnapshot } from './pointers'
 import { publishSelection } from './releases'
-import { toDocumentPath } from './snapshot'
+import { SEED_PROFILE } from './seed'
+import { type DocumentRef, toDocumentPath } from './snapshot'
 
 /**
  * Brings the pages other than the Home, published by an earlier seed, up to
@@ -19,7 +29,10 @@ import { toDocumentPath } from './snapshot'
  * (`percorso/update.ts`), the projects (`projects/update.ts`) and the seed
  * note (`notes/updateseed.ts`), in one release. With unpublished changes to
  * one of those documents it writes nothing, so it never publishes the owner's
- * work in progress.
+ * work in progress. Then it brings the seed's translations to those
+ * documents (`seed/fill.ts`). A dry run writes nothing and says what a run
+ * would write; the translations it lists are read against the Italian as it
+ * is before the run.
  */
 
 /** The metrics that came with the mockups' figures. */
@@ -30,16 +43,36 @@ const NEW_METRIC_KEYS = [
 ]
 
 export const pagesUpdateValidator = v.union(
-  v.object({ status: v.literal('updated') }),
-  v.object({ status: v.literal('up-to-date') }),
+  v.object({
+    status: v.literal('updated'),
+    translations: translationFillValidator,
+  }),
+  v.object({
+    status: v.literal('up-to-date'),
+    translations: translationFillValidator,
+  }),
   v.object({
     status: v.literal('draft-pending'),
     documents: v.array(v.string()),
+  }),
+  v.object({
+    status: v.literal('dry-run'),
+    /** The documents whose Italian a run would bring to the mockups. */
+    documents: v.array(v.string()),
+    translations: translationFillValidator,
   }),
 )
 type PagesUpdate = Infer<typeof pagesUpdateValidator>
 
 type PageEdit = DraftEdit | (NoteDraftEdit & { collection: 'note' })
+
+/** The documents besides the Home that the seed translates. */
+const TRANSLATED_DOCUMENTS: readonly DocumentRef[] = [
+  { collection: 'profile', key: SEED_PROFILE.key },
+  ...SEED_MILESTONES.map(({ collection, key }) => ({ collection, key })),
+  ...SEED_PROJECTS.map(({ key }) => ({ collection: 'project' as const, key })),
+  { collection: 'note', key: SEED_NOTE.key },
+]
 
 /** Notes keep their own draft saves (`notes/drafts.ts`). */
 function savePageEdit(ctx: MutationCtx, edit: PageEdit, now: number) {
@@ -61,10 +94,7 @@ async function readPending(ctx: MutationCtx, edit: PageEdit) {
   return { edit, draft, pendingPath: isPending ? toDocumentPath(draft) : null }
 }
 
-export async function updatePublishedPages(
-  ctx: MutationCtx,
-  now: number,
-): Promise<PagesUpdate> {
+async function readStaleDocuments(ctx: MutationCtx) {
   const needed = [
     ...(await readPercorsoEdits(ctx)),
     ...(await readProjectEdits(ctx)),
@@ -73,14 +103,15 @@ export async function updatePublishedPages(
   const read = await Promise.all(
     needed.flatMap((edit) => (edit === null ? [] : [readPending(ctx, edit)])),
   )
-  const documents = read.flatMap((entry) => entry ?? [])
-  if (documents.length === 0) {
-    return { status: 'up-to-date' }
-  }
-  const pending = documents.flatMap(({ pendingPath }) => pendingPath ?? [])
-  if (pending.length > 0) {
-    return { status: 'draft-pending', documents: pending }
-  }
+  return read.flatMap((entry) => entry ?? [])
+}
+
+/** Saves the mockups' Italian and publishes it, in one release. */
+async function writeMockupCopy(
+  ctx: MutationCtx,
+  documents: readonly { edit: PageEdit }[],
+  now: number,
+) {
   // The metrics the new copy reads; nothing is written before this point.
   await addMissingSeedMetrics(ctx, NEW_METRIC_KEYS, now)
   const selection = await Promise.all(
@@ -102,5 +133,41 @@ export async function updatePublishedPages(
   if (outcome.status !== 'published') {
     throw new Error(`The pages update was not published (${outcome.status})`)
   }
-  return { status: 'updated' }
+}
+
+export async function updatePublishedPages(
+  ctx: MutationCtx,
+  now: number,
+  isDryRun: boolean,
+): Promise<PagesUpdate> {
+  const documents = await readStaleDocuments(ctx)
+  const fill = await readTranslationFill(ctx, TRANSLATED_DOCUMENTS)
+  const pending = [
+    ...new Set([
+      ...documents.flatMap(({ pendingPath }) => pendingPath ?? []),
+      ...fill.pending,
+    ]),
+  ]
+  if (pending.length > 0) {
+    return { status: 'draft-pending', documents: pending }
+  }
+  if (isDryRun) {
+    return {
+      status: 'dry-run',
+      documents: documents.map(({ edit }) => toDocumentPath(edit)),
+      translations: toFillReport(fill.fills),
+    }
+  }
+  if (documents.length > 0) {
+    await writeMockupCopy(ctx, documents, now)
+  }
+  // The Italian may have just changed: the fill reads it again.
+  const { fills } =
+    documents.length > 0
+      ? await readTranslationFill(ctx, TRANSLATED_DOCUMENTS)
+      : fill
+  await writeTranslationFill(ctx, fills, now)
+  const translations = toFillReport(fills)
+  const isUpdated = documents.length > 0 || translations.written.length > 0
+  return { status: isUpdated ? 'updated' : 'up-to-date', translations }
 }

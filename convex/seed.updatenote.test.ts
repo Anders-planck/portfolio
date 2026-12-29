@@ -60,18 +60,27 @@ const update = (convex: Awaited<ReturnType<typeof setUp>>) =>
 test('brings the old seed note up to the mockup’s text, once', async () => {
   const convex = await setUp(OLD_BODY)
 
-  expect(await update(convex)).toEqual({ status: 'updated' })
+  expect(await update(convex)).toEqual({
+    status: 'updated',
+    translations: { written: [], skipped: [] },
+  })
   const body = await convex.run(readBody)
   expect(body).toContain('## Perché leggere il diff')
   expect(body).toContain('{toc="Architettura" numbered="true"}')
   expect(body).toContain('toc="Il metodo"')
-  expect(await update(convex)).toEqual({ status: 'up-to-date' })
+  expect(await update(convex)).toEqual({
+    status: 'up-to-date',
+    translations: { written: [], skipped: [] },
+  })
 })
 
 test('leaves a note the owner rewrote', async () => {
   const convex = await setUp('Un testo mio.')
 
-  expect(await update(convex)).toEqual({ status: 'up-to-date' })
+  expect(await update(convex)).toEqual({
+    status: 'up-to-date',
+    translations: { written: [], skipped: [] },
+  })
   expect(await convex.run(readBody)).toBe('Un testo mio.')
 })
 

@@ -84,22 +84,26 @@ export const publishSeedNote = internalMutation({
 
 /**
  * Brings an already published Home up to date with the seed, without touching
- * what the owner wrote. Run with `bunx convex run seed:updateSeedHome`; a
- * second run does nothing.
+ * what the owner wrote, and fills the translations still blank. Run with
+ * `bunx convex run seed:updateSeedHome`; a second run does nothing. With
+ * `'{"dryRun": true}'` it writes nothing and lists what it would write.
  */
 export const updateSeedHome = internalMutation({
-  args: {},
+  args: { dryRun: v.optional(v.boolean()) },
   returns: homeUpdateValidator,
-  handler: (ctx) => updatePublishedHome(ctx, Date.now()),
+  handler: (ctx, { dryRun = false }) =>
+    updatePublishedHome(ctx, Date.now(), dryRun),
 })
 
 /**
  * The same for the other public pages: the Percorso title on two lines, the
- * slab colours and proofs of the Lavori mockup and the text of the seed note. Run with
- * `bunx convex run seed:updateSeedPages`.
+ * slab colours and proofs of the Lavori mockup and the text of the seed note,
+ * and the translations still blank in those documents. Run with
+ * `bunx convex run seed:updateSeedPages` (`'{"dryRun": true}'` to see first).
  */
 export const updateSeedPages = internalMutation({
-  args: {},
+  args: { dryRun: v.optional(v.boolean()) },
   returns: pagesUpdateValidator,
-  handler: (ctx) => updatePublishedPages(ctx, Date.now()),
+  handler: (ctx, { dryRun = false }) =>
+    updatePublishedPages(ctx, Date.now(), dryRun),
 })

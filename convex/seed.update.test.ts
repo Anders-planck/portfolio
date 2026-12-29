@@ -100,6 +100,7 @@ test('an old published Home gets the new titles, labels and scene, once', async 
   const backend = await seedOldHome()
   expect(await backend.mutation(internal.seed.updateSeedHome, {})).toEqual({
     status: 'updated',
+    translations: { written: [], skipped: [] },
   })
   const { chapters, scene } = await backend.run(readHomeDrafts)
   const byKey = new Map(
@@ -111,6 +112,7 @@ test('an old published Home gets the new titles, labels and scene, once', async 
   const before = await backend.run(countWrites)
   expect(await backend.mutation(internal.seed.updateSeedHome, {})).toEqual({
     status: 'up-to-date',
+    translations: { written: [], skipped: [] },
   })
   expect(await backend.run(countWrites)).toEqual(before)
 })
