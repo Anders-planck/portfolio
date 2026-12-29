@@ -6,7 +6,10 @@ import {
 import { VStack } from '@astryxdesign/core/Stack'
 import { useEffect, useRef, useState } from 'react'
 
-import { isSavedDraftUsable } from '../../entities/draft/use-draft-autosave'
+import {
+  isSavedDraftUsable,
+  type SaveState,
+} from '../../entities/draft/use-draft-autosave'
 import { NoteBody } from '../../entities/note/note-body'
 import type { EditableNote } from '../../entities/note/note-draft'
 import { toBlocksBeside } from '../../entities/release/publish-blocked-notice'
@@ -14,7 +17,10 @@ import {
   type NoteTextField,
   NoteTextFields,
 } from '../../features/note-editor/note-text-fields'
-import { useNoteAutosave } from '../../features/note-editor/use-note-autosave'
+import {
+  type PausedNoteText,
+  useNoteAutosave,
+} from '../../features/note-editor/use-note-autosave'
 import { useNoteForm } from '../../features/note-editor/use-note-form'
 import type { NotePublishing } from '../../features/publish-note/use-note-publishing'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
@@ -86,6 +92,14 @@ function useReachSummary(panel: NotePanelId | null) {
       setIsReachingSummary(true)
     },
   }
+}
+
+/** Not saved, or a conflict waiting for a choice: neither text is published. */
+function isPublishBlocked(
+  saveState: SaveState,
+  pausedTexts: readonly PausedNoteText[],
+) {
+  return !isSavedDraftUsable(saveState) || pausedTexts.length > 0
 }
 
 /**
@@ -181,7 +195,7 @@ export function NoteWorkspace({
           noteKey={noteKey}
           draft={draft}
           publishing={publishing}
-          isPublishDisabled={!isSavedDraftUsable(saveState)}
+          isPublishDisabled={isPublishBlocked(saveState, paused.texts)}
           locale={locale}
           onReachSummary={() => {
             // The preview hides the fields: the summary comes back with them.

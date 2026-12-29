@@ -490,3 +490,20 @@ test('both summaries outlive a visit to another language', async () => {
   )
   expect(screen.getByRole('button', { name: 'Prendi l’altro' })).toBeDefined()
 })
+
+test('with a conflict open nothing is published or scheduled; preview and languages stay', async () => {
+  await typeOverOtherTab()
+
+  await open('Pubblica')
+
+  expect(isDisabled(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(
+    true,
+  )
+  expect(isDisabled(screen.getByRole('button', { name: 'Programma' }))).toBe(
+    true,
+  )
+  expect(isDisabled(screen.getByRole('radio', { name: 'EN' }))).toBe(false)
+  expect(isDisabled(screen.getByRole('radio', { name: 'Anteprima' }))).toBe(
+    false,
+  )
+})

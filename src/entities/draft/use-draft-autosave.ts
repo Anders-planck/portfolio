@@ -35,6 +35,8 @@ export type SaveState =
 /**
  * What is saved can be previewed, published, or left for another locale;
  * a text held back (invalid, or paused for a choice) waits above the editor.
+ * A paused text still lets the rest be previewed and left; the note does not
+ * publish it until the owner chooses.
  */
 export function isSavedDraftUsable(saveState: SaveState) {
   return (
