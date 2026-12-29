@@ -4,6 +4,7 @@ import {
   DEMO_PATH,
   findActiveStep,
   findChapterIndex,
+  findChapterPosition,
   openImmersiveDemo,
 } from './immersive-stage.fixture'
 
@@ -72,14 +73,31 @@ test('the chapter navigation shares the eyebrow numbers and steps both ways', as
 }) => {
   await openImmersiveDemo(page)
   const navigation = page.getByRole('group', { name: 'Capitolo' })
-  await expect(navigation).toContainText('00 / 04 · Apertura')
+  const position = findChapterPosition(page)
+  await expect(position).toHaveText('00 / 04 · Apertura')
 
   await navigation.getByRole('button', { name: 'Capitolo successivo' }).click()
-  await expect(navigation).toContainText('01 / 04 · Scorrimento')
+  await expect(position).toHaveText('01 / 04 · Scorrimento')
   await expect(page.getByText('01 / Scorrimento')).toBeInViewport()
 
   await navigation.getByRole('button', { name: 'Capitolo precedente' }).click()
-  await expect(navigation).toContainText('00 / 04 · Apertura')
+  await expect(position).toHaveText('00 / 04 · Apertura')
+})
+
+test('back pressed while the scroll to the next chapter is under way returns to the first', async ({
+  page,
+}) => {
+  await openImmersiveDemo(page)
+  const navigation = page.getByRole('group', { name: 'Capitolo' })
+  const position = findChapterPosition(page)
+
+  await navigation.getByRole('button', { name: 'Capitolo successivo' }).click()
+  // Chapter 01 becomes active before the scroll reaches its middle.
+  await expect(position).toHaveText('01 / 04 · Scorrimento')
+  await navigation.getByRole('button', { name: 'Capitolo precedente' }).click()
+
+  await expect(page).toHaveURL(/#apertura$/)
+  await expect(position).toHaveText('00 / 04 · Apertura')
 })
 
 test('a #chapter link opens the page on that chapter', async ({ page }) => {

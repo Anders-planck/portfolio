@@ -28,6 +28,16 @@ export function findChapterIndex(page: Page) {
   return page.getByRole('navigation', { name: 'Capitoli' })
 }
 
+/**
+ * The active chapter as the ‹ › control shows it ("n / N · name"), not the
+ * hidden announcement beside it, which names the chapter asked for at once.
+ */
+export function findChapterPosition(page: Page) {
+  return page
+    .getByRole('group', { name: 'Capitolo' })
+    .locator(':scope > :not(button):not([aria-live])')
+}
+
 /** The step of the chapter index marked as the chapter on screen. */
 export function findActiveStep(page: Page) {
   return findChapterIndex(page).locator('[aria-current="step"]')
