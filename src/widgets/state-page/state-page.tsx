@@ -14,7 +14,8 @@ export const STATE_RISE_CLASSES = 'motion-safe:animate-hero-rise'
  * A page that stands for a state of the site (boards NotFound, Errore,
  * Vuota): the words and actions on the left, the right half kept for
  * `aside`, and the portrait on the page's bottom edge, a little right of
- * the middle; on a phone it stands under the rest.
+ * the middle; on a phone it stands centred on the same edge, over the
+ * bottom of `aside`, taking no height (board NotFoundMobile).
  */
 export function StatePage({
   eyebrow,
@@ -78,8 +79,14 @@ export function StatePage({
       <Stack className="hidden lg:absolute lg:bottom-0 lg:left-[calc(50%+5rem)] lg:flex">
         <Ritratto gesture={gesture} heightRem={27} />
       </Stack>
-      <Stack align="center" className="lg:hidden">
-        <Ritratto gesture={gesture} heightRem={21} />
+      {/* An empty last row on a phone: the board's 3rem under `aside`. */}
+      <Stack className="lg:hidden">
+        <Stack
+          align="center"
+          className="pointer-events-none absolute inset-x-0 bottom-0"
+        >
+          <Ritratto gesture={gesture} heightRem={21} />
+        </Stack>
       </Stack>
     </Stack>
   )
