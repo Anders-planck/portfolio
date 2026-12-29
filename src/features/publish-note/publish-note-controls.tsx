@@ -21,6 +21,8 @@ import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
+import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 import { toScheduledAtFromDateTime } from './to-scheduled-at-from-date-time'
 import type { NotePublishing } from './use-note-publishing'
 
@@ -152,6 +154,7 @@ export function PublishNoteControls({
   // Both buttons send the same revision: a second ask would answer with the
   // first one's release, not with what was asked.
   const isPublishing = useIsPublishing()
+  const isOnline = useIsOnline()
   // Set by a press with no future time: it redraws, and the field says so.
   const [refusedAt, setRefusedAt] = useState<number | null>(null)
   const schedule = async () => {
@@ -172,7 +175,7 @@ export function PublishNoteControls({
         variant="primary"
         size="lg"
         label={RELEASE_COPY.publishNow}
-        isDisabled={isDisabled || isPublishing}
+        isDisabled={isDisabled || isPublishing || !isOnline}
         clickAction={async () => {
           await publishDraft(revision)
         }}
@@ -183,6 +186,7 @@ export function PublishNoteControls({
           {RELEASE_COPY.publishNow}
         </HStack>
       </Button>
+      <CmsOfflineNote isOnline={isOnline} />
       {!isStoppedByChecks(publishState) && (
         <PublishOutcomeBanner publishState={publishState} />
       )}

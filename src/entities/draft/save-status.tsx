@@ -17,6 +17,7 @@ const STATE_ICONS: Record<SaveState['kind'], CmsIconName> = {
   failed: 'error',
   invalid: 'error',
   paused: 'warning',
+  offline: 'offline',
 }
 
 /**
@@ -41,7 +42,10 @@ const LOOKS = {
 } as const
 
 /** States the boards draw with their icon whole, 16px, even inline. */
-const WHOLE_ICON_STATES: ReadonlySet<SaveState['kind']> = new Set(['paused'])
+const WHOLE_ICON_STATES: ReadonlySet<SaveState['kind']> = new Set([
+  'paused',
+  'offline',
+])
 
 /** The autosave indicator, "Salvato · hh:mm" (resolution 14), announced politely. */
 export function SaveStatus({
@@ -98,5 +102,7 @@ function toSaveStatusText(saveState: SaveState) {
       return SAVE_COPY.invalid
     case 'paused':
       return SAVE_COPY.paused(saveState.noun)
+    case 'offline':
+      return SAVE_COPY.offline
   }
 }

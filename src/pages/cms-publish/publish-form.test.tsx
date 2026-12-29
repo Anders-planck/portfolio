@@ -4,10 +4,12 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { toLocalDateTime } from '../../features/publish-draft/schedule-field'
 import { toScheduledAtFromDateTime } from '../../features/publish-note/to-scheduled-at-from-date-time'
+import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { PublishForm } from './publish-form'
 
 afterEach(() => {
   cleanup()
+  setNetwork(true)
   vi.unstubAllEnvs()
   vi.useRealTimers()
 })
@@ -133,4 +135,17 @@ test('a time the spring change skips is moved past it', () => {
   expect(toLocalDateTime(toInstant('2027-03-28T02:30'))).toBe(
     '2027-03-28T03:30',
   )
+})
+
+test('without the network nothing is published now, and it says why', () => {
+  render(<PublishForm selectedCount={2} onPublish={vi.fn()} />)
+
+  setNetwork(false)
+
+  expect(isOff(screen.getByRole('button', { name: 'Pubblica ora' }))).toBe(true)
+  expect(
+    screen.getByText(
+      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
+    ),
+  ).toBeDefined()
 })

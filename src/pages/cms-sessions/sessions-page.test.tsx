@@ -2,9 +2,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { type OwnerSession, SessionsPage } from './sessions-page'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  setNetwork(true)
+})
 
 const CURRENT: OwnerSession = {
   sessionId: 's1',
@@ -91,4 +95,21 @@ test('a session that could not be ended says so', () => {
   renderPage(true)
 
   expect(screen.getByText('Non riuscito: riprova.')).toBeDefined()
+})
+
+test('without the network every session cannot be ended, and it says why', () => {
+  const { onRevokeAll } = renderPage()
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Termina tutte le sessioni' }),
+  )
+
+  setNetwork(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Termina tutte' }))
+
+  expect(onRevokeAll).not.toHaveBeenCalled()
+  expect(
+    screen.getByText(
+      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
+    ),
+  ).toBeDefined()
 })

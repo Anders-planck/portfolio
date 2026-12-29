@@ -12,8 +12,10 @@ import { CMS_AUDIT_MESSAGES } from '../../shared/i18n/cms-audit-messages'
 import { toInitials } from '../../shared/text/to-initials'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
+import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
+import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 export type OwnerSession = FunctionReturnType<
@@ -167,6 +169,7 @@ function RevokeDialog({
   onClose: () => void
 }) {
   const isAll = kind === 'all'
+  const isOnline = useIsOnline()
   return (
     <ConfirmDialog
       title={isAll ? COPY.revokeAllTitle : COPY.revokeCurrentTitle}
@@ -176,8 +179,11 @@ function RevokeDialog({
       confirmLabel={isAll ? COPY.confirm : COPY.revokeCurrentConfirm}
       cancelLabel={COPY.cancel}
       isDestructive
+      isConfirmDisabled={!isOnline}
       onConfirm={onConfirm}
       onClose={onClose}
-    />
+    >
+      <CmsOfflineNote isOnline={isOnline} />
+    </ConfirmDialog>
   )
 }

@@ -1,6 +1,7 @@
 import { type RouterHistory, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 import { useFieldInError } from './entry-errors'
 
 /** Typing pauses this long before an edit is saved. */
@@ -25,6 +26,11 @@ export type SaveState =
    * for the owner's choice; `noun` names it («sintesi»).
    */
   | { kind: 'paused'; noun: string }
+  /**
+   * No network: what is typed stays and is saved when it returns.
+   * `isWaiting` while something typed is not saved yet.
+   */
+  | { kind: 'offline'; isWaiting: boolean }
 
 /**
  * What is saved can be previewed, published, or left for another locale;
@@ -34,7 +40,8 @@ export function isSavedDraftUsable(saveState: SaveState) {
   return (
     saveState.kind === 'saved' ||
     saveState.kind === 'invalid' ||
-    saveState.kind === 'paused'
+    saveState.kind === 'paused' ||
+    (saveState.kind === 'offline' && !saveState.isWaiting)
   )
 }
 
@@ -129,6 +136,14 @@ export function useDraftAutosave<Edit>({
     [saveNow, mergeEdits],
   )
 
+  // The network back sends what waits, a save refused without it included.
+  const isOnline = useIsOnline()
+  useEffect(() => {
+    if (isOnline && (hasFailed.current || pendingEdit.current !== null)) {
+      void saveNow()
+    }
+  }, [isOnline, saveNow])
+
   // Leaving the screen saves what is still waiting.
   useEffect(
     () => () => {
@@ -141,12 +156,15 @@ export function useDraftAutosave<Edit>({
   // The same object until something changes: an effect that reports it to the
   // screen would otherwise redraw the screen without end.
   const shownState = useMemo<SaveState>(() => {
+    if (!isOnline) {
+      return { kind: 'offline', isWaiting: saveState.kind !== 'saved' }
+    }
     // A field in error never hands on its text: the rest is saved (4g).
     if (fieldInError === null || saveState.kind !== 'saved') {
       return saveState
     }
     return { kind: 'invalid' }
-  }, [fieldInError, saveState])
+  }, [fieldInError, isOnline, saveState])
 
   return {
     saveState: shownState,

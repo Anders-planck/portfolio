@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { PublishNoteControls } from './publish-note-controls'
 import { useNotePublishing } from './use-note-publishing'
 
@@ -18,7 +19,10 @@ vi.mock('convex/react', () => ({ useMutation: () => publish }))
 beforeEach(() => {
   publish.mockReset()
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  setNetwork(true)
+})
 
 // A retry after a lost answer re-renders twice; the full suite runs files in
 // parallel, so give it longer than the one-second default.
@@ -247,4 +251,18 @@ test('a cancel that fails says to try again', async () => {
   expect(lead.closest('[role="alert"]')?.textContent).toBe(
     'Annullamento non riuscito: riprova.',
   )
+})
+
+test('without the network the note is not published now, and it says why', () => {
+  renderControls()
+
+  setNetwork(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+
+  expect(publish).not.toHaveBeenCalled()
+  expect(
+    screen.getByText(
+      'Senza rete non si pubblica e non si chiudono gli accessi: riprova quando torna.',
+    ),
+  ).toBeDefined()
 })

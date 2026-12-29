@@ -167,6 +167,7 @@ export const CMS_MESSAGES = {
     neverSaved: 'Nessuna bozza salvata',
     invalid: 'Non salvato: correggi il campo segnato',
     paused: (noun: string) => `In pausa: scegli quale ${noun} tenere`,
+    offline: 'Offline: salvo appena torna la rete',
   },
   field: {
     /** A text past its limit, under the field that holds it. */

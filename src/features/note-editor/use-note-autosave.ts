@@ -56,6 +56,11 @@ function pickSeen(seen: SeenTexts, edit: NoteEdit): SeenTexts {
   )
 }
 
+/** A failed save, or no network, says more than a pause. */
+function isOverPause(saveState: SaveState) {
+  return saveState.kind === 'failed' || saveState.kind === 'offline'
+}
+
 /**
  * A text in conflict, with what this tab typed in it since. While the editor
  * is mounted the form holds the same text; `mine` is kept for the remount
@@ -176,7 +181,7 @@ export function useNoteAutosave(
   const firstPaused = paused.texts[0]
   const saveState = useMemo<SaveState>(
     () =>
-      firstPaused === undefined || autosave.saveState.kind === 'failed'
+      firstPaused === undefined || isOverPause(autosave.saveState)
         ? autosave.saveState
         : { kind: 'paused', noun: CONFLICT_COPY.nouns[firstPaused.field] },
     [firstPaused, autosave.saveState],

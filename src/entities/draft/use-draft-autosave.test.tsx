@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { useEntryError } from './entry-errors'
 import {
   AUTOSAVE_DELAY_MS,
@@ -118,4 +119,38 @@ test('what is saved can be used, with or without a field held back', () => {
   expect(isSavedDraftUsable({ kind: 'saved', savedAt: null })).toBe(true)
   expect(isSavedDraftUsable({ kind: 'invalid' })).toBe(true)
   expect(isSavedDraftUsable({ kind: 'unsaved' })).toBe(false)
+})
+
+test('without the network the status says so, and what waits is still not usable', async () => {
+  const { result } = renderAutosave()
+  setNetwork(false)
+
+  act(() => {
+    result.current.queueEdit(['uno'])
+  })
+
+  expect(result.current.saveState).toEqual({ kind: 'offline', isWaiting: true })
+  expect(isSavedDraftUsable(result.current.saveState)).toBe(false)
+  setNetwork(true)
+  await waitForAutosave()
+  expect(result.current.saveState).toEqual({ kind: 'saved', savedAt: SAVED_AT })
+})
+
+test('a save refused while offline is sent again when the network returns', async () => {
+  saveEdit.mockRejectedValueOnce(new Error('offline'))
+  const { result } = renderAutosave()
+  setNetwork(false)
+  act(() => {
+    result.current.queueEdit(['uno'])
+  })
+  await waitForAutosave()
+
+  setNetwork(true)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0)
+  })
+
+  expect(saveEdit).toHaveBeenLastCalledWith(['uno'])
+  expect(saveEdit).toHaveBeenCalledTimes(2)
+  expect(result.current.saveState).toEqual({ kind: 'saved', savedAt: SAVED_AT })
 })

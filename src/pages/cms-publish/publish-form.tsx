@@ -12,6 +12,8 @@ import {
 import { toScheduledAtFromDateTime } from '../../features/publish-note/to-scheduled-at-from-date-time'
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
+import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
+import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 
 const COPY = CMS_PUBLISHING_MESSAGES.publish.release
 
@@ -35,6 +37,7 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
   const [sending, setSending] = useState<'now' | 'schedule' | null>(null)
   const scheduledAt = toScheduledAtFromDateTime(dateTime, Date.now())
   const isEmpty = selectedCount === 0
+  const isOnline = useIsOnline()
   const needsFutureTime =
     scheduledAt.kind === 'past' ||
     (refusedAt !== null && scheduledAt.kind === 'none')
@@ -78,7 +81,7 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
           variant="primary"
           label={COPY.publishNow}
           className="grow basis-50"
-          isDisabled={isEmpty || sending !== null}
+          isDisabled={isEmpty || sending !== null || !isOnline}
           isLoading={sending === 'now'}
           onClick={() => {
             void send('now', { note })
@@ -108,6 +111,7 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
           />
         </HStack>
       </HStack>
+      <CmsOfflineNote isOnline={isOnline} />
     </VStack>
   )
 }

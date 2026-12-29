@@ -587,6 +587,34 @@ for (const board of ['NotaConflitto', 'TNotaConflitto']) {
   })
 }
 
+for (const board of ['NotaOffline', 'TNotaOffline']) {
+  test(`without the network the status says the text waits, as ${board} draws it`, async ({
+    ownerPage: page,
+    browser,
+  }) => {
+    await openEditor(page, board, -1)
+    await page.context().setOffline(true)
+    await page.getByText('Offline: salvo appena torna la rete').waitFor()
+    const prepare = async (mockup: Page) => {
+      await writeBoardTexts(mockup, [
+        ['Review agenti', TITLES[0] ?? ''],
+        [
+          'Offline: salvo appena torna la rete',
+          'Offline: salvo appena torna la rete · 1 avviso',
+        ],
+      ])
+      await relayoutSelects(mockup)
+    }
+    await expectEditorBoard({
+      page,
+      browser,
+      board,
+      state: -1,
+      prepare,
+    })
+  })
+}
+
 test('two blocks beside «Pubblica ora» fit the narrowest phone panel', async ({
   ownerPage: page,
 }) => {
