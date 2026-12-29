@@ -7,7 +7,6 @@ import { AiAssist } from '../../features/ai-assist/ai-assist'
 import { convexQueryOptions } from '../../shared/convex/convex-query-options'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsLoading } from '../../shared/ui/cms/cms-states'
-import type { GlossaryDraft } from './glossary-form'
 import { GlossaryPanel } from './glossary-panel'
 import { toContentName, toTally, toTallySummary } from './to-translation-cell'
 import { TranslationEditor } from './translation-editor'
@@ -17,6 +16,7 @@ import type {
   TranslationOverview,
   TranslationTarget,
 } from './translations-types'
+import { useKeptGlossaryDraft } from './use-kept-glossary-draft'
 import { useSerialSaves } from './use-serial-saves'
 
 const OVERVIEW_QUERY_OPTIONS = convexQueryOptions(
@@ -151,7 +151,7 @@ export function CmsTranslationsPage() {
   const removeEntry = useMutation(api.translations.removeGlossaryEntry)
   const [openPanel, setOpenPanel] = useState(CLOSED)
   // A half-written term outlives its panel, while the screen is open.
-  const [glossaryDraft, setGlossaryDraft] = useState<GlossaryDraft>()
+  const [glossaryDraft, setGlossaryDraft] = useKeptGlossaryDraft()
   const close = () => {
     setOpenPanel(CLOSED)
   }
