@@ -1,3 +1,4 @@
+import { Stack } from '@astryxdesign/core/Stack'
 import { useCallback, useEffect, useState } from 'react'
 
 import type { HomeSection } from '../../entities/home/home-query-options'
@@ -45,11 +46,13 @@ export function useHomePortrait(kinds: readonly HomeSection['kind'][]) {
       const { gesture, heightRem } = HOME_PORTRAITS[kind]
       const shownGesture = kind === 'contacts' && hasWritten ? 'posta' : gesture
       return (
-        <Ritratto
-          key={shownGesture}
-          gesture={shownGesture}
-          heightRem={heightRem}
-        />
+        <Stack className="absolute bottom-0 left-frame">
+          <Ritratto
+            key={shownGesture}
+            gesture={shownGesture}
+            heightRem={heightRem}
+          />
+        </Stack>
       )
     },
     [kinds, hasWritten],

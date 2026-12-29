@@ -28,7 +28,11 @@ export function readEntrances(page: Page) {
         const style = getComputedStyle(element)
         const box = element.getBoundingClientRect()
         const isShown = element.checkVisibility({ opacityProperty: false })
-        return style.animationName === 'none' || box.width === 0 || !isShown
+        // A mockup's portrait is a component its frame does not render.
+        return style.animationName === 'none' ||
+          box.width === 0 ||
+          !isShown ||
+          element.closest('[data-ritratto]') !== null
           ? []
           : [
               // The text on screen: what a hidden part says does not arrive.

@@ -5,6 +5,7 @@ import { toVerifiedAtFromRenderedText } from '../../entities/metric/to-verified-
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { ReadyProject } from '../../entities/project/project-query-options'
 import type { Locale } from '../../shared/i18n/locale'
+import { Ritratto } from '../../shared/ui/ritratto'
 import {
   CHAPTER_FADE_CLASSES,
   toUpClasses,
@@ -70,7 +71,7 @@ function FiguresCard({
       <Stack
         direction="horizontal"
         gap={4}
-        className={`col-span-3 items-baseline ${rest.length > 0 ? 'border-b border-border pb-5' : ''} max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4`}
+        className={`relative col-span-3 items-baseline ${rest.length > 0 ? 'border-b border-border pb-5' : ''} max-lg:col-span-1 max-lg:flex-col max-lg:items-start max-lg:gap-0 max-lg:border-b-0 max-lg:pb-4`}
       >
         <Stack as="dd" className="m-0">
           <Text className="text-5xl leading-none font-extrabold tracking-figure max-lg:leading-section-title">
@@ -79,6 +80,10 @@ function FiguresCard({
         </Stack>
         <Stack as="dt">
           <Text color="secondary">{lead.label}</Text>
+          {/* On the row's edge (the row is its frame): a `dl` holds only its terms. */}
+          <Stack className="absolute right-0 bottom-0 hidden immersive:flex">
+            <Ritratto gesture="numeri" heightRem={8.25} />
+          </Stack>
         </Stack>
       </Stack>
       {rest.map((figure, figureIndex) => (
