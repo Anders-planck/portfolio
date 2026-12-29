@@ -143,6 +143,8 @@ async function expectHomeToOverlay({
   const copy = await readLiveCopy(page)
   const navigationMasks = await readNavigationMasks(page, hasDial)
   const headerMasks = await readHeaderMasks(page)
+  // The mockup's portrait is a component its frame does not draw.
+  const portraitMask = await readMask(page.locator('[data-ritratto]'))
   const liveShot = await page.screenshot()
 
   const { baseURL } = test.info().project.use
@@ -157,7 +159,7 @@ async function expectHomeToOverlay({
     return mockupPage.screenshot()
   }
   const mockupShot = await shootMockup()
-  const masks = [...headerMasks, ...navigationMasks]
+  const masks = [...headerMasks, ...navigationMasks, portraitMask]
   if (hasDial) {
     // The mockup's hint is another sentence, so another width.
     const mockupPage = context.pages().at(-1) ?? page

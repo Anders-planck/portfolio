@@ -1,6 +1,6 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { ComponentProps, RefObject } from 'react'
+import type { ComponentProps, ReactNode, RefObject } from 'react'
 
 import { Block } from '../../features/block/block'
 import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
@@ -130,11 +130,14 @@ function StageFrame({
   activeChapterIndex,
   onGoToChapter,
   hasHint,
+  portrait,
   isOverGallery,
   isTight,
-}: { isTight: boolean; isOverGallery: boolean } & ComponentProps<
-  typeof ChapterIndex
-> &
+}: {
+  isTight: boolean
+  isOverGallery: boolean
+  portrait: ReactNode
+} & ComponentProps<typeof ChapterIndex> &
   Omit<ComponentProps<typeof StageProgressBar>, 'hasSlabHint'>) {
   return (
     <>
@@ -148,8 +151,17 @@ function StageFrame({
         />
       </Stack>
       <Stack className="hidden immersive:contents">
-        <StageProgressBar hasHint={hasHint} hasSlabHint={isOverGallery} />
+        <StageProgressBar
+          hasHint={hasHint}
+          hasPortrait={portrait !== undefined}
+          hasSlabHint={isOverGallery}
+        />
       </Stack>
+      {portrait !== undefined && (
+        <Stack className="hidden immersive:absolute immersive:bottom-0 immersive:left-frame immersive:flex">
+          {portrait}
+        </Stack>
+      )}
     </>
   )
 }
@@ -178,6 +190,7 @@ export function StageScene({
   onGoToChapter,
   onGoToAdjacentChapter,
   isPage = false,
+  portrait,
   phone,
   layers,
 }: {
@@ -201,6 +214,8 @@ export function StageScene({
   stageElementRef: RefObject<HTMLElement | null>
   onGoToChapter: (chapterIndex: number) => void
   onGoToAdjacentChapter: (step: number) => number | undefined
+  /** The portrait at the foot's start, on the page's bottom edge. */
+  portrait?: ReactNode
 }) {
   const { immersive } = useMessages()
   const blockCursorLabel = useCursorLabel('block', immersive.blockCursorLabel)
@@ -257,6 +272,7 @@ export function StageScene({
           activeChapterIndex={activeChapterIndex}
           onGoToChapter={onGoToChapter}
           hasHint={isOpening && !isPage}
+          portrait={portrait}
           isOverGallery={arrangement === 'gallery'}
           isTight={column.isTight}
         />

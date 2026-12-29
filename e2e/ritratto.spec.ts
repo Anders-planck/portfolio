@@ -1,0 +1,62 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { findBlock } from './immersive-stage.fixture'
+import { scrollToProgress } from './visual/home-frame'
+import { VIEWPORT } from './visual/page-fidelity'
+
+/** Every portrait strip the page has asked for so far. */
+function recordStrips(page: Page) {
+  const strips: string[] = []
+  page.on('request', (request) => {
+    const match = /\/ritratto\/a-([\w-]+)\.webp$/.exec(request.url())
+    if (match?.[1] !== undefined) {
+      strips.push(match[1])
+    }
+  })
+  return strips
+}
+
+test('the Home portrait changes gesture with the chapter, loading each strip only then', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  const strips = recordStrips(page)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  const portrait = page.locator('[data-ritratto]')
+  await expect(portrait).toHaveAttribute('data-ritratto', 'lavora')
+  await expect(portrait).toHaveAttribute('aria-hidden', 'true')
+  await page.waitForLoadState('networkidle')
+  expect(strips).toEqual(['lavora'])
+
+  for (const [progress, gesture] of [
+    [0.24, 'numeri'],
+    [0.43, 'indica'],
+    [0.61, 'scrive'],
+    [0.77, 'mappa'],
+    [0.92, 'ciao'],
+  ] as const) {
+    await scrollToProgress(page, progress)
+    await expect(portrait).toHaveAttribute('data-ritratto', gesture)
+  }
+  expect(strips).not.toContain('posta')
+})
+
+test('writing from the Home turns the greeting into the letter', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+  await scrollToProgress(page, 0.92)
+  const portrait = page.locator('[data-ritratto]')
+  await expect(portrait).toHaveAttribute('data-ritratto', 'ciao')
+  // The mail app would open: only the click matters here.
+  await page.evaluate(() => {
+    document.addEventListener('click', (event) => {
+      event.preventDefault()
+    })
+  })
+  await page.locator('a[href^="mailto:"]').first().click()
+  await expect(portrait).toHaveAttribute('data-ritratto', 'posta')
+})
