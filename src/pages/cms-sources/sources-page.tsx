@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
-import type { CountDraft } from './count-fields'
 import {
   ManualCountPanel,
   type ManualCountPanelProps,
@@ -14,8 +13,8 @@ import { SourcePanel } from './source-panel'
 import { SourcesList } from './sources-list'
 import { SOURCES_MESSAGES } from './sources-messages'
 import { SourcesSettings, type SourcesSettingsProps } from './sources-settings'
-import type { NewSourceForm } from './to-metric-definition-from-form'
 import type { SourcesOverview } from './to-source-row-view'
+import { useKeptDrafts } from './use-kept-drafts'
 
 export interface SourcesPageProps {
   overview: SourcesOverview
@@ -45,11 +44,7 @@ export function SourcesPage({
   onChooseLargeNumberStyle,
 }: SourcesPageProps) {
   const [openPanel, setOpenPanel] = useState(CLOSED)
-  // Half-written forms outlive their panel, while the screen is open.
-  const [keptCounts, setKeptCounts] = useState<
-    Partial<Record<string, CountDraft>>
-  >({})
-  const [keptForm, setKeptForm] = useState<NewSourceForm>()
+  const { keptCounts, keptForm, keepCount, keepForm } = useKeptDrafts()
   const [hasRefreshFailed, setHasRefreshFailed] = useState(false)
   const openRow =
     openPanel.kind === 'source'
@@ -109,7 +104,7 @@ export function SourcesPage({
           row={openRow}
           keptCount={keptCounts[openRow.key]}
           onKeepCount={(count) => {
-            setKeptCounts((kept) => ({ ...kept, [openRow.key]: count }))
+            keepCount(openRow.key, count)
           }}
           onClose={close}
           onRecordManualCount={onRecordManualCount}
@@ -121,7 +116,7 @@ export function SourcesPage({
       {openPanel.kind === 'new-source' && (
         <NewSourcePanel
           keptForm={keptForm}
-          onKeepForm={setKeptForm}
+          onKeepForm={keepForm}
           onClose={close}
           onCreateMetric={onCreateMetric}
         />

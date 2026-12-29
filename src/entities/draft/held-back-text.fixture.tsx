@@ -1,9 +1,7 @@
-import { useGuardedDraft } from './leave-guard'
-
-const nothingToSave = () => Promise.resolve(true)
+import { useHeldBackDraft } from './leave-guard'
 
 /** A text kept out of the saves for a choice, as the note screen holds one. */
 export function HeldBackText() {
-  useGuardedDraft(nothingToSave, () => ({ isWaiting: false, isHeldBack: true }))
+  useHeldBackDraft(() => true)
   return null
 }

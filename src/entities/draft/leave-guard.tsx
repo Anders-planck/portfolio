@@ -179,6 +179,41 @@ export function useGuardedDraft(
   )
 }
 
+// What waits for the owner's choice is not saved by leaving.
+const nothingToSave = () => Promise.resolve(true)
+
+/**
+ * A text with nothing to save on leaving, which still asks first while
+ * `readIsHeldBack` says it holds something. Read at the moment of leaving.
+ */
+export function useHeldBackDraft(readIsHeldBack: () => boolean) {
+  useGuardedDraft(nothingToSave, () => ({
+    isWaiting: false,
+    isHeldBack: readIsHeldBack(),
+  }))
+}
+
+/**
+ * State with nothing to save on leaving that still asks first while
+ * `isHeldBack(value)`. Leaving reads the last value set, which may come
+ * before the next render; `read` gives it to the caller too.
+ */
+export function useHeldBackState<Value>(
+  initial: Value,
+  isHeldBack: (value: Value) => boolean,
+) {
+  const [value, setValue] = useState(initial)
+  const latest = useRef(value)
+  // Stable, so callers can keep their own callbacks stable on them.
+  const set = useCallback((next: Value) => {
+    latest.current = next
+    setValue(next)
+  }, [])
+  const read = useCallback(() => latest.current, [])
+  useHeldBackDraft(() => isHeldBack(latest.current))
+  return { value, set, read }
+}
+
 const leaveFreely = () => Promise.resolve(true)
 
 /**

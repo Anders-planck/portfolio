@@ -15,7 +15,10 @@ import {
   LEAVE_SAVE_WAIT_MS,
   LeaveGuardProvider,
   useGuardedDraft,
+  useHeldBackDraft,
+  useHeldBackState,
 } from './leave-guard'
+import { closeTab, renderInLeaveGuard } from './leave-guard.fixture'
 import { useDraftAutosave } from './use-draft-autosave'
 
 afterEach(() => {
@@ -197,16 +200,12 @@ test('a draft another save holds back asks too, though it had nothing to save', 
     isPaused = true
     return Promise.resolve(true)
   }
-  const nothingToSave = () => Promise.resolve(true)
   function Drafts() {
     useGuardedDraft(saveFirst, () => ({
       isWaiting: isTyped,
       isHeldBack: false,
     }))
-    useGuardedDraft(nothingToSave, () => ({
-      isWaiting: false,
-      isHeldBack: isPaused,
-    }))
+    useHeldBackDraft(() => isPaused)
     isMounted = true
     return null
   }
@@ -227,4 +226,38 @@ test('a draft another save holds back asks too, though it had nothing to save', 
 
   await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
   expect(router.history.location.pathname).toBe('/cms/editor')
+})
+
+function HeldBackField() {
+  const text = useHeldBackState('', (value) => value !== '')
+  return (
+    <input
+      aria-label="Testo"
+      value={text.value}
+      onChange={(event) => {
+        text.set(event.target.value)
+      }}
+    />
+  )
+}
+
+async function typeHeldBack(value: string) {
+  renderInLeaveGuard(<HeldBackField />, '/cms/editor')
+  fireEvent.change(await screen.findByLabelText('Testo'), {
+    target: { value },
+  })
+}
+
+test('held-back state asks before leaving while it holds something', async () => {
+  await typeHeldBack('scritto')
+
+  expect(closeTab()).toBe(true)
+})
+
+test('held-back state set back to nothing lets the page go', async () => {
+  await typeHeldBack('scritto')
+
+  fireEvent.change(screen.getByLabelText('Testo'), { target: { value: '' } })
+
+  expect(closeTab()).toBe(false)
 })
