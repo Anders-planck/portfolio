@@ -1,6 +1,9 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  lazyRouteComponent,
+  notFound,
+} from '@tanstack/react-router'
 
-import { ImmersiveDemoPage } from '../../pages/immersive-demo/immersive-demo-page'
 import { HAS_ENGINE_DEMO } from '../../shared/config/env'
 import { toPageHead } from '../../widgets/site-shell/to-page-head'
 import { withStageArrival } from '../../widgets/stage/stage-arrival-link'
@@ -16,14 +19,17 @@ export const Route = createFileRoute('/{-$locale}/demo')({
   },
   head: ({ match }) =>
     withStageArrival(
-      toPageHead(
-        match.pathname,
-        ({ immersiveDemo }) => ({
-          title: immersiveDemo.title,
-          description: immersiveDemo.description,
-        }),
-        { isListed: false },
-      ),
+      toPageHead(match.pathname, ({ immersiveDemo }) => immersiveDemo, {
+        isListed: false,
+      }),
     ),
-  ...(HAS_ENGINE_DEMO && { component: ImmersiveDemoPage }),
+  // In the route, not from env.ts, and lazy: else the page is in the build (ADR 0017).
+  /* eslint-disable no-restricted-syntax -- the build drops the page's chunk only so */
+  ...((import.meta.env.DEV || import.meta.env.VITE_ENGINE_DEMO === 'true') && {
+    component: lazyRouteComponent(
+      () => import('../../pages/immersive-demo/immersive-demo-page'),
+      'ImmersiveDemoPage',
+    ),
+  }),
+  /* eslint-enable no-restricted-syntax */
 })

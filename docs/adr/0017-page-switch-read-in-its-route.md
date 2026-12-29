@@ -1,0 +1,5 @@
+# 0017 · A build switch that removes a page is read in its route
+
+Status: accepted · 2026-12-29
+
+The engine demo (`/demo`, `VITE_ENGINE_DEMO`) and the reference screens of the boards (`/cms/stati`, `/cms/parti`, `VITE_CMS_REFERENCE`) exist only in development and in the e2e build. Their route's `beforeLoad` answers 404 through the constants of `src/shared/config/env.ts` (ADR 0011), but the `component` is given only when the switch is on, and that condition reads `import.meta.env` in the route itself: Vite replaces it there, so with the switch off the page's chunk is not built at all. Taken from `env.ts`, the condition drops the page from the initial chunk the same, yet its chunk stays in the deployed build. The page is loaded with `lazyRouteComponent`, since a component given inside a spread is not code-split and lands in the initial chunk of the whole site. The condition in these three routes is the only exception to ARC-08, marked where it is. It mirrors `HAS_ENGINE_DEMO` and `HAS_REFERENCE_SCREENS` in `env.ts`, so a change to a switch changes both.

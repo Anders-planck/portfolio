@@ -1,6 +1,9 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  lazyRouteComponent,
+  notFound,
+} from '@tanstack/react-router'
 
-import { CmsStatesPage } from '../../pages/cms-states/cms-states-page'
 import { HAS_REFERENCE_SCREENS } from '../../shared/config/env'
 
 // Not in the menu nor in the deployed build: the shared states, for the boards Stati.
@@ -11,5 +14,14 @@ export const Route = createFileRoute('/cms/stati')({
       throw notFound()
     }
   },
-  ...(HAS_REFERENCE_SCREENS && { component: CmsStatesPage }),
+  // In the route, not from env.ts, and lazy: else the page is in the build (ADR 0017).
+  /* eslint-disable no-restricted-syntax -- the build drops the page's chunk only so */
+  ...((import.meta.env.DEV ||
+    import.meta.env.VITE_CMS_REFERENCE === 'true') && {
+    component: lazyRouteComponent(
+      () => import('../../pages/cms-states/cms-states-page'),
+      'CmsStatesPage',
+    ),
+  }),
+  /* eslint-enable no-restricted-syntax */
 })
