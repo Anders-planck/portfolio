@@ -97,6 +97,7 @@ function MilestoneForm({
 
   return (
     <MilestoneEditor
+      milestoneKey={milestoneKey}
       initialFields={draft.fields}
       initialContent={draft.content}
       limits={limits}

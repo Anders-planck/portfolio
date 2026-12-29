@@ -2,7 +2,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { type ComponentProps, useEffect } from 'react'
 
 import { useEntryError } from './entry-errors'
-import { useHeldText } from './held-texts'
+import { useStandingHeldText } from './held-texts'
 
 /**
  * A text field whose refused text stays on screen with why and is never
@@ -26,15 +26,8 @@ export function RefusingTextInput({
   onChange: (text: string) => void
 }) {
   const label = input['aria-label'] ?? input.label
-  const [held, setHeld] = useHeldText(field)
-  // Saved elsewhere, or another row moved here: the held text is let go.
-  const isStale = held !== null && held.seen !== value
-  useEffect(() => {
-    if (isStale) {
-      setHeld(null)
-    }
-  }, [isStale, setHeld])
-  const text = held === null || isStale ? value : held.text
+  const [held, setHeld] = useStandingHeldText(field, value)
+  const text = held === null ? value : held.text
   const isRefused = text !== '' && !isAccepted(text)
   const onEntryError = useEntryError(label)
   useEffect(() => {

@@ -3,6 +3,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react'
@@ -111,6 +112,21 @@ export function useHeldText(field: string) {
     [onHold, field],
   )
   return [store === null ? own : (store.held[field] ?? null), setHeld] as const
+}
+
+/**
+ * The held text of `field` while it still stands over the saved `seen`:
+ * saved elsewhere since, or another row moved here, it is let go.
+ */
+export function useStandingHeldText(field: string, seen: string) {
+  const [held, setHeld] = useHeldText(field)
+  const isStale = held !== null && held.seen !== seen
+  useEffect(() => {
+    if (isStale) {
+      setHeld(null)
+    }
+  }, [isStale, setHeld])
+  return [isStale ? null : held, setHeld] as const
 }
 
 /**

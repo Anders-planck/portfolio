@@ -36,6 +36,7 @@ const INDEX_FIELDS = [
  * locale.
  */
 export function MilestoneEditor({
+  milestoneKey,
   initialFields,
   initialContent,
   limits,
@@ -45,6 +46,8 @@ export function MilestoneEditor({
   keptTexts,
   missing = {},
 }: {
+  /** The step edited: what the page holds for it is kept under its key. */
+  milestoneKey: string
   initialFields: MilestoneFields
   initialContent: MilestoneContent
   limits: PercorsoEditorLimits
@@ -109,6 +112,7 @@ export function MilestoneEditor({
         />
       </Grid>
       <MilestonePeriodFields
+        milestoneKey={milestoneKey}
         startedOn={fields.startedOn}
         endedOn={fields.endedOn}
         limits={limits}

@@ -39,6 +39,7 @@ function renderEditor() {
   const onEdit = vi.fn()
   render(
     <MilestoneEditor
+      milestoneKey="madisoft"
       initialFields={FIELDS}
       initialContent={CONTENT}
       limits={LIMITS}

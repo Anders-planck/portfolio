@@ -16,6 +16,7 @@ function renderPeriod(endedOn: { year: number; month: number | null } | null) {
   const onChange = vi.fn()
   render(
     <MilestonePeriodFields
+      milestoneKey="madisoft"
       startedOn={{ year: 2023, month: 3 }}
       endedOn={endedOn}
       limits={LIMITS}
