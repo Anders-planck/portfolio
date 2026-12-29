@@ -6,12 +6,7 @@ import { type ReactNode, useState } from 'react'
 
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
 import { toFieldLabel } from '../../shared/i18n/to-field-label'
-import {
-  type FieldSaveState,
-  toReviewState,
-  toSaveMessage,
-  toSaveState,
-} from './field-save-state'
+import { toReviewState, toSaveMessage } from './field-save-state'
 import { SourceText, TargetText } from './field-texts'
 import { STATE_LOOKS } from './to-translation-cell'
 import { TRANSLATIONS_MESSAGES } from './translations-messages'
@@ -21,7 +16,8 @@ import type {
   TranslationRow,
   TranslationSaveOutcome,
 } from './translations-types'
-import { useFieldDraft, useSaveOnLeave } from './use-field-draft'
+import { useFieldDraft } from './use-field-draft'
+import { useFieldSave } from './use-field-save'
 
 const { editor: EDITOR_COPY, states: STATE_COPY } = TRANSLATIONS_MESSAGES
 
@@ -100,9 +96,10 @@ function FieldActions({
 
 /**
  * One field: the Italian, read only, over the locale's text. The text saves
- * when the owner leaves the field, and only that field is written. "Copia l'originale" is for what is not translated (a name, a
- * technical word); "Segna come rivista" says the owner read it against the
- * Italian as it is now.
+ * a moment after the owner stops typing and when they leave the field, and
+ * only that field is written. "Copia l'originale" is for what is not
+ * translated (a name, a technical word); "Segna come rivista" says the owner
+ * read it against the Italian as it is now.
  */
 export function TranslationFieldRow({
   row,
@@ -112,30 +109,16 @@ export function TranslationFieldRow({
   renderAssistant,
 }: TranslationFieldRowProps) {
   const { draft, isHeld, type, send, unsent } = useFieldDraft(row.text)
-  const [saveState, setSaveState] = useState<FieldSaveState>({ kind: 'idle' })
   const takeRefusal = useBackendRefusal()
   const label = toFieldLabel(row.field)
   const assistant = useQuietUntilEntered(row.state === 'reviewed')
-
-  /** Saves the text if it changed; false when it could not be saved. */
-  const save = async (text: string) => {
-    send(text)
-    if (text === row.text) {
-      return true
-    }
-    try {
-      const outcome = await onSaveText(row.field, text)
-      setSaveState(toSaveState(outcome))
-      return outcome.kind === 'saved'
-    } catch (error: unknown) {
-      if (!takeRefusal(error)) {
-        setSaveState({ kind: 'failed' })
-      }
-      return false
-    }
-  }
-
-  useSaveOnLeave(unsent, save)
+  const { saveState, showReviewState, save, schedule } = useFieldSave({
+    savedText: row.text,
+    isHeld,
+    unsent,
+    send,
+    saveText: (text) => onSaveText(row.field, text),
+  })
 
   const markReviewed = async () => {
     // What the owner typed last is what is reviewed.
@@ -143,10 +126,10 @@ export function TranslationFieldRow({
       return
     }
     try {
-      setSaveState(toReviewState(await onMarkReviewed(row.field)))
+      showReviewState(toReviewState(await onMarkReviewed(row.field)))
     } catch (error: unknown) {
       if (!takeRefusal(error)) {
-        setSaveState({ kind: 'failed' })
+        showReviewState({ kind: 'failed' })
       }
     }
   }
@@ -173,7 +156,10 @@ export function TranslationFieldRow({
         field={label}
         draft={draft}
         rows={toRowCount(row.field)}
-        onType={type}
+        onType={(text) => {
+          type(text)
+          schedule()
+        }}
         // A held text is not saved over the newer one by just leaving it.
         onLeave={() => {
           if (!isHeld) {
