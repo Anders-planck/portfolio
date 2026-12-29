@@ -160,6 +160,8 @@ export function NoteWorkspace({
           isPublishDisabled={!isSavedDraftUsable(saveState)}
           locale={locale}
           onReachSummary={() => {
+            // The preview hides the fields: the summary comes back with them.
+            setIsPreview(false)
             setIsReachingSummary(true)
             close()
           }}

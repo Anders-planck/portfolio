@@ -380,6 +380,19 @@ test('the row of a missing summary leads to its field', async () => {
   expect(screen.queryByRole('button', { name: 'Pubblica ora' })).toBeNull()
 })
 
+test('from «Anteprima» the row of a missing summary brings its field back', async () => {
+  renderEditor(NOTE_WITHOUT_SUMMARY)
+  fireEvent.click(await screen.findByRole('radio', { name: 'Anteprima' }))
+  await open('Pubblica')
+
+  fireEvent.click(screen.getByRole('button', { name: /Manca la sintesi/ }))
+
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(screen.getByLabelText('Sintesi'))
+  })
+  expect(screen.queryByRole('button', { name: 'Pubblica ora' })).toBeNull()
+})
+
 test('an unknown note key says the note does not exist', async () => {
   renderEditor(null)
 
