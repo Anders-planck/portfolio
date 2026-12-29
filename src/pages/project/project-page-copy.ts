@@ -149,7 +149,7 @@ export const PROJECT_PAGE_COPY: Record<Locale, ProjectPageCopy> = {
     },
     headings: {
       architecture: 'Comment c’est fait',
-      ai: 'Où est l’IA, et où non',
+      ai: 'Avec et sans IA',
       limits: 'Dit clairement',
     },
     eyebrows: {
