@@ -22,6 +22,9 @@ function renderFields(renderAssistant?: RenderAssistant) {
     commit: vi.fn(),
     hasUnsaved: () => false,
     markReviewed: vi.fn(() => Promise.resolve()),
+    save: vi.fn(),
+    keptFields: () => [],
+    sending: () => undefined,
   }
   render(
     <AltFields

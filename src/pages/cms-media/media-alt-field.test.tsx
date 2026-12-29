@@ -27,6 +27,9 @@ function renderField(
     commit: vi.fn(),
     hasUnsaved: () => false,
     markReviewed: vi.fn(() => Promise.resolve()),
+    save: vi.fn(),
+    keptFields: () => [],
+    sending: () => undefined,
   }
   const rendered = render(
     <MediaAltField

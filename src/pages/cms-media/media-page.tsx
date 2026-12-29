@@ -19,6 +19,7 @@ import { MediaList } from './media-list'
 import { MediaPanel } from './media-panel'
 import { RemoveMediaDialog } from './remove-media-dialog'
 import { type SaveAlt, useAltDrafts } from './use-alt-drafts'
+import { useAltLeaveGuard } from './use-alt-leave-guard'
 
 export interface MediaPageProps {
   /** The AI assistant of an alt field; absent where there is none. */
@@ -46,6 +47,7 @@ export function MediaPage({
   const open = library.media.find((entry) => entry.mediaId === openId)
   const { acceptedMimes, maxBytes, maxAltLength } = library.limits
   const drafts = useAltDrafts(onSaveAlt, maxAltLength)
+  useAltLeaveGuard(drafts, library.media, maxAltLength)
   const removal = useRemoval(() => {
     setOpenId(null)
   })

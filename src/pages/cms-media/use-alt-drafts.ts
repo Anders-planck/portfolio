@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type {
   AltSaveOutcome,
@@ -62,17 +62,54 @@ function toKey({ mediaId, locale }: Omit<AltSlot, 'savedAlt'>) {
   return `${mediaId}:${locale}`
 }
 
+type Drafts = Readonly<Record<string, AltDraft>>
+
+/**
+ * Where the drafts are kept, with what leaving the screen reads
+ * (`use-alt-leave-guard.ts`): the drafts as they are written, before a
+ * redraw; the field each is (a draft is keyed by a string, the field by
+ * ids); and the save of each field on its way, so that leaving waits for it.
+ */
+function useDraftStore() {
+  const [drafts, setDrafts] = useState<Drafts>({})
+  const latest = useRef(drafts)
+  const fields = useRef(new Map<string, Omit<AltSlot, 'savedAlt'>>())
+  const pending = useRef(new Map<string, Promise<SaveState>>())
+  const update = (change: (all: Drafts) => Drafts) => {
+    latest.current = change(latest.current)
+    setDrafts(latest.current)
+  }
+  return {
+    drafts,
+    update,
+    readLatest: (slot: AltSlot) => latest.current[toKey(slot)],
+    write: (slot: AltSlot, draft: AltDraft) => {
+      fields.current.set(toKey(slot), slot)
+      update((all) => ({ ...all, [toKey(slot)]: draft }))
+    },
+    track: (slot: AltSlot, saving: Promise<SaveState>) => {
+      pending.current.set(toKey(slot), saving)
+      return saving
+    },
+    keptFields: () => [...fields.current.values()],
+    sending: (slot: AltSlot) => pending.current.get(toKey(slot)),
+  }
+}
+
 /**
  * The alt texts being written, kept by the page: what was typed, and how its
  * save went, survive closing the panel or opening another image. A text is
  * dropped as soon as the alt is written elsewhere (the assistant, an undo).
+ * One hook for all of it: editing, saving, reviewing and what leaving reads
+ * all go through the same drafts, and split apart each would need them all.
  */
 export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
-  const [drafts, setDrafts] = useState<Readonly<Record<string, AltDraft>>>({})
+  const store = useDraftStore()
+  const { drafts, update, write } = store
   const takeRefusal = useBackendRefusal()
 
   const read = (slot: AltSlot): AltDraft => {
-    const draft = drafts[toKey(slot)]
+    const draft = store.readLatest(slot)
     const isCurrent =
       draft !== undefined &&
       (slot.savedAlt === draft.base || slot.savedAlt === draft.sent?.trim())
@@ -86,10 +123,6 @@ export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
         }
   }
 
-  const write = (slot: AltSlot, draft: AltDraft) => {
-    setDrafts((all) => ({ ...all, [toKey(slot)]: draft }))
-  }
-
   const edit = (slot: AltSlot, text: string) => {
     const draft = read(slot)
     // The saved text typed back has nothing left to save, or to be refused.
@@ -98,28 +131,30 @@ export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
     write(slot, { ...draft, text, base: slot.savedAlt, saveState })
   }
 
-  const save = async (slot: AltSlot) => {
+  const send = async (slot: AltSlot): Promise<SaveState> => {
     const draft = read(slot)
     const { mediaId, locale } = slot
     write(slot, { ...draft, sent: draft.text })
     // A newer text may be on its way: only its own answer speaks for it.
     const settle = (saveState: SaveState) => {
-      setDrafts((all) => {
+      update((all) => {
         const current = all[toKey(slot)]
         return current?.sent === draft.text
           ? { ...all, [toKey(slot)]: { ...current, saveState } }
           : all
       })
+      return saveState
     }
     try {
-      settle(toSaveState(await onSaveAlt({ mediaId, locale, alt: draft.text })))
+      return settle(
+        toSaveState(await onSaveAlt({ mediaId, locale, alt: draft.text })),
+      )
     } catch (error) {
       // Only a lost save is shown here; a backend refusal goes to the route.
-      if (!takeRefusal(error)) {
-        settle('failed')
-      }
+      return takeRefusal(error) ? 'failed' : settle('failed')
     }
   }
+  const save = (slot: AltSlot) => store.track(slot, send(slot))
 
   /** Saves what was typed and not sent yet (leaving the field or the panel). */
   const commit = (slot: AltSlot) => {
@@ -157,7 +192,18 @@ export function useAltDrafts(onSaveAlt: SaveAlt, maxAltLength: number) {
         !['saved', 'unchanged', 'refused-too-long'].includes(draft.saveState),
     )
 
-  return { read, edit, commit, markReviewed, hasUnsaved }
+  return {
+    read,
+    edit,
+    commit,
+    markReviewed,
+    hasUnsaved,
+    save,
+    /** The field of every text typed while the screen is open. */
+    keptFields: store.keptFields,
+    /** The save of this field on its way, if one is. */
+    sending: store.sending,
+  }
 }
 
 export type AltDrafts = ReturnType<typeof useAltDrafts>
