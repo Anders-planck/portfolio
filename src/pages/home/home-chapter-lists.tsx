@@ -10,6 +10,7 @@ import { PROJECT_COLOR_CLASSES } from '../../entities/project/project-color'
 import { Slab } from '../../features/slab/slab'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { ENTRY_UP_CLASSES, toEntryDelayClass } from './home-chapter-entrance'
 import { HOME_COPY } from './home-copy'
 
@@ -93,8 +94,12 @@ export function SlabGrid({
     <Stack
       role="list"
       gap={3}
-      className="mt-6 grid grid-cols-3 max-lg:mt-4 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
+      className="mt-6 grid grid-cols-3 max-lg:relative max-lg:mt-10 max-lg:grid-cols-1 max-lg:gap-2 immersive:hidden"
     >
+      {/* On a phone the portrait points at the list it stands on (board HomeMobile). */}
+      <Stack className="absolute right-4 bottom-full lg:hidden">
+        <Ritratto gesture="indica" heightRem={5.25} isMirrored />
+      </Stack>
       {section.slabs.map((slab, slabIndex) => (
         <Stack
           role="listitem"

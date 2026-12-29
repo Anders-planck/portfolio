@@ -144,7 +144,9 @@ async function expectHomeToOverlay({
   const navigationMasks = await readNavigationMasks(page, hasDial)
   const headerMasks = await readHeaderMasks(page)
   // The mockup's portrait is a component its frame does not draw.
-  const portraitMask = await readMask(page.locator('[data-ritratto]'))
+  const portraitMask = await readMask(
+    page.locator('[data-ritratto]').filter({ visible: true }),
+  )
   const liveShot = await page.screenshot()
 
   const { baseURL } = test.info().project.use

@@ -66,8 +66,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
     <section data-reveal="" style="padding: var(--spacing-6) var(--spacing-4) var(--spacing-8); display: flex; flex-direction: column">
       <span class="fade" style="align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-1) var(--spacing-3); border-radius: var(--radius-full); background: var(--color-neutral); font-size: var(--font-size-sm); font-weight: 600"><span style="width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-success)"></span>Software Engineer @ Madisoft · Ferrara</span>
       <h1 style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-5xl); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em"><span class="line"><span>Software</span></span><span class="line d1"><span>Engineer.</span></span></h1>
-      <p class="fade" style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">Frontend e full-stack in TypeScript.</p>
-      <div class="fade" style="margin-top: var(--spacing-6); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2)">
+      <p class="fade" style="max-width: 12.5rem; margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">Frontend e full-stack in TypeScript.</p>
+      <div class="fade" style="position: relative; margin-top: var(--spacing-6); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2)">
+        <sc-if value="{{ritratto}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; right: 0.75rem; bottom: 100%; pointer-events: none"><dc-import name="Ritratto" gesto="lavora" altezza="6.75" hint-size="0px,0px"></dc-import></div></sc-if>
         <a href="LavoriMobile.dc.html" class="" style="min-height: 48px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 600">Tutti i lavori</a>
         <a href="#cv" class="" style="min-height: 48px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-neutral); text-decoration: none; font-weight: 600">CV · PDF</a>
       </div>
@@ -103,13 +104,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
       <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">02 / Lavori selezionati</span>
       <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-2xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em"><span class="line"><span>Ogni lastra è un progetto.</span></span></h2>
       <a href="LavoriMobile.dc.html" class="fade" style="align-self: flex-start; min-height: 44px; margin-top: var(--spacing-3); display: inline-flex; align-items: center; font-weight: 600">Tutti i 9 lavori →</a>
-      <ul style="list-style: none; margin: var(--spacing-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
+      <ul style="position: relative; list-style: none; margin: var(--spacing-10, 2.5rem) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2)">
         <sc-for list="{{slabs}}" as="f" hint-placeholder-count="5">
           <li class="up" style="animation-delay: {{f.delay}}; display: grid"><a href="{{f.href}}" style="box-sizing: border-box; min-height: 10rem; padding: var(--spacing-6); border-radius: var(--radius-inner); text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-6); background: {{f.bg}}; color: {{f.fg}}; border: 1px solid var(--color-border)">
             <span style="display: flex; justify-content: space-between; font-family: var(--font-family-code); font-size: var(--font-size-sm)"><span>{{f.num}}</span><span>{{f.year}}</span></span>
             <span style="display: flex; flex-direction: column; gap: var(--spacing-1)"><span style="font-size: var(--font-size-sm); font-weight: 600">{{f.dom}}</span><strong style="font-size: var(--font-size-xl); line-height: 1.1">{{f.proj}}</strong></span>
           </a></li>
         </sc-for>
+      <li aria-hidden="true" style="position: absolute; right: 1rem; bottom: 100%; pointer-events: none"><dc-import name="Ritratto" gesto="indica" altezza="5.25" specchio="{{ true }}" hint-size="0px,0px"></dc-import></li>
       </ul>
     </section>
 
@@ -136,21 +138,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
       <a href="PercorsoMobile.dc.html" class="fade" style="align-self: flex-start; min-height: 44px; margin-top: var(--spacing-3); display: inline-flex; align-items: center; font-weight: 600">Percorso completo →</a>
     </section>
 
-    <section data-reveal="" id="contatti" style="padding: var(--spacing-8) var(--spacing-4) var(--spacing-12); display: flex; flex-direction: column">
+    <section data-reveal="" id="contatti" style="padding: var(--spacing-8) var(--spacing-4) 0; display: flex; flex-direction: column">
       <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">05 / Contatti</span>
       <h2 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em"><span class="line"><span>Parliamo del</span></span><span class="line d1"><span>tuo progetto.</span></span></h2>
       <div class="fade" style="margin-top: var(--spacing-8); display: flex; flex-direction: column; gap: var(--spacing-2)">
-        <a href="mailto:anders@anders-games.com" class="" style="min-height: 56px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg)">Scrivimi</a>
+        <a href="mailto:anders@anders-games.com" class="" onClick="{{scrivi}}" style="min-height: 56px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: 700; font-size: var(--font-size-lg)">Scrivimi</a>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2)">
           <a href="https://linkedin.com/in/anders-planck-53184b1b4" class="" style="min-height: 48px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-neutral); text-decoration: none; font-weight: 600">LinkedIn</a>
           <a href="https://github.com/Anders-planck" class="" style="min-height: 48px; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-4); display: flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-full); background: var(--color-neutral); text-decoration: none; font-weight: 600">GitHub</a>
         </div>
       </div>
+      <div aria-hidden="true" style="margin-top: var(--spacing-8); display: flex; justify-content: center"><dc-import name="Ritratto" gesto="{{rg}}" altezza="19" hint-size="0px,0px"></dc-import></div>
     </section>
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3829}}'>
+<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":4171}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { menu: props.menu === true }; }
   renderVals() {
@@ -166,6 +169,7 @@ class Component extends DCLogic {
     const problems = ['Errori di architettura', 'Codice morto e modifiche parallele', 'Regole perse a contesto pieno', 'Decisioni prese da solo', 'Merge tra worktree che si sovrascrivono'].map((x, i) => ({ n: `0${i + 1}`, t: x, delay: `${180 + i * 90}ms` }));
     const steps = [['2020 — 2025', 'Triennale e magistrale · Unife'], ['gen 2023 — feb 2026', 'Full Stack Developer · A-Cube'], ['mar 2026 — oggi', 'Software Engineer · Madisoft'], ['apr 2026 — oggi', 'Fuori orario: progetti miei']].map((x, i) => ({ when: x[0], what: x[1], delay: `${180 + i * 110}ms` }));
     return {
+      ritratto: !this.props.zitto, rg: this.state.posta ? 'posta' : 'ciao', scrivi: () => this.setState({ posta: true }),
       faces: all.slice(0, 4), slabs: all, problems, steps,
       menuOpen: this.state.menu, menuExpanded: this.state.menu ? 'true' : 'false', menuLabel: this.state.menu ? 'Chiudi il menu' : 'Apri il menu',
       menuIcon: this.state.menu ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16', toggleMenu: () => this.setState({ menu: !this.state.menu })

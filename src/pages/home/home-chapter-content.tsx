@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text'
 import type { HomeChapter } from '../../entities/home/home-query-options'
 import { usePlainText } from '../../entities/metric/use-plain-text'
 import type { Locale } from '../../shared/i18n/locale'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { FADE_CLASSES } from '../../widgets/stage/chapter-entrance'
 import { CallsToAction, Contacts, Lead } from './home-chapter-links'
 import { FaceCards, PointList, SlabGrid, Timeline } from './home-chapter-lists'
@@ -28,8 +29,21 @@ export function HomeChapterContent({
     case 'profile':
       return (
         <>
-          <Lead text={body} maxWidthClass="max-w-112" />
-          <CallsToAction chapter={chapter} locale={locale} areButtons />
+          <Lead
+            text={body}
+            maxWidthClass="max-w-112 max-lg:max-w-[min(12.5rem,calc(100%-7.5rem))]"
+          />
+          <CallsToAction
+            chapter={chapter}
+            locale={locale}
+            areButtons
+            portrait={
+              <Stack className="absolute right-3 bottom-full lg:hidden">
+                {/* 6.75rem on the board: 8px less keeps it off the title at 390px. */}
+                <Ritratto gesture="lavora" heightRem={6.25} />
+              </Stack>
+            }
+          />
         </>
       )
     case 'faces':
@@ -70,6 +84,13 @@ export function HomeChapterContent({
         </>
       )
     case 'contacts':
-      return <Contacts section={section} />
+      return (
+        <>
+          <Contacts section={section} />
+          <Stack align="center" className="mt-8 lg:hidden">
+            <Ritratto gesture="ciao" heightRem={19} />
+          </Stack>
+        </>
+      )
   }
 }

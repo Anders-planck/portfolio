@@ -11,6 +11,7 @@ import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import type { Locale } from '../../shared/i18n/locale'
 import { toCtaHref } from '../../shared/i18n/to-cta-href'
 import { toMessagesFromLocale } from '../../shared/i18n/to-messages-from-locale'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { WORK_PATH } from '../../widgets/site-shell/site-sections'
 import { ChapterCall } from '../../widgets/stage/chapter-call'
 import {
@@ -38,7 +39,8 @@ export function PercorsoOpeningContent({
           size="lg"
           color="secondary"
           display="block"
-          className={`mt-5 ${CHAPTER_FADE_CLASSES}`}
+          // On a phone the lead narrows beside the portrait (board PercorsoMobile).
+          className={`mt-5 max-lg:max-w-[min(12.5rem,calc(100%-8.5rem))] ${CHAPTER_FADE_CLASSES}`}
         >
           {/*
            * Two runs, not one with an appended span: each layout then shapes
@@ -58,13 +60,19 @@ export function PercorsoOpeningContent({
         </Text>
       )}
       {percorso.stats.length > 0 && (
-        <ChapterStats
-          label={PERCORSO_COPY[locale].statsLabel}
-          stats={percorso.stats.map((stat) => ({
-            label: toText(stat.label),
-            value: toText(stat.value),
-          }))}
-        />
+        <Stack className="relative">
+          {/* The stats' own top margin is 1.5rem: the portrait rests on them. */}
+          <Stack className="absolute top-6 right-3 -translate-y-full lg:hidden">
+            <Ritratto gesture="mappa" heightRem={8} />
+          </Stack>
+          <ChapterStats
+            label={PERCORSO_COPY[locale].statsLabel}
+            stats={percorso.stats.map((stat) => ({
+              label: toText(stat.label),
+              value: toText(stat.value),
+            }))}
+          />
+        </Stack>
       )}
     </>
   )

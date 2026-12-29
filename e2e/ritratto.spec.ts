@@ -23,7 +23,7 @@ test('the Home portrait changes gesture with the chapter, loading each strip onl
   const strips = recordStrips(page)
   await page.goto('/')
   await expect(findBlock(page)).toBeVisible()
-  const portrait = page.locator('[data-ritratto]')
+  const portrait = page.locator('[data-ritratto]').filter({ visible: true })
   await expect(portrait).toHaveAttribute('data-ritratto', 'lavora')
   await expect(portrait).toHaveAttribute('aria-hidden', 'true')
   await page.waitForLoadState('networkidle')
@@ -49,7 +49,7 @@ test('writing from the Home turns the greeting into the letter', async ({
   await page.goto('/')
   await expect(findBlock(page)).toBeVisible()
   await scrollToProgress(page, 0.92)
-  const portrait = page.locator('[data-ritratto]')
+  const portrait = page.locator('[data-ritratto]').filter({ visible: true })
   await expect(portrait).toHaveAttribute('data-ritratto', 'ciao')
   // The mail app would open: only the click matters here.
   await page.evaluate(() => {
@@ -105,7 +105,7 @@ test('the Percorso’s portrait opens on the map and closes pointing on', async 
   await page.setViewportSize(VIEWPORT)
   await page.goto('/percorso')
   await expect(findBlock(page)).toBeVisible()
-  const portrait = page.locator('[data-ritratto]')
+  const portrait = page.locator('[data-ritratto]').filter({ visible: true })
   await expect(portrait).toHaveAttribute('data-ritratto', 'mappa')
   await scrollToProgress(page, 0.25)
   await expect(portrait).toHaveAttribute('data-ritratto', 'lavora')

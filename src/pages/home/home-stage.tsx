@@ -60,7 +60,8 @@ const PHONE_CLASSES: Record<
     phoneHeadingClassName: SMALL_HEADING_CLASSES,
   },
   contacts: {
-    phoneClassName: `${SECTION_CLASSES} max-lg:pb-12`,
+    // The portrait closes the page: it rests on the footer (board HomeMobile).
+    phoneClassName: 'max-lg:px-4 max-lg:pt-8',
     phoneHeadingClassName: LARGE_HEADING_CLASSES,
   },
 }

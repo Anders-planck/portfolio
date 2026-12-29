@@ -2,6 +2,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Link } from '@astryxdesign/core/Link'
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
+import type { ReactNode } from 'react'
 
 import type {
   HomeChapter,
@@ -74,10 +75,13 @@ export function CallsToAction({
   chapter,
   locale,
   areButtons,
+  portrait,
 }: {
   chapter: HomeChapter
   locale: Locale
   areButtons: boolean
+  /** On a phone, the portrait resting on the row (board HomeMobile). */
+  portrait?: ReactNode
 }) {
   const toText = usePlainText()
   if (chapter.ctas.length === 0) {
@@ -87,8 +91,9 @@ export function CallsToAction({
     <Stack
       direction="horizontal"
       gap={3}
-      className={`${areButtons ? 'mt-6 linear:gap-2 lg:linear:items-stretch max-lg:grid max-lg:grid-cols-2' : `${toLinkMarginClass(chapter)} linear:mt-3`} flex-wrap ${FADE_CLASSES}`}
+      className={`max-lg:relative ${areButtons ? 'mt-6 linear:gap-2 lg:linear:items-stretch max-lg:grid max-lg:grid-cols-2' : `${toLinkMarginClass(chapter)} linear:mt-3`} flex-wrap ${FADE_CLASSES}`}
     >
+      {portrait}
       {chapter.ctas.map((cta, ctaIndex) => {
         const href = toCtaHref(cta.href, locale)
         return areButtons ? (

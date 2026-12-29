@@ -66,8 +66,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
     <section data-reveal="" style="padding: var(--spacing-8) var(--spacing-4); display: flex; flex-direction: column">
       <span class="fade" style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">Percorso</span>
       <h1 style="margin: var(--spacing-3) 0 0; font-size: var(--font-size-3xl); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em"><span class="line"><span>Da Ferrara,</span></span><span class="line d1"><span>un passo alla volta.</span></span></h1>
-      <p class="fade" style="margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">Due aziende, due lauree e i miei progetti fuori orario.</p>
-      <dl style="margin: var(--spacing-6) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2)">
+      <p class="fade" style="max-width: 12.5rem; margin: var(--spacing-5) 0 0; font-size: var(--font-size-lg); color: var(--color-text-secondary)">Due aziende, due lauree e i miei progetti fuori orario.</p>
+      <dl style="position: relative; margin: var(--spacing-6) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2)">
+        <div aria-hidden="true" style="position: absolute; right: 0.75rem; bottom: 100%; pointer-events: none"><dc-import name="Ritratto" gesto="mappa" altezza="8" hint-size="0px,0px"></dc-import></div>
         <sc-for list="{{p.stats}}" as="s" hint-placeholder-count="4">
           <div class="up" style="animation-delay: {{s.delay}}; padding: var(--spacing-4); border-radius: var(--radius-container); background: var(--color-background-surface)"><dt style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{s.label}}</dt><dd style="margin: 0; font-size: var(--font-size-xl); line-height: 1.3; font-weight: 700">{{s.value}}</dd></div>
         </sc-for>
@@ -131,7 +132,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--color-accent)!impor
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3129}}'>
+<script type="text/x-dc" data-dc-script data-props='{"menu":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3159}}'>
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { menu: props.menu === true }; }
   data() {
