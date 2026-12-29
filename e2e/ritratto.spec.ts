@@ -98,3 +98,17 @@ test('a project’s portrait stands on its main figure, then changes gesture wit
     await expect(portrait).toHaveAttribute('data-ritratto', gesture)
   }
 })
+
+test('the Percorso’s portrait opens on the map and closes pointing on', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/percorso')
+  await expect(findBlock(page)).toBeVisible()
+  const portrait = page.locator('[data-ritratto]')
+  await expect(portrait).toHaveAttribute('data-ritratto', 'mappa')
+  await scrollToProgress(page, 0.25)
+  await expect(portrait).toHaveAttribute('data-ritratto', 'lavora')
+  await scrollToProgress(page, 0.97)
+  await expect(portrait).toHaveAttribute('data-ritratto', 'indica')
+})

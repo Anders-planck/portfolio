@@ -9,6 +9,7 @@ import {
   HEADER_MASK,
   LARGE_VIEWPORT,
   readHeaderMask,
+  readPortraitMasks,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -46,7 +47,7 @@ for (const [chapterIndex, chapter] of PERCORSO_CHAPTERS.entries()) {
           )
         },
       },
-      masks: [HEADER_MASK],
+      masks: [HEADER_MASK, ...(await readPortraitMasks(page))],
     })
   })
 }
@@ -86,6 +87,6 @@ test('Percorso on a large screen overlays PercorsoGrande', async ({
         )
       },
     },
-    masks: [await readHeaderMask(page)],
+    masks: [await readHeaderMask(page), ...(await readPortraitMasks(page))],
   })
 })

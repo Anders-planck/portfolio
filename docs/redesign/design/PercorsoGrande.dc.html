@@ -149,6 +149,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
           </sc-for>
         </nav>
 
+        <sc-if value="{{ritratto}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: max(6rem, calc(50% - 39rem)); bottom: 0; pointer-events: none"><dc-import name="Ritratto" gesto="{{rg}}" altezza="{{rh}}" hint-size="0px,0px"></dc-import></div></sc-if>
         <div aria-hidden="true" style="position: absolute; left: max(6rem, calc(50% - 39rem)); right: max(6rem, calc(50% - 39rem)); bottom: var(--spacing-12); display: flex; justify-content: flex-end">
           <span style="width: 12rem; height: 2px; border-radius: var(--radius-full); background: var(--color-track); overflow: hidden"><span style="display: block; height: 100%; width: {{barW}}; background: var(--color-accent)"></span></span>
         </div>
@@ -163,8 +164,8 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2560,"height":1440}}'>
 class Component extends DCLogic {
   constructor(props) {
-    super(props);
-    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: 0.25, hk: '', inside: false, yaw: 0, pitch: 0, drag: false, used: false };
+    super(props); ['d167e8c2d84d582dbd364d044be3ac0b', '3874ea2c72ce9a5d81594c6ce225e198', 'cbe3a9200afe212ea03d7d64b84d0e39', '80976ce152627c3a059f4a88a99f9fcd', '11beaf17accc4338a6b7b54626b2b72d', '76540ca79488dfa49952789bd603098e'].forEach((x) => { new Image().src = `/_blob/${x}`; });
+    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: props.inizio || 0.25, hk: '', inside: false, yaw: 0, pitch: 0, drag: false, used: false };
     this.next = null; this.raf = null; this.loop = null; this.sc = null; this.btn = null;
     this.scale = 1; this.dragStart = null; this.baseNow = 30; this.chapNow = 0;
   }
@@ -223,7 +224,7 @@ class Component extends DCLogic {
     const onCube = s.hk === 'cube' || s.drag; const big = s.hk === 'next' || onCube; const link = s.hk === 'link';
     return {
       p, t1: all.t1, t2: all.t2, t3: all.t3, t4: all.t4, skills: [['Frontend', 'React, React Native, TypeScript, TanStack'], ['Backend', 'PHP/Symfony, Laravel, Node/Bun, FastAPI'], ['Infra', 'PostgreSQL, Docker, AWS, GCP, CI/CD']].map((x, i) => ({ label: x[0], items: x[1], delay: `${200 + i * 100}ms` })),
-      scRef: (el) => { if (el && !this.sc) el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); this.sc = el; }, btnRef: (el) => { this.btn = el; },
+      scRef: (el) => { this.sc = el; if (el && !this.partito) { this.partito = true; if (this.state.p) requestAnimationFrame(() => { el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); }); } }, btnRef: (el) => { this.btn = el; },
       onMove: (e) => {
         const r = e.currentTarget.getBoundingClientRect(); this.scale = r.width / 2560 || 1;
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -242,6 +243,7 @@ class Component extends DCLogic {
       linkIn: () => this.setState({ hk: 'link' }), nextIn: () => this.setState({ hk: 'next' }), clearHover: () => this.setState({ hk: '' }),
       cubeTr: s.drag ? 'none' : 'transform var(--duration-medium-max) var(--ease-move)', cubeT, stageT, faces, magT, magInnerT,
       textT: chap === 0 ? `translate(${s.mx * -8}px, ${s.my * -5}px)` : 'translate(0px, 0px)',
+      ritratto: !this.props.zitto, rg: ['mappa', 'lavora', 'scrive', 'legge', 'numeri', 'indica'][chap], rh: [16, 17, 17, 18, 17, 22][chap],
       c0: chap === 0, c1: chap === 1, c2: chap === 2, c3: chap === 3, c4: chap === 4, c5: chap === 5,
       chapNum: `0${chap + 1}`, chapName: labels[chap],
       pct: String(Math.round(s.p * 100)).padStart(3, '0'), barW: `${Math.round(s.p * 100)}%`,
