@@ -6,6 +6,7 @@ import { readPublishedSnapshot } from '../content/pointers'
 import { publishSelection } from '../content/releases'
 import { type SnapshotOf, toDocumentPath } from '../content/snapshot'
 import { toFieldChanges } from '../publishing/diff'
+import { SEED_HOME_DOCUMENTS } from '../seed/documents'
 import {
   readTranslationFill,
   toFillReport,
@@ -25,8 +26,6 @@ import { SEED_PAGE, SEED_SCENE } from './seed'
  * what a run would write; the translations it lists are read against the
  * Italian as it is before the run.
  */
-
-const HOME_DOCUMENTS = [HOME_PAGE, HOME_SCENE]
 
 /** Titles as the first seed wrote them: on one line. */
 const FIRST_TITLES: Partial<Record<string, string>> = {
@@ -184,7 +183,7 @@ export async function updatePublishedHome(
     return { status: 'draft-pending', documents: home.pending }
   }
   const updated = toUpdatedHome(home)
-  const fill = await readTranslationFill(ctx, HOME_DOCUMENTS)
+  const fill = await readTranslationFill(ctx, SEED_HOME_DOCUMENTS)
   if (isDryRun) {
     return {
       status: 'dry-run',
@@ -198,7 +197,7 @@ export async function updatePublishedHome(
   }
   // The Italian may have just changed: the fill reads it again.
   const { fills } = isChanged
-    ? await readTranslationFill(ctx, HOME_DOCUMENTS)
+    ? await readTranslationFill(ctx, SEED_HOME_DOCUMENTS)
     : fill
   await writeTranslationFill(ctx, fills, now)
   const translations = toFillReport(fills)

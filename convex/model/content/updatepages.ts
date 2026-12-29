@@ -3,13 +3,11 @@ import { type Infer, v } from 'convex/values'
 import type { MutationCtx } from '../../_generated/server'
 import { addMissingSeedMetrics, AI_SHARE_METRIC_KEYS } from '../metrics/seed'
 import { type NoteDraftEdit, saveNoteDraftEdit } from '../notes/drafts'
-import { SEED_NOTE } from '../notes/seed'
 import { readSeedNoteEdit } from '../notes/updateseed'
-import { SEED_MILESTONES } from '../percorso/seed'
 import { readPercorsoEdits } from '../percorso/update'
-import { SEED_PROJECTS } from '../projects/seed'
 import { readProjectEdits } from '../projects/update'
 import { toFieldChanges } from '../publishing/diff'
+import { SEED_PAGE_DOCUMENTS } from '../seed/documents'
 import {
   readTranslationFill,
   toFillReport,
@@ -19,8 +17,7 @@ import {
 import { type DraftEdit, readDraftSnapshot, saveDraftEdit } from './drafts'
 import { readPublishedSnapshot } from './pointers'
 import { publishSelection } from './releases'
-import { SEED_PROFILE } from './seed'
-import { type DocumentRef, toDocumentPath } from './snapshot'
+import { toDocumentPath } from './snapshot'
 
 /**
  * Brings the pages other than the Home, published by an earlier seed, up to
@@ -65,14 +62,6 @@ export const pagesUpdateValidator = v.union(
 type PagesUpdate = Infer<typeof pagesUpdateValidator>
 
 type PageEdit = DraftEdit | (NoteDraftEdit & { collection: 'note' })
-
-/** The documents besides the Home that the seed translates. */
-const TRANSLATED_DOCUMENTS: readonly DocumentRef[] = [
-  { collection: 'profile', key: SEED_PROFILE.key },
-  ...SEED_MILESTONES.map(({ collection, key }) => ({ collection, key })),
-  ...SEED_PROJECTS.map(({ key }) => ({ collection: 'project' as const, key })),
-  { collection: 'note', key: SEED_NOTE.key },
-]
 
 /** Notes keep their own draft saves (`notes/drafts.ts`). */
 function savePageEdit(ctx: MutationCtx, edit: PageEdit, now: number) {
@@ -141,7 +130,7 @@ export async function updatePublishedPages(
   isDryRun: boolean,
 ): Promise<PagesUpdate> {
   const documents = await readStaleDocuments(ctx)
-  const fill = await readTranslationFill(ctx, TRANSLATED_DOCUMENTS)
+  const fill = await readTranslationFill(ctx, SEED_PAGE_DOCUMENTS)
   const pending = [
     ...new Set([
       ...documents.flatMap(({ pendingPath }) => pendingPath ?? []),
@@ -164,7 +153,7 @@ export async function updatePublishedPages(
   // The Italian may have just changed: the fill reads it again.
   const { fills } =
     documents.length > 0
-      ? await readTranslationFill(ctx, TRANSLATED_DOCUMENTS)
+      ? await readTranslationFill(ctx, SEED_PAGE_DOCUMENTS)
       : fill
   await writeTranslationFill(ctx, fills, now)
   const translations = toFillReport(fills)

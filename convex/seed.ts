@@ -13,6 +13,10 @@ import { refreshSources } from './model/metrics/refresh'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { toUnreadKeys } from './model/metrics/targets'
 import { publishSeedNoteOnce } from './model/notes/seed'
+import {
+  markSeedTranslationsReviewed as markReviewed,
+  seedReviewOutcomeValidator,
+} from './model/seed/markreviewed'
 
 /**
  * Publishes the seed content (`publishSeedContentOnce`). Run with
@@ -106,4 +110,19 @@ export const updateSeedPages = internalMutation({
   returns: pagesUpdateValidator,
   handler: (ctx, { dryRun = false }) =>
     updatePublishedPages(ctx, Date.now(), dryRun),
+})
+
+/**
+ * Run ONLY after the owner's yes to the review table
+ * (`convex/model/seed/review.json`, ADR 0006): marks reviewed the seed's
+ * translations still identical to that table, on a fresh deployment (after
+ * `seedDeployment` and `publishSeedNote`) or on one updated with
+ * `updateSeedHome` and `updateSeedPages`. Run with
+ * `bunx convex run seed:markSeedTranslationsReviewed`; it lists what it left
+ * to review.
+ */
+export const markSeedTranslationsReviewed = internalMutation({
+  args: {},
+  returns: seedReviewOutcomeValidator,
+  handler: (ctx) => markReviewed(ctx, Date.now()),
 })

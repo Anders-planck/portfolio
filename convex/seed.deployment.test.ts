@@ -3,7 +3,12 @@ import { convexTest } from 'convex-test'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { api, internal } from './_generated/api'
+import { toDocumentPath } from './model/content/snapshot'
 import { toJsonResponse } from './model/metrics/http.fixture'
+import {
+  SEED_HOME_DOCUMENTS,
+  SEED_PAGE_DOCUMENTS,
+} from './model/seed/documents'
 import schema from './schema'
 const modules = import.meta.glob('./**/*.ts')
 
@@ -53,6 +58,25 @@ test('a new deployment reads its sources, then publishes the seed', async () => 
   await backend.action(internal.seed.seedDeployment, {})
 
   expect(await readPublishedProfile(backend)).not.toBeNull()
+})
+
+// Unreviewed translations block nothing: the unreviewed-AI rule is about
+// what the AI assistant wrote, and the seed's translations stay to review.
+test('a new deployment publishes every translated seed document, the note too', async () => {
+  const backend = convexTest(schema, modules)
+  stubSources(ROUTES)
+
+  await backend.action(internal.seed.seedDeployment, {})
+  await backend.mutation(internal.seed.publishSeedNote, {})
+
+  const published = await backend.run(async (ctx) =>
+    (await ctx.db.query('publishedPointers').take(100)).map(toDocumentPath),
+  )
+  expect(published).toEqual(
+    expect.arrayContaining(
+      [...SEED_HOME_DOCUMENTS, ...SEED_PAGE_DOCUMENTS].map(toDocumentPath),
+    ),
+  )
 })
 
 test('a source that does not answer stops the seed, named, and a second run resumes', async () => {
