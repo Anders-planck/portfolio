@@ -45,10 +45,10 @@ function findTarget(field: string) {
 test('the Italian is read only beside the locale text of every field', () => {
   renderEditor()
 
-  const summary = within(screen.getByRole('region', { name: 'Sommario' }))
+  const summary = within(screen.getByRole('region', { name: 'Sintesi' }))
   expect(summary.getByText('Una bussola per i team')).toBeDefined()
   expect(summary.getAllByRole('textbox')).toHaveLength(1)
-  expect(findTarget('Sommario').textContent).toBe('A compass for teams')
+  expect(findTarget('Sintesi').textContent).toBe('A compass for teams')
   const title = within(screen.getByRole('region', { name: 'Titolo' }))
   expect(title.getByText('Manca')).toBeDefined()
   expect(summary.getByText('Da rivedere')).toBeDefined()
@@ -71,7 +71,7 @@ test('leaving a field saves that field alone', async () => {
 test('leaving a field unchanged saves nothing', () => {
   const props = renderEditor()
 
-  fireEvent.blur(findTarget('Sommario'))
+  fireEvent.blur(findTarget('Sintesi'))
 
   expect(props.onSaveText).not.toHaveBeenCalled()
 })
@@ -92,12 +92,12 @@ test('a save for a document that changed says to try again', async () => {
 
 test('reviewing a field saves what was typed and then marks it', async () => {
   const props = renderEditor()
-  fireEvent.change(findTarget('Sommario'), {
+  fireEvent.change(findTarget('Sintesi'), {
     target: { value: 'A compass for every team' },
   })
 
   fireEvent.click(
-    screen.getByRole('button', { name: 'Segna come rivista: Sommario' }),
+    screen.getByRole('button', { name: 'Segna come rivista: Sintesi' }),
   )
 
   await waitFor(() => {

@@ -4,7 +4,7 @@ import { toFieldLabel } from './to-field-label'
 
 test('a plain field has its Italian name', () => {
   expect(toFieldLabel('title')).toBe('Titolo')
-  expect(toFieldLabel('summary')).toBe('Sommario')
+  expect(toFieldLabel('summary')).toBe('Sintesi')
 })
 
 test('a list entry counts from one and a keyed entry keeps its key', () => {

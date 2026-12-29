@@ -29,7 +29,7 @@ export const CMS_FIELD_MESSAGES = {
     whenText: 'Quando, in parole',
     sourceText: 'Fonte dei numeri',
     aiShareLabel: 'Cosa conta la quota di AI',
-    summary: 'Sommario',
+    summary: 'Sintesi',
     body: 'Testo',
     eyebrow: 'Occhiello',
     indexLabel: 'Nome nell’indice',

@@ -9,7 +9,6 @@ import {
 } from '../../entities/release/to-finding-text'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_NOTE_MESSAGES } from '../../shared/i18n/cms-note-messages'
-import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import type { Locale } from '../../shared/i18n/locale'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsList, CmsRow } from '../../shared/ui/cms/cms-list'
@@ -19,21 +18,8 @@ const CHECKS_COPY = CMS_MESSAGES.checks
 
 type Finding = EditableNote['findings'][number]
 
-/** Fields the editor names its own way: the row says what the owner sees. */
-const EDITOR_FIELDS: Readonly<Record<string, string>> = {
-  summary: CMS_MESSAGES.notes.editor.fields.summary,
-}
-
 function toWhere(finding: Finding) {
-  const field = EDITOR_FIELDS[finding.field]
-  const place =
-    field === undefined || finding.locale === null
-      ? toFindingPlace(finding)
-      : CHECKS_COPY.findingWhere(
-          field,
-          CMS_PUBLISHING_MESSAGES.localeNames[finding.locale],
-        )
-  return `${CHECKS_COPY.rowSeverities[finding.severity]} · ${place}`
+  return `${CHECKS_COPY.rowSeverities[finding.severity]} · ${toFindingPlace(finding)}`
 }
 
 function PassedRow({ label }: { label: string }) {

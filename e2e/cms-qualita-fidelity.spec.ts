@@ -545,7 +545,7 @@ const writeDocumentTexts = async (mockup: Page) => {
   await writeBoardTexts(mockup, [
     // The stub's document has one text left, in a field the CMS can name.
     ['Nota · 2 testi da rivedere', 'Nota · 1 testo da rivedere'],
-    ['Paragrafo 2', 'Sommario'],
+    ['Paragrafo 2', 'Sintesi'],
   ])
 }
 
@@ -596,7 +596,7 @@ for (const board of ['Traduzioni']) {
         .getByText('Nota · 1 testo da rivedere')
         .evaluate((line) => (line.textContent = 'Nota · 2 testi da rivedere'))
       await panel
-        .getByText('Sommario', { exact: true })
+        .getByText('Sintesi', { exact: true })
         .evaluate((name) => (name.textContent = 'Paragrafo 2'))
     }
     // The assistant loads on its own.
@@ -626,7 +626,7 @@ test('a translated document matches TTraduzioniD', async ({
   await ownerPage.getByRole('button', { name: /Review agenti in EN/ }).click()
   const panel = toPanel(ownerPage, board, 'Review agenti · EN')
   const title = panel.getByRole('region', { name: 'Titolo' })
-  const summary = panel.getByRole('region', { name: 'Sommario' })
+  const summary = panel.getByRole('region', { name: 'Sintesi' })
   await expect(summary.getByRole('textbox')).toBeVisible()
   // The assistant's box loads on its own and moves what is under it.
   await expect(summary.getByRole('button', { name: 'Accetta' })).toBeVisible()
@@ -635,7 +635,7 @@ test('a translated document matches TTraduzioniD', async ({
     .getByText('Nota · 1 testo da rivedere')
     .evaluate((line) => (line.textContent = 'Nota · 2 testi da rivedere'))
   await summary
-    .getByText('Sommario', { exact: true })
+    .getByText('Sintesi', { exact: true })
     .evaluate((name) => (name.textContent = 'Paragrafo 2'))
   await settle(ownerPage)
 
