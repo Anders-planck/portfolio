@@ -23,6 +23,7 @@ import {
   toSourceRowViewFromRow,
 } from './to-source-row-view'
 import { useAskedDiscard } from './use-asked-discard'
+import { useWrongFields } from './use-wrong-fields'
 
 type ManualCount = FunctionArgs<typeof api.metrics.recordManualCount>
 type ManualCountOutcome = FunctionReturnType<
@@ -83,17 +84,6 @@ function useCount(
   return [count, edit] as const
 }
 
-/** The fields holding text they reject, and what to say of each. */
-function useWrongFields() {
-  const [isValueWrong, setIsValueWrong] = useState(false)
-  const [isDayWrong, setIsDayWrong] = useState(false)
-  const wrongFields = [
-    ...(isValueWrong ? [MESSAGES.wrongValue] : []),
-    ...(isDayWrong ? [MESSAGES.wrongDay] : []),
-  ]
-  return { wrongFields, setIsValueWrong, setIsDayWrong }
-}
-
 function CountActions({
   onCancel,
   onSubmit,
@@ -135,8 +125,9 @@ export function ManualCountPanel({
   const today = toTodayIsoDate()
   const [count, edit] = useCount(keptCount, onKeepCount)
   const { value, countedOn, evidence } = count
+  const { wrongFields, setIsValueWrong, setIsDayWrong } = useWrongFields()
   const { discard, cancel, question } = useAskedDiscard({
-    isTyped: isCountTyped(count, today),
+    isTyped: isCountTyped(count, today) || wrongFields.length > 0,
     copy: toCountDiscardCopy(evidence),
     onKeep: onKeepCount,
     onClose,
@@ -144,7 +135,6 @@ export function ManualCountPanel({
   const [problems, setProblems] = useState<Problem[]>([])
   const [hasFailed, setHasFailed] = useState(false)
   const view = toSourceRowViewFromRow(row)
-  const { wrongFields, setIsValueWrong, setIsDayWrong } = useWrongFields()
 
   const submitCount = async () => {
     setHasFailed(false)

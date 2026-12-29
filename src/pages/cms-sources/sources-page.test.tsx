@@ -327,3 +327,15 @@ test('Escape keeps a number still in its field', async () => {
   })
   await expectCountKept()
 })
+
+test('«Annulla» on a rejected number asks too', async () => {
+  renderPage()
+  await openCount(/file di test in LECO/)
+  typeCount('12x')
+
+  cancel()
+
+  expect(
+    await screen.findByRole('dialog', { name: 'Scartare il conteggio?' }),
+  ).toBeDefined()
+})

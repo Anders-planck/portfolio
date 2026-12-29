@@ -178,3 +178,19 @@ test('a closing tab is warned of a day still in its field', async () => {
 
   expect(closeTab()).toBe(true)
 })
+
+test('another page asks first for a rejected number in an open panel', async () => {
+  const { router } = await renderPage()
+  fireEvent.click(screen.getByRole('button', { name: /file di test in LECO/ }))
+  const value = await screen.findByRole('spinbutton', {
+    name: /Valore contato/,
+  })
+  fireEvent.change(value, { target: { value: '12x' } })
+  fireEvent.blur(value)
+
+  act(() => {
+    void router.navigate({ to: '/cms' })
+  })
+
+  expect(await screen.findByRole('dialog', { name: LEAVE })).toBeDefined()
+})
