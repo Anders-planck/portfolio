@@ -158,9 +158,7 @@ function StageFrame({
         />
       </Stack>
       {portrait !== undefined && (
-        <Stack className="hidden immersive:absolute immersive:bottom-0 immersive:left-frame immersive:flex">
-          {portrait}
-        </Stack>
+        <Stack className="hidden immersive:contents">{portrait}</Stack>
       )}
     </>
   )
@@ -214,7 +212,7 @@ export function StageScene({
   stageElementRef: RefObject<HTMLElement | null>
   onGoToChapter: (chapterIndex: number) => void
   onGoToAdjacentChapter: (step: number) => number | undefined
-  /** The portrait at the foot's start, on the page's bottom edge. */
+  /** The portrait, placed by the page on the frame's bottom edge. */
   portrait?: ReactNode
 }) {
   const { immersive } = useMessages()

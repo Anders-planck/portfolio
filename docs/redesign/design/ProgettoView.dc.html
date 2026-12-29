@@ -105,7 +105,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
               <nav class="fade" aria-label="Link del progetto" style="margin-top: var(--spacing-5); display: flex; gap: var(--spacing-2)"><sc-for list="{{links}}" as="k" hint-placeholder-count="2"><a href="{{k.href}}" onMouseEnter="{{linkIn}}" onMouseLeave="{{clearHover}}" style="min-height: 44px; box-sizing: border-box; padding: 0 var(--spacing-5); display: inline-flex; align-items: center; gap: var(--spacing-2); border-radius: var(--radius-full); background: {{k.bg}}; color: {{k.fg}}; font-weight: 600; text-decoration: none; cursor: none">{{k.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></sc-for></nav>
             </sc-if>
             <dl class="up" style="animation-delay: 200ms; margin: var(--spacing-8) 0 0; padding: var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-surface); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-5); row-gap: var(--spacing-5)">
-              <div style="grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--spacing-4); padding-bottom: var(--spacing-5); border-bottom: 1px solid var(--color-border)"><dd style="margin: 0; font-size: var(--font-size-5xl); line-height: 1; font-weight: 800; letter-spacing: -0.035em">{{lead.value}}</dd><dt style="color: var(--color-text-secondary)">{{lead.label}}</dt></div>
+              <div style="position: relative; grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--spacing-4); padding-bottom: var(--spacing-5); border-bottom: 1px solid var(--color-border)"><dd style="margin: 0; font-size: var(--font-size-5xl); line-height: 1; font-weight: 800; letter-spacing: -0.035em">{{lead.value}}</dd><dt style="color: var(--color-text-secondary)">{{lead.label}}</dt><div aria-hidden="true" style="position: absolute; right: 0; bottom: 0; pointer-events: none"><dc-import name="Ritratto" gesto="numeri" altezza="8.25" hint-size="0px,0px"></dc-import></div></div>
               <sc-for list="{{rest}}" as="s" hint-placeholder-count="3">
                 <div style="display: flex; flex-direction: column-reverse; justify-content: flex-end"><dt style="font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{s.label}}</dt><dd style="margin: 0; font-size: var(--font-size-xl); line-height: 1.3; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums">{{s.value}}</dd></div>
               </sc-for>
@@ -168,6 +168,7 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
           </sc-for>
         </nav>
 
+        <sc-if value="{{ritratto}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: {{rx0}}; bottom: 0; pointer-events: none"><dc-import name="Ritratto" gesto="{{rg}}" altezza="{{rh}}" hint-size="0px,0px"></dc-import></div></sc-if>
         <div aria-hidden="true" style="position: absolute; left: 6rem; right: 6rem; bottom: var(--spacing-12); display: flex; justify-content: flex-end">
           <span style="width: 12rem; height: 2px; border-radius: var(--radius-full); background: var(--color-track); overflow: hidden"><span style="display: block; height: 100%; width: {{barW}}; background: var(--color-accent)"></span></span>
         </div>
@@ -182,8 +183,8 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
 <script type="text/x-dc" data-dc-script data-props='{"slug":{"editor":"enum","options":["madisoft","sdk","expo","pizzeria","leco","parseur","wortschatz","bussola","comanda"],"default":"expo"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
-    super(props);
-    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: 0, hk: '', layer: -1, inside: false, yaw: 0, pitch: 0, drag: false, used: false };
+    super(props); ['71b9c2d0232312bd1997173ec95a6568', '171dec3a318b61ee56edcda8e811b8a1', 'd167e8c2d84d582dbd364d044be3ac0b', '3874ea2c72ce9a5d81594c6ce225e198', '11beaf17accc4338a6b7b54626b2b72d', '76540ca79488dfa49952789bd603098e'].forEach((x) => { new Image().src = `/_blob/${x}`; });
+    this.state = { mx: 0, my: 0, cx: 1100, cy: 640, rx: 1100, ry: 640, p: props.inizio || 0, hk: '', layer: -1, inside: false, yaw: 0, pitch: 0, drag: false, used: false };
     this.next = null; this.raf = null; this.loop = null; this.sc = null; this.btn = null;
     this.scale = 1; this.dragStart = null; this.baseNow = 30; this.chapNow = 0;
   }
@@ -340,7 +341,7 @@ class Component extends DCLogic {
       limits: p.limits.map((l, i) => ({ t: l.t, rule: i === 0 ? 'none' : '1px solid color-mix(in srgb, currentColor 22%, transparent)' })),
       open: open ? 'true' : 'false', cubeOp: open ? 0 : 1, stackOp: open ? 1 : 0, stackPe: open ? 'auto' : 'none', stackT: `rotateX(${-24 - s.my * 3 + s.pitch}deg) rotateY(${32 + s.mx * 6 + clamp(s.yaw, -20, 20)}deg)`,
       hint: open ? 'Passa su uno strato per trovarlo nell’elenco' : 'Trascina il blocco per girarlo · scorri per cambiare capitolo',
-      scRef: (el) => { this.sc = el; }, btnRef: (el) => { this.btn = el; },
+      scRef: (el) => { this.sc = el; if (el && !this.partito) { this.partito = true; if (this.state.p) requestAnimationFrame(() => { el.scrollTop = this.state.p * (el.scrollHeight - el.clientHeight); }); } }, btnRef: (el) => { this.btn = el; },
       onMove: (e) => {
         const r = e.currentTarget.getBoundingClientRect(); this.scale = r.width / 1440 || 1;
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -359,6 +360,7 @@ class Component extends DCLogic {
       linkIn: () => this.setState({ hk: 'link' }), nextIn: () => this.setState({ hk: 'next' }), clearHover: () => this.setState({ hk: '' }),
       cubeTr: s.drag ? 'none' : 'transform var(--duration-medium-max) var(--ease-move)', cubeT, stageT, faces, magT, magInnerT,
       textT: chap === 0 ? `translate(${s.mx * -8}px, ${s.my * -5}px)` : 'translate(0px, 0px)',
+      ritratto: chap > 0, rx0: chap === 5 ? '6rem' : 'calc(6rem + 35.75rem)', rg: ['numeri', '404', 'scrive', 'lavora', 'errore', 'indica'][chap], rh: [8.25, 11, 11, 11, 11, 15][chap],
       c0: chap === 0, c1: chap === 1, c2: chap === 2, c3: chap === 3, c4: chap === 4, c5: chap === 5,
       chapNum: two(chap), chapName: labels[chap],
       pct: String(Math.round(s.p * 100)).padStart(3, '0'), barW: `${Math.round(s.p * 100)}%`,

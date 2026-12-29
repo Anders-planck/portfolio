@@ -13,6 +13,7 @@ import {
   expectToOverlayMockup,
   LARGE_VIEWPORT,
   readHeaderMask,
+  readPortraitMasks,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -53,7 +54,7 @@ for (const project of PROJECTS) {
           rewrite: rewriteMockupSource,
           prepare: applyProjectDifferences,
         },
-        masks: [HEADER_MASK],
+        masks: [HEADER_MASK, ...(await readPortraitMasks(page))],
       })
     })
   }
@@ -91,7 +92,7 @@ for (const project of PROJECTS) {
         rewrite: rewriteMockupSource,
         prepare: applyProjectDifferences,
       },
-      masks: [HEADER_MASK],
+      masks: [HEADER_MASK, ...(await readPortraitMasks(page))],
     })
   })
 }
@@ -117,6 +118,6 @@ test('leco on a large screen overlays LecoGrande', async ({
       rewrite: rewriteMockupSource,
       prepare: applyProjectDifferences,
     },
-    masks: [await readHeaderMask(page)],
+    masks: [await readHeaderMask(page), ...(await readPortraitMasks(page))],
   })
 })

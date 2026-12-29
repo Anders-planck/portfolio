@@ -12,6 +12,7 @@ import { PROJECT_BLOCK_SETTINGS } from '../../features/block/block-settings'
 import type { Locale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { Ritratto, type RitrattoGesture } from '../../shared/ui/ritratto'
 import { Stage } from '../../widgets/stage/stage'
 import { ProjectBreadcrumb } from './project-breadcrumb'
 import { PROJECT_PAGE_COPY } from './project-page-copy'
@@ -41,6 +42,40 @@ export function ProjectStage({
     )
   }
   return <ReadyProjectStage project={project} locale={locale} />
+}
+
+/**
+ * Each chapter's gesture on the frame's bottom edge (board ProjectView,
+ * `fai.py`): beside the column, and at the frame's start for the next
+ * project. The opening's stands on its main figure instead.
+ */
+const PROJECT_PORTRAITS: Partial<
+  Record<string, { gesture: RitrattoGesture; heightRem: number }>
+> = {
+  problema: { gesture: '404', heightRem: 11 },
+  architettura: { gesture: 'scrive', heightRem: 11 },
+  ai: { gesture: 'lavora', heightRem: 11 },
+  limiti: { gesture: 'errore', heightRem: 11 },
+  prossimo: { gesture: 'indica', heightRem: 15 },
+}
+
+function renderProjectPortrait(chapterId: string | undefined) {
+  const portrait =
+    chapterId === undefined ? undefined : PROJECT_PORTRAITS[chapterId]
+  if (portrait === undefined) {
+    return undefined
+  }
+  return (
+    <Stack
+      className={`absolute bottom-0 ${chapterId === 'prossimo' ? 'left-frame' : 'left-[calc(var(--spacing-frame)+35.75rem)]'}`}
+    >
+      <Ritratto
+        key={portrait.gesture}
+        gesture={portrait.gesture}
+        heightRem={portrait.heightRem}
+      />
+    </Stack>
+  )
 }
 
 function ReadyProjectStage({
@@ -73,6 +108,9 @@ function ReadyProjectStage({
         isPage
         hasCentredColumn
         phoneBlock="none"
+        renderPortrait={(chapterIndex) =>
+          renderProjectPortrait(chapters[chapterIndex]?.id)
+        }
       />
     </Stack>
   )

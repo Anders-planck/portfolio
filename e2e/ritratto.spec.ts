@@ -74,3 +74,27 @@ test('the 404 page’s portrait stands on its bottom edge, with the 404 gesture'
   await page.waitForLoadState('networkidle')
   expect(strips).toEqual(['404'])
 })
+
+test('a project’s portrait stands on its main figure, then changes gesture with the chapter', async ({
+  page,
+}) => {
+  await page.setViewportSize(VIEWPORT)
+  await page.goto('/lavori/leco')
+  await expect(findBlock(page)).toBeVisible()
+  await expect(
+    page.locator('#apertura [data-ritratto]').filter({ visible: true }),
+  ).toHaveAttribute('data-ritratto', 'numeri')
+  // The frame's own, outside the chapters.
+  const portrait = page.locator('[data-ritratto]:not(section [data-ritratto])')
+  await expect(portrait).toHaveCount(0)
+  for (const [progress, gesture] of [
+    [0.25, '404'],
+    [0.42, 'scrive'],
+    [0.58, 'lavora'],
+    [0.75, 'errore'],
+    [0.92, 'indica'],
+  ] as const) {
+    await scrollToProgress(page, progress)
+    await expect(portrait).toHaveAttribute('data-ritratto', gesture)
+  }
+})

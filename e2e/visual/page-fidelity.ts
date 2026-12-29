@@ -58,6 +58,24 @@ export async function readHeaderMask(page: Page): Promise<MaskedArea> {
 }
 
 /** The site footer from where it starts on screen (the boards draw none). */
+/**
+ * The portraits on screen, where their parts settle: a mockup draws its
+ * portrait as a component its frame does not render.
+ */
+export async function readPortraitMasks(page: Page): Promise<MaskedArea[]> {
+  await waitForEntrances(page)
+  const boxes = await Promise.all(
+    (await page.locator('[data-ritratto]').filter({ visible: true }).all()).map(
+      (portrait) => portrait.boundingBox(),
+    ),
+  )
+  return boxes.flatMap((box) =>
+    box === null
+      ? []
+      : [{ left: box.x, top: box.y, width: box.width, height: box.height }],
+  )
+}
+
 export async function readFooterMask(page: Page): Promise<MaskedArea> {
   const viewport = page.viewportSize() ?? VIEWPORT
   const box = await page.getByRole('contentinfo').boundingBox()
