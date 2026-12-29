@@ -11,6 +11,7 @@ import type { NoteTopic } from '../../entities/note/note-query-options'
 import { toPathnameInLocale } from '../../shared/i18n/locale'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { NOTE_LIST_COPY } from './note-list-copy'
 import { ALL_TOPICS, type TopicFilter } from './to-note-list-entries'
 
@@ -38,7 +39,12 @@ export function NoteListToolbar({
       justify="between"
       align="center"
       wrap="wrap"
+      className="relative lg:pr-62"
     >
+      {/* Standing on the list's first line, at the row's end. */}
+      <Stack className="absolute right-0 -bottom-8 hidden lg:flex">
+        <Ritratto gesture="scrive" heightRem={15} />
+      </Stack>
       {/* Under 1024px (mobile board) the topics scroll to the screen's edges. */}
       <Stack className="max-w-full overflow-x-auto max-lg:-mx-4 max-lg:max-w-none max-lg:px-4">
         <SegmentedControl

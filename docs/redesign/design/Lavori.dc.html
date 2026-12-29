@@ -84,8 +84,9 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
           </div>
         </div>
 
+        <div aria-hidden="true" style="position: absolute; left: 6rem; bottom: 0; z-index: 2; pointer-events: none"><dc-import name="Ritratto" gesto="indica" altezza="13" giro="{{filtro}}" hint-size="0px,0px"></dc-import></div>
         <div style="position: absolute; left: 6rem; right: 6rem; bottom: var(--spacing-12); z-index: 2; display: flex; align-items: center; gap: var(--spacing-6)">
-          <div aria-live="polite" style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{centerNum}} / {{total}}</span><strong style="font-size: var(--font-size-lg)">{{centerTitle}}</strong></div>
+          <div aria-live="polite" style="flex-grow: 1; margin-left: 15.5rem; display: flex; flex-direction: column"><span style="font-family: var(--font-family-code); font-size: var(--font-size-sm); color: var(--color-text-secondary)">{{centerNum}} / {{total}}</span><strong style="font-size: var(--font-size-lg)">{{centerTitle}}</strong></div>
           <span aria-hidden="true" style="width: 16rem; height: 2px; border-radius: var(--radius-full); background: var(--color-track); overflow: hidden"><span style="display: block; height: 100%; width: {{barW}}; background: var(--color-accent)"></span></span>
         </div>
       </div>
@@ -142,7 +143,7 @@ class Component extends DCLogic {
       onScroll: (e) => { const el = e.currentTarget; this.setState({ p: el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight), hover: -1 }); },
       linkIn: () => this.setState({ hk: 'link' }), clearHover: () => this.setState({ hk: '', hover: -1 }),
       filters: F.map(([k, l]) => ({ label: l, on: s.filter === k ? 'true' : 'false', bg: s.filter === k ? 'var(--color-background-surface)' : 'transparent', fg: s.filter === k ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', pick: () => { this.setState({ filter: k }); if (this.sc) this.sc.scrollTo({ top: 0, behavior: 'smooth' }); } })),
-      slabs, total: String(n).padStart(2, '0'), centerNum: String(Math.min(n, center + 1)).padStart(2, '0'), centerTitle: list[Math.min(n - 1, center)] ? list[Math.min(n - 1, center)].title : '',
+      filtro: s.filter, slabs, total: String(n).padStart(2, '0'), centerNum: String(Math.min(n, center + 1)).padStart(2, '0'), centerTitle: list[Math.min(n - 1, center)] ? list[Math.min(n - 1, center)].title : '',
       countLabel: `${n} ${n === 1 ? 'progetto' : 'progetti'}`,
       tiltX: -s.my * 5, tiltY: s.mx * 8,
       barW: `${Math.round(s.p * 100)}%`,

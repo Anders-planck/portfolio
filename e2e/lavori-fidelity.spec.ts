@@ -12,6 +12,7 @@ import {
   HEADER_MASK,
   LARGE_VIEWPORT,
   readHeaderMask,
+  readPortraitMasks,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -51,7 +52,7 @@ for (const state of STATES) {
         state: { filter: state.filter },
         prepare: writeLavoriDifferences,
       },
-      masks: [HEADER_MASK],
+      masks: [HEADER_MASK, ...(await readPortraitMasks(page))],
     })
   })
 }
@@ -75,7 +76,7 @@ test('Lavori on a large screen overlays LavoriGrande', async ({
       state: { filter: 'all' },
       prepare: writeLavoriDifferences,
     },
-    masks: [await readHeaderMask(page)],
+    masks: [await readHeaderMask(page), ...(await readPortraitMasks(page))],
   })
 })
 

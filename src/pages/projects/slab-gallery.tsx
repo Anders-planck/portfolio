@@ -6,6 +6,7 @@ import type { ProjectColorToken } from '../../entities/project/project-color'
 import { markOnEntry } from '../../features/motion/mark-on-entry'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { Slab } from '../../features/slab/slab'
+import { Ritratto } from '../../shared/ui/ritratto'
 import { useImmersiveLayout } from '../../widgets/stage/use-immersive-layout'
 import { driveSlabGallery, type SlabGalleryDrive } from './drive-slab-gallery'
 import { toOrdinal } from './to-slab-gallery-items'
@@ -43,7 +44,7 @@ function GalleryFoot({
       gap={6}
       className="hidden immersive:absolute immersive:inset-x-frame immersive:bottom-12 immersive:flex"
     >
-      <Stack gap={0} className="flex-1">
+      <Stack gap={0} className="ml-62 flex-1">
         <Text type="code" size="sm" color="secondary">
           {position}
         </Text>
@@ -205,6 +206,14 @@ export function SlabGallery({
               />
             </Stack>
           ))}
+        </Stack>
+        {/* On the frame's bottom edge, by the count; it points again for each filter. */}
+        <Stack className="hidden immersive:absolute immersive:bottom-0 immersive:left-frame immersive:z-2 immersive:flex">
+          <Ritratto
+            key={slabs.map((slab) => slab.title).join()}
+            gesture="indica"
+            heightRem={13}
+          />
         </Stack>
         {centred !== undefined && (
           <GalleryFoot

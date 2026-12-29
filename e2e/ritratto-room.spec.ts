@@ -120,3 +120,21 @@ for (const viewport of VIEWPORTS) {
     })
   }
 }
+
+for (const viewport of VIEWPORTS) {
+  test(`at ${String(viewport.width)}×${String(viewport.height)} the portraits of Lavori and Note cover no words, in every language`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    for (const prefix of LOCALE_PREFIXES) {
+      for (const path of ['/lavori', '/note']) {
+        await page.goto(prefix + path)
+        await expect(page.locator('[data-ritratto]')).toBeVisible()
+        await waitForEntrances(page)
+        await expect
+          .poll(() => readCoveredWords(page), { message: prefix + path })
+          .toEqual([])
+      }
+    }
+  })
+}

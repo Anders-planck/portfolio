@@ -10,6 +10,7 @@ import {
   LARGE_VIEWPORT,
   readFooterMask,
   readHeaderMask,
+  readPortraitMasks,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -56,7 +57,11 @@ for (const state of [
           state.chip !== undefined,
         ),
       },
-      masks: [HEADER_MASK, await readFooterMask(page)],
+      masks: [
+        HEADER_MASK,
+        await readFooterMask(page),
+        ...(await readPortraitMasks(page)),
+      ],
     })
   })
 }
@@ -77,7 +82,11 @@ test('Note on a large screen overlays NoteGrande', async ({
       name: 'NoteGrande',
       prepare: writeDesktopDifferences(await readLiveFacts(page), false),
     },
-    masks: [await readHeaderMask(page), await readFooterMask(page)],
+    masks: [
+      await readHeaderMask(page),
+      await readFooterMask(page),
+      ...(await readPortraitMasks(page)),
+    ],
   })
 })
 
