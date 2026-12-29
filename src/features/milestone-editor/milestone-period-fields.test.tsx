@@ -66,3 +66,58 @@ test('a refused year of a step is reported until the field goes', () => {
   cleanup()
   expect(readFieldInError()).toBeNull()
 })
+
+test.each([
+  ['Anno di inizio', '1800'],
+  ['Anno di inizio', '2100'],
+  ['Anno di fine', '1800'],
+  ['Anno di fine', '2100'],
+])(
+  'a year out of range typed in %s stays there, said as the Scheda says it, and is not handed back',
+  (label, typed) => {
+    const onChange = renderPeriod({ year: 2024, month: 12 })
+    const year = screen.getByLabelText(label)
+
+    fireEvent.change(year, { target: { value: typed } })
+    fireEvent.blur(year)
+
+    expect((year as HTMLInputElement).value).toBe(typed)
+    expect(year.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getAllByText('Scrivi un anno da 1990 a 2099.')).not.toEqual(
+      [],
+    )
+    expect(onChange).not.toHaveBeenCalled()
+    // The status says the step is not saved (decisioni 4g).
+    expect(readFieldInError()).toBe(label)
+  },
+)
+
+test('an end before the start stays in its field, says the start under it, and is not handed back', () => {
+  const onChange = renderPeriod({ year: 2024, month: 12 })
+  const endYear = screen.getByLabelText('Anno di fine')
+
+  fireEvent.change(endYear, { target: { value: '2019' } })
+  fireEvent.blur(endYear)
+
+  expect((endYear as HTMLInputElement).value).toBe('2019')
+  expect(endYear.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByText('È prima dell’inizio, marzo 2023.')).toBeDefined()
+  expect(onChange).not.toHaveBeenCalled()
+  expect(readFieldInError()).toBe('Anno di fine')
+})
+
+test('an end put back after the start is handed back with the start', () => {
+  const onChange = renderPeriod({ year: 2024, month: 12 })
+  const endYear = screen.getByLabelText('Anno di fine')
+
+  fireEvent.change(endYear, { target: { value: '2019' } })
+  fireEvent.blur(endYear)
+  fireEvent.change(endYear, { target: { value: '2025' } })
+  fireEvent.blur(endYear)
+
+  expect(onChange).toHaveBeenLastCalledWith({
+    startedOn: { year: 2023, month: 3 },
+    endedOn: { year: 2025, month: 12 },
+  })
+  expect(screen.queryByText('È prima dell’inizio, marzo 2023.')).toBeNull()
+})

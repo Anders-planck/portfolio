@@ -1,17 +1,15 @@
-import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { Selector } from '@astryxdesign/core/Selector'
 import { useEffect, useRef } from 'react'
 
 import { useEntryError } from '../../entities/draft/entry-errors'
+import { YearInput } from '../../entities/draft/year-input'
 import { CMS_DATE_MESSAGES } from '../../shared/i18n/cms-date-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
-import { FieldHint } from '../../shared/ui/field-hint'
 
 const FIELD_COPY = CMS_PROJECT_MESSAGES.fields
 
 /** The years the period fields accept. */
-const FIRST_YEAR = 1990
-const LAST_YEAR = 2099
+const YEAR_RANGE = { min: 1990, max: 2099 }
 const NO_MONTH = ''
 const MONTH_OPTIONS = [
   { value: NO_MONTH, label: FIELD_COPY.noMonth },
@@ -62,35 +60,23 @@ export function MonthYearField({
       yearInput.current?.focus()
     }
   }, [isYearReached])
-  // A year out of range is said by the input; a block, under it in red.
-  const block = heldYear === undefined ? (yearBlock ?? null) : null
   return (
     <>
-      <FieldHint hint={block} isError>
-        {(hintId) => (
-          <NumberInput
-            ref={yearInput}
-            label={yearLabel}
-            aria-describedby={hintId}
-            onEntryErrorChange={onYearError}
-            value={heldYear ?? value.year}
-            onChange={(year) => {
-              const isInRange = year >= FIRST_YEAR && year <= LAST_YEAR
-              onYearHold?.(isInRange ? null : year)
-              if (isInRange) {
-                onChange({ ...value, year })
-              }
-            }}
-            {...(heldYear !== undefined && {
-              status: {
-                type: 'error' as const,
-                message: FIELD_COPY.yearError(FIRST_YEAR, LAST_YEAR),
-              },
-            })}
-            {...(block !== null && { status: { type: 'error' as const } })}
-          />
-        )}
-      </FieldHint>
+      <YearInput
+        label={yearLabel}
+        year={value.year}
+        range={YEAR_RANGE}
+        heldYear={heldYear ?? null}
+        error={yearBlock ?? null}
+        onYearChange={(year) => {
+          onChange({ ...value, year })
+        }}
+        onYearHold={(year) => {
+          onYearHold?.(year)
+        }}
+        onEntryErrorChange={onYearError}
+        inputRef={yearInput}
+      />
       <Selector
         label={`${label} · ${FIELD_COPY.month}`}
         options={MONTH_OPTIONS}
