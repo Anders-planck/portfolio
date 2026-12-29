@@ -165,7 +165,7 @@ for (const prefix of ['', '/en', '/fr', '/de']) {
         text.selectNodeContents(link)
         const glyphs = text.getBoundingClientRect()
         const area = link.getBoundingClientRect()
-        const y = glyphs.top + glyphs.height / 2
+        const middle = glyphs.top + glyphs.height / 2
         return {
           code: link.textContent,
           hits: [
@@ -173,7 +173,9 @@ for (const prefix of ['', '/en', '/fr', '/de']) {
             glyphs.left + glyphs.width / 2,
             glyphs.right - 1,
           ]
-            .map((x) => document.elementFromPoint(x, y)?.closest('a'))
+            .map((left) =>
+              document.elementFromPoint(left, middle)?.closest('a'),
+            )
             .map((hit) => hit === link),
           height: area.height,
           width: area.width,
