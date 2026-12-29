@@ -16,6 +16,19 @@ import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_MESSAGES.leave
 
+/**
+ * How long leaving waits for the saves: online without internet the server
+ * never answers, and the question comes after this instead of never.
+ */
+export const LEAVE_SAVE_WAIT_MS = 5000
+
+const giveUpAfter = (ms: number) =>
+  new Promise<false>((resolve) => {
+    setTimeout(() => {
+      resolve(false)
+    }, ms)
+  })
+
 /** What a mounted draft has that leaving would drop. */
 export interface DraftProgress {
   /** Typed and not saved yet, or on its way to the server. */
@@ -43,8 +56,9 @@ const isUnsaved = ({ read }: GuardedDraft) => {
  * The CMS's way out of what is not saved. Leaving a page, or «Esci», first
  * saves every unsaved draft; if a save fails, a text waits for a choice, or
  * there is no network (then at once, without waiting on a save that may
- * hang), «Uscire senza salvare?» asks. A save that goes through shows
- * nothing. Closing or reloading the tab with something unsaved asks the
+ * hang), «Uscire senza salvare?» asks; so it does when the saves take longer
+ * than `LEAVE_SAVE_WAIT_MS`, and a save that lands later leaves the question
+ * open. A save that goes through shows nothing. Closing or reloading the tab with something unsaved asks the
  * browser's question.
  */
 export function LeaveGuardProvider({ children }: { children: ReactNode }) {
@@ -74,10 +88,13 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     if (!navigator.onLine) {
       return ask()
     }
-    const saved = await Promise.all(
-      unsavedDrafts.map((draft) => draft.saveNow()),
-    )
-    return (saved.every(Boolean) && !unsavedDrafts.some(isUnsaved)) || ask()
+    const isSaved = await Promise.race([
+      Promise.all(unsavedDrafts.map((draft) => draft.saveNow())).then(
+        (saved) => saved.every(Boolean) && !unsavedDrafts.some(isUnsaved),
+      ),
+      giveUpAfter(LEAVE_SAVE_WAIT_MS),
+    ])
+    return isSaved || ask()
   }, [ask])
   useLeaveBlocker(leave, drafts)
   const guard = useMemo(

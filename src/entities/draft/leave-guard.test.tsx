@@ -11,12 +11,13 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { HeldBackText } from './held-back-text.fixture'
-import { LeaveGuardProvider } from './leave-guard'
+import { LEAVE_SAVE_WAIT_MS, LeaveGuardProvider } from './leave-guard'
 import { useDraftAutosave } from './use-draft-autosave'
 
 afterEach(() => {
   cleanup()
   setNetwork(true)
+  vi.useRealTimers()
 })
 
 type SaveEdit = (edit: string) => Promise<{ savedAt: number }>
@@ -144,5 +145,37 @@ test('without the network leaving asks at once, and sends nothing', async () => 
 
   await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
   expect(saveEdit).not.toHaveBeenCalled()
+  expect(path()).toBe('/cms/editor')
+})
+
+test('a server that does not answer is waited for a while, then asked about', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  let answer: () => void = () => undefined
+  const saveEdit = vi.fn<SaveEdit>(
+    () =>
+      new Promise((resolve) => {
+        answer = () => {
+          resolve({ savedAt: 1 })
+        }
+      }),
+  )
+  const { leave, path } = await typeInEditor(saveEdit)
+
+  await leave()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(LEAVE_SAVE_WAIT_MS - 1)
+  })
+  expect(askToLeave()).toBeNull()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1)
+  })
+  expect(askToLeave()).not.toBeNull()
+
+  // A save that lands now leaves the question where it is.
+  await act(async () => {
+    answer()
+    await vi.advanceTimersByTimeAsync(1)
+  })
+  expect(askToLeave()).not.toBeNull()
   expect(path()).toBe('/cms/editor')
 })
