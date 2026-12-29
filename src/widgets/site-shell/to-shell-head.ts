@@ -53,7 +53,8 @@ export function toShellHead({
       links: [],
     }
   }
-  const pathname = matches.at(-1)?.pathname ?? '/'
+  // An index route's match ends in a slash (`/lavori/`), its address does not.
+  const pathname = matches.at(-1)?.pathname.replace(/(?<=.)\/$/, '') ?? '/'
   // The CMS is no page of the site: no canonical, hreflang or OG of its own.
   if (isCmsPathname(pathname)) {
     return { meta: sharedMeta, links: [] }

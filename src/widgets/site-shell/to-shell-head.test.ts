@@ -154,6 +154,21 @@ test('the 404 takes the title the owner published for it', () => {
   expect(meta).toContainEqual({ name: 'robots', content: 'noindex' })
 })
 
+test('an index page is named without the slash its match ends in', () => {
+  const { links } = toShellHead({
+    matches: [{ status: 'success', pathname: '/en/lavori/' }],
+    shell: {
+      locale: 'en',
+      siteOrigin: PREVIEW,
+      settings: DEFAULT_SITE_SETTINGS,
+    },
+  })
+  expect(links[0]).toMatchObject({
+    rel: 'canonical',
+    href: 'https://example.test/en/lavori',
+  })
+})
+
 test('a page links only the languages the owner keeps on', () => {
   const { links } = toShellHead({
     matches: [{ status: 'success', pathname: '/lavori' }],
