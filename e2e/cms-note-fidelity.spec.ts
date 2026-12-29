@@ -452,6 +452,73 @@ for (const { board, state } of EDITOR_SCREENS) {
   })
 }
 
+/** What the checks say of NotaBloccata: no summary in Italian. */
+const NO_SUMMARY = {
+  rule: 'note-summary',
+  severity: 'block',
+  field: 'summary',
+  locale: 'it',
+  message: '',
+  collection: 'note',
+  key: 'note-0000',
+}
+
+const BLOCKED_EDITOR_DATA = {
+  ...EDITOR_DATA,
+  'notes:getEditableNote': {
+    ...EDITOR_DATA['notes:getEditableNote'],
+    content: { ...EDITOR_DATA['notes:getEditableNote'].content, summary: '' },
+    findings: [NO_SUMMARY, ...EDITOR_DATA['notes:getEditableNote'].findings],
+  },
+}
+
+for (const board of ['NotaBloccata', 'TNotaBloccata']) {
+  test(`a note the checks stop says why beside its button, as ${board} draws it`, async ({
+    ownerPage: page,
+    browser,
+  }) => {
+    await stubConvexQueriesByArgs(page, BLOCKED_EDITOR_DATA, {
+      'content:publish': {
+        returns: { status: 'blocked', findings: [NO_SUMMARY] },
+      },
+    })
+    await openForBoard(page, board, '/cms/note/note-0000')
+    await page.getByLabel('Titolo', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Pubblica', exact: true }).click()
+    await page.getByRole('button', { name: 'Pubblica ora' }).click()
+    await page.getByText('1 blocco: manca la sintesi · italiano.').waitFor()
+    await blur(page)
+    await page.mouse.move(0, 0)
+    // Already «Avviso · Testo · inglese»; the header counts as the app does.
+    const prepare = async (mockup: Page) => {
+      await writeBoardTexts(mockup, [
+        ['Review agenti', TITLES[0] ?? ''],
+        ['Salvato · 14:32', 'Salvato · 14:32 · 1 blocco · 1 avviso'],
+        ['Traduzione da rivedere', 'Manca la traduzione.'],
+      ])
+      await relayoutSelects(mockup)
+    }
+    const height = await toBoardWindow(page, {
+      browser,
+      board,
+      state: 1,
+      prepare,
+    })
+    await expectToOverlayCmsBoard({
+      page,
+      browser,
+      board,
+      label: board,
+      state: Object.fromEntries([['i', 1]]),
+      prepare: async (mockup) => {
+        const width = mockup.viewportSize()?.width ?? 0
+        await mockup.setViewportSize({ width, height })
+        await prepare(mockup)
+      },
+    })
+  })
+}
+
 test('a note title with no spaces wraps inside its row', async ({
   ownerPage: page,
 }) => {
