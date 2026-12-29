@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { publishSeedNote } from './note-seed.fixture'
 import { waitForEntrances } from './stillness.fixture'
 import { openMockupFrame } from './visual/mockup-page'
+import { readNoteLanguages, writeNoteLanguages } from './visual/note-languages'
 import {
   expectToOverlayMockup,
   HEADER_MASK,
@@ -49,17 +50,18 @@ async function readLiveFacts(page: Page) {
     date: date ?? '',
     time: time ?? '',
     read: Number(read),
+    languages: await readNoteLanguages(page),
   }
 }
 
 /**
- * The differences from mockup Nota: "360" in words (ADR 0004); no translation
- * published by the seed; the date and reading time of the note as published.
+ * The differences from mockup Nota: "360" in words (ADR 0004); every language
+ * the seed publishes the note in; the date and reading time of the note as published.
  * The bar and the active entry, which the mockup's script draws, are set as its
  * rule would.
  */
 function writeNoteDifferences(
-  facts: { date: string; time: string; read: number },
+  facts: Awaited<ReturnType<typeof readLiveFacts>>,
   active: number,
   scrolled: number,
 ) {
@@ -76,11 +78,6 @@ function writeNoteDifferences(
         const meta = one('article > span')
         meta.children[0]?.replaceChildren(date)
         meta.children[2]?.replaceChildren(time)
-        Array.from(meta.children)
-          .slice(5)
-          .forEach((extra) => {
-            extra.remove()
-          })
         const paragraph = one('#perche + p')
         paragraph.textContent = paragraph.textContent.replace(
           '360',
@@ -93,6 +90,7 @@ function writeNoteDifferences(
       },
       { ...facts, entry: active },
     )
+    await writeNoteLanguages(mockup, facts.languages)
     // The live page goes on under the note with the site footer (masked); the
     // board ends with the note, so it gets the room to scroll as far as ours.
     await mockup.evaluate(() => {

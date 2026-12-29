@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 import { applyCopyDifferences } from './mockup-differences'
 import { readLiveFacts, writeNoteDifferences } from './note-differences'
+import { readNoteLanguages, writeNoteLanguages } from './note-languages'
 
 /**
  * HomeMobile's words that differ from the live Home: the texts are the
@@ -104,14 +105,10 @@ export async function writeNotaMobileDifferences(mockup: Page, page: Page) {
       const meta = document.querySelector('article > span')
       meta?.children[0]?.replaceChildren(date)
       meta?.children[2]?.replaceChildren(time)
-      Array.from(meta?.children ?? [])
-        .slice(5)
-        .forEach((extra) => {
-          extra.remove()
-        })
     },
     { date: date ?? '', time: time ?? '' },
   )
+  await writeNoteLanguages(mockup, await readNoteLanguages(page))
   const paragraph = mockup.locator('#perche + p')
   await paragraph.evaluate((element) => {
     element.textContent = element.textContent.replace('360', 'trecentosessanta')

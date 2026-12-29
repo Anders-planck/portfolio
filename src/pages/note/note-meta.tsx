@@ -62,7 +62,14 @@ export function NoteMeta({
           {otherLocales.map((otherLocale) => (
             <Fragment key={otherLocale}>
               {' '}
-              <Link href={toPathnameInLocale(`/note/${slug}`, otherLocale)}>
+              {/* A finger's room on a phone, as NotaMobile, without moving the line. */}
+              <Link
+                href={toPathnameInLocale(`/note/${slug}`, otherLocale)}
+                type="inherit"
+                color="primary"
+                hasUnderline
+                className="max-lg:-m-3.5 max-lg:inline-block max-lg:p-3.5"
+              >
                 {toMessagesFromLocale(otherLocale).language.code}
               </Link>
             </Fragment>
