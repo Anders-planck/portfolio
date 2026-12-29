@@ -146,7 +146,7 @@ function StageFrame({
 } & ComponentProps<typeof ChapterIndex> &
   Omit<ComponentProps<typeof StageProgressBar>, 'hasSlabHint'>) {
   const portraitSlotRef = useRef<HTMLDivElement>(null)
-  usePortraitRoom(portraitSlotRef, activeChapterIndex)
+  usePortraitRoom(portraitSlotRef, chapters, activeChapterIndex)
   return (
     <>
       <Stack
@@ -166,7 +166,10 @@ function StageFrame({
         />
       </Stack>
       {portrait !== undefined && (
-        <Stack ref={portraitSlotRef} className="hidden immersive:contents">
+        <Stack
+          ref={portraitSlotRef}
+          className="hidden *:origin-bottom-left *:scale-(--ritratto-scale) immersive:contents"
+        >
           {portrait}
         </Stack>
       )}

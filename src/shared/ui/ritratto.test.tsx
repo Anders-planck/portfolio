@@ -22,11 +22,11 @@ class StubIntersectionObserver {
   }
 }
 
-function enterTheView() {
+function tellWhetherInView(isIntersecting: boolean) {
   act(() => {
     for (const callback of observerCallbacks) {
       callback(
-        [{ isIntersecting: true } as IntersectionObserverEntry],
+        [{ isIntersecting } as IntersectionObserverEntry],
         {} as IntersectionObserver,
       )
     }
@@ -53,10 +53,9 @@ test('the portrait is decorative: hidden from readers, never under a pointer', (
 test('a gesture draws its strip, sized from the edge up', () => {
   const { container } = render(<Ritratto gesture="indica" heightRem={18.8} />)
   const frame = container.firstElementChild as HTMLElement
-  // 18.8rem visible, 6% under the edge: the pose is 20rem high, 1.0672 wide.
-  // Its box (`min()` with a Stage's room) is measured in ritratto.spec.ts:
-  // this DOM drops `min()`.
-  expect(frame.dataset.widthRem).toBe('21.344')
+  // 18.8rem visible, 6% under the edge: the pose is 20rem high. Its box
+  // (`min()` with a page's room) is measured in ritratto.spec.ts: this DOM
+  // drops `min()`.
   const strip = frame.firstElementChild as HTMLElement
   expect(strip.className).toContain('ritratto-indica')
   expect(strip.style.height).toBe(`${String(100 / 0.94)}%`)
@@ -65,11 +64,13 @@ test('a gesture draws its strip, sized from the edge up', () => {
   )
 })
 
-test('the gesture waits for the view, then plays once in steps to its last pose', () => {
+test('the gesture plays without script, but out of view it waits, then plays once in steps to its last pose', () => {
   const { container } = render(<Ritratto gesture="scrive" heightRem={20} />)
   const strip = container.firstElementChild?.firstElementChild
+  expect(strip?.className).not.toContain('ritratto-waiting')
+  tellWhetherInView(false)
   expect(strip?.className).toContain('ritratto-waiting')
-  enterTheView()
+  tellWhetherInView(true)
   expect(strip?.className).not.toContain('ritratto-waiting')
   // Five steps over 2501ms, the fourth pose of four held at the end.
   expect(RITRATTO_CSS).toContain('ritratto-scrive 2501ms step-end 500ms 1 both')

@@ -23,6 +23,10 @@ for (const viewport of VIEWPORTS) {
       for (const prefix of LOCALE_PREFIXES) {
         await page.goto(path === '/' && prefix !== '' ? prefix : prefix + path)
         await expect(page.locator('section[data-active="true"]')).toBeAttached()
+        // Its gesture takes three seconds a chapter, and moves no edge.
+        await page.addStyleTag({
+          content: '.ritratto { animation: none !important }',
+        })
         const sections = page.locator('section[id]')
         const count = await sections.count()
         for (let index = 0; index < count; index += 1) {

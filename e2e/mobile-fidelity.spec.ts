@@ -1,4 +1,4 @@
-import { type Page, test } from '@playwright/test'
+import { test } from '@playwright/test'
 
 import { publishSeedNote } from './note-seed.fixture'
 import { writeLavoriDifferences } from './visual/lavori-page'
@@ -50,17 +50,9 @@ const PAGES = [
   { name: 'not-found', path: '/niente', board: 'NotFoundMobile' },
 ]
 
-/** The board's portrait is a component its frame does not draw. */
-function hidePortrait(page: Page) {
-  return page.addStyleTag({
-    content: '[data-ritratto] { visibility: hidden !important }',
-  })
-}
-
 for (const { name, path, board, prepare } of PAGES) {
   test(`${name} on a phone overlays its board`, async ({ page, browser }) => {
     await page.goto(path)
-    await hidePortrait(page)
     await expectToOverlayBoard({ page, browser, label: name, board, prepare })
   })
 }
@@ -69,13 +61,15 @@ test('the open language menu on a phone overlays its board', async ({
   page,
   browser,
 }) => {
+  // Never drawn: it takes no room on the 404, and its layers would shade the
+  // edge of the piece under it, which keeps that paint once they are gone.
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync('[data-ritratto] { display: none !important }')
+    document.adoptedStyleSheets = [sheet]
+  })
   await page.goto('/niente')
   await openFromHeader(page, 'Lingua: IT')
-  // Not drawn at all: it takes no room on the 404, and even hidden its
-  // layers would shade the edge of the piece under it.
-  await page.addStyleTag({
-    content: '[data-ritratto] { display: none !important }',
-  })
   await expectToOverlayBoard({
     page,
     browser,

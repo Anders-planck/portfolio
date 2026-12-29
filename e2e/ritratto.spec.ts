@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { findBlock } from './immersive-stage.fixture'
+import { waitForEntrances } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 import { VIEWPORT } from './visual/page-fidelity'
 
@@ -121,11 +122,14 @@ test('at 1440×900 in Italian every Stage portrait keeps its board height', asyn
   for (const [path, heights] of [
     ['/', [18, 21, 13, 18, 15.5, 26]],
     ['/percorso', [16, 17, 17, 18, 17, 22]],
-    // SDK's limits leave it 10.2rem: its words come within 1.5rem of 11.
-    ['/lavori/sdk', [undefined, 11, 11, 11, undefined, 15]],
+    ['/lavori/sdk', [undefined, 11, 11, 11, 11, 15]],
   ] as const) {
     await page.goto(path)
     await expect(page.locator('section[data-active="true"]')).toBeAttached()
+    // Its gesture takes three seconds a chapter, and moves no edge.
+    await page.addStyleTag({
+      content: '.ritratto { animation: none !important }',
+    })
     const sections = page.locator('section[id]')
     const count = await sections.count()
     for (let index = 0; index < count; index += 1) {
@@ -138,6 +142,8 @@ test('at 1440×900 in Italian every Stage portrait keeps its board height', asyn
         '[data-ritratto]:not(section [data-ritratto])',
       )
       await expect(portrait).toBeVisible()
+      // It takes its height once the words above it have arrived.
+      await waitForEntrances(page)
       await expect
         .poll(async () => (await portrait.boundingBox())?.height, {
           message: `${path} chapter ${String(index)}`,

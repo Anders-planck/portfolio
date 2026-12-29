@@ -23,8 +23,10 @@ const readArrivals = (page: Page) =>
         ) {
           top += node.offsetTop + (node === element ? 0 : node.clientTop)
         }
-        // Hidden headings are a pixel wide: nobody sees them arrive.
+        // Hidden headings are a pixel wide: nobody sees them arrive. The
+        // board's portrait is a component its frame does not draw.
         return style.animationName === 'none' ||
+          element.closest('[data-ritratto]') !== null ||
           (element as HTMLElement).offsetWidth <= 1 ||
           !element.checkVisibility()
           ? []

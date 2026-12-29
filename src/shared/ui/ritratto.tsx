@@ -32,8 +32,9 @@ const GESTURE_SIZES: Record<RitrattoGesture, readonly [number, number]> = {
 
 /**
  * The character, rising from the edge it stands on. Decorative: the CSS
- * plays its gesture once when it enters the view and leaves it on the last
- * pose; a new gesture is a new portrait (key it by gesture).
+ * plays its gesture once and leaves it on the last pose. The first screen
+ * plays without script; a portrait out of view goes back to its start and
+ * plays when it enters. A new gesture is a new portrait (key it by gesture).
  */
 export function Ritratto({
   gesture,
@@ -47,7 +48,7 @@ export function Ritratto({
   isMirrored?: boolean
 }) {
   const frameRef = useRef<HTMLDivElement>(null)
-  const [isSeen, setIsSeen] = useState(false)
+  const [isWaiting, setIsWaiting] = useState(false)
   useEffect(() => {
     const frame = frameRef.current
     if (!frame) {
@@ -55,9 +56,10 @@ export function Ritratto({
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        const isInView = entries.some((entry) => entry.isIntersecting)
+        setIsWaiting(!isInView)
+        if (isInView) {
           observer.disconnect()
-          setIsSeen(true)
         }
       },
       { threshold: 0.01 },
@@ -69,14 +71,13 @@ export function Ritratto({
   }, [])
   const [ratio, hidden] = GESTURE_SIZES[gesture]
   const widthRem = (heightRem / (1 - hidden)) * ratio
-  // A Stage may give it less room (`--ritratto-room`): it shrinks to fit.
+  // A page may give it less room (`--ritratto-room`): it shrinks to fit.
   const height = `min(${String(heightRem)}rem, var(--ritratto-room, ${String(heightRem)}rem))`
   return (
     <div
       ref={frameRef}
       aria-hidden
       data-ritratto={gesture}
-      data-width-rem={widthRem}
       className={`pointer-events-none overflow-hidden ${isMirrored ? '-scale-x-100' : ''}`}
       style={{
         width: `calc(${height} * ${String(widthRem / heightRem)})`,
@@ -84,7 +85,7 @@ export function Ritratto({
       }}
     >
       <div
-        className={`ritratto ritratto-${gesture}${isSeen ? '' : ' ritratto-waiting'}`}
+        className={`ritratto ritratto-${gesture}${isWaiting ? ' ritratto-waiting' : ''}`}
         style={{ height: `${String(100 / (1 - hidden))}%` }}
       />
     </div>

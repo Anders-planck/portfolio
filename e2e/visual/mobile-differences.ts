@@ -24,6 +24,12 @@ export async function writeHomeMobileDifferences(mockup: Page) {
     ['Swift · Kotlin · 31/31', 'Swift + Kotlin, un’API sola'],
     ['in produzione · Next 16', 'Cucina in tempo reale'],
   ])
+  // The greeting is a component the board's frame does not draw: its room.
+  await mockup
+    .locator('div[aria-hidden="true"][style*="--spacing-8"]')
+    .evaluate((slot) => {
+      slot.style.height = '19rem'
+    })
 }
 
 /** A live line with its figures masked, checked against the words around them. */

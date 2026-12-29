@@ -51,7 +51,7 @@ test('Lavori computes the mockup’s type, fills, radii and small marks', async 
   const drawnCentred = mockup.locator('a.slab').nth(4)
   await expectSameStyles(
     [
-      ['count', main.locator('h1 + *'), mockup.locator('h1 + p')],
+      ['count', main.locator(':has(> h1) + p'), mockup.locator('h1 + p')],
       [
         'kind',
         centred.getByText('Progetto mio'),
@@ -139,7 +139,7 @@ test('Lavori enters and moves with the mockup’s timings', async ({ page }) => 
         title.getByText('Lavori').last(),
         mockup.locator('.line > span'),
       ],
-      ['count', main.locator('h1 + *'), mockup.locator('h1 + p')],
+      ['count', main.locator(':has(> h1) + p'), mockup.locator('h1 + p')],
       ['filters', main.getByRole('radiogroup'), mockup.getByRole('group')],
     ],
     ENTRANCE,

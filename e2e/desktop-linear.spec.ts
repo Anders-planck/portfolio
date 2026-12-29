@@ -183,9 +183,7 @@ for (const { name, use } of NARROW_LINEAR_VIEWS) {
         expect(row.scrollWidth, 'the filter fits its row').toBeLessThanOrEqual(
           row.clientWidth,
         )
-        const count = main
-          .getByRole('heading', { level: 1 })
-          .locator('xpath=following-sibling::p[1]')
+        const count = main.locator(':has(> h1) + p')
         await expect(count).toHaveText(/^\d+ \S+$/, { useInnerText: true })
       })
     }

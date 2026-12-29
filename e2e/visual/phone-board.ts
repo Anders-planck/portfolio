@@ -49,6 +49,10 @@ export async function expectToOverlayBoard({
 }) {
   await waitForEntrances(page)
   await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+  // The board's portrait is a component its frame does not draw.
+  await page.addStyleTag({
+    content: '[data-ritratto] { visibility: hidden !important }',
+  })
   await page.evaluate(() => document.fonts.ready)
   const { width } = PHONE.viewport
   const liveShot = isFirstScreen

@@ -2,8 +2,8 @@ import { type RefObject, useEffect } from 'react'
 
 /** Under this height the portrait is not drawn. */
 const MIN_HEIGHT_REM = 6
-/** The air kept between the words and the portrait's head. */
-const GAP_REM = 1.5
+/** The least air the boards keep between the words and the portrait's head. */
+const GAP_REM = 0.7
 
 const isShown = (element: Element) =>
   element.closest('[data-ritratto]') === null &&
@@ -57,12 +57,14 @@ function readContentBottom(left: number, right: number) {
 /**
  * Fits the portrait in `slotRef` under what stands above it: its height is
  * the board's, or the room between the lowest word, button or card above it
- * and the window's bottom, less 1.5rem; under 6rem it is not drawn. Read
- * again when the chapter, the window, the words, their motion or the
+ * and the window's bottom, less `GAP_REM`; under 6rem it is not drawn. It is
+ * scaled (`--ritratto-scale`), not resized, so the page's layout never
+ * shifts. Read again when the chapters, the window, their motion or the
  * scroll change.
  */
 export function usePortraitRoom(
   slotRef: RefObject<HTMLElement | null>,
+  chapters: readonly unknown[],
   chapterIndex: number,
 ) {
   useEffect(() => {
@@ -82,21 +84,19 @@ export function usePortraitRoom(
           getComputedStyle(document.documentElement).fontSize,
         )
         const { left } = portrait.getBoundingClientRect()
-        const boardWidthPx = Number(portrait.dataset.widthRem) * remPx
+        // The offset sizes are the board's: the scale does not change them.
+        const { offsetWidth, offsetHeight } = portrait
         const roomRem =
-          (window.innerHeight - readContentBottom(left, left + boardWidthPx)) /
+          (window.innerHeight - readContentBottom(left, left + offsetWidth)) /
             remPx -
           GAP_REM
-        slot.style.setProperty('--ritratto-room', `${String(roomRem)}rem`)
+        const scale = Math.min(1, (roomRem * remPx) / offsetHeight)
+        slot.style.setProperty('--ritratto-scale', String(scale))
         // Hidden, not removed: its place is still read the next time.
         slot.style.visibility = roomRem < MIN_HEIGHT_REM ? 'hidden' : ''
       })
     }
     measure()
-    const resizes = new ResizeObserver(measure)
-    for (const column of document.querySelectorAll('section[id] > * > *')) {
-      resizes.observe(column)
-    }
     window.addEventListener('resize', measure)
     // The Block turns with the scroll: its words are read where it stops.
     window.addEventListener('scrollend', measure)
@@ -108,11 +108,10 @@ export function usePortraitRoom(
     }
     return () => {
       cancelAnimationFrame(frame)
-      resizes.disconnect()
       window.removeEventListener('resize', measure)
       window.removeEventListener('scrollend', measure)
       document.removeEventListener('animationend', measure)
       document.removeEventListener('transitionend', measure)
     }
-  }, [slotRef, chapterIndex])
+  }, [slotRef, chapters, chapterIndex])
 }

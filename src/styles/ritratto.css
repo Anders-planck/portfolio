@@ -303,9 +303,12 @@
   }
 }
 
-/* Until the portrait enters the view. */
-.ritratto-waiting {
-  animation-play-state: paused;
+/* Until the portrait enters the view: under its edge, its gesture unplayed. */
+@media (prefers-reduced-motion: no-preference) {
+  .ritratto-waiting {
+    transform: translateY(100%);
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
