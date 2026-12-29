@@ -7,6 +7,9 @@ export interface NotePageCopy {
   progressLabel: string
   nextNote: string
   alsoIn: string
+  endingTitle: string
+  endingLine: string
+  moreNotes: string
 }
 
 export const NOTE_PAGE_COPY: Record<Locale, NotePageCopy> = {
@@ -16,6 +19,9 @@ export const NOTE_PAGE_COPY: Record<Locale, NotePageCopy> = {
     progressLabel: 'Avanzamento della lettura',
     nextNote: 'Prossima nota',
     alsoIn: 'Disponibile anche in',
+    endingTitle: 'Tu come lo fai?',
+    endingLine: 'Se lavori in un altro modo, raccontamelo.',
+    moreNotes: 'Altre note',
   },
   en: {
     backToNotes: 'All notes',
@@ -23,6 +29,9 @@ export const NOTE_PAGE_COPY: Record<Locale, NotePageCopy> = {
     progressLabel: 'Reading progress',
     nextNote: 'Next note',
     alsoIn: 'Also available in',
+    endingTitle: 'How do you do it?',
+    endingLine: 'If you work another way, tell me about it.',
+    moreNotes: 'More notes',
   },
   fr: {
     backToNotes: 'Toutes les notes',
@@ -30,6 +39,9 @@ export const NOTE_PAGE_COPY: Record<Locale, NotePageCopy> = {
     progressLabel: 'Progression de la lecture',
     nextNote: 'Note suivante',
     alsoIn: 'Aussi disponible en',
+    endingTitle: 'Et vous, comment faites-vous ?',
+    endingLine: 'Si vous travaillez autrement, racontez-le-moi.',
+    moreNotes: 'Autres notes',
   },
   de: {
     backToNotes: 'Alle Notizen',
@@ -37,5 +49,8 @@ export const NOTE_PAGE_COPY: Record<Locale, NotePageCopy> = {
     progressLabel: 'Lesefortschritt',
     nextNote: 'Nächste Notiz',
     alsoIn: 'Auch verfügbar auf',
+    endingTitle: 'Wie machst du das?',
+    endingLine: 'Wenn du anders arbeitest, erzähl mir davon.',
+    moreNotes: 'Weitere Notizen',
   },
 }

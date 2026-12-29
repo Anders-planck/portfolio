@@ -16,6 +16,7 @@ import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
 import { NextNoteCard } from './next-note-card'
 import { NoteContents } from './note-contents'
+import { NoteEnding } from './note-ending'
 import { NoteMeta } from './note-meta'
 import { NOTE_PAGE_COPY } from './note-page-copy'
 import { ReadingBar } from './reading-bar'
@@ -99,6 +100,7 @@ export function NotePage({ slug }: { slug: string }) {
           locale={picked.toGroupLocale('body') ?? picked.locale}
           {...toLanguageMark(picked.toGroupLocale('body'), locale)}
         />
+        <NoteEnding />
         {note.next !== null && <NextNoteCard next={note.next} />}
       </Stack>
     </Stack>

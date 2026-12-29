@@ -10,6 +10,7 @@ import {
   LARGE_VIEWPORT,
   readFooterMask,
   readHeaderMask,
+  readPortraitMasks,
   VIEWPORT,
 } from './visual/page-fidelity'
 
@@ -127,7 +128,11 @@ for (const state of STATES) {
           scrolled,
         ),
       },
-      masks: [HEADER_MASK, await readFooterMask(page)],
+      masks: [
+        HEADER_MASK,
+        await readFooterMask(page),
+        ...(await readPortraitMasks(page)),
+      ],
     })
   })
 }
@@ -154,7 +159,11 @@ test('Nota on a large screen overlays NotaGrande', async ({
       name: 'NotaGrande',
       prepare: writeNoteDifferences(await readLiveFacts(page), active, 0),
     },
-    masks: [await readHeaderMask(page), await readFooterMask(page)],
+    masks: [
+      await readHeaderMask(page),
+      await readFooterMask(page),
+      ...(await readPortraitMasks(page)),
+    ],
   })
 })
 
@@ -175,10 +184,20 @@ test('Nota says the mockup’s words, but for the listed differences', async ({
       .map((word) => word),
   )
   expect(tidy(await article.locator('p').allInnerTexts())).toEqual(
-    tidy(await texts(mockup, 'article p, article > div')).map((words) =>
-      words.replace('a 360 gradi', 'a trecentosessanta gradi'),
+    tidy(await texts(mockup, 'article p, article > div:not(:last-child)')).map(
+      (words) => words.replace('a 360 gradi', 'a trecentosessanta gradi'),
     ),
   )
+  const ending = 'article > div:last-child'
+  expect(
+    tidy(await texts(mockup, `${ending} strong, ${ending} span, ${ending} a`)),
+  ).toEqual([
+    'Tu come lo fai?',
+    'Se lavori in un altro modo, raccontamelo.',
+    'Scrivimi\nAltre note',
+    'Scrivimi',
+    'Altre note',
+  ])
   expect(
     tidy(await page.locator('.astryx-outline-item').allInnerTexts()),
   ).toEqual(tidy(await texts(mockup, '[data-toc]')))

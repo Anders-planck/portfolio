@@ -45,6 +45,16 @@ test('Nota shows the note with its Outline, progress and next note', async () =>
   expect(screen.queryByText(/non è ancora tradotta/)).toBeNull()
 })
 
+test('the note ends with the question to the reader, before the next note', async () => {
+  renderNoteAt('/note/review-agenti', NOTE_PAGE)
+
+  const ending = await screen.findByText('Tu come lo fai?')
+  const next = screen.getByRole('link', { name: 'Regole nel lint' })
+  expect(
+    ending.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})
+
 test('an untranslated locale shows the Italian note with the notice', async () => {
   renderNoteAt('/en/note/review-agenti', NOTE_PAGE)
 

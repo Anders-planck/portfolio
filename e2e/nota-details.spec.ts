@@ -52,7 +52,7 @@ test('Nota computes the mockup’s type, boxes and small marks', async ({
   const mockup = await openBoth(page)
   const article = page.getByRole('article')
   const aside = article.locator('.astryx-card').first()
-  const quote = article.locator('.astryx-card').last()
+  const quote = article.locator('.astryx-card', { hasText: 'In una frase' })
   await expectSameStyles(
     [
       ['title', article.locator('h1'), mockup.locator('article h1')],
@@ -85,7 +85,7 @@ test('Nota computes the mockup’s type, boxes and small marks', async ({
     ['background-color', 'border-radius'],
   )
   await expectSameStyles(
-    [['quote', quote, mockup.locator('article > div')]],
+    [['quote', quote, mockup.locator('article > div').first()]],
     ['background-color', 'border-radius'],
   )
   await expectSameStyles(
@@ -112,6 +112,60 @@ test('Nota computes the mockup’s type, boxes and small marks', async ({
     ]),
   ).toEqual(
     await readStyles(mockup.locator('[data-progress]'), ['background-color']),
+  )
+})
+
+test('the note’s ending computes the mockup’s type and boxes', async ({
+  page,
+}) => {
+  const mockup = await openBoth(page)
+  const article = page.getByRole('article')
+  const ending = article.locator('.astryx-card', { hasText: 'Altre note' })
+  const board = mockup.locator('article > div:last-child')
+  await expectSameStyles(
+    [
+      [
+        'ending title',
+        ending.getByText('Tu come lo fai?'),
+        board.locator('strong'),
+      ],
+      [
+        'ending line',
+        ending.getByText(/^Se lavori/),
+        board.locator('span').first(),
+      ],
+      [
+        'ending write',
+        ending.getByRole('link').first(),
+        board.locator('a').first(),
+      ],
+      [
+        'ending more',
+        ending.getByRole('link').last(),
+        board.locator('a').last(),
+      ],
+    ],
+    TYPE_PROPERTIES,
+  )
+  // The portrait is taller than the panel: its head must not be cut.
+  await expectSameStyles(
+    [['ending', ending, board]],
+    ['background-color', 'border-radius', 'overflow'],
+  )
+  await expectSameStyles(
+    [
+      [
+        'ending write box',
+        ending.getByRole('link').first(),
+        board.locator('a').first(),
+      ],
+      [
+        'ending more box',
+        ending.getByRole('link').last(),
+        board.locator('a').last(),
+      ],
+    ],
+    ['width', 'height'],
   )
 })
 

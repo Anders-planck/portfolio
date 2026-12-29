@@ -103,13 +103,17 @@ a{color:var(--color-text-primary)}a:hover{color:var(--color-text-secondary)}
       <p>Su una feature di Bussola avevo fatto tutto: review sulla UI, review con il loop di agenti, nessun bug di logica trovato. L'ho mergiata. Solo lavorando alla feature successiva mi sono accorto che una scelta di logica che avevo deciso io non era quella giusta.</p>
       <p>L'ho corretta con un hotfix. In altri casi metto la correzione direttamente dentro la feature che sto facendo. In entrambi i casi aggiungo il test che l'avrebbe fermata.</p>
       <div style="padding: var(--spacing-5); border-radius: var(--radius-container); background: var(--color-background-yellow); color: var(--color-text-yellow)"><strong>In una frase:</strong> l'agente scrive veloce, la review decide cosa resta, e ogni errore che passa diventa un test.</div>
-
-      
+    <div style="position: relative; margin-top: 4rem; padding: var(--spacing-6) var(--spacing-6) var(--spacing-6); border-radius: var(--radius-container); background: var(--color-background-surface); display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-2)">
+        <strong style="font-size: var(--font-size-xl); line-height: 1.2">Tu come lo fai?</strong>
+        <span style="color: var(--color-text-secondary)">Se lavori in un altro modo, raccontamelo.</span>
+        <span style="margin-top: var(--spacing-3); display: flex; gap: var(--spacing-2)"><a href="mailto:anders@anders-games.com" class="pieno" style="min-height: 3rem; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-6); display: inline-flex; align-items: center; border-radius: var(--radius-full); text-decoration: none; font-size: var(--font-size-base); font-weight: 600; background: var(--color-accent); color: var(--color-on-accent)">Scrivimi</a><a href="NoteGrande.dc.html" style="min-height: 3rem; box-sizing: border-box; padding: var(--spacing-3) var(--spacing-6); display: inline-flex; align-items: center; border-radius: var(--radius-full); text-decoration: none; font-size: var(--font-size-base); font-weight: 600; background: var(--color-neutral)">Altre note</a></span>
+        <div aria-hidden="true" style="position: absolute; right: var(--spacing-6); bottom: 0; pointer-events: none"><dc-import name="Ritratto" gesto="legge" altezza="14.5" hint-size="0px,0px"></dc-import></div>
+      </div>
     </article>
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1924}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2916}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }
