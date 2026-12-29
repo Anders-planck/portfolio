@@ -12,6 +12,7 @@ import {
   PROJECT_KINDS,
   PROJECT_STAGES,
 } from '../../entities/project/project-options'
+import { CMS_DATE_MESSAGES } from '../../shared/i18n/cms-date-messages'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
 import { CMS_PROJECT_MESSAGES } from '../../shared/i18n/cms-project-messages'
 import { isSafeHref } from '../../shared/router/is-safe-href'
@@ -92,7 +93,7 @@ function toYearHold(
 }
 
 function DateFields(props: ProjectTabProps) {
-  const { fields, onFieldsChange } = props
+  const { fields, onFieldsChange, fieldErrors, reachedField } = props
   return (
     <>
       <MonthYearField
@@ -111,6 +112,11 @@ function DateFields(props: ProjectTabProps) {
             onFieldsChange({ endedOn })
           }}
           {...toYearHold(props, 'endedOn')}
+          // Controlli's only block on the end: it comes before the start.
+          {...(fieldErrors?.['endedOn.year'] !== undefined && {
+            yearBlock: CMS_DATE_MESSAGES.endBeforeStart(fields.startedOn),
+          })}
+          isYearReached={reachedField === 'endedOn.year'}
         />
       )}
     </>

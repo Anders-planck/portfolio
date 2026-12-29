@@ -83,6 +83,7 @@ import type * as model_content_profiledraft from "../model/content/profiledraft.
 import type * as model_content_profiletextrule from "../model/content/profiletextrule.js";
 import type * as model_content_project from "../model/content/project.js";
 import type * as model_content_projectdraft from "../model/content/projectdraft.js";
+import type * as model_content_projectperiodrule from "../model/content/projectperiodrule.js";
 import type * as model_content_projecttitlerule from "../model/content/projecttitlerule.js";
 import type * as model_content_prose from "../model/content/prose.js";
 import type * as model_content_redirectrule from "../model/content/redirectrule.js";
@@ -350,6 +351,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/profiletextrule": typeof model_content_profiletextrule;
   "model/content/project": typeof model_content_project;
   "model/content/projectdraft": typeof model_content_projectdraft;
+  "model/content/projectperiodrule": typeof model_content_projectperiodrule;
   "model/content/projecttitlerule": typeof model_content_projecttitlerule;
   "model/content/prose": typeof model_content_prose;
   "model/content/redirectrule": typeof model_content_redirectrule;

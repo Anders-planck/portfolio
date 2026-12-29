@@ -10,6 +10,7 @@ export const MARKED_FIELD_SECTIONS: Readonly<Record<string, ProjectSectionId>> =
     'links.repo': 'card',
     'links.npm': 'card',
     'links.live': 'card',
+    'endedOn.year': 'card',
     seoSlug: 'seo',
   }
 

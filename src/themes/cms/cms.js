@@ -689,6 +689,17 @@ export const cmsTheme = {
           "outlineOffset": "2px",
           "boxShadow": "none"
         }
+      },
+      "status:error": {
+        "border": "1px solid var(--color-border-emphasized)",
+        "borderColor": "var(--color-error)",
+        "boxShadow": "inset 0 0 0 var(--border-width) var(--color-error)",
+        ":hover": {
+          "boxShadow": "inset 0 0 0 var(--border-width) var(--color-error), var(--shadow-inset-error)"
+        },
+        ":focus-within": {
+          "boxShadow": "inset 0 0 0 var(--border-width) var(--color-error)"
+        }
       }
     },
     "date-input": {

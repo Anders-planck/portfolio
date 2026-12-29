@@ -11,6 +11,7 @@ import {
   type Snapshot,
   snapshotValidator,
 } from '../../../convex/model/content/snapshot'
+import { createProject } from '../../../convex/model/home/home.fixture'
 import { SEED_PAGE, SEED_SCENE } from '../../../convex/model/home/seed'
 import { toTranslationFields } from '../../../convex/model/translations/fields'
 import { toChapterShortName } from '../../entities/chapter/to-chapter-short-name'
@@ -84,6 +85,19 @@ function toBrokenSnapshots(): Snapshot[] {
   ) as Snapshot[]
 }
 
+/** A project that ends before it starts, which no uniform value makes. */
+function toBackwardsProject(): Snapshot {
+  const project = createProject('key', 1)
+  return {
+    ...project,
+    fields: {
+      ...project.fields,
+      startedOn: { year: 2025, month: 8 },
+      endedOn: { year: 2019, month: 10 },
+    },
+  }
+}
+
 const CONTEXT = toRuleContext({
   pageChapterKeys: new Map([['key', new Set<string>()]]),
   milestoneFaces: new Map([['other', 1]]),
@@ -127,7 +141,7 @@ function listStoredNames(shape: GenericValidator): string[] {
 }
 
 test('every field a rule or a stored shape names has an Italian name', () => {
-  const snapshots = toBrokenSnapshots()
+  const snapshots = [...toBrokenSnapshots(), toBackwardsProject()]
   const found = PUBLISH_RULES.map((rule) =>
     snapshots.flatMap((snapshot) => rule(snapshot, CONTEXT)),
   )

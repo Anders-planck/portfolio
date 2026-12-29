@@ -173,3 +173,46 @@ test('a row of Controlli on a link opens Scheda on that link, focused and marked
   expect(document.activeElement).toBe(live)
   expect(live.getAttribute('aria-invalid')).toBe('true')
 })
+
+test('a row of Controlli on an end before the start opens Scheda on the end year, saying the start', async () => {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(projectChecksQueryOptions('sdk').queryKey, [
+    {
+      collection: 'project',
+      key: 'sdk',
+      rule: 'project-period',
+      severity: 'block',
+      field: 'endedOn.year',
+      locale: null,
+      message: 'x',
+    },
+  ])
+  const draft = toDraft('Expo Mutual TLS')
+  renderAtPath(
+    <OpenWorkspace
+      draft={{
+        ...draft,
+        fields: {
+          ...draft.fields,
+          startedOn: { year: 2025, month: 8 },
+          endedOn: { year: 2019, month: 10 },
+        },
+      }}
+    />,
+    '/cms/progetti/sdk',
+    queryClient,
+  )
+
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: /^La fine è prima dell’inizio/,
+    }),
+  )
+
+  const endYear = await screen.findByLabelText('Fine · Anno')
+  expect(document.activeElement).toBe(endYear)
+  expect(endYear.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getAllByText('È prima dell’inizio, agosto 2025.')).not.toEqual(
+    [],
+  )
+})

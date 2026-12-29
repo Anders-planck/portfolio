@@ -545,12 +545,38 @@
       "when": "status:error",
       "state": "focus-within",
       "only": true
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-error)",
+      "source": "property",
+      "on": "number-input",
+      "when": "status:error",
+      "only": true
+    },
+    {
+      "thing": "box-shadow",
+      "value": "inset 0 0 0 var(--border-width) var(--color-error)",
+      "source": "property",
+      "on": "number-input",
+      "when": "status:error",
+      "only": true
+    },
+    {
+      "thing": "box-shadow",
+      "value": "inset 0 0 0 var(--border-width) var(--color-error)",
+      "source": "property",
+      "on": "number-input",
+      "when": "status:error",
+      "state": "focus-within",
+      "only": true
     }
   ],
   "lifted": [
     "card variant:muted border",
     "text-input status:error border",
     "text-area status:error border",
+    "number-input status:error border",
     "segmented-control-item size:sm line-height",
     "segmented-control-item size:sm font-weight",
     "segmented-control-item size:sm height",

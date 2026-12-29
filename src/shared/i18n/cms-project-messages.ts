@@ -196,19 +196,5 @@ export const CMS_PROJECT_MESSAGES = {
     seoSlug: 'Indirizzo in questa lingua',
     seoSlugHelp:
       'L’ultima parte dell’indirizzo della pagina in questa lingua, ad esempio /en/lavori/compass. Vuoto: vale la chiave del progetto.',
-    months: [
-      'gennaio',
-      'febbraio',
-      'marzo',
-      'aprile',
-      'maggio',
-      'giugno',
-      'luglio',
-      'agosto',
-      'settembre',
-      'ottobre',
-      'novembre',
-      'dicembre',
-    ],
   },
 } as const

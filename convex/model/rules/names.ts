@@ -31,6 +31,7 @@ export const RULE_NAMES = [
   'placeholder',
   'profile-text',
   'project-ai-section',
+  'project-period',
   'project-problem-title',
   'project-title',
   'redirect-address',

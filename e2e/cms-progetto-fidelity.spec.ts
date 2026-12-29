@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { type Browser, expect, type Page } from '@playwright/test'
 
 import { stubConvexQueriesByArgs } from './cms-content-stub'
 import { openProjectSection, settleAnimations } from './cms-editor'
@@ -468,6 +468,95 @@ for (const board of ['ProgettoCampo', 'TProgettoCampo']) {
     })
     // The picture kept the focus the row gave.
     await expect(title).toBeFocused()
+  })
+}
+
+/**
+ * Overlays the page on one state of a project board: its window as tall as
+ * the board, its texts written as the app says them, the pointer moved off.
+ */
+async function expectProjectBoard({
+  page,
+  browser,
+  board,
+  state,
+}: {
+  page: Page
+  browser: Browser
+  board: string
+  state: number
+}) {
+  const prepare = async (mockup: Page) => {
+    await writeProgetto(mockup, state)
+    await relayoutSelects(mockup)
+  }
+  const height = await toBoardWindow(page, { browser, board, state, prepare })
+  // The row just pressed would stay under the pointer.
+  await page.mouse.move(0, 0)
+  await expectToOverlayCmsBoard({
+    page,
+    browser,
+    board,
+    label: board,
+    // The boards name the open section `i`.
+    // eslint-disable-next-line id-length
+    state: { i: state },
+    prepare: async (mockup) => {
+      const width = mockup.viewportSize()?.width ?? 0
+      await mockup.setViewportSize({ width, height })
+      await prepare(mockup)
+    },
+  })
+}
+
+/**
+ * The boards' example, ProgettoDate: not going on, started in August 2025 and
+ * ended in 2019. The dates are saved as written; the end blocks.
+ */
+const END_BEFORE_START_DATA = {
+  ...DATA,
+  'projects:listProjects': [{ ...ROW, blockCount: 1 }],
+  'content:getEditableDraft': {
+    ...DATA['content:getEditableDraft'],
+    fields: { ...FIELDS, endedOn: { year: 2019, month: 10 } },
+  },
+  'projects:listChecks': [
+    {
+      rule: 'project-period',
+      severity: 'block',
+      collection: 'project',
+      key: 'mtls',
+      field: 'endedOn.year',
+      locale: null,
+      message: '',
+    },
+    ...DATA['projects:listChecks'],
+  ],
+}
+
+for (const board of ['ProgettoDate', 'TProgettoDate']) {
+  test(`an end before the start is said under it and blocks, as ${board} draws it`, async ({
+    ownerPage,
+    browser,
+  }) => {
+    await stubConvexQueriesByArgs(ownerPage, END_BEFORE_START_DATA)
+    await openForBoard(ownerPage, board, '/cms/progetti/mtls')
+    await ownerPage.getByText('1 blocco, un avviso').waitFor()
+    await openProjectSection(ownerPage, 'Scheda')
+    const endYear = ownerPage.getByRole('spinbutton', { name: 'Fine · Anno' })
+    await expect(endYear).toHaveAttribute('aria-invalid', 'true')
+    // The assistant's boxes answer after the form.
+    await ownerPage.waitForLoadState('networkidle')
+    await expectProjectBoard({ page: ownerPage, browser, board, state: 0 })
+    // The row of Controlli leads to the end year; on a phone the panel
+    // covers the list, so Controlli opens from the panel's foot.
+    await ownerPage
+      .getByRole('button', { name: 'Controlli', exact: true })
+      .click()
+    await ownerPage
+      .getByRole('button', { name: /^La fine è prima dell’inizio/ })
+      .click()
+    await expect(endYear).toBeFocused()
   })
 }
 

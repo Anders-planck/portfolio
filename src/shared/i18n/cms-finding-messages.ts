@@ -45,6 +45,7 @@ export const CMS_FINDING_MESSAGES = {
   'project-title': 'Manca il titolo',
   /** Said with its language after it (`toFindingSentence`). */
   'project-problem-title': 'Manca il titolo del problema',
+  'project-period': 'La fine è prima dell’inizio.',
   'translation-coverage': 'Manca la traduzione.',
   'image-weight':
     'L’immagine è pesante: caricane una versione più leggera in Media.',
