@@ -13,14 +13,7 @@ import { useLocale } from './use-locale'
  * menu button, close labels) match the site copy. The root loader fills the
  * catalog query, so this never suspends on the server.
  */
-export function AstryxLocaleProvider({
-  overrides,
-  children,
-}: {
-  /** Words the catalog lacks. */
-  overrides?: Readonly<Record<string, string>>
-  children: ReactNode
-}) {
+export function AstryxLocaleProvider({ children }: { children: ReactNode }) {
   const locale = useLocale()
   const { data: catalog } = useSuspenseQuery(astryxCatalogQueryOptions(locale))
   const localeTag = ASTRYX_LOCALE_TAGS[locale]
@@ -28,7 +21,6 @@ export function AstryxLocaleProvider({
     <InternationalizationProvider
       locale={localeTag}
       messages={{ [localeTag]: catalog }}
-      {...(overrides && { overrides: { [localeTag]: overrides } })}
     >
       {children}
     </InternationalizationProvider>

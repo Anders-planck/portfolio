@@ -9,14 +9,14 @@ import { expect, type Page, test } from '@playwright/test'
 const HOME_SCRIPTS_GZIP_BUDGET_BYTES = 427_700
 
 /** The body of every script the Home asks for, until the network is idle. */
-async function readHomeScripts(page: Page) {
+async function readHomeScripts(page: Page, path = '/') {
   const bodies: Promise<string>[] = []
   page.on('response', (response) => {
     if (response.request().resourceType() === 'script') {
       bodies.push(response.text())
     }
   })
-  await page.goto('/')
+  await page.goto(path)
   await page.waitForLoadState('networkidle')
   return Promise.all(bodies)
 }
@@ -61,11 +61,11 @@ test('the Home stays within its script budget', async ({ page }) => {
 test('the Home downloads no CMS page', async ({ page }) => {
   const scripts = await readHomeScripts(page)
 
-  // Every CMS page runs in the CMS shell, the only one that gives Astryx its
-  // Italian overrides. The CMS theme (a file Astryx generates imports it)
-  // holds no CMS page, so it may come.
+  // Every CMS page renders inside `/cms`, the only one that counts the menu.
+  // The CMS theme (a file Astryx generates imports it) holds no CMS page, so
+  // it may come.
   expect(
-    scripts.filter((script) => script.includes('Le date usano il')).length,
+    scripts.filter((script) => script.includes('getMenuCounts')).length,
   ).toBe(0)
 })
 
@@ -77,4 +77,22 @@ test('the Home downloads none of the CMS copy', async ({ page }) => {
     scripts.filter((script) => script.includes('Accedi per modificare il sito'))
       .length,
   ).toBe(0)
+})
+
+test('the English Home downloads none of the Astryx overrides', async ({
+  page,
+}) => {
+  const scripts = await readHomeScripts(page, '/en')
+
+  // One sentence of each overrides table (it, fr, de), in no Astryx catalog.
+  for (const sentence of [
+    'Le date usano il',
+    'Les dates utilisent le',
+    'hinaus verschiebbar',
+  ]) {
+    expect(
+      scripts.filter((script) => script.includes(sentence)).length,
+      sentence,
+    ).toBe(0)
+  }
 })
