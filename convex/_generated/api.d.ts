@@ -231,6 +231,7 @@ import type * as model_rules_names from "../model/rules/names.js";
 import type * as model_rules_overview from "../model/rules/overview.js";
 import type * as model_rules_settings from "../model/rules/settings.js";
 import type * as model_secret from "../model/secret.js";
+import type * as model_seed_approved from "../model/seed/approved.js";
 import type * as model_seed_de from "../model/seed/de.js";
 import type * as model_seed_documents from "../model/seed/documents.js";
 import type * as model_seed_en from "../model/seed/en.js";
@@ -279,6 +280,7 @@ import type * as sitemap from "../sitemap.js";
 import type * as translations from "../translations.js";
 import type * as trash from "../trash.js";
 import type * as users from "../users.js";
+import type * as zzdiag from "../zzdiag.js";
 
 import type {
   ApiFromModules,
@@ -510,6 +512,7 @@ declare const fullApi: ApiFromModules<{
   "model/rules/overview": typeof model_rules_overview;
   "model/rules/settings": typeof model_rules_settings;
   "model/secret": typeof model_secret;
+  "model/seed/approved": typeof model_seed_approved;
   "model/seed/de": typeof model_seed_de;
   "model/seed/documents": typeof model_seed_documents;
   "model/seed/en": typeof model_seed_en;
@@ -558,6 +561,7 @@ declare const fullApi: ApiFromModules<{
   translations: typeof translations;
   trash: typeof trash;
   users: typeof users;
+  zzdiag: typeof zzdiag;
 }>;
 
 /**
