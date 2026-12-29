@@ -164,6 +164,9 @@ test('a server that does not answer is waited for a while, then asked about', as
       }),
   )
   const { leave, path } = await typeInEditor(saveEdit)
+  // From here time moves only when told: a busy worker must not bring the
+  // question before the wait is over.
+  vi.useFakeTimers()
 
   await leave()
   await act(async () => {
