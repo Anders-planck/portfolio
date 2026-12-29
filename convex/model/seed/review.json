@@ -43,9 +43,9 @@
     "document": "profile/main",
     "field": "contactLabel",
     "it": "Scrivimi",
-    "en": "Write to me",
+    "en": "Get in touch",
     "fr": "Écrivez-moi",
-    "de": "Schreiben Sie mir"
+    "de": "Schreib mir"
   },
   {
     "document": "profile/main",
@@ -188,7 +188,7 @@
     "field": "problemTitle",
     "it": "Un frontend che regge un team e gli agenti",
     "en": "A frontend that holds up for a team and agents",
-    "fr": "Un frontend qui tient pour une équipe et des agents",
+    "fr": "Un frontend solide pour une équipe et des agents",
     "de": "Ein Frontend, das ein Team und Agenten trägt"
   },
   {
@@ -365,7 +365,7 @@
     "it": "Una libreria TypeScript per Node e React Native: stessa logica, adapter per piattaforma, mTLS su mobile.",
     "en": "A TypeScript library for Node and React Native: same logic, one adapter per platform, mTLS on mobile.",
     "fr": "Une bibliothèque TypeScript pour Node et React Native : même logique, un adapter par plateforme, mTLS sur mobile.",
-    "de": "Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobile."
+    "de": "Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobilgeräten."
   },
   {
     "document": "project/sdk",
@@ -509,7 +509,7 @@
     "it": "mTLS su mobile",
     "en": "mTLS on mobile",
     "fr": "mTLS sur mobile",
-    "de": "mTLS auf Mobile"
+    "de": "mTLS auf Mobilgeräten"
   },
   {
     "document": "project/sdk",
@@ -723,7 +723,7 @@
     "document": "project/expo",
     "field": "limits.0",
     "it": "La biometria (o il PIN) è richiesta solo su Android; su iOS non ancora.",
-    "en": "Biometrics (or the PIN) are required only on Android; not yet on iOS.",
+    "en": "Biometrics (or the PIN) is required only on Android; not yet on iOS.",
     "fr": "La biométrie (ou le code PIN) n’est demandée que sur Android ; pas encore sur iOS.",
     "de": "Biometrie (oder PIN) wird nur auf Android verlangt; auf iOS noch nicht."
   },
@@ -740,7 +740,7 @@
     "field": "title",
     "it": "Ordini da QR per una pizzeria",
     "en": "QR ordering for a pizzeria",
-    "fr": "Commandes par QR pour une pizzeria",
+    "fr": "Commandes par QR code pour une pizzeria",
     "de": "QR-Bestellungen für eine Pizzeria"
   },
   {
@@ -755,9 +755,9 @@
     "document": "project/pizzeria",
     "field": "subtitle",
     "it": "Ordini dal tavolo con il QR, schermi della cucina aggiornati in tempo reale e approvazione degli orari.",
-    "en": "Orders from the table by QR, kitchen screens updated in real time, and approval of times.",
-    "fr": "Commandes depuis la table avec le QR, écrans de cuisine mis à jour en temps réel et validation des horaires.",
-    "de": "Bestellungen vom Tisch per QR, Küchenbildschirme in Echtzeit aktualisiert und Freigabe der Zeiten."
+    "en": "Orders from the table by QR, kitchen screens updated in real time, and approval of order times.",
+    "fr": "Commandes depuis la table avec le QR code, écrans de cuisine mis à jour en temps réel et validation des horaires de commande.",
+    "de": "Bestellungen vom Tisch per QR, Küchenbildschirme in Echtzeit aktualisiert und Freigabe der Bestellzeiten."
   },
   {
     "document": "project/pizzeria",
@@ -803,8 +803,8 @@
     "document": "project/pizzeria",
     "field": "aiDev",
     "it": "{{m:pizzeria-agent-commits}} commit su {{m:pizzeria-commits}} co-firmati con Claude, dentro regole e CI obbligatorie. Caso reale: una risposta del cliente poteva cambiare un ordine già deciso; chiuso con condizioni nella stessa transazione.",
-    "en": "{{m:pizzeria-agent-commits}} of {{m:pizzeria-commits}} commits co-signed with Claude, within mandatory rules and CI. A real case: a customer’s reply could change an order already settled; closed with conditions in the same transaction.",
-    "fr": "{{m:pizzeria-agent-commits}} commits sur {{m:pizzeria-commits}} cosignés avec Claude, dans un cadre de règles et de CI obligatoires. Un cas réel : une réponse du client pouvait modifier une commande déjà réglée ; corrigé par des conditions dans la même transaction.",
+    "en": "{{m:pizzeria-agent-commits}} of {{m:pizzeria-commits}} commits co-signed with Claude, within mandatory rules and CI. A real case: a customer’s reply could change an order already decided; closed with conditions in the same transaction.",
+    "fr": "{{m:pizzeria-agent-commits}} commits sur {{m:pizzeria-commits}} cosignés avec Claude, dans un cadre de règles et de CI obligatoires. Un cas réel : une réponse du client pouvait modifier une commande déjà décidée ; corrigé par des conditions dans la même transaction.",
     "de": "{{m:pizzeria-agent-commits}} von {{m:pizzeria-commits}} Commits mit Claude mitsigniert, innerhalb verbindlicher Regeln und CI. Ein echter Fall: Eine Antwort des Kunden konnte eine bereits entschiedene Bestellung ändern; behoben mit Bedingungen in derselben Transaktion."
   },
   {
@@ -956,8 +956,8 @@
     "field": "subtitle",
     "it": "Una piattaforma di apprendimento con feed, domande e risposte e corsi, costruita da solo: API, frontend, back-office e infrastruttura.",
     "en": "A learning platform with a feed, questions and answers, and courses, built on my own: API, frontend, back office and infrastructure.",
-    "fr": "Une plateforme d’apprentissage avec un fil, des questions-réponses et des cours, construite seul : API, frontend, back-office et infrastructure.",
-    "de": "Eine Lernplattform mit Feed, Fragen und Antworten und Kursen, allein gebaut: API, Frontend, Backoffice und Infrastruktur."
+    "fr": "Une plateforme d’apprentissage avec un fil d’actualité, des questions-réponses et des cours, construite seul : API, frontend, back-office et infrastructure.",
+    "de": "Eine Lernplattform mit Feed, Fragen und Antworten sowie Kursen, allein gebaut: API, Frontend, Backoffice und Infrastruktur."
   },
   {
     "document": "project/leco",
@@ -972,7 +972,7 @@
     "field": "problem",
     "it": "Volevo una piattaforma in cui chi studia trova insieme feed, domande con risposte e corsi. È il primo dei miei progetti con l'obiettivo di diventare una startup.",
     "en": "I wanted a platform where students find a feed, questions with answers and courses in one place. It is the first of my projects meant to become a startup.",
-    "fr": "Je voulais une plateforme où l’on trouve au même endroit un fil, des questions avec leurs réponses et des cours. C’est le premier de mes projets qui vise à devenir une startup.",
+    "fr": "Je voulais une plateforme où l’on trouve au même endroit un fil d’actualité, des questions avec leurs réponses et des cours. C’est le premier de mes projets qui vise à devenir une startup.",
     "de": "Ich wollte eine Plattform, auf der Lernende Feed, Fragen mit Antworten und Kurse an einem Ort finden. Es ist das erste meiner Projekte mit dem Ziel, ein Startup zu werden."
   },
   {
@@ -1339,9 +1339,9 @@
     "document": "project/wortschatz",
     "field": "line",
     "it": "FSRS · Gemini con costo",
-    "en": "FSRS · Gemini with costs",
-    "fr": "FSRS · Gemini avec coûts",
-    "de": "FSRS · Gemini mit Kosten"
+    "en": "FSRS · Gemini with cost tracking",
+    "fr": "FSRS · Gemini avec suivi des coûts",
+    "de": "FSRS · Gemini mit Kostenerfassung"
   },
   {
     "document": "project/wortschatz",
@@ -1533,7 +1533,7 @@
     "it": "Finanza personale con al centro la chat «Chiedi ai tuoi soldi…»: quanto puoi spendere, quanto ti resta, sempre con le fonti.",
     "en": "Personal finance built around the “Ask your money…” chat: how much you can spend, how much you have left, always with sources.",
     "fr": "Des finances personnelles autour du chat « Demandez à votre argent… » : combien vous pouvez dépenser, combien il vous reste, toujours avec les sources.",
-    "de": "Persönliche Finanzen rund um den Chat „Fragen Sie Ihr Geld …“: wie viel Sie ausgeben können, wie viel Ihnen bleibt, immer mit Quellen."
+    "de": "Persönliche Finanzen rund um den Chat „Frag dein Geld …“: wie viel du ausgeben kannst, wie viel dir bleibt, immer mit Quellen."
   },
   {
     "document": "project/bussola",
@@ -1717,7 +1717,7 @@
     "it": "SaaS per ristoranti: vetrina con ordine diretto, cucina, sala, CRM e back-office. Abbonamento fisso, nessuna commissione nel piano base.",
     "en": "SaaS for restaurants: storefront with direct ordering, kitchen, dining room, CRM and back office. Flat subscription, no commission on the basic plan.",
     "fr": "SaaS pour restaurants : vitrine avec commande directe, cuisine, salle, CRM et back-office. Abonnement fixe, aucune commission dans l’offre de base.",
-    "de": "SaaS für Restaurants: Schaufenster mit Direktbestellung, Küche, Gastraum, CRM und Backoffice. Festes Abo, keine Provision im Basistarif."
+    "de": "SaaS für Restaurants: Storefront mit Direktbestellung, Küche, Gastraum, CRM und Backoffice. Festes Abo, keine Provision im Basistarif."
   },
   {
     "document": "project/comanda",
@@ -1829,7 +1829,7 @@
     "it": "vetrina, cucina, sala",
     "en": "storefront, kitchen, dining room",
     "fr": "vitrine, cuisine, salle",
-    "de": "Schaufenster, Küche, Gastraum"
+    "de": "Storefront, Küche, Gastraum"
   },
   {
     "document": "project/comanda",
@@ -1884,7 +1884,7 @@
     "field": "limits.0",
     "it": "Nessun codice di prodotto.",
     "en": "No product code.",
-    "fr": "Aucun code de produit.",
+    "fr": "Aucun code produit.",
     "de": "Kein Produktcode."
   },
   {
@@ -1941,7 +1941,7 @@
     "it": "Frontend, backend, mobile nativo e AI con regole. Ogni lastra rimanda a un progetto che si può verificare.",
     "en": "Frontend, backend, native mobile and AI with rules. Each slab points to a project that can be verified.",
     "fr": "Frontend, backend, mobile natif et IA avec des règles. Chaque plaque renvoie à un projet que l’on peut vérifier.",
-    "de": "Frontend, Backend, natives Mobile und KI mit Regeln. Jede Platte verweist auf ein Projekt, das sich überprüfen lässt."
+    "de": "Frontend, Backend, Native Mobile und KI mit Regeln. Jede Platte verweist auf ein Projekt, das sich überprüfen lässt."
   },
   {
     "document": "page/home",
@@ -2035,8 +2035,8 @@
     "document": "page/home",
     "field": "chapters.ai.points.3",
     "it": "Decisioni prese da solo",
-    "en": "Decisions made alone",
-    "fr": "Décisions prises seul",
+    "en": "Decisions made without asking",
+    "fr": "Décisions prises sans demander",
     "de": "Entscheidungen im Alleingang"
   },
   {
@@ -2093,7 +2093,7 @@
     "it": "Parliamo del\ntuo progetto.",
     "en": "Let’s talk about\nyour project.",
     "fr": "Parlons de\nvotre projet.",
-    "de": "Sprechen wir über\nIhr Projekt."
+    "de": "Sprechen wir über\ndein Projekt."
   },
   {
     "document": "scene/home",
@@ -2117,7 +2117,7 @@
     "it": "Mobile nativo",
     "en": "Native mobile",
     "fr": "Mobile natif",
-    "de": "Natives Mobile"
+    "de": "Native Mobile"
   },
   {
     "document": "scene/home",
@@ -2307,8 +2307,8 @@
     "document": "milestone/madisoft",
     "field": "bullets.1",
     "it": "Confini tra moduli e accessibilità bloccanti nel lint",
-    "en": "Module boundaries and accessibility blocking in the lint",
-    "fr": "Frontières entre modules et accessibilité bloquantes dans le lint",
+    "en": "Blocking lint rules for module boundaries and accessibility",
+    "fr": "Règles de lint bloquantes pour les frontières entre modules et l’accessibilité",
     "de": "Modulgrenzen und Barrierefreiheit als blockierende Lint-Regeln"
   },
   {
@@ -2459,8 +2459,8 @@
     "document": "note/seed-review-agenti",
     "field": "body",
     "it": "Uso gli agenti ogni giorno. Quello che fanno funziona quasi sempre a schermo. Il problema è quello che non si vede a schermo.\n\n## Perché leggere il diff\n\nAppoggiarsi solo al risultato della UI o della risposta dell'API non basta, perché non le puoi testare a trecentosessanta gradi. Una lettura del codice, anche veloce, è quello che separa «funziona» da «è giusto». Ecco i cinque problemi che cerco.\n\n## Errori di architettura {toc=\"Architettura\" numbered=\"true\"}\n\nQuando non viene controllato, l'agente introduce errori di architettura: una modifica piccola che attraversa livelli che non dovrebbe toccare. Per questo i confini tra moduli li impongo nel lint. Non mi fido della buona volontà, né della mia né dell'agente.\n\n## Codice morto e modifiche parallele {toc=\"Codice morto\" numbered=\"true\"}\n\nPer fare una sola modifica, a volte l'agente ne introduce altre in parallelo che non hanno motivo di esistere. Il risultato è codice morto: file, export e dipendenze che nessuno usa. Uno strumento come knip nel check di pre-commit li fa emergere subito.\n\n## Regole perse a contesto pieno {toc=\"Regole perse\" numbered=\"true\"}\n\nQuando il contesto è pieno, l'agente non riesce più a seguire le regole di sviluppo e scrive codice che non rispetta il clean code previsto dal coding standard. La regola che ne ho tratto: le regole devono stare nel repo e nel lint, non nella memoria dell'agente.\n\n## Decisioni prese da solo {toc=\"Decisioni da solo\" numbered=\"true\"}\n\nSe usi l'agente in modalità automatica, o con i permessi aggirati, ha il diritto di prendere decisioni senza chiederti. Per questo rileggo la logica, non solo il risultato.\n\n## Merge tra worktree che si sovrascrivono {toc=\"Merge tra worktree\" numbered=\"true\"}\n\nCon più agenti o più sessioni in parallelo, ognuno lavora nel suo worktree. Al momento di unire tutto in una PR o in più PR, è l'agente a fare merge e rebase. Se le feature non sono indipendenti, capita spesso che sovrascriva una logica con un'altra, perché non sa quale delle due deve prevalere. Così nascono buchi di logica.\n\n:::case{title=\"Il metodo: review in loop con agenti a contesto vuoto\" toc=\"Il metodo\"}\nChi ha scritto il codice non lo rivede. Uso un altro agente, che non sa niente di quello che è stato fatto e parte con un contesto vuoto. Segue solo il problema e la soluzione di base, e per questo legge il codice con più attenzione e trova le parti che non vanno.\n:::\n\n## Nessuna review è perfetta\n\nSu una feature di Bussola avevo fatto tutto: review sulla UI, review con il loop di agenti, nessun bug di logica trovato. L'ho mergiata. Solo lavorando alla feature successiva mi sono accorto che una scelta di logica che avevo deciso io non era quella giusta.\n\nL'ho corretta con un hotfix. In altri casi metto la correzione direttamente dentro la feature che sto facendo. In entrambi i casi aggiungo il test che l'avrebbe fermata.\n\n> **In una frase:** l'agente scrive veloce, la review decide cosa resta, e ogni errore che passa diventa un test.",
-    "en": "I use agents every day. What they do almost always works on screen. The problem is what doesn’t show on screen.\n\n## Why read the diff\n\nRelying only on the result in the UI or on the API’s response is not enough, because you can’t test them from every angle. Reading the code, even quickly, is what separates “it works” from “it’s right”. Here are the five problems I look for.\n\n## Architecture mistakes {toc=\"Architecture\" numbered=\"true\"}\n\nWhen nobody checks it, the agent introduces architecture mistakes: a small change that crosses layers it shouldn’t touch. That’s why I enforce module boundaries in the lint. I don’t trust good intentions, neither mine nor the agent’s.\n\n## Dead code and parallel changes {toc=\"Dead code\" numbered=\"true\"}\n\nTo make a single change, the agent sometimes adds others alongside it that have no reason to exist. The result is dead code: files, exports and dependencies nobody uses. A tool like knip in the pre-commit check brings them out right away.\n\n## Rules lost when the context is full {toc=\"Lost rules\" numbered=\"true\"}\n\nWhen the context is full, the agent can no longer follow the development rules and writes code that breaks the clean code the coding standard asks for. The rule I took from it: rules belong in the repo and in the lint, not in the agent’s memory.\n\n## Decisions made alone {toc=\"Decisions alone\" numbered=\"true\"}\n\nIf you use the agent in automatic mode, or with its permissions bypassed, it is allowed to make decisions without asking you. That’s why I reread the logic, not just the result.\n\n## Merges between worktrees that overwrite each other {toc=\"Worktree merges\" numbered=\"true\"}\n\nWith several agents or several sessions in parallel, each one works in its own worktree. When it’s time to bring everything together in one PR or several, the agent does the merge and the rebase. If the features are not independent, it often overwrites one piece of logic with another, because it doesn’t know which one should win. That’s how logic gaps appear.\n\n:::case{title=\"The method: review in a loop with empty-context agents\" toc=\"The method\"}\nWhoever wrote the code doesn’t review it. I use another agent, which knows nothing about what was done and starts with an empty context. It follows only the problem and the basic solution, and that’s why it reads the code more carefully and finds the parts that are wrong.\n:::\n\n## No review is perfect\n\nOn a Bussola feature I had done everything: a review of the UI, a review with the agent loop, no logic bug found. I merged it. Only while working on the next feature did I notice that a logic choice I had made myself was not the right one.\n\nI fixed it with a hotfix. In other cases I put the fix straight into the feature I’m working on. Either way, I add the test that would have stopped it.\n\n> **In one sentence:** the agent writes fast, the review decides what stays, and every mistake that gets through becomes a test.",
-    "fr": "J’utilise des agents tous les jours. Ce qu’ils font marche presque toujours à l’écran. Le problème, c’est ce qui ne se voit pas à l’écran.\n\n## Pourquoi lire le diff\n\nSe fier seulement au résultat dans l’interface ou à la réponse de l’API ne suffit pas, parce qu’on ne peut pas les tester sous tous les angles. Lire le code, même vite, c’est ce qui sépare « ça marche » de « c’est juste ». Voici les cinq problèmes que je cherche.\n\n## Erreurs d’architecture {toc=\"Architecture\" numbered=\"true\"}\n\nQuand personne ne contrôle, l’agent introduit des erreurs d’architecture : une petite modification qui traverse des couches qu’elle ne devrait pas toucher. C’est pour ça que j’impose les frontières entre modules dans le lint. Je ne me fie pas aux bonnes intentions, ni aux miennes ni à celles de l’agent.\n\n## Code mort et modifications parallèles {toc=\"Code mort\" numbered=\"true\"}\n\nPour faire une seule modification, l’agent en ajoute parfois d’autres à côté, qui n’ont aucune raison d’exister. Le résultat, c’est du code mort : des fichiers, des exports et des dépendances que personne n’utilise. Un outil comme knip dans le contrôle pre-commit les fait ressortir tout de suite.\n\n## Règles perdues quand le contexte est plein {toc=\"Règles perdues\" numbered=\"true\"}\n\nQuand le contexte est plein, l’agent n’arrive plus à suivre les règles de développement et écrit du code qui casse le code propre que demande le standard de code. La règle que j’en ai tirée : les règles vont dans le repo et dans le lint, pas dans la mémoire de l’agent.\n\n## Décisions prises seul {toc=\"Décisions seul\" numbered=\"true\"}\n\nSi l’agent tourne en mode automatique, ou avec ses permissions contournées, il a le droit de prendre des décisions sans vous demander. C’est pour ça que je relis la logique, pas seulement le résultat.\n\n## Merges entre worktrees qui s’écrasent {toc=\"Merges de worktrees\" numbered=\"true\"}\n\nAvec plusieurs agents ou plusieurs sessions en parallèle, chacun travaille dans son propre worktree. Au moment de tout réunir dans une PR ou dans plusieurs, c’est l’agent qui fait le merge et le rebase. Si les features ne sont pas indépendantes, il écrase souvent une logique avec une autre, parce qu’il ne sait pas laquelle doit l’emporter. C’est comme ça qu’apparaissent des trous dans la logique.\n\n:::case{title=\"La méthode : relecture en boucle avec des agents au contexte vide\" toc=\"La méthode\"}\nCelui qui a écrit le code ne le relit pas. J’utilise un autre agent, qui ne sait rien de ce qui a été fait et part d’un contexte vide. Il ne suit que le problème et la solution de base, et c’est pour ça qu’il lit le code avec plus d’attention et trouve les parties qui ne vont pas.\n:::\n\n## Aucune relecture n’est parfaite\n\nSur une feature de Bussola, j’avais tout fait : relecture de l’interface, relecture avec la boucle d’agents, aucun bug de logique trouvé. Je l’ai mergée. C’est seulement en travaillant sur la feature suivante que je me suis rendu compte qu’un choix de logique que j’avais fait moi-même n’était pas le bon.\n\nJe l’ai corrigé avec un hotfix. Dans d’autres cas, je mets la correction directement dans la feature en cours. Dans les deux cas, j’ajoute le test qui l’aurait arrêté.\n\n> **En une phrase :** l’agent écrit vite, la relecture décide de ce qui reste, et chaque erreur qui passe devient un test.",
-    "de": "Ich nutze jeden Tag Agenten. Was sie tun, funktioniert auf dem Bildschirm fast immer. Das Problem ist das, was man auf dem Bildschirm nicht sieht.\n\n## Warum den Diff lesen\n\nSich nur auf das Ergebnis in der Oberfläche oder auf die Antwort der API zu verlassen, reicht nicht, weil man sie nicht aus jedem Blickwinkel testen kann. Den Code zu lesen, auch nur schnell, trennt „es funktioniert“ von „es ist richtig“. Das sind die fünf Probleme, nach denen ich suche.\n\n## Architekturfehler {toc=\"Architektur\" numbered=\"true\"}\n\nWenn niemand prüft, baut der Agent Architekturfehler ein: eine kleine Änderung, die Schichten durchquert, die sie nicht berühren sollte. Deshalb erzwinge ich die Grenzen zwischen Modulen im Lint. Ich verlasse mich nicht auf gute Absichten, weder auf meine noch auf die des Agenten.\n\n## Toter Code und parallele Änderungen {toc=\"Toter Code\" numbered=\"true\"}\n\nUm eine einzige Änderung zu machen, fügt der Agent manchmal weitere daneben ein, die keinen Grund haben zu existieren. Das Ergebnis ist toter Code: Dateien, Exports und Abhängigkeiten, die niemand nutzt. Ein Tool wie knip im Pre-Commit-Check bringt sie sofort ans Licht.\n\n## Regeln, die bei vollem Kontext verloren gehen {toc=\"Verlorene Regeln\" numbered=\"true\"}\n\nWenn der Kontext voll ist, kann der Agent die Entwicklungsregeln nicht mehr befolgen und schreibt Code, der den sauberen Code bricht, den der Coding-Standard verlangt. Die Regel, die ich daraus gezogen habe: Regeln gehören ins Repo und in den Lint, nicht ins Gedächtnis des Agenten.\n\n## Entscheidungen im Alleingang {toc=\"Alleingang\" numbered=\"true\"}\n\nWenn der Agent im automatischen Modus läuft oder seine Berechtigungen umgangen werden, darf er Entscheidungen treffen, ohne Sie zu fragen. Deshalb lese ich die Logik noch einmal, nicht nur das Ergebnis.\n\n## Merges zwischen Worktrees, die sich überschreiben {toc=\"Worktree-Merges\" numbered=\"true\"}\n\nMit mehreren Agenten oder mehreren Sitzungen parallel arbeitet jeder in seinem eigenen Worktree. Wenn alles in einem PR oder in mehreren zusammenkommen soll, macht der Agent den Merge und den Rebase. Sind die Features nicht unabhängig, überschreibt er oft eine Logik mit einer anderen, weil er nicht weiß, welche gewinnen soll. So entstehen Lücken in der Logik.\n\n:::case{title=\"Die Methode: Review in Schleife mit Agenten mit leerem Kontext\" toc=\"Die Methode\"}\nWer den Code geschrieben hat, prüft ihn nicht. Ich nutze einen anderen Agenten, der nichts von dem weiß, was gemacht wurde, und mit leerem Kontext startet. Er folgt nur dem Problem und der Grundlösung, und deshalb liest er den Code aufmerksamer und findet die Stellen, die nicht stimmen.\n:::\n\n## Kein Review ist perfekt\n\nBei einem Feature von Bussola hatte ich alles gemacht: Review der Oberfläche, Review mit der Agenten-Schleife, kein Logikfehler gefunden. Ich habe es gemergt. Erst bei der Arbeit am nächsten Feature habe ich gemerkt, dass eine Logikentscheidung, die ich selbst getroffen hatte, nicht die richtige war.\n\nIch habe sie mit einem Hotfix korrigiert. In anderen Fällen baue ich die Korrektur direkt in das Feature ein, an dem ich gerade arbeite. In beiden Fällen füge ich den Test hinzu, der sie aufgehalten hätte.\n\n> **In einem Satz:** Der Agent schreibt schnell, das Review entscheidet, was bleibt, und jeder Fehler, der durchkommt, wird zu einem Test."
+    "en": "I use agents every day. What they do almost always works on screen. The problem is what doesn’t show on screen.\n\n## Why read the diff\n\nRelying only on the result in the UI or on the API’s response is not enough, because you can’t test them from every angle. Reading the code, even quickly, is what separates “it works” from “it’s right”. Here are the five problems I look for.\n\n## Architecture mistakes {toc=\"Architecture\" numbered=\"true\"}\n\nWhen nobody checks it, the agent introduces architecture mistakes: a small change that crosses layers it shouldn’t touch. That’s why I enforce module boundaries in the lint. I don’t trust good intentions, neither mine nor the agent’s.\n\n## Dead code and parallel changes {toc=\"Dead code\" numbered=\"true\"}\n\nTo make a single change, the agent sometimes adds others alongside it that have no reason to exist. The result is dead code: files, exports and dependencies nobody uses. A tool like knip in the pre-commit check brings them out right away.\n\n## Rules lost when the context is full {toc=\"Lost rules\" numbered=\"true\"}\n\nWhen the context is full, the agent can no longer follow the development rules and writes code that ignores the clean-code rules in the coding standard. The rule I took from it: rules belong in the repo and in the lint, not in the agent’s memory.\n\n## Decisions made without asking {toc=\"Without asking\" numbered=\"true\"}\n\nIf you use the agent in automatic mode, or with its permissions bypassed, it is allowed to make decisions without asking you. That’s why I reread the logic, not just the result.\n\n## Merges between worktrees that overwrite each other {toc=\"Worktree merges\" numbered=\"true\"}\n\nWith several agents or several sessions in parallel, each one works in its own worktree. When it’s time to bring everything together in one PR or several, the agent does the merge and the rebase. If the features are not independent, it often overwrites one piece of logic with another, because it doesn’t know which one should win. That’s how logic gaps appear.\n\n:::case{title=\"The method: review in a loop with empty-context agents\" toc=\"The method\"}\nWhoever wrote the code doesn’t review it. I use another agent, which knows nothing about what was done and starts with an empty context. It follows only the problem and the basic solution, and that’s why it reads the code more carefully and finds the parts that are wrong.\n:::\n\n## No review is perfect\n\nOn a Bussola feature I had done everything: a review of the UI, a review with the agent loop, no logic bug found. I merged it. Only while working on the next feature did I notice that a logic choice I had made myself was not the right one.\n\nI fixed it with a hotfix. In other cases I put the fix straight into the feature I’m working on. Either way, I add the test that would have stopped it.\n\n> **In one sentence:** the agent writes fast, the review decides what stays, and every mistake that gets through becomes a test.",
+    "fr": "J’utilise des agents tous les jours. Ce qu’ils font marche presque toujours à l’écran. Le problème, c’est ce qui ne se voit pas à l’écran.\n\n## Pourquoi lire le diff\n\nSe fier seulement au résultat dans l’interface ou à la réponse de l’API ne suffit pas, parce qu’on ne peut pas les tester sous tous les angles. Lire le code, même vite, c’est ce qui sépare « ça marche » de « c’est juste ». Voici les cinq problèmes que je cherche.\n\n## Erreurs d’architecture {toc=\"Architecture\" numbered=\"true\"}\n\nQuand personne ne contrôle, l’agent introduit des erreurs d’architecture : une petite modification qui traverse des couches qu’elle ne devrait pas toucher. C’est pour ça que j’impose les frontières entre modules dans le lint. Je ne me fie pas aux bonnes intentions, ni aux miennes ni à celles de l’agent.\n\n## Code mort et modifications parallèles {toc=\"Code mort\" numbered=\"true\"}\n\nPour faire une seule modification, l’agent en ajoute parfois d’autres à côté, qui n’ont aucune raison d’exister. Le résultat, c’est du code mort : des fichiers, des exports et des dépendances que personne n’utilise. Un outil comme knip dans le contrôle pre-commit les fait ressortir tout de suite.\n\n## Règles perdues quand le contexte est plein {toc=\"Règles perdues\" numbered=\"true\"}\n\nQuand le contexte est plein, l’agent n’arrive plus à suivre les règles de développement et écrit du code qui ne respecte pas le clean code prévu par le standard. La règle que j’en ai tirée : les règles vont dans le repo et dans le lint, pas dans la mémoire de l’agent.\n\n## Décisions prises sans demander {toc=\"Sans demander\" numbered=\"true\"}\n\nSi l’agent tourne en mode automatique, ou avec ses permissions contournées, il a le droit de prendre des décisions sans vous demander. C’est pour ça que je relis la logique, pas seulement le résultat.\n\n## Merges entre worktrees qui s’écrasent {toc=\"Merges de worktrees\" numbered=\"true\"}\n\nAvec plusieurs agents ou plusieurs sessions en parallèle, chacun travaille dans son propre worktree. Au moment de tout réunir dans une PR ou dans plusieurs, c’est l’agent qui fait le merge et le rebase. Si les features ne sont pas indépendantes, il écrase souvent une logique avec une autre, parce qu’il ne sait pas laquelle doit l’emporter. C’est comme ça qu’apparaissent des trous dans la logique.\n\n:::case{title=\"La méthode : relecture en boucle avec des agents au contexte vide\" toc=\"La méthode\"}\nCelui qui a écrit le code ne le relit pas. J’utilise un autre agent, qui ne sait rien de ce qui a été fait et part d’un contexte vide. Il ne suit que le problème et la solution de base, et c’est pour ça qu’il lit le code avec plus d’attention et trouve les parties qui ne vont pas.\n:::\n\n## Aucune relecture n’est parfaite\n\nSur une feature de Bussola, j’avais tout fait : relecture de l’interface, relecture avec la boucle d’agents, aucun bug de logique trouvé. Je l’ai mergée. C’est seulement en travaillant sur la feature suivante que je me suis rendu compte qu’un choix de logique que j’avais fait moi-même n’était pas le bon.\n\nJe l’ai corrigé avec un hotfix. Dans d’autres cas, je mets la correction directement dans la feature en cours. Dans les deux cas, j’ajoute le test qui l’aurait arrêté.\n\n> **En une phrase :** l’agent écrit vite, la relecture décide de ce qui reste, et chaque erreur qui passe devient un test.",
+    "de": "Ich nutze jeden Tag Agenten. Was sie tun, funktioniert auf dem Bildschirm fast immer. Das Problem ist das, was man auf dem Bildschirm nicht sieht.\n\n## Warum den Diff lesen\n\nSich nur auf das Ergebnis in der Oberfläche oder auf die Antwort der API zu verlassen, reicht nicht, weil man sie nicht aus jedem Blickwinkel testen kann. Den Code zu lesen, auch nur schnell, trennt „es funktioniert“ von „es ist richtig“. Das sind die fünf Probleme, nach denen ich suche.\n\n## Architekturfehler {toc=\"Architektur\" numbered=\"true\"}\n\nWenn niemand prüft, baut der Agent Architekturfehler ein: eine kleine Änderung, die Schichten durchquert, die sie nicht berühren sollte. Deshalb erzwinge ich die Grenzen zwischen Modulen im Lint. Ich verlasse mich nicht auf gute Absichten, weder auf meine noch auf die des Agenten.\n\n## Toter Code und parallele Änderungen {toc=\"Toter Code\" numbered=\"true\"}\n\nUm eine einzige Änderung zu machen, fügt der Agent manchmal weitere daneben ein, die keinen Grund haben zu existieren. Das Ergebnis ist toter Code: Dateien, Exports und Abhängigkeiten, die niemand nutzt. Ein Tool wie knip im Pre-Commit-Check bringt sie sofort ans Licht.\n\n## Regeln, die bei vollem Kontext verloren gehen {toc=\"Verlorene Regeln\" numbered=\"true\"}\n\nWenn der Kontext voll ist, kann der Agent die Entwicklungsregeln nicht mehr befolgen und schreibt Code, der sich nicht an das Clean Code hält, das der Coding-Standard vorsieht. Die Regel, die ich daraus gezogen habe: Regeln gehören ins Repo und in den Lint, nicht ins Gedächtnis des Agenten.\n\n## Entscheidungen im Alleingang {toc=\"Alleingang\" numbered=\"true\"}\n\nWenn der Agent im automatischen Modus läuft oder seine Berechtigungen umgangen werden, darf er Entscheidungen treffen, ohne dich zu fragen. Deshalb lese ich die Logik noch einmal, nicht nur das Ergebnis.\n\n## Merges zwischen Worktrees, die sich überschreiben {toc=\"Worktree-Merges\" numbered=\"true\"}\n\nMit mehreren Agenten oder mehreren Sitzungen parallel arbeitet jeder in seinem eigenen Worktree. Wenn alles in einem PR oder in mehreren zusammenkommen soll, macht der Agent den Merge und den Rebase. Sind die Features nicht unabhängig, überschreibt er oft eine Logik mit einer anderen, weil er nicht weiß, welche gewinnen soll. So entstehen Lücken in der Logik.\n\n:::case{title=\"Die Methode: Review in Schleife mit Agenten mit leerem Kontext\" toc=\"Die Methode\"}\nWer den Code geschrieben hat, prüft ihn nicht. Ich nutze einen anderen Agenten, der nichts von dem weiß, was gemacht wurde, und mit leerem Kontext startet. Er folgt nur dem Problem und der Grundlösung, und deshalb liest er den Code aufmerksamer und findet die Stellen, die nicht stimmen.\n:::\n\n## Kein Review ist perfekt\n\nBei einem Feature von Bussola hatte ich alles gemacht: Review der Oberfläche, Review mit der Agenten-Schleife, kein Logikfehler gefunden. Ich habe es gemergt. Erst bei der Arbeit am nächsten Feature habe ich gemerkt, dass eine Logikentscheidung, die ich selbst getroffen hatte, nicht die richtige war.\n\nIch habe sie mit einem Hotfix korrigiert. In anderen Fällen baue ich die Korrektur direkt in das Feature ein, an dem ich gerade arbeite. In beiden Fällen füge ich den Test hinzu, der sie aufgehalten hätte.\n\n> **In einem Satz:** Der Agent schreibt schnell, das Review entscheidet, was bleibt, und jeder Fehler, der durchkommt, wird zu einem Test."
   }
 ]

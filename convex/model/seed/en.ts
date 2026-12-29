@@ -18,7 +18,7 @@ export const SEED_EN = {
     titleLine1: 'Software',
     titleLine2: 'Engineer.',
     subtitle: 'Frontend and full-stack in TypeScript.',
-    contactLabel: 'Write to me',
+    contactLabel: 'Get in touch',
     languages: 'Native French · Italian · English.',
     percorsoTitle: PATH_TITLE,
     percorsoLead: 'Companies, degrees and my after-hours projects.',
@@ -71,7 +71,7 @@ export const SEED_EN = {
           'Architecture mistakes',
           'Dead code and parallel changes',
           'Rules lost when the context is full',
-          'Decisions made alone',
+          'Decisions made without asking',
           'Merges between worktrees that overwrite each other',
         ],
         ctas: [{ label: 'Read the note with a real case', href: '/note' }],
@@ -126,7 +126,7 @@ export const SEED_EN = {
       note: 'In charge of the frontend.',
       bullets: [
         '{{m:madisoft-prs}} merged PRs',
-        'Module boundaries and accessibility blocking in the lint',
+        'Blocking lint rules for module boundaries and accessibility',
         'Rules and skills for the frontend’s AI agents',
       ],
       tags: ['React', 'RTK Query', 'Vitest', 'Symfony'],
@@ -235,7 +235,7 @@ export const SEED_EN = {
       aiDev:
         'No commits co-signed by agents: Swift and Kotlin written without agents.',
       limits: [
-        'Biometrics (or the PIN) are required only on Android; not yet on iOS.',
+        'Biometrics (or the PIN) is required only on Android; not yet on iOS.',
         'The repo has no automated tests or CI.',
       ],
     },
@@ -244,7 +244,7 @@ export const SEED_EN = {
       line: 'Real-time kitchen',
       proof: '',
       subtitle:
-        'Orders from the table by QR, kitchen screens updated in real time, and approval of times.',
+        'Orders from the table by QR, kitchen screens updated in real time, and approval of order times.',
       whenText: '2026 · in production',
       sourceText: 'Source: GitHub (client’s repo)',
       stats: [
@@ -267,7 +267,7 @@ export const SEED_EN = {
       aiProduct: 'None.',
       aiShareLabel: SIGNED,
       aiDev:
-        '{{m:pizzeria-agent-commits}} of {{m:pizzeria-commits}} commits co-signed with Claude, within mandatory rules and CI. A real case: a customer’s reply could change an order already settled; closed with conditions in the same transaction.',
+        '{{m:pizzeria-agent-commits}} of {{m:pizzeria-commits}} commits co-signed with Claude, within mandatory rules and CI. A real case: a customer’s reply could change an order already decided; closed with conditions in the same transaction.',
       limits: [
         'No usage metrics published.',
         'The client’s name is not public.',
@@ -344,7 +344,7 @@ export const SEED_EN = {
     },
     wortschatz: {
       title: 'Wortschatz',
-      line: 'FSRS · Gemini with costs',
+      line: 'FSRS · Gemini with cost tracking',
       proof: 'Public repo',
       subtitle:
         'German for Italian speakers: vocabulary, spaced repetition, conversation and graded readings.',
@@ -443,8 +443,8 @@ export const SEED_EN = {
       '## Dead code and parallel changes {toc="Dead code" numbered="true"}',
       'To make a single change, the agent sometimes adds others alongside it that have no reason to exist. The result is dead code: files, exports and dependencies nobody uses. A tool like knip in the pre-commit check brings them out right away.',
       '## Rules lost when the context is full {toc="Lost rules" numbered="true"}',
-      'When the context is full, the agent can no longer follow the development rules and writes code that breaks the clean code the coding standard asks for. The rule I took from it: rules belong in the repo and in the lint, not in the agent’s memory.',
-      '## Decisions made alone {toc="Decisions alone" numbered="true"}',
+      'When the context is full, the agent can no longer follow the development rules and writes code that ignores the clean-code rules in the coding standard. The rule I took from it: rules belong in the repo and in the lint, not in the agent’s memory.',
+      '## Decisions made without asking {toc="Without asking" numbered="true"}',
       'If you use the agent in automatic mode, or with its permissions bypassed, it is allowed to make decisions without asking you. That’s why I reread the logic, not just the result.',
       '## Merges between worktrees that overwrite each other {toc="Worktree merges" numbered="true"}',
       'With several agents or several sessions in parallel, each one works in its own worktree. When it’s time to bring everything together in one PR or several, the agent does the merge and the rebase. If the features are not independent, it often overwrites one piece of logic with another, because it doesn’t know which one should win. That’s how logic gaps appear.',

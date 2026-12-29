@@ -72,7 +72,7 @@ export const SEED_FR = {
           'Erreurs d’architecture',
           'Code mort et modifications parallèles',
           'Règles perdues quand le contexte est plein',
-          'Décisions prises seul',
+          'Décisions prises sans demander',
           'Merges entre worktrees qui s’écrasent',
         ],
         ctas: [{ label: 'Lire la note avec un cas réel', href: '/note' }],
@@ -130,7 +130,7 @@ export const SEED_FR = {
       note: 'Responsable du frontend.',
       bullets: [
         '{{m:madisoft-prs}} PR mergées',
-        'Frontières entre modules et accessibilité bloquantes dans le lint',
+        'Règles de lint bloquantes pour les frontières entre modules et l’accessibilité',
         'Règles et skills pour les agents IA du frontend',
       ],
       tags: ['React', 'RTK Query', 'Vitest', 'Symfony'],
@@ -157,7 +157,7 @@ export const SEED_FR = {
         'Responsable du frontend : mise en place, règles, tests. Le produit reste confidentiel : je raconte comment je le construis, pas ce qu’il fait.',
       whenText: 'mars 2026 — aujourd’hui · repo privé',
       sourceText: 'Source : GitHub (repo privé)',
-      problemTitle: 'Un frontend qui tient pour une équipe et des agents',
+      problemTitle: 'Un frontend solide pour une équipe et des agents',
       problem:
         'Le frontend devait grandir vite sans perdre en cohérence, avec des personnes et des agents IA qui y travaillent ensemble chaque jour.',
       architecture: [
@@ -248,11 +248,11 @@ export const SEED_FR = {
       ],
     },
     pizzeria: {
-      title: 'Commandes par QR pour une pizzeria',
+      title: 'Commandes par QR code pour une pizzeria',
       line: 'Cuisine en temps réel',
       proof: '',
       subtitle:
-        'Commandes depuis la table avec le QR, écrans de cuisine mis à jour en temps réel et validation des horaires.',
+        'Commandes depuis la table avec le QR code, écrans de cuisine mis à jour en temps réel et validation des horaires de commande.',
       whenText: '2026 · en production',
       sourceText: 'Source : GitHub (repo du client)',
       stats: [
@@ -276,7 +276,7 @@ export const SEED_FR = {
       aiProduct: 'Aucune.',
       aiShareLabel: SIGNED,
       aiDev:
-        '{{m:pizzeria-agent-commits}} commits sur {{m:pizzeria-commits}} cosignés avec Claude, dans un cadre de règles et de CI obligatoires. Un cas réel : une réponse du client pouvait modifier une commande déjà réglée ; corrigé par des conditions dans la même transaction.',
+        '{{m:pizzeria-agent-commits}} commits sur {{m:pizzeria-commits}} cosignés avec Claude, dans un cadre de règles et de CI obligatoires. Un cas réel : une réponse du client pouvait modifier une commande déjà décidée ; corrigé par des conditions dans la même transaction.',
       limits: [
         'Aucune métrique d’usage publiée.',
         'Le nom du client n’est pas public.',
@@ -287,7 +287,7 @@ export const SEED_FR = {
       line: 'Laravel · TanStack · GCP',
       proof: '{{m:leco-commits}} commits · Sentry',
       subtitle:
-        'Une plateforme d’apprentissage avec un fil, des questions-réponses et des cours, construite seul : API, frontend, back-office et infrastructure.',
+        'Une plateforme d’apprentissage avec un fil d’actualité, des questions-réponses et des cours, construite seul : API, frontend, back-office et infrastructure.',
       whenText: 'avr.–août 2026 · soirs et week-ends',
       sourceText: 'Source : GitHub (repos privés)',
       stats: [
@@ -296,7 +296,7 @@ export const SEED_FR = {
       ],
       problemTitle: 'Étudier sans jongler entre dix outils',
       problem:
-        'Je voulais une plateforme où l’on trouve au même endroit un fil, des questions avec leurs réponses et des cours. C’est le premier de mes projets qui vise à devenir une startup.',
+        'Je voulais une plateforme où l’on trouve au même endroit un fil d’actualité, des questions avec leurs réponses et des cours. C’est le premier de mes projets qui vise à devenir une startup.',
       architecture: [
         step('App et back-office', 'TanStack Start'),
         step(
@@ -353,7 +353,7 @@ export const SEED_FR = {
     },
     wortschatz: {
       title: 'Wortschatz',
-      line: 'FSRS · Gemini avec coûts',
+      line: 'FSRS · Gemini avec suivi des coûts',
       proof: 'Repo public',
       subtitle:
         'L’allemand pour les italophones : vocabulaire, répétition espacée, conversation et lectures graduées.',
@@ -436,7 +436,7 @@ export const SEED_FR = {
       aiShareLabel: SIGNED,
       aiDev:
         'Spécification, user stories, parcours et écrans de design faits avec Claude ; {{m:comanda-agent-commits}} commits sur {{m:comanda-commits}} cosignés.',
-      limits: ['Aucun code de produit.', 'Aucun utilisateur.'],
+      limits: ['Aucun code produit.', 'Aucun utilisateur.'],
     },
   },
   note: {
@@ -452,8 +452,8 @@ export const SEED_FR = {
       '## Code mort et modifications parallèles {toc="Code mort" numbered="true"}',
       'Pour faire une seule modification, l’agent en ajoute parfois d’autres à côté, qui n’ont aucune raison d’exister. Le résultat, c’est du code mort : des fichiers, des exports et des dépendances que personne n’utilise. Un outil comme knip dans le contrôle pre-commit les fait ressortir tout de suite.',
       '## Règles perdues quand le contexte est plein {toc="Règles perdues" numbered="true"}',
-      'Quand le contexte est plein, l’agent n’arrive plus à suivre les règles de développement et écrit du code qui casse le code propre que demande le standard de code. La règle que j’en ai tirée : les règles vont dans le repo et dans le lint, pas dans la mémoire de l’agent.',
-      '## Décisions prises seul {toc="Décisions seul" numbered="true"}',
+      'Quand le contexte est plein, l’agent n’arrive plus à suivre les règles de développement et écrit du code qui ne respecte pas le clean code prévu par le standard. La règle que j’en ai tirée : les règles vont dans le repo et dans le lint, pas dans la mémoire de l’agent.',
+      '## Décisions prises sans demander {toc="Sans demander" numbered="true"}',
       'Si l’agent tourne en mode automatique, ou avec ses permissions contournées, il a le droit de prendre des décisions sans vous demander. C’est pour ça que je relis la logique, pas seulement le résultat.',
       '## Merges entre worktrees qui s’écrasent {toc="Merges de worktrees" numbered="true"}',
       'Avec plusieurs agents ou plusieurs sessions en parallèle, chacun travaille dans son propre worktree. Au moment de tout réunir dans une PR ou dans plusieurs, c’est l’agent qui fait le merge et le rebase. Si les features ne sont pas indépendantes, il écrase souvent une logique avec une autre, parce qu’il ne sait pas laquelle doit l’emporter. C’est comme ça qu’apparaissent des trous dans la logique.',

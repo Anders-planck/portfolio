@@ -4,7 +4,7 @@ import { step } from './step'
 /**
  * The seed in German: the Italian seed's meaning, nothing added or left
  * out. References `{{m:…}}`, keys, slugs and links stay as they are; the
- * reader, where addressed, is „Sie“.
+ * reader, where addressed, is „du“, as in the site's own words.
  */
 
 const NO_COPY = { title: '', body: '', points: [], ctas: [] }
@@ -19,7 +19,7 @@ export const SEED_DE = {
     titleLine1: 'Software',
     titleLine2: 'Engineer.',
     subtitle: 'Frontend und Full-Stack mit TypeScript.',
-    contactLabel: 'Schreiben Sie mir',
+    contactLabel: 'Schreib mir',
     languages: 'Französisch als Muttersprache · Italienisch · Englisch.',
     percorsoTitle: PATH_TITLE,
     percorsoLead: 'Unternehmen, Abschlüsse und meine Projekte nach Feierabend.',
@@ -51,7 +51,7 @@ export const SEED_DE = {
         chapterKey: 'discipline',
         eyebrow: 'Disziplinen',
         title: 'Die Schichten\nderselben Arbeit.',
-        body: 'Frontend, Backend, natives Mobile und KI mit Regeln. Jede Platte verweist auf ein Projekt, das sich überprüfen lässt.',
+        body: 'Frontend, Backend, Native Mobile und KI mit Regeln. Jede Platte verweist auf ein Projekt, das sich überprüfen lässt.',
       },
       {
         ...NO_COPY,
@@ -90,7 +90,7 @@ export const SEED_DE = {
         ...NO_COPY,
         chapterKey: 'contatti',
         eyebrow: 'Kontakt',
-        title: 'Sprechen wir über\nIhr Projekt.',
+        title: 'Sprechen wir über\ndein Projekt.',
       },
     ],
   },
@@ -98,7 +98,7 @@ export const SEED_DE = {
     faces: [
       { faceKey: 'frontend', label: 'Frontend' },
       { faceKey: 'backend', label: 'Backend' },
-      { faceKey: 'mobile', label: 'Natives Mobile' },
+      { faceKey: 'mobile', label: 'Native Mobile' },
       { faceKey: 'ai', label: 'Kontrollierte KI' },
     ],
   },
@@ -189,7 +189,7 @@ export const SEED_DE = {
       line: 'TypeScript für Node und React Native',
       proof: '{{m:sdk-downloads}} Downloads/Jahr',
       subtitle:
-        'Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobile.',
+        'Eine TypeScript-Bibliothek für Node und React Native: dieselbe Logik, ein Adapter pro Plattform, mTLS auf Mobilgeräten.',
       sourceText: 'Quellen: npm und GitHub',
       stats: [
         { label: 'npm-Downloads/Jahr', value: '{{m:sdk-downloads}}' },
@@ -202,7 +202,7 @@ export const SEED_DE = {
         step('domain', 'Regeln und Modelle'),
         step('application', 'Services und Ports', true),
         step('adapters', 'node | react-native'),
-        step('mTLS auf Mobile', 'über expo-mutual-tls'),
+        step('mTLS auf Mobilgeräten', 'über expo-mutual-tls'),
       ],
       architectureNote: 'Hexagonale Architektur; Zod, RxJS, axios, idb.',
       aiProduct: 'Keine.',
@@ -250,7 +250,7 @@ export const SEED_DE = {
       line: 'Küche in Echtzeit',
       proof: '',
       subtitle:
-        'Bestellungen vom Tisch per QR, Küchenbildschirme in Echtzeit aktualisiert und Freigabe der Zeiten.',
+        'Bestellungen vom Tisch per QR, Küchenbildschirme in Echtzeit aktualisiert und Freigabe der Bestellzeiten.',
       whenText: '2026 · in Produktion',
       sourceText: 'Quelle: GitHub (Repo des Kunden)',
       stats: [
@@ -284,7 +284,7 @@ export const SEED_DE = {
       line: 'Laravel · TanStack · GCP',
       proof: '{{m:leco-commits}} Commits · Sentry',
       subtitle:
-        'Eine Lernplattform mit Feed, Fragen und Antworten und Kursen, allein gebaut: API, Frontend, Backoffice und Infrastruktur.',
+        'Eine Lernplattform mit Feed, Fragen und Antworten sowie Kursen, allein gebaut: API, Frontend, Backoffice und Infrastruktur.',
       whenText: 'Apr.–Aug. 2026 · abends und am Wochenende',
       sourceText: 'Quelle: GitHub (private Repos)',
       stats: [
@@ -350,7 +350,7 @@ export const SEED_DE = {
     },
     wortschatz: {
       title: 'Wortschatz',
-      line: 'FSRS · Gemini mit Kosten',
+      line: 'FSRS · Gemini mit Kostenerfassung',
       proof: 'Öffentliches Repo',
       subtitle:
         'Deutsch für Italienischsprachige: Wortschatz, verteilte Wiederholung, Konversation und gestufte Lektüre.',
@@ -380,7 +380,7 @@ export const SEED_DE = {
       line: 'Finanz-Chat mit Quellen',
       proof: '',
       subtitle:
-        'Persönliche Finanzen rund um den Chat „Fragen Sie Ihr Geld …“: wie viel Sie ausgeben können, wie viel Ihnen bleibt, immer mit Quellen.',
+        'Persönliche Finanzen rund um den Chat „Frag dein Geld …“: wie viel du ausgeben kannst, wie viel dir bleibt, immer mit Quellen.',
       whenText: 'seit Okt. 2026 · privates Repo',
       sourceText: 'Quelle: GitHub (privates Repo)',
       stats: [{ label: 'Commits', value: '{{m:bussola-commits}}' }],
@@ -410,7 +410,7 @@ export const SEED_DE = {
       line: 'SaaS für Restaurants',
       proof: '',
       subtitle:
-        'SaaS für Restaurants: Schaufenster mit Direktbestellung, Küche, Gastraum, CRM und Backoffice. Festes Abo, keine Provision im Basistarif.',
+        'SaaS für Restaurants: Storefront mit Direktbestellung, Küche, Gastraum, CRM und Backoffice. Festes Abo, keine Provision im Basistarif.',
       whenText: 'Nov. 2026',
       sourceText: 'Quelle: GitHub und Design-Canvas',
       stats: [
@@ -421,7 +421,7 @@ export const SEED_DE = {
       problem:
         'Es entstand aus der Anfrage eines aktuellen Kunden: Pizzerien, Trattorien, Sushi-Lokale und Bars mit demselben Werkzeug.',
       architecture: [
-        step('TanStack Start', 'Schaufenster, Küche, Gastraum'),
+        step('TanStack Start', 'Storefront, Küche, Gastraum'),
         step('Convex', 'Daten in Echtzeit', true),
         step('Stripe Connect', 'Zahlungen der Lokale'),
         step('Astryx', 'Design-System, Küchen-Theme'),
@@ -449,9 +449,9 @@ export const SEED_DE = {
       '## Toter Code und parallele Änderungen {toc="Toter Code" numbered="true"}',
       'Um eine einzige Änderung zu machen, fügt der Agent manchmal weitere daneben ein, die keinen Grund haben zu existieren. Das Ergebnis ist toter Code: Dateien, Exports und Abhängigkeiten, die niemand nutzt. Ein Tool wie knip im Pre-Commit-Check bringt sie sofort ans Licht.',
       '## Regeln, die bei vollem Kontext verloren gehen {toc="Verlorene Regeln" numbered="true"}',
-      'Wenn der Kontext voll ist, kann der Agent die Entwicklungsregeln nicht mehr befolgen und schreibt Code, der den sauberen Code bricht, den der Coding-Standard verlangt. Die Regel, die ich daraus gezogen habe: Regeln gehören ins Repo und in den Lint, nicht ins Gedächtnis des Agenten.',
+      'Wenn der Kontext voll ist, kann der Agent die Entwicklungsregeln nicht mehr befolgen und schreibt Code, der sich nicht an das Clean Code hält, das der Coding-Standard vorsieht. Die Regel, die ich daraus gezogen habe: Regeln gehören ins Repo und in den Lint, nicht ins Gedächtnis des Agenten.',
       '## Entscheidungen im Alleingang {toc="Alleingang" numbered="true"}',
-      'Wenn der Agent im automatischen Modus läuft oder seine Berechtigungen umgangen werden, darf er Entscheidungen treffen, ohne Sie zu fragen. Deshalb lese ich die Logik noch einmal, nicht nur das Ergebnis.',
+      'Wenn der Agent im automatischen Modus läuft oder seine Berechtigungen umgangen werden, darf er Entscheidungen treffen, ohne dich zu fragen. Deshalb lese ich die Logik noch einmal, nicht nur das Ergebnis.',
       '## Merges zwischen Worktrees, die sich überschreiben {toc="Worktree-Merges" numbered="true"}',
       'Mit mehreren Agenten oder mehreren Sitzungen parallel arbeitet jeder in seinem eigenen Worktree. Wenn alles in einem PR oder in mehreren zusammenkommen soll, macht der Agent den Merge und den Rebase. Sind die Features nicht unabhängig, überschreibt er oft eine Logik mit einer anderen, weil er nicht weiß, welche gewinnen soll. So entstehen Lücken in der Logik.',
       ':::case{title="Die Methode: Review in Schleife mit Agenten mit leerem Kontext" toc="Die Methode"}\nWer den Code geschrieben hat, prüft ihn nicht. Ich nutze einen anderen Agenten, der nichts von dem weiß, was gemacht wurde, und mit leerem Kontext startet. Er folgt nur dem Problem und der Grundlösung, und deshalb liest er den Code aufmerksamer und findet die Stellen, die nicht stimmen.\n:::',
