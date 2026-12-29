@@ -1,6 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
 import { ConvexHttpClient } from 'convex/browser'
-import { z } from 'zod'
 
 import { api } from '../../../convex/_generated/api'
 import { defaultThemeSlug, themes } from '../../astryx-themes'
@@ -56,7 +55,7 @@ async function makePublishedAppearanceCss(): Promise<AppearanceCss> {
  * which checks it. Never cached, and POST, so no draft is kept for others.
  */
 export const getPreviewAppearanceCss = createServerFn({ method: 'POST' })
-  .validator(z.object({ token: z.string() }))
+  .validator(toPreviewToken)
   .handler(({ data }) => readPreviewAppearanceCss(data.token))
 
 /** The server function's body, apart so it can be tested without the RPC. */
@@ -79,4 +78,17 @@ export async function readPreviewAppearanceCss(
 
 function toCssFromAppearance(appearance: Appearance): string {
   return toThemeCssFromAppearance(themes[defaultThemeSlug], appearance)
+}
+
+/** The input of the preview's server function: its token, a string. */
+function toPreviewToken(input: unknown): { token: string } {
+  if (
+    typeof input !== 'object' ||
+    input === null ||
+    !('token' in input) ||
+    typeof input.token !== 'string'
+  ) {
+    throw new TypeError('A preview token is a string')
+  }
+  return { token: input.token }
 }

@@ -30,3 +30,12 @@ test('the Home downloads none of the engine demo and of the reference screens', 
     ).toBe(0)
   }
 })
+
+test('the Home downloads no zod: its preview token is checked by a function', async ({
+  page,
+}) => {
+  const scripts = await readHomeScripts(page)
+
+  // `_zod` is the property zod puts on every schema.
+  expect(scripts.filter((script) => script.includes('_zod')).length).toBe(0)
+})
