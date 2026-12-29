@@ -33,12 +33,18 @@ async function uploadImage(page: Page, name: string) {
   await expect(page.getByText(`${name} caricato.`)).toBeVisible()
 }
 
-/** Back from the screen: saved and gone, or the CMS asked (then «Resta»). */
-async function goBack(page: Page, screen: RegExp): Promise<Outcome> {
+/**
+ * Back from the screen: saved and gone, or the CMS asked (then «Resta»). The
+ * address changes at once, while the CMS still saves: only the field leaving
+ * the page says the screen is gone.
+ */
+async function goBack(page: Page, field: Locator): Promise<Outcome> {
   const question = page.getByRole('dialog', { name: 'Uscire senza salvare?' })
   await page.goBack()
   await expect
-    .poll(async () => (await question.isVisible()) || !screen.test(page.url()))
+    .poll(
+      async () => (await question.isVisible()) || (await field.count()) === 0,
+    )
     .toBe(true)
   if (await question.isVisible()) {
     await question.getByRole('button', { name: 'Resta' }).click()
@@ -111,8 +117,9 @@ test('an alt left by Back or Reload is saved, or asked about', async ({
     await ownerPage.goto('/cms')
     await ownerPage.getByRole('link', { name: 'Media' }).click()
     const text = `Back ${'abcdefghij'.charAt(time)}`
-    await (await openAlt()).fill(text)
-    if (tally.count(await goBack(ownerPage, /\/cms\/media$/)) === 'saved') {
+    const field = await openAlt()
+    await field.fill(text)
+    if (tally.count(await goBack(ownerPage, field)) === 'saved') {
       await ownerPage.goto('/cms/media')
       await expectKept(openAlt, text)
     }
@@ -155,10 +162,9 @@ test('a translation left by Back or Reload is saved, or asked about', async ({
     await ownerPage.goto('/cms')
     await ownerPage.getByRole('link', { name: 'Traduzioni' }).click()
     const text = `Back ${'abcdefghij'.charAt(time)}`
-    await (await openEnglish()).fill(text)
-    if (
-      tally.count(await goBack(ownerPage, /\/cms\/traduzioni$/)) === 'saved'
-    ) {
+    const field = await openEnglish()
+    await field.fill(text)
+    if (tally.count(await goBack(ownerPage, field)) === 'saved') {
       await ownerPage.goto('/cms/traduzioni')
       await expectKept(openEnglish, text)
     }
