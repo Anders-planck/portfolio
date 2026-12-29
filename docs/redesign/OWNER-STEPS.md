@@ -60,7 +60,8 @@ Run `scripts/wizard/cloudflare-launch.sh` from the repo root of the main checkou
 5. `RESERVED_TERMS_SALT` and `PREVIEW_TOKEN_SECRET`, generated and piped straight in. Convex Auth needs no keys of its own.
 6. `bunx convex deploy`, which stops before pushing unless the target is the production URL.
 7. Production's content is the seed (no import from dev): `seed:seedDeployment` (metrics, a first reading of every automated source, then the content) and `seed:publishSeedNote`. Then the data steps on that data: `metrics:fillMissingUnits` (check `unknownKeys`), `history:backfillVersionedDocuments`, `history:addInitialVersions`.
-8. The build with the production Convex URL and `wrangler deploy` without `SITE_ORIGIN` (pages stay `noindex`).9. A pause while you check the site on the domain, the sign-in, an upload, Inclinazione 5/8 and the Tema draft against the code defaults.
+8. The build with the production Convex URL and `wrangler deploy` without `SITE_ORIGIN` (pages stay `noindex`).
+9. A pause while you check the site on the domain, the sign-in, an upload, Inclinazione 5/8 and the Tema draft against the code defaults.
 10. `SITE_ORIGIN` in `wrangler.jsonc` `vars`, a second build and deploy. Commit that change. If that build or deploy fails, `wrangler.jsonc` goes back as committed.
 
 Secrets are typed hidden and reach Convex through stdin; nothing secret is printed or written to disk. An empty value stops the wizard without marking the step done. Progress and the public values live in `~/.local/state/portfolio-launch/`, so a run stopped anywhere resumes where it left off. Detaching Vercel and the merge to `master` come after, outside the wizard.
