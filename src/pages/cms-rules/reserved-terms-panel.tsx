@@ -7,6 +7,7 @@ import { TextInput } from '@astryxdesign/core/TextInput'
 import { Token } from '@astryxdesign/core/Token'
 import { useState } from 'react'
 
+import { useHeldBackState } from '../../entities/draft/leave-guard'
 import { useBackendRefusal } from '../../shared/convex/use-backend-refusal'
 import { CmsBox } from '../../shared/ui/cms/cms-box'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
@@ -25,6 +26,15 @@ const TERMS_COPY = RULES_MESSAGES.reservedTerms
 const MAX_MASKED_CHIPS = 24
 
 type OutcomeKey = keyof typeof TERMS_COPY.outcomes
+
+/**
+ * The term being typed, only in this component's state: leaving the screen
+ * with one asks first. Leaving never adds or removes it: only the buttons do.
+ */
+function useTypedTerm() {
+  const term = useHeldBackState('', (typed) => typed.trim() !== '')
+  return [term.value, term.set] as const
+}
 
 const OUTCOME_TONES = {
   added: 'ok',
@@ -53,7 +63,7 @@ export function ReservedTermsPanel({
   onAddTerm,
   onRemoveTerm,
 }: ReservedTermsPanelProps) {
-  const [term, setTerm] = useState('')
+  const [term, setTerm] = useTypedTerm()
   const [outcomeKey, setOutcomeKey] = useState<OutcomeKey | null>(null)
   const takeRefusal = useBackendRefusal()
 
