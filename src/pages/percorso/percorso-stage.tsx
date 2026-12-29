@@ -12,6 +12,7 @@ import { toPageBlockPoses } from '../../features/block/to-page-block-poses'
 import type { Locale } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useMessages } from '../../shared/i18n/use-messages'
+import { Ritratto, type RitrattoGesture } from '../../shared/ui/ritratto'
 import { Stage } from '../../widgets/stage/stage'
 import {
   PHONE_HEADING_CLASSES,
@@ -26,6 +27,38 @@ import {
 import { PERCORSO_COPY } from './percorso-copy'
 import { toBlockFacesFromPercorso } from './to-block-faces-from-percorso'
 
+interface Portrait {
+  gesture: RitrattoGesture
+  heightRem: number
+}
+
+/** The steps' gestures in turn (board Percorso, `fai.py`). */
+const STEP_PORTRAITS: readonly [Portrait, ...Portrait[]] = [
+  { gesture: 'lavora', heightRem: 17 },
+  { gesture: 'scrive', heightRem: 17 },
+  { gesture: 'legge', heightRem: 18 },
+  { gesture: 'numeri', heightRem: 17 },
+]
+
+/**
+ * The portrait at the frame's start, on its bottom edge: the map at the
+ * opening, a gesture a step, pointing on at the closing.
+ */
+const toPercorsoPortraits =
+  (chapterCount: number) => (chapterIndex: number) => {
+    const { gesture, heightRem } =
+      chapterIndex === 0
+        ? { gesture: 'mappa' as const, heightRem: 16 }
+        : chapterIndex === chapterCount - 1
+          ? { gesture: 'indica' as const, heightRem: 22 }
+          : (STEP_PORTRAITS[(chapterIndex - 1) % STEP_PORTRAITS.length] ??
+            STEP_PORTRAITS[0])
+    return (
+      <Stack className="absolute bottom-0 left-frame">
+        <Ritratto key={gesture} gesture={gesture} heightRem={heightRem} />
+      </Stack>
+    )
+  }
 /** Every chapter weighs the same: a step is as long as the opening. */
 const CHAPTER_SCROLL_SHARE = 1
 const OPENING_ID = 'percorso'
@@ -157,6 +190,7 @@ export function PercorsoStage({
           percorso.milestones,
           metric.unavailable,
         )}
+        renderPortrait={toPercorsoPortraits(chapters.length)}
       />
     </Stack>
   )
