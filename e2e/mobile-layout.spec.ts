@@ -146,3 +146,44 @@ for (const path of PATHS) {
     expect(movingCount).toBe(0)
   })
 }
+
+// Three codes side by side: each touch area is its own code's, never a neighbour's.
+for (const prefix of ['', '/en', '/fr', '/de']) {
+  test(`${prefix || '/it'} note's other languages each take their own touch`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${prefix}/note/review-agenti`)
+    await waitForEntrances(page)
+    const codes = page.locator('article a[href*="/note/review-agenti"]', {
+      hasText: /^[A-Z]{2}$/,
+    })
+    await expect(codes).toHaveCount(3)
+    const touches = await codes.evaluateAll((links) =>
+      links.map((link) => {
+        const text = document.createRange()
+        text.selectNodeContents(link)
+        const glyphs = text.getBoundingClientRect()
+        const area = link.getBoundingClientRect()
+        const y = glyphs.top + glyphs.height / 2
+        return {
+          code: link.textContent,
+          hits: [
+            glyphs.left + 1,
+            glyphs.left + glyphs.width / 2,
+            glyphs.right - 1,
+          ]
+            .map((x) => document.elementFromPoint(x, y)?.closest('a'))
+            .map((hit) => hit === link),
+          height: area.height,
+          width: area.width,
+        }
+      }),
+    )
+    for (const touch of touches) {
+      expect.soft(touch.hits, touch.code).toEqual([true, true, true])
+      expect.soft(touch.height, touch.code).toBeGreaterThanOrEqual(44)
+      expect.soft(touch.width, touch.code).toBeGreaterThanOrEqual(32)
+    }
+  })
+}

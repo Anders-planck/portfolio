@@ -15,6 +15,24 @@ import { NOTE_PAGE_COPY } from './note-page-copy'
 const META_DOT = '·'
 
 /**
+ * A finger's room on a phone (44 px high, 32 wide) for each code, without
+ * moving the line or covering a neighbour: the first code's area reaches
+ * over the words before it, the last one's into the space after it, a
+ * middle one's is 32 px around its code. The space between two codes lets
+ * a touch through, or it would take the edge of the code before it.
+ */
+function toTouchArea(index: number, count: number) {
+  const room = 'max-lg:inline-block max-lg:-my-3.5 max-lg:min-w-8 max-lg:py-3.5'
+  if (index === 0) {
+    return `${room} max-lg:-ml-6 max-lg:pl-6`
+  }
+  if (index === count - 1) {
+    return `${room} max-lg:-mr-4.5`
+  }
+  return `${room} max-lg:-mx-0.5 max-lg:text-center`
+}
+
+/**
  * The line above a note's title: date, topic and reading time, and links
  * to the note in the other languages it is written in.
  */
@@ -59,16 +77,15 @@ export function NoteMeta({
       {otherLocales.length > 0 && (
         <Text type="supporting" color="secondary">
           {notePageCopy.alsoIn}
-          {otherLocales.map((otherLocale) => (
+          {otherLocales.map((otherLocale, index) => (
             <Fragment key={otherLocale}>
-              {' '}
-              {/* A finger's room on a phone, as NotaMobile, without moving the line. */}
+              <span className="pointer-events-none"> </span>
               <Link
                 href={toPathnameInLocale(`/note/${slug}`, otherLocale)}
                 type="inherit"
                 color="primary"
                 hasUnderline
-                className="max-lg:-m-3.5 max-lg:inline-block max-lg:p-3.5"
+                className={toTouchArea(index, otherLocales.length)}
               >
                 {toMessagesFromLocale(otherLocale).language.code}
               </Link>
