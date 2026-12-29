@@ -53,6 +53,11 @@ export interface DraftAutosaveOptions<Edit> {
   lastSavedAt: number | null
   /** Told of a failed save; it can arrive after the editor is gone. */
   onError?: (() => void) | undefined
+  /**
+   * A text the editor keeps out of its saves (a conflict waiting for the
+   * owner's choice): leaving now would drop it.
+   */
+  isHeldBack?: () => boolean
 }
 
 /**
@@ -66,6 +71,7 @@ export function useDraftAutosave<Edit>({
   mergeEdits,
   lastSavedAt,
   onError,
+  isHeldBack,
 }: DraftAutosaveOptions<Edit>) {
   const [saveState, setSaveState] = useState<SaveState>({
     kind: 'saved',
@@ -120,6 +126,7 @@ export function useDraftAutosave<Edit>({
   useSaveBeforeLeaving(saveNow, () => ({
     isWaiting: isSaving.current || pendingEdit.current !== null,
     hasFailed: hasFailed.current,
+    isHeldBack: isHeldBack?.() ?? false,
   }))
 
   const queueEdit = useCallback(
@@ -152,10 +159,24 @@ export function useDraftAutosave<Edit>({
     [saveNow],
   )
 
+  return {
+    saveState: useShownSaveState(saveState, isOnline),
+    queueEdit,
+    retry: () => {
+      void saveNow()
+    },
+  }
+}
+
+/**
+ * The state the status shows: no network, or a field in error, says more
+ * than a save that went through. The same object until something changes:
+ * an effect that reports it to the screen would otherwise redraw the screen
+ * without end.
+ */
+function useShownSaveState(saveState: SaveState, isOnline: boolean) {
   const fieldInError = useFieldInError()
-  // The same object until something changes: an effect that reports it to the
-  // screen would otherwise redraw the screen without end.
-  const shownState = useMemo<SaveState>(() => {
+  return useMemo<SaveState>(() => {
     if (!isOnline) {
       return { kind: 'offline', isWaiting: saveState.kind !== 'saved' }
     }
@@ -165,25 +186,22 @@ export function useDraftAutosave<Edit>({
     }
     return { kind: 'invalid' }
   }, [fieldInError, isOnline, saveState])
-
-  return {
-    saveState: shownState,
-    queueEdit,
-    retry: () => {
-      void saveNow()
-    },
-  }
 }
 
 /**
  * Leaving the page waits for the server to have what was typed: a reload or a
  * closed tab right after would drop a save still on its way. A save that was
- * already refused does not hold the owner here a second time. Closing or
- * reloading with something unsaved sends it and asks first.
+ * already refused does not hold the owner here a second time; a text held
+ * back always does. Closing or reloading with something unsaved sends it and
+ * asks first.
  */
 function useSaveBeforeLeaving(
   saveNow: () => Promise<boolean>,
-  readProgress: () => { isWaiting: boolean; hasFailed: boolean },
+  readProgress: () => {
+    isWaiting: boolean
+    hasFailed: boolean
+    isHeldBack: boolean
+  },
 ) {
   // Absent where an editor is rendered alone.
   const router = useRouter({ warn: false }) as {
@@ -197,22 +215,22 @@ function useSaveBeforeLeaving(
     () =>
       router?.history.block({
         blockerFn: async ({ currentLocation, nextLocation }) => {
-          const { isWaiting, hasFailed } = read.current()
+          const { isWaiting, hasFailed, isHeldBack } = read.current()
           if (
-            !isWaiting ||
+            !(isWaiting || isHeldBack) ||
             currentLocation.pathname === nextLocation.pathname
           ) {
             return false
           }
           const saved = saveNow()
-          return !hasFailed && !(await saved)
+          return isHeldBack || (!hasFailed && !(await saved))
         },
         enableBeforeUnload: () => {
-          const { isWaiting } = read.current()
+          const { isWaiting, isHeldBack } = read.current()
           if (isWaiting) {
             void saveNow()
           }
-          return isWaiting
+          return isWaiting || isHeldBack
         },
       }),
     [router, saveNow],

@@ -164,6 +164,8 @@ export function useNoteAutosave(
     saveEdit,
     mergeEdits: mergeDraftEdits<NoteFields, NoteContent>,
     lastSavedAt,
+    // A text waiting for the owner's choice is not saved: leaving drops it.
+    isHeldBack: () => pausedTexts.current.length > 0,
   })
   const { queueEdit: queueDraftEdit } = autosave
 

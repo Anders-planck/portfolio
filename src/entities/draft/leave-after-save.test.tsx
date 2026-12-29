@@ -81,3 +81,34 @@ test('a refused save keeps the editor once; a second try leaves', async () => {
     expect(path()).toBe('/cms')
   })
 })
+
+/** An editor on `/cms/editor` with nothing to send and a text held back. */
+async function holdTextBack() {
+  const ready = vi.fn()
+  function Editor() {
+    useDraftAutosave({
+      saveEdit: () => Promise.resolve({ savedAt: 1 }),
+      mergeEdits: keepLast,
+      lastSavedAt: null,
+      isHeldBack: () => true,
+    })
+    ready()
+    return null
+  }
+  const { router } = renderAtPath(<Editor />, '/cms/editor')
+  await waitFor(() => {
+    expect(ready).toHaveBeenCalled()
+  })
+  return router
+}
+
+test('a text held back for a choice keeps the editor', async () => {
+  const router = await holdTextBack()
+
+  await act(async () => {
+    void router.navigate({ to: '/cms' })
+    await Promise.resolve()
+  })
+
+  expect(router.history.location.pathname).toBe('/cms/editor')
+})

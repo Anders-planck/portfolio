@@ -9,9 +9,11 @@ const savedStatus = (page: Page) =>
 const takeTheirs = (page: Page) =>
   page.getByRole('button', { name: 'Prendi l’altro' })
 
-test('a summary typed in two tabs at once keeps both texts until one is chosen', async ({
-  ownerPage,
-}) => {
+/**
+ * A note open in two tabs, its summary typed in both before either save
+ * lands: whichever saves second is paused, with its conflict notice.
+ */
+async function openConflict(ownerPage: Page) {
   await ownerPage.goto('/cms/note')
   await ownerPage.getByRole('button', { name: 'Nuova nota' }).click()
   await ownerPage
@@ -24,8 +26,6 @@ test('a summary typed in two tabs at once keeps both texts until one is chosen',
     { page: otherTab, text: 'Dall’altra scheda.' },
     { page: ownerPage, text: 'Da questa scheda.' },
   ]
-
-  // Both typed before either save lands: whichever saves second is paused.
   for (const { page, text } of tabs) {
     await page.getByLabel('Sintesi').fill(text)
   }
@@ -43,6 +43,13 @@ test('a summary typed in two tabs at once keeps both texts until one is chosen',
   if (paused === undefined || saved === undefined) {
     throw new Error('Expected two tabs')
   }
+  return { paused, saved }
+}
+
+test('a summary typed in two tabs at once keeps both texts until one is chosen', async ({
+  ownerPage,
+}) => {
+  const { paused, saved } = await openConflict(ownerPage)
 
   await expect(paused.page.getByLabel('Sintesi')).toHaveValue(paused.text)
   await expect(
@@ -54,4 +61,30 @@ test('a summary typed in two tabs at once keeps both texts until one is chosen',
   await paused.page.getByRole('button', { name: 'Tieni il mio' }).click()
   await expect(savedStatus(paused.page)).toBeVisible()
   await expect(saved.page.getByLabel('Sintesi')).toHaveValue(paused.text)
+})
+
+test('with a conflict open the editor stays when another page is chosen', async ({
+  ownerPage,
+}) => {
+  const { paused } = await openConflict(ownerPage)
+  const noteUrl = paused.page.url()
+
+  await paused.page.getByRole('link', { name: 'Media' }).click()
+
+  await expect(paused.page).toHaveURL(noteUrl)
+  await expect(paused.page.getByLabel('Sintesi')).toHaveValue(paused.text)
+})
+
+test('with a conflict open the browser asks before the tab closes', async ({
+  ownerPage,
+}) => {
+  const { paused } = await openConflict(ownerPage)
+  const asked = paused.page.waitForEvent('dialog')
+
+  await paused.page.close({ runBeforeUnload: true })
+
+  const dialog = await asked
+  expect(dialog.type()).toBe('beforeunload')
+  await dialog.dismiss()
+  await expect(paused.page.getByLabel('Sintesi')).toHaveValue(paused.text)
 })

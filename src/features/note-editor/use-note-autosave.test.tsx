@@ -124,3 +124,43 @@ test('the text kept after a conflict is saved over the other tab’s', async () 
   expect(result.current.conflicts).toEqual([])
   expect(result.current.saveState).toMatchObject({ kind: 'saved' })
 })
+
+test('after «Tieni il mio», a new change in the other tab pauses the summary again', async () => {
+  saveDraft.mockResolvedValueOnce({
+    savedAt: 1,
+    revision: 2,
+    conflicts: [OTHER_TAB],
+  })
+  const { result } = renderNoteAutosave()
+  act(() => {
+    result.current.queueEdit({ content: { summary: 'Mia' } }, { summary: '' })
+  })
+  await saveTyped()
+  act(() => {
+    result.current.resolveConflict('summary')
+    result.current.queueEdit({ content: { summary: 'Mia' } })
+  })
+  await saveTyped()
+  const later = { ...OTHER_TAB, text: 'Di nuovo dall’altra', changedAt: 9 }
+  saveDraft.mockResolvedValueOnce({
+    savedAt: 2,
+    revision: 3,
+    conflicts: [later],
+  })
+
+  act(() => {
+    result.current.queueEdit({ content: { summary: 'Mia, poi' } })
+  })
+  await saveTyped()
+
+  expect(saveDraft).toHaveBeenLastCalledWith({
+    key: 'note-a',
+    localeEdit: {
+      locale: 'it',
+      content: { summary: 'Mia, poi' },
+      seen: { summary: 'Mia' },
+    },
+  })
+  expect(result.current.conflicts).toEqual([{ ...later, mine: 'Mia, poi' }])
+  expect(result.current.saveState).toEqual({ kind: 'paused', noun: 'sintesi' })
+})
