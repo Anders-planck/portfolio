@@ -8,7 +8,7 @@ import {
   mutation,
   query,
 } from './_generated/server'
-import { readGithubToken } from './model/env'
+import { readGithubToken, readTestSignInSecret } from './model/env'
 import {
   attemptValidator,
   sourceReadingValidator,
@@ -101,6 +101,11 @@ export const refreshDueSources = internalAction({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
+    // A test backend never goes to the network (`e2e:seedTestDeployment`):
+    // its readings are the mockups', and the cron would overwrite them.
+    if (readTestSignInSecret() !== null) {
+      return null
+    }
     await refreshSources(ctx, 'due', readGithubToken(), Date.now())
     return null
   },

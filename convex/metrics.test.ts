@@ -116,8 +116,28 @@ test('a source that never answered has no figure to show', async () => {
   })
 })
 
+test('a test backend never reads its sources on schedule: its readings stay', async () => {
+  const backend = await createOwnerBackend()
+  await createNpmMetric(backend)
+  stubFetchRoutes({ [NPM_URL]: () => toJsonResponse({ downloads: 8489 }) })
+  await backend.action(api.metrics.refreshNow, {})
+  const fetchMock = stubFetchRoutes({
+    [NPM_URL]: () => toJsonResponse({ downloads: 10316 }),
+  })
+
+  vi.setSystemTime(NOW + DAY_MS)
+  await backend.action(internal.metrics.refreshDueSources, {})
+
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(await readMetricRow(backend, 'downloads')).toMatchObject({
+    display: '8.489',
+    verifiedAt: NOW,
+  })
+})
+
 test('the scheduled refresh reads only the sources that are due', async () => {
   const backend = await createOwnerBackend()
+  vi.stubEnv('E2E_SIGN_IN_SECRET', '')
   await createNpmMetric(backend, 'weekly')
   const fetchMock = stubFetchRoutes({
     [NPM_URL]: () => toJsonResponse({ downloads: 10 }),
@@ -134,6 +154,7 @@ test('the scheduled refresh reads only the sources that are due', async () => {
 
 test('a weekly source that failed is read again on the next daily run', async () => {
   const backend = await createOwnerBackend()
+  vi.stubEnv('E2E_SIGN_IN_SECRET', '')
   await createNpmMetric(backend, 'weekly')
   const fetchMock = stubFetchRoutes({
     [NPM_URL]: () => toJsonResponse({ error: 'down' }, 503),
