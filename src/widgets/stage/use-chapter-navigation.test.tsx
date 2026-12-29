@@ -155,3 +155,42 @@ test("a new request takes the last one's scrollend listener away, and leaving ta
     }),
   ).toBe(0)
 })
+
+test('once the reader scrolls, a later change of the page height no longer moves the page', () => {
+  let onResize: () => void = () => undefined
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        onResize = callback
+      }
+      observe() {
+        return undefined
+      }
+      disconnect() {
+        onResize = () => undefined
+      }
+    },
+  )
+  const scrollTo = vi
+    .spyOn(window, 'scrollTo')
+    .mockImplementation(() => undefined)
+  const { result } = renderHook(() =>
+    useChapterNavigation(IDS, 0, (chapterIndex) => chapterIndex * 900 + 450),
+  )
+  act(() => {
+    result.current.goToChapter(1)
+  })
+
+  // No scrollend yet (or ever, where a browser has none): the reader scrolls.
+  window.dispatchEvent(new WheelEvent('wheel'))
+  Object.defineProperty(document.documentElement, 'scrollHeight', {
+    value: 4000,
+    configurable: true,
+  })
+  onResize()
+
+  expect(scrollTo).toHaveBeenCalledTimes(1)
+  scrollTo.mockRestore()
+  vi.unstubAllGlobals()
+})

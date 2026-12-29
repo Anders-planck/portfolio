@@ -6,6 +6,7 @@ import {
   findChapterIndex,
   findChapterPosition,
   openImmersiveDemo,
+  WIDE,
 } from './immersive-stage.fixture'
 
 // The ‹ › flake (Giro 5) passed on its retry, which is all the suite traces:
@@ -13,11 +14,11 @@ import {
 test.use({ trace: 'retain-on-first-failure' })
 
 /**
- * Presses `key` and waits until the scroll it starts has ended: Chrome
- * animates keyboard scrolling, and a key pressed meanwhile can be lost.
+ * Resolves once the next scroll has ended, or after 1.5s if none ends: start
+ * it before what scrolls, so the scrollend is not missed.
  */
-async function pressAndSettle(page: Page, key: string) {
-  const settled = page.evaluate(
+function waitForScrollEnd(page: Page) {
+  return page.evaluate(
     () =>
       new Promise<void>((resolve) => {
         window.addEventListener(
@@ -30,6 +31,14 @@ async function pressAndSettle(page: Page, key: string) {
         setTimeout(resolve, 1500)
       }),
   )
+}
+
+/**
+ * Presses `key` and waits until the scroll it starts has ended: Chrome
+ * animates keyboard scrolling, and a key pressed meanwhile can be lost.
+ */
+async function pressAndSettle(page: Page, key: string) {
+  const settled = waitForScrollEnd(page)
   await page.keyboard.press(key)
   await settled
 }
@@ -102,6 +111,21 @@ test('back pressed while the scroll to the next chapter is under way returns to 
 
   await expect(page).toHaveURL(/#apertura$/)
   await expect(position).toHaveText('00 / 04 · Apertura')
+})
+
+test('a window made shorter while the scroll is under way still lands on the chapter asked for', async ({
+  page,
+}) => {
+  await openImmersiveDemo(page)
+  const navigation = page.getByRole('group', { name: 'Capitolo' })
+  const scrollEnded = waitForScrollEnd(page)
+
+  await navigation.getByRole('button', { name: 'Capitolo successivo' }).click()
+  // The Stage is as long as its chapters in viewports: it shrinks too.
+  await page.setViewportSize({ width: WIDE.width, height: 480 })
+  await scrollEnded
+
+  await expect(findChapterPosition(page)).toHaveText('01 / 04 · Scorrimento')
 })
 
 test('a #chapter link opens the page on that chapter', async ({ page }) => {

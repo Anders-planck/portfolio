@@ -14,6 +14,34 @@ function isScrolledToEnd() {
 }
 
 /**
+ * Scrolls again (`scrollToChapter`) each time the page changes height, until
+ * `signal` aborts or the reader scrolls. The target is read where the chapter
+ * is now: a page that changes height before the scroll ends (a shorter window
+ * shortens the Stage) would leave it on the old point, maybe in another
+ * chapter. Once the reader scrolls, the page is theirs: the watch ends even
+ * where no scrollend comes (a browser without it, a request already on its
+ * chapter).
+ */
+function followPageHeight(scrollToChapter: () => void, signal: AbortSignal) {
+  let pageHeight = document.documentElement.scrollHeight
+  const pageResizeObserver = new ResizeObserver(() => {
+    const { scrollHeight } = document.documentElement
+    if (scrollHeight !== pageHeight) {
+      pageHeight = scrollHeight
+      scrollToChapter()
+    }
+  })
+  pageResizeObserver.observe(document.body)
+  const stop = () => {
+    pageResizeObserver.disconnect()
+  }
+  signal.addEventListener('abort', stop)
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+    window.addEventListener(type, stop, { once: true, passive: true, signal })
+  }
+}
+
+/**
  * Going to a chapter from the chapter index or the ‹ › navigation: scrolls
  * to where `readChapterScrollTop` says it is read (the middle of the chapter,
  * in the immersive layout), else its section to the top (smoothly unless motion is reduced, resolution 9)
@@ -37,12 +65,13 @@ export function useChapterNavigation(
   const { mode } = useMotionSettings()
   const requestedChapterIndexRef = useRef<number>(undefined)
   const hasScrollEndedRef = useRef(false)
-  // The scrollend listener of the request under way, and only of it.
-  const scrollEndListenerRef = useRef<AbortController>(undefined)
+  // Ends what watches the scroll of the request under way: its scrollend
+  // listener and its watch of the page height.
+  const requestScrollWatchRef = useRef<AbortController>(undefined)
 
   useEffect(
     () => () => {
-      scrollEndListenerRef.current?.abort()
+      requestScrollWatchRef.current?.abort()
     },
     [],
   )
@@ -64,9 +93,9 @@ export function useChapterNavigation(
       }
       requestedChapterIndexRef.current = chapterIndex
       hasScrollEndedRef.current = false
-      scrollEndListenerRef.current?.abort()
-      const listener = new AbortController()
-      scrollEndListenerRef.current = listener
+      requestScrollWatchRef.current?.abort()
+      const scrollWatch = new AbortController()
+      requestScrollWatchRef.current = scrollWatch
       window.addEventListener(
         'scrollend',
         () => {
@@ -74,18 +103,23 @@ export function useChapterNavigation(
           if (isScrolledToEnd()) {
             requestedChapterIndexRef.current = undefined
           }
+          scrollWatch.abort()
         },
-        { once: true, signal: listener.signal },
+        { once: true, signal: scrollWatch.signal },
       )
       const behavior = mode === 'reduced' ? 'instant' : 'smooth'
-      const top = readChapterScrollTop?.(chapterIndex)
-      if (top === undefined) {
-        document
-          .getElementById(chapterId)
-          ?.scrollIntoView({ behavior, block: 'start' })
-      } else {
-        window.scrollTo({ top, behavior })
+      const scrollToChapter = () => {
+        const top = readChapterScrollTop?.(chapterIndex)
+        if (top === undefined) {
+          document
+            .getElementById(chapterId)
+            ?.scrollIntoView({ behavior, block: 'start' })
+        } else {
+          window.scrollTo({ top, behavior })
+        }
       }
+      scrollToChapter()
+      followPageHeight(scrollToChapter, scrollWatch.signal)
       void navigate({
         to: '.',
         hash: chapterId,
