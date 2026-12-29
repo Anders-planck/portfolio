@@ -1,6 +1,11 @@
 import { Stack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import type { ComponentProps, ReactNode, RefObject } from 'react'
+import {
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+  useRef,
+} from 'react'
 
 import { Block } from '../../features/block/block'
 import type { BlockFaces, BlockSlab } from '../../features/block/block-face'
@@ -22,6 +27,7 @@ import {
 } from './stage-arrival'
 import type { StageChapter } from './stage-chapter'
 import { StageProgressBar } from './stage-progress-bar'
+import { usePortraitRoom } from './use-portrait-room'
 
 /**
  * Where the navigation sits when no hint goes with it: just under the Block,
@@ -139,6 +145,8 @@ function StageFrame({
   portrait: ReactNode
 } & ComponentProps<typeof ChapterIndex> &
   Omit<ComponentProps<typeof StageProgressBar>, 'hasSlabHint'>) {
+  const portraitSlotRef = useRef<HTMLDivElement>(null)
+  usePortraitRoom(portraitSlotRef, activeChapterIndex)
   return (
     <>
       <Stack
@@ -158,7 +166,9 @@ function StageFrame({
         />
       </Stack>
       {portrait !== undefined && (
-        <Stack className="hidden immersive:contents">{portrait}</Stack>
+        <Stack ref={portraitSlotRef} className="hidden immersive:contents">
+          {portrait}
+        </Stack>
       )}
     </>
   )

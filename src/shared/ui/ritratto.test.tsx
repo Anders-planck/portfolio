@@ -54,8 +54,9 @@ test('a gesture draws its strip, sized from the edge up', () => {
   const { container } = render(<Ritratto gesture="indica" heightRem={18.8} />)
   const frame = container.firstElementChild as HTMLElement
   // 18.8rem visible, 6% under the edge: the pose is 20rem high, 1.0672 wide.
-  expect(frame.style.height).toBe('18.8rem')
-  expect(frame.style.width).toBe('21.344rem')
+  // Its box (`min()` with a Stage's room) is measured in ritratto.spec.ts:
+  // this DOM drops `min()`.
+  expect(frame.dataset.widthRem).toBe('21.344')
   const strip = frame.firstElementChild as HTMLElement
   expect(strip.className).toContain('ritratto-indica')
   expect(strip.style.height).toBe(`${String(100 / 0.94)}%`)

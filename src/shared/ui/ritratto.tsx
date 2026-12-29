@@ -68,15 +68,19 @@ export function Ritratto({
     }
   }, [])
   const [ratio, hidden] = GESTURE_SIZES[gesture]
+  const widthRem = (heightRem / (1 - hidden)) * ratio
+  // A Stage may give it less room (`--ritratto-room`): it shrinks to fit.
+  const height = `min(${String(heightRem)}rem, var(--ritratto-room, ${String(heightRem)}rem))`
   return (
     <div
       ref={frameRef}
       aria-hidden
       data-ritratto={gesture}
+      data-width-rem={widthRem}
       className={`pointer-events-none overflow-hidden ${isMirrored ? '-scale-x-100' : ''}`}
       style={{
-        width: `${String((heightRem / (1 - hidden)) * ratio)}rem`,
-        height: `${String(heightRem)}rem`,
+        width: `calc(${height} * ${String(widthRem / heightRem)})`,
+        height,
       }}
     >
       <div
