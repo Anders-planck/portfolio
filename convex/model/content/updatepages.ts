@@ -9,10 +9,10 @@ import { readProjectEdits } from '../projects/update'
 import { toFieldChanges } from '../publishing/diff'
 import { SEED_PAGE_DOCUMENTS } from '../seed/documents'
 import {
+  fillSeedTranslations,
   readTranslationFill,
   toFillReport,
   translationFillValidator,
-  writeTranslationFill,
 } from '../seed/fill'
 import { type DraftEdit, readDraftSnapshot, saveDraftEdit } from './drafts'
 import { readPublishedSnapshot } from './pointers'
@@ -147,16 +147,15 @@ export async function updatePublishedPages(
       translations: toFillReport(fill.fills),
     }
   }
-  if (documents.length > 0) {
+  const isChanged = documents.length > 0
+  if (isChanged) {
     await writeMockupCopy(ctx, documents, now)
   }
-  // The Italian may have just changed: the fill reads it again.
-  const { fills } =
-    documents.length > 0
-      ? await readTranslationFill(ctx, SEED_PAGE_DOCUMENTS)
-      : fill
-  await writeTranslationFill(ctx, fills, now)
-  const translations = toFillReport(fills)
-  const isUpdated = documents.length > 0 || translations.written.length > 0
+  const translations = await fillSeedTranslations(
+    ctx,
+    { documents: SEED_PAGE_DOCUMENTS, fill, isItalianChanged: isChanged },
+    now,
+  )
+  const isUpdated = isChanged || translations.written.length > 0
   return { status: isUpdated ? 'updated' : 'up-to-date', translations }
 }

@@ -8,10 +8,10 @@ import { type SnapshotOf, toDocumentPath } from '../content/snapshot'
 import { toFieldChanges } from '../publishing/diff'
 import { SEED_HOME_DOCUMENTS } from '../seed/documents'
 import {
+  fillSeedTranslations,
   readTranslationFill,
   toFillReport,
   translationFillValidator,
-  writeTranslationFill,
 } from '../seed/fill'
 import { HOME_PAGE, HOME_SCENE } from './read'
 import { SEED_PAGE, SEED_SCENE } from './seed'
@@ -195,12 +195,11 @@ export async function updatePublishedHome(
   if (isChanged) {
     await writeMockupHome(ctx, updated, now)
   }
-  // The Italian may have just changed: the fill reads it again.
-  const { fills } = isChanged
-    ? await readTranslationFill(ctx, SEED_HOME_DOCUMENTS)
-    : fill
-  await writeTranslationFill(ctx, fills, now)
-  const translations = toFillReport(fills)
+  const translations = await fillSeedTranslations(
+    ctx,
+    { documents: SEED_HOME_DOCUMENTS, fill, isItalianChanged: isChanged },
+    now,
+  )
   const isUpdated = isChanged || translations.written.length > 0
   return { status: isUpdated ? 'updated' : 'up-to-date', translations }
 }

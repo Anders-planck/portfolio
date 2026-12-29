@@ -2,16 +2,14 @@ import { ConvexError, v } from 'convex/values'
 
 import { components } from './_generated/api'
 import { internalMutation } from './_generated/server'
-import { readDraftSnapshot } from './model/content/drafts'
 import { publishSeedContentOnce } from './model/content/seedcontent'
-import { documentRefValidator, toDocumentPath } from './model/content/snapshot'
+import { documentRefValidator } from './model/content/snapshot'
 import { readOwnerGithubIds, readTestSignInSecret } from './model/env'
 import { seedMetricsOnce } from './model/metrics/seed'
 import { recordTestReadings } from './model/metrics/testreadings'
 import { admitTestOwner } from './model/owner'
 import { isSameSecret } from './model/secret'
-import { readTranslationFill, writeTranslationFill } from './model/seed/fill'
-import { toTranslationFields } from './model/translations/fields'
+import { removeTranslation, restoreSeedTranslations } from './model/seed/fill'
 
 /**
  * What only the e2e tests call.
@@ -30,6 +28,13 @@ const TEST_OWNER_LOGIN = 'e2e-owner'
 // Convex Auth's defaults, the same the GitHub sessions get.
 const ACCESS_TOKEN_TTL_SECONDS = 60
 const SESSION_MAX_LIFETIME_SECONDS = 30 * 24 * 60 * 60
+
+/** What takes no secret argument: the secret must be set (a local backend). */
+function requireTestBackend() {
+  if (readTestSignInSecret() === null) {
+    throw new ConvexError({ kind: 'test-sign-in-disabled' })
+  }
+}
 
 function requireTestSecret(secret: string) {
   const expectedSecret = readTestSignInSecret()
@@ -83,9 +88,7 @@ export const seedTestDeployment = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    if (readTestSignInSecret() === null) {
-      throw new ConvexError({ kind: 'test-sign-in-disabled' })
-    }
+    requireTestBackend()
     const now = Date.now()
     await seedMetricsOnce(ctx, now)
     await recordTestReadings(ctx, now)
@@ -95,37 +98,30 @@ export const seedTestDeployment = internalMutation({
 })
 
 /**
- * Takes one translation of a published document away (`isPresent: false`:
- * every field blank, so the page falls back) or brings the seed's back, and
- * publishes it. The specs that need an untranslated page run it around their
- * test, alone (`playwright.config.ts`). It refuses a document with
- * unpublished changes, which publishing would put out.
+ * Takes one translation of a published document away (every field blank,
+ * so its page falls back) and publishes it; `restoreSeedTranslation` brings
+ * the seed's back. The specs that need an untranslated page run them around
+ * their test, first and alone (`playwright.config.ts`).
  */
-export const setTestTranslation = internalMutation({
+export const removeTestTranslation = internalMutation({
   args: {
     document: documentRefValidator,
     locale: v.union(v.literal('en'), v.literal('fr'), v.literal('de')),
-    isPresent: v.boolean(),
   },
   returns: v.null(),
-  handler: async (ctx, { document, locale, isPresent }) => {
-    if (readTestSignInSecret() === null) {
-      throw new ConvexError({ kind: 'test-sign-in-disabled' })
-    }
-    const { pending, fills } = await readTranslationFill(ctx, [document])
-    const draft = await readDraftSnapshot(ctx, document)
-    if (pending.length > 0 || draft === null) {
-      throw new Error(`${toDocumentPath(document)} has unpublished changes`)
-    }
-    const blank = {
-      document,
-      path: toDocumentPath(document),
-      skipped: [],
-      writes: toTranslationFields(draft, locale)
-        .filter(({ text }) => text !== '')
-        .map(({ field }) => ({ field, locale, text: '' })),
-    }
-    await writeTranslationFill(ctx, isPresent ? fills : [blank], Date.now())
+  handler: async (ctx, { document, locale }) => {
+    requireTestBackend()
+    await removeTranslation(ctx, document, locale, Date.now())
+    return null
+  },
+})
+
+export const restoreSeedTranslation = internalMutation({
+  args: { document: documentRefValidator },
+  returns: v.null(),
+  handler: async (ctx, { document }) => {
+    requireTestBackend()
+    await restoreSeedTranslations(ctx, document, Date.now())
     return null
   },
 })

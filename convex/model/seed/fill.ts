@@ -45,7 +45,8 @@ interface DocumentFill {
   skipped: string[]
 }
 
-function toTexts(snapshot: Snapshot, locale: Locale) {
+/** A document's text per field in one locale. */
+export function toTexts(snapshot: Snapshot, locale: Locale) {
   return new Map(
     toTranslationFields(snapshot, locale).map(({ field, text }) => [
       field,
@@ -167,4 +168,73 @@ export async function writeTranslationFill(
       `The seed translations were not published (${outcome.status})`,
     )
   }
+}
+
+/**
+ * After the Italian update: the fill, read again if the Italian has just
+ * changed, written; its report is the update's `translations`.
+ */
+export async function fillSeedTranslations(
+  ctx: MutationCtx,
+  {
+    documents,
+    fill,
+    isItalianChanged,
+  }: {
+    documents: readonly DocumentRef[]
+    fill: Awaited<ReturnType<typeof readTranslationFill>>
+    isItalianChanged: boolean
+  },
+  now: number,
+) {
+  const { fills } = isItalianChanged
+    ? await readTranslationFill(ctx, documents)
+    : fill
+  await writeTranslationFill(ctx, fills, now)
+  return toFillReport(fills)
+}
+
+/** A published document with no unpublished change, as its draft. */
+async function readSettledDraft(ctx: QueryCtx, document: DocumentRef) {
+  const path = toDocumentPath(document)
+  const [draft, live] = await Promise.all([
+    readDraftSnapshot(ctx, document),
+    readPublishedSnapshot(ctx, document),
+  ])
+  if (draft === null || live === null) {
+    throw new Error(`${path} is not published`)
+  }
+  if (toFieldChanges(live, draft).length > 0) {
+    throw new Error(`${path} has unpublished changes`)
+  }
+  return draft
+}
+
+/** Takes one translation of a document away (every field blank), published. */
+export async function removeTranslation(
+  ctx: MutationCtx,
+  document: DocumentRef,
+  locale: Locale,
+  now: number,
+) {
+  const draft = await readSettledDraft(ctx, document)
+  const writes = toTranslationFields(draft, locale)
+    .filter(({ text }) => text !== '')
+    .map(({ field }) => ({ field, locale, text: '' }))
+  const path = toDocumentPath(document)
+  await writeTranslationFill(
+    ctx,
+    [{ document, path, writes, skipped: [] }],
+    now,
+  )
+}
+
+/** Brings the seed's translations of one document back, published. */
+export async function restoreSeedTranslations(
+  ctx: MutationCtx,
+  document: DocumentRef,
+  now: number,
+) {
+  const draft = await readSettledDraft(ctx, document)
+  await writeTranslationFill(ctx, [toDocumentFill(draft)], now)
 }

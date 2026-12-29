@@ -3,9 +3,9 @@ import { v } from 'convex/values'
 import type { MutationCtx } from '../../_generated/server'
 import { readDraftRevision, readDraftSnapshot } from '../content/drafts'
 import { type DocumentRef, toDocumentPath } from '../content/snapshot'
-import { toTranslationFields } from '../translations/fields'
 import { markTranslationsReviewed } from '../translations/review'
 import { SEED_HOME_DOCUMENTS, SEED_PAGE_DOCUMENTS } from './documents'
+import { toTexts } from './fill'
 import { readSeedReviewRows, SEED_TRANSLATED_LOCALES } from './reviewtable'
 
 /**
@@ -21,18 +21,6 @@ export const seedReviewOutcomeValidator = v.object({
   /** `document field locale` of every translation left to review. */
   left: v.array(v.string()),
 })
-
-function toTexts(
-  snapshot: NonNullable<Awaited<ReturnType<typeof readDraftSnapshot>>>,
-  locale: 'it' | (typeof SEED_TRANSLATED_LOCALES)[number],
-) {
-  return new Map(
-    toTranslationFields(snapshot, locale).map(({ field, text }) => [
-      field,
-      text,
-    ]),
-  )
-}
 
 async function markDocument(
   ctx: MutationCtx,

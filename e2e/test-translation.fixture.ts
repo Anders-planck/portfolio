@@ -1,22 +1,14 @@
 import { execFileSync } from 'node:child_process'
 
-type TranslatedLocale = 'en' | 'fr' | 'de'
+interface Document {
+  collection: string
+  key: string
+}
 
-function setTestTranslation(
-  document: { collection: string; key: string },
-  locale: TranslatedLocale,
-  isPresent: boolean,
-) {
-  execFileSync(
-    'bunx',
-    [
-      'convex',
-      'run',
-      'e2e:setTestTranslation',
-      JSON.stringify({ document, locale, isPresent }),
-    ],
-    { stdio: 'pipe' },
-  )
+function runConvex(name: string, args: object) {
+  execFileSync('bunx', ['convex', 'run', name, JSON.stringify(args)], {
+    stdio: 'pipe',
+  })
 }
 
 /**
@@ -24,14 +16,14 @@ function setTestTranslation(
  * its page falls back, then brings the seed's translation back.
  */
 export async function withoutTranslation(
-  document: { collection: string; key: string },
-  locale: TranslatedLocale,
+  document: Document,
+  locale: 'en' | 'fr' | 'de',
   check: () => Promise<void>,
 ) {
-  setTestTranslation(document, locale, false)
+  runConvex('e2e:removeTestTranslation', { document, locale })
   try {
     await check()
   } finally {
-    setTestTranslation(document, locale, true)
+    runConvex('e2e:restoreSeedTranslation', { document })
   }
 }
