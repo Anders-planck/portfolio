@@ -8,7 +8,7 @@
     "dev:web": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && wrangler deploy",
+    "deploy": "test -n \"$VITE_CONVEX_URL\" || { echo 'deploy: pass VITE_CONVEX_URL (production Convex) explicitly; .env.local points to dev' >&2; exit 1; } && vite build && wrangler deploy",
     "typecheck": "node_modules/@typescript/native/bin/tsc --noEmit && node_modules/@typescript/native/bin/tsc --noEmit -p convex",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
