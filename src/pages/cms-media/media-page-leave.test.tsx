@@ -168,3 +168,16 @@ test('a refused alt in a closed panel asks before leaving', async () => {
 
   expect(await screen.findByRole('dialog', { name: LEAVE })).toBeDefined()
 })
+
+test('a closing tab is warned while leaving waits for a save', async () => {
+  const router = await renderPage(
+    vi.fn<SaveAlt>(() => new Promise(() => undefined)),
+  )
+  await typeAlt('Chat di Bussola, in inglese')
+
+  act(() => {
+    void router.navigate({ to: '/cms' })
+  })
+
+  expect(closeTab()).toBe(true)
+})

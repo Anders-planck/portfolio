@@ -74,6 +74,8 @@ export function useFieldSave({
   const takeRefusal = useBackendRefusal()
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const sending = useRef<Promise<boolean> | null>(null)
+  // Which save is the latest: an earlier answer must not clear a later one.
+  const saveCount = useRef(0)
   // Read when leaving, which may come before the next render. Only what the
   // last save of the text answered: a review's answer loses no text.
   const isHeldNow = useRef(isHeld)
@@ -99,18 +101,26 @@ export function useFieldSave({
       lastSave.current = 'idle'
       return true
     }
+    saveCount.current += 1
+    const thisSave = saveCount.current
+    // Only the latest save speaks for the text; an earlier answer is stale.
+    const isLatest = () => thisSave === saveCount.current
     const saving = (async () => {
       try {
         const outcome = await saveText(text)
-        settle(toSaveState(outcome))
+        if (isLatest()) {
+          settle(toSaveState(outcome))
+        }
         return outcome.kind === 'saved'
       } catch (error: unknown) {
-        if (!takeRefusal(error)) {
+        if (!takeRefusal(error) && isLatest()) {
           settle({ kind: 'failed' })
         }
         return false
       } finally {
-        sending.current = null
+        if (isLatest()) {
+          sending.current = null
+        }
       }
     })()
     sending.current = saving

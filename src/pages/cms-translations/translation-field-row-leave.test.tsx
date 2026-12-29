@@ -214,3 +214,83 @@ test('a failed text replaced by a change made elsewhere asks nothing on leaving'
 
   expect(router.history.location.pathname).toBe('/cms')
 })
+
+test('a closing tab is warned while a later save is on its way', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const answers: ((outcome: typeof SAVED) => void)[] = []
+  const onSaveText = vi.fn<SaveText>(
+    () =>
+      new Promise((resolve) => {
+        answers.push(resolve)
+      }),
+  )
+  const { field } = await typeText(onSaveText, 'uno')
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
+  })
+  fireEvent.change(field, { target: { value: 'uno due' } })
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
+  })
+  expect(onSaveText).toHaveBeenCalledTimes(2)
+  expect(closeTab()).toBe(true)
+
+  await act(async () => {
+    answers[0]?.(SAVED)
+    await Promise.resolve()
+  })
+
+  expect(closeTab()).toBe(true)
+})
+
+test('a closing tab is warned while leaving waits for a save', async () => {
+  const { router } = await typeText(
+    vi.fn<SaveText>(() => new Promise(() => undefined)),
+  )
+
+  leave(router)
+
+  expect(closeTab()).toBe(true)
+})
+
+test('an earlier save that fails after a later one saved changes nothing', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const answers: { resolve: (o: typeof SAVED) => void; reject: () => void }[] =
+    []
+  // The first two saves answer by hand; leaving's own save answers at once.
+  const onSaveText = vi.fn<SaveText>(() =>
+    answers.length < 2
+      ? new Promise((resolve, reject) => {
+          answers.push({
+            resolve,
+            reject: () => {
+              reject(new Error('down'))
+            },
+          })
+        })
+      : Promise.resolve(SAVED),
+  )
+  const { field, router } = await typeText(onSaveText, 'uno')
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
+  })
+  fireEvent.change(field, { target: { value: 'uno due' } })
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)
+  })
+  await act(async () => {
+    answers[1]?.resolve(SAVED)
+    await Promise.resolve()
+  })
+  await act(async () => {
+    answers[0]?.reject()
+    await Promise.resolve()
+  })
+
+  expect(screen.queryByText('Non salvato: riprova.')).toBeNull()
+  await act(async () => {
+    await router.navigate({ to: '/cms' })
+  })
+  expect(screen.queryByRole('dialog', { name: LEAVE })).toBeNull()
+  expect(router.history.location.pathname).toBe('/cms')
+})
