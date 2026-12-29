@@ -7,8 +7,8 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
 ## Flow
 
 - One DOM for both layouts. CSS picks the layout with the `immersive:`
-  variant (`src/styles/globals.css`: ≥1024px, fine pointer, no reduced
-  motion; ADR 0008, resolution 7), so the server already renders the right
+  variant (`src/styles/globals.css`: ≥1024px wide and ≥640px high, fine pointer,
+  no reduced motion; ADR 0008, resolution 7), so the server already renders the right
   geometry and the first load does not shift. JS adds behaviour only.
 - `stage.tsx`: one grid (`immersive:grid`, pulled up under the header with
   `immersive:-mt-header`) with two layers in the same cell: the scene
@@ -36,7 +36,7 @@ project pages give it their chapters and Block faces as data (`StageChapter`,
   the address hash; ‹ › step from the chapter last asked for while the scroll
   is on its way. `chapter-navigation.tsx` announces only after ‹ ›.
 - `keep-reading-position.ts` (`to-reading-position.ts`): when the layout flips
-  (resize across 1024px, pointer or reduced-motion change), puts the same
+  (resize across 1024px wide or 640px high, pointer or reduced-motion change), puts the same
   point of the same chapter back under the reading line: the viewport's top
   when immersive (where a chapter takes the Block), its middle when linear.
   Never uses the hash.

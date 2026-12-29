@@ -1,6 +1,9 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import { findChapterIndexFrame } from './immersive-stage.fixture'
+import {
+  findChapterIndex,
+  findChapterIndexFrame,
+} from './immersive-stage.fixture'
 import { PROJECTS } from './project-mockup.fixture'
 
 /**
@@ -177,7 +180,8 @@ async function openChapterLink(
 // screen only.
 for (const size of [
   { width: 1280, height: 720 },
-  { width: 1024, height: 600 },
+  // The lowest immersive window (ADR 0008).
+  { width: 1024, height: 640 },
 ]) {
   for (const path of [
     '/#discipline',
@@ -531,6 +535,18 @@ test('/#lavori: the chapter index is faded from the first paint, before the scri
   ).toBe('0')
   await waitForDrive(page)
   await expect(frame).toHaveCSS('opacity', '0')
+})
+
+test('at 1366×600 the first paint is linear already, before the scripts', async ({
+  page,
+}) => {
+  await openChapterLink(page, '/#lavori', { width: 1366, height: 600 })
+  await expect(findChapterIndex(page)).toBeHidden()
+  expect(
+    await page
+      .locator('[data-arriving-slab]')
+      .evaluateAll((slabs) => slabs.filter((slab) => slab.checkVisibility())),
+  ).toHaveLength(0)
 })
 
 test('the header counter shows only on a page with a Stage', async ({

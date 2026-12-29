@@ -121,8 +121,9 @@ test('a window made shorter while the scroll is under way still lands on the cha
   const scrollEnded = waitForScrollEnd(page)
 
   await navigation.getByRole('button', { name: 'Capitolo successivo' }).click()
-  // The Stage is as long as its chapters in viewports: it shrinks too.
-  await page.setViewportSize({ width: WIDE.width, height: 480 })
+  // The Stage is as long as its chapters in viewports: it shrinks too. 640px
+  // is the lowest immersive window (ADR 0008).
+  await page.setViewportSize({ width: WIDE.width, height: 640 })
   await scrollEnded
 
   await expect(findChapterPosition(page)).toHaveText('01 / 04 · Scorrimento')

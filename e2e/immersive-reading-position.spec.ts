@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import {
   DEMO_PATH,
@@ -29,23 +29,56 @@ test('a reload in the middle of the page, without an anchor, stays on that chapt
   await expect(findActiveStep(page)).toHaveText(activeChapter ?? '')
 })
 
-test('crossing 1024px keeps the reader on the chapter they were reading', async ({
-  page,
-}) => {
-  await openImmersiveDemo(page)
+/**
+ * Goes to the demo's «Ancore» chapter and scrolls on past its anchor (the
+ * address keeps a stale #ancore); gives the chapter's heading.
+ */
+async function scrollPastAncore(page: Page) {
   await findChapterIndex(page)
     .getByRole('button', { name: /Ancore/ })
     .click()
   await expect(findActiveStep(page)).toContainText('Ancore')
-  // Scrolling on past the anchor: the address keeps a stale #ancore.
   await page.mouse.wheel(0, 400)
-  const heading = page.getByRole('heading', {
-    name: 'Ogni capitolo ha un indirizzo',
-  })
+  return page.getByRole('heading', { name: 'Ogni capitolo ha un indirizzo' })
+}
+
+test('crossing 1024px keeps the reader on the chapter they were reading', async ({
+  page,
+}) => {
+  await openImmersiveDemo(page)
+  const heading = await scrollPastAncore(page)
 
   await page.setViewportSize({ width: 900, height: 720 })
   await expect(heading).toBeInViewport()
   await page.setViewportSize(WIDE)
+  await expect(findActiveStep(page)).toContainText('Ancore')
+})
+
+// Under 640px high the scene and the chapter copy no longer fit (ADR 0008).
+test('at 1366×639 the Stage is linear, at 1366×640 immersive', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 639 })
+  await page.goto('/')
+  await expect(page.locator('[data-block]').first()).toBeAttached()
+  await expect(findBlock(page)).toHaveCount(0)
+  await page.setViewportSize({ width: 1366, height: 640 })
+  await page.goto('/')
+  await expect(findBlock(page)).toBeVisible()
+})
+
+test('crossing 640px high keeps the reader on the chapter they were reading', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await page.goto(DEMO_PATH)
+  await expect(findBlock(page)).toBeVisible()
+  const heading = await scrollPastAncore(page)
+
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await expect(findBlock(page)).toHaveCount(0)
+  await expect(heading).toBeInViewport()
+  await page.setViewportSize({ width: 1280, height: 700 })
   await expect(findActiveStep(page)).toContainText('Ancore')
 })
 
