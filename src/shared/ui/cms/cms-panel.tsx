@@ -3,9 +3,16 @@ import { Dialog } from '@astryxdesign/core/Dialog'
 import { Heading } from '@astryxdesign/core/Heading'
 import { HStack, VStack } from '@astryxdesign/core/Stack'
 import { Text } from '@astryxdesign/core/Text'
-import { type ReactNode, useContext, useEffect, useRef } from 'react'
+import {
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+} from 'react'
 import { createPortal } from 'react-dom'
 
+import { commitFocusedField } from '../commit-focused-field'
 import { CmsIcon } from './cms-icon'
 import { CmsPanelSlot } from './cms-panel-slot'
 import { CMS_UI_MESSAGES } from './cms-ui-messages'
@@ -38,7 +45,17 @@ export interface CmsPanelProps {
  */
 export function CmsPanel(props: CmsPanelProps) {
   const isPhone = useIsPhoneCms()
-  return isPhone ? <PanelSheet {...props} /> : <PanelColumn {...props} />
+  const { onClose } = props
+  // What a field still holds reaches its draft before the panel goes.
+  const close = useCallback(() => {
+    commitFocusedField()
+    onClose()
+  }, [onClose])
+  return isPhone ? (
+    <PanelSheet {...props} onClose={close} />
+  ) : (
+    <PanelColumn {...props} onClose={close} />
+  )
 }
 
 /** How the panel comes in: 280ms, nothing with reduced motion. */

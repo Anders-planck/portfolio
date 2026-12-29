@@ -313,3 +313,17 @@ test('another row replaces the count without asking, and keeps it', async () => 
   expect(screen.getByText('{{m:sdk-downloads}}')).toBeDefined()
   await expectCountKept()
 })
+
+test('Escape keeps a number still in its field', async () => {
+  renderPage()
+  const field = await openCount(/file di test in LECO/)
+  field.focus()
+  fireEvent.change(field, { target: { value: '760' } })
+
+  fireEvent.keyDown(field, { key: 'Escape' })
+
+  await waitFor(() => {
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+  await expectCountKept()
+})

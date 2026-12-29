@@ -12,6 +12,7 @@ import {
 } from 'react'
 
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
+import { commitFocusedField } from '../../shared/ui/commit-focused-field'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
 
 const COPY = CMS_MESSAGES.leave
@@ -81,12 +82,21 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     [],
   )
   const leave = useCallback(async () => {
+    const field = commitFocusedField()
     const unsavedDrafts = [...drafts.current].filter(isUnsaved)
     if (unsavedDrafts.length === 0) {
       return true
     }
+    // Staying goes back to the field that was left to read it.
+    const askToLeave = async () => {
+      const mayLeave = await ask()
+      if (!mayLeave) {
+        field?.focus()
+      }
+      return mayLeave
+    }
     if (!navigator.onLine) {
-      return ask()
+      return askToLeave()
     }
     const isSaved = await Promise.race([
       Promise.all(unsavedDrafts.map((draft) => draft.saveNow())).then(
@@ -95,7 +105,7 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
       ),
       giveUpAfter(LEAVE_SAVE_WAIT_MS),
     ])
-    return isSaved || ask()
+    return isSaved || askToLeave()
   }, [ask])
   useLeaveBlocker(leave, drafts)
   const guard = useMemo(
@@ -149,6 +159,7 @@ function useLeaveBlocker(
           currentLocation.pathname !== nextLocation.pathname &&
           !(await leave()),
         enableBeforeUnload: () => {
+          commitFocusedField()
           const unsavedDrafts = [...drafts.current].filter(isUnsaved)
           for (const draft of unsavedDrafts) {
             void draft.saveNow()

@@ -124,3 +124,57 @@ test('after a recorded count there is nothing to ask', async () => {
   expect(router.history.location.pathname).toBe('/cms')
   expect(screen.queryByRole('dialog', { name: LEAVE })).toBeNull()
 })
+
+/** The manual row opened and 760 typed, the focus still in the field. */
+async function typeCountInField() {
+  fireEvent.click(screen.getByRole('button', { name: /file di test in LECO/ }))
+  const value = await screen.findByRole('spinbutton', {
+    name: /Valore contato/,
+  })
+  value.focus()
+  fireEvent.change(value, { target: { value: '760' } })
+  return value
+}
+
+test('a closing tab is warned of a number still in its field', async () => {
+  await renderPage()
+  await typeCountInField()
+
+  expect(closeTab()).toBe(true)
+})
+
+test('another page asks first for a number still in its field', async () => {
+  const { router } = await renderPage()
+  await typeCountInField()
+
+  act(() => {
+    void router.navigate({ to: '/cms' })
+  })
+
+  expect(await screen.findByRole('dialog', { name: LEAVE })).toBeDefined()
+  expect(router.history.location.pathname).toBe('/cms/fonti')
+})
+
+test('«Resta» gives the focus back to the field', async () => {
+  const { router } = await renderPage()
+  const field = await typeCountInField()
+  act(() => {
+    void router.navigate({ to: '/cms' })
+  })
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Resta' }))
+
+  await waitFor(() => {
+    expect(document.activeElement).toBe(field)
+  })
+})
+
+test('a closing tab is warned of a day still in its field', async () => {
+  await renderPage()
+  fireEvent.click(screen.getByRole('button', { name: /file di test in LECO/ }))
+  const day = await screen.findByLabelText(/Giorno del conteggio/)
+  day.focus()
+  fireEvent.change(day, { target: { value: '15/01/2026' } })
+
+  expect(closeTab()).toBe(true)
+})
