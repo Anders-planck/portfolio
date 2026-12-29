@@ -207,8 +207,6 @@ SITE_ORIGIN_VALUE="https://planck-anders.com"
 MEDIA_ORIGIN_VALUE="https://media.planck-anders.com"
 R2_ACCOUNT_ID_VALUE="3befb59e22cf928c0fc1ff2afe626650"
 R2_BUCKET_VALUE="portfolio-media"
-# The CSP's media origins, baked into the build: files served, uploads taken.
-MEDIA_UPLOAD_ORIGIN_VALUE="https://$R2_ACCOUNT_ID_VALUE.r2.cloudflarestorage.com"
 
 # Progress and the public values found on the way live outside the repo, so
 # a run can stop anywhere and the next one resumes. Secrets never go there.
@@ -510,10 +508,7 @@ if ! skip_done worker-first; then
   say "takes $SITE_ORIGIN_VALUE as its Custom Domain (DNS and certificate are made"
   say "by Cloudflare); every page stays noindex until SITE_ORIGIN is set."
   if confirm "Build and deploy the Worker?"; then
-    VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' VITE_ENGINE_DEMO='' \
-      VITE_MEDIA_ORIGIN="$MEDIA_ORIGIN_VALUE" \
-      VITE_MEDIA_UPLOAD_ORIGIN="$MEDIA_UPLOAD_ORIGIN_VALUE" \
-      bun run build
+    VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' VITE_ENGINE_DEMO='' bun run build
     if ! grep -rqF "$CONVEX_CLOUD_URL" dist/client || grep -rqF "${DEV_URL:-no-dev-url}" dist; then
       warn "The build does not read production Convex only: nothing deployed."
       exit 1
@@ -551,9 +546,7 @@ if ! skip_done worker-site-origin; then
     grep -q '"SITE_ORIGIN"' wrangler.jsonc || perl -pi -e "s|^  \"routes\":|  \"vars\": { \"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\" },\n  \"routes\":|" wrangler.jsonc
     # On any failure the file goes back as committed, so the next run starts.
     if ! { grep -q "\"SITE_ORIGIN\": \"$SITE_ORIGIN_VALUE\"" wrangler.jsonc \
-      && VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' VITE_ENGINE_DEMO='' \
-        VITE_MEDIA_ORIGIN="$MEDIA_ORIGIN_VALUE" VITE_MEDIA_UPLOAD_ORIGIN="$MEDIA_UPLOAD_ORIGIN_VALUE" \
-        bun run build \
+      && VITE_CONVEX_URL="$CONVEX_CLOUD_URL" VITE_CMS_REFERENCE='' VITE_ENGINE_DEMO='' bun run build \
       && grep -qF "\"SITE_ORIGIN\":\"$SITE_ORIGIN_VALUE\"" dist/server/wrangler.json \
       && ! grep -rqF "${DEV_URL:-no-dev-url}" dist \
       && bunx wrangler deploy; }; then
