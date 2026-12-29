@@ -73,7 +73,7 @@ export function NotePage({ slug }: { slug: string }) {
       />
       <Stack as="article" ref={articleRef} gap={5}>
         {picked.kind === 'fallback' && (
-          <TranslationFallbackNotice shownLocale={picked.locale} />
+          <TranslationFallbackNotice shownLocale={picked.locale} isInline />
         )}
         <NoteMeta
           slug={slug}
