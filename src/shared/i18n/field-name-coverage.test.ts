@@ -5,6 +5,7 @@
 import type { GenericValidator } from 'convex/values'
 import { expect, test } from 'vitest'
 
+import { toInitialSnapshot } from '../../../convex/model/content/initialsnapshot'
 import { toRuleContext } from '../../../convex/model/content/rulecontext.fixture'
 import { PUBLISH_RULES } from '../../../convex/model/content/rules'
 import {
@@ -141,7 +142,12 @@ function listStoredNames(shape: GenericValidator): string[] {
 }
 
 test('every field a rule or a stored shape names has an Italian name', () => {
-  const snapshots = [...toBrokenSnapshots(), toBackwardsProject()]
+  const snapshots = [
+    ...toBrokenSnapshots(),
+    toBackwardsProject(),
+    // A page with no chapter, which no uniform value makes.
+    toInitialSnapshot({ collection: 'page', key: 'key' }),
+  ]
   const found = PUBLISH_RULES.map((rule) =>
     snapshots.flatMap((snapshot) => rule(snapshot, CONTEXT)),
   )

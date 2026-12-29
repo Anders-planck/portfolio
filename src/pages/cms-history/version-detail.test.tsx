@@ -122,6 +122,17 @@ test('restoring an empty profile, which cannot be deleted, leaves out how to rem
   expect(text).not.toContain('Cestino')
 })
 
+test('restoring the site settings’ first version says they go back to their initial values', () => {
+  const text = openRestore(
+    { ...FOUND, collection: 'siteSettings', droppedLocales: ['it'] },
+    'Navigazione e SEO',
+  )
+  expect(text).toContain(
+    'Questa versione è di prima della prima pubblicazione. Se la ripristini, la bozza di Navigazione e SEO torna ai valori iniziali e perde i testi che hai scritto. Il sito non cambia finché non pubblichi.',
+  )
+  expect(text).not.toContain('vuota')
+})
+
 test('a version that only lacks one translation keeps today’s sentence', () => {
   const text = openRestore(
     { ...FOUND, collection: 'note', droppedLocales: ['en'] },

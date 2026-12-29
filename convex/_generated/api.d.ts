@@ -74,6 +74,7 @@ import type * as model_content_milestoneorder from "../model/content/milestoneor
 import type * as model_content_milestonerule from "../model/content/milestonerule.js";
 import type * as model_content_numeralrule from "../model/content/numeralrule.js";
 import type * as model_content_page from "../model/content/page.js";
+import type * as model_content_pagechaptersrule from "../model/content/pagechaptersrule.js";
 import type * as model_content_pagedraft from "../model/content/pagedraft.js";
 import type * as model_content_placeholderrule from "../model/content/placeholderrule.js";
 import type * as model_content_pointers from "../model/content/pointers.js";
@@ -342,6 +343,7 @@ declare const fullApi: ApiFromModules<{
   "model/content/milestonerule": typeof model_content_milestonerule;
   "model/content/numeralrule": typeof model_content_numeralrule;
   "model/content/page": typeof model_content_page;
+  "model/content/pagechaptersrule": typeof model_content_pagechaptersrule;
   "model/content/pagedraft": typeof model_content_pagedraft;
   "model/content/placeholderrule": typeof model_content_placeholderrule;
   "model/content/pointers": typeof model_content_pointers;

@@ -56,6 +56,8 @@ export const CMS_FINDING_MESSAGES = {
   'profile-text': 'Manca il testo',
   /** Said with its field and language after it (`toFindingSentence`). */
   'chapter-title': 'Manca il testo',
+  /** Said alone: the page is its own place (`toFindingSentence`). */
+  'page-chapters': 'La pagina non ha capitoli visibili.',
   'milestone-name':
     'Alla tappa manca un nome in italiano: scrivi il ruolo e il nome breve.',
   'milestone-face':

@@ -14,6 +14,7 @@ import { localeValidator } from './locales'
 import { mediaRule } from './mediarule'
 import { milestoneFaceRule, milestoneNameRule } from './milestonerule'
 import { numeralRule } from './numeralrule'
+import { pageChaptersRule } from './pagechaptersrule'
 import { placeholderRule } from './placeholderrule'
 import { profileTextRule } from './profiletextrule'
 import { projectPeriodRule } from './projectperiodrule'
@@ -81,6 +82,7 @@ export const PUBLISH_RULES: readonly Rule[] = [
   hrefRule,
   profileTextRule,
   chapterTitleRule,
+  pageChaptersRule,
   milestoneNameRule,
   milestoneFaceRule,
   appearanceRule,

@@ -49,6 +49,8 @@ export function toFindingSentence(finding: FindingAt & { rule: string }) {
     case 'profile-text':
     case 'chapter-title':
       return `${text} · ${toFindingPlace(finding)}.`
+    case 'page-chapters':
+      return text
     default:
       return `${text} ${toFindingPlace(finding)}.`
   }

@@ -27,6 +27,16 @@ test('a missing Profile text says its field and language', () => {
   ).toBe('Manca il testo · Sottotitolo · italiano.')
 })
 
+test('a page with no visible chapter says only that', () => {
+  expect(
+    toFindingSentence({
+      rule: 'page-chapters',
+      field: 'chapters',
+      locale: null,
+    }),
+  ).toBe('La pagina non ha capitoli visibili.')
+})
+
 test('any other finding says its words, then where', () => {
   expect(
     toFindingSentence({ rule: 'placeholder', field: 'title', locale: 'it' }),

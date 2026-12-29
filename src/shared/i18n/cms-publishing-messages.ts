@@ -251,6 +251,10 @@ export const CMS_PUBLISHING_MESSAGES = {
        * site, so only they say how.
        */
       restoreEmptyDescription: (title: string, collection: string) => {
+        // The site settings start from defaults that publish as they are.
+        if (collection === 'siteSettings') {
+          return `Questa versione è di prima della prima pubblicazione. Se la ripristini, la bozza di ${title} torna ai valori iniziali e perde i testi che hai scritto. Il sito non cambia finché non pubblichi.`
+        }
         const deleteIt = new Map([
           ['note', 'eliminala'],
           ['milestone', 'eliminala'],

@@ -28,6 +28,7 @@ export const RULE_NAMES = [
   'note-unclosed-directive',
   'note-unclosed-fence',
   'note-unknown-directive',
+  'page-chapters',
   'placeholder',
   'profile-text',
   'project-ai-section',
