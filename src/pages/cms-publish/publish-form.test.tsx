@@ -149,3 +149,11 @@ test('without the network nothing is published now, and it says why', () => {
     ),
   ).toBeDefined()
 })
+
+test('without the network nothing is scheduled', () => {
+  render(<PublishForm selectedCount={2} onPublish={vi.fn()} />)
+
+  setNetwork(false)
+
+  expect(isOff(screen.getByRole('button', { name: 'Programma' }))).toBe(true)
+})

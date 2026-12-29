@@ -105,7 +105,7 @@ export function PublishForm({ selectedCount, onPublish }: PublishFormProps) {
             size="lg"
             label={COPY.schedule}
             className="bg-surface"
-            isDisabled={isEmpty || sending !== null}
+            isDisabled={isEmpty || sending !== null || !isOnline}
             isLoading={sending === 'schedule'}
             onClick={schedule}
           />

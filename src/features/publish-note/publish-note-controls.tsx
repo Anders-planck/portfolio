@@ -82,13 +82,18 @@ const TIME_FORMAT = new Intl.DateTimeFormat('it-IT', {
   minute: '2-digit',
 })
 
-/** When the scheduled release goes online, and the way to call it off. */
+/**
+ * When the scheduled release goes online, and the way to call it off: not
+ * without the network.
+ */
 function ScheduledRelease({
   noteKey,
   scheduledAt,
+  isOnline,
 }: {
   noteKey: string
   scheduledAt: number
+  isOnline: boolean
 }) {
   const cancelSchedule = useMutation(api.notes.cancelSchedule)
   const [hasFailed, setHasFailed] = useState(false)
@@ -114,6 +119,7 @@ function ScheduledRelease({
         <Button
           className="bg-surface"
           label={RELEASE_COPY.cancelSchedule}
+          isDisabled={!isOnline}
           clickAction={async () => {
             setHasFailed(false)
             try {
@@ -191,7 +197,11 @@ export function PublishNoteControls({
         <PublishOutcomeBanner publishState={publishState} />
       )}
       {pendingAt !== null && (
-        <ScheduledRelease noteKey={noteKey} scheduledAt={pendingAt} />
+        <ScheduledRelease
+          noteKey={noteKey}
+          scheduledAt={pendingAt}
+          isOnline={isOnline}
+        />
       )}
       {pendingAt === null && (
         <CmsBox>
@@ -208,7 +218,7 @@ export function PublishNoteControls({
             <Button
               className="bg-surface"
               label={RELEASE_COPY.scheduleAction}
-              isDisabled={isDisabled || isPublishing}
+              isDisabled={isDisabled || isPublishing || !isOnline}
               clickAction={schedule}
             />
           </VStack>

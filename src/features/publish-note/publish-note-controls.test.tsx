@@ -266,3 +266,26 @@ test('without the network the note is not published now, and it says why', () =>
     ),
   ).toBeDefined()
 })
+
+test('without the network a note is not scheduled', () => {
+  renderControls()
+  fireEvent.change(screen.getByLabelText('Giorno e ora'), {
+    target: { value: '2099-01-01T10:00' },
+  })
+
+  setNetwork(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Programma' }))
+
+  expect(publish).not.toHaveBeenCalled()
+})
+
+test('without the network a schedule is not cancelled', () => {
+  renderControls(false, new Date(2027, 0, 2, 9, 0).getTime())
+
+  setNetwork(false)
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Annulla la programmazione' }),
+  )
+
+  expect(publish).not.toHaveBeenCalled()
+})
