@@ -23,9 +23,10 @@ function toTexts(snapshot: Snapshot, locale: Locale) {
 }
 
 /**
- * The review table of the seed's translations (ADR 0006: they stay to
- * review in the CMS): one row per text the seed publishes, with its Italian
- * source and its copy in every other locale.
+ * The review table of the seed's translations (ADR 0006): one row per text
+ * the seed publishes, with its Italian source and its copy in every other
+ * locale. It follows the seed; what the owner approved is `approved.json`,
+ * which no test writes.
  */
 function toReviewRows(snapshot: Snapshot) {
   const en = toTexts(snapshot, 'en')

@@ -5,17 +5,18 @@ import { readDraftRevision, readDraftSnapshot } from '../content/drafts'
 import { type DocumentRef, toDocumentPath } from '../content/snapshot'
 import { publishSeedNoteOnce } from '../notes/seed'
 import { markTranslationsReviewed } from '../translations/review'
+import { isApprovedTranslation } from './approved'
 import { SEED_NOTE_DOCUMENT } from './documents'
 import { toTexts } from './fill'
-import { readSeedReviewRows, SEED_TRANSLATED_LOCALES } from './reviewtable'
+import { SEED_TRANSLATED_LOCALES } from './reviewtable'
 
 /**
- * The owner approved the review table (`review.json`, ADR 0006): marks
- * reviewed every seed translation whose text, and whose Italian, are still
- * the table's. The seed marks what it publishes; `seed:markSeedTranslationsReviewed`
- * marks a deployment the seed updated. Anything else stays to review and is
- * listed. A text changed after the marking goes back to review on its own:
- * a mark holds the hashes of both texts (`translations/status.ts`).
+ * Marks reviewed every translation of the seed's documents the owner
+ * approved (`approved.ts`, ADR 0006), its Italian included. The seed marks
+ * what it publishes; `seed:markSeedTranslationsReviewed` marks a deployment
+ * the seed updated. Anything else stays to review and is listed. A text
+ * changed after the marking goes back to review on its own: a mark holds
+ * the hashes of both texts (`translations/status.ts`).
  */
 
 export const seedReviewOutcomeValidator = v.object({
@@ -37,20 +38,23 @@ async function markDocument(
     return { marked: 0, left: [] }
   }
   const path = toDocumentPath(document)
-  const rows = readSeedReviewRows(path)
   const italian = toTexts(snapshot, 'it')
   let marked = 0
   const left: string[] = []
   for (const locale of SEED_TRANSLATED_LOCALES) {
     const texts = toTexts(snapshot, locale)
-    const isAsRead = (row: (typeof rows)[number]) =>
-      italian.get(row.field) === row.it && texts.get(row.field) === row[locale]
+    const translated = [...italian].flatMap(([field, it]) => {
+      const text = texts.get(field) ?? ''
+      return it === '' || text === '' ? [] : [{ field, it, text }]
+    })
+    const isApproved = ({ field, it, text }: (typeof translated)[number]) =>
+      isApprovedTranslation({ document: path, field, locale, it, text })
     left.push(
-      ...rows
-        .filter((row) => !isAsRead(row))
+      ...translated
+        .filter((translation) => !isApproved(translation))
         .map(({ field }) => `${path} ${field} ${locale}`),
     )
-    const fields = rows.filter(isAsRead).map(({ field }) => field)
+    const fields = translated.filter(isApproved).map(({ field }) => field)
     const outcome = await markTranslationsReviewed(
       ctx,
       { document, locale, fields, revision },
