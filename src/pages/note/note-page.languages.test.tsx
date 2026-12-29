@@ -130,3 +130,18 @@ test('an English page with the Italian body marks the body and its outline as It
     .soft(toLanguage(screen.getByRole('link', { name: 'All notes' })))
     .not.toBe('it')
 })
+
+test('the other languages follow the language menu, whatever order the database keeps', async () => {
+  renderNoteAt('/en/note/review-agenti', {
+    ...NOTE_PAGE,
+    translations: [
+      toTranslation('de', 'Deutscher Titel'),
+      toTranslation('en', 'English title'),
+      toTranslation('fr', 'Titre français'),
+      toTranslation('it', 'Titolo italiano'),
+    ],
+  })
+
+  await screen.findByRole('heading', { level: 1, name: 'English title' })
+  expect(listOtherLanguages()).toEqual(['IT', 'FR', 'DE'])
+})

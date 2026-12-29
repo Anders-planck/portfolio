@@ -10,7 +10,7 @@ import { NoteRuns } from '../../entities/note/note-runs'
 import { pickNotePageTranslation } from '../../entities/note/pick-note-translation'
 import { useMotionSettings } from '../../features/motion/use-motion-settings'
 import { useReveal } from '../../features/motion/use-reveal'
-import type { Locale } from '../../shared/i18n/locale'
+import { type Locale, LOCALES } from '../../shared/i18n/locale'
 import { TranslationFallbackNotice } from '../../shared/i18n/translation-fallback-notice'
 import { useLocale } from '../../shared/i18n/use-locale'
 import { useMessages } from '../../shared/i18n/use-messages'
@@ -58,9 +58,12 @@ export function NotePage({ slug }: { slug: string }) {
     )
   }
   const translation = picked.content
-  const otherLocales = note.translations
-    .map((entry) => entry.locale)
-    .filter((entryLocale) => entryLocale !== locale)
+  // In the language menu's order, not the database's.
+  const otherLocales = LOCALES.filter(
+    (other) =>
+      other !== locale &&
+      note.translations.some((entry) => entry.locale === other),
+  )
 
   return (
     <Stack className="mx-auto grid w-full max-w-320 grid-cols-1 gap-12 px-8 pt-7 pb-12 max-lg:gap-0 max-lg:px-4 max-lg:pt-3 lg:grid-cols-[15rem_minmax(0,44rem)] lg:justify-center">
