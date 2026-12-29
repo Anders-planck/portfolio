@@ -18,12 +18,17 @@ import {
   noteDraftQueryOptions,
 } from '../../entities/note/note-draft'
 import { EDITABLE_NOTE } from '../../entities/note/note-draft.fixture'
+import { SignOutButton } from '../../features/owner-auth/sign-out-button'
 import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { CmsNotePage } from './cms-note-page'
 
 const mutation = vi.hoisted(() => vi.fn())
 vi.mock('convex/react', () => ({ useMutation: () => mutation }))
+const signOut = vi.hoisted(() => vi.fn())
+vi.mock('@convex-dev/auth/react', () => ({
+  useAuthActions: () => ({ signOut }),
+}))
 vi.mock('../../features/ai-assist/ai-assist', () => ({
   AiAssist: () => null,
 }))
@@ -70,10 +75,11 @@ function renderEditor(draft: EditableNote | null, otherLocale?: 'en') {
       draft,
     )
   }
-  // Inside the CMS's guard, as the shell renders every screen.
+  // Inside the CMS's guard, beside «Esci», as the shell renders every screen.
   const { router } = renderAtPath(
     <LeaveGuardProvider>
       <CmsNotePage noteKey={NOTE_KEY} />
+      <SignOutButton />
     </LeaveGuardProvider>,
     `/cms/note/${NOTE_KEY}`,
     queryClient,
@@ -534,6 +540,52 @@ test('a conflict in another language still asks before another page', async () =
 
   await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
   expect(router.history.location.pathname).toBe(`/cms/note/${NOTE_KEY}`)
+})
+
+/**
+ * The summary typed and left at once, before the autosave: the save that
+ * leaving sends finds the other tab's summary.
+ */
+async function typeThenLeaveAtOnce(
+  leave: (router: ReturnType<typeof renderEditor>['router']) => void,
+) {
+  mutation.mockResolvedValueOnce({
+    savedAt: EDITABLE_NOTE.savedAt + 1,
+    conflicts: [
+      {
+        field: 'summary',
+        text: 'Quella dell’altra scheda',
+        changedAt: new Date(2026, 11, 22, 14, 35).getTime(),
+      },
+    ],
+  })
+  signOut.mockReset()
+  const { router } = renderEditor(EDITABLE_NOTE)
+  await screen.findByLabelText('Titolo')
+  type('Sintesi', 'La mia sintesi')
+  await act(async () => {
+    leave(router)
+    await vi.advanceTimersByTimeAsync(1)
+  })
+  return router
+}
+
+test('a conflict the leaving save finds asks before another page', async () => {
+  const router = await typeThenLeaveAtOnce((at) => {
+    at.history.push('/cms')
+  })
+
+  await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
+  expect(router.history.location.pathname).toBe(`/cms/note/${NOTE_KEY}`)
+})
+
+test('a conflict the leaving save finds asks before «Esci»', async () => {
+  await typeThenLeaveAtOnce(() => {
+    fireEvent.click(screen.getByRole('button', { name: 'Esci' }))
+  })
+
+  await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
+  expect(signOut).not.toHaveBeenCalled()
 })
 
 const PAUSED_IN_IT =

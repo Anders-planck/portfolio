@@ -58,8 +58,8 @@ const isUnsaved = ({ read }: GuardedDraft) => {
  * there is no network (then at once, without waiting on a save that may
  * hang), «Uscire senza salvare?» asks; so it does when the saves take longer
  * than `LEAVE_SAVE_WAIT_MS`, and a save that lands later leaves the question
- * open. A save that goes through shows nothing. Closing or reloading the tab with something unsaved asks the
- * browser's question.
+ * open. A save that goes through shows nothing. Closing or reloading the tab
+ * with something unsaved asks the browser's question.
  */
 export function LeaveGuardProvider({ children }: { children: ReactNode }) {
   const drafts = useRef(new Set<GuardedDraft>())
@@ -90,7 +90,8 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     }
     const isSaved = await Promise.race([
       Promise.all(unsavedDrafts.map((draft) => draft.saveNow())).then(
-        (saved) => saved.every(Boolean) && !unsavedDrafts.some(isUnsaved),
+        // Every draft again: a save may answer with a text paused elsewhere.
+        (saved) => saved.every(Boolean) && ![...drafts.current].some(isUnsaved),
       ),
       giveUpAfter(LEAVE_SAVE_WAIT_MS),
     ])

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { HeldTexts } from '../../entities/draft/held-texts'
 import { useGuardedDraft } from '../../entities/draft/leave-guard'
@@ -27,6 +27,12 @@ export function CmsNotePage({ noteKey }: { noteKey: string }) {
   return <NoteScreen key={noteKey} noteKey={noteKey} />
 }
 
+type PausedTextsByLocale = Partial<Record<Locale, readonly PausedNoteText[]>>
+
+/** The locales with a text waiting for the owner's choice. */
+const toPausedLocales = (texts: PausedTextsByLocale) =>
+  LOCALES.filter((each) => (texts[each]?.length ?? 0) > 0)
+
 function NoteScreen({ noteKey }: { noteKey: string }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const [panel, setPanel] = useState<NotePanelId | null>(null)
@@ -34,24 +40,27 @@ function NoteScreen({ noteKey }: { noteKey: string }) {
   const draft = useQuery(noteDraftQueryOptions(noteKey, locale))
   // Texts changed in another tab wait here for a choice, per locale: the
   // editor under them remounts when the locale changes.
-  const [pausedTexts, setPausedTexts] = useState<
-    Partial<Record<Locale, readonly PausedNoteText[]>>
-  >({})
+  const [pausedTexts, setPausedTexts] = useState<PausedTextsByLocale>({})
+  // The same texts for the guard, set as they arrive: a save sent by leaving
+  // reads them before the state redraws.
+  const latestPausedTexts = useRef(pausedTexts)
   // Stable: the autosave saves at once when its callbacks change.
   const holdPausedTexts = useCallback(
     (texts: readonly PausedNoteText[]) => {
-      setPausedTexts((current) => ({ ...current, [locale]: texts }))
+      latestPausedTexts.current = {
+        ...latestPausedTexts.current,
+        [locale]: texts,
+      }
+      setPausedTexts(latestPausedTexts.current)
     },
     [locale],
   )
   // Every locale's: the editor of a locale left behind is gone, its
   // conflict is not.
-  const pausedLocales = LOCALES.filter(
-    (each) => (pausedTexts[each]?.length ?? 0) > 0,
-  )
+  const pausedLocales = toPausedLocales(pausedTexts)
   useGuardedDraft(nothingToSave, () => ({
     isWaiting: false,
-    isHeldBack: pausedLocales.length > 0,
+    isHeldBack: toPausedLocales(latestPausedTexts.current).length > 0,
   }))
 
   if (draft.isSuccess && draft.data !== null) {

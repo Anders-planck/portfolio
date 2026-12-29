@@ -11,7 +11,11 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { setNetwork } from '../../shared/happy-dom/set-network.fixture'
 import { renderAtPath } from '../../shared/i18n/render-at-path.fixture'
 import { HeldBackText } from './held-back-text.fixture'
-import { LEAVE_SAVE_WAIT_MS, LeaveGuardProvider } from './leave-guard'
+import {
+  LEAVE_SAVE_WAIT_MS,
+  LeaveGuardProvider,
+  useGuardedDraft,
+} from './leave-guard'
 import { useDraftAutosave } from './use-draft-autosave'
 
 afterEach(() => {
@@ -178,4 +182,46 @@ test('a server that does not answer is waited for a while, then asked about', as
   })
   expect(askToLeave()).not.toBeNull()
   expect(path()).toBe('/cms/editor')
+})
+
+test('a draft another save holds back asks too, though it had nothing to save', async () => {
+  let isTyped = true
+  let isPaused = false
+  let isMounted = false
+  // Its save answers with a text paused in the other draft.
+  const saveFirst = () => {
+    isTyped = false
+    isPaused = true
+    return Promise.resolve(true)
+  }
+  const nothingToSave = () => Promise.resolve(true)
+  function Drafts() {
+    useGuardedDraft(saveFirst, () => ({
+      isWaiting: isTyped,
+      isHeldBack: false,
+    }))
+    useGuardedDraft(nothingToSave, () => ({
+      isWaiting: false,
+      isHeldBack: isPaused,
+    }))
+    isMounted = true
+    return null
+  }
+  const { router } = renderAtPath(
+    <LeaveGuardProvider>
+      <Drafts />
+    </LeaveGuardProvider>,
+    '/cms/editor',
+  )
+  await waitFor(() => {
+    expect(isMounted).toBe(true)
+  })
+
+  await act(async () => {
+    void router.navigate({ to: '/cms' })
+    await Promise.resolve()
+  })
+
+  await screen.findByRole('dialog', { name: 'Uscire senza salvare?' })
+  expect(router.history.location.pathname).toBe('/cms/editor')
 })
