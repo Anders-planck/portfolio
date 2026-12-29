@@ -35,7 +35,7 @@ export function StageProgressBar({
           color="secondary"
           justify="center"
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-raised-24 immersive:animate-fade immersive:short:bottom-18"
+          className="absolute inset-x-0 bottom-raised-24 immersive:animate-fade immersive:short:bottom-18 immersive:very-short:hidden"
           data-slab-hint=""
         >
           {immersive.slabHint}

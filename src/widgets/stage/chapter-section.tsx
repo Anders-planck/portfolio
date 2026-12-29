@@ -78,7 +78,8 @@ function toColumnClasses(isPage: boolean, hasCentredColumn: boolean): string {
   }
   return isPage
     ? 'immersive:top-lowered-32 immersive:w-128'
-    : 'immersive:top-lowered-34 immersive:w-124'
+    : // The gallery's copy goes up on a short window, clear of the slabs.
+      'immersive:top-lowered-34 immersive:w-124 immersive:short:group-[[data-arrival~=gallery]]:-mt-12'
 }
 
 /**

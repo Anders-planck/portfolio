@@ -92,15 +92,17 @@ function toFacePress({
   }
 }
 
-/** The room around the Block: none for the gallery; a project page's is its
- * mockup's box, which the opened layers fill. */
+/** The room around the Block: none for the gallery, whose slabs shrink round
+ * their centre on a short window (the ‹ › control under them keeps its size
+ * and place); a project page's is its mockup's box, which the opened layers
+ * fill. */
 function toFrameClasses(
   isGallery: boolean,
   isOpenable: boolean,
   isBareWhenLinear: boolean,
 ) {
   if (isGallery) {
-    return 'p-0'
+    return 'p-0 short:scale-85'
   }
   if (isOpenable) {
     return 'px-16 pt-12'
@@ -109,7 +111,7 @@ function toFrameClasses(
     ? 'immersive:px-20 immersive:pt-12'
     : 'px-20 pt-12'
   // The server's page may land on the gallery (`stage-arrival.ts`).
-  return `${room} immersive:arriving-gallery:p-0`
+  return `${room} immersive:arriving-gallery:p-0 immersive:arriving-gallery:short:scale-85`
 }
 
 /** The chapter's face is ringed only while it is the one at the front. */

@@ -11,6 +11,7 @@ import {
 } from './immersive-stage.fixture'
 import { waitForEntrances } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
+import { FREEZE_MOTION_CSS } from './visual/mockup-page'
 
 // The Convex webServer runs `e2e:seedTestDeployment`, which publishes the
 // seed Profile and Home once. The CMS specs edit the Percorso title and the
@@ -92,7 +93,7 @@ async function openHomeAt(
 
 for (const viewport of [
   { width: 1440, height: 900 },
-  { width: 1280, height: 720 },
+  { width: 1280, height: 900 },
 ]) {
   test(`at ${String(viewport.width)}×${String(viewport.height)} the chapter index fades out in Lavori and a click on «Lavori» reaches the LECO slab`, async ({
     page,
@@ -143,6 +144,80 @@ test('in the other chapters the chapter index stays shown', async ({
     await expect(findChapterIndexFrame(page)).toHaveCSS('opacity', '1')
   }
 })
+
+// A short window (1366×768 laptops give the site about 1366×650): in Lavori
+// the copy, the slabs, the ‹ › control and the slab hint keep apart, from
+// the chapter's start to its end, still and with the motion frozen.
+const SHORT_GAP_PX = 12
+
+/** The pairs closer than `SHORT_GAP_PX`, with their gap in px. */
+function readCrowdedPairs(page: Page) {
+  return page.evaluate((minimum) => {
+    const readBox = (element: Element | null | undefined) =>
+      element?.getBoundingClientRect()
+    const lavori = document.querySelector('#lavori')
+    const hint = document.querySelector('[data-slab-hint]')
+    const lavoriParts = {
+      link: readBox(
+        Array.from(lavori?.querySelectorAll('a') ?? []).find((anchor) =>
+          anchor.textContent.includes('Tutti i lavori'),
+        ),
+      ),
+      title: readBox(lavori?.querySelector('h2')),
+      control: readBox(
+        document.querySelector('[role="group"][aria-label="Capitolo"]'),
+      ),
+      hint: hint?.checkVisibility() === true ? readBox(hint) : undefined,
+    }
+    const slabs = Array.from(
+      document.querySelectorAll('[role="group"][aria-label="Blocco"] a'),
+      (slab) => slab.getBoundingClientRect(),
+    )
+    const pairs: [string, DOMRect | undefined, DOMRect | undefined][] = [
+      ...slabs.flatMap(
+        (slab, index): [string, DOMRect | undefined, DOMRect | undefined][] => [
+          [`link–slab ${String(index + 1)}`, lavoriParts.link, slab],
+          [`title–slab ${String(index + 1)}`, lavoriParts.title, slab],
+          [`slab ${String(index + 1)}–control`, slab, lavoriParts.control],
+        ],
+      ),
+      ['control–hint', lavoriParts.control, lavoriParts.hint],
+    ]
+    return pairs.flatMap(([name, first, second]) => {
+      if (first === undefined || second === undefined) {
+        return []
+      }
+      const gap = Math.round(
+        Math.max(
+          first.left - second.right,
+          second.left - first.right,
+          first.top - second.bottom,
+          second.top - first.bottom,
+        ),
+      )
+      return gap < minimum ? [`${name}: ${String(gap)}`] : []
+    })
+  }, SHORT_GAP_PX)
+}
+
+for (const viewport of [
+  { width: 1366, height: 640 },
+  { width: 1366, height: 650 },
+  { width: 1280, height: 720 },
+  { width: 1366, height: 740 },
+  { width: 1440, height: 789 },
+]) {
+  for (const progress of [0.335, 0.43, 0.52]) {
+    test(`at ${String(viewport.width)}×${String(viewport.height)}, ${String(progress)} through the Home, the Lavori copy, slabs, control and hint keep ${String(SHORT_GAP_PX)}px apart`, async ({
+      page,
+    }) => {
+      await openHomeAt(page, viewport, progress)
+      await page.addStyleTag({ content: FREEZE_MOTION_CSS })
+      await expect(findBlock(page).getByRole('link')).toHaveCount(5)
+      expect(await readCrowdedPairs(page)).toEqual([])
+    })
+  }
+}
 
 test('the timeline is in chronological order', async ({ page }) => {
   await page.goto('/')

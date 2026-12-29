@@ -58,6 +58,9 @@
 /* A screen too short for the Block with what goes under it (1280×720). */
 @custom-variant short (@media (max-height: 800px));
 
+/* Too short for the slab hint, which would crowd the ‹ › control (1280×720). */
+@custom-variant very-short (@media (height < 740px));
+
 /* A window taller than the boards' 56.25rem (block 9, G3). */
 @custom-variant tall (@media (height > 56.25rem));
 
