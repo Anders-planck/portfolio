@@ -519,6 +519,54 @@ for (const board of ['NotaBloccata', 'TNotaBloccata']) {
   })
 }
 
+test('two blocks beside «Pubblica ora» fit the narrowest phone panel', async ({
+  ownerPage: page,
+}) => {
+  const noTitle = { ...NO_SUMMARY, rule: 'note-title', field: 'title' }
+  const note = BLOCKED_EDITOR_DATA['notes:getEditableNote']
+  await stubConvexQueriesByArgs(
+    page,
+    {
+      ...BLOCKED_EDITOR_DATA,
+      'notes:getEditableNote': {
+        ...note,
+        content: { ...note.content, title: '' },
+        findings: [noTitle, ...note.findings],
+      },
+    },
+    {
+      'content:publish': {
+        returns: { status: 'blocked', findings: [noTitle, NO_SUMMARY] },
+      },
+    },
+  )
+  await openForBoard(page, 'TNotaBloccata', '/cms/note/note-0000')
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.getByRole('button', { name: 'Pubblica', exact: true }).click()
+  await page.getByRole('button', { name: 'Pubblica ora' }).click()
+  const notice = page.getByRole('alert').filter({ hasText: '2 blocchi:' })
+  await expect(notice).toHaveText(
+    'Pubblicazione bloccata dai controlli. 2 blocchi: manca il titolo · italiano. Manca la sintesi · italiano.',
+  )
+  await waitForEntrances(page)
+
+  // Whole and inside the window: it wraps, nothing is cut or pushed out.
+  const box = await notice.boundingBox()
+  expect((box?.x ?? -1) >= 0).toBe(true)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320)
+  expect(
+    await notice.evaluate(
+      (element) => element.scrollWidth - element.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+
 test('a note title with no spaces wraps inside its row', async ({
   ownerPage: page,
 }) => {

@@ -56,7 +56,7 @@ test('with a blocking finding nothing claims the note can be published', () => {
 test('a finding says where it is as every screen does', () => {
   const finding = {
     ...FINDING,
-    field: 'body',
+    field: 'summary',
     severity: 'warn',
     locale: 'en',
   } as const

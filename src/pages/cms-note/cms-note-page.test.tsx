@@ -328,6 +328,25 @@ test('a note the checks stop says why above «Pubblica ora», until fixed', asyn
   expect(screen.queryByText(/Pubblicazione bloccata/)).toBeNull()
 })
 
+test('with two blocks the notice counts both and says each', async () => {
+  const noTitle = { ...NO_SUMMARY, rule: 'note-title', field: 'title' } as const
+  renderEditor({
+    ...NOTE_WITHOUT_SUMMARY,
+    content: { ...NOTE_WITHOUT_SUMMARY.content, title: '' },
+    findings: [noTitle, NO_SUMMARY],
+  })
+  mutation.mockResolvedValue({ status: 'blocked', findings: [noTitle] })
+  await open('Pubblica')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pubblica ora' }))
+
+  const notice = await screen.findByText(/2 blocchi:/)
+  // The live checks, not only what the answer named.
+  expect(notice.closest('[role=alert]')?.textContent).toBe(
+    'Pubblicazione bloccata dai controlli. 2 blocchi: manca il titolo · italiano. Manca la sintesi · italiano.',
+  )
+})
+
 test('a summary the checks stop is marked under the field, until fixed', async () => {
   const blocked = NOTE_WITHOUT_SUMMARY
   const { saveElsewhere } = renderEditor(blocked)
