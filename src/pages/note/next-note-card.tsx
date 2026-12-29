@@ -38,6 +38,8 @@ export function NextNoteCard({
           color="inherit"
           weight="bold"
           display="block"
+          // A finger's 44px, without moving the title.
+          className="-my-2.5 py-2.5"
         >
           <NoteRuns runs={picked.content.title} />
         </Link>
