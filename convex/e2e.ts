@@ -16,8 +16,10 @@ import { isSameSecret } from './model/secret'
  * so no client can call it on any deployment: Playwright runs it with the
  * local backend's admin key (`bunx convex run`). As defence in depth it also
  * refuses every call unless `E2E_SIGN_IN_SECRET` is set and the deployment is
- * a local backend (`readTestSignInSecret`). It signs in as the first
- * allowlisted GitHub id, through the same allowlist as the GitHub sign-in.
+ * a local backend (`readTestSignInSecret`). It signs in as the allowlisted
+ * GitHub id at `ownerIndex`, through the same allowlist as the GitHub sign-in:
+ * each Playwright worker passes its own index, because every sign-in reads
+ * all the sessions of its user, so two workers on one user conflict.
  */
 
 const TEST_OWNER_LOGIN = 'e2e-owner'
@@ -33,13 +35,16 @@ function requireTestSecret(secret: string) {
 }
 
 export const signInAsTestOwner = internalMutation({
-  args: { secret: v.string() },
+  args: { secret: v.string(), ownerIndex: v.number() },
   returns: v.object({ accessToken: v.string(), refreshToken: v.string() }),
-  handler: async (ctx, { secret }) => {
+  handler: async (ctx, { secret, ownerIndex }) => {
     requireTestSecret(secret)
-    const [githubId] = readOwnerGithubIds()
+    const githubIds = readOwnerGithubIds()
+    const githubId = githubIds[ownerIndex]
     if (githubId === undefined) {
-      throw new Error('OWNER_GITHUB_IDS has no id to sign in as')
+      throw new Error(
+        `OWNER_GITHUB_IDS has ${String(githubIds.length)} ids, so no test owner ${String(ownerIndex)}: add ids or run fewer workers`,
+      )
     }
     const userId = await admitTestOwner(
       ctx,

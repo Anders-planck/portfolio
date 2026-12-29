@@ -24,7 +24,10 @@ const convexUrl =
 // works only on a loopback backend; these values are not secrets.
 const e2eEnv = {
   E2E_CONVEX_PORT: String(CONVEX_PORT),
-  E2E_OWNER_GITHUB_ID: '1000001',
+  // One test owner per worker (e2e/cms-test.ts), more than any run uses.
+  E2E_OWNER_GITHUB_IDS: Array.from({ length: 32 }, (_, index) =>
+    String(1_000_001 + index),
+  ).join(','),
   E2E_SIGN_IN_SECRET: 'local-e2e-sign-in-secret-loopback-only',
   // Salt of the local backend's reserved-term hashes; its terms are synthetic.
   E2E_RESERVED_TERMS_SALT: 'local-e2e-reserved-terms-salt-loopback-only',

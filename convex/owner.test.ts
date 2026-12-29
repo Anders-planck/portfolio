@@ -272,6 +272,7 @@ describe('requireOwner on every CMS function', () => {
     stubLocalOwnerEnv()
     const tokens = await backend.mutation(internal.e2e.signInAsTestOwner, {
       secret: TEST_SIGN_IN_SECRET,
+      ownerIndex: 0,
     })
     const { existing } = await publishFirstRelease(backend)
     await backend.mutation(api.auth.signOut, {

@@ -43,6 +43,7 @@ export async function signInAsOwner(backend: AuthBackend) {
   stubLocalOwnerEnv()
   const tokens = await backend.mutation(internal.e2e.signInAsTestOwner, {
     secret: TEST_SIGN_IN_SECRET,
+    ownerIndex: 0,
   })
   return backend.withIdentity(sessionIdentity(tokens))
 }

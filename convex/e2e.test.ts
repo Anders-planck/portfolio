@@ -14,9 +14,21 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
+const SECOND_TEST_OWNER_GITHUB_ID = '1000002'
+
+/** A local backend that allowlists two test owners, as the e2e workers get. */
+function stubTwoTestOwnersEnv() {
+  stubLocalOwnerEnv()
+  vi.stubEnv(
+    'OWNER_GITHUB_IDS',
+    `${TEST_OWNER_GITHUB_ID},${SECOND_TEST_OWNER_GITHUB_ID}`,
+  )
+}
+
 function signInAsTestOwner(secret: string = TEST_SIGN_IN_SECRET) {
   return createAuthBackend().mutation(internal.e2e.signInAsTestOwner, {
     secret,
+    ownerIndex: 0,
   })
 }
 
@@ -52,6 +64,35 @@ describe('test-only sign-in', () => {
     ).rejects.toThrow(ConvexError)
   })
 
+  test('each index signs in as its own owner, so parallel workers share no sessions', async () => {
+    stubTwoTestOwnersEnv()
+    const backend = createAuthBackend()
+
+    for (const ownerIndex of [0, 1, 1]) {
+      await backend.mutation(internal.e2e.signInAsTestOwner, {
+        secret: TEST_SIGN_IN_SECRET,
+        ownerIndex,
+      })
+    }
+
+    const users = await backend.run((ctx) => ctx.db.query('users').collect())
+    expect(users.map((user) => user.githubId).sort()).toEqual([
+      TEST_OWNER_GITHUB_ID,
+      SECOND_TEST_OWNER_GITHUB_ID,
+    ])
+  })
+
+  test('an index past the allowlist fails and says so', async () => {
+    stubTwoTestOwnersEnv()
+
+    await expect(
+      createAuthBackend().mutation(internal.e2e.signInAsTestOwner, {
+        secret: TEST_SIGN_IN_SECRET,
+        ownerIndex: 2,
+      }),
+    ).rejects.toThrow('OWNER_GITHUB_IDS has 2 ids, so no test owner 2')
+  })
+
   test('no client can call it: it is an internal function', () => {
     expect(signInAsTestOwnerFunction.isInternal).toBe(true)
   })
@@ -73,6 +114,7 @@ describe('test-only sign-in', () => {
 
     await backend.mutation(internal.e2e.signInAsTestOwner, {
       secret: TEST_SIGN_IN_SECRET,
+      ownerIndex: 0,
     })
 
     expect(await backend.run((ctx) => ctx.db.get(userId))).toMatchObject({

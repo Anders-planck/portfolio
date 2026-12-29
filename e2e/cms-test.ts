@@ -23,8 +23,10 @@ interface SessionTokens {
 export const test = base.extend<CmsTestOptions & { ownerPage: Page }>({
   convexUrl: ['', { option: true }],
   testSignInSecret: ['', { option: true }],
-  ownerPage: async ({ page, convexUrl, testSignInSecret }, use) => {
-    const tokens = signInAsTestOwner(testSignInSecret)
+  ownerPage: async ({ page, convexUrl, testSignInSecret }, use, testInfo) => {
+    // One owner per worker: a sign-in reads all of its user's sessions, so
+    // two workers signing in and out as one user conflict (convex/e2e.ts).
+    const tokens = signInAsTestOwner(testSignInSecret, testInfo.parallelIndex)
     await page.addInitScript(storeSession, {
       namespace: toStorageNamespace(convexUrl),
       tokens,
@@ -46,10 +48,15 @@ const signOut = makeFunctionReference<
   null
 >('auth:signOut')
 
-function signInAsTestOwner(secret: string): SessionTokens {
+function signInAsTestOwner(secret: string, ownerIndex: number): SessionTokens {
   const output = execFileSync(
     'bunx',
-    ['convex', 'run', 'e2e:signInAsTestOwner', JSON.stringify({ secret })],
+    [
+      'convex',
+      'run',
+      'e2e:signInAsTestOwner',
+      JSON.stringify({ secret, ownerIndex }),
+    ],
     { encoding: 'utf8', stdio: 'pipe' },
   )
   const tokens: unknown = JSON.parse(output)

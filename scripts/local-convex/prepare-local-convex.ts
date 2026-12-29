@@ -8,7 +8,7 @@
 //   bun scripts/local-convex/prepare-local-convex.ts --for-dev  # dev: leaves a cloud target alone
 //
 // Optional env: E2E_CONVEX_PORT (the port `convex dev` will use),
-// E2E_OWNER_GITHUB_ID and E2E_SIGN_IN_SECRET (the test-only sign-in,
+// E2E_OWNER_GITHUB_IDS and E2E_SIGN_IN_SECRET (the test-only sign-in,
 // convex/e2e.ts, which works only on a loopback backend whatever its env says),
 // E2E_FAKE_R2_ORIGIN (media on the fake R2 server, scripts/fake-r2),
 // E2E_RESERVED_TERMS_SALT (the salt of reserved-term hashes, ADR 0009),
@@ -106,7 +106,7 @@ function alignLocalStatePorts() {
 
 function toLocalEnv(): Record<string, string> {
   const {
-    E2E_OWNER_GITHUB_ID,
+    E2E_OWNER_GITHUB_IDS,
     E2E_SIGN_IN_SECRET,
     E2E_FAKE_R2_ORIGIN,
     E2E_RESERVED_TERMS_SALT,
@@ -119,9 +119,9 @@ function toLocalEnv(): Record<string, string> {
     // A fresh secret each run signs the CMS preview links of this backend
     // only; links from an earlier run stop working, which is fine locally.
     PREVIEW_TOKEN_SECRET: randomBytes(32).toString('base64url'),
-    ...(E2E_OWNER_GITHUB_ID === undefined
+    ...(E2E_OWNER_GITHUB_IDS === undefined
       ? {}
-      : { OWNER_GITHUB_IDS: E2E_OWNER_GITHUB_ID }),
+      : { OWNER_GITHUB_IDS: E2E_OWNER_GITHUB_IDS }),
     ...(E2E_SIGN_IN_SECRET === undefined ? {} : { E2E_SIGN_IN_SECRET }),
     ...(E2E_RESERVED_TERMS_SALT === undefined
       ? {}
