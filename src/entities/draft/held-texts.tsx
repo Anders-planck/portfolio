@@ -24,6 +24,8 @@ interface HeldTextsStore {
   onHold: (field: string, entry: HeldText | null) => void
   /** Moves the texts of `list`'s rows to their new position, or drops them. */
   onRows: (list: string, toIndex: (index: number) => number | null) => void
+  /** Drops every text held under `prefix` (`milestones.<key>.`). */
+  onRelease: (prefix: string) => void
 }
 
 const HeldTextsContext = createContext<HeldTextsStore | null>(null)
@@ -80,11 +82,24 @@ export function HeldTexts({
     },
     [scope],
   )
+  const onRelease = useCallback(
+    (prefix: string) => {
+      setByScope((current) => ({
+        ...current,
+        [scope]: Object.fromEntries(
+          Object.entries(current[scope] ?? {}).filter(
+            ([key]) => !key.startsWith(prefix),
+          ),
+        ),
+      }))
+    },
+    [scope],
+  )
   const first = Object.values(held)[0]
   useHeldField(first?.label ?? '', first !== undefined)
   const store = useMemo(
-    () => ({ held, onHold, onRows }),
-    [held, onHold, onRows],
+    () => ({ held, onHold, onRows, onRelease }),
+    [held, onHold, onRows, onRelease],
   )
   return (
     <HeldTextsContext.Provider value={store}>
@@ -148,4 +163,9 @@ export function useHeldRows(list: string) {
     }),
     [onRows, list],
   )
+}
+
+/** What a page part calls when what it held is gone for good (a deleted row). */
+export function useHeldRelease() {
+  return useContext(HeldTextsContext)?.onRelease
 }

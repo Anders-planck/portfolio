@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type ComponentProps, type ReactNode, useState } from 'react'
 
+import { useHeldRelease } from '../../entities/draft/held-texts'
 import { toSwapNeighbour } from '../../entities/milestone/to-face-swap'
 import {
   milestoneListQueryOptions,
@@ -97,6 +98,7 @@ function RemoveOpenMilestone({
   name: string
   removal: Pick<Removal, 'removal' | 'cancel' | 'finish'>
 }) {
+  const releaseHeld = useHeldRelease()
   return (
     milestone !== undefined &&
     removal.removal === 'asking' && (
@@ -106,7 +108,11 @@ function RemoveOpenMilestone({
         name={name.replace(/ · .*$/, '')}
         isLive={milestone.isLive}
         onClose={removal.cancel}
-        onRemoved={removal.finish}
+        onRemoved={() => {
+          // Gone from the page: nothing held for it is left to correct.
+          releaseHeld?.(`milestones.${milestone.key}.`)
+          removal.finish()
+        }}
       />
     )
   )

@@ -7,10 +7,13 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { readFieldInError } from '../../entities/draft/entry-errors'
+import { HeldTexts } from '../../entities/draft/held-texts'
 import {
   type EditableMilestoneDraft,
   milestoneDraftQueryOptions,
@@ -109,15 +112,18 @@ const STEP_DRAFT = {
 function Section({ headerRow }: { headerRow?: ReactNode }) {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const { report } = useReportedSave()
+  // Under the page's held texts, as the Profile renders it.
   return (
-    <CmsMilestonesSection
-      headerRow={headerRow}
-      openKey={openKey}
-      onOpenChange={setOpenKey}
-      changedKeys={new Set()}
-      isStepSaved
-      report={report}
-    />
+    <HeldTexts scope="shared">
+      <CmsMilestonesSection
+        headerRow={headerRow}
+        openKey={openKey}
+        onOpenChange={setOpenKey}
+        changedKeys={new Set()}
+        isStepSaved
+        report={report}
+      />
+    </HeldTexts>
   )
 }
 
@@ -406,4 +412,39 @@ test('a step the checks stop says why beside its button and marks the field, unt
       .getByLabelText('Nome breve sulla faccia')
       .getAttribute('aria-invalid'),
   ).not.toBe('true')
+})
+
+test('a step taken to the Cestino lets go of what the page held for it', async () => {
+  renderSection([FIRST, SECOND], (client) => {
+    client.setQueryData<EditableMilestoneDraft>(
+      milestoneDraftQueryOptions('madisoft', 'it').queryKey,
+      {
+        ...STEP_DRAFT,
+        collection: 'milestone',
+        fields: { ...STEP_DRAFT.fields, faceNumber: 1 },
+        content: {
+          ...STEP_DRAFT.content,
+          title: 'Software Engineer · Madisoft',
+        },
+      },
+    )
+    client.setQueryData(milestoneFindingsQueryOptions('madisoft').queryKey, [])
+  })
+  fireEvent.click(screen.getByRole('button', { name: /Madisoft/ }))
+  const startYear = await screen.findByLabelText('Anno di inizio')
+  fireEvent.change(startYear, { target: { value: '1800' } })
+  fireEvent.blur(startYear)
+  expect(readFieldInError()).toBe('Anno di inizio')
+
+  fireEvent.click(screen.getByRole('button', { name: /^Elimina la tappa / }))
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Elimina la tappa',
+    }),
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  expect(readFieldInError()).toBeNull()
 })
