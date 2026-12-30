@@ -83,7 +83,7 @@ function FaceContent({
           size="xl"
           weight="bold"
           color="inherit"
-          className={`leading-face-label ${look === 'scene' ? '' : 'break-normal'} ${isTitleTight ? 'tracking-face-label' : ''}`}
+          className={`leading-face-label break-normal ${isTitleTight ? 'tracking-face-label' : ''}`}
         >
           {title}
         </Text>

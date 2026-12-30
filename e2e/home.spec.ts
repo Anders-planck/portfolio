@@ -303,3 +303,35 @@ test('the footer carries the published contacts', async ({ page }) => {
     page.getByRole('contentinfo').getByRole('link', { name: 'GitHub' }),
   ).toHaveAttribute('href', 'https://github.com/Anders-planck')
 })
+
+for (const [path, longWord] of [
+  ['/de', 'Kontrollierte'],
+  ['/fr#lavori', 'Commandes'],
+] as const) {
+  test(`the Block never splits a word of its faces: «${longWord}» at ${path}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE)
+    await page.goto(path)
+    const title = page
+      .locator('.leading-face-label', { hasText: new RegExp(`^${longWord} `) })
+      .filter({ visible: true })
+
+    // No lines at all until the Block has its place on the page.
+    await expect
+      .poll(() =>
+        title.evaluateAll(
+          (titles, wordLength) =>
+            titles.map(({ firstChild }) => {
+              if (firstChild === null) return 0
+              const range = document.createRange()
+              range.setStart(firstChild, 0)
+              range.setEnd(firstChild, wordLength)
+              return range.getClientRects().length
+            }),
+          longWord.length,
+        ),
+      )
+      .toEqual([1])
+  })
+}
