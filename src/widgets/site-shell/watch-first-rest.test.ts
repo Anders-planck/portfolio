@@ -43,6 +43,18 @@ test('a page out of view does not rest until it is seen again', () => {
   stop()
 })
 
+test('a minute without a network does not count as the rest of the visit', () => {
+  const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  const { events, stop } = startWatching()
+  vi.advanceTimersByTime(60_000)
+  expect(events).toEqual([])
+  online.mockReturnValue(true)
+  window.dispatchEvent(new Event('pointermove'))
+  vi.advanceTimersByTime(60_000)
+  expect(events).toEqual(['rest'])
+  stop()
+})
+
 test('a reader who leaves while the page rests returns when they are back', () => {
   const { events, stop } = startWatching()
   vi.advanceTimersByTime(60_000)

@@ -15,11 +15,8 @@ import {
 
 const WAITING = 'Un attimo, sta arrivando.'
 
-/**
- * Opens the list of notes, goes `fromTop` down it, then Percorso with every answer from Convex held
- * back until the returned function lets them through, and stops at the wait.
- */
-async function openSlowPercorso(page: Page, fromTop?: number) {
+/** Opens the list of notes; `hold` keeps back every answer from Convex. */
+async function openNotes(page: Page) {
   let isHeld = false
   const held: (() => void)[] = []
   await page.routeWebSocket(/\/api\/.*sync/, (socket) => {
@@ -40,27 +37,45 @@ async function openSlowPercorso(page: Page, fromTop?: number) {
   })
   await page.goto('/note')
   await waitForHeaderMenus(page)
-  isHeld = true
+  return {
+    hold: () => {
+      isHeld = true
+    },
+    letThrough: () => {
+      isHeld = false
+      held.splice(0).forEach((deliver) => {
+        deliver()
+      })
+    },
+  }
+}
+
+/**
+ * The footer has the same links on a phone and on a desktop; the header's are
+ * in reach wherever the page is.
+ */
+const clickPercorso = (
+  page: Page,
+  from: 'contentinfo' | 'banner' = 'contentinfo',
+) => page.getByRole(from).getByRole('link', { name: 'Percorso' }).click()
+
+/**
+ * Goes from the list of notes, `fromTop` down it, to a Percorso that does not
+ * come until the returned function lets it, and stops at the wait.
+ */
+async function openSlowPercorso(page: Page, fromTop?: number) {
+  const { hold, letThrough } = await openNotes(page)
+  hold()
   if (fromTop !== undefined) {
     await page.evaluate((top) => {
       window.scrollTo(0, top)
     }, fromTop)
   }
-  // The footer has the same links on a phone and on a desktop; the header's
-  // are in reach wherever the page is.
-  await page
-    .getByRole(fromTop === undefined ? 'contentinfo' : 'banner')
-    .getByRole('link', { name: 'Percorso' })
-    .click()
+  await clickPercorso(page, fromTop === undefined ? 'contentinfo' : 'banner')
   await expect(
     page.getByRole('status').filter({ hasText: WAITING }),
   ).toBeVisible()
-  return () => {
-    isHeld = false
-    held.splice(0).forEach((deliver) => {
-      deliver()
-    })
-  }
+  return letThrough
 }
 
 test('a page that takes more than a second says so, then shows up', async ({
@@ -90,17 +105,17 @@ test('who goes back while waiting finds the page where they left it', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(60)
 })
 
-test('a page that comes at once never says it is on its way', async ({
-  page,
-}) => {
-  await page.goto('/note')
-  await waitForHeaderMenus(page)
-  await page
-    .getByRole('contentinfo')
-    .getByRole('link', { name: 'Percorso' })
-    .click()
+test('the wait is said only after a second, not at once', async ({ page }) => {
+  await page.clock.install()
+  const { hold } = await openNotes(page)
+  hold()
+  await page.clock.pauseAt(Date.now() + 60_000)
+  await clickPercorso(page)
   await expect(page).toHaveURL(/\/percorso$/)
+  await page.clock.runFor(900)
   await expect(page.getByText(WAITING)).toHaveCount(0)
+  await page.clock.runFor(200)
+  await expect(page.getByText(WAITING)).toHaveCount(1)
 })
 
 for (const [board, viewport] of [

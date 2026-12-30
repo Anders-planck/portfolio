@@ -54,10 +54,7 @@ export function useSiteNotice(): {
     () =>
       watchFirstRest({
         onRest: () => {
-          // Offline, the strip of its gesture could not come.
-          if (navigator.onLine) {
-            setNotice((current) => current ?? 'idle')
-          }
+          setNotice((current) => current ?? 'idle')
         },
         onReturn: () => {
           setNotice((current) => (current === 'idle' ? 'awake' : current))

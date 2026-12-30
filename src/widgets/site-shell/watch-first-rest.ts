@@ -12,7 +12,7 @@ const ACTIVITY_EVENTS = [
 
 /**
  * Calls `onRest` the first time the reader does nothing for a minute with the
- * page in view, then `onReturn` at their next move. Once per visit: a reader
+ * page in view and a network, then `onReturn` at their next move. Once per visit: a reader
  * who thinks is not told twice. Returns how to stop watching.
  */
 export function watchFirstRest({
@@ -25,7 +25,8 @@ export function watchFirstRest({
   const watching = new AbortController()
   let isResting = false
   const rest = () => {
-    if (document.hidden) {
+    // Offline, the strip of the portrait at rest could not come.
+    if (document.hidden || !navigator.onLine) {
       return
     }
     isResting = true
