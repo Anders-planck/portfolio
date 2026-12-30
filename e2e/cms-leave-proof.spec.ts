@@ -135,28 +135,37 @@ test('an alt left by Back or Reload is saved, or asked about', async ({
   tally.write()
 })
 
-test('a translation left by Back or Reload is saved, or asked about', async ({
-  ownerPage,
-}) => {
-  const reload = watchWarnings(ownerPage)
-  const tally = createTally('Traduzioni')
+/**
+ * A new project with an Italian title, and the opener of its title's English.
+ * Back and Reload each get their own: twenty page loads in one test outlast
+ * its time on a slow runner.
+ */
+async function createProjectToTranslate(page: Page) {
   const title = `Prova ${createUniqueWord()}`
-  await ownerPage.goto('/cms/progetti')
-  await ownerPage.getByRole('button', { name: 'Nuovo progetto' }).click()
-  await expect(ownerPage).toHaveURL(/\/cms\/progetti\/p-/)
-  await openProjectSection(ownerPage, 'Scheda')
-  await ownerPage.getByLabel('Titolo', { exact: true }).fill(title)
+  await page.goto('/cms/progetti')
+  await page.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await expect(page).toHaveURL(/\/cms\/progetti\/p-/)
+  await openProjectSection(page, 'Scheda')
+  await page.getByLabel('Titolo', { exact: true }).fill(title)
   await expect(
-    ownerPage.getByRole('status').filter({ hasText: 'Salvato ·' }),
+    page.getByRole('status').filter({ hasText: 'Salvato ·' }),
   ).toBeVisible()
   const openEnglish = async () => {
-    await ownerPage
+    await page
       .getByRole('button', { name: new RegExp(`${title} in EN`) })
       .click()
-    return ownerPage
+    return page
       .getByRole('region', { name: 'Titolo', exact: true })
       .getByRole('textbox', { name: 'Inglese' })
   }
+  return { title, openEnglish }
+}
+
+test('a translation left by Back is saved, or asked about', async ({
+  ownerPage,
+}) => {
+  const tally = createTally('Traduzioni, Back')
+  const { title, openEnglish } = await createProjectToTranslate(ownerPage)
 
   for (let time = 0; time < TIMES; time += 1) {
     await ownerPage.goto('/cms')
@@ -169,6 +178,19 @@ test('a translation left by Back or Reload is saved, or asked about', async ({
       await expectKept(openEnglish, text)
     }
   }
+
+  tally.write()
+  await ownerPage.goto('/cms/progetti')
+  await removeProject(ownerPage, title)
+})
+
+test('a translation left by Reload is saved, or asked about', async ({
+  ownerPage,
+}) => {
+  const reload = watchWarnings(ownerPage)
+  const tally = createTally('Traduzioni, Reload')
+  const { title, openEnglish } = await createProjectToTranslate(ownerPage)
+
   for (let time = 0; time < TIMES; time += 1) {
     await ownerPage.goto('/cms/traduzioni')
     const text = `Reload ${'abcdefghij'.charAt(time)}`
