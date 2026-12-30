@@ -200,6 +200,17 @@
   transition: none;
 }
 
+/*
+ * Where Home leaves the bottom left free for the portrait's notice to stand
+ * (board Avviso): a tall window, and no slab there.
+ */
+@custom-variant notice-standing {
+  @media (height > 800px) {
+    body:not(:has([data-over-gallery])) & {
+      @slot;
+    }
+  }
+}
 /* A page with a Stage (`data-stage`): what the header shows only there. */
 @custom-variant with-stage (body:has([data-stage]) &);
 
@@ -355,6 +366,15 @@
   --animate-hero-rise: hero-rise var(--duration-slow) var(--ease-entrance)
     var(--entrance-delay, 0ms) both;
 
+  /* The portrait's notice (board Avviso): in pixels, the same on every screen. */
+  --radius-notice: 16px;
+  --radius-notice-tail: 4px;
+  --shadow-notice: 0 8px 24px rgb(0 0 0 / 0.1);
+  --spacing-notice-cross: 14px;
+  --leading-notice: 1.4;
+  --animate-notice: notice var(--duration-medium) var(--ease-entrance) 500ms
+    both;
+
   /* The pieces on the 404 page drift (mockup NotFound). */
   --animate-drift: drift 6s var(--ease-entrance) var(--entrance-delay, 0ms)
     infinite;
@@ -404,6 +424,13 @@
     from {
       opacity: 0;
       transform: translateY(2.5rem);
+    }
+  }
+
+  @keyframes notice {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
 

@@ -13,7 +13,7 @@ import { toScheduledAtFromDateTime } from '../../features/publish-note/to-schedu
 import { CMS_PUBLISHING_MESSAGES } from '../../shared/i18n/cms-publishing-messages'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
-import { useIsOnline } from '../../shared/ui/cms/use-is-online'
+import { useIsOnline } from '../../shared/ui/use-is-online'
 
 const COPY = CMS_PUBLISHING_MESSAGES.publish.release
 

@@ -11,7 +11,7 @@ function subscribeToNetwork(onChange: () => void) {
 
 /**
  * Whether the browser has a network. The server render has no browser and
- * draws the CMS online.
+ * draws the page online.
  */
 export function useIsOnline() {
   return useSyncExternalStore(

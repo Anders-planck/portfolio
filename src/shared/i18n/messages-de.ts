@@ -51,6 +51,17 @@ export const MESSAGES_DE: Messages = {
   metric: {
     unavailable: 'k. A.',
   },
+  siteNotice: {
+    language: 'Hallo! Die Seite ist jetzt auf Deutsch.',
+    offline:
+      'Du bist offline. Was du schon geöffnet hast, kannst du weiter lesen.',
+    idle: 'Wenn du Pause machst, mache ich auch eine.',
+    awake: 'Da bin ich wieder.',
+    close: 'Schließen',
+  },
+  pageWaiting: {
+    title: 'Einen Moment, gleich ist es da.',
+  },
   pageError: {
     title: 'Etwas hat nicht funktioniert.',
     body: 'Die Seite wurde nicht geladen. Versuch es gleich noch einmal.',

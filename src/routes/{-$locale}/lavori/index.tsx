@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { projectCardsQueryOptions } from '../../../entities/project/project-query-options'
+import { PageWaitingPage } from '../../../pages/page-waiting/page-waiting-page'
 import { ProjectsPage } from '../../../pages/projects/projects-page'
 import { toLocaleFromPathname } from '../../../shared/i18n/locale'
 import { BUILT_IN_SEO } from '../../../shared/i18n/to-built-in-seo'
@@ -19,4 +20,5 @@ export const Route = createFileRoute('/{-$locale}/lavori/')({
       seo: readSeo(matches, 'projects'),
     }),
   component: ProjectsPage,
+  pendingComponent: PageWaitingPage,
 })

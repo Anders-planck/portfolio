@@ -4,9 +4,9 @@
 
  * side. A strip loads only when a portrait of that gesture is drawn. The
 
- * gesture plays once, in steps, then stays on its last pose; with reduced
+ * gesture plays once, in steps, then stays on its last pose (only the wait,
 
- * motion only that pose shows. Numbers from the character's reference.
+ * attesa, loops); with reduced motion only that pose shows. Numbers from the character's reference.
 
  */
 
@@ -301,6 +301,136 @@
   100% {
     background-position-x: 100%;
   }
+}
+
+.ritratto-attesa {
+  background-image: url('/ritratto/a-attesa.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-attesa 5000ms step-end 500ms infinite both;
+}
+
+@keyframes ritratto-attesa {
+  0% {
+    background-position-x: 0%;
+  }
+  30% {
+    background-position-x: 33.33%;
+  }
+  40% {
+    background-position-x: 66.67%;
+  }
+  62% {
+    background-position-x: 33.33%;
+  }
+  70% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-lingua {
+  background-image: url('/ritratto/a-lingua.webp');
+  background-size: 300% 100%;
+  background-position-x: 0%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-lingua 2001ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-lingua {
+  0% {
+    background-position-x: 0%;
+  }
+  17.49% {
+    background-position-x: 50%;
+  }
+  34.98% {
+    background-position-x: 0%;
+  }
+  52.47% {
+    background-position-x: 50%;
+  }
+  69.97% {
+    background-position-x: 100%;
+  }
+  99.95% {
+    background-position-x: 0%;
+  }
+  100% {
+    background-position-x: 0%;
+  }
+}
+
+.ritratto-rete {
+  background-image: url('/ritratto/a-rete.webp');
+  background-size: 300% 100%;
+  background-position-x: 100%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-rete 2501ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-rete {
+  0% {
+    background-position-x: 0%;
+  }
+  35.99% {
+    background-position-x: 50%;
+  }
+  59.98% {
+    background-position-x: 0%;
+  }
+  75.97% {
+    background-position-x: 50%;
+  }
+  99.96% {
+    background-position-x: 100%;
+  }
+  100% {
+    background-position-x: 100%;
+  }
+}
+
+.ritratto-ferma {
+  background-image: url('/ritratto/a-ferma.webp');
+  background-size: 400% 100%;
+  background-position-x: 66.67%;
+  animation:
+    ritratto-rise 700ms cubic-bezier(0.24, 1, 0.4, 1) both,
+    ritratto-ferma 2701ms step-end 500ms 1 both;
+}
+
+@keyframes ritratto-ferma {
+  0% {
+    background-position-x: 0%;
+  }
+  51.83% {
+    background-position-x: 33.33%;
+  }
+  99.96% {
+    background-position-x: 66.67%;
+  }
+  100% {
+    background-position-x: 66.67%;
+  }
+}
+
+/* Awake again: the last pose of `ferma`, already up. */
+.ritratto-sveglio {
+  background-image: url('/ritratto/a-ferma.webp');
+  background-size: 400% 100%;
+  background-position-x: 100%;
+}
+
+/* One portrait at a time: a notice's takes the place of the page's. */
+body:has([data-site-notice])
+  [data-ritratto]:not([data-site-notice] [data-ritratto]) {
+  visibility: hidden;
 }
 
 /* Until the portrait enters the view: under its edge, its gesture unplayed. */

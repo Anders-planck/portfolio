@@ -6,6 +6,7 @@ import {
   toPublishedProfile,
 } from '../../entities/profile/profile-query-options'
 import { HomePage } from '../../pages/home/home-page'
+import { PageWaitingPage } from '../../pages/page-waiting/page-waiting-page'
 import { toLocaleFromPathname } from '../../shared/i18n/locale'
 import { toHomeHead } from '../../widgets/site-shell/to-home-head'
 import { withStageArrival } from '../../widgets/stage/stage-arrival-link'
@@ -26,4 +27,5 @@ export const Route = createFileRoute('/{-$locale}/')({
       toHomeHead(match.pathname, matches, loaderData?.profile ?? null),
     ),
   component: HomePage,
+  pendingComponent: PageWaitingPage,
 })

@@ -8,10 +8,11 @@ import { AstryxLocaleProvider } from '../../shared/i18n/astryx-locale-provider'
 import { RouterLink } from '../../shared/router/router-link'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
+import { SiteNotice } from './site-notice'
 
 /**
  * The frame of every public page, the 404 included: header, the page in
- * `<main>`, footer and the cursor. Window scroll (ADR 0008), so the shell
+ * `<main>`, footer, the portrait's notices and the cursor. Window scroll (ADR 0008), so the shell
  * grows with the page.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -29,6 +30,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             {children}
           </AppShell>
           <SiteFooter />
+          <SiteNotice />
           <Cursor />
         </MotionProvider>
       </AstryxLocaleProvider>

@@ -12,3 +12,11 @@ test('a built script is kept for good, since its name changes with its content',
     'public, max-age=31536000, immutable',
   )
 })
+
+test('the portrait’s strips are kept for a day, so they are there without a network', async ({
+  request,
+}) => {
+  const response = await request.get('/ritratto/a-rete.webp')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['cache-control']).toBe('public, max-age=86400')
+})

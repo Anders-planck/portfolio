@@ -62,6 +62,18 @@ export interface Messages {
     /** Where a figure has no verified reading (never a guessed number). */
     unavailable: string
   }
+  /** What the portrait says over the page (board Avviso). */
+  siteNotice: {
+    language: string
+    offline: string
+    idle: string
+    awake: string
+    close: string
+  }
+  /** A page that takes more than a second to load (board Attesa). */
+  pageWaiting: {
+    title: string
+  }
   pageError: {
     title: string
     body: string

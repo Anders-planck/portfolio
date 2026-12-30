@@ -46,6 +46,16 @@ export const MESSAGES_IT: Messages = {
   metric: {
     unavailable: 'n/d',
   },
+  siteNotice: {
+    language: 'Ciao! Ora il sito è in italiano.',
+    offline: 'Sei senza rete. Quello che hai già aperto si legge ancora.',
+    idle: 'Se ti fermi tu, mi fermo anch’io.',
+    awake: 'Eccomi, ci sono.',
+    close: 'Chiudi',
+  },
+  pageWaiting: {
+    title: 'Un attimo, sta arrivando.',
+  },
   pageError: {
     title: 'Qualcosa non ha funzionato.',
     body: 'La pagina non si è caricata. Riprova tra poco.',

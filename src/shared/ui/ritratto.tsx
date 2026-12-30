@@ -12,6 +12,11 @@ export type RitrattoGesture =
   | 'indica'
   | 'scrive'
   | 'mappa'
+  | 'attesa'
+  | 'lingua'
+  | 'rete'
+  | 'ferma'
+  | 'sveglio'
 
 /**
  * Each gesture's pose width over its height, and the share of the pose
@@ -28,13 +33,19 @@ const GESTURE_SIZES: Record<RitrattoGesture, readonly [number, number]> = {
   indica: [1.0672, 0.06],
   scrive: [0.9375, 0.05],
   mappa: [0.9234, 0.08],
+  attesa: [0.9375, 0.025],
+  lingua: [1.0297, 0.025],
+  rete: [0.8109, 0.13],
+  ferma: [0.7562, 0.025],
+  sveglio: [0.7562, 0.025],
 }
 
 /**
  * The character, rising from the edge it stands on. Decorative: the CSS
- * plays its gesture once and leaves it on the last pose. The first screen
- * plays without script; a portrait out of view goes back to its start and
- * plays when it enters. A new gesture is a new portrait (key it by gesture).
+ * plays its gesture once and leaves it on the last pose (only the wait,
+ * `attesa`, loops). The first screen plays without script; a portrait out of
+ * view goes back to its start and plays when it enters. A new gesture is a
+ * new portrait (key it by gesture).
  */
 export function Ritratto({
   gesture,

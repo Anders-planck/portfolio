@@ -12,7 +12,7 @@ import { toInitials } from '../../shared/text/to-initials'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
 import { useIsPhoneCms } from '../../shared/ui/cms/use-cms-viewport'
-import { useIsOnline } from '../../shared/ui/cms/use-is-online'
+import { useIsOnline } from '../../shared/ui/use-is-online'
 import { CMS_MENU_GROUPS, type CmsMenuCounts } from './cms-menu-groups'
 
 const COPY = CMS_MESSAGES.shellFrame

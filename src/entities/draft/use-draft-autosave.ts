@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { useIsOnline } from '../../shared/ui/cms/use-is-online'
+import { useIsOnline } from '../../shared/ui/use-is-online'
 import { useFieldInError } from './entry-errors'
 import { useGuardedDraft } from './leave-guard'
 

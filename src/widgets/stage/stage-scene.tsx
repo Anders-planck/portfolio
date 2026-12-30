@@ -150,6 +150,7 @@ function StageFrame({
   return (
     <>
       <Stack
+        {...(isOverGallery && { 'data-over-gallery': '' })}
         className={`hidden immersive:absolute immersive:top-1/2 immersive:right-frame immersive:flex immersive:-translate-y-1/2 ${isTight ? 'immersive:tight-stage:right-4' : 'immersive:narrow-stage:right-12'} ${INDEX_FADE_CLASSES} ${isOverGallery ? 'pointer-events-none opacity-0' : ''}`}
       >
         <ChapterIndex

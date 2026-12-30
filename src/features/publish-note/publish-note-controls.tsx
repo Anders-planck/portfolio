@@ -24,7 +24,7 @@ import { CmsButtonNote } from '../../shared/ui/cms/cms-button-note'
 import { CmsIcon } from '../../shared/ui/cms/cms-icon'
 import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
-import { useIsOnline } from '../../shared/ui/cms/use-is-online'
+import { useIsOnline } from '../../shared/ui/use-is-online'
 import { toScheduledAtFromDateTime } from './to-scheduled-at-from-date-time'
 import type { NotePublishing } from './use-note-publishing'
 

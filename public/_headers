@@ -1,2 +1,5 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+# The portrait's strips keep their names: a changed one takes a new name.
+/ritratto/*
+  Cache-Control: public, max-age=86400

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { useLeave } from '../../entities/draft/leave-guard'
 import { CMS_MESSAGES } from '../../shared/i18n/cms-messages'
-import { useIsOnline } from '../../shared/ui/cms/use-is-online'
+import { useIsOnline } from '../../shared/ui/use-is-online'
 
 /**
  * Ends the owner's session; the CMS then shows Accesso again. What is typed

@@ -46,6 +46,16 @@ export const MESSAGES_EN: Messages = {
   metric: {
     unavailable: 'n/a',
   },
+  siteNotice: {
+    language: 'Hello! The site is in English now.',
+    offline: 'You’re offline. You can still read what you’ve already opened.',
+    idle: 'If you stop, I’ll stop too.',
+    awake: 'I’m back.',
+    close: 'Close',
+  },
+  pageWaiting: {
+    title: 'One moment, it’s on its way.',
+  },
   pageError: {
     title: 'Something went wrong.',
     body: 'The page did not load. Try again in a moment.',

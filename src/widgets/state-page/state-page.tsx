@@ -12,7 +12,7 @@ export const STATE_RISE_CLASSES = 'motion-safe:animate-hero-rise'
 
 /**
  * A page that stands for a state of the site (boards NotFound, Errore,
- * Vuota): the words and actions on the left, the right half kept for
+ * Vuota, Attesa): the words and actions on the left, the right half kept for
  * `aside`, and the portrait on the page's bottom edge, a little right of
  * the middle; on a phone it stands centred on the same edge, over the
  * bottom of `aside`, taking no height (board NotFoundMobile).
@@ -24,17 +24,20 @@ export function StatePage({
   actions,
   aside,
   gesture,
+  isStatus = false,
 }: {
   eyebrow?: string
   title: string
   body?: string
-  actions: ReactNode
+  actions?: ReactNode
   aside?: ReactNode
   gesture: RitrattoGesture
+  /** Its words are announced as they appear (board Attesa). */
+  isStatus?: boolean
 }) {
   return (
     <Stack className="relative grid w-full grid-cols-1 items-center gap-12 px-4 pt-12 lg:grid-cols-2 lg:px-frame lg:pt-11 lg:min-h-below-header lg:content-start lg:pb-12 lg:tall:content-center lg:tall:pb-32">
-      <Stack gap={5} align="start">
+      <Stack gap={5} align="start" {...(isStatus && { role: 'status' })}>
         {eyebrow !== undefined && (
           <Text
             type="code"
@@ -63,13 +66,15 @@ export function StatePage({
             {body}
           </Text>
         )}
-        <Stack
-          direction="horizontal"
-          gap={3}
-          className={`flex-wrap ${STATE_RISE_CLASSES} entrance-delay-180`}
-        >
-          {actions}
-        </Stack>
+        {actions !== undefined && (
+          <Stack
+            direction="horizontal"
+            gap={3}
+            className={`flex-wrap ${STATE_RISE_CLASSES} entrance-delay-180`}
+          >
+            {actions}
+          </Stack>
+        )}
       </Stack>
       {aside ?? (
         <Stack aria-hidden="true" className="h-96 lg:h-104">

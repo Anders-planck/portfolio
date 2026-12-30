@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Senza rete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+html{font-size:21.3333px}
+body{margin:0;background:#f1f1f1}
+</style>
+</helmet>
+<div style="position: relative; width: 2560px; height: 1440px; overflow: hidden">
+  <dc-import name="HomeGrande" zitto="{{ true }}" inizio="0.22" hint-size="2560px,1440px"></dc-import>
+  <div style="position: absolute; left: max(6rem, calc(50% - 39rem)); bottom: 0; z-index: 12"><dc-import name="Avviso" quale="rete" hint-size="0px,0px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 2560, "height": 1440}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

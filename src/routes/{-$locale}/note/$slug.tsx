@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { loadNotePage } from '../../../pages/note/load-note-page'
 import { NotePage } from '../../../pages/note/note-page'
+import { PageWaitingPage } from '../../../pages/page-waiting/page-waiting-page'
 import { toLocaleFromPathname } from '../../../shared/i18n/locale'
 import { toDetailPageHead } from '../../../widgets/site-shell/to-detail-page-head'
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/{-$locale}/note/$slug')({
     ),
   head: (context) => toDetailPageHead('note', context),
   component: NoteRoute,
+  pendingComponent: PageWaitingPage,
 })
 
 function NoteRoute() {

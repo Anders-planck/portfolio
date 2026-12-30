@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { percorsoQueryOptions } from '../../entities/percorso/percorso-query-options'
+import { PageWaitingPage } from '../../pages/page-waiting/page-waiting-page'
 import { PercorsoPage } from '../../pages/percorso/percorso-page'
 import { toLocaleFromPathname } from '../../shared/i18n/locale'
 import { BUILT_IN_SEO } from '../../shared/i18n/to-built-in-seo'
@@ -22,4 +23,5 @@ export const Route = createFileRoute('/{-$locale}/percorso')({
       }),
     ),
   component: PercorsoPage,
+  pendingComponent: PageWaitingPage,
 })

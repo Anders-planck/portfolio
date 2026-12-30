@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { PageWaitingPage } from '../../../pages/page-waiting/page-waiting-page'
 import { loadProjectPage } from '../../../pages/project/load-project-page'
 import { ProjectPage } from '../../../pages/project/project-page'
 import { toLocaleFromPathname } from '../../../shared/i18n/locale'
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/{-$locale}/lavori/$slug')({
     ),
   head: (context) => withStageArrival(toDetailPageHead('project', context)),
   component: ProjectRoute,
+  pendingComponent: PageWaitingPage,
 })
 
 function ProjectRoute() {

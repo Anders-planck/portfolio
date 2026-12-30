@@ -15,8 +15,8 @@ import { CmsNotice } from '../../shared/ui/cms/cms-notice'
 import { CmsOfflineNote } from '../../shared/ui/cms/cms-offline-note'
 import { CmsPageHeader } from '../../shared/ui/cms/cms-page-header'
 import { CmsEmpty } from '../../shared/ui/cms/cms-states'
-import { useIsOnline } from '../../shared/ui/cms/use-is-online'
 import { ConfirmDialog } from '../../shared/ui/confirm-dialog'
+import { useIsOnline } from '../../shared/ui/use-is-online'
 
 export type OwnerSession = FunctionReturnType<
   typeof api.sessions.listSessions
