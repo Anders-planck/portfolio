@@ -5,8 +5,9 @@ const MIN_HEIGHT_REM = 6
 /** The least air the boards keep between the words and the portrait's head. */
 const GAP_REM = 0.7
 
+/** A notice stands over the page for a while: it takes no room of it. */
 const isShown = (element: Element) =>
-  element.closest('[data-ritratto]') === null &&
+  element.closest('[data-ritratto], [data-site-notice]') === null &&
   element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
 
 /** Each visible line of text on the page. */

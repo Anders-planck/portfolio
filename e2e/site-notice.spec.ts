@@ -1,5 +1,6 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
 
+import { waitForEntrances } from './stillness.fixture'
 import {
   expectToOverlayMockup,
   LARGE_VIEWPORT,
@@ -50,6 +51,9 @@ test('without a network the portrait says so in the place of the page’s, until
   expect(await readShownGestures(page)).toEqual(['lavora'])
 
   await context.setOffline(true)
+  await expect(notice).toBeVisible()
+  // At the end of its entrance the page measures the room for its portrait.
+  await waitForEntrances(page)
   await page.getByRole('button', { name: 'Chiudi', exact: true }).click()
   await expect(notice).toHaveCount(0)
   expect(await readShownGestures(page)).toEqual(['lavora'])

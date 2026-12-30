@@ -2,7 +2,8 @@
 
  * The portrait's strips (Ritratto): one WebP per gesture, its poses side by
 
- * side. A strip loads only when a portrait of that gesture is drawn. The
+ * side. A strip loads only when a portrait of that gesture is drawn (but the
+ * offline one, which `SiteNotice` loads after the page). The
 
  * gesture plays once, in steps, then stays on its last pose (only the wait,
 

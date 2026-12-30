@@ -5,12 +5,15 @@ import { waitForEntrances } from './stillness.fixture'
 import { scrollToProgress } from './visual/home-frame'
 import { VIEWPORT } from './visual/page-fidelity'
 
-/** Every portrait strip the page has asked for so far. */
+/**
+ * Every portrait strip the page has asked for so far, but the offline
+ * notice's: it comes after every page, to be there without a network.
+ */
 function recordStrips(page: Page) {
   const strips: string[] = []
   page.on('request', (request) => {
     const match = /\/ritratto\/a-([\w-]+)\.webp$/.exec(request.url())
-    if (match?.[1] !== undefined) {
+    if (match?.[1] !== undefined && match[1] !== 'rete') {
       strips.push(match[1])
     }
   })
